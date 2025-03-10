@@ -132,17 +132,22 @@
     </div>
   </div>
 
-  <!-- Taskbar for minimized windows -->
-  <div class="taskbar" *ngIf="openWindows.length > 0">
-    <div class="taskbar-items">
-      <div class="taskbar-item" *ngFor="let window of openWindows; let i = index" 
-           [ngClass]="{'active': window.isActive, 'minimized': window.isMinimized}"
-           (click)="toggleMinimizeAndActivate(window, i)">
-        <img [src]="window.app.icon" class="taskbar-icon" [alt]="window.app.name" onerror="this.src='assets/icons/default.png'">
+<!-- Taskbar for minimized windows -->
+<div class="taskbar" *ngIf="openWindows.length > 0">
+  <div class="taskbar-items">
+    <div class="taskbar-item" *ngFor="let window of openWindows; let i = index" 
+         [ngClass]="{'active': window.isActive, 'minimized': window.isMinimized}">
+      <div class="taskbar-content" (click)="toggleMinimizeAndActivate(window, i)">
+        <img [src]="window.app.icon" class="taskbar-icon" [alt]="window.app.name" 
+             onerror="this.src='assets/images/close-icon.svg'">
         <span class="taskbar-name">{{window.app.name}}</span>
       </div>
+      <button class="taskbar-close" (click)="closeWindow(i)" title="Fermer">
+        <i class="fas fa-times"></i>
+      </button>
     </div>
   </div>
+</div>
 
   <div class="time-display">
     <div class="time">{{currentTime}}</div>

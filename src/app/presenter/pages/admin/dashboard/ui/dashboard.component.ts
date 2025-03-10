@@ -318,20 +318,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
   
   // Close a window
   closeWindow(index: number): void {
+    // Utiliser stopPropagation pour éviter que le clic ne déclenche aussi toggleMinimizeAndActivate
     if (event) {
       event.stopPropagation();
     }
     
-    // Log analytics (dans un environnement réel, cela serait envoyé à un service d'analyse)
+    // Log ou autre logique avant fermeture si nécessaire
     const app = this.openWindows[index].app;
     console.log('App closed:', {
       appId: app.id,
       appName: app.name,
       userId: this.currentUser?.id,
-      userProfile: this.currentUser?.profile,
       timestamp: new Date().toISOString()
     });
     
+    // Supprimer la fenêtre
     this.openWindows.splice(index, 1);
   }
   
@@ -357,6 +358,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (event) {
       event.stopPropagation();
     }
+    
     const window = this.openWindows[index];
     
     if (window.isMaximized) {
@@ -370,9 +372,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
       window.previousSize = { ...window.size };
       window.previousPosition = { ...window.position };
       
+      // Calcul des dimensions disponibles
+      const navbarHeight = 50;
+      const taskbarHeight = 40;
+      const availableWidth = document.documentElement.clientWidth;
+      const availableHeight = document.documentElement.clientHeight - navbarHeight - taskbarHeight;
+      
       // Set to maximum size
-      window.size = { width: window.innerWidth || 1200, height: window.innerHeight || 800 };
-      window.position = { x: 0, y: 60 }; // Leave space for navbar
+      window.size = { 
+        width: availableWidth,
+        height: availableHeight
+      };
+      window.position = { x: 0, y: navbarHeight };
     }
     
     window.isMaximized = !window.isMaximized;
@@ -381,27 +392,42 @@ export class DashboardComponent implements OnInit, OnDestroy {
   
   // Start dragging a window
   startDrag(event: MouseEvent, index: number): void {
-    // Skip if window is maximized or clicking controls
-    if (
-      this.openWindows[index].isMaximized || 
-      (event.target as HTMLElement).closest('.window-controls')
-    ) {
+    // Skip if clicking controls
+    if ((event.target as HTMLElement).closest('.window-controls')) {
       return;
     }
 
-    this.draggingWindow = index;
     const window = this.openWindows[index];
     
-    // Calculate offset from window top-left corner
-    this.dragOffset = {
-      x: event.clientX - window.position.x,
-      y: event.clientY - window.position.y
-    };
+    if (window.isMaximized) {
+      if (window.previousSize && window.previousPosition) {
+        const newPosition = {
+          x: Math.max(0, event.clientX - (window.previousSize.width / 2)),
+          y: Math.max(50, event.clientY - 20)
+        };
+        
+        window.isMaximized = false;
+        window.size = { ...window.previousSize };
+        window.position = newPosition;
+        
+        this.dragOffset = {
+          x: event.clientX - newPosition.x,
+          y: event.clientY - newPosition.y
+        };
+      }
+    } else {
+      this.dragOffset = {
+        x: event.clientX - window.position.x,
+        y: event.clientY - window.position.y
+      };
+    }
     
-    // Activate the window being dragged
+    this.draggingWindow = index;
+    
+    // Activer la fenêtre
     this.activateWindow(index);
     
-    // Prevent default text selection during drag
+    // Empêcher la sélection de texte pendant le glisser
     event.preventDefault();
   }
   

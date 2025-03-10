@@ -205,13 +205,12 @@
 // Main dashboard content
 .dashboard-content {
   position: relative;
-  height: calc(100vh - 50px - 40px); // Subtract navbar and taskbar heights
+  height: calc(100vh - 50px - 40px);
   padding: 20px;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 // App grid
-// Style amélioré pour la grille d'applications
 .app-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr); // 4 colonnes par ligne
@@ -300,7 +299,16 @@
     }
     
     &.maximized {
-      border-radius: 0;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 40px !important;
+      width: 100vw !important;
+      height: calc(100vh - 40px) !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      z-index: 1010 !important; 
     }
     
     &:hover {
@@ -311,7 +319,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background-color: #f5f5f5;
+      background-color: #222;
+      font-size: 18px;
       padding: 8px 15px;
       cursor: move;
       user-select: none;
@@ -321,8 +330,8 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 14px;
-        color: #333;
+        font-size: 18px;
+        color: #fff;
         font-weight: 500;
         
         .window-icon {
@@ -352,20 +361,16 @@
           }
           
           &.minimize {
-            color: #666;
+            color: #fff;
           }
           
           &.maximize {
-            color: #666;
+            color: #fff;
           }
           
           &.close {
-            color: #e74c3c;
-            
-            &:hover {
-              background-color: #e74c3c;
-              color: white;
-            }
+            background-color: #e74c3c;
+            color: white;
           }
         }
       }
@@ -374,6 +379,8 @@
     .window-content {
       flex: 1;
       overflow: auto;
+      height: 100%;
+      width: 100%;
       
       .default-content {
         display: flex;
@@ -454,11 +461,11 @@
     .taskbar-item {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      padding: 0 15px;
+      padding: 0 5px 0 15px; 
       height: 100%;
       color: #ddd;
-      cursor: pointer;
       min-width: 150px;
       max-width: 200px;
       position: relative;
@@ -485,16 +492,50 @@
         opacity: 0.7;
       }
       
-      .taskbar-icon {
-        width: 20px;
-        height: 20px;
+      .taskbar-content {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        overflow: hidden;
+        cursor: pointer;
+        height: 100%;
+        
+        .taskbar-icon {
+          width: 20px;
+          height: 20px;
+        }
+        
+        .taskbar-name {
+          font-size: 13px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
       }
       
-      .taskbar-name {
-        font-size: 13px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .taskbar-close {
+        background: none;
+        border: none;
+        color: #aaa;
+        font-size: 11px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-left: 2px;
+        opacity: 0.6;
+        
+        &:hover {
+          background-color: rgba(231, 76, 60, 0.8);
+          color: white;
+          opacity: 1;
+        }
       }
     }
   }
