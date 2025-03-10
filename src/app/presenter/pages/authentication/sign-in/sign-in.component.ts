@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { Title } from '@angular/platform-browser';
 import { AuthService } from 'src/app/application/services/auth/auth.service';
+import { NotificationService } from '@core/services/notification.service';
 
 declare var bootstrap: any;
 
@@ -35,7 +36,7 @@ export class SignInComponent implements OnInit {
   constructor(private fb: FormBuilder,
     private title: Title,
     public router: Router,
-    private authService: AuthService,
+    private authService: AuthService, private notificationService: NotificationService,
     private route: ActivatedRoute) {
 
     this.loginForm = this.fb.group({
@@ -97,7 +98,7 @@ export class SignInComponent implements OnInit {
             errorMessage: error.message,
             timestamp: new Date().toISOString()
           });
-          
+          this.notificationService.error('Identifiants incorrects. Veuillez réessayer.');
           this.errorMessage = error.message || 'Identifiants incorrects. Veuillez réessayer.';
         }
       });
