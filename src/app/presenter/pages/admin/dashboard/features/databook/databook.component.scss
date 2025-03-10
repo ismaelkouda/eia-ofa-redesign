@@ -1,0 +1,500 @@
+
+/* Header */
+.databook-header {
+  display: flex;
+  align-items: center;
+  padding: 20px 30px;
+  color: #000;
+}
+
+.logo-container {
+  width: 80px;
+}
+
+.logo {
+  width: 60px;
+  height: 60px;
+  background-color: #222;
+  color: #0CA951;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: bold;
+  font-size: 24px;
+}
+
+.title-container {
+  flex-grow: 1;
+  text-align: center;
+}
+
+.main-title {
+  font-size: 28px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #222;
+  font-weight: 900;
+}
+
+.year-container {
+  width: 80px;
+  text-align: right;
+}
+
+.year {
+  font-size: 32px;
+  font-weight: 800;
+}
+
+/* Navigation Tabs */
+.main-tabs {
+  display: flex;
+  background-color: #f9f9f9;
+  border-bottom: 1px solid #ddd;
+}
+
+.tab {
+  padding: 15px 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 14px;
+  position: relative;
+}
+
+.tab:hover {
+  background-color: #efefef;
+}
+
+.tab.active {
+  background-color: #fff;
+  border-bottom: 3px solid #0CA951;
+  color: #0CA951;
+}
+
+/* Color divider */
+.color-divider {
+  height: 5px;
+  background: linear-gradient(to right, #0CA951, #0CA951, #F09435);
+}
+
+/* Tab content */
+.tab-content {
+  padding: 30px;
+}
+
+/* Info Blocks */
+.info-blocks {
+  margin-bottom: 30px;
+}
+
+.info-row {
+  display: flex;
+  margin-bottom: 15px;
+}
+
+.info-block {
+  flex: 1;
+  padding: 15px;
+  background-color: #f9f9f9;
+  border-radius: 5px;
+  margin-right: 15px;
+  transition: all 0.3s ease;
+}
+
+.info-block:last-child {
+  margin-right: 0;
+}
+
+.info-block:hover {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.info-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: #666;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.info-value {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Personal Info Section */
+.section-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: #0CA951;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #eee;
+}
+
+.personal-info-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.info-card {
+  display: flex;
+  background-color: #f9f9f9;
+  border-radius: 5px;
+  padding: 15px;
+  transition: all 0.3s ease;
+}
+
+.info-card:hover {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.info-card-icon {
+  margin-right: 15px;
+  font-size: 24px;
+  color: #0CA951;
+  display: flex;
+  align-items: center;
+}
+
+.info-card-content {
+  flex-grow: 1;
+}
+
+.info-card-label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.info-card-value {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* History Tabs */
+.history-tabs {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.history-tabs .tab {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-right: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+
+.history-tabs .tab.active {
+  border-color: #0CA951;
+  border-bottom: 1px solid #0CA951;
+}
+
+/* History Table */
+.history-table-container {
+  overflow-x: auto;
+  margin-bottom: 30px;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.history-table th {
+  background-color: #f0f4f8;
+  padding: 12px 15px;
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 2px solid #ddd;
+  color: #0CA951;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.history-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #ddd;
+}
+
+.history-table tr:hover {
+  background-color: #f5f7fa;
+}
+
+.no-records {
+  text-align: center;
+  color: #888;
+  padding: 20px !important;
+  font-style: italic;
+}
+
+/* Career Timeline */
+.career-timeline {
+  margin-top: 40px;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 30px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #ddd;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 30px;
+}
+
+.timeline-marker {
+  position: absolute;
+  left: -39px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #0CA951;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.25);
+}
+
+.timeline-content {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.timeline-period {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0CA951;
+  margin-bottom: 5px;
+}
+
+.timeline-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.timeline-company {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.timeline-description {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #555;
+}
+
+/* Training Cards */
+.training-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+}
+
+.training-card {
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.training-card:hover {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
+}
+
+.training-card-header {
+  background-color: #f0f4f8;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.training-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0CA951;
+}
+
+.training-badge {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 50px;
+  font-weight: 500;
+}
+
+.training-badge.completed {
+  background-color: #e6f7ee;
+  color: #00a66c;
+}
+
+.training-badge.in-progress {
+  background-color: #e6f0ff;
+  color: #0CA951;
+}
+
+.training-badge.planned {
+  background-color: #fff0e6;
+  color: #ff6600;
+}
+
+.training-card-body {
+  padding: 15px;
+}
+
+.training-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+  font-size: 13px;
+  color: #666;
+}
+
+.training-meta > div {
+  display: flex;
+  align-items: center;
+}
+
+.training-meta i {
+  margin-right: 5px;
+  color: #0CA951;
+}
+
+.training-provider, .training-duration {
+  grid-column: span 1;
+}
+
+.training-period {
+  grid-column: span 2;
+}
+
+.training-description {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #555;
+  margin-bottom: 15px;
+}
+
+.training-skills {
+  margin-bottom: 15px;
+}
+
+.skills-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.skill-tag {
+  background-color: #e6f0ff;
+  color: #0CA951;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.training-certification {
+  display: flex;
+  align-items: center;
+  color: #00a66c;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.training-certification i {
+  margin-right: 5px;
+}
+
+/* EIA Appreciation colors */
+.appreciation-excellent {
+  color: #00a66c;
+  font-weight: 600;
+}
+
+.appreciation-good {
+  color: #0CA951;
+  font-weight: 600;
+}
+
+.appreciation-average {
+  color: #ff9900;
+  font-weight: 600;
+}
+
+.appreciation-needs-improvement {
+  color: #ff3300;
+  font-weight: 600;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+  .personal-info-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .training-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .databook-header {
+    flex-direction: column;
+    text-align: center;
+    padding: 15px;
+  }
+  
+  .logo-container, .year-container {
+    width: auto;
+    margin-bottom: 10px;
+  }
+  
+  .logo {
+    margin: 0 auto;
+  }
+  
+  .main-tabs {
+    flex-direction: column;
+  }
+  
+  .info-row {
+    flex-direction: column;
+  }
+  
+  .info-block {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+  
+  .personal-info-cards {
+    grid-template-columns: 1fr;
+  }
+}

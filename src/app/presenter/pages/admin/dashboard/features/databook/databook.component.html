@@ -1,0 +1,311 @@
+<div class="databook-container">
+  <!-- Header -->
+  <div class="databook-header">
+    <div class="logo-container">
+      <div class="logo">SiR</div>
+    </div>
+    <div class="title-container">
+      <h1 class="main-title">MON DATABOOK</h1>
+    </div>
+    <div class="year-container">
+      <div class="year">2025</div>
+    </div>
+  </div>
+  
+  <!-- Main navigation tabs -->
+  <div class="main-tabs">
+    <div class="tab" [class.active]="activeTab === 'infos'" (click)="setActiveTab('infos')">
+      <span>Mes Infos</span>
+    </div>
+    <div class="tab" [class.active]="activeTab === 'parcours'" (click)="setActiveTab('parcours')">
+      <span>Mon Parcours</span>
+    </div>
+    <div class="tab" [class.active]="activeTab === 'formation'" (click)="setActiveTab('formation')">
+      <span>Ma Formation</span>
+    </div>
+  </div>
+  
+  <!-- Mes Infos Content -->
+  <div class="tab-content" *ngIf="activeTab === 'infos'">
+    <div class="color-divider"></div>
+    
+    <!-- Info Blocks Section -->
+    <div class="info-blocks">
+      <div class="info-row">
+        <div class="info-block">
+          <div class="info-label">DIRECTION :</div>
+          <div class="info-value">{{ employeeData.direction }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">STRUCTURE 1 :</div>
+          <div class="info-value">{{ employeeData.structure1 }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">STRUCTURE 2 :</div>
+          <div class="info-value">{{ employeeData.structure2 }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">STRUCTURE 3 :</div>
+          <div class="info-value">{{ employeeData.structure3 }}</div>
+        </div>
+      </div>
+      
+      <div class="info-row">
+        <div class="info-block">
+          <div class="info-label">NOM ET PRENOMS :</div>
+          <div class="info-value">{{ employeeData.fullName }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">DATE DE NAISSANCE :</div>
+          <div class="info-value">{{ employeeData.birthDate }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">DATE D'EMBAUCHE :</div>
+          <div class="info-value">{{ employeeData.hireDate }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Mle :</div>
+          <div class="info-value">{{ employeeData.employeeId }}</div>
+        </div>
+      </div>
+      
+      <div class="info-row">
+        <div class="info-block">
+          <div class="info-label">FONCTION ACTUELLE :</div>
+          <div class="info-value">{{ employeeData.currentPosition }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">CATEGORIE ACTUELLE :</div>
+          <div class="info-value">{{ employeeData.currentCategory }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">AGE :</div>
+          <div class="info-value">{{ employeeData.age }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">ANCIENNETE :</div>
+          <div class="info-value">{{ employeeData.seniority }}</div>
+        </div>
+      </div>
+      
+      <div class="info-row">
+        <div class="info-block">
+          <div class="info-label">DEPUIS LE :</div>
+          <div class="info-value">{{ employeeData.positionSince }}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">DEPUIS LE :</div>
+          <div class="info-value">{{ employeeData.categorySince }}</div>
+        </div>
+        <div class="info-block"></div>
+        <div class="info-block"></div>
+      </div>
+    </div>
+
+    <div class="personal-info-section">
+      <div class="section-title">Informations personnelles</div>
+      <div class="personal-info-cards">
+        <div class="info-card">
+          <div class="info-card-icon">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <div class="info-card-content">
+            <div class="info-card-label">Email</div>
+            <div class="info-card-value">{{ personalData.email }}</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">
+            <i class="fas fa-phone"></i>
+          </div>
+          <div class="info-card-content">
+            <div class="info-card-label">Téléphone</div>
+            <div class="info-card-value">{{ personalData.phone }}</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">
+            <i class="fas fa-home"></i>
+          </div>
+          <div class="info-card-content">
+            <div class="info-card-label">Adresse</div>
+            <div class="info-card-value">{{ personalData.address }}</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">
+            <i class="fas fa-id-card"></i>
+          </div>
+          <div class="info-card-content">
+            <div class="info-card-label">Numéro de sécurité sociale</div>
+            <div class="info-card-value">{{ personalData.ssn }}</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">
+            <i class="fas fa-heart"></i>
+          </div>
+          <div class="info-card-content">
+            <div class="info-card-label">Situation matrimoniale</div>
+            <div class="info-card-value">{{ personalData.maritalStatus }}</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">
+            <i class="fas fa-child"></i>
+          </div>
+          <div class="info-card-content">
+            <div class="info-card-label">Nombre d'enfants</div>
+            <div class="info-card-value">{{ personalData.children }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+    <!-- Tabs for History -->
+    <div class="history-tabs">
+      <div class="tab" [class.active]="ofahistoryTab === 'historique-ofa'" (click)="setOFAHistoryTab('historique-ofa')">
+        <span>HISTORIQUE OFA</span>
+      </div>
+      <div class="tab" [class.active]="ofahistoryTab === 'historique-hors-ofa'" (click)="setOFAHistoryTab('historique-hors-ofa')">
+        <span>HISTORIQUE HORS OFA</span>
+      </div>
+    </div>
+    
+    <!-- History Table -->
+    <div class="history-table-container">
+      <table class="history-table" *ngIf="ofahistoryTab === 'historique-ofa'">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>DATE EFFET PROM</th>
+            <th>PROMOTION</th>
+            <th>DATE EFFET AUG</th>
+            <th>MONTANT AUGMENT.</th>
+            <th>TRAITEMENT MENSUEL</th>
+            <th>TRAITEMENT REEL</th>
+            <th>DATE EFFET GRATIF</th>
+            <th>TAUX GRATIF.</th>
+            <th>APPRECIAT° EIA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="historyRecordsOFA.length === 0">
+            <td colspan="10" class="no-records">Aucun historique trouvé</td>
+          </tr>
+          <tr *ngFor="let record of historyRecordsOFA; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ record.promotionDate }}</td>
+            <td>{{ record.promotion }}</td>
+            <td>{{ record.increaseDate }}</td>
+            <td>{{ record.increaseAmount }}</td>
+            <td>{{ record.monthlySalary }}</td>
+            <td>{{ record.actualSalary }}</td>
+            <td>{{ record.bonusDate }}</td>
+            <td>{{ record.bonusRate }}</td>
+            <td [ngClass]="getAppreciationClass(record.eiaAppreciation)">{{ record.eiaAppreciation }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table class="history-table" *ngIf="ofahistoryTab === 'historique-hors-ofa'">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>DATE EFFET PROM</th>
+            <th>PROMOTION</th>
+            <th>DATE EFFET AUG</th>
+            <th>MONTANT AUGMENT.</th>
+            <th>TRAITEMENT MENSUEL</th>
+            <th>TRAITEMENT REEL</th>
+            <th>DATE EFFET GRATIF</th>
+            <th>TAUX GRATIF.</th>
+            <th>APPRECIAT° EIA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="historyRecordsHorsOFA.length === 0">
+            <td colspan="10" class="no-records">Aucun historique trouvé</td>
+          </tr>
+          <tr *ngFor="let record of historyRecordsHorsOFA; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ record.promotionDate }}</td>
+            <td>{{ record.promotion }}</td>
+            <td>{{ record.increaseDate }}</td>
+            <td>{{ record.increaseAmount }}</td>
+            <td>{{ record.monthlySalary }}</td>
+            <td>{{ record.actualSalary }}</td>
+            <td>{{ record.bonusDate }}</td>
+            <td>{{ record.bonusRate }}</td>
+            <td [ngClass]="getAppreciationClass(record.eiaAppreciation)">{{ record.eiaAppreciation }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- Mon Parcours Content -->
+  <div class="tab-content" *ngIf="activeTab === 'parcours'">
+    <div class="color-divider"></div>
+    <div class="section-title">Évolution de carrière</div>
+    <div class="career-timeline">
+      <div class="timeline">
+        <div class="timeline-item" *ngFor="let exp of experiences">
+          <div class="timeline-marker"></div>
+          <div class="timeline-content">
+            <div class="timeline-period">{{ exp.period }}</div>
+            <div class="timeline-title">{{ exp.title }}</div>
+            <div class="timeline-company">{{ exp.company }}</div>
+            <div class="timeline-description">{{ exp.description }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Ma Formation Content -->
+  <div class="tab-content" *ngIf="activeTab === 'formation'">
+    <div class="color-divider"></div>
+    <div class="section-title">Formations suivies</div>
+    
+    <div class="training-cards">
+      <div class="training-card" *ngFor="let training of trainings">
+        <div class="training-card-header">
+          <div class="training-title">{{ training.title }}</div>
+          <div class="training-badge" [ngClass]="getTrainingStatusClass(training.status)">
+            {{ getTrainingStatusLabel(training.status) }}
+          </div>
+        </div>
+        <div class="training-card-body">
+          <div class="training-meta">
+            <div class="training-provider">
+              <i class="fas fa-university"></i>
+              <span>{{ training.provider }}</span>
+            </div>
+            <div class="training-period">
+              <i class="fas fa-calendar-alt"></i>
+              <span>{{ training.startDate }} - {{ training.endDate }}</span>
+            </div>
+            <div class="training-duration">
+              <i class="fas fa-clock"></i>
+              <span>{{ training.duration }}</span>
+            </div>
+          </div>
+          <div class="training-description">
+            {{ training.description }}
+          </div>
+          <div class="training-skills">
+            <div class="skills-title">Compétences acquises:</div>
+            <div class="skills-list">
+              <span class="skill-tag" *ngFor="let skill of training.skills">{{ skill }}</span>
+            </div>
+          </div>
+          <div class="training-certification" *ngIf="training.certificationObtained">
+            <i class="fas fa-certificate"></i>
+            <span>Certification obtenue</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
