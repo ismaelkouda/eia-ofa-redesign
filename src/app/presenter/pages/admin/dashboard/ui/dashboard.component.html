@@ -1,0 +1,69 @@
+<div class="container-fluid">
+  <div class="row size-column">
+    <div
+      class="col-xxl-12 box-col-12 d-flex justify-content-between align-items-center"
+    >
+      <h2>
+        <strong>{{ 'DASHBOARD.dashboardTitle' | translate }}</strong>
+      </h2>
+      <h2>
+        {{ 'DASHBOARD.lastUpdated' | translate }} :
+        {{ lastUpdated | date: 'yyyy-MM-dd HH:mm' }}
+      </h2>
+    </div>
+    <div class="col-xxl-12 box-col-12 mt-4">
+      <div class="row">
+        @if (isLoading) {
+          <div class="mt-4">
+            <ng-template #skeletonLoader>
+              <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
+            </ng-template>
+            <ng-container *ngTemplateOutlet="skeletonLoader"></ng-container>
+          </div>
+        } @else {
+          @for (stat of stats; track stat.legend) {
+            <div class="col-md-3 mb-3">
+              <app-stat-box
+                [count]="stat.count"
+                [legend]="stat.legend"
+                [cardBgColor]="stat.cardBgColor"
+                [cardBorderColor]="stat.cardBorderColor"
+                [legendColor]="stat.legendColor"
+                (click)="stat.onClick && stat.onClick()"
+                [countColor]="stat.countColor"
+                [icon]="stat.icon"
+              >
+              </app-stat-box>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<p-dialog
+  [(visible)]="displayDialog"
+  [modal]="true"
+  [style]="{ width: '100vw', height: '100vh' }"
+  [contentStyle]="{ height: 'calc(100% - 50px)', overflow: 'hidden' }"
+  [closable]="true"
+  [draggable]="true"
+  [resizable]="false"
+  (onHide)="closeDialog()"
+  [header]="modalHeader"
+>
+  @if (iframeUrl) {
+    <iframe
+      class="iframe-graph"
+      [src]="iframeUrl"
+      frameborder="0"
+      width="100%"
+    ></iframe>
+  } @else {
+    <div class="loader-container">
+      <div class="spinner"></div>
+    </div>
+  }
+</p-dialog>

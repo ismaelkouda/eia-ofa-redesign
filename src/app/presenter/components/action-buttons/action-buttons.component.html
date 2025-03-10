@@ -1,0 +1,23 @@
+<div class="btn-group">
+  <button
+    *ngFor="let button of buttons"
+    pButton
+    type="button"
+    [disabled]="button.disabled"
+    [icon]="button.icon"
+    [label]="button.label"
+    [class]="'p-button-rounded ' + button.styleClass"
+    (click)="onAction(button.action)"
+  ></button>
+  <p-splitButton
+    *ngIf="items && items.length > 0"
+    icon="pi pi-file-export"
+    severity="info"
+    class="p-button-lg"
+    (onClick)="save('info')"
+    label="Exporter"
+    [rounded]="true"
+    [model]="items"
+    [style]="{ 'border-radius': '0', height: '47px' }"
+  />
+</div>

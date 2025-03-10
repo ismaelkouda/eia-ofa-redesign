@@ -1,0 +1,33 @@
+.pagination {
+    margin: 0;
+}
+
+.pagination button {
+    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 47px;
+    height: 47px;
+    background-color: #fff;
+    border-radius: 25px;
+    color: #808692;
+    margin: 0 8px;
+    /*cursor: pointer;*/
+}
+
+.pagination button:not(:disabled):not(.active):hover {
+    background-color: #F3F4F6;
+    color: #555;
+}
+
+.pagination .active{
+    background-color: #111;
+    color: #fff;
+}
+
+.pagination .disable,
+.disable:hover {
+    // background-color: #f4f4f4;
+    color: #c3c3c3;
+}

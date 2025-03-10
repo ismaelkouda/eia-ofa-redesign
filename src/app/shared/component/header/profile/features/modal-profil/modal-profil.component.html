@@ -1,0 +1,157 @@
+<p-dialog
+  [header]="title"
+  [modal]="true"
+  [(visible)]="visible"
+  [style]="{ width: '50rem' }"
+  [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+  (onHide)="onHide()"
+>
+  <ng-template pTemplate="header">
+    <div class="inline-flex align-items-center justify-content-center gap-2">
+      <span
+        class="font-bold white-space-nowrap text-black"
+        style="font-size: 25px"
+      >
+        {{ title }}
+      </span>
+    </div>
+  </ng-template>
+  <form [formGroup]="form">
+    <div class="row mx-0">
+      <div class="col-12 col-lg-6 mb-3">
+        <app-input-type
+          type="input"
+          [disabled]="true"
+          labelText="Matricule"
+          [value]="matricule"
+        ></app-input-type>
+      </div>
+
+      <div class="col-12 col-lg-6 mb-3">
+        <app-input-type
+          type="input"
+          [disabled]="true"
+          labelText="Adresse e-mail"
+          [value]="email"
+        ></app-input-type>
+      </div>
+      <div class="col-12 col-lg-6 mb-3">
+        <label>Civilité <span class="ms-1">*</span></label>
+        <p-dropdown
+          [options]="civilities"
+          [filter]="true"
+          [showClear]="true"
+          formControlName="civilite"
+          placeholder="Sélectionner"
+          [style]="{
+            width: '100%',
+          }"
+        >
+          <ng-template pTemplate="selectedItem" let-selectedOption>
+            <div class="flex align-items-center gap-2">
+              <div>
+                {{ selectedOption }}
+              </div>
+            </div>
+          </ng-template>
+        </p-dropdown>
+        <div
+          class="text text-danger mt-2"
+          *ngIf="
+            form.controls['civilite'].touched &&
+            form.controls['civilite'].hasError('required')
+          "
+        >
+          {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6 mb-3">
+        <label>Nom <span class="ms-1">*</span></label>
+        <input class="form-control w-100" type="text" formControlName="nom" />
+        <div
+          class="text text-danger mt-2"
+          *ngIf="
+            form.controls['nom'].touched &&
+            form.controls['nom'].hasError('required')
+          "
+        >
+          {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+        </div>
+      </div>
+
+      <div class="col-12 mb-3">
+        <label>Prénom(s) <span class="ms-1">*</span></label>
+        <input
+          class="form-control w-100"
+          type="text"
+          formControlName="prenoms"
+        />
+        <div
+          class="text text-danger mt-2"
+          *ngIf="
+            form.controls['prenoms'].touched &&
+            form.controls['prenoms'].hasError('required')
+          "
+        >
+          {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6 mb-3">
+        <label>Contact <span class="ms-1">*</span></label>
+        <input
+          class="form-control w-100"
+          type="text"
+          formControlName="contacts"
+        />
+        <div
+          class="text text-danger mt-2"
+          *ngIf="
+            form.controls['contacts'].touched &&
+            form.controls['contacts'].hasError('required')
+          "
+        >
+          {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6 mb-3">
+        <label>Date de naissance <span class="ms-1">*</span></label>
+        <p-calendar
+          [iconDisplay]="'input'"
+          [showIcon]="true"
+          appendTo="body"
+          formControlName="dateNaissance"
+          inputId="icondisplay"
+          [style]="{
+            width: '100%',
+            height: '48px',
+          }"
+        />
+        <div
+          class="text text-danger mt-2"
+          *ngIf="
+            form.controls['dateNaissance'].touched &&
+            form.controls['dateNaissance'].hasError('required')
+          "
+        >
+          {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+        </div>
+      </div>
+    </div>
+  </form>
+  <ng-template pTemplate="footer">
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        pButton
+        [icon]="isLoading ? 'pi pi-spin pi-spinner': ''"
+        label="Modifier"
+        type="button"
+        [disabled]="!form.valid || isLoading"
+        class="p-button-lg p-button-rounded btn-success text-white"
+        (click)="updateProfile()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

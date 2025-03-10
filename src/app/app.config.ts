@@ -1,0 +1,33 @@
+import { ApplicationConfig, importProvidersFrom } from '@angular/core';
+import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
+import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { HttpClient, provideHttpClient, withInterceptors, withInterceptorsFromDi } from '@angular/common/http';
+import { routes } from './app.routes';
+import { LoadingBarHttpClientModule } from '@ngx-loading-bar/http-client';
+import { AuthInterceptor } from './core/services/auth.interceptor';
+
+export function HttpLoaderFactory(http: HttpClient) {
+  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+}
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideAnimations(),
+    provideHttpClient(withInterceptorsFromDi(), withInterceptors([AuthInterceptor])),
+    provideRouter(routes),
+    importProvidersFrom(
+      LoadingBarHttpClientModule,
+      TranslateModule.forRoot({
+        loader: {
+          provide: TranslateLoader,
+          useFactory: HttpLoaderFactory,
+          deps: [HttpClient]
+        }
+      })
+    )
+  ]
+};
+
+

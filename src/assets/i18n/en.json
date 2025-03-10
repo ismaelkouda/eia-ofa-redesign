@@ -1,0 +1,15 @@
+{
+    "LOGIN": {
+      "TITLE": "Sign in to account",
+      "SUBTITLE": "Enter your email & password to login",
+      "EMAIL": "Email Address",
+      "EMAIL_PLACEHOLDER": "app@yourmail.com",
+      "EMAIL_REQUIRED": "Email is required",
+      "EMAIL_INVALID": "Invalid Email",
+      "PASSWORD": "Password",
+      "PASSWORD_PLACEHOLDER": "*********",
+      "PASSWORD_REQUIRED": "Password is required",
+      "SUBMIT": "Login"
+    }
+}
+  

@@ -1,0 +1,51 @@
+<li class="profile-nav onhover-dropdown" (click)="open()">
+  <div class="media profile-media">
+    <span class="user-initials-circle-dropdown">{{
+      getUserInitials(fullname)
+    }}</span>
+    <div class="media-body d-xxl-block d-none box-col-none">
+      <div class="d-flex align-items-center gap-2">
+        <span>{{ fullname }}</span
+        ><i class="middle fa fa-angle-down"> </i>
+      </div>
+      <p class="mb-0 font-roboto">{{ userEmail }}</p>
+    </div>
+  </div>
+  <ul
+    class="profile-dropdown onhover-show-div w-200"
+    [ngClass]="{ active: show == true }"
+  >
+    <li>
+      <a href="javascript:void(0)">
+        <app-feathericon [icon]="'user'"></app-feathericon>
+        <span (click)="showDialog('profile')">{{
+          'PROFILE.MY_ACCOUNT' | translate
+        }}</span>
+      </a>
+    </li>
+    <li>
+      <a href="javascript:void(0)">
+        <app-feathericon [icon]="'lock'"></app-feathericon>
+        <span (click)="showDialog('password')">{{ 'Mot de passe' | translate }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="btn btn-pill btn-outline-primary btn-sm" (click)="signOut()">
+        {{ 'PROFILE.LOGOUT' | translate }}
+      </a>
+    </li>
+  </ul>
+</li>
+
+<app-modal-profil
+  [visible]="visibleDialogs.profile"
+  (closeDialog)="visibleDialogs.profile = $event"
+  title="Modifier mon profil"
+></app-modal-profil>
+
+<app-modal-password
+  [visible]="visibleDialogs.password"
+  (closeDialog)="visibleDialogs.password = $event"
+  (onSubmit)="signOut()"
+  title="Modifier mon mot de passe"
+></app-modal-password>

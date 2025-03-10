@@ -1,0 +1,45 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card card-custom-size">
+        <div class="card-body text-center">
+          <h2><strong>{{ bodyTitle }}</strong></h2>
+          <br />
+          <img [src]="imageSrc" alt="Dynamic Image" class="centered-image" />
+          <button
+            pButton
+            [label]="buttonLabel"
+            type="button"
+            class="p-button-rounded btn-primary text-white"
+            (click)="openDialog()"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <p-dialog
+    [(visible)]="displayDialog"
+    [modal]="true"
+    [style]="{ width: '100vw', height: '100vh' }"
+    [contentStyle]="{ height: 'calc(100% - 50px)', overflow: 'hidden' }"
+    [closable]="true"
+    [draggable]="true"
+    [resizable]="false"
+    (onHide)="closeDialog()"
+    [header]="modalHeader"
+  >
+    @if (iframeUrl) {
+      <iframe
+      class="iframe-graph"
+      [src]="iframeUrl"
+      frameborder="0"
+      width="100%"
+    ></iframe>
+    } @else {
+      <div class="loader-container">
+        <div class="spinner"></div>
+      </div>
+    }
+  </p-dialog>

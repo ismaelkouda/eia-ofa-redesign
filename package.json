@@ -1,0 +1,103 @@
+{
+  "name": "hr-perf",
+  "description": "Centralisez et digitalisez l'évaluation des talents, mesurez le climat social et prenez des décisions stratégiques grâce à nos tableaux de bord personnalisables, adaptés aux besoins spécifiques de votre entreprise.",
+  "author": "IMAKO",
+  "version": "2.0.0",
+  "scripts": {
+    "set-env": "node set-env.js",
+    "start:dev": "npm run set-env -- dev && ng serve --host 0.0.0.0  --port 5763",
+    "start:prod": "npm run set-env -- prod && ng serve --host 0.0.0.0",
+    "build:dev": "npm run set-env -- dev && ng build",
+    "build:prod": "npm run set-env -- prod && ng build --configuration=production",
+    "test": "ng test",
+    "compodoc": "npx compodoc -p tsconfig.json -s",
+    "compodoc:build": "npx compodoc -p tsconfig.json",
+    "test:coverage": "ng test --code-coverage",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.js": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.json": [
+      "prettier --write"
+    ],
+    "*.md": [
+      "prettier --write"
+    ]
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged"
+    }
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/animations": "^18.2.8",
+    "@angular/common": "^18.2.8",
+    "@angular/compiler": "^18.2.8",
+    "@angular/core": "^18.2.8",
+    "@angular/forms": "^18.2.8",
+    "@angular/google-maps": "^17.3.10",
+    "@angular/localize": "^18.2.8",
+    "@angular/platform-browser": "^18.2.8",
+    "@angular/platform-browser-dynamic": "^18.2.8",
+    "@angular/router": "^18.2.8",
+    "@fortawesome/angular-fontawesome": "^0.15.0",
+    "@fortawesome/free-solid-svg-icons": "^6.6.0",
+    "@ng-bootstrap/ng-bootstrap": "^17.0.1",
+    "@ngx-loading-bar/core": "^7.0.0",
+    "@ngx-loading-bar/http-client": "^7.0.0",
+    "@ngx-translate/core": "^15.0.0",
+    "@ngx-translate/http-loader": "^8.0.0",
+    "@types/feather-icons": "^4.29.4",
+    "bcryptjs": "^2.4.3",
+    "bootstrap": "^5.3.3",
+    "calendar-utils": "^0.10.4",
+    "date-fns": "^3.6.0",
+    "dropzone": "6.0.0-beta.2",
+    "exceljs": "^4.4.0",
+    "feather-icons": "^4.29.2",
+    "file-saver": "^2.0.5",
+    "idb": "8.0.0",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4",
+    "leaflet": "^1.9.4",
+    "ngx-skeleton-loader": "^9.0.0",
+    "notyf": "^3.10.0",
+    "primeicons": "^7.0.0",
+    "primeng": "^17.18.11",
+    "rxjs": "~7.8.1",
+    "sweetalert2": "^11.14.5",
+    "tslib": "^2.8.0",
+    "wrapper": "^0.1.0",
+    "xlsx": "^0.18.5",
+    "zone.js": "~0.14.10"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^18.2.9",
+    "@angular/cli": "^18.2.9",
+    "@angular/compiler-cli": "^18.2.8",
+    "@commitlint/cli": "^19.5.0",
+    "@commitlint/config-conventional": "^19.5.0",
+    "@types/file-saver": "^2.0.7",
+    "@types/jasmine": "~5.1.4",
+    "@types/jspdf": "^2.0.0",
+    "eslint": "^9.12.0",
+    "husky": "^9.1.6",
+    "jasmine-core": "~5.1.2",
+    "karma": "~6.4.4",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.1",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "lint-staged": "^15.2.10",
+    "prettier": "^3.3.3",
+    "typescript": "~5.4.5"
+  }
+}

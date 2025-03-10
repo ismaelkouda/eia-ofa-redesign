@@ -1,0 +1,12 @@
+<p-fileUpload
+  name="demo[]"
+  url="https://www.primefaces.org/cdn/api/upload.php"
+  (onSelect)="handleFileSelect($event)"
+  (onRemove)="handleRemove($event)"
+  [multiple]="true"
+  accept="image/*"
+  maxFileSize="1000000"
+  chooseLabel="Choisir"
+  cancelLabel="Annuler"
+  [showUploadButton]="false"
+/>

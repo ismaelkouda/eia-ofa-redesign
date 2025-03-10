@@ -1,0 +1,69 @@
+.badge-success {
+    background-color: #4caf50;
+    color: white;
+    padding: 0.25em 0.5em;
+    border-radius: 0.25rem;
+    font-size: 0.875em;
+  }
+
+    .alerte {
+      color: white;
+      padding: 0.30em 0.6em;
+      border-radius: 0.4rem;
+      font-size: 0.855em;
+      font-weight: 600;
+    }
+  
+  .p-button-info {
+    margin-right: 0.5rem;
+  }
+
+  .fs-md {
+    font-size: 18px !important;
+  }
+
+  .d {
+    display: none;
+  }
+  .w-200 {
+    width: 200px;
+  }
+
+.custom-table {
+  font-size: 14px;
+}
+
+.custom-table th {
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+.custom-table td {
+  vertical-align: middle;
+}
+
+.custom-table td, .custom-table th {
+  padding: 8px 12px;
+}
+
+.bg-danger {
+ background-color: #E74C3C !important;
+ font-size: 18px !important;
+}
+
+.custom-tooltip {
+  color: #4caf50 !important;
+}
+
+.center-item {
+  display: flex;
+  justify-content: center
+}
+
+
+.custom-table .empty-message {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}

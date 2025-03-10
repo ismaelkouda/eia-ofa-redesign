@@ -1,0 +1,50 @@
+@if (data.length > 0) {
+<div class="pagination d-flex justify-content-end align-items-center">
+  <div class="d-flex">
+    <button
+      (click)="goToPage(1)"
+      [disabled]="currentPage === 1"
+      [class.disable]="currentPage === 1"
+    >
+      <i class="pi pi-angle-double-left"></i>
+    </button>
+    <button
+      (click)="goToPreviousPage()"
+      [disabled]="currentPage === 1"
+      [class.disable]="currentPage === 1"
+    >
+      <i class="pi pi-angle-left"></i>
+    </button>
+    @for (page of getPagesToShow(); track page) {
+    <ng-container>
+      @if(type(page)) {
+      <button
+        (click)="goToPage(page)"
+        class="button-page"
+        [class.active]="currentPage === page"
+      >
+        {{ page }}
+      </button>
+      } @else {
+      {{ page }}
+      }
+    </ng-container>
+    }
+
+    <button
+      (click)="goToNextPage()"
+      [disabled]="currentPage === totalPages"
+      [class.disable]="currentPage === totalPages"
+    >
+      <i class="pi pi-angle-right"></i>
+    </button>
+    <button
+      (click)="goToPage(totalPages)"
+      [disabled]="currentPage === totalPages"
+      [class.disable]="currentPage === totalPages"
+    >
+      <i class="pi pi-angle-double-right"></i>
+    </button>
+  </div>
+</div>
+}

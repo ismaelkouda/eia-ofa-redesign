@@ -1,0 +1,13 @@
+.pt-31 {
+    padding-top: 31px;
+}
+
+.bottom-2 {
+    bottom: 2px;
+}
+
+@media (max-width: 900px) {
+    .pt-31 {
+            padding-top: 0;
+    }
+}

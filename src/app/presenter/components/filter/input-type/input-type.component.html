@@ -1,0 +1,84 @@
+<label *ngIf="labelText !== ''"
+  >{{ labelText }} <span *ngIf="required" class="ms-1">*</span></label
+>
+@if (type == 'input') {
+  <input
+    type="text"
+    [class.text-center]="textCenter"
+    pInputText
+    class="form-control"
+    [placeholder]="placeholder"
+    (ngModelChange)="triggerFunction()"
+    [(ngModel)]="value"
+    [disabled]="disabled"
+  />
+} @else if (type == 'date') {
+  <p-calendar
+    [iconDisplay]="'input'"
+    [showIcon]="true"
+    [(ngModel)]="value"
+    (ngModelChange)="triggerFunction()"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    inputId="icondisplay"
+    [style]="{
+      width: '100%',
+      height: '48px'
+    }"
+  />
+} @else if (type == 'radio-button') {
+  <div class="d-flex flex-wrap gap-3 ms-2">
+    <div class="d-flex align-items-center gap-2">
+      @for (button of radioButtonData; track button.value; let i = $index) {
+        <p-radioButton
+          [name]="button.name"
+          [value]="button.value"
+          [(ngModel)]="button.ngModel"
+          [inputId]="'ingredient' + i"
+        />
+        <label [for]="'ingredient' + i" class="mt-2">
+          {{ button.label }}
+        </label>
+      }
+    </div>
+  </div>
+} @else if (type == 'number') {
+  <input
+    type="number"
+    [class.text-center]="textCenter"
+    pInputText
+    (ngModelChange)="triggerFunction()"
+    class="form-control"
+    [placeholder]="placeholder"
+    [(ngModel)]="value"
+    [disabled]="disabled"
+  />
+} @else {
+  <p-dropdown
+    [options]="data"
+    [optionLabel]="optionFilterLabel"
+    [filter]="true"
+    [(ngModel)]="value"
+    (ngModelChange)="triggerFunction()"
+    [filterBy]="optionFilterLabel"
+    [showClear]="true"
+    [placeholder]="placeholder"
+    [style]="{
+      width: '100%',
+    }"
+  >
+    <ng-template pTemplate="selectedItem" let-selectedOption>
+      <div class="flex align-items-center gap-2">
+        <div>
+          {{
+            selectedOption[optionFilterLabel] ??
+            selectedOption.nom ??
+              selectedOption.secteurCode ??
+              selectedOption.prenoms ??
+              selectedOption.label
+          }}
+        </div>
+      </div>
+    </ng-template>
+  </p-dropdown>
+}

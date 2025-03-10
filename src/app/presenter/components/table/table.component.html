@@ -1,0 +1,194 @@
+<p-table
+  class="custom-table"
+  [value]="filteredData"
+  [responsiveLayout]="'scroll'"
+  [totalRecords]="totalRecords"
+  [globalFilterFields]="globalFilterFields"
+  [(selection)]="selectedArray"
+  [dataKey]="dataKey"
+  (selectionChange)="onSelect($event)"
+  sortMode="multiple"
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th class="text-center" style="width: 50px">#</th>
+      @if (showSort) {
+        <th
+          *ngFor="let col of columns"
+          pSortableColumn="{{ col.field }}"
+          [ngClass]="{ 'text-center': col.centerAlign }"
+          [style.width]="col.width && col.width + 'px'"
+        >
+          {{ col.header }}
+          <p-sortIcon field="{{ col.field }}"></p-sortIcon>
+        </th>
+      } @else {
+        <th
+          *ngFor="let col of columns"
+          [ngClass]="{ 'text-center': col.centerAlign }"
+          [style.width]="col.width && col.width + 'px'"
+        >
+          {{ col.header }}
+        </th>
+      }
+      <th
+        *ngIf="
+          actionButtons.length > 0 ||
+          (data.length > 0 && data[0]?.actions) ||
+          addAction
+        "
+        [hidden]="checkboxExist"
+        class="text-center"
+        [style.width]="widthColumnAction && widthColumnAction + 'px'"
+      >
+        Actions
+      </th>
+      <th *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }">
+        <p-tableHeaderCheckbox />
+      </th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row let-i="rowIndex">
+    <tr>
+      <td
+        *ngIf="showEmptyMessage"
+        class="empty-message"
+        [attr.colspan]="columns.length + 1"
+      >
+        AUCUNE DONNEE
+      </td>
+      <td class="text-center">{{ i + 1 }}</td>
+
+      <td
+        *ngFor="let col of columns"
+        [ngClass]="{
+          'text-center': col.centerAlign,
+          'py-3': addPadding,
+          'fs-md': col.textMd,
+        }"
+      >
+        <div class="center-item" *ngIf="col.isButton">
+          <button
+            pButton
+            [label]="'Visualiser' + ' (' + row[col.field] + ')'"
+            type="button"
+            class="p-button-rounded btn-blue text-white"
+            (click)="triggerFunction(row)"
+          ></button>
+        </div>
+        <div class="center-item d-flex gap-2" *ngIf="col.isDoubleButton">
+          <button
+            pButton
+            [label]="'Visualiser' + ' (' + row[col.field] + ')'"
+            type="button"
+            class="p-button-rounded btn-blue text-white"
+            (click)="col.viewFunction!(row)"
+          ></button>
+          <button
+            pButton
+            label=""
+            icon="pi pi-arrow-right-arrow-left"
+            styleClass="p-button p-button-info p-button-sm p-button-rounded"
+            (click)="col.affectFunction!(row)"
+          ></button>
+        </div>
+        <app-badge *ngIf="col.isBadge" [status]="row[col.field]"></app-badge>
+        <span
+          class="alerte bg-danger"
+          *ngIf="
+            stateEffectiveCo &&
+            row['declencheur'] == col.alert &&
+            row['alerte'] == 'oui'
+          "
+        >
+          {{ row[col.field] }}
+        </span>
+        <ng-container
+          *ngIf="
+            col.displayFields && col.displayFields.length;
+            else singleField
+          "
+        >
+          <span *ngFor="let field of col.displayFields; let last = last">
+            @if (getNestedValue(row, field) != null) {
+              @if (containsValue(field)) {
+                {{ '[' + getNestedValue(row, field) + ']' }}
+              } @else {
+                {{ getNestedValue(row, field) }}
+              }
+            }
+          </span>
+        </ng-container>
+        <ng-template #singleField>
+          <span
+            [hidden]="
+              col.isBadge ||
+              col.isButton ||
+              col.isDoubleButton ||
+              (stateEffectiveCo &&
+                row['declencheur'] == col.alert &&
+                row['alerte'] == 'oui')
+            "
+          >
+            {{ getFormattedValue(row, col) }}
+          </span>
+        </ng-template>
+      </td>
+
+      <td *ngIf="actionButtons.length > 0" class="text-center">
+        <ng-container *ngFor="let button of actionButtons">
+          <button
+            pButton
+            tooltipClass="custom-tooltip"
+            placement="bottom"
+            [ngbTooltip]="button.tooltipLabel"
+            type="button"
+            [icon]="button.icon"
+            [label]="button.label"
+            [class]="button.styleClass"
+            (click)="button.callback(row)"
+          ></button>
+        </ng-container>
+      </td>
+      <td *ngIf="row.actions?.length > 0" class="text-center">
+        <ng-container *ngFor="let button of row.actions">
+          <button
+            pButton
+            tooltipClass="custom-tooltip"
+            placement="bottom"
+            [ngbTooltip]="button.tooltipLabel"
+            type="button"
+            [icon]="button.icon"
+            [label]="button.label"
+            [class]="button.styleClass"
+            (click)="button.callback(row)"
+          ></button>
+        </ng-container>
+      </td>
+      <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }">
+        <p-tableCheckbox [value]="row" />
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td [attr.colspan]="columns.length + 2">
+        <app-empty-data></app-empty-data>
+      </td>
+    </tr>
+  </ng-template>
+
+  @if (pagination && filteredData.length > 0) {
+    <ng-template pTemplate="summary">
+      <app-pagination
+        [itemsPerPage]="paginationItems.perPage"
+        [currentPage]="paginationItems.currentPage"
+        [totalPages]="paginationItems.lastPage"
+        (currentPageChange)="onCurrentPageChange($event)"
+        [data]="data"
+      ></app-pagination>
+    </ng-template>
+  }
+</p-table>
