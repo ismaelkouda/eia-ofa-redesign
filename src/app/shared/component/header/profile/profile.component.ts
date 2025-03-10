@@ -62,16 +62,7 @@ export class ProfileComponent implements OnInit {
   }
 
   signOut() {
-    this.isLoading = true;
-    this.authService.signOut().subscribe({
-      next: () => {
-        this.isLoading = false;
-      },
-      error: (err) => {
-        console.error('Erreur de requête', err);
-        this.isLoading = false;
-      }
-    });
+
   }
 
   getUserInitials(fullName: string): string {

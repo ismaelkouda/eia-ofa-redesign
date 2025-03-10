@@ -1,211 +1,496 @@
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subscription, interval } from 'rxjs';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { Application, ApplicationService } from '../data-access/services/dashboard.service';
+import { AuthService, User } from 'src/app/application/services/auth/auth.service';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { DomSanitizer, Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
-import { StatBoxComponent } from 'src/app/shared/component/stat-box/stat-box.component';
-import { DashboardService } from '../data-access/services/dashboard.service';
-import { Dashboard } from '../data-access/interfaces/dashboard';
-import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
-import { DialogModule } from 'primeng/dialog';
-import { StorageService } from '@core/services/storage.service';
+import { Title } from '@angular/platform-browser';
 
-interface Statistic {
-  count: number;
-  legend: string;
-  cardBgColor: string;
-  cardBorderColor: string;
-  legendColor: string;
-  countColor: string;
-  icon: 'agents' | 'recruitment' | 'generalTotal' | 'hsk3' | 'hsk2' | 'dhc' | 'operationMvts' | 'commercialMvts';
-  onClick?: () => void;
+interface WindowSize {
+  width: number;
+  height: number;
 }
 
+interface WindowPosition {
+  x: number;
+  y: number;
+}
+
+interface AppWindow {
+  id: number;
+  app: Application;
+  isActive: boolean;
+  isMinimized: boolean;
+  isMaximized: boolean;
+  position: WindowPosition;
+  size: WindowSize;
+  previousSize?: WindowSize;
+  previousPosition?: WindowPosition;
+  innerWidth?: number; // Ajoutez cette propriété
+  innerHeight?: number; // Ajoutez cette propriété
+}
+
+interface UserOption {
+  name: string;
+  icon: string;
+  action?: () => void;
+}
+
+interface Notification {
+  id: number;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'error';
+  date: Date;
+  read: boolean;
+}
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [
-    CommonModule,
-    DialogModule,
-    StatBoxComponent,
-    TranslateModule,
-    NgxSkeletonLoaderModule
-  ],
+  imports: [CommonModule],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
-export class DashboardComponent implements OnInit {
-  dashboardData: Dashboard = {
-    totalSecteurs: 0,
-    effectifGlobal: 0,
-    effectifCO: 0,
-    casEnSurEffectifs: 0,
-    totalCaseVides: 0,
-    totalBesoinCOAlertes: 0,
-    totalOTRecrutesPourCO: 0,
-    totalOTFormationsPourCO: 0
-  }
-  isLoading: boolean = true;
-  stats: Statistic[] = [];
-  lastUpdated: Date = new Date();
-  displayDialog: boolean = false;
-  modalHeader: string;
-  iframeUrl: any | null = null;
+export class DashboardComponent implements OnInit, OnDestroy {
+  // Applications
+  applications: Application[] = [];
+  
+  // User information
+  currentUser: User | null = null;
+  
+  // Notifications
+  notifications: Notification[] = [];
+  showNotifications = false;
+  
+  // User menu options
+  userOptions: UserOption[] = [
+    { name: 'Profil', icon: 'fas fa-user', action: () => this.openUserProfile() },
+    { name: 'Paramètres', icon: 'fas fa-cog' },
+    { name: 'Aide', icon: 'fas fa-question-circle' },
+    { name: 'Déconnexion', icon: 'fas fa-sign-out-alt', action: () => this.logout() }
+  ];
+
+  // Open windows
+  openWindows: AppWindow[] = [];
+  
+  // User menu state
+  showUserMenu: boolean = false;
+  
+  // Current time and date
+  currentTime: string = '';
+  currentDate: string = '';
+  
+  // User info
+  lastLogin: string = '';
+  passwordValidTo: string = '';
+  
+  // Weather data (exemple de données simulées)
+  weatherInfo = {
+    location: 'Abidjan',
+    temperature: 28,
+    condition: 'Ensoleillé',
+    humidity: 75,
+    icon: 'fas fa-sun'
+  };
+  
+  // Window dragging
+  private draggingWindow: number | null = null;
+  private dragOffset = { x: 0, y: 0 };
+  
+  // Time subscription
+  private timeSubscription?: Subscription;
+
+  showLogoutConfirmation = false;
+
   constructor(
-    private route: ActivatedRoute, private sanitizer: DomSanitizer,
-    private router: Router, private storageService: StorageService, private title: Title,
-    private dashboardService: DashboardService
-  ) { }
+    private router: Router,
+    private applicationService: ApplicationService,
+    private authService: AuthService,
+    private title: Title
+  ) {}
 
-  ngOnInit() {
-    this.loadDashboardDatas();
-
-    this.route.data.subscribe(data => {
-      this.title.setTitle(data['title']);
+  ngOnInit(): void {
+    this.title.setTitle('Mon espace - HR-Perf centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.')
+    // Get current user information
+    this.currentUser = this.authService.getCurrentUser();
+    
+    // Load applications based on user profile
+    this.loadApplications();
+    
+    // Generate fake notifications
+    this.generateFakeNotifications();
+    
+    // Set user info
+    if (this.currentUser?.lastLogin) {
+      this.lastLogin = format(new Date(this.currentUser.lastLogin), 'dd/MM/yyyy HH:mm', { locale: fr });
+    } else {
+      const now = new Date();
+      this.lastLogin = format(now, 'dd/MM/yyyy HH:mm', { locale: fr });
+    }
+    
+    this.passwordValidTo = format(
+      new Date(new Date().getTime() + 90 * 24 * 60 * 60 * 1000), 
+      'dd/MM/yyyy',
+      { locale: fr }
+    );
+    
+    // Update time every second
+    this.updateDateTime();
+    this.timeSubscription = interval(1000).subscribe(() => {
+      this.updateDateTime();
     });
   }
 
-  private initData() {
-    return [
-      {
-        count: this.dashboardData.totalSecteurs,
-        legend: 'Secteurs',
-        cardBgColor: '#e8f4fc',
-        cardBorderColor: '#1976d2',
-        legendColor: '#0d47a1',
-        countColor: '#1976d2',
-        onClick: () => this.router.navigate(['/organizational-structure/sectors']),
-        icon: 'hsk2' as const
-      },
-      {
-        count: this.dashboardData.effectifGlobal,
-        legend: 'Opérateurs',
-        cardBgColor: '#f3e5f5',
-        cardBorderColor: '#9c27b0',
-        legendColor: '#7b1fa2',
-        countColor: '#9c27b0',
-        onClick: () => this.router.navigate(['/human-capital-operators/agent-operators']),
-        icon: 'hsk3' as const
-      },
-      {
-        count: this.dashboardData.effectifCO,
-        legend: 'Effectifs CO',
-        cardBgColor: '#e0f7fa',
-        cardBorderColor: '#00838f',
-        legendColor: '#006064',
-        countColor: '#00838f',
-        onClick: () => this.router.navigate(['/human-capital-operators/state-effective-co']),
-        icon: 'hsk3' as const
-      },
-      {
-        count: this.dashboardData.casEnSurEffectifs,
-        legend: 'Cas de sureffectifs',
-        cardBgColor: '#fff3e0',
-        cardBorderColor: '#f57c00',
-        legendColor: '#e65100',
-        countColor: '#f57c00',
-        onClick: () => this.openDialog('cases-vides', 'Cas de sureffectifs'),
-        icon: 'hsk3' as const
-      },
-      {
-        count: this.dashboardData.totalCaseVides,
-        legend: 'Cases vides',
-        cardBgColor: '#f1f8e9',
-        cardBorderColor: '#689f38',
-        legendColor: '#33691e',
-        countColor: '#689f38',
-        onClick: () => this.openDialog('cases-vides', 'Cases vides'),
-        icon: 'hsk3' as const
-      },
-      {
-        count: this.dashboardData.totalBesoinCOAlertes,
-        legend: 'Besoins CO alertés',
-        cardBgColor: '#ede7f6',
-        cardBorderColor: '#5e35b1',
-        legendColor: '#311b92',
-        countColor: '#5e35b1',
-        onClick: () => this.openDialog('besoins-co', 'Besoins CO alertés'),
-        icon: 'hsk3' as const
-      },
-      {
-        count: this.dashboardData.totalOTRecrutesPourCO,
-        legend: 'OT recrutés pour CO',
-        cardBgColor: '#e8eaf6',
-        cardBorderColor: '#3949ab',
-        legendColor: '#1a237e',
-        countColor: '#3949ab',
-        onClick: () => this.openDialog('ot-recrutes', 'OT recrutés pour CO'),
-        icon: 'hsk3' as const
-      },
-      {
-        count: this.dashboardData.totalOTFormationsPourCO,
-        legend: 'OT en formation pour CO',
-        cardBgColor: '#ffebee',
-        cardBorderColor: '#d32f2f',
-        legendColor: '#b71c1c',
-        countColor: '#d32f2f',
-        onClick: () => this.openDialog('ot-formations', 'OT en formation pour CO'),
-        icon: 'hsk3' as const
-      }
-    ];
-  }
-
-
-  private loadDashboardDatas(): void {
-    this.dashboardService.loadDashboardDatas().subscribe({
-      next: (result) => {
-        if (!result.error && result.data) {
-          this.dashboardData = result.data;
-          this.stats = this.initData();
-          this.isLoading = false;
-        }
-      },
-      error: (err) => {
-        console.error('Erreur de requête', err);
-        this.isLoading = false;
-      }
-    });
-  }
-
-  openDialog(categ: string, legend: string) {
-    switch(categ) {
-      case 'besoins-co': {
-        this.displayDialog = true;
-        this.modalHeader =  legend;
-        this.storageService.getData('besoinsCOAlertes').then((value)=> {
-          this.iframeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(value);
-        });
-        break;
-      }
-      case 'cases-vides': {
-        this.displayDialog = true;
-        this.modalHeader =  legend;
-        this.storageService.getData('effectifsDesCases').then((value)=> {
-          this.iframeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(value);
-        });
-        break;
-      }
-      case 'ot-recrutes': {
-        this.displayDialog = true;
-        this.modalHeader =  legend;
-        this.storageService.getData('suiviDossierFormationsUrl').then((value)=> {
-          this.iframeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(value);
-        });
-        break;
-      }
-      case 'ot-formations': {
-        this.displayDialog = true;
-        this.modalHeader =  legend;
-        this.storageService.getData('suiviDossierFormationsUrl').then((value)=> {
-          this.iframeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(value);
-        });
-        break;
-      }
+  ngOnDestroy(): void {
+    if (this.timeSubscription) {
+      this.timeSubscription.unsubscribe();
     }
   }
 
-  closeDialog() {
-    this.displayDialog = false;
+  // Load applications based on user profile
+  loadApplications(): void {
+    this.applicationService.getApplicationsForCurrentProfile().subscribe(apps => {
+      this.applications = apps;
+    });
+  }
+
+  // Generate fake notifications
+  generateFakeNotifications(): void {
+    if (this.currentUser?.profile === 'vch') {
+      this.notifications = [
+        {
+          id: 1,
+          title: 'Nouvelle candidature',
+          message: `${this.getRandomName()} a postulé au poste de Développeur Frontend`,
+          type: 'info',
+          date: new Date(new Date().getTime() - 30 * 60 * 1000),
+          read: false
+        },
+        {
+          id: 2,
+          title: 'Évaluation terminée',
+          message: 'L\'évaluation trimestrielle pour l\'équipe Développement a été complétée',
+          type: 'success',
+          date: new Date(new Date().getTime() - 4 * 60 * 60 * 1000),
+          read: false
+        },
+        {
+          id: 3,
+          title: 'Rappel',
+          message: 'La campagne d\'évaluation se termine dans 2 jours',
+          type: 'warning',
+          date: new Date(new Date().getTime() - 1 * 24 * 60 * 60 * 1000),
+          read: true
+        }
+      ];
+    } else {
+      this.notifications = [
+        {
+          id: 1,
+          title: 'Évaluation en attente',
+          message: 'Votre évaluation trimestrielle est en attente de validation',
+          type: 'info',
+          date: new Date(new Date().getTime() - 2 * 60 * 60 * 1000),
+          read: false
+        },
+        {
+          id: 2,
+          title: 'Nouvelle formation disponible',
+          message: 'Une nouvelle formation "Angular Avancé" est disponible',
+          type: 'info',
+          date: new Date(new Date().getTime() - 2 * 24 * 60 * 60 * 1000),
+          read: true
+        }
+      ];
+    }
+  }
+
+  // Update current time and date
+  updateDateTime(): void {
+    const now = new Date();
+    this.currentTime = format(now, 'HH:mm', { locale: fr });
+    this.currentDate = format(now, 'EEEE d MMMM', { locale: fr });
+  }
+  
+  // Toggle user menu dropdown
+  toggleUserMenu(): void {
+    this.showUserMenu = !this.showUserMenu;
+    this.showNotifications = false;
+  }
+  
+  // Toggle notifications panel
+  toggleNotifications(): void {
+    this.showNotifications = !this.showNotifications;
+    this.showUserMenu = false;
+  }
+  
+  // Open user profile
+  openUserProfile(): void {
+    // Simuler l'ouverture d'une application de profil utilisateur
+    const profileApp: Application = {
+      id: 'user-profile',
+      name: 'Mon Profil',
+      icon: 'assets/icons/user-profile.png',
+      description: 'Consultez et modifiez votre profil',
+      profiles: ['agent', 'vch']
+    };
+    
+    this.openApplication(profileApp);
+    this.showUserMenu = false;
+  }
+  
+  // Get random Ivorian name for fake data
+  getRandomName(): string {
+    const firstNames = ['Kouadio', 'Aminata', 'Seydou', 'Rokia', 'Mamadou', 'Fatoumata', 'Konan', 'Adjoua', 'Yao', 'Affoué'];
+    const lastNames = ['Koné', 'Touré', 'Bamba', 'Yao', 'Kouassi', 'N\'Guessan', 'Diallo', 'Bakayoko', 'Coulibaly', 'Konaté'];
+    
+    return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+  }
+
+  // Open a new application window
+  openApplication(app: Application): void {
+    // Check if app is already open
+    const existingWindowIndex = this.openWindows.findIndex(
+      window => window.app.id === app.id && window.isMinimized
+    );
+    
+    if (existingWindowIndex !== -1) {
+      // If minimized, restore it
+      this.openWindows[existingWindowIndex].isMinimized = false;
+      this.activateWindow(existingWindowIndex);
+      return;
+    }
+    
+    // Check if app is already open and not minimized
+    const openWindowIndex = this.openWindows.findIndex(
+      window => window.app.id === app.id && !window.isMinimized
+    );
+    
+    if (openWindowIndex !== -1) {
+      // If already open, just activate it
+      this.activateWindow(openWindowIndex);
+      return;
+    }
+    
+    // Create new window with default position and size
+    const newWindow: AppWindow = {
+      id: Date.now(),
+      app: app,
+      isActive: true,
+      isMinimized: false,
+      isMaximized: false,
+      position: { x: 100 + (this.openWindows.length * 20) % 100, y: 80 + (this.openWindows.length * 20) % 100 },
+      size: { width: 800, height: 600 }
+    };
+    
+    // Deactivate all other windows
+    this.openWindows.forEach(window => window.isActive = false);
+    
+    // Add new window
+    this.openWindows.push(newWindow);
+    
+    // Log analytics (dans un environnement réel, cela serait envoyé à un service d'analyse)
+    console.log('App opened:', {
+      appId: app.id,
+      appName: app.name,
+      userId: this.currentUser?.id,
+      userProfile: this.currentUser?.profile,
+      timestamp: new Date().toISOString()
+    });
+  }
+  
+  // Activate a window and bring to front
+  activateWindow(index: number): void {
+    // Skip if clicking window controls
+    if (event && (event.target as HTMLElement).closest('.window-controls')) {
+      return;
+    }
+    
+    // Deactivate all windows
+    this.openWindows.forEach(window => window.isActive = false);
+    
+    // Activate target window
+    this.openWindows[index].isActive = true;
+  }
+  
+  // Close a window
+  closeWindow(index: number): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    
+    // Log analytics (dans un environnement réel, cela serait envoyé à un service d'analyse)
+    const app = this.openWindows[index].app;
+    console.log('App closed:', {
+      appId: app.id,
+      appName: app.name,
+      userId: this.currentUser?.id,
+      userProfile: this.currentUser?.profile,
+      timestamp: new Date().toISOString()
+    });
+    
+    this.openWindows.splice(index, 1);
+  }
+  
+  // Minimize a window
+  minimizeWindow(index: number): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.openWindows[index].isMinimized = true;
+    
+    // If active window is minimized, activate another window if available
+    if (this.openWindows[index].isActive) {
+      const visibleWindows = this.openWindows.filter((w, i) => i !== index && !w.isMinimized);
+      if (visibleWindows.length > 0) {
+        this.openWindows[index].isActive = false;
+        visibleWindows[0].isActive = true;
+      }
+    }
+  }
+  
+  // Maximize or restore a window
+  maximizeWindow(index: number): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    const window = this.openWindows[index];
+    
+    if (window.isMaximized) {
+      // Restore previous size and position
+      if (window.previousSize && window.previousPosition) {
+        window.size = { ...window.previousSize };
+        window.position = { ...window.previousPosition };
+      }
+    } else {
+      // Save current size and position
+      window.previousSize = { ...window.size };
+      window.previousPosition = { ...window.position };
+      
+      // Set to maximum size
+      window.size = { width: window.innerWidth || 1200, height: window.innerHeight || 800 };
+      window.position = { x: 0, y: 60 }; // Leave space for navbar
+    }
+    
+    window.isMaximized = !window.isMaximized;
+    this.activateWindow(index);
+  }
+  
+  // Start dragging a window
+  startDrag(event: MouseEvent, index: number): void {
+    // Skip if window is maximized or clicking controls
+    if (
+      this.openWindows[index].isMaximized || 
+      (event.target as HTMLElement).closest('.window-controls')
+    ) {
+      return;
+    }
+
+    this.draggingWindow = index;
+    const window = this.openWindows[index];
+    
+    // Calculate offset from window top-left corner
+    this.dragOffset = {
+      x: event.clientX - window.position.x,
+      y: event.clientY - window.position.y
+    };
+    
+    // Activate the window being dragged
+    this.activateWindow(index);
+    
+    // Prevent default text selection during drag
+    event.preventDefault();
+  }
+  
+  // Handle window dragging
+  @HostListener('document:mousemove', ['$event'])
+  onMouseMove(event: MouseEvent): void {
+    if (this.draggingWindow !== null) {
+      const window = this.openWindows[this.draggingWindow];
+      
+      // Update window position
+      window.position = {
+        x: event.clientX - this.dragOffset.x,
+        y: event.clientY - this.dragOffset.y
+      };
+    }
+  }
+  
+  // End window dragging
+  @HostListener('document:mouseup')
+  onMouseUp(): void {
+    this.draggingWindow = null;
+  }
+  
+  // Handle document click to close dropdown
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    // Close user menu if clicked outside
+    if (!event.target || !(event.target as HTMLElement).closest('.user-menu')) {
+      this.showUserMenu = false;
+    }
+    
+    // Close notifications panel if clicked outside
+    if (!event.target || !(event.target as HTMLElement).closest('.notifications')) {
+      this.showNotifications = false;
+    }
+  }
+  
+  // Get unread notifications count
+  getUnreadNotificationsCount(): number {
+    return this.notifications.filter(n => !n.read).length;
+  }
+  
+  // Mark notification as read
+  markAsRead(notification: Notification): void {
+    notification.read = true;
+  }
+  
+  // Mark all notifications as read
+  markAllAsRead(): void {
+    this.notifications.forEach(notification => {
+      notification.read = true;
+    });
+  }
+  
+  // Format notification date
+  formatNotificationDate(date: Date): string {
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+    
+    if (diffMins < 60) {
+      return `il y a ${diffMins} minute${diffMins > 1 ? 's' : ''}`;
+    } else if (diffHours < 24) {
+      return `il y a ${diffHours} heure${diffHours > 1 ? 's' : ''}`;
+    } else {
+      return `il y a ${diffDays} jour${diffDays > 1 ? 's' : ''}`;
+    }
+  }
+  
+  // Méthode pour gérer le toggling de la minimisation des fenêtres dans la barre des tâches
+  toggleMinimizeAndActivate(window: AppWindow, index: number): void {
+    if (window.isMinimized) {
+      window.isMinimized = false;
+    }
+    this.activateWindow(index);
+  }
+  
+  logout(): void {
+    this.showLogoutConfirmation = true;
+  }
+  
+  cancelLogout(): void {
+    this.showLogoutConfirmation = false;
+  }
+  
+  confirmLogout(): void {
+    this.showLogoutConfirmation = false;
+    this.authService.logout();
   }
 }

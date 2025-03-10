@@ -1,69 +1,175 @@
-<div class="container-fluid">
-  <div class="row size-column">
-    <div
-      class="col-xxl-12 box-col-12 d-flex justify-content-between align-items-center"
-    >
-      <h2>
-        <strong>{{ 'DASHBOARD.dashboardTitle' | translate }}</strong>
-      </h2>
-      <h2>
-        {{ 'DASHBOARD.lastUpdated' | translate }} :
-        {{ lastUpdated | date: 'yyyy-MM-dd HH:mm' }}
-      </h2>
-    </div>
-    <div class="col-xxl-12 box-col-12 mt-4">
-      <div class="row">
-        @if (isLoading) {
-          <div class="mt-4">
-            <ng-template #skeletonLoader>
-              <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
-            </ng-template>
-            <ng-container *ngTemplateOutlet="skeletonLoader"></ng-container>
-          </div>
-        } @else {
-          @for (stat of stats; track stat.legend) {
-            <div class="col-md-3 mb-3">
-              <app-stat-box
-                [count]="stat.count"
-                [legend]="stat.legend"
-                [cardBgColor]="stat.cardBgColor"
-                [cardBorderColor]="stat.cardBorderColor"
-                [legendColor]="stat.legendColor"
-                (click)="stat.onClick && stat.onClick()"
-                [countColor]="stat.countColor"
-                [icon]="stat.icon"
-              >
-              </app-stat-box>
-            </div>
-          }
-        }
+<div class="dashboard-container">
+  <!-- Header navbar -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <button class="menu-btn">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="logo">
+        <img src="assets/images/logo.png" alt="HR-Perf Logo" height="30">
       </div>
     </div>
+    <div class="nav-right">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+      </div>
+      <div class="notifications">
+        <i class="fas fa-bell"></i>
+        <span class="badge" *ngIf="getUnreadNotificationsCount() > 0">{{getUnreadNotificationsCount()}}</span>
+      </div>
+      <div class="user-menu" (click)="toggleUserMenu()">
+        <div class="user-info">
+          <span class="profile-badge" [ngClass]="{'profile-vch': currentUser?.profile === 'vch', 'profile-agent': currentUser?.profile === 'agent'}">
+            {{ currentUser?.profile === 'vch' ? 'VCH' : 'Agent' }}
+          </span>
+          {{ currentUser?.firstName }}
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        
+        <!-- User dropdown menu -->
+        <div class="user-dropdown" *ngIf="showUserMenu">
+          <div class="user-details">
+            <div class="user-profile">
+              <div class="profile-icon">
+                <i class="fas fa-user-circle"></i>
+              </div>
+              <div class="profile-info">
+                <div class="profile-name">{{ currentUser?.name }}</div>
+                <div class="profile-email">{{ currentUser?.email }}</div>
+                <div class="profile-type">
+                  <span class="profile-badge" [ngClass]="{'profile-vch': currentUser?.profile === 'vch', 'profile-agent': currentUser?.profile === 'agent'}">
+                    {{ currentUser?.profile === 'vch' ? 'Valorisation Capital Humain' : 'Agent' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-item" *ngFor="let option of userOptions" (click)="option.action ? option.action() : null">
+            <i [class]="option.icon"></i>
+            <span>{{option.name}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main dashboard content -->
+  <div class="dashboard-content">
+    <!-- App grid -->
+    <div class="app-grid">
+      <div class="app-item" *ngFor="let app of applications" (click)="openApplication(app)">
+        <div class="app-icon">
+          <img [src]="app.icon" [alt]="app.name" onerror="this.src='assets/icons/default.png'">
+        </div>
+        <div class="app-name">{{app.name}}</div>
+      </div>
+    </div>
+
+    <!-- Windows/Application containers -->
+    <div class="windows-container">
+      <div class="window" *ngFor="let window of openWindows; let i = index" 
+          [ngStyle]="{'z-index': window.isActive ? 10 : 5, 'top': window.position.y + 'px', 'left': window.position.x + 'px', 'width': window.size.width + 'px', 'height': window.size.height + 'px'}"
+          [ngClass]="{'minimized': window.isMinimized, 'maximized': window.isMaximized}"
+          (mousedown)="activateWindow(i)">
+        
+        <!-- Window header -->
+        <div class="window-header" (mousedown)="startDrag($event, i)">
+          <div class="window-title">
+            <img [src]="window.app.icon" class="window-icon" [alt]="window.app.name" onerror="this.src='assets/icons/default.png'">
+            <span>{{window.app.name}}</span>
+          </div>
+          <div class="window-controls">
+            <button class="control-btn minimize" (click)="minimizeWindow(i)">
+              <i class="fas fa-window-minimize"></i>
+            </button>
+            <button class="control-btn maximize" (click)="maximizeWindow(i)">
+              <i class="fas" [ngClass]="window.isMaximized ? 'fa-window-restore' : 'fa-window-maximize'"></i>
+            </button>
+            <button class="control-btn close" (click)="closeWindow(i)">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Window content -->
+        <div class="window-content">
+          <ng-container [ngSwitch]="window.app.id">
+            <!-- Modules d'Agent -->
+            <ng-container *ngSwitchCase="'databook'">
+              <!-- <app-databook></app-databook> -->
+            </ng-container>
+            <ng-container *ngSwitchCase="'historique-eia'">
+              <!-- <app-historique-eia></app-historique-eia> -->
+            </ng-container>
+            <!-- Vous pouvez ajouter d'autres cas pour les autres modules -->
+            
+            <!-- Modules de VCH -->
+            <ng-container *ngSwitchCase="'parametrage'">
+              <!-- <app-parametrage></app-parametrage> -->
+            </ng-container>
+            <ng-container *ngSwitchCase="'structure-organisationnelle'">
+              <!-- <app-structure-organisationnelle></app-structure-organisationnelle> -->
+            </ng-container>
+            <!-- Vous pouvez ajouter d'autres cas pour les autres modules -->
+            
+            <!-- Module par défaut si le composant n'existe pas encore -->
+            <div *ngSwitchDefault class="default-content">
+              <div class="module-header">
+                <h3>{{window.app.name}}</h3>
+                <div class="module-description">{{window.app.description}}</div>
+              </div>
+              <div class="module-content">
+                <div class="module-placeholder">
+                  <i class="fas fa-cogs"></i>
+                  <p>Ce module est en cours de développement</p>
+                  <small>Profil: {{ currentUser?.profile === 'vch' ? 'Valorisation du Capital Humain' : 'Agent' }}</small>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Taskbar for minimized windows -->
+  <div class="taskbar" *ngIf="openWindows.length > 0">
+    <div class="taskbar-items">
+      <div class="taskbar-item" *ngFor="let window of openWindows; let i = index" 
+           [ngClass]="{'active': window.isActive, 'minimized': window.isMinimized}"
+           (click)="toggleMinimizeAndActivate(window, i)">
+        <img [src]="window.app.icon" class="taskbar-icon" [alt]="window.app.name" onerror="this.src='assets/icons/default.png'">
+        <span class="taskbar-name">{{window.app.name}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-display">
+    <div class="time">{{currentTime}}</div>
+    <div class="date">{{currentDate}}</div>
   </div>
 </div>
 
 
-<p-dialog
-  [(visible)]="displayDialog"
-  [modal]="true"
-  [style]="{ width: '100vw', height: '100vh' }"
-  [contentStyle]="{ height: 'calc(100% - 50px)', overflow: 'hidden' }"
-  [closable]="true"
-  [draggable]="true"
-  [resizable]="false"
-  (onHide)="closeDialog()"
-  [header]="modalHeader"
->
-  @if (iframeUrl) {
-    <iframe
-      class="iframe-graph"
-      [src]="iframeUrl"
-      frameborder="0"
-      width="100%"
-    ></iframe>
-  } @else {
-    <div class="loader-container">
-      <div class="spinner"></div>
+
+<div class="logout-modal" *ngIf="showLogoutConfirmation">
+  <div class="modal-backdrop" (click)="cancelLogout()"></div>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmation</h5>
+        <button type="button" class="close-btn" (click)="cancelLogout()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Êtes-vous sûr de vouloir vous déconnecter ?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="cancelLogout()">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="confirmLogout()">Se déconnecter</button>
+      </div>
     </div>
-  }
-</p-dialog>
+  </div>
+</div>

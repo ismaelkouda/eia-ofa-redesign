@@ -66,19 +66,5 @@ export class ModalPasswordComponent {
   }
 
   changePassword() {
-    this.isLoading = true;
-    const form = this.form.value;
-    this.data = form;
-    
-    this.authService.changePassword(this.data).subscribe({
-      next: () => {
-        this.isLoading = false;
-        this.onSubmit.emit();
-      },
-      error: (err) => {
-        console.error('Erreur de requête', err);
-        this.isLoading = false;
-      }
-    });
   }
 }

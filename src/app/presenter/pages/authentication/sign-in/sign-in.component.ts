@@ -21,8 +21,16 @@ export class SignInComponent implements OnInit {
   public loginForm: FormGroup;
   public isLoading: boolean = false;
   public forgotPasswordForm: FormGroup;
-  private forgotPasswordModal: any;
   public isResetting: boolean = false;
+  errorMessage = '';
+  returnUrl: string = '/dashboard';
+
+  demoAccounts = {
+    'agent-kouadio': { email: 'agent@hrperf.fr', password: 'password123' },
+    'agent-aminata': { email: 'agent2@hrperf.fr', password: 'password123' },
+    'vch-aka': { email: 'vch@hrperf.fr', password: 'password123' },
+    'vch-fanta': { email: 'vch2@hrperf.fr', password: 'password123' }
+  };
 
   constructor(private fb: FormBuilder,
     private title: Title,
@@ -44,62 +52,65 @@ export class SignInComponent implements OnInit {
     this.route.data.subscribe(data => {
       this.title.setTitle(data['title'])
     });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const modalElement = document.getElementById('forgotPasswordModal');
-      if (modalElement) {
-        this.forgotPasswordModal = new bootstrap.Modal(modalElement);
-      }
-    });
   }
 
   showPassword() {
     this.show = !this.show;
   }
 
-  signIn() {
-    if (this.loginForm.valid) {
+  signIn(): void {
+    if (this.loginForm.valid && !this.isLoading) {
       this.isLoading = true;
-      const userCredentials = this.loginForm.value;
-      this.authService.signIn(userCredentials).subscribe({
-        next: () => {
+      this.errorMessage = '';
+      
+      const { email, password } = this.loginForm.value;
+      
+      // Ajouter des logs pour vérifier les données
+      console.log('Tentative de connexion:', {
+        email,
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent
+      });
+      
+      this.authService.login(email, password).subscribe({
+        next: (response) => {
           this.isLoading = false;
+          
+          // Ajouter des logs pour l'authentification réussie
+          console.log('Connexion réussie:', {
+            userId: response.user.id,
+            userProfile: response.user.profile,
+            userName: response.user.name,
+            timestamp: new Date().toISOString()
+          });
+          
+          // Rediriger vers le tableau de bord
+          this.router.navigate([this.returnUrl]);
         },
-        error: (err) => {
-          console.error('Erreur de requête', err);
+        error: (error) => {
           this.isLoading = false;
+          
+          // Ajouter des logs pour l'échec d'authentification
+          console.error('Échec de connexion:', {
+            email,
+            errorCode: error.code,
+            errorMessage: error.message,
+            timestamp: new Date().toISOString()
+          });
+          
+          this.errorMessage = error.message || 'Identifiants incorrects. Veuillez réessayer.';
         }
       });
     }
   }
 
-  openForgotPasswordModal() {
-    console.info('launch');
-    console.info(this.forgotPasswordModal);
-    if (this.forgotPasswordModal) {
-      this.forgotPasswordForm.reset();
-      if (this.loginForm.controls['email'].valid) {
-        this.forgotPasswordForm.patchValue({
-          resetEmail: this.loginForm.controls['email'].value
-        });
-      }
-      this.forgotPasswordModal.show();
-    }
-  }
-
-  resetPassword() {
-    if (this.forgotPasswordForm.valid && !this.isResetting) {
-      this.isResetting = true;
-      const email = this.forgotPasswordForm.controls['resetEmail'].value;
-      
-      setTimeout(() => {
-        console.log('Demande de réinitialisation pour:', email);
-        this.isResetting = false;
-        
-        if (this.forgotPasswordModal) {
-          this.forgotPasswordModal.hide();
-        }
-      }, 1500);
+  switchAccount(accountType: string): void {
+    const account = this.demoAccounts[accountType as keyof typeof this.demoAccounts];
+    if (account) {
+      this.loginForm.patchValue({
+        email: account.email,
+        password: account.password
+      });
     }
   }
 }

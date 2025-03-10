@@ -85,45 +85,8 @@ export class ModalProfilComponent implements OnInit {
   }
 
   getUserConnected() {
-    this.isLoading = true;
-    this.authService.getUserConnected().subscribe({
-      next: (result) => {
-        const data = result.data;
-        this.isLoading = false;
-        
-        this.matricule = data.matricule;
-        this.email = data.email;
-
-        this.form.patchValue({
-          nom: data.nom,
-          prenoms: data.prenoms,
-          civilite: data.civilite,
-          dateNaissance: new Date(data.dateNaissance),
-          contacts: data.contacts
-        })
-      },
-      error: (err) => {
-        console.error('Erreur de requête', err);
-        this.isLoading = false;
-      }
-    });
   }
 
   updateProfile() {
-    this.isLoading = true;
-    const form = this.form.value;
-    this.data = form;
-    this.data.dateNaissance = form.dateNaissance.toISOString().slice(0, 10);
-
-    this.authService.updateProfile(this.data).subscribe({
-      next: () => {
-        this.isLoading = false;
-        this.onSubmit.emit();
-      },
-      error: (err) => {
-        console.error('Erreur de requête', err);
-        this.isLoading = false;
-      }
-    });
   }
 }
