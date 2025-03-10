@@ -7,6 +7,7 @@ import { Application, ApplicationService } from '../data-access/services/dashboa
 import { AuthService, User } from 'src/app/application/services/auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { DatabookComponent } from '../features/databook/databook.component';
 
 interface WindowSize {
   width: number;
@@ -50,7 +51,7 @@ interface Notification {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DatabookComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
