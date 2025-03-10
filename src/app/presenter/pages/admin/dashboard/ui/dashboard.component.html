@@ -2,17 +2,16 @@
   <!-- Header navbar -->
   <nav class="navbar">
     <div class="nav-left">
-      <button class="menu-btn">
-        <i class="fas fa-bars"></i>
-      </button>
       <div class="logo">
-        <img src="assets/images/logo.png" alt="HR-Perf Logo" height="30">
+        <img src="assets/images/logo/logo.png" alt="HR-Perf Logo" width="250">
       </div>
     </div>
+
+    <div class="nav-center">
+      <h1 class="app-title">SYstème de GEstion de la Performance</h1>
+    </div>
+
     <div class="nav-right">
-      <div class="search-box">
-        <i class="fas fa-search"></i>
-      </div>
       <div class="notifications">
         <i class="fas fa-bell"></i>
         <span class="badge" *ngIf="getUnreadNotificationsCount() > 0">{{getUnreadNotificationsCount()}}</span>
