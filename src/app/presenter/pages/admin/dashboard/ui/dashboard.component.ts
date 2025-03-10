@@ -252,7 +252,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
   }
 
-  // Open a new application window
   openApplication(app: Application): void {
     // Check if app is already open
     const existingWindowIndex = this.openWindows.findIndex(
@@ -282,7 +281,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       app: app,
       isActive: true,
       isMinimized: false,
-      isMaximized: false,
+      isMaximized: true,  // Changed from false to true to open in fullscreen
       position: { x: 100 + (this.openWindows.length * 20) % 100, y: 80 + (this.openWindows.length * 20) % 100 },
       size: { width: 800, height: 600 }
     };
