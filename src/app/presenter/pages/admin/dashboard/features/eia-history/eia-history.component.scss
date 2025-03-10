@@ -1,0 +1,189 @@
+.historique-eia-container {
+    margin: 20px;
+    padding: 15px;
+    max-width: 1800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #222;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #eee;
+  }
+  
+  
+  :host ::ng-deep {
+    .p-datatable .p-datatable-thead > tr > th {
+      background-color: #f57c00;
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      padding: 0.75rem;
+      white-space: nowrap;
+    }
+    
+    .p-datatable .p-datatable-tbody > tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    
+    .p-datatable .p-datatable-tbody > tr:hover {
+      background-color: #e8f0fe;
+    }
+      .p-datatable .p-datatable-tbody > tr > td {
+        padding: 1rem 1rem;
+      }
+
+      .mt-3 {
+        margin-top: 3% !important;
+      }
+    
+    .badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        border-radius: 2rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: center;
+        white-space: nowrap;
+      }
+      
+      .badge-success {
+        background-color: #e6f7ee;
+        color: #00a66c;
+      }
+      
+      .badge-info {
+        background-color: #e6f0ff;
+        color: #0066cc;
+      }
+      
+      .badge-warning {
+        background-color: #fff0e6;
+        color: #ff9900;
+      }
+      
+      .badge-danger {
+        background-color: #ffe6e6;
+        color: #ff3300;
+      }
+    
+    /* Style pour les filtres */
+    .p-dropdown {
+      width: 100%;
+    }
+
+    .label-item {
+        font-size: 0.89rem;
+        font-weight: 800;
+    }
+    
+    .p-dropdown-label {
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    
+    .p-card {
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .p-card-title {
+      font-size: 1.2rem;
+      color: #0ca951;
+      margin-bottom: 1rem;
+    }
+    
+    /* Style pour les boutons */
+    .p-button.p-button-primary {
+      background-color: #0ca951;
+    }
+    
+    .p-button.p-button-primary:hover {
+      background-color: #0ca951;
+    }
+    
+    /* Style pour le champ de recherche */
+    .p-input-icon-left > i {
+      color: #666;
+    }
+    
+    .p-input-icon-left > input {
+      padding-left: 2.5rem;
+    }
+    
+    /* Style pour le message "aucun résultat" */
+    .p-datatable-emptymessage td {
+      text-align: center;
+      color: #888;
+      padding: 2rem !important;
+    }
+  }
+  
+  /* Adaptations responsive */
+  @media screen and (max-width: 768px) {
+    :host ::ng-deep {
+      .p-datatable .p-datatable-thead > tr > th,
+      .p-datatable .p-datatable-tbody > tr > td {
+        padding: 0.5rem;
+      }
+      
+      .p-button {
+        font-size: 0.8rem;
+        padding: 0.5rem;
+      }
+      
+      .p-card-body {
+        padding: 1rem;
+      }
+    }
+  }
+  
+  /* Ajustements d'espacement */
+  .p-mb-4 {
+    margin-bottom: 1.5rem;
+  }
+  
+  .p-mr-2 {
+    margin-right: 0.5rem;
+  }
+  
+  .p-ai-center {
+    align-items: center;
+  }
+  
+  .p-jc-between {
+    justify-content: space-between;
+  }
+  
+  .p-d-flex {
+    display: flex;
+  }
+  
+  .p-ai-end {
+    align-items: flex-end;
+  }
+  
+  .p-flex-column {
+    flex-direction: column;
+  }
+  
+  .p-formgrid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1rem;
+  }
+  
+  .p-col-12 {
+    grid-column: span 12;
+  }
+  
+  @media screen and (min-width: 768px) {
+    .p-md-4 {
+      grid-column: span 4;
+    }
+  }

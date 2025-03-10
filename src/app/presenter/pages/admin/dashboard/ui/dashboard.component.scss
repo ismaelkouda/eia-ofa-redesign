@@ -7,7 +7,6 @@
   height: 100vh;
   overflow: hidden;
   position: relative;
-  font-family: 'Poppins', Arial, sans-serif;
 }
 
 // Navbar
@@ -194,7 +193,6 @@
   .app-title {
     margin: 0;
     color: white;
-    font-family: Arial, sans-serif;
     font-size: 24px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -213,7 +211,7 @@
 // App grid
 .app-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr); // 4 colonnes par ligne
+  grid-template-columns: repeat(5, 1fr); // 5 colonnes par ligne
   gap: 30px;
   padding: 30px;
   
@@ -285,7 +283,7 @@
   
   .window {
     position: absolute;
-    background-color: #fff;
+    background-color: #f5f5f5;
     border-radius: 8px;
     box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
     display: flex;
@@ -442,6 +440,7 @@
   left: 0;
   right: 0;
   height: 40px;
+  font-size: 18px;
   background-color: rgba(34, 34, 34, 0.9);
   display: flex;
   z-index: 99;
@@ -507,7 +506,7 @@
         }
         
         .taskbar-name {
-          font-size: 13px;
+          font-size: 18px;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -517,10 +516,10 @@
       .taskbar-close {
         background: none;
         border: none;
-        color: #aaa;
-        font-size: 11px;
-        width: 18px;
-        height: 18px;
+        color: #fff;
+        font-size: 16px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -529,7 +528,6 @@
         cursor: pointer;
         transition: all 0.2s;
         margin-left: 2px;
-        opacity: 0.6;
         
         &:hover {
           background-color: rgba(231, 76, 60, 0.8);

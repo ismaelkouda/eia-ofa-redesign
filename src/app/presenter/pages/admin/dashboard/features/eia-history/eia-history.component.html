@@ -1,0 +1,116 @@
+<div class="historique-eia-container p-3">
+  <h2 class="section-title">Historique EIA</h2>
+  
+    <!-- Filtres -->
+    <div class="p-grid p-fluid p-formgrid">
+      <div class="p-col-6 p-md-2">
+        <div class="p-field">
+          <label class="label-item" for="year">Année</label>
+          <p-dropdown 
+            id="year" 
+            [options]="yearOptions" 
+            [(ngModel)]="selectedYear" 
+            optionLabel="name" 
+            optionValue="value"
+            placeholder="Sélectionner une année" 
+            (onChange)="onYearChange($event)"
+            [showClear]="true">
+          </p-dropdown>
+        </div>
+      </div>
+      
+      <div class="p-col-6 p-md-2">
+        <div class="p-field">
+          <label class="label-item" for="campaign">Campagne</label>
+          <p-dropdown 
+            id="campaign" 
+            [options]="filteredCampaigns" 
+            [(ngModel)]="selectedCampaign" 
+            optionLabel="name"
+            placeholder="Sélectionner une campagne" 
+            [disabled]="!selectedYear"
+            [showClear]="true">
+          </p-dropdown>
+        </div>
+      </div>
+      
+      <div class="p-col-12 p-md-4 p-d-flex p-ai-end mt-3">
+        <div class="p-field p-d-flex">
+          <button pButton pRipple type="button" icon="pi pi-filter" class="p-button-primary p-mr-2 text-white" (click)="applyFilters()"></button>
+          <button pButton pRipple type="button" icon="pi pi-refresh" class="p-button-dark" (click)="resetFilters()"></button>
+        </div>
+      </div>
+    </div>
+  
+    <p-table 
+      #dt 
+      [value]="filteredRecords" 
+      [paginator]="true" 
+      [rows]="10" 
+      [showCurrentPageReport]="true" 
+      currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} enregistrements"
+      [globalFilterFields]="globalFilterFields"
+      [loading]="loading"
+      styleClass="p-datatable-striped p-datatable-gridlines p-datatable-responsive-demo"
+      responsiveLayout="scroll">
+    
+    <ng-template pTemplate="caption">
+      <div class="p-d-flex p-jc-between p-ai-center">
+        <h3 class="p-m-0">Historique des évaluations EIA</h3>
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input pInputText type="text" (input)="dt.filterGlobal($any($event.target).value, 'contains')" placeholder="Rechercher..." />
+        </span>
+      </div>
+    </ng-template>
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="id" style="width: 5%">#<p-sortIcon field="id"></p-sortIcon></th>
+        <th pSortableColumn="promotionDate">DATE EFFET PROM<p-sortIcon field="promotionDate"></p-sortIcon></th>
+        <th pSortableColumn="promotion">PROMOTION<p-sortIcon field="promotion"></p-sortIcon></th>
+        <th pSortableColumn="increaseDate">DATE EFFET AUG<p-sortIcon field="increaseDate"></p-sortIcon></th>
+        <th pSortableColumn="increaseAmount">MONTANT AUGMENT.<p-sortIcon field="increaseAmount"></p-sortIcon></th>
+        <th pSortableColumn="monthlySalary">TRAITEMENT MENSUEL<p-sortIcon field="monthlySalary"></p-sortIcon></th>
+        <th pSortableColumn="actualSalary">TRAITEMENT REEL<p-sortIcon field="actualSalary"></p-sortIcon></th>
+        <th pSortableColumn="bonusDate">DATE EFFET GRATIF<p-sortIcon field="bonusDate"></p-sortIcon></th>
+        <th pSortableColumn="bonusRate">TAUX GRATIF.<p-sortIcon field="bonusRate"></p-sortIcon></th>
+        <th pSortableColumn="eiaAppreciation">APPRECIAT° EIA<p-sortIcon field="eiaAppreciation"></p-sortIcon></th>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="body" let-record>
+      <tr>
+        <td>{{record.id}}</td>
+        <td>{{record.promotionDate}}</td>
+        <td>{{record.promotion}}</td>
+        <td>{{record.increaseDate}}</td>
+        <td>{{record.increaseAmount}}</td>
+        <td>{{record.monthlySalary}}</td>
+        <td>{{record.actualSalary}}</td>
+        <td>{{record.bonusDate}}</td>
+        <td>{{record.bonusRate}}</td>
+        <td>
+          <span class="badge" [ngClass]="'badge-' + getAppreciationSeverity(record.eiaAppreciation)">{{ record.eiaAppreciation }}</span>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="10" class="text-center p-4">
+          <div class="p-d-flex p-flex-column p-ai-center">
+            <i class="pi pi-info-circle p-mb-2" style="font-size: 2rem"></i>
+            <span>Aucun historique trouvé</span>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    
+    <ng-template pTemplate="paginatorleft">
+      <div class="p-d-flex p-ai-center">
+        <span *ngIf="filteredRecords.length > 0">Total: {{filteredRecords.length}} enregistrement(s)</span>
+      </div>
+    </ng-template>
+  </p-table>
+</div>

@@ -8,6 +8,7 @@ import { AuthService, User } from 'src/app/application/services/auth/auth.servic
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { DatabookComponent } from '../features/databook/databook.component';
+import { EiaHistoryComponent } from '../features/eia-history/eia-history.component';
 
 interface WindowSize {
   width: number;
@@ -51,7 +52,7 @@ interface Notification {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, DatabookComponent],
+  imports: [CommonModule, DatabookComponent, EiaHistoryComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
@@ -276,7 +277,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return;
     }
     
-    // Create new window with default position and size
     const newWindow: AppWindow = {
       id: Date.now(),
       app: app,
@@ -287,13 +287,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
       size: { width: 800, height: 600 }
     };
     
-    // Deactivate all other windows
     this.openWindows.forEach(window => window.isActive = false);
     
-    // Add new window
     this.openWindows.push(newWindow);
     
-    // Log analytics (dans un environnement réel, cela serait envoyé à un service d'analyse)
     console.log('App opened:', {
       appId: app.id,
       appName: app.name,
@@ -303,28 +300,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
   
-  // Activate a window and bring to front
   activateWindow(index: number): void {
-    // Skip if clicking window controls
     if (event && (event.target as HTMLElement).closest('.window-controls')) {
       return;
     }
     
-    // Deactivate all windows
     this.openWindows.forEach(window => window.isActive = false);
     
-    // Activate target window
     this.openWindows[index].isActive = true;
   }
   
-  // Close a window
   closeWindow(index: number): void {
-    // Utiliser stopPropagation pour éviter que le clic ne déclenche aussi toggleMinimizeAndActivate
     if (event) {
       event.stopPropagation();
     }
     
-    // Log ou autre logique avant fermeture si nécessaire
     const app = this.openWindows[index].app;
     console.log('App closed:', {
       appId: app.id,
@@ -333,18 +323,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
       timestamp: new Date().toISOString()
     });
     
-    // Supprimer la fenêtre
     this.openWindows.splice(index, 1);
   }
   
-  // Minimize a window
   minimizeWindow(index: number): void {
     if (event) {
       event.stopPropagation();
     }
     this.openWindows[index].isMinimized = true;
     
-    // If active window is minimized, activate another window if available
     if (this.openWindows[index].isActive) {
       const visibleWindows = this.openWindows.filter((w, i) => i !== index && !w.isMinimized);
       if (visibleWindows.length > 0) {
