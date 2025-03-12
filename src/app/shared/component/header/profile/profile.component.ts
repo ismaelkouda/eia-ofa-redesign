@@ -4,7 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FeathericonComponent } from '../../feathericon/feathericon.component';
 import { StorageService } from '@core/services/storage.service';
 import { TranslateModule } from '@ngx-translate/core';
-import { AuthService } from 'src/app/application/services/auth/auth.service';
+import { AuthService, User } from 'src/app/application/services/auth/auth.service';
 import { UserEntity } from '@domain/entities/user.entity';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
@@ -32,6 +32,8 @@ export class ProfileComponent implements OnInit {
   public user: UserEntity;
   public fullname: string;
   public userEmail: string;
+  // User information
+  currentUser: User | null = null;
   public isLoading: boolean = false;
   visibleDialogs: any = {
     profile: false,
@@ -40,12 +42,8 @@ export class ProfileComponent implements OnInit {
   constructor(private router: Router, private storageService: StorageService, private authService: AuthService) { }
 
   ngOnInit(): void {
-    // @ts-ignore
-    this.storageService.getData('user').then((value: UserEntity) => {
-      this.user = value;
-      this.fullname = `${this.user?.user?.nom} ${this.user?.user?.prenoms}`
-      this.userEmail = `${this.user?.user?.email}`
-    });
+    // Get current user information
+    this.currentUser = this.authService.getCurrentUser();
   }
 
   showDialog(dialog: string) {
@@ -65,7 +63,7 @@ export class ProfileComponent implements OnInit {
 
   }
 
-  getUserInitials(fullName: string): string {
+  getUserInitials(fullName: any): string {
     if (!fullName) return '';
 
     const nameParts = fullName.split(' ');

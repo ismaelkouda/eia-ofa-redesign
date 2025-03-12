@@ -7,6 +7,7 @@ import { FeathericonComponent } from '../feathericon/feathericon.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { SvgIconComponent } from '../svg-icon/svg-icon.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { TabService } from '../../services/tab.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -27,7 +28,12 @@ export class SidebarComponent {
   public pined: boolean = false;
   public pinedItem: number[] = [];
 
-  constructor(private router: Router, public navServices: NavmenuService, public layout: LayoutService) {
+  constructor(
+    private router: Router, 
+    public navServices: NavmenuService, 
+    public layout: LayoutService,
+    private tabService: TabService
+  ) {
     if(window.innerWidth < 1185){
       this.navServices.closeSidebar = true;
     }
@@ -96,8 +102,7 @@ export class SidebarComponent {
     this.navServices.closeSidebar = !this.navServices.closeSidebar;
   }
 
-  // For Horizontal Menu
-
+  // Pour navigation horizontale
   scrollToLeft() {
     this.rightArrow = true;
     if (this.layout.margin != 0) {
@@ -137,8 +142,29 @@ export class SidebarComponent {
       });
     }
     item.active = !item.active;
+    
+    // Ajouter un onglet si l'élément a un chemin
+    if (item.path && item.type === 'link') {
+      this.addTab(item);
+    }
   }
 
+  // Nouvelle méthode pour ajouter un onglet
+  addTab(item: Menu): void {
+    if (item.path && item.title) {
+      // Utiliser un timeout de 0ms pour s'assurer que cet appel se produit
+      // après que tout le traitement actuel soit terminé
+      setTimeout(() => {
+        const isTablauDeBord = item.id === 1 && item.path === '/statistics';
+        this.tabService.addTab(
+          item.title || '', 
+          item.path || '', 
+          isTablauDeBord ? '' : (item.icon || ''), // Pas d'icône pour le tableau de bord
+          !isTablauDeBord  // Le tableau de bord n'est pas fermable
+        );
+      }, 0);
+    }
+  }
 
   isPined(itemid: number) {
     return this.pinedItem.includes(itemid);
@@ -157,5 +183,4 @@ export class SidebarComponent {
       this.pined = true;
     }
   }
-
 }

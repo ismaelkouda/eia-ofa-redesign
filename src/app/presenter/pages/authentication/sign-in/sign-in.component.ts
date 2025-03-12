@@ -24,7 +24,7 @@ export class SignInComponent implements OnInit {
   public forgotPasswordForm: FormGroup;
   public isResetting: boolean = false;
   errorMessage = '';
-  returnUrl: string = '/dashboard';
+  returnUrl: string = '/statistics';
 
   demoAccounts = {
     'agent-kouadio': { email: 'agent@hrperf.fr', password: 'password123' },

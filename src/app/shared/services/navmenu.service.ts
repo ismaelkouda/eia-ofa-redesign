@@ -3,7 +3,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { MENUITEMS } from './menu-config';
-import { StorageService } from '@core/services/storage.service';
 
 export interface Menu {
   headTitle1?: string;
@@ -24,30 +23,15 @@ export interface Menu {
   providedIn: 'root'
 })
 export class NavmenuService {
+
   public isDisplay!: boolean;
   public language: boolean = false;
   public isShow: boolean = false;
   public closeSidebar: boolean = false;
-  public menuItems: Menu[] = [];
-
-  private itemSubject = new BehaviorSubject<Menu[]>([]);
-  public item = this.itemSubject.asObservable(); 
-
-  constructor(private storageService: StorageService) {
-    this.loadMenuItems();
-  }
+  public menuItems = MENUITEMS;
   
-  loadMenuItems() {
-    this.storageService.getData('user').then((val) => {
-      if (val?.user?.permissions) {
-        this.menuItems = val.user.permissions;
-        this.itemSubject.next(this.menuItems);
-      }
-    });
-  }
+  constructor() {}
 
-  updateMenuItems(newItems: Menu[]) {
-    this.menuItems = newItems;
-    this.itemSubject.next(this.menuItems);
-  }
+  // Utiliser les éléments de menu importés
+  item = new BehaviorSubject<Menu[]>(MENUITEMS);
 }

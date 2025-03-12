@@ -27,7 +27,7 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
         storageService.deleteData('user');
-        router.navigate(['/auth/sign-in']);
+        // router.navigate(['/auth/sign-in']);
       } else if (error.status === 422 || error.status === 400) {
         const errorMessage = error.error?.message || 'Une erreur de validation est survenue';
         notificationService.error(errorMessage);

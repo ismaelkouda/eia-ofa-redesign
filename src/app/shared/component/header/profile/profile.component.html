@@ -1,14 +1,14 @@
 <li class="profile-nav onhover-dropdown" (click)="open()">
   <div class="media profile-media">
     <span class="user-initials-circle-dropdown">{{
-      getUserInitials(fullname)
+      getUserInitials(currentUser?.name)
     }}</span>
     <div class="media-body d-xxl-block d-none box-col-none">
       <div class="d-flex align-items-center gap-2">
-        <span>{{ fullname }}</span
+        <span>{{ currentUser?.name }}</span
         ><i class="middle fa fa-angle-down"> </i>
       </div>
-      <p class="mb-0 font-roboto">{{ userEmail }}</p>
+      <p class="mb-0 font-roboto">{{ currentUser?.email }}</p>
     </div>
   </div>
   <ul

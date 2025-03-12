@@ -19,6 +19,7 @@ export const pages: Routes = [
             data: {
               title: "Liste des utilisateurs - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Utilisateurs",
+              reuseComponent: true,
             }
           },
           {
@@ -27,6 +28,7 @@ export const pages: Routes = [
             data: {
               title: "Ajouter un nouvel utilisateur - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Utilisateurs",
+              reuseComponent: true,
             }
           },
           {
@@ -35,6 +37,7 @@ export const pages: Routes = [
             data: {
               title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
+              reuseComponent: true,
             }
           },
           {
@@ -43,6 +46,7 @@ export const pages: Routes = [
             data: {
               title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
+              reuseComponent: true,
             }
           },
           {
@@ -51,6 +55,7 @@ export const pages: Routes = [
             data: {
               title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
+              reuseComponent: true,
             }
           },
           {
@@ -59,6 +64,7 @@ export const pages: Routes = [
             data: {
               title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
+              reuseComponent: true,
             }
           },
           {
@@ -67,6 +73,7 @@ export const pages: Routes = [
             data: {
               title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
+              reuseComponent: true,
             }
           },
           {
@@ -75,6 +82,7 @@ export const pages: Routes = [
             data: {
               title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
+              reuseComponent: true,
             }
           },
           {
@@ -83,6 +91,7 @@ export const pages: Routes = [
             data: {
               title: "Journal des accès - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Journal des accès",
+              reuseComponent: true,
             }
           }
         ]

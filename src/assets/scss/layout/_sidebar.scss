@@ -1535,7 +1535,7 @@
           z-index: 9;
           height: 100%;
           line-height: inherit;
-          background: #2f3640;
+          background: #222;
           color: #fff !important;
           width: $sidebar-compact-width;
           text-align: left;
@@ -2044,11 +2044,11 @@
                               }
 
                               &.active {
-                                color: #F8B03C;
+                                color: #00a8ff;
 
                                 &::before { 
                                   opacity: 1;
-                                  background: #F8B03C;
+                                  background: #00a8ff;
                                   visibility: visible;
                                 }
                               }

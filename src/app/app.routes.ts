@@ -21,12 +21,5 @@ export const routes: Routes = [
         data: {
             title: "Connexion - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
         }
-    },
-    {
-        path: 'dashboard',
-        component: DashboardComponent,
-        data: {
-            title: "Mon espace - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-        }
     }
 ];

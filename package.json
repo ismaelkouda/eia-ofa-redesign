@@ -8,7 +8,7 @@
     "start:dev": "npm run set-env -- dev && ng serve --host 0.0.0.0  --port 5763",
     "start:prod": "npm run set-env -- prod && ng serve --host 0.0.0.0",
     "build:dev": "npm run set-env -- dev && ng build",
-    "build:prod": "npm run set-env -- prod && ng build --configuration=production",
+    "build:prod": "npm run set-env -- prod && ng build --configuration=production --base-href='/hr-perf/'",
     "test": "ng test",
     "compodoc": "npx compodoc -p tsconfig.json -s",
     "compodoc:build": "npx compodoc -p tsconfig.json",
