@@ -37,14 +37,14 @@ export const MENUITEMS: Menu[] = [
   {
     id: 4,
     level: 1,
-    title: "Referentiel d'évaluations",
+    title: "Réferentiel d'évaluations",
     icon: "widget",
     type: "sub",
     active: false,
     children: [
-      { path: '/evaluations/levels', title: 'Niveaux', type: 'link' },
-      { path: '/evaluations/appreciation', title: 'Appreciation', type: 'link' },
-      { path: '/evaluations/grid', title: 'Grille Evaluations', type: 'link' }
+      { path: '/assessment-referential/levels', title: 'Niveaux', type: 'link' },
+      { path: '/assessment-referential/appreciation', title: 'Appreciation', type: 'link' },
+      { path: '/assessment-referential/grid', title: 'Grille Evaluations', type: 'link' }
     ]
   },
   {

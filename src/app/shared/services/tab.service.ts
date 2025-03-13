@@ -131,4 +131,35 @@ export class TabService {
   private generateId(path: string): string {
     return path.replace(/[^a-zA-Z0-9]/g, '_');
   }
+
+  /**
+   * Ferme tous les onglets sauf le tableau de bord
+   */
+  closeAllTabsExceptDashboard(): void {
+    // Trouver l'ID de l'onglet Tableau de bord
+    const dashboardTabId = this.generateId('/statistics');
+
+    // Filtrer tous les onglets sauf le tableau de bord
+    const tabsToClose = this.tabs.filter(tab => tab.id !== dashboardTabId && tab.closable);
+
+    // Stocker les chemins des onglets à fermer pour nettoyer les composants
+    const pathsToClose = tabsToClose.map(tab => tab.path);
+
+    // Conserver uniquement le tableau de bord
+    const newTabs = this.tabs.filter(tab => tab.id === dashboardTabId);
+
+    // Si le tableau de bord existe, l'activer
+    if (newTabs.length > 0) {
+      newTabs[0].active = true;
+      this.tabs = newTabs;
+      this.router.navigate(['/statistics']);
+
+      // Nettoyer les composants des onglets fermés
+      if (this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
+        pathsToClose.forEach(path => {
+          (this.routeReuseStrategy as CustomRouteReuseStrategy).clearHandle(path);
+        });
+      }
+    }
+  }
 }

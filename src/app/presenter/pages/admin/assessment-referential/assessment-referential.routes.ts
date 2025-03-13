@@ -24,7 +24,7 @@ export const pages: Routes = [
             }
           },
           {
-            path: 'Niveaux',
+            path: 'levels',
             component: LevelsComponent,
             data: {
               reuseComponent: true,
