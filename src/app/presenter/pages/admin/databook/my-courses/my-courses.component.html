@@ -7,6 +7,11 @@
     </div>
 
     <div class="card-body">
+      <app-filter
+        [items]="filterItems"
+        (actionTriggered)="onFilter()"
+      ></app-filter>
+      <hr />
       <app-action-buttons
         [buttons]="actionButtons"
         (actionTriggered)="onActionTriggered($event)"

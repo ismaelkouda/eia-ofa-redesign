@@ -8,6 +8,8 @@ import { ActionButtonsComponent } from '@components/action-buttons/action-button
 import { ActionButton, ColumnDefinition, TableActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
+import { FilterComponent } from '@components/filter/filter.component';
+import { FilterItem } from '@core/interfaces/filter';
 
 interface Course {
   id: number;
@@ -29,6 +31,7 @@ interface Course {
     SearchComponent,
     TableComponent,
     TranslateModule,
+    FilterComponent,
     ActionButtonsComponent,
   ],
   templateUrl: './my-courses.component.html',
@@ -37,7 +40,7 @@ interface Course {
 export class MyCoursesComponent implements OnInit {
   courses: Course[] = [];
   columns: ColumnDefinition[] = [];
-  globalFilterFields = ['profil', 'nom', 'prenom', 'nomConnexion', 'contact', 'statut', 'maj'];
+  globalFilterFields = ['year', 'type', 'title', 'location', 'startDate', 'endDate', 'status'];
   searchTerm: string = '';
   data: Pagination = {
     count: 50,
@@ -46,6 +49,7 @@ export class MyCoursesComponent implements OnInit {
     perPage: 0,
     total: 0,
   };
+  filterItems: FilterItem[] = [];
   actionButtons: ActionButton[];
   actionButtonsTable: TableActionButton[];
   constructor(private exportService: ExportService) {}
@@ -54,10 +58,14 @@ export class MyCoursesComponent implements OnInit {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.actionButtonsTable = this.initActionButtonsTable();
+
+    this.initFilterItems();
     // Charger les données fictives
     this.loadCourses();
 
   }
+
+  onFilter(){}
 
   private initColumns(): ColumnDefinition[] {
     return [
@@ -85,6 +93,27 @@ export class MyCoursesComponent implements OnInit {
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
       },
+    ];
+  }
+
+  private initFilterItems() {
+    this.filterItems = [
+      {
+        col: 2,
+        data: [],
+        type: 'input',
+        value: '',
+        placeholder: 'Ex : 2024',
+        labelText: 'Année',
+      },
+      {
+        col: 2,
+        data: '',
+        optionFilterLabel: 'nom',
+        type: 'dropdown',
+        placeholder: 'Sélectionner',
+        labelText: 'Type formation',
+      }
     ];
   }
 

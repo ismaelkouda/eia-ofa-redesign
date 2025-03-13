@@ -147,10 +147,10 @@ import { ConfirmationModalComponent } from './confirmation-modal.component';
 
     .close-tab {
       margin-left: 8px;
-      font-size: 16px;
+      font-size: 22px;
       line-height: 1;
-      width: 18px;
-      height: 18px;
+      width:24px;
+      height: 24px;
       text-align: center;
       border-radius: 50%;
       display: flex;
