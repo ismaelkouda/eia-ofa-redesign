@@ -22,6 +22,7 @@ export const MENUITEMS: Menu[] = [
     title: "Structure Organisationnelle",
     icon: "project",
     type: "link",
+    path: '/organizational-structure',
     active: false,
   },
   {
@@ -30,6 +31,7 @@ export const MENUITEMS: Menu[] = [
     title: "Referentiel de competences",
     icon: "board",
     type: "link",
+    path: '/skills-referential',
     active: false
   },
   {
@@ -40,9 +42,9 @@ export const MENUITEMS: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/evaluations/niveaux', title: 'Niveaux', type: 'link' },
+      { path: '/evaluations/levels', title: 'Niveaux', type: 'link' },
       { path: '/evaluations/appreciation', title: 'Appreciation', type: 'link' },
-      { path: '/evaluations/grille', title: 'Grille Evaluations', type: 'link' }
+      { path: '/evaluations/grid', title: 'Grille Evaluations', type: 'link' }
     ]
   },
   {
@@ -112,7 +114,7 @@ export const MENUITEMS: Menu[] = [
     headTitle1: "ADMINISTRATION",
   },
   {
-    id: 13,
+    id: 10,
     level: 1,
     title: "Paramètres & Sécurité",
     icon: "icons",

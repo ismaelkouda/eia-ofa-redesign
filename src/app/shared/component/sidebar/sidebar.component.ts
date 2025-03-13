@@ -159,7 +159,6 @@ export class SidebarComponent {
         this.tabService.addTab(
           item.title || '', 
           item.path || '', 
-          isTablauDeBord ? '' : (item.icon || ''), // Pas d'icône pour le tableau de bord
           !isTablauDeBord  // Le tableau de bord n'est pas fermable
         );
       }, 0);

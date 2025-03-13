@@ -29,7 +29,7 @@ export class TabService {
     // Ajouter l'onglet du tableau de bord par défaut sans icône
     setTimeout(() => {
       // Utiliser null explicitement pour indiquer qu'aucune icône ne doit être affichée
-      this.addTab('Tableau de bord', '/statistics', null, false);
+      this.addTab('Tableau de bord', '/statistics', false);
     }, 10);
   }
 
@@ -45,10 +45,9 @@ export class TabService {
    * Ajoute un nouvel onglet ou active l'onglet existant
    * @param title Titre de l'onglet
    * @param path Chemin de la route
-   * @param icon Icône optionnelle (null pour aucune icône)
    * @param closable Si l'onglet peut être fermé (par défaut: true)
    */
-  addTab(title: string, path: string, icon?: string | null, closable: boolean = true): void {
+  addTab(title: string, path: string, closable: boolean = true): void {
     const id = this.generateId(path);
     const tabs = this.tabs;
     const existingTab = tabs.find(tab => tab.id === id);
@@ -65,7 +64,6 @@ export class TabService {
         id,
         title,
         path,
-        icon,
         active: true,
         closable
       });
