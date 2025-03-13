@@ -1,0 +1,276 @@
+.career-card {
+  border: none;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.card-header {
+  background-color: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 20px 25px;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.career-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+  position: relative;
+  padding-left: 15px;
+
+  &:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px;
+    height: 25px;
+    background-color: #2563eb;
+    border-radius: 3px;
+  }
+}
+
+.card-body {
+  padding: 20px 25px;
+  background-color: #f9fafc;
+}
+
+.timeline-container {
+  position: relative;
+  padding: 10px 0;
+}
+
+.timeline-item {
+  display: flex;
+  margin-bottom: 30px;
+  position: relative;
+
+  &:last-child {
+    margin-bottom: 0;
+
+    .timeline-dot-container .vertical-line {
+      display: none; // Hide the vertical line for the last item
+    }
+  }
+}
+
+// Date marker styling
+.timeline-date-marker {
+  display: flex;
+  width: 140px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.date-container {
+  width: 100px;
+  padding-right: 15px;
+  text-align: right;
+}
+
+.start-date {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2563eb;
+}
+
+.end-date {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.duration {
+  font-size: 13px;
+  color: #222;
+  margin-top: 4px;
+}
+
+// Dot and line styling
+.timeline-dot-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40px;
+  position: relative;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #2563eb;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  z-index: 2;
+}
+
+.vertical-line {
+  position: absolute;
+  top: 16px;
+  width: 2px;
+  height: calc(100% + 30px); // Add the bottom margin of timeline-item
+  background-color: #2563eb;
+  opacity: 0.3;
+  z-index: 1;
+}
+
+// Experience content styling
+.timeline-content {
+  flex: 1;
+}
+
+.experience-card {
+  background-color: #fff;
+  border-radius: 8px;
+  border-left: 4px solid #2563eb;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  padding: 20px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.experience-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2563eb;
+  margin: 0 0 15px;
+}
+
+.experience-details {
+  margin-bottom: 15px;
+
+  .detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    color: #64748b;
+
+    i {
+      width: 20px;
+      color: #94a3b8;
+      margin-right: 8px;
+    }
+
+    span {
+      font-size: 14px;
+    }
+  }
+}
+
+.experience-description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #334155;
+  margin-bottom: 15px;
+}
+
+.experience-achievements {
+  margin-bottom: 15px;
+
+  h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 10px;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 20px;
+
+    li {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+  }
+}
+
+.experience-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .skill-badge {
+    background-color: #eef2ff;
+    color: #4f46e5;
+    border-radius: 30px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+// Current position styling
+.current-position {
+  .dot {
+    background-color: #2563eb;
+    border-color: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+  }
+
+  .start-date {
+    color: #2563eb;
+    font-weight: 700;
+  }
+
+  .end-date {
+    color: #2563eb;
+    font-weight: 700;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 767px) {
+  .timeline-item {
+    flex-direction: column;
+  }
+
+  .timeline-date-marker {
+    width: 100%;
+    flex-direction: row;
+    margin-bottom: 15px;
+  }
+
+  .date-container {
+    display: flex;
+    align-items: center;
+    width: auto;
+    text-align: left;
+    padding-right: 0;
+    margin-right: 15px;
+
+    .start-date, .end-date {
+      margin-right: 10px;
+    }
+
+    .duration {
+      margin-top: 0;
+    }
+  }
+
+  .timeline-dot-container {
+    position: absolute;
+    left: 115px;
+    top: 0;
+    height: 100%;
+  }
+
+  .vertical-line {
+    height: calc(100% + 45px);
+  }
+}
