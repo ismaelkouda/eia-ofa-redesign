@@ -1,34 +1,16 @@
 import { Routes } from '@angular/router';
-import { AppreciationComponent } from '@pages/admin/skills-referential/appreciation/ui/appreciation.component';
-import { GridComponent } from '@pages/admin/skills-referential/grid/ui/grid.component';
-import { LevelsComponent } from '@pages/admin/skills-referential/levels/ui/levels.component';
+import { SkillsReferentialComponent } from '@pages/admin/skills-referential/ui/skills-referential.component';
 
 export const pages: Routes = [
     {
         path: '',
         children: [
           {
-            path: 'appreciation',
-            component: AppreciationComponent,
+            path: 'skills-referential',
+            component: SkillsReferentialComponent,
             data: {
               reuseComponent: true,
-              title: "Appreciation - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-            }
-          },
-          {
-            path: 'grid',
-            component: GridComponent,
-            data: {
-              reuseComponent: true,
-              title: "Grille - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-            }
-          },
-          {
-            path: 'Niveaux',
-            component: LevelsComponent,
-            data: {
-              reuseComponent: true,
-              title: "Niveaux - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Referentiel de competences - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]
