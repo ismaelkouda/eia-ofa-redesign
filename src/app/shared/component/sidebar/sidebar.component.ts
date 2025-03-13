@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Menu, NavmenuService } from '../../services/navmenu.service';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { LayoutService } from '../../services/layout.service';
@@ -8,6 +8,8 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { SvgIconComponent } from '../svg-icon/svg-icon.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { TabService } from '../../services/tab.service';
+import { Subscription, interval } from 'rxjs';
+import { AuthService, User } from '../../../application/services/auth/auth.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -16,8 +18,8 @@ import { TabService } from '../../services/tab.service';
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss']
 })
-export class SidebarComponent {
-  public menuItems = this.navServices.menuItems;
+export class SidebarComponent implements OnInit, OnDestroy {
+  public menuItems: Menu[] = [];
   public menu: Menu[] = [];
   public margin: number = 0;
   public width: number = window.innerWidth;
@@ -27,20 +29,29 @@ export class SidebarComponent {
   public screenHeight!: number;
   public pined: boolean = false;
   public pinedItem: number[] = [];
+  public currentUser: User | null = null;
+
+  // Abonnements
+  private userCheckSubscription: Subscription | null = null;
 
   constructor(
-    private router: Router, 
-    public navServices: NavmenuService, 
+    private router: Router,
+    public navServices: NavmenuService,
     public layout: LayoutService,
-    private tabService: TabService
+    private tabService: TabService,
+    private authService: AuthService
   ) {
     if(window.innerWidth < 1185){
       this.navServices.closeSidebar = true;
     }
-    this.menu = this.navServices.menuItems;
 
+    // Récupérer l'utilisateur courant
+    this.currentUser = this.authService.getCurrentUser();
+
+    // S'abonner aux changements du menu
     this.navServices.item.subscribe((menuItems: Menu[]) => {
       this.menuItems = menuItems;
+
       this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
           menuItems.filter(items => {
@@ -74,6 +85,22 @@ export class SidebarComponent {
   ngOnInit() {
     this.screenWidth = window.innerWidth;
     this.screenHeight = window.innerHeight;
+
+    // Vérifier régulièrement si l'utilisateur a changé
+    this.userCheckSubscription = interval(2000).subscribe(() => {
+      const newUser = this.authService.getCurrentUser();
+      if (this.currentUser?.id !== newUser?.id) {
+        this.currentUser = newUser;
+        this.navServices.refreshMenu();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    // Nettoyer les abonnements
+    if (this.userCheckSubscription) {
+      this.userCheckSubscription.unsubscribe();
+    }
   }
 
   setNavActive(item: Menu) {
@@ -142,24 +169,22 @@ export class SidebarComponent {
       });
     }
     item.active = !item.active;
-    
+
     // Ajouter un onglet si l'élément a un chemin
     if (item.path && item.type === 'link') {
       this.addTab(item);
     }
   }
 
-  // Nouvelle méthode pour ajouter un onglet
+  // Méthode pour ajouter un onglet
   addTab(item: Menu): void {
     if (item.path && item.title) {
-      // Utiliser un timeout de 0ms pour s'assurer que cet appel se produit
-      // après que tout le traitement actuel soit terminé
       setTimeout(() => {
         const isTablauDeBord = item.id === 1 && item.path === '/statistics';
         this.tabService.addTab(
-          item.title || '', 
-          item.path || '', 
-          !isTablauDeBord  // Le tableau de bord n'est pas fermable
+          item.title || '',
+          item.path || '',
+          !isTablauDeBord
         );
       }, 0);
     }

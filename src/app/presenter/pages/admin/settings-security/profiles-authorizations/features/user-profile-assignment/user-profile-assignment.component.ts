@@ -15,12 +15,12 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { ButtonModule } from 'primeng/button';
 import { NotificationService } from '@core/services/notification.service';
 import { EmptyDataComponent } from '@presenter/components/empty-data/empty-data.component';
-import { ConfirmDialogComponent } from '../../../../../../../components/confirm-dialog/confirm-dialog.component';
 import { UserProfileService } from '../../data-access/services/user-profile.service';
 import { UserService } from '../../../users/data-access/services/user.service';
 import { MatriculeUser } from '@domain/entities/user-profile.entity';
 import { User } from '../../../users/data-access/interfaces/user';
 import { ExportService } from '@core/services/export.service';
+import { ConfirmDialogComponent } from '@components/confirm-dialog/confirm-dialog.component';
 
 
 @Component({

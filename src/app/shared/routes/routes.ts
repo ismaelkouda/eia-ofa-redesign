@@ -98,7 +98,7 @@ export const dashData: Routes = [
             breadcrumb: "Paramètres",
 
         },
-        loadChildren: () => import('../../presenter/pages/admin/administration/settings-security/settings-security.routes').then(r => r.pages)
+        loadChildren: () => import('../../presenter/pages/admin/settings-security/settings-security.routes').then(r => r.pages)
     },
 
 

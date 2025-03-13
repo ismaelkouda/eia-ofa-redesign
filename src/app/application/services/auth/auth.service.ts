@@ -117,8 +117,7 @@ export class AuthService {
   ) {}
   
   login(email: string, password: string): Observable<any> {
-    // Recherche de l'utilisateur dans notre base de données fictive
-    const user = FAKE_USERS.find(u => 
+    const user = FAKE_USERS.find(u =>
       u.email.toLowerCase() === email.toLowerCase() && 
       u.password === password
     );

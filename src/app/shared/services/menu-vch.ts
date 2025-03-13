@@ -1,6 +1,6 @@
 import { Menu } from './navmenu.service';
 
-export const MENUITEMS: Menu[] = [
+export const MENUVCH: Menu[] = [
   {
     headTitle1: "VUE GENERALE",
   },
