@@ -24,9 +24,9 @@ export const MENUAGENT: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/databook/mes-informations', title: 'Mes informations', type: 'link' },
-      { path: '/databook/mon-parcours', title: 'Mon parcours', type: 'link' },
-      { path: '/databook/mes-formations', title: 'Mes formations', type: 'link' }
+      { path: '/databook/my-information', title: 'Mes informations', type: 'link' },
+      { path: '/databook/my-career', title: 'Mon parcours', type: 'link' },
+      { path: '/databook/my-courses', title: 'Mes formations', type: 'link' }
     ]
   },
   {
@@ -38,17 +38,17 @@ export const MENUAGENT: Menu[] = [
     active: false,
     children: [
       {
-        path: '/historique/eia',
+        path: '/history/eia',
         title: 'EIA',
         type: 'link',
       },
       {
-        path: '/historique/api',
+        path: '/history/api',
         title: 'API',
         type: 'link',
       },
       {
-        path: '/historique/ofa',
+        path: '/history/ofa',
         title: 'OFA',
         type: 'link',
       }
@@ -62,9 +62,9 @@ export const MENUAGENT: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/campagnes/campagne-eia', title: 'Campagne EIA', type: 'link' },
-      { path: '/campagnes/campagne-api', title: 'Campagne API', type: 'link' },
-      { path: '/campagnes/campagne-ofa', title: 'Campagne OFA', type: 'link' }
+      { path: '/campaign/eia', title: 'Campagne EIA', type: 'link' },
+      { path: '/campaign/api', title: 'Campagne API', type: 'link' },
+      { path: '/campaign/ofa', title: 'Campagne OFA', type: 'link' }
     ]
   },
   {
@@ -75,8 +75,8 @@ export const MENUAGENT: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/contrat/eia', title: 'EIA', type: 'link' },
-      { path: '/contrat/api', title: 'API', type: 'link' }
+      { path: '/contract/eia', title: 'EIA', type: 'link' },
+      { path: '/contract/api', title: 'API', type: 'link' }
     ]
   },
   {
@@ -84,26 +84,18 @@ export const MENUAGENT: Menu[] = [
     level: 1,
     title: "Evaluation EIA",
     icon: "widget",
-    type: "sub",
+    type: "link",
+    path: '/evaluation/eia',
     active: false,
-    children: [
-      { path: '/evaluation-eia/tenue-poste', title: 'Tenue Poste', type: 'link' },
-      { path: '/evaluation-eia/competence', title: 'Competence', type: 'link' },
-      { path: '/evaluation-eia/formations', title: 'Formations', type: 'link' },
-      { path: '/evaluation-eia/affectation', title: 'Affectation', type: 'link' }
-    ]
   },
   {
     id: 9,
     level: 1,
     title: "Evaluation API",
     icon: "widget",
-    type: "sub",
+    type: "link",
+    path: '/evaluation/api',
     active: false,
-    children: [
-      { path: '/evaluation-api/tenue-poste', title: 'Axe 1', type: 'link' },
-      { path: '/evaluation-api/competence', title: 'Axe 2', type: 'link' },
-    ]
   },
   {
     id: 10,
@@ -113,9 +105,9 @@ export const MENUAGENT: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/proposition-ofa/mes-propositions', title: 'Mes Propositions', type: 'link' },
-      { path: '/proposition-ofa/arbitrage-directeur', title: 'Arbitrage Directeur', type: 'link' },
-      { path: '/proposition-ofa/conseil-direction', title: 'Conseil Direction', type: 'link' }
+      { path: '/ofa-proposal/my-proposals', title: 'Mes Propositions', type: 'link' },
+      { path: '/ofa-proposal/arbitration-manager', title: 'Arbitrage Directeur', type: 'link' },
+      { path: '/ofa-proposal/board-direction', title: 'Conseil Direction', type: 'link' }
     ]
   }
 ];

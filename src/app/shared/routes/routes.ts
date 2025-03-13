@@ -56,6 +56,42 @@ export const dashData: Routes = [
         loadChildren: () => import('../../presenter/pages/admin/human-capital/human-capital.routes').then(r => r.pages)
     },
     {
+        path: 'databook',
+        data: {
+            title: "DataBook - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            breadcrumb: "DataBook",
+
+        },
+        loadChildren: () => import('../../presenter/pages/admin/databook/databook.routes').then(r => r.pages)
+    },
+    {
+        path: 'history',
+        data: {
+            title: "Historique - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            breadcrumb: "Historique",
+
+        },
+        loadChildren: () => import('../../presenter/pages/admin/history/history.routes').then(r => r.pages)
+    },
+    {
+        path: 'ofa-proposal',
+        data: {
+            title: "Propositions OFA - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            breadcrumb: "Propositions OFA",
+
+        },
+        loadChildren: () => import('../../presenter/pages/admin/ofa-proposal/ofa-proposal.routes').then(r => r.pages)
+    },
+    {
+        path: 'campaign',
+        data: {
+            title: "Campagnes - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            breadcrumb: "Campagnes",
+
+        },
+        loadChildren: () => import('../../presenter/pages/admin/campaign/campaign.routes').then(r => r.pages)
+    },
+    {
         path: 'campaign-management',
         data: {
             title: "Gestion des campagnes - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
