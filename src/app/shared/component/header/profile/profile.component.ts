@@ -30,9 +30,6 @@ import { ModalPasswordComponent } from './features/modal-password/modal-password
 export class ProfileComponent implements OnInit {
   public show: boolean = false;
   public user: UserEntity;
-  public fullname: string;
-  public userEmail: string;
-  // User information
   currentUser: User | null = null;
   public isLoading: boolean = false;
   visibleDialogs: any = {
@@ -55,12 +52,7 @@ export class ProfileComponent implements OnInit {
   }
 
   logOut() {
-    this.storageService.deleteData('user');
-    this.router.navigate(['/auth/sign-in'])
-  }
-
-  signOut() {
-
+    this.authService.logout();
   }
 
   getUserInitials(fullName: any): string {

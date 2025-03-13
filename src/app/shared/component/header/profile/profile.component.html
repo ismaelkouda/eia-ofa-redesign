@@ -30,7 +30,7 @@
       </a>
     </li>
     <li>
-      <a class="btn btn-pill btn-outline-primary btn-sm" (click)="signOut()">
+      <a class="btn btn-pill btn-outline-primary btn-sm" (click)="logOut()">
         {{ 'PROFILE.LOGOUT' | translate }}
       </a>
     </li>
@@ -46,6 +46,6 @@
 <app-modal-password
   [visible]="visibleDialogs.password"
   (closeDialog)="visibleDialogs.password = $event"
-  (onSubmit)="signOut()"
+  (onSubmit)="logOut()"
   title="Modifier mon mot de passe"
 ></app-modal-password>
