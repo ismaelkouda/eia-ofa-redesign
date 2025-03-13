@@ -56,7 +56,7 @@ export const MENUITEMS: Menu[] = [
     active: false,
     children: [
       { path: '/human-capital/agents', title: 'Liste Agent', type: 'link' },
-      { path: '/human-capital/movement', title: 'Mouvement RH', type: 'link' },
+      { path: '/human-capital/movements', title: 'Mouvement RH', type: 'link' },
       { path: '/human-capital/recruitment', title: 'Recrutement RH', type: 'link' },
       { path: '/human-capital/exit', title: 'Sortie RH', type: 'link' }
     ]
