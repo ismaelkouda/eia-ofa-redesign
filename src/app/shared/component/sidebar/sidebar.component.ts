@@ -30,9 +30,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
   public pined: boolean = false;
   public pinedItem: number[] = [];
   public currentUser: User | null = null;
+  public isMenuLoading: boolean = true; // État de chargement du menu
 
   // Abonnements
   private userCheckSubscription: Subscription | null = null;
+  private menuLoadingSubscription: Subscription | null = null;
 
   constructor(
     private router: Router,
@@ -47,6 +49,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
     // Récupérer l'utilisateur courant
     this.currentUser = this.authService.getCurrentUser();
+
+    // S'abonner à l'état de chargement du menu
+    this.menuLoadingSubscription = this.navServices.isLoading$.subscribe(isLoading => {
+      this.isMenuLoading = isLoading;
+    });
 
     // S'abonner aux changements du menu
     this.navServices.item.subscribe((menuItems: Menu[]) => {
@@ -100,6 +107,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
     // Nettoyer les abonnements
     if (this.userCheckSubscription) {
       this.userCheckSubscription.unsubscribe();
+    }
+    if (this.menuLoadingSubscription) {
+      this.menuLoadingSubscription.unsubscribe();
     }
   }
 
@@ -179,12 +189,14 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // Méthode pour ajouter un onglet
   addTab(item: Menu): void {
     if (item.path && item.title) {
+      // Utiliser un timeout de 0ms pour s'assurer que cet appel se produit
+      // après que tout le traitement actuel soit terminé
       setTimeout(() => {
         const isTablauDeBord = item.id === 1 && item.path === '/statistics';
         this.tabService.addTab(
           item.title || '',
           item.path || '',
-          !isTablauDeBord
+          !isTablauDeBord  // Le tableau de bord n'est pas fermable
         );
       }, 0);
     }
@@ -207,4 +219,5 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.pined = true;
     }
   }
+
 }
