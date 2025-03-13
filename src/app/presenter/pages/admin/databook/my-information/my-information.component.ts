@@ -69,8 +69,7 @@ export class MyInformationComponent implements OnInit {
     { key: 'matricule', label: 'Matricule', icon: 'fa-id-card' },
     { key: 'age', label: 'Âge', icon: 'fa-birthday-cake' },
     { key: 'seniority', label: 'Ancienneté', icon: 'fa-history' },
-    { key: 'since', label: 'Depuis le', icon: 'fa-clock' },
-    { key: 'since2', label: 'Depuis le', icon: 'fa-clock' }
+    { key: 'since', label: 'Depuis le', icon: 'fa-clock' }
   ];
 
   constructor() {}

@@ -42,8 +42,8 @@
                   [filterTerm]="searchTerm"
                   [actionButtons]="actionButtonsTable"
                   [paginationItems]="data"
-                  (currentPageChange)="loadUSerDatas($event)"
                   [globalFilterFields]="globalFilterFields"
+                  (currentPageChange)="loadUSerDatas($event)"
                   widthColumnAction="190"
                 ></app-table>
               } @else {

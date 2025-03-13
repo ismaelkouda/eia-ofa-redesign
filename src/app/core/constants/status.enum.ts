@@ -32,7 +32,10 @@ export enum Status {
   MANUEL = 'manuel',
   HORIZONTAL = 'horizontal',
   VERTICAL = 'vertical',
-  OCCUPPEE = 'occupée'
+  OCCUPPEE = 'occupée',
+  // Nouveaux statuts pour les formations
+  PLANIFIE = 'planifié',
+  ANNULE = 'annulé'
 }
 
 export const StatusInfo = {
@@ -70,4 +73,7 @@ export const StatusInfo = {
   [Status.HABILITATION]: { color: '#27AE60', label: 'Habilitation' },
   [Status.OBSERVATION]: { color: '#27AE60', label: 'Observation' },
   [Status.TITULARISATION]: { color: '#27AE60', label: 'Titularisation' },
+  // Nouveaux statuts pour les formations
+  [Status.PLANIFIE]: { color: '#3498db', label: 'Planifié' },
+  [Status.ANNULE]: { color: '#FC4438', label: 'Annulé' }
 };
