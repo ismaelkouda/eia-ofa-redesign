@@ -2,11 +2,36 @@
   <div class="card objectives-card">
     <div class="card-header">
       <div class="header-content">
-        <h2 class="objectives-title">Objectifs</h2>
+        <h2 class="objectives-title">Liste des Objectifs ({{ filteredObjectives.length }})</h2>
+
+        <div class="filter-buttons">
+          <button (click)="filterObjectives('Tous')" [class.active]="selectedFilter === 'Tous'">Tous</button>
+          <button (click)="filterObjectives('En cours')" [class.active]="selectedFilter === 'En cours'">En cours</button>
+          <button (click)="filterObjectives('Terminé')" [class.active]="selectedFilter === 'Terminé'">Terminés</button>
+        </div>
       </div>
     </div>
 
     <div class="card-body">
+      @if (displayedObjectives.length > 0) {
+        @for (objective of displayedObjectives; track objective.id) {
+          <div class="objective-item">
+            <h3 class="objective-name">{{ objective.name }}</h3>
+            <p class="objective-description">{{ objective.description }}</p>
+
+            <div class="objective-meta">
+              <span class="badge badge-deadline">Échéance : {{ objective.deadline }}</span>
+              <span class="badge badge-status" [class.completed]="objective.status === 'Terminé'">
+                Statut : {{ objective.status }}
+              </span>
+            </div>
+          </div>
+        }
+      } @else {
+        <app-empty-data 
+          [message]="'Aucun objectif trouvé.'">
+        </app-empty-data>
+      }
     </div>
   </div>
 </div>

@@ -2,22 +2,38 @@
   <div class="card challenges-card">
     <div class="card-header">
       <div class="header-content">
-        <h2 class="challenges-title">Mes challenges</h2>
+        <h2 class="challenges-title">
+          Mes challenges ({{ filteredChallenges.length }})
+        </h2>
+
+        <div class="filter-buttons">
+          <button (click)="filterChallenges('Tous')" [class.active]="selectedFilter === 'Tous'">Tous</button>
+          <button (click)="filterChallenges('En cours')" [class.active]="selectedFilter === 'En cours'">En cours</button>
+          <button (click)="filterChallenges('Terminé')" [class.active]="selectedFilter === 'Terminé'">Terminés</button>
+        </div>
       </div>
     </div>
 
     <div class="card-body">
-      @for (challenge of displayedChallenges; track challenge.title) {
-        <div class="challenge-item">
-          <h3 class="challenge-title">{{ challenge.title }}</h3>
-          <p class="challenge-description">{{ challenge.description }}</p>
+      @if (displayedChallenges.length > 0) {
+        @for (challenge of displayedChallenges; track challenge.title) {
+          <div class="challenge-item">
+            <h3 class="challenge-title">{{ challenge.title }}</h3>
+            <p class="challenge-description">{{ challenge.description }}</p>
 
-          <div class="challenge-meta">
-            <span class="badge badge-goal">Objectif : {{ challenge.goal }}</span>
-            <span class="badge badge-deadline">Échéance : {{ challenge.deadline }}</span>
-            <span class="badge badge-status">Statut : {{ challenge.status }}</span>
+            <div class="challenge-meta">
+              <span class="badge badge-goal">Objectif : {{ challenge.goal }}</span>
+              <span class="badge badge-deadline">Échéance : {{ challenge.deadline }}</span>
+              <span class="badge badge-status" [class.completed]="challenge.status === 'Terminé'">
+                Statut : {{ challenge.status }}
+              </span>
+            </div>
           </div>
-        </div>
+        }
+      } @else {
+        <app-empty-data 
+        [message]="'Aucun challenge trouvé.'">
+        </app-empty-data>
       }
     </div>
   </div>

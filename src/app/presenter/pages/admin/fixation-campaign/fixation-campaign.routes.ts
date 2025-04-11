@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
 import { MyChallengesComponent } from './my-challenges/my-challenges.component';
-import { ObjectivesComponent } from '../campaign-management/objectives/ui/objectives.component';
 import { MyEiaComponent } from './my-eia/my-eia.component';
 import { MyApiComponent } from './my-api/my-api.component';
+import { ObjectivesComponent } from './objectives/objectives.component';
 
 export const pages: Routes = [
     {
