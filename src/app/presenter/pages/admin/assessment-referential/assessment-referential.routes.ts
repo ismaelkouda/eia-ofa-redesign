@@ -12,7 +12,7 @@ export const pages: Routes = [
             component: AppreciationComponent,
             data: {
               reuseComponent: true,
-              title: "Appreciation - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Appreciation - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -20,7 +20,7 @@ export const pages: Routes = [
             component: GridComponent,
             data: {
               reuseComponent: true,
-              title: "Grille - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Grille - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -28,7 +28,7 @@ export const pages: Routes = [
             component: LevelsComponent,
             data: {
               reuseComponent: true,
-              title: "Niveaux - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Niveaux - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

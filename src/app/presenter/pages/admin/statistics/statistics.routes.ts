@@ -10,7 +10,7 @@ export const pages: Routes = [
             component: StatisticsComponent,
             data: {
                 reuseComponent: true,
-              title: "Tableau de bord - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Tableau de bord - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

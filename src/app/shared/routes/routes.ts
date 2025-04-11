@@ -4,7 +4,7 @@ export const dashData: Routes = [
     {
         path: '',
         data: {
-            title: "Tableau de bord - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Tableau de bord - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Tableau de bord",
 
         },
@@ -13,7 +13,7 @@ export const dashData: Routes = [
     {
         path: 'organizational-structure',
         data: {
-            title: "Structure organisationnelle - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Structure organisationnelle - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Structure organisationnelle",
 
         },
@@ -22,7 +22,7 @@ export const dashData: Routes = [
     {
         path: 'skills-referential',
         data: {
-            title: "Réferentiel de compétences - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Réferentiel de compétences - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Réferentiel de compétences",
 
         },
@@ -31,7 +31,7 @@ export const dashData: Routes = [
     {
         path: 'assessment-referential',
         data: {
-            title: "Réferentiel d'évaluations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Réferentiel d'évaluations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Réferentiel d'évaluations",
 
         },
@@ -40,7 +40,7 @@ export const dashData: Routes = [
     {
         path: 'human-capital',
         data: {
-            title: "Capital Humain - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Capital Humain - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Capital Humain",
 
         },
@@ -49,7 +49,7 @@ export const dashData: Routes = [
     {
         path: 'human-capital',
         data: {
-            title: "Capital Humain - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Capital Humain - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Capital Humain",
 
         },
@@ -58,7 +58,7 @@ export const dashData: Routes = [
     {
         path: 'databook',
         data: {
-            title: "DataBook - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "DataBook - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "DataBook",
 
         },
@@ -67,7 +67,7 @@ export const dashData: Routes = [
     {
         path: 'history',
         data: {
-            title: "Historique - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Historique - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Historique",
 
         },
@@ -76,25 +76,25 @@ export const dashData: Routes = [
     {
         path: 'ofa-proposal',
         data: {
-            title: "Propositions OFA - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Propositions OFA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Propositions OFA",
 
         },
         loadChildren: () => import('../../presenter/pages/admin/ofa-proposal/ofa-proposal.routes').then(r => r.pages)
     },
     {
-        path: 'campaign',
+        path: 'fixation-campaign',
         data: {
-            title: "Campagnes - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Campagnes - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Campagnes",
 
         },
-        loadChildren: () => import('../../presenter/pages/admin/campaign/campaign.routes').then(r => r.pages)
+        loadChildren: () => import('../../presenter/pages/admin/fixation-campaign/fixation-campaign.routes').then(r => r.pages)
     },
     {
         path: 'campaign-management',
         data: {
-            title: "Gestion des campagnes - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Gestion des campagnes - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Gestion des campagnes",
 
         },
@@ -103,7 +103,7 @@ export const dashData: Routes = [
     {
         path: 'contract',
         data: {
-            title: "Contrats - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Contrats - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Contrats",
 
         },
@@ -112,7 +112,7 @@ export const dashData: Routes = [
     {
         path: 'evaluation',
         data: {
-            title: "Evaluations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Evaluations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Evaluations",
 
         },
@@ -121,7 +121,7 @@ export const dashData: Routes = [
     {
         path: 'ofa',
         data: {
-            title: "OFA - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "OFA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "OFA",
 
         },
@@ -130,7 +130,7 @@ export const dashData: Routes = [
     {
         path: 'settings-security',
         data: {
-            title: "Paramètres - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Paramètres - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             breadcrumb: "Paramètres",
 
         },

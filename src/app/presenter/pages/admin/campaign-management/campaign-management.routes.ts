@@ -12,7 +12,7 @@ export const pages: Routes = [
             component: AnnualComponent,
             data: {
               reuseComponent: true,
-              title: "Campagnes annuelles - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Campagnes annuelles - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -20,7 +20,7 @@ export const pages: Routes = [
             component: MidYearComponent,
             data: {
               reuseComponent: true,
-              title: "Campagnes Mi-Parcours - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Campagnes Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -28,7 +28,7 @@ export const pages: Routes = [
             component: ObjectivesComponent,
             data: {
               reuseComponent: true,
-              title: "Campagnes Objectives - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Campagnes Objectives - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

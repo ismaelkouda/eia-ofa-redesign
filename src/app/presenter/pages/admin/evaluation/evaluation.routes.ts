@@ -11,7 +11,7 @@ export const pages: Routes = [
             component: EiaEvaluationComponent,
             data: {
               reuseComponent: true,
-              title: "Evaluation EIA - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Evaluation EIA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -19,7 +19,7 @@ export const pages: Routes = [
             component: ApiEvaluationComponent,
             data: {
               reuseComponent: true,
-              title: "Evaluation API - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Evaluation API - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

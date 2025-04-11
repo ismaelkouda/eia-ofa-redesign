@@ -1,0 +1,24 @@
+<div class="container-fluid">
+  <div class="card challenges-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h2 class="challenges-title">Mes challenges</h2>
+      </div>
+    </div>
+
+    <div class="card-body">
+      @for (challenge of displayedChallenges; track challenge.title) {
+        <div class="challenge-item">
+          <h3 class="challenge-title">{{ challenge.title }}</h3>
+          <p class="challenge-description">{{ challenge.description }}</p>
+
+          <div class="challenge-meta">
+            <span class="badge badge-goal">Objectif : {{ challenge.goal }}</span>
+            <span class="badge badge-deadline">Échéance : {{ challenge.deadline }}</span>
+            <span class="badge badge-status">Statut : {{ challenge.status }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

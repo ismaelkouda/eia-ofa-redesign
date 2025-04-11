@@ -12,7 +12,7 @@ export class OrganizationalStructureComponent implements OnInit {
   constructor(private title: Title) { }
 
   ngOnInit() {
-    this.title.setTitle('Structure organisationnelle - HR-Perf centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.')
+    this.title.setTitle('Structure organisationnelle - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.')
   }
 
 }

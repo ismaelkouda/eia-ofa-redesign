@@ -11,7 +11,7 @@ export const pages: Routes = [
             component: OfaProposalComponent,
             data: {
               reuseComponent: true,
-              title: "Proposition OFA - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Proposition OFA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -19,7 +19,7 @@ export const pages: Routes = [
             component: OfaAnalysisComponent,
             data: {
               reuseComponent: true,
-              title: "Analyse OFA - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Analyse OFA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

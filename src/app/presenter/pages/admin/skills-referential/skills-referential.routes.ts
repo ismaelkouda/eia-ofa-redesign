@@ -10,7 +10,7 @@ export const pages: Routes = [
             component: SkillsReferentialComponent,
             data: {
               reuseComponent: true,
-              title: "Referentiel de competences - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Referentiel de competences - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

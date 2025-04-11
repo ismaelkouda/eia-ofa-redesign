@@ -12,7 +12,7 @@ export const pages: Routes = [
             component: MyInformationComponent,
             data: {
               reuseComponent: true,
-              title: "Mes informations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Mes informations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -20,7 +20,7 @@ export const pages: Routes = [
             component: MyCareerComponent,
             data: {
               reuseComponent: true,
-              title: "Mon parcours - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Mon parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -28,7 +28,7 @@ export const pages: Routes = [
             component: MyCoursesComponent,
             data: {
               reuseComponent: true,
-              title: "Mes formations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Mes formations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

@@ -24,8 +24,8 @@ export const MENUAGENT: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/fixation-campaign/my-information', title: 'Mes challenges', type: 'link' },
-      { path: '/fixation-campaign/my-career', title: 'Objectifs', type: 'link' },
+      { path: '/fixation-campaign/my-challenges', title: 'Mes challenges', type: 'link' },
+      { path: '/fixation-campaign/objectives', title: 'Objectifs', type: 'link' },
       { path: '/fixation-campaign/my-eia', title: 'Mon EIA', type: 'link' },
       { path: '/fixation-campaign/my-api', title: 'Mon API', type: 'link' }
     ]

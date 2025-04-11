@@ -19,7 +19,7 @@ export const routes: Routes = [
         path: 'auth/sign-in',
         component: SignInComponent,
         data: {
-            title: "Connexion - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+            title: "Connexion - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
         }
     }
 ];

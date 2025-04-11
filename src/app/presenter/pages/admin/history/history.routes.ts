@@ -12,7 +12,7 @@ export const pages: Routes = [
             component: HistoryEiaComponent,
             data: {
               reuseComponent: true,
-              title: "Historique EIA - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Historique EIA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -20,7 +20,7 @@ export const pages: Routes = [
             component: HistoryApiComponent,
             data: {
               reuseComponent: true,
-              title: "Historique API - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Historique API - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -28,7 +28,7 @@ export const pages: Routes = [
             component: HistoryOfaComponent,
             data: {
               reuseComponent: true,
-              title: "Historique OFA - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Historique OFA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

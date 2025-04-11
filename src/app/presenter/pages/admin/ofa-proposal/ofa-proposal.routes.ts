@@ -17,7 +17,7 @@ export const pages: Routes = [
             component: MyProposalsComponent,
             data: {
               reuseComponent: true,
-              title: "Mes propositions - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Mes propositions - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -25,7 +25,7 @@ export const pages: Routes = [
             component: ArbitrationManagerComponent,
             data: {
               reuseComponent: true,
-              title: "Arbitrage Directeur - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Arbitrage Directeur - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           },
           {
@@ -33,7 +33,7 @@ export const pages: Routes = [
             component: BoardDirectionComponent,
             data: {
               reuseComponent: true,
-              title: "Conseil Direction - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Conseil Direction - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
             }
           }
         ]

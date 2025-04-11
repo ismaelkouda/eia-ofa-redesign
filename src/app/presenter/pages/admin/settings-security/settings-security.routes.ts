@@ -17,7 +17,7 @@ export const pages: Routes = [
             path: 'users',
             component: UsersComponent,
             data: {
-              title: "Liste des utilisateurs - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Liste des utilisateurs - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Utilisateurs",
               reuseComponent: true,
             }
@@ -26,7 +26,7 @@ export const pages: Routes = [
             path: 'users/add',
             component: UserNewComponent,
             data: {
-              title: "Ajouter un nouvel utilisateur - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Ajouter un nouvel utilisateur - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Utilisateurs",
               reuseComponent: true,
             }
@@ -35,7 +35,7 @@ export const pages: Routes = [
             path: 'profiles-authorizations',
             component: ProfilesAuthorizationsComponent,
             data: {
-              title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Liste des profils et habilitations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
               reuseComponent: true,
             }
@@ -44,7 +44,7 @@ export const pages: Routes = [
             path: 'profiles-authorizations/new',
             component: UserProfileNewComponent,
             data: {
-              title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Liste des profils et habilitations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
               reuseComponent: true,
             }
@@ -53,7 +53,7 @@ export const pages: Routes = [
             path: 'profiles-authorizations/:id/details',
             component: UserProfileDetailsComponent,
             data: {
-              title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Liste des profils et habilitations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
               reuseComponent: true,
             }
@@ -62,7 +62,7 @@ export const pages: Routes = [
             path: 'profiles-authorizations/:id/edit',
             component: UserProfileEditComponent,
             data: {
-              title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Liste des profils et habilitations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
               reuseComponent: true,
             }
@@ -71,7 +71,7 @@ export const pages: Routes = [
             path: 'profiles-authorizations/:id/:name/assignment',
             component: UserProfileAssignmentComponent,
             data: {
-              title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Liste des profils et habilitations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
               reuseComponent: true,
             }
@@ -80,7 +80,7 @@ export const pages: Routes = [
             path: 'profiles-authorizations/:id/:name/agents',
             component: UserListComponent,
             data: {
-              title: "Liste des profils et habilitations - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Liste des profils et habilitations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Profils et Habilitations",
               reuseComponent: true,
             }
@@ -89,7 +89,7 @@ export const pages: Routes = [
             path: 'access-logs',
             component: AccessLogComponent,
             data: {
-              title: "Journal des accès - HR-Perf centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+              title: "Journal des accès - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
               breadcrumb: "Journal des accès",
               reuseComponent: true,
             }
