@@ -33,7 +33,7 @@ export class ObjectivesComponent implements OnInit {
         'Mettre en place un programme de fidélité client',
         'Réduire les coûts opérationnels de 10%'
       ];
-    
+  
       const descriptions = [
         'Déployer des actions commerciales pour accroître le chiffre d’affaires sur l’année 2025.',
         'Améliorer le NPS (Net Promoter Score) de 10 points d’ici la fin du trimestre.',
@@ -46,7 +46,7 @@ export class ObjectivesComponent implements OnInit {
         'Créer un programme de fidélisation et atteindre 500 adhésions en 6 mois.',
         'Identifier et réduire les dépenses inutiles dans les processus internes.'
       ];
-    
+  
       return {
         id: i + 1,
         name: titles[i % titles.length],
@@ -54,9 +54,12 @@ export class ObjectivesComponent implements OnInit {
         deadline: `15/${(i % 12) + 1}/2025`,
         status: i % 2 === 0 ? 'En cours' : 'Terminé'
       };
-    });    
-    this.loadObjectives();
+    });
+  
+    this.filteredObjectives = [...this.allObjectives];
+    this.loadObjectives();                              
   }
+  
 
   loadObjectives() {
     const start = this.currentPage * this.itemsPerPage;
