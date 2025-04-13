@@ -13,9 +13,11 @@
     <div class="page-body" [attr.data-layout]="layout.config.settings.icon">
       <div class="container-fluid">
 
-        <div class="sticky-tabs-wrapper">
-          <app-tabs></app-tabs>
-        </div>
+        @if (showTabs) {
+          <div class="sticky-tabs-wrapper">
+            <app-tabs></app-tabs>
+          </div>
+        }
 
         <div class="page-content-wrapper">
           <router-outlet></router-outlet>

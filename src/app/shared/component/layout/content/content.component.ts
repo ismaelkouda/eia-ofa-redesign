@@ -3,32 +3,38 @@ import { LayoutService } from '../../../../shared/services/layout.service';
 import { CommonModule } from '@angular/common';
 import { HeaderComponent } from '../../header/header.component';
 import { SidebarComponent } from '../../sidebar/sidebar.component';
-import { BreadcrumbComponent } from '../../breadcrumb/breadcrumb.component';
-import { FeathericonComponent } from '../../feathericon/feathericon.component';
-import { RouterOutlet, Router } from '@angular/router';
+import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { FooterComponent } from '../../footer/footer.component';
 import { NavmenuService } from '../../../services/navmenu.service';
 import { TabsComponent } from '../../tabs/tabs.component';
 import { TabService } from '../../../services/tab.service';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-content',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, SidebarComponent, BreadcrumbComponent,
-    FeathericonComponent, RouterOutlet, FooterComponent, TabsComponent],
+  imports: [CommonModule, HeaderComponent, SidebarComponent, RouterOutlet, FooterComponent, TabsComponent],
   templateUrl: './content.component.html',
   styleUrls: ['./content.component.scss']
 })
 export class ContentComponent implements OnInit, AfterViewInit {
 
   public innerWidth!: number;
-
+  showTabs = false;
   constructor(
     public layout: LayoutService, 
     public navmenu: NavmenuService,
-    private tabService: TabService,
     private router: Router
   ) {
+    
+    this.router.events
+    .pipe(filter(event => event instanceof NavigationEnd))
+    .subscribe(() => {
+      setTimeout(() => {
+        this.showTabs = true;
+      }, 2500);
+    });    
+
     if (window.innerWidth < 1185) {
       navmenu.closeSidebar = true;
     }
