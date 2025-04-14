@@ -63,7 +63,7 @@
                     name="block-{{ block.label }}"
                     [value]="objective.score"
                     [checked]="block.selectedScore === objective.score"
-                    (click)="$event.stopPropagation()"
+                    (click)="selectBlockScore(block, objective.score)"
                   />
                 </div>
               </div>
@@ -117,8 +117,9 @@
             </span>
           </div>
         </div>
-        <div class="recalculate">
-          <button (click)="calculateResults()">Recalculer</button>
+        <div class="footer-actions">
+          <button class="save-button" (click)="saveEvaluation()">Enregistrer</button>
+          <button class="recalculate-button" (click)="calculateResults()">Recalculer</button>
         </div>
       </div>
 

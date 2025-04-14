@@ -143,6 +143,10 @@ export class MyEiaComponent implements OnInit {
       return 'badge-insuffisante';
     }
   }
+
+  saveEvaluation(): void {
+    console.log('Données à enregistrer :', this.evaluation);
+  }
   
   
   
