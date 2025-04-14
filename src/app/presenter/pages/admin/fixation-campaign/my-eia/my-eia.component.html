@@ -77,10 +77,10 @@
       <div class="evaluation-footer">
         <div class="results">
           <div>Résultat de {{ evaluation.categories[selectedCategoryIndex].title }} :
-            <strong>{{ evaluation.categories[selectedCategoryIndex].category_result || 0 }}</strong>
+            <strong>{{ getCategoryScoreDisplay(evaluation.categories[selectedCategoryIndex]) }}</strong>
           </div>
           <div>Résultat Global :
-            <strong>{{ evaluation.global_result || 0 }}</strong>
+            <strong>{{ getGlobalScoreDisplay() }}</strong>
           </div>
         </div>
 

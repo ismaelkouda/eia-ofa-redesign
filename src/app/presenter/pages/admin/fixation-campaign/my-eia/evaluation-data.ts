@@ -9,6 +9,8 @@ export const fakeEvaluation = {
       end_date: '31-12-2024',
       status: 'Ouvert',
     },
+    globalScored: 0,
+    globalMaxScore: 0,
     agent_evaluation_status: 'Planifié',
     categories: [
       {
