@@ -107,6 +107,42 @@ export class MyEiaComponent implements OnInit {
   
     return `${scored} / ${maxScore || 150}`;
   }
+
+  getAppreciation(result: number | null, max: number | null): string {
+    if (result === null || max === null || max === 0) {
+      return 'Non évalué';
+    }
+    
+    const pourcentage = (result / max) * 100;
+  
+    if (pourcentage >= 85) {
+      return 'Exceptionnelle';
+    } else if (pourcentage >= 70) {
+      return 'Significative';
+    } else if (pourcentage >= 50) {
+      return 'Normale / Conforme';
+    } else {
+      return 'Insuffisante';
+    }
+  }
+  
+
+  getAppreciationBadgeClass(result: number, max: number): string {
+    if (result === null || max === null || max === 0) {
+      return 'badge-insuffisante';
+    }
+    const percentage = (result / max) * 100;
+  
+    if (percentage >= 85) {
+      return 'badge-exceptionnelle';
+    } else if (percentage >= 70) {
+      return 'badge-significative';
+    } else if (percentage >= 50) {
+      return 'badge-normale';
+    } else {
+      return 'badge-insuffisante';
+    }
+  }
   
   
   

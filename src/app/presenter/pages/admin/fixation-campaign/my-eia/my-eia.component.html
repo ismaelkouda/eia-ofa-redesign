@@ -76,14 +76,47 @@
       <!-- Résultats en footer -->
       <div class="evaluation-footer">
         <div class="results">
-          <div>Résultat de {{ evaluation.categories[selectedCategoryIndex].title }} :
-            <strong>{{ getCategoryScoreDisplay(evaluation.categories[selectedCategoryIndex]) }}</strong>
+          <div>
+            Résultat de {{ evaluation.categories[selectedCategoryIndex].title }} :
+            <strong>
+              {{ evaluation.categories[selectedCategoryIndex].category_result || 0 }}/
+              {{ evaluation.categories[selectedCategoryIndex].category_max_score || 0 }}
+            </strong>
+        
+            <span
+              class="appreciation-badge"
+              [ngClass]="getAppreciationBadgeClass(
+                evaluation.categories[selectedCategoryIndex].category_result || 0,
+                evaluation.categories[selectedCategoryIndex].category_max_score || 0
+              )"
+            >
+              {{ getAppreciation(
+                evaluation.categories[selectedCategoryIndex].category_result || 0,
+                evaluation.categories[selectedCategoryIndex].category_max_score || 0
+              ) }}
+            </span>
           </div>
-          <div>Résultat Global :
-            <strong>{{ getGlobalScoreDisplay() }}</strong>
+        
+          <div>
+            Résultat Global :
+            <strong>
+              {{ evaluation.globalScored || 0 }}/{{ evaluation.globalMaxScore || 0 }}
+            </strong>
+        
+            <span
+              class="appreciation-badge"
+              [ngClass]="getAppreciationBadgeClass(
+                evaluation.globalScored || 0,
+                evaluation.globalMaxScore || 0
+              )"
+            >
+              {{ getAppreciation(
+                evaluation.globalScored || 0,
+                evaluation.globalMaxScore || 0
+              ) }}
+            </span>
           </div>
         </div>
-
         <div class="recalculate">
           <button (click)="calculateResults()">Recalculer</button>
         </div>

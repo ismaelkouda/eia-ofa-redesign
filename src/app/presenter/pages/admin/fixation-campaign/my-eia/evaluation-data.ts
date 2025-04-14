@@ -16,6 +16,7 @@ export const fakeEvaluation = {
       {
         title: 'Savoir & Savoir Faire',
         category_result: null,
+        category_max_score: 0,   
         sections: [
           {
             title: '1.1 Maîtrise du poste',
@@ -60,6 +61,7 @@ export const fakeEvaluation = {
       {
         title: 'Savoir Être',
         category_result: null,
+        category_max_score: 0, 
         sections: [
           {
             title: '2.1 Management',
@@ -81,5 +83,6 @@ export const fakeEvaluation = {
       },
     ],
     global_result: 0,
+    global_max_score: 0,
   };
   
