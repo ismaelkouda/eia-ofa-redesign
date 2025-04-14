@@ -45,4 +45,96 @@
   }
   
   
+  .evaluation-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+  }
+  
+  .evaluation-title {
+    font-size: 24px;
+    font-weight: 600;
+  }
+  
+  .campaign-info {
+    margin-top: 5px;
+    font-size: 14px;
+    color: #555;
+  }
+  
+  .badge-open {
+    background-color: #28a745;
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  
+  .stepper {
+    display: flex;
+    gap: 12px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  
+  .step {
+    padding: 8px 14px;
+    background: #f1f1f1;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  
+  .step.active {
+    background: #3e6dda;
+    color: white;
+    font-weight: 500;
+  }
+  
+  .objective-title {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  
+  .objective-description {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #666;
+  }
+  
+  .options {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .option-label {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  
+  .option-label input[type="radio"] {
+    margin-right: 10px;
+  }
+  
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: #fafafa;
+    border-top: 1px solid #eee;
+  }
+  
+  .evaluation-summary {
+    font-size: 14px;
+    color: #555;
+  }
   
