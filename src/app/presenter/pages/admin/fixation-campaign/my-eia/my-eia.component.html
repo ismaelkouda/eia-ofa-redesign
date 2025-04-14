@@ -1,47 +1,94 @@
 <div class="container-fluid">
-  <div class="card evaluation-card">
-    <div class="card-header">
-      <div class="header-content">
-        <h2 class="evaluation-title">Mon Entretien Individuel Annuel</h2>
-        <div class="campaign-info">
-          Campagne : <strong>2024-11-07 → 2025-02-05</strong> | Statut : 
-          <span class="badge badge-open">Ouvert</span>
+  <div class="card evaluation-wrapper">
+    <div class="evaluation-header">
+      <div class="header-top">
+        <div class="header-info">
+          <strong>FICHE D'ÉVALUATION</strong>
+          <span class="date">{{ evaluation.campaign.start_date }} <span class="text-dark">au</span> {{ evaluation.campaign.end_date }}</span>
+        </div>
+        <div class="header-status">
+          <div class="status-card" [ngClass]="getStatusClass(evaluation.campaign.status)">
+            <div class="status-title">Statut campagne</div>
+            <div class="status-value">{{ evaluation.campaign.status }}</div>
+          </div>
+          <div class="status-card" [ngClass]="getStatusClass(evaluation.agent_evaluation_status)">
+            <div class="status-title">Statut évaluation</div>
+            <div class="status-value">{{ evaluation.agent_evaluation_status }}</div>
+          </div>
         </div>
       </div>
 
-      <div class="stepper">
-        @for (step of steps; track step.id) {
-          <div class="step" [class.active]="currentStep === step.id" (click)="goToStep(step.id)">
-            {{ step.title }}
-          </div>
+      <div class="header-bottom">
+        <strong>{{ evaluation.agent.last_name }} {{ evaluation.agent.first_name }}</strong>
+        | Matricule : <strong>{{ evaluation.agent.matricule }}</strong>
+      </div>
+    </div>
+
+    <div class="evaluation-body">
+
+      <!-- Onglets catégories -->
+      <div class="category-tabs">
+        @for (category of evaluation.categories; track category.title) {
+          <button (click)="selectCategory($index)" [class.active]="selectedCategoryIndex === $index">
+            {{ category.title }}
+            <span *ngIf="category['category_result'] !== undefined" class="tab-result">
+              {{ category['category_result'] }}
+            </span>
+          </button>
         }
       </div>
-    </div>
 
-    <div class="card-body">
-      @if(currentStepData) {
-        <div>
-          <h3 class="objective-title">{{ currentStepData.title }}</h3>
-          <p class="objective-description">{{ currentStepData.description }}</p>
-  
-          <div class="options">
-            @for (option of options; track option.value) {
-              <label class="option-label">
-                <input type="radio" name="evaluation" [value]="option.value" [(ngModel)]="selectedScore">
-                {{ option.label }}
-              </label>
+      <!-- Onglets sections -->
+      <div class="section-tabs">
+        @for (section of evaluation.categories[selectedCategoryIndex].sections; track section.title) {
+          <button (click)="selectSection($index)" [class.active]="selectedSectionIndex === $index">
+            {{ section.title }}
+          </button>
+        }
+      </div>
+
+      <!-- Grille d’évaluation -->
+      <div class="evaluation-grid">
+        @for (block of evaluation.categories[selectedCategoryIndex].sections[selectedSectionIndex].blocks; track block.label) {
+          <h3 class="block-title">{{ block.label }}</h3>
+
+          <div class="objective-table">
+            @for (objective of block.objectives; track objective.id) {
+              <div class="objective-row" (click)="selectBlockScore(block, objective.score)">
+                <div class="objective-text">{{ objective.title }}</div>
+                <div class="objective-score">{{ getSelectedLabel(objective.score) }}</div>
+                <div class="objective-radio">
+                  <input
+                    type="radio"
+                    name="block-{{ block.label }}"
+                    [value]="objective.score"
+                    [checked]="block.selectedScore === objective.score"
+                    (click)="$event.stopPropagation()"
+                  />
+                </div>
+              </div>
             }
           </div>
-        </div>
-      }
-    </div>
-
-    <div class="card-footer">
-      <button class="btn btn-primary" (click)="saveEvaluation()">Enregistrer</button>
-
-      <div class="evaluation-summary">
-        Somme des notes : {{ totalScore }} / Nombre d’évaluations : {{ evaluationsCount }}
+          <hr class="objective-separator" />
+        }
       </div>
+
+      <!-- Résultats en footer -->
+      <div class="evaluation-footer">
+        <div class="results">
+          <div>Résultat de {{ evaluation.categories[selectedCategoryIndex].title }} :
+            <strong>{{ evaluation.categories[selectedCategoryIndex]['category_result'] || 0 }}</strong>
+          </div>
+          <div>Résultat Global :
+            <strong>{{ evaluation.global_result || 0 }}</strong>
+          </div>
+        </div>
+
+        <div class="recalculate">
+          <button (click)="calculateResults()">Recalculer</button>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>

@@ -1,0 +1,83 @@
+export const fakeEvaluation = {
+    agent: {
+      first_name: 'IBRAHIM NANGUIN',
+      last_name: 'COULIBALY',
+      matricule: '1695',
+    },
+    campaign: {
+      start_date: '2024-09-15',
+      end_date: '2024-12-31',
+      status: 'Ouvert',
+    },
+    agent_evaluation_status: 'Planifié',
+    categories: [
+      {
+        title: 'Savoir & Savoir Faire',
+        category_result: null,
+        sections: [
+          {
+            title: '1.1 Maîtrise du poste',
+            blocks: [
+              {
+                label: 'Connaissance de la fiche de poste',
+                selectedScore: null,
+                objectives: [
+                  { id: 1, title: 'Connaît difficilement les activités du poste', score: 50 },
+                  { id: 2, title: 'Connaît quelques activités du poste', score: 75 },
+                  { id: 3, title: 'Connaît toutes les activités du poste', score: 100 },
+                  { id: 4, title: 'Suggère des améliorations', score: 125 },
+                  { id: 5, title: 'Suit les améliorations réalisées', score: 150 },
+                ],
+              },
+              {
+                label: 'Respect des règles QSSE',
+                selectedScore: null,
+                objectives: [
+                  { id: 6, title: 'Applique rarement les règles', score: 50 },
+                  { id: 7, title: 'Applique partiellement', score: 75 },
+                  { id: 8, title: 'Applique systématiquement', score: 100 },
+                  { id: 9, title: 'Applique et sensibilise', score: 125 },
+                  { id: 10, title: 'Est un référent QSSE', score: 150 },
+                ],
+              },
+              {
+                label: 'Compétitivité',
+                selectedScore: null,
+                objectives: [
+                  { id: 11, title: 'Participe peu aux initiatives', score: 50 },
+                  { id: 12, title: 'Participe ponctuellement', score: 75 },
+                  { id: 13, title: 'Participe régulièrement', score: 100 },
+                  { id: 14, title: 'Est force de proposition', score: 125 },
+                  { id: 15, title: 'Porte les projets d’amélioration', score: 150 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Savoir Être',
+        category_result: null,
+        sections: [
+          {
+            title: '2.1 Management',
+            blocks: [
+              {
+                label: 'Capacité d’encadrement',
+                selectedScore: null,
+                objectives: [
+                  { id: 16, title: 'Écoute difficilement ses collaborateurs', score: 50 },
+                  { id: 17, title: 'Écoute mais agit peu', score: 75 },
+                  { id: 18, title: 'Écoute activement', score: 100 },
+                  { id: 19, title: 'Écoute et agit efficacement', score: 125 },
+                  { id: 20, title: 'Est un modèle d’écoute', score: 150 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    global_result: 0,
+  };
+  

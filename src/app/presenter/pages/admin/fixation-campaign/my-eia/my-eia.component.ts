@@ -1,64 +1,83 @@
+import { CommonModule, NgFor } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { fakeEvaluation } from './evaluation-data';
 
 @Component({
   selector: 'app-my-eia',
   templateUrl: './my-eia.component.html',
+  styleUrls: ['./my-eia.component.scss'],
+  imports: [FormsModule, NgFor, CommonModule],
   standalone: true,
-  imports: [FormsModule],
-  styleUrls: ['./my-eia.component.scss']
 })
 export class MyEiaComponent implements OnInit {
-  steps = [
-    { id: 1, title: 'Tenue de Poste' },
-    { id: 2, title: 'Performances' },
-    { id: 3, title: 'Objectifs A+1' },
-    { id: 4, title: 'Compétences Requises' },
-    { id: 5, title: 'Carrière' },
-    { id: 6, title: 'Synthèse' }
+  evaluation = fakeEvaluation;
+  evaluationGrid = [
+    { label: 'Insuffisant', score: 50 },
+    { label: 'Point à améliorer', score: 75 },
+    { label: 'Adéquat / Normal / Réalisé', score: 100 },
+    { label: 'Point fort', score: 125 },
+    { label: 'Exceptionnel', score: 150 },
   ];
 
-  currentStep = 1;
-  currentStepData: any;
-
-  options = [
-    { label: 'Insuffisant (50)', value: 50 },
-    { label: 'Point à améliorer (75)', value: 75 },
-    { label: 'Adéquat / Réalisé (100)', value: 100 },
-    { label: 'Exceptionnel (150)', value: 150 }
-  ];
-
-  selectedScore: number | null = null;
-  totalScore = 0;
-  evaluationsCount = 0;
-
-  constructor() {}
+  selectedCategoryIndex = 0;
+  selectedSectionIndex = 0;
 
   ngOnInit() {
-    this.loadStepData();
   }
 
-  loadStepData() {
-    this.currentStepData = {
-      title: 'Connaissance du poste',
-      description: 'Évaluez votre maîtrise des activités de votre poste dans les délais impartis.'
-    };
+  selectCategory(index: number) {
+    this.selectedCategoryIndex = index;
+    this.selectedSectionIndex = 0;
   }
 
-  goToStep(stepId: number) {
-    this.currentStep = stepId;
-    this.selectedScore = null; // Reset
-    this.loadStepData(); // Recharger l'objectif
+  selectSection(index: number) {
+    this.selectedSectionIndex = index;
   }
 
-  saveEvaluation() {
-    if (this.selectedScore) {
-      this.totalScore += this.selectedScore;
-      this.evaluationsCount++;
-      alert('Évaluation enregistrée ✅');
-      this.selectedScore = null;
-    } else {
-      alert('Veuillez sélectionner une note avant d’enregistrer ❗');
+  getSelectedLabel(score: number | null): string {
+    if (score === null) return '';
+    const found = this.evaluationGrid.find(option => option.score === score);
+    return found ? `${found.label} (${found.score})` : '';
+  }
+  
+
+  selectBlockScore(block: any, score: number): void {
+    block.selectedScore = score;
+    this.calculateResults();
+  }
+  
+
+  getStatusClass(status: string): string {
+    switch ((status || '').toLowerCase()) {
+      case 'ouvert':
+        return 'status-card status-open';
+      case 'planifié':
+        return 'status-card status-planned';
+      case 'clôturé':
+        return 'status-card status-closed';
+      case 'en attente':
+        return 'status-card status-pending';
+      default:
+        return 'status-card';
     }
   }
+  calculateResults(): void {
+    let totalScore = 0;
+    let blockCount = 0;
+  
+    for (const category of this.evaluation.categories) {
+      for (const section of category.sections) {
+        for (const block of section.blocks) {
+          if (block.selectedScore) {
+            totalScore += block.selectedScore;
+            blockCount++;
+          }
+        }
+      }
+    }
+  
+    this.evaluation.global_result = blockCount > 0 ? parseFloat((totalScore / blockCount).toFixed(2)) : 0;
+  }
+  
 }
