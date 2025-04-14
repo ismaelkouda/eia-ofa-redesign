@@ -5,8 +5,8 @@ export const fakeEvaluation = {
       matricule: '1695',
     },
     campaign: {
-      start_date: '2024-09-15',
-      end_date: '2024-12-31',
+      start_date: '15-09-2024',
+      end_date: '31-12-2024',
       status: 'Ouvert',
     },
     agent_evaluation_status: 'Planifié',

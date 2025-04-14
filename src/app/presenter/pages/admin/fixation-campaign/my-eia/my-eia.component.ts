@@ -63,21 +63,37 @@ export class MyEiaComponent implements OnInit {
     }
   }
   calculateResults(): void {
-    let totalScore = 0;
-    let blockCount = 0;
+    let globalResult = 0;
   
-    for (const category of this.evaluation.categories) {
-      for (const section of category.sections) {
-        for (const block of section.blocks) {
-          if (block.selectedScore) {
-            totalScore += block.selectedScore;
-            blockCount++;
+    this.evaluation.categories.forEach(category => {
+      let categoryTotal = 0;
+  
+      category.sections.forEach(section => {
+        section.blocks.forEach(block => {
+          if (block.selectedScore !== null && block.selectedScore !== undefined) {
+            categoryTotal += block.selectedScore;
           }
-        }
-      }
-    }
+        });
+      });
   
-    this.evaluation.global_result = blockCount > 0 ? parseFloat((totalScore / blockCount).toFixed(2)) : 0;
+      (category as any).category_result = categoryTotal;
+      globalResult += categoryTotal;
+    });
+  
+    this.evaluation.global_result = globalResult;
   }
+
+  getCategoryScoreDisplay(category: any): string {
+    const totalSelected = category.sections
+      .flatMap((section: any) => section.blocks)
+      .filter((block: any) => block.selectedScore !== null);
+  
+    const scored = totalSelected.reduce((sum: number, block: any) => sum + (block.selectedScore || 0), 0);
+    const maxScore = totalSelected.length * 150;
+  
+    return `${scored} / ${maxScore || 150}`;
+  }
+  
+  
   
 }

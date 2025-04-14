@@ -31,9 +31,9 @@
         @for (category of evaluation.categories; track category.title) {
           <button (click)="selectCategory($index)" [class.active]="selectedCategoryIndex === $index">
             {{ category.title }}
-            <span *ngIf="category['category_result'] !== undefined" class="tab-result">
-              {{ category['category_result'] }}
-            </span>
+            <span *ngIf="category" class="tab-result">
+              {{ getCategoryScoreDisplay(category) }}
+            </span>            
           </button>
         }
       </div>
@@ -77,7 +77,7 @@
       <div class="evaluation-footer">
         <div class="results">
           <div>Résultat de {{ evaluation.categories[selectedCategoryIndex].title }} :
-            <strong>{{ evaluation.categories[selectedCategoryIndex]['category_result'] || 0 }}</strong>
+            <strong>{{ evaluation.categories[selectedCategoryIndex].category_result || 0 }}</strong>
           </div>
           <div>Résultat Global :
             <strong>{{ evaluation.global_result || 0 }}</strong>
