@@ -1,96 +1,56 @@
 <div class="container-fluid p-0">
   <div class="row m-0">
-
-    <div class="col-md-6 d-none d-md-block p-0">
-      <div class="login-background">
-        <div class="login-content-left">
-          <div class="logo-container">
-            <a class="logo" [routerLink]="['/auth/sign-in']">
-              <img width="300" src="assets/images/logo/logo.png" alt="loginpage">
-            </a>
-          </div>
-          <div class="welcome-text">
-            <h1>Bienvenue sur HrValue</h1>
-            <p>Votre solution de gestion des talents simplifiée</p>
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="col-md-6 col-12 p-0">
-      <div class="container-fluid login-container">
-        <div class="login-wrapper">
-          <div class="login-form">
-            <h2 class="login-title">Connexion</h2>
-            <p class="mt-5">Entrez vos identifiants pour vous connecter</p>
-            
-            <form [formGroup]="loginForm" (keydown.enter)="signIn()">
-              <div class="form-group">
-                <label for="email">Adresse e-mail <span class="required">*</span></label>
-                <input 
-                  type="email" 
-                  id="email" 
-                  class="form-control custom-input" 
-                  placeholder="Votre adresse email" 
-                  formControlName="email">
-                <div class="error-message" *ngIf="loginForm.controls['email'].touched && loginForm.controls['email'].hasError('required')">
-                  L'adresse email est requise
-                </div>
-                <div class="error-message" *ngIf="loginForm.controls['email'].touched && loginForm.controls['email'].hasError('email')">
-                  Veuillez entrer une adresse email valide
-                </div>
-              </div>
-      
-              <div class="form-group">
-                <label for="password">Mot de passe <span class="required">*</span></label>
-                <div class="password-input-wrapper">
-                  <input 
-                    [type]="show ? 'text' : 'password'" 
-                    id="password" 
-                    class="form-control custom-input" 
-                    placeholder="Votre mot de passe" 
-                    formControlName="password">
-                  <div class="show-hide" (click)="showPassword()">
-                    <i class="fas" [ngClass]="show ? 'fa-eye-slash' : 'fa-eye'"></i>
-                  </div>
-                </div>
-                <div class="error-message" *ngIf="loginForm.controls['password'].touched && loginForm.controls['password'].hasError('required')">
-                  Le mot de passe est requis
-                </div>
-              </div>
-      
-              <div class="text-end mb-3">
-                <a class="forgot-password">
-                  Mot de passe oublié ?
+    <div class="col-12 p-0">
+      <div class="login-card login-dark">
+        <div>
+          <div class="login-main">
+            <form class="theme-form" [formGroup]="loginForm" (keydown.enter)="signIn()">
+              <div>
+                <a class="logo" [routerLink]="['/auth/sign-in']">
+                  <img class="for-dark" width="200" src="assets/images/logo/logo.png" alt="loginpage">
+                  <img class="for-light" width="200" src="assets/images/logo/logo.png" alt="loginpage">
                 </a>
               </div>
-      
-              <button 
-                type="button" 
-                class="btn btn-login w-100" 
-                [disabled]="!loginForm.valid || isLoading"
-                (click)="signIn()">
-                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                {{ isLoading ? 'Chargement...' : 'Connexion' }}
-              </button>
-            </form>
+              <h3>{{ 'LOGIN.TITLE' | translate }}</h3>
+              <p>{{ 'LOGIN.SUBTITLE' | translate }}</p>
 
-            <div class="demo-accounts">
-              <p class="demo-title">Comptes démo :</p>
-              <div class="demo-buttons">
-                <button class="btn btn-outline-primary btn-sm" (click)="switchAccount('agent-kouadio')">
-                  Kouadio (Agent)
-                </button>
-                &nbsp;
-                <button class="btn btn-outline-secondary btn-sm" (click)="switchAccount('vch-aka')">
-                  Aka (VCH)
-                </button>
+              <div class="form-group">
+                <label class="col-form-label"><strong>{{ 'LOGIN.EMAIL' | translate }} <span class="text-danger">*</span></strong></label>
+                <input class="form-control" type="email" placeholder="{{ 'LOGIN.EMAIL_PLACEHOLDER' | translate }}" formControlName="email">
+                <div class="text text-danger mt-2" *ngIf="loginForm.controls['email'].touched && loginForm.controls['email'].hasError('required')">
+                  {{ 'LOGIN.EMAIL_REQUIRED' | translate }}
+                </div>
+                <div class="text text-danger mt-2" *ngIf="loginForm.controls['email'].touched && loginForm.controls['email'].hasError('email')">
+                  {{ 'LOGIN.EMAIL_INVALID' | translate }}
+                </div>
               </div>
-            </div>
-            
-            <div class="copyright-text">
-              Copyrights ©2025 HrValue
-            </div>
+
+              <div class="form-group">
+                <label class="col-form-label"><strong>{{ 'LOGIN.PASSWORD' | translate }} <span class="text-danger">*</span></strong></label>
+                <div class="form-input position-relative">
+                  <input class="form-control" [type]="show ? 'text' : 'password'" placeholder="{{ 'LOGIN.PASSWORD_PLACEHOLDER' | translate }}" formControlName="password">
+                  <div class="show-hide" (click)="showPassword()">
+                    <span class="show" *ngIf="!show"><i class="fas fa-eye fa-1x"></i></span>
+                    <span class="hide" *ngIf="show"><i class="fas fa-eye-slash fa-1x"></i></span>
+                  </div>
+                  <div class="text text-danger mt-1" *ngIf="loginForm.controls['password'].touched && loginForm.controls['password'].hasError('required')">
+                    {{ 'LOGIN.PASSWORD_REQUIRED' | translate }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group mb-0">
+                <div class="text-end mt-3">
+                  <button class="btn btn-primary btn-block w-100"
+                          (click)="signIn()"
+                          [disabled]="!loginForm.valid || isLoading"
+                          type="button">
+                    <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    {{ isLoading ? ( 'LOGIN.LOADING' | translate ) : ( 'LOGIN.SUBMIT' | translate ) }}
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </div>

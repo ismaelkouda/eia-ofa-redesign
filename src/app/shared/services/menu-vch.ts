@@ -2,9 +2,6 @@ import { Menu } from './navmenu.service';
 
 export const MENUVCH: Menu[] = [
   {
-    headTitle1: "VUE GENERALE",
-  },
-  {
     id: 1,
     level: 1,
     title: "Tableau de bord",

@@ -2,9 +2,6 @@ import { Menu } from './navmenu.service';
 
 export const MENUAGENT: Menu[] = [
   {
-    headTitle1: "VUE GENERALE",
-  },
-  {
     id: 0,
     level: 1,
     title: "Tableau de bord",
@@ -14,26 +11,25 @@ export const MENUAGENT: Menu[] = [
     active: true,
   },
   {
-    headTitle1: "Suivi des Performances",
+    headTitle1: "CAMPAGNE DE L'EXERCICE 2025",
   },
   {
     id: 1,
     level: 1,
-    title: "Campagne Fixation",
+    title: "Fixation objectifs",
     icon: "calendar",
     type: "sub",
     active: false,
     children: [
-      { path: '/fixation-campaign/my-challenges', title: 'Mes challenges', type: 'link' },
-      { path: '/fixation-campaign/objectives', title: 'Objectifs', type: 'link' },
-      { path: '/fixation-campaign/my-eia', title: 'Mon EIA', type: 'link' },
+      { path: '/fixation-campaign/objectives', title: 'Directives 2025 de la DG', type: 'link' },
+      { path: '/fixation-campaign/my-eia', title: 'Challenge EIA', type: 'link' },
       { path: '/fixation-campaign/my-api', title: 'Mon API', type: 'link' }
     ]
   },
   {
     id: 1,
     level: 1,
-    title: "Campagne Mi-Parcours",
+    title: "Evaluation Mi-Parcours",
     icon: "calendar",
     type: "sub",
     active: false,
@@ -47,7 +43,7 @@ export const MENUAGENT: Menu[] = [
   {
     id: 1,
     level: 1,
-    title: "Campagne Finale",
+    title: "Evaluation Finale",
     icon: "calendar",
     type: "sub",
     active: false,
@@ -59,12 +55,12 @@ export const MENUAGENT: Menu[] = [
     ]
   },
   {
-    headTitle1: "	Mes Données RH",
+    headTitle1: "	Historique des performances",
   },
   {
     id: 1,
     level: 1,
-    title: "Databook",
+    title: "Mon Databook",
     icon: "board",
     type: "sub",
     active: false,
@@ -77,54 +73,19 @@ export const MENUAGENT: Menu[] = [
   {
     id: 2,
     level: 1,
-    title: "Historique",
+    title: "Mes EIA",
     icon: "search",
-    type: "sub",
-    active: false,
-    children: [
-      {
-        path: '/history/eia',
-        title: 'EIA',
-        type: 'link',
-      },
-      {
-        path: '/history/api',
-        title: 'API',
-        type: 'link',
-      },
-      {
-        path: '/history/ofa',
-        title: 'OFA',
-        type: 'link',
-      }
-    ]
+    path: '/my-eia',
+    type: "link",
+    active: false
   },
   {
-    id: 6,
+    id: 3,
     level: 1,
-    title: "Contrat",
-    icon: "project",
-    type: "sub",
-    active: false,
-    children: [
-      { path: '/contract/eia', title: 'EIA', type: 'link' },
-      { path: '/contract/api', title: 'API', type: 'link' }
-    ]
-  },
-  {
-    headTitle1: "Propositions & Décisions",
-  },
-  {
-    id: 10,
-    level: 1,
-    title: "Proposition OFA",
-    icon: "editors",
-    type: "sub",
-    active: false,
-    children: [
-      { path: '/ofa-proposal/my-proposals', title: 'Mes Propositions', type: 'link' },
-      { path: '/ofa-proposal/arbitration-manager', title: 'Arbitrage Directeur', type: 'link' },
-      { path: '/ofa-proposal/board-direction', title: 'Conseil Direction', type: 'link' }
-    ]
+    title: "Mes API",
+    icon: "search",
+    path: '/my-api',
+    type: "link",
+    active: false
   }
 ];
