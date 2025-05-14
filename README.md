@@ -1,16 +1,7 @@
-# Planop
+# HrValue
 
 ## Description
 This project is a comprehensive web application built using Angular 18. It focuses on managing human capital, and related operations for operators and supervisors.
-
-## Features
-- **Dashboard:** Provides a comprehensive view of all activities upon login.
-- **Human Capital Management:** Manage operator agents, track their statuses, and download related reports.
-- **Organizational Structure:** Define sectors, manage hierarchical lines, and forecast staffing needs.
-- **Motivated HR-Op Operations:** Manage operator recruitments, promotions, and departures.
-- **Supervision Reference:** Set trigger indicators and supervision profiles, manage SLA objectives.
-- **Needs Supervision:** Display alerts, track staffing operations, analyze gaps, and SLA reports.
-- **Needs Processing:** Visualize needs, assign tasks, track and process needs, and manage notifications.
 
 ## Technologies Used
 - **Frontend:** Angular 18
@@ -25,18 +16,18 @@ This project is a comprehensive web application built using Angular 18. It focus
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-repository.git
-   cd your-repository
+   git clone ssh://git@gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign.git
+   cd eia-ofa-redesign
 
 
 2. **Install Angular dependencies:**
    ```bash
-    cd planif-operateur
+    cd eia-ofa-redesign
     pnpm 
 
 3. **Run the development server:**
    ```bash
-    cd planif-operateur
+    cd eia-ofa-redesign
     pnpm run start:dev
 
 ## Commit Message Guidelines
