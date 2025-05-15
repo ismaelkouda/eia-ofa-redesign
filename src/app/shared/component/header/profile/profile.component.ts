@@ -31,11 +31,13 @@ import { StorageService } from '@core/services/storage.service';
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit {
   public show: boolean = false;
   public user: any;
   modalOpen: boolean = false;
   public isLoading: boolean = false;
+  public userName: string = '';
+  public userEmail: string = '';
   visibleDialogs: any = {
     profile: false,
     password: false,
@@ -45,6 +47,14 @@ export class ProfileComponent {
     private router: Router,
     private storageService: StorageService,
   ) {}
+
+  async ngOnInit(): Promise<void> {
+    const user = await this.storageService.getData('user');
+    if (user) {
+      this.userName = `${user.firstName} ${user.lastName}`;
+      this.userEmail = user.email;
+    }
+  }
 
   showDialog(dialog: string) {
     this.visibleDialogs[dialog] = true;
@@ -75,12 +85,9 @@ export class ProfileComponent {
     this.modalOpen = false;
   }
 
-  getUserInitials(fullName: any): string {
-    if (!fullName) return '';
-
-    const nameParts = fullName.split(' ');
-    const initials = nameParts.length > 1 ? nameParts[0][0] + nameParts[1][0] : nameParts[0][0];
-
-    return initials.toUpperCase();
+  getUserInitials(name: string): string {
+    if (!name) return '';
+    const parts = name.trim().split(' ');
+    return parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0][0];
   }
 }
