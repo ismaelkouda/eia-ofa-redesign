@@ -1,560 +1,586 @@
 {
-    "LOGIN": {
-      "TITLE": "Connexion à votre compte",
-      "SUBTITLE": "Entrez vos identifiants pour vous connecter",
-      "EMAIL": "Adresse e-mail",
-      "EMAIL_PLACEHOLDER": "app@votreemail.com",
-      "EMAIL_REQUIRED": "L'email est requis",
-      "EMAIL_INVALID": "Email invalide",
-      "PASSWORD": "Mot de passe",
-      "PASSWORD_PLACEHOLDER": "*********",
-      "PASSWORD_REQUIRED": "Mot de passe est requis",
-      "SUBMIT": "Connexion",
-      "LOADING": "Connexion en cours..."
+  "LOGIN": {
+    "TITLE": "Connexion à votre compte",
+    "SUBTITLE": "Entrez vos identifiants pour vous connecter",
+    "EMAIL": "Adresse e-mail",
+    "EMAIL_PLACEHOLDER": "app@votreemail.com",
+    "EMAIL_REQUIRED": "L'email est requis",
+    "EMAIL_INVALID": "Email invalide",
+    "PASSWORD": "Mot de passe",
+    "PASSWORD_PLACEHOLDER": "*********",
+    "PASSWORD_REQUIRED": "Mot de passe est requis",
+    "SUBMIT": "Connexion",
+    "LOADING": "Connexion en cours...",
+    "FORGOT_PASSWORD": "Mot de passe oublié ?"
+  },
+  "FORGOT_PASSWORD": {
+    "TITLE": "Réinitialisation de mot de passe",
+    "SUBTITLE": "Veuillez saisir votre adresse e-mail. Nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+    "EMAIL": "Adresse e-mail",
+    "EMAIL_PLACEHOLDER": "app@votreemail.com",
+    "EMAIL_REQUIRED": "L'email est requis",
+    "EMAIL_INVALID": "Email invalide",
+    "SUBMIT": "Envoyer le lien de réinitialisation",
+    "LOADING": "Envoi en cours...",
+    "BACK_TO_SIGNIN": "Retour à la page de connexion"
+  },
+  "RESET_PASSWORD": {
+    "TITLE": "Nouveau mot de passe",
+    "SUBTITLE": "Veuillez saisir votre nouveau mot de passe pour accéder à votre compte.",
+    "NEW_PASSWORD": "Nouveau mot de passe",
+    "NEW_PASSWORD_PLACEHOLDER": "*********",
+    "NEW_PASSWORD_REQUIRED": "Nouveau de mot de passe requis",
+    "CONFIRM_PASSWORD": "Confirmer le mot de passe",
+    "CONFIRM_PASSWORD_PLACEHOLDER": "*********",
+    "CONFIRM_PASSWORD_REQUIRED": "Confirmation du mot de passe requis",
+    "MISMATCH": "Les mots de passe ne correspondent pas.",
+    "SUBMIT": "Réinitialiser mon mot de passe",
+    "LOADING": "Réinitialisation en cours...",
+    "BACK_TO_SIGNIN": "Retour à la connexion"
+  },
+  "GENERAL": {
+    "HISTORY": "HISTORIQUE",
+    "FILTER_RESULT": "Résultat du filtre",
+    "FIELDSET_LEGEND": "Informations génerales",
+    "FIELDSET_LEGEND_AGENT": "Informations agent",
+    "FIELDSET_LEGEND_OUTGOING_AGENT": "Informations agent sortant",
+    "REQUIRED_FIELD": "Ce champ est obligatoire",
+    "SPEAKER_BUTTON_ADD": "Ajouter",
+    "PAGE": "Page",
+    "TITLE_SPEAKER_SCREEN": "LISTE DES INTERVENANTS",
+    "OF_TOTAL": "sur",
+    "EVALUATION": "Evaluation",
+    "FIELDSET_LEGEND_IMAGE": "Images",
+    "LABELS": {
+      "DATE_OF_POST": "Date prise de poste",
+      "START_DATE": "Date début",
+      "END_DATE": "Date fin"
     },
-    "GENERAL": {
-      "HISTORY": "HISTORIQUE",
-      "FILTER_RESULT": "Résultat du filtre",
-      "FIELDSET_LEGEND": "Informations génerales",
-      "FIELDSET_LEGEND_AGENT": "Informations agent",
-      "FIELDSET_LEGEND_OUTGOING_AGENT": "Informations agent sortant",
-      "REQUIRED_FIELD" : "Ce champ est obligatoire",
-      "SPEAKER_BUTTON_ADD": "Ajouter",
-      "PAGE": "Page",
-      "TITLE_SPEAKER_SCREEN": "LISTE DES INTERVENANTS",
-      "OF_TOTAL": "sur",
-      "EVALUATION": "Evaluation",
-      "FIELDSET_LEGEND_IMAGE": "Images",
+    "ACTIONS": {
+      "REFRESH": "Rafraîchir",
+      "EXPORT": "Exporter",
+      "PDF": "PDF",
+      "XLS": "Excel"
+    },
+    "FILTERS": {
+      "PLACEHOLDERS": {
+        "WRITE": "Saisir",
+        "CHOOSE": "Choisir"
+      }
+    }
+  },
+  "HEADER": {
+    "WELCOME": "SYSTEME DE LA GESTION DE LA PERFORMANCE ET DE LA RECOMPENSE",
+    "WELCOME_MESSAGE": ""
+  },
+  "FOOTER": {
+    "copyright": "Copyright 2025 © HrValue"
+  },
+  "PROFILE": {
+    "MY_ACCOUNT": "Mon compte",
+    "LOGOUT": "Déconnexion"
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications"
+  },
+  "DASHBOARD": {
+    "dashboardTitle": "Vue générale Plateforme hr-value",
+    "lastUpdated": "Date de maj"
+  },
+  "AGENT_OPERATORS": {
+    "TITLE": "Agents opérateurs de la structure d'exploitation",
+    "DETAILS": "Détails de l'agent <strong>{{prenom}} {{nom}} [{{matricule}}] </strong> - {{categorie}}",
+    "MODIFICATION": "Modification <strong>{{prenom}} {{nom}} [{{matricule}}]</strong> - {{categorie}}",
+    "TITLE_TABVIEW": "LISTE DES AGENTS OPERATEURS",
+    "JOB_HISTORY": "HISTORIQUE DES POSTES",
+    "COLUMNS": {
+      "FIRSTNAME": "Nom",
+      "LASTNAME": "Prénom(s)",
+      "SECTOR": "Secteur",
+      "POSITION": "Poste",
+      "LEVEL": "Niveau hiérarchique",
+      "MATRICULE": "Matricule",
+      "AGE": "Âge",
+      "DATE_EMBAUCHE": "Date embauche",
+      "DATE_NAISSANCE": "Date de naissance",
+      "DATE_ENTREE_QUART": "Date entrée sur quart",
+      "DATE_PRISE_POSTE": "Date de prise de poste",
+      "DATE_ENTREE_CATEGORIE": "Date d'entrée catégorie",
+      "STATUS": "Statut"
+    },
+    "FILTERS": {
+      "PLACEHOLDERS": {
+        "CHOOSE": "Choisir",
+        "EXAMPLE_MATRICULE": "Ex: 1489"
+      },
       "LABELS": {
-        "DATE_OF_POST": "Date prise de poste",
-        "START_DATE": "Date début",
-        "END_DATE": "Date fin"
-      },
-      "ACTIONS": {
-        "REFRESH": "Rafraîchir",
-        "EXPORT": "Exporter",
-        "PDF": "PDF",
-        "XLS": "Excel"
-      },
-      "FILTERS": {
-        "PLACEHOLDERS": {
-          "WRITE": "Saisir",
-          "CHOOSE": "Choisir"
-        }
-      }
-    },
-    "HEADER": {
-      "WELCOME": "SYSTEME DE LA GESTION DE LA PERFORMANCE ET DE LA RECOMPENSE",
-      "WELCOME_MESSAGE": ""
-    },
-    "FOOTER": {
-      "copyright": "Copyright 2025 © HrValue"
-    },
-    "PROFILE": {
-      "MY_ACCOUNT": "Mon compte",
-      "LOGOUT": "Déconnexion"
-    },
-    "NOTIFICATIONS": {
-      "TITLE": "Notifications"
-    },
-    "DASHBOARD": {
-      "dashboardTitle": "Vue générale Plateforme hr-value",
-      "lastUpdated": "Date de maj"
-    },
-    "AGENT_OPERATORS": {
-      "TITLE": "Agents opérateurs de la structure d'exploitation",
-      "DETAILS": "Détails de l'agent <strong>{{prenom}} {{nom}} [{{matricule}}] </strong> - {{categorie}}",
-      "MODIFICATION": "Modification <strong>{{prenom}} {{nom}} [{{matricule}}]</strong> - {{categorie}}",
-      "TITLE_TABVIEW": "LISTE DES AGENTS OPERATEURS",
-      "JOB_HISTORY": "HISTORIQUE DES POSTES",
-      "COLUMNS": {
-        "FIRSTNAME": "Nom",
-        "LASTNAME": "Prénom(s)",
         "SECTOR": "Secteur",
+        "LEVEL": "Niveau hiérarchique",
         "POSITION": "Poste",
-        "LEVEL": "Niveau hiérarchique",
         "MATRICULE": "Matricule",
-        "AGE": "Âge",
-        "DATE_EMBAUCHE": "Date embauche",
-        "DATE_NAISSANCE": "Date de naissance",
-        "DATE_ENTREE_QUART": "Date entrée sur quart",
-        "DATE_PRISE_POSTE": "Date de prise de poste",
-        "DATE_ENTREE_CATEGORIE": "Date d'entrée catégorie",
         "STATUS": "Statut"
-      },
-      "FILTERS": {
-        "PLACEHOLDERS": {
-          "CHOOSE": "Choisir",
-          "EXAMPLE_MATRICULE": "Ex: 1489"
-        },
-        "LABELS": {
-          "SECTOR": "Secteur",
-          "LEVEL": "Niveau hiérarchique",
-          "POSITION": "Poste",
-          "MATRICULE": "Matricule",
-          "STATUS": "Statut"
-        }
       }
+    }
+  },
+  "JOB_HISTORY": {
+    "COLUMNS": {
+      "SECTOR": "Secteur",
+      "LEVEL": "Niveau hiérarchique",
+      "JOB": "Poste",
+      "START_DATE_OF_POST": "Date début prise de poste",
+      "END_DATE_OF_POST": "Date fin prise de poste",
+      "SENIORITY": "Ancienneté"
+    }
+  },
+  "HISTORY": {
+    "MODAL_TITLE": "Historique",
+    "COLUMNS": {
+      "DATE_TIME": "Date",
+      "OPERATION": "Opération",
+      "OPERATION_DETAILS": "Détails Opération",
+      "SOURCE": "Source [Utilisateur]"
     },
-    "JOB_HISTORY": {
+    "DETAILS": {
       "COLUMNS": {
-        "SECTOR": "Secteur",
-        "LEVEL": "Niveau hiérarchique",
-        "JOB": "Poste",
-        "START_DATE_OF_POST": "Date début prise de poste",
-        "END_DATE_OF_POST": "Date fin prise de poste",
-        "SENIORITY": "Ancienneté"
-      }
-    },
-    "HISTORY": {
-      "MODAL_TITLE": "Historique",
-      "COLUMNS": {
-        "DATE_TIME":"Date",
-        "OPERATION": "Opération",
-        "OPERATION_DETAILS": "Détails Opération",
-        "SOURCE": "Source [Utilisateur]"
-      },
-      "DETAILS": {
-        "COLUMNS": {
-        "FIELD":"Champs",
+        "FIELD": "Champs",
         "BEFORE_VALUE": "Valeur avant",
         "AFTER_VALUE": "Valeur après",
         "CURRENT_VALUE": "Valeur actuelle"
       }
     },
-      "FILTERS": {
-        "PLACEHOLDERS": {
-          "CHOOSE": "Choisir"
-        },
-        "LABELS": {
-          "USERS": "Utilisateurs"
-        }
-      }
-    },
-    "STATE_EFFECTIVE_CO": {
-      "TITLE": "Situation des effectifs CO",
-      "DETAILS": " Détails de l'état de l'agent <strong>{{nom}} {{prenoms}}</strong>",
-      "FIELDSET_LEGEND_ALERTE": "Informations alerte",
-      "COLUMNS": {
-        "FIRSTNAME": "Nom",
-        "LASTNAME": "Prénom(s)",
-        "TRIGGERING": "Déclenchement",
-        "OLD": "Âge (Année)",
-        "YEAR_ON_QUARTER": "Durée sur quart (Année)",
-        "JOB_TENURE": "Ancienneté CO (Année)",
-        "MATRICULE": "Matricule",
-        "ALERTE": "Alerte"
+    "FILTERS": {
+      "PLACEHOLDERS": {
+        "CHOOSE": "Choisir"
       },
-      "FILTERS": {
-        "PLACEHOLDERS": {
-          "CHOOSE": "Choisir"
-        },
-        "LABELS": {
-          "TRIGGER": "Déclencheur",
-          "STATUS_NEEDED": "Statut besoin",
-          "SECTOR": "Secteur"
-        }
+      "LABELS": {
+        "USERS": "Utilisateurs"
       }
+    }
+  },
+  "STATE_EFFECTIVE_CO": {
+    "TITLE": "Situation des effectifs CO",
+    "DETAILS": " Détails de l'état de l'agent <strong>{{nom}} {{prenoms}}</strong>",
+    "FIELDSET_LEGEND_ALERTE": "Informations alerte",
+    "COLUMNS": {
+      "FIRSTNAME": "Nom",
+      "LASTNAME": "Prénom(s)",
+      "TRIGGERING": "Déclenchement",
+      "OLD": "Âge (Année)",
+      "YEAR_ON_QUARTER": "Durée sur quart (Année)",
+      "JOB_TENURE": "Ancienneté CO (Année)",
+      "MATRICULE": "Matricule",
+      "ALERTE": "Alerte"
     },
-     "DOWNLOADS": {
-      "TITLE": "Téléchargements",
-      "COLUMNS": {
-        "NAME_FILE": "Nom fichier",
-        "SIZE_FILE": "Taille fichier (Mo)",
-        "DATE_FILE": "Date fichier"
+    "FILTERS": {
+      "PLACEHOLDERS": {
+        "CHOOSE": "Choisir"
       },
-      "FILTERS": {
-        "PLACEHOLDERS": {
-          "CHOOSE": "Choisir"
-        },
-        "LABELS": {
-          "SECTOR": "Secteur",
-          "DATE": "Date"
-        }
+      "LABELS": {
+        "TRIGGER": "Déclencheur",
+        "STATUS_NEEDED": "Statut besoin",
+        "SECTOR": "Secteur"
       }
+    }
+  },
+  "DOWNLOADS": {
+    "TITLE": "Téléchargements",
+    "COLUMNS": {
+      "NAME_FILE": "Nom fichier",
+      "SIZE_FILE": "Taille fichier (Mo)",
+      "DATE_FILE": "Date fichier"
     },
-     "SECTORS": {
-      "TITLE": "Gestion des secteurs",
-      "AJOUT": "Ajouter un secteur",
-      "DETAILS": "Détails secteur <strong>{{nom}}</strong>",
-      "MODIFICATION": "Modification secteur <strong>{{nom}}</strong>",
-      "TITLE_TABVIEW": "LISTE DES SECTEUR",
-      "COLUMNS": {
-        "NAME": "Nom",
-        "DESCRIPTION": "Description",
-        "RESPONSIBLE": "Responsable"
+    "FILTERS": {
+      "PLACEHOLDERS": {
+        "CHOOSE": "Choisir"
       },
-      "ACTIONS": {
-        "ADD": "Ajouter un secteur"
-      }
-    },
-     "HIERARCHICALLINES": {
-      "TITLE": "Gestion des lignes hierarchiques",
-      "AJOUT": "Ajouter une ligne hierarchique",
-      "DETAILS": "Définition des niveaux du secteur",
-      "COLUMNS": {
-        "NAME": "Nom",
-        "SITUATION": "Situation",
-        "LEVEL": "Niveau",
+      "LABELS": {
         "SECTOR": "Secteur",
-        "PLANNED_STAFF": "Effectif prévu",
-        "ACTUAL_EFFECTIVE": "Effectif réel"
+        "DATE": "Date"
       }
+    }
+  },
+  "SECTORS": {
+    "TITLE": "Gestion des secteurs",
+    "AJOUT": "Ajouter un secteur",
+    "DETAILS": "Détails secteur <strong>{{nom}}</strong>",
+    "MODIFICATION": "Modification secteur <strong>{{nom}}</strong>",
+    "TITLE_TABVIEW": "LISTE DES SECTEUR",
+    "COLUMNS": {
+      "NAME": "Nom",
+      "DESCRIPTION": "Description",
+      "RESPONSIBLE": "Responsable"
     },
-     "ASSIGNMENTS": {
-      "TITLE": "Gestion des affectations",
-      "DETAILS": "Liste des niveaux d'affectations du secteur",
-      "AFFECT": "Affectation d'agents au niveau <strong>{{niveau}}</strong> du secteur <strong>{{secteur}}</strong>",
-      "LIST_AFFECTED": "Agents affectés au niveau <strong>{{niveau}}</strong> du secteur <strong>{{secteur}}</strong>",
-      "ACTIONS": {
-        "SEE_LEVEL": "Voir niveaux",
-        "AFFECT": "Affecter",
-        "REASSIGN": "Réaffecter",
-        "REMOVE": "Retirer",
-        "EXPORT_FILE": "Liste des niveaux d'affectations du secteur {{secteur}}"
+    "ACTIONS": {
+      "ADD": "Ajouter un secteur"
+    }
+  },
+  "HIERARCHICALLINES": {
+    "TITLE": "Gestion des lignes hierarchiques",
+    "AJOUT": "Ajouter une ligne hierarchique",
+    "DETAILS": "Définition des niveaux du secteur",
+    "COLUMNS": {
+      "NAME": "Nom",
+      "SITUATION": "Situation",
+      "LEVEL": "Niveau",
+      "SECTOR": "Secteur",
+      "PLANNED_STAFF": "Effectif prévu",
+      "ACTUAL_EFFECTIVE": "Effectif réel"
+    }
+  },
+  "ASSIGNMENTS": {
+    "TITLE": "Gestion des affectations",
+    "DETAILS": "Liste des niveaux d'affectations du secteur",
+    "AFFECT": "Affectation d'agents au niveau <strong>{{niveau}}</strong> du secteur <strong>{{secteur}}</strong>",
+    "LIST_AFFECTED": "Agents affectés au niveau <strong>{{niveau}}</strong> du secteur <strong>{{secteur}}</strong>",
+    "ACTIONS": {
+      "SEE_LEVEL": "Voir niveaux",
+      "AFFECT": "Affecter",
+      "REASSIGN": "Réaffecter",
+      "REMOVE": "Retirer",
+      "EXPORT_FILE": "Liste des niveaux d'affectations du secteur {{secteur}}"
+    },
+    "COLUMNS": {
+      "SITUATION": "Situation",
+      "LEVEL": "# Niveaux",
+      "SECTOR": "Secteur",
+      "PLANNED_STAFF": "Effectif prévu",
+      "ACTUAL_EFFECTIVE": "Effectif réel"
+    }
+  },
+  "MOTIVATED_REQUEST": {
+    "TITLE": "Gestion des demandes motivées",
+    "AJOUT": "Effectuer une demande motivée",
+    "DETAILS": "Détails de la demande <strong>{{numeroDossier}}</strong>",
+    "COLUMNS": {
+      "DATE_TIME": "Date / Heure",
+      "FILE_NUMBER": "Numero dossier",
+      "STEP": "Étape",
+      "STATE": "État",
+      "STATE_DATE": "Date état",
+      "APPLICANT": "Démandeur",
+      "SECTOR": "Secteur",
+      "HIERARCHICAL_LEVEL": "Niveau hiérarchique"
+    },
+    "ACTIONS": {
+      "ADD": "Nouvelle demande",
+      "EXPORT_FILE": "Liste des demandes motivées"
+    },
+    "FILTERS": {
+      "PLACEHOLDERS": {
+        "STEP": "Choisir",
+        "STATE": "Choisir",
+        "FILE_NUMBER": "Numero dossier"
       },
-      "COLUMNS": {
-        "SITUATION": "Situation",
-        "LEVEL": "# Niveaux",
-        "SECTOR": "Secteur",
-        "PLANNED_STAFF": "Effectif prévu",
-        "ACTUAL_EFFECTIVE": "Effectif réel"
-      }
-    },
-     "MOTIVATED_REQUEST": {
-      "TITLE": "Gestion des demandes motivées",
-      "AJOUT": "Effectuer une demande motivée",
-      "DETAILS": "Détails de la demande <strong>{{numeroDossier}}</strong>",
-      "COLUMNS": {
-        "DATE_TIME": "Date / Heure",
-        "FILE_NUMBER": "Numero dossier",
+      "LABELS": {
         "STEP": "Étape",
         "STATE": "État",
-        "STATE_DATE": "Date état",
-        "APPLICANT": "Démandeur",
-        "SECTOR": "Secteur",
-        "HIERARCHICAL_LEVEL":"Niveau hiérarchique"
-      },
-      "ACTIONS": {
-        "ADD": "Nouvelle demande",
-        "EXPORT_FILE": "Liste des demandes motivées"
-      },
-      "FILTERS": {
-        "PLACEHOLDERS": {
-          "STEP": "Choisir",
-          "STATE": "Choisir",
-          "FILE_NUMBER": "Numero dossier"
-        },
-        "LABELS": {
-          "STEP": "Étape",
-          "STATE": "État",
-          "MATRICULE": "Matricule",
-          "SECTOR": "Secteur",
-          "FILE_NUMBER": "Numero dossier",
-          "START_DATE": "Date début",
-          "END_DATE": "Date fin"
-        }
-      }
-    },
-     "OPERATOR_RECRUITMENTS": {
-      "TITLE": "Gestion des entrées d'operateurs",
-      "AJOUT": "Effectuer un recrutement d'agent",
-      "DETAILS": "Détails du recrutement de l'agent <strong>{{nom}} {{prenoms}} [{{matricule}}] </strong>",
-      "FORM_TITLE": "Informations du recrutement",
-      "COLUMNS": {
-        "SECTOR": "Secteur",
-        "HIERARCHICAL_LEVEL": "Niveau hierarchique",
-        "NUMBER": "Matricule",
-        "JUSTIFICATION": "Justificatif",
-        "AGENT": "Agent concerné",
-        "DESCRIPTION": "Description",
-        "POSTE": "Poste",
-        "STATUS": "Statut",
         "MATRICULE": "Matricule",
-        "FIRST_NAME": "Prénom(s)",
-        "NAME": "Nom"
-      },
-      "ACTIONS": {
-        "ADD": "Nouvelle entrée",
-        "EXPORT_FILE": "Liste des recrutements"
-      }
-    },
-     "OPERATOR_MOVEMENTS": {
-      "TITLE": "Gestion des mouvements des opérateurs",
-      "ADD": "Nouveau mouvement",
-      "ACTIONS": {
-        "EXPORT_FILE": "Liste des mouvements d'agents"
-      },
-      "TITLE_FORM": "Informations du mouvement",
-      "DETAILS": "Détails du mouvement <strong>[{{numeroDossier}}]</strong>",
-      "COLUMNS": {
-        "SECTOR_DESTINATION": "Secteur destination",
-        "SECTOR_SOURCE": "Secteur source",
-        "DATE": "Date",
-        "HIERARCHICAL_LEVEL": "Niveau hierarchique",
-        "FILE_NUMBER": "Numero dossier",
-        "AGENT": "Agent concerné",
-        "POSTE": "Poste",
-        "STATUS": "Statut"
-      }
-    },
-     "OPERATOR_OUTPUTS": {
-      "TITLE": "Gestion des sorties d'opérateurs",
-      "DETAILS": "Détails de la sortie de l'agent <strong>{{nom}} {{prenoms}} [{{matricule}}]</strong>",
-      "ADD": "Sortie d'agent",
-      "FORM_DETAILS_TITLE": "Agent concerné",
-      "ACTIONS": {
-        "EXPORT_FILE": "Liste des sorties d'agents"
-      },
-      "COLUMNS": {
         "SECTOR": "Secteur",
-        "HIERARCHICAL_LEVEL": "Niveau hierarchique",
-        "NUMBER": "Matricule",
-        "JUSTIFICATION": "Justificatif",
-        "AGENT": "Agent concerné",
-        "DESCRIPTION": "Description",
-        "POSTE": "Poste"
-      }
-    },
-     "CO_RECRUITMENT_TRACKING": {
-      "TITLE": "Suivis des recrutements CO"
-    },
-     "CO_WORKFORCE_TRACKING": {
-      "TITLE": "Gestion des suivis des effectifs CO"
-    },
-     "GAPS_ANALYSIS": {
-      "TITLE": "Analyse des gaps"
-    },
-     "SLA_REPORTS": {
-      "TITLE": "Gestion des rapports SLA"
-    },
-     "MONITORING_FORMATION": {
-      "TITLE": "Suivi des dossiers de formations",
-      "DETAILS": "Détails du suivi du dossier de formation <strong>[{{uniqId}}]</strong>",
-      "FORM_TITLE": "Informations agents",
-      "FORM_TITLE_MONITORING_FORMATION": "Informations du dossier",
-      "FORM_TITLE_OUTGOING_AGENTS": "Agent sortant",
-      "FORM_TITLE_INCOMING_AGENTS": "Agent recruté",
-      "HISTORY": {
-        "DATE_TIME": "Date/Heure",
-        "STEP": "Etape",
-        "STATE": "Etat",
-        "STATE_DATE": "Date Etat",
-        "DESCRIPTION": "Description",
-        "MODAL_TITLE": "Historique des actions du dossier <strong>[{{uniqId}}]</strong>"
-      }
-    },
-     "NOTIFICATION_CENTER": {
-      "TITLE": "Gestion des centres de notifications"
-    },
-    "PROJECTIONS": {
-      "TITLE": "Projections"
-    },
-     "TASk_ASSIGNMENT": {
-      "TITLE": "Recrutements CO"
-    },
-     "WAITING_LINE": {
-      "TITLE": "Liste des dossiers en attente",
-      "DETAILS": "Détails du dossier <strong>{{numDossier}}</strong>",
-      "COLUMNS": {
-        "DATE_TIME": "Date / Heure",
         "FILE_NUMBER": "Numero dossier",
+        "START_DATE": "Date début",
+        "END_DATE": "Date fin"
+      }
+    }
+  },
+  "OPERATOR_RECRUITMENTS": {
+    "TITLE": "Gestion des entrées d'operateurs",
+    "AJOUT": "Effectuer un recrutement d'agent",
+    "DETAILS": "Détails du recrutement de l'agent <strong>{{nom}} {{prenoms}} [{{matricule}}] </strong>",
+    "FORM_TITLE": "Informations du recrutement",
+    "COLUMNS": {
+      "SECTOR": "Secteur",
+      "HIERARCHICAL_LEVEL": "Niveau hierarchique",
+      "NUMBER": "Matricule",
+      "JUSTIFICATION": "Justificatif",
+      "AGENT": "Agent concerné",
+      "DESCRIPTION": "Description",
+      "POSTE": "Poste",
+      "STATUS": "Statut",
+      "MATRICULE": "Matricule",
+      "FIRST_NAME": "Prénom(s)",
+      "NAME": "Nom"
+    },
+    "ACTIONS": {
+      "ADD": "Nouvelle entrée",
+      "EXPORT_FILE": "Liste des recrutements"
+    }
+  },
+  "OPERATOR_MOVEMENTS": {
+    "TITLE": "Gestion des mouvements des opérateurs",
+    "ADD": "Nouveau mouvement",
+    "ACTIONS": {
+      "EXPORT_FILE": "Liste des mouvements d'agents"
+    },
+    "TITLE_FORM": "Informations du mouvement",
+    "DETAILS": "Détails du mouvement <strong>[{{numeroDossier}}]</strong>",
+    "COLUMNS": {
+      "SECTOR_DESTINATION": "Secteur destination",
+      "SECTOR_SOURCE": "Secteur source",
+      "DATE": "Date",
+      "HIERARCHICAL_LEVEL": "Niveau hierarchique",
+      "FILE_NUMBER": "Numero dossier",
+      "AGENT": "Agent concerné",
+      "POSTE": "Poste",
+      "STATUS": "Statut"
+    }
+  },
+  "OPERATOR_OUTPUTS": {
+    "TITLE": "Gestion des sorties d'opérateurs",
+    "DETAILS": "Détails de la sortie de l'agent <strong>{{nom}} {{prenoms}} [{{matricule}}]</strong>",
+    "ADD": "Sortie d'agent",
+    "FORM_DETAILS_TITLE": "Agent concerné",
+    "ACTIONS": {
+      "EXPORT_FILE": "Liste des sorties d'agents"
+    },
+    "COLUMNS": {
+      "SECTOR": "Secteur",
+      "HIERARCHICAL_LEVEL": "Niveau hierarchique",
+      "NUMBER": "Matricule",
+      "JUSTIFICATION": "Justificatif",
+      "AGENT": "Agent concerné",
+      "DESCRIPTION": "Description",
+      "POSTE": "Poste"
+    }
+  },
+  "CO_RECRUITMENT_TRACKING": {
+    "TITLE": "Suivis des recrutements CO"
+  },
+  "CO_WORKFORCE_TRACKING": {
+    "TITLE": "Gestion des suivis des effectifs CO"
+  },
+  "GAPS_ANALYSIS": {
+    "TITLE": "Analyse des gaps"
+  },
+  "SLA_REPORTS": {
+    "TITLE": "Gestion des rapports SLA"
+  },
+  "MONITORING_FORMATION": {
+    "TITLE": "Suivi des dossiers de formations",
+    "DETAILS": "Détails du suivi du dossier de formation <strong>[{{uniqId}}]</strong>",
+    "FORM_TITLE": "Informations agents",
+    "FORM_TITLE_MONITORING_FORMATION": "Informations du dossier",
+    "FORM_TITLE_OUTGOING_AGENTS": "Agent sortant",
+    "FORM_TITLE_INCOMING_AGENTS": "Agent recruté",
+    "HISTORY": {
+      "DATE_TIME": "Date/Heure",
+      "STEP": "Etape",
+      "STATE": "Etat",
+      "STATE_DATE": "Date Etat",
+      "DESCRIPTION": "Description",
+      "MODAL_TITLE": "Historique des actions du dossier <strong>[{{uniqId}}]</strong>"
+    }
+  },
+  "NOTIFICATION_CENTER": {
+    "TITLE": "Gestion des centres de notifications"
+  },
+  "PROJECTIONS": {
+    "TITLE": "Projections"
+  },
+  "TASk_ASSIGNMENT": {
+    "TITLE": "Recrutements CO"
+  },
+  "WAITING_LINE": {
+    "TITLE": "Liste des dossiers en attente",
+    "DETAILS": "Détails du dossier <strong>{{numDossier}}</strong>",
+    "COLUMNS": {
+      "DATE_TIME": "Date / Heure",
+      "FILE_NUMBER": "Numero dossier",
+      "TYPE": "Type",
+      "STATE": "État",
+      "STEP": "Étape",
+      "DESCRIPTION": "Description",
+      "SECTOR": "Secteur"
+    },
+    "FILTERS": {
+      "PLACEHOLDERS": {
+        "STEP": "Choisir",
+        "STATE": "Choisir",
+        "FILE_NUMBER": "Numero dossier"
+      },
+      "LABELS": {
         "TYPE": "Type",
         "STATE": "État",
         "STEP": "Étape",
-        "DESCRIPTION": "Description",
+        "FILE_NUMBER": "Numero dossier",
         "SECTOR": "Secteur"
-      },
-      "FILTERS": {
-        "PLACEHOLDERS": {
-          "STEP": "Choisir",
-          "STATE": "Choisir",
-          "FILE_NUMBER": "Numero dossier"
-        },
-        "LABELS": {
-          "TYPE": "Type",
-          "STATE": "État",
-          "STEP": "Étape",
-          "FILE_NUMBER": "Numero dossier",
-          "SECTOR": "Secteur"
-        }
-      }
-    },
-    "NOTIFICATIONS_CENTER": {
-      "TITLE": "Centre de notifications",
-      "COLUMNS": {
-        "DATE_HEURE": "Date/Heure",
-        "REFERENCE": "Reference",
-        "TYPE_NOTIFICATION": "Type notification",
-        "DESCRIPTION": "Description"
-      }
-    },
-     "TRIGGER_ELEMENT": {
-      "TITLE": "Gestion des éléments déclencheurs",
-      "DETAILS": " Détails de l'élément déclencheur <strong>{{code}}</strong>",
-      "COLUMNS": {
-        "NAME": "Nom",
-        "DESCRIPTION": "Description",
-        "CODE": "Code"
-      }
-    },
-     "SUPERVISION_PROFILES": {
-      "TITLE": "Gestion des profils de supervision",
-      "DETAILS": " Détails du profil de supervision <strong>{{nom}}</strong>",
-      "AFFECT": "Affectation d'agents au profils de supervision <strong>{{nom}}</strong>",
-      "LIST_AFFECTED": "Agents affectés au profil de supervision <strong>{{nom}}</strong>",
-      "COLUMNS": {
-        "NAME": "Nom",
-        "DESCRIPTION": "Description",
-        "DATE": "Date",
-        "ASSIGNED_AGENTS": "# Agents affectés",
-        "STATUS": "Statut"
-      }
-    },
-     "SLA_OBJECTIVES": {
-      "TITLE": "Objectifs SLA",
-      "DETAILS": " Détails de l'objectif <strong>{{nom}}</strong>",
-      "COLUMNS": {
-        "NAME": "Objectif",
-        "DESCRIPTION": "Description",
-        "TREATMENT": "Traitement (Jours)",
-        "SUPPORTED": "Prise en charge (Jours)",
-        "CLOSE": "Clôture (Jours)",
-        "ESCALATION": "Escalade (Jours)",
-        "ORDER": "Ordre"
-      }
-    },
-     "TEAM": {
-      "TITLE": "Gestion des équipes",
-      "AJOUT": "Ajouter une équipe",
-      "DETAILS": "Détails de l'équipe <strong>{{nom}}</strong>",
-      "EDIT": "Modifier les informations de l'équipe <strong>{{nom}}</strong>",
-      "AGENT_AFFECTED": "Agents affectés a l'équipe <strong>{{nom}}</strong>",
-      "SPEAKER_AFFECTED": "Intervenants affectés a l'équipe <strong>{{nom}}</strong>",
-      "AFFECT_AGENTS": "Affectation d'agents a léquipe <strong>{{nom}}</strong>",
-      "AFFECT_SPEAKERS": "Affectation d'intervenants a léquipe <strong>{{nom}}</strong>",
-      "COLUMNS": {
-        "NAME": "Nom",
-        "DESCRIPTION": "Description",
-        "CODE": "Code",
-        "ASSIGNED_AGENTS": "# Agents affectés",
-        "ASSIGNED_SPEAKERS": "# Intervenants affectés",
-        "STATUS": "Statut"
-      }
-    },
-     "EXPLOITATION": {
-      "TITLE": "Intervenants d'exploitation ",
-      "ADD": "Ajouter un intervenant d'exploitation",
-      "DETAILS": "Détails de l'intervenant d'exploitation <strong>{{nom}}</strong>",
-      "EDIT": "Modifier les informations de l'intervenant d'exploitation <strong>{{nom}}</strong>",
-      "COLUMNS": {
-        "MATRICULE": "Matricule",
-        "LASTNAME": "Prénom(s)",
-        "NAME": "Nom",
-        "DESCRIPTION": "Description",
-        "ROLE": "Rôle",
-        "STATUS": "Statut"
-      }
-    },
-     "FORMATION": {
-      "TITLE": "Intervenants de formation ",
-      "ADD": "Ajouter un intervenant de formation",
-      "DETAILS": "Détails de l'intervenant de formation <strong>{{nom}}</strong>",
-      "EDIT": "Modifier les informations de l'intervenant de formation <strong>{{nom}}</strong>",
-      "COLUMNS": {
-        "MATRICULE": "Matricule",
-        "LASTNAME": "Prénom(s)",
-        "NAME": "Nom",
-        "DESCRIPTION": "Description",
-        "ROLE": "Rôle",
-        "STATUS": "Statut"
-      }
-    },
-     "INFGES": {
-      "TITLE": "Intervenants INFGES ",
-      "ADD": "Ajouter un intervenant INFGES",
-      "DETAILS": "Détails de l'intervenant INFGES <strong>{{nom}}</strong>",
-      "EDIT": "Modifier les informations de l'intervenant INFGES <strong>{{nom}}</strong>",
-      "COLUMNS": {
-        "MATRICULE": "Matricule",
-        "LASTNAME": "Prénom(s)",
-        "NAME": "Nom",
-        "DESCRIPTION": "Description",
-        "ROLE": "Rôle",
-        "STATUS": "Statut"
-      }
-    },
-     "PVCH": {
-      "TITLE": "Intervenants PVCH ",
-      "ADD": "Ajouter un intervenant PVCH",
-      "DETAILS": "Détails de l'intervenant PVCH <strong>{{nom}}</strong>",
-      "EDIT": "Modifier les informations de l'intervenant PVCH <strong>{{nom}}</strong>",
-      "COLUMNS": {
-        "MATRICULE": "Matricule",
-        "LASTNAME": "Prénom(s)",
-        "NAME": "Nom",
-        "DESCRIPTION": "Description",
-        "ROLE": "Rôle",
-        "STATUS": "Statut"
-      }
-    },
-    "USER": {
-      "TITLE": "Gestion des utilisateurs",
-      "AJOUT": "Ajouter un utilisateur",
-      "TITLE_TABVIEW": "LISTE DES UTILISATEURS",
-      "DETAILS": "Détails de l'utilisateur <strong>{{prenoms}} {{nom}}</strong>",
-      "EDIT": "Modifier les informations de l'utilisateur <strong>{{prenoms}} {{nom}}</strong>",
-      "COLUMNS": {
-        "NAME": "Nom",
-        "LAST_NAME": "Prénom(s)",
-        "MATRICULE": "Matricule",
-        "EMAIL": "Adresse e-mail",
-        "STATUS": "Statut"
-      }
-    },
-    "USER_PROFILE": {
-      "TITLE": "Gestion des profils utilisateurs",
-      "AJOUT": "Ajouter un profil utilisateur",
-      "AFFECT": "Affectation d'utilisateurs au profil utilisateur <strong>{{nom}}</strong>",
-      "LIST_AFFECTED": "Utilisateurs affectés au profil utilisateur <strong>{{nom}}</strong>",
-      "DETAILS": "Détails du profil utilisateur <strong>{{nom}}</strong>",
-      "EDIT": "Modifier les informations du profil utilisateur <strong>{{nom}}</strong>",
-      "TITLE_TABVIEW": "LISTE DES PROFILS UTILISATEURS",
-      "COLUMNS": {
-        "NAME": "Nom",
-        "FIRST_NAME": "Prénom(s)",
-        "MATRICULE": "Matricule",
-        "DESCRIPTION": "Description",
-        "EMAIL": "Adresse e-mail",
-        "STATUS": "Statut"
-      }
-    },
-    "ACCESS_LOG": {
-      "TITLE": "Journal d'accès",
-      "COLUMNS": {
-        "EMAIL": "Adresse e-mail",
-          "USER": "Utilisateur",
-          "MATRICULE": "Matricule",
-          "ACTION": "Action",
-          "IP_ADDRESS": "Adresse IP",
-          "BROWSER": "Navigateur",
-          "DATE": "Date"
-      },
-      "FILTERS": {
-        "PLACEHOLDERS": {
-          "CHOOSE": "Choisir",
-          "EXAMPLE_MATRICULE": "Ex: 1489",
-          "EXAMPLE_EMAIL": "2024@sir.ci"
-        },
-        "LABELS": {
-          "EMAIL": "Adresse e-mail",
-          "USER": "Utilisateur",
-          "MATRICULE": "Matricule",
-          "IP_ADDRESS": "Adresse IP",
-          "BROWSER": "Navigateur",
-          "START_DATE": "Date début",
-          "END_DATE": "Date fin"
-        }
       }
     }
+  },
+  "NOTIFICATIONS_CENTER": {
+    "TITLE": "Centre de notifications",
+    "COLUMNS": {
+      "DATE_HEURE": "Date/Heure",
+      "REFERENCE": "Reference",
+      "TYPE_NOTIFICATION": "Type notification",
+      "DESCRIPTION": "Description"
+    }
+  },
+  "TRIGGER_ELEMENT": {
+    "TITLE": "Gestion des éléments déclencheurs",
+    "DETAILS": " Détails de l'élément déclencheur <strong>{{code}}</strong>",
+    "COLUMNS": {
+      "NAME": "Nom",
+      "DESCRIPTION": "Description",
+      "CODE": "Code"
+    }
+  },
+  "SUPERVISION_PROFILES": {
+    "TITLE": "Gestion des profils de supervision",
+    "DETAILS": " Détails du profil de supervision <strong>{{nom}}</strong>",
+    "AFFECT": "Affectation d'agents au profils de supervision <strong>{{nom}}</strong>",
+    "LIST_AFFECTED": "Agents affectés au profil de supervision <strong>{{nom}}</strong>",
+    "COLUMNS": {
+      "NAME": "Nom",
+      "DESCRIPTION": "Description",
+      "DATE": "Date",
+      "ASSIGNED_AGENTS": "# Agents affectés",
+      "STATUS": "Statut"
+    }
+  },
+  "SLA_OBJECTIVES": {
+    "TITLE": "Objectifs SLA",
+    "DETAILS": " Détails de l'objectif <strong>{{nom}}</strong>",
+    "COLUMNS": {
+      "NAME": "Objectif",
+      "DESCRIPTION": "Description",
+      "TREATMENT": "Traitement (Jours)",
+      "SUPPORTED": "Prise en charge (Jours)",
+      "CLOSE": "Clôture (Jours)",
+      "ESCALATION": "Escalade (Jours)",
+      "ORDER": "Ordre"
+    }
+  },
+  "TEAM": {
+    "TITLE": "Gestion des équipes",
+    "AJOUT": "Ajouter une équipe",
+    "DETAILS": "Détails de l'équipe <strong>{{nom}}</strong>",
+    "EDIT": "Modifier les informations de l'équipe <strong>{{nom}}</strong>",
+    "AGENT_AFFECTED": "Agents affectés a l'équipe <strong>{{nom}}</strong>",
+    "SPEAKER_AFFECTED": "Intervenants affectés a l'équipe <strong>{{nom}}</strong>",
+    "AFFECT_AGENTS": "Affectation d'agents a léquipe <strong>{{nom}}</strong>",
+    "AFFECT_SPEAKERS": "Affectation d'intervenants a léquipe <strong>{{nom}}</strong>",
+    "COLUMNS": {
+      "NAME": "Nom",
+      "DESCRIPTION": "Description",
+      "CODE": "Code",
+      "ASSIGNED_AGENTS": "# Agents affectés",
+      "ASSIGNED_SPEAKERS": "# Intervenants affectés",
+      "STATUS": "Statut"
+    }
+  },
+  "EXPLOITATION": {
+    "TITLE": "Intervenants d'exploitation ",
+    "ADD": "Ajouter un intervenant d'exploitation",
+    "DETAILS": "Détails de l'intervenant d'exploitation <strong>{{nom}}</strong>",
+    "EDIT": "Modifier les informations de l'intervenant d'exploitation <strong>{{nom}}</strong>",
+    "COLUMNS": {
+      "MATRICULE": "Matricule",
+      "LASTNAME": "Prénom(s)",
+      "NAME": "Nom",
+      "DESCRIPTION": "Description",
+      "ROLE": "Rôle",
+      "STATUS": "Statut"
+    }
+  },
+  "FORMATION": {
+    "TITLE": "Intervenants de formation ",
+    "ADD": "Ajouter un intervenant de formation",
+    "DETAILS": "Détails de l'intervenant de formation <strong>{{nom}}</strong>",
+    "EDIT": "Modifier les informations de l'intervenant de formation <strong>{{nom}}</strong>",
+    "COLUMNS": {
+      "MATRICULE": "Matricule",
+      "LASTNAME": "Prénom(s)",
+      "NAME": "Nom",
+      "DESCRIPTION": "Description",
+      "ROLE": "Rôle",
+      "STATUS": "Statut"
+    }
+  },
+  "INFGES": {
+    "TITLE": "Intervenants INFGES ",
+    "ADD": "Ajouter un intervenant INFGES",
+    "DETAILS": "Détails de l'intervenant INFGES <strong>{{nom}}</strong>",
+    "EDIT": "Modifier les informations de l'intervenant INFGES <strong>{{nom}}</strong>",
+    "COLUMNS": {
+      "MATRICULE": "Matricule",
+      "LASTNAME": "Prénom(s)",
+      "NAME": "Nom",
+      "DESCRIPTION": "Description",
+      "ROLE": "Rôle",
+      "STATUS": "Statut"
+    }
+  },
+  "PVCH": {
+    "TITLE": "Intervenants PVCH ",
+    "ADD": "Ajouter un intervenant PVCH",
+    "DETAILS": "Détails de l'intervenant PVCH <strong>{{nom}}</strong>",
+    "EDIT": "Modifier les informations de l'intervenant PVCH <strong>{{nom}}</strong>",
+    "COLUMNS": {
+      "MATRICULE": "Matricule",
+      "LASTNAME": "Prénom(s)",
+      "NAME": "Nom",
+      "DESCRIPTION": "Description",
+      "ROLE": "Rôle",
+      "STATUS": "Statut"
+    }
+  },
+  "USER": {
+    "TITLE": "Gestion des utilisateurs",
+    "AJOUT": "Ajouter un utilisateur",
+    "TITLE_TABVIEW": "LISTE DES UTILISATEURS",
+    "DETAILS": "Détails de l'utilisateur <strong>{{prenoms}} {{nom}}</strong>",
+    "EDIT": "Modifier les informations de l'utilisateur <strong>{{prenoms}} {{nom}}</strong>",
+    "COLUMNS": {
+      "NAME": "Nom",
+      "LAST_NAME": "Prénom(s)",
+      "MATRICULE": "Matricule",
+      "EMAIL": "Adresse e-mail",
+      "STATUS": "Statut"
+    }
+  },
+  "USER_PROFILE": {
+    "TITLE": "Gestion des profils utilisateurs",
+    "AJOUT": "Ajouter un profil utilisateur",
+    "AFFECT": "Affectation d'utilisateurs au profil utilisateur <strong>{{nom}}</strong>",
+    "LIST_AFFECTED": "Utilisateurs affectés au profil utilisateur <strong>{{nom}}</strong>",
+    "DETAILS": "Détails du profil utilisateur <strong>{{nom}}</strong>",
+    "EDIT": "Modifier les informations du profil utilisateur <strong>{{nom}}</strong>",
+    "TITLE_TABVIEW": "LISTE DES PROFILS UTILISATEURS",
+    "COLUMNS": {
+      "NAME": "Nom",
+      "FIRST_NAME": "Prénom(s)",
+      "MATRICULE": "Matricule",
+      "DESCRIPTION": "Description",
+      "EMAIL": "Adresse e-mail",
+      "STATUS": "Statut"
+    }
+  },
+  "ACCESS_LOG": {
+    "TITLE": "Journal d'accès",
+    "COLUMNS": {
+      "EMAIL": "Adresse e-mail",
+      "USER": "Utilisateur",
+      "MATRICULE": "Matricule",
+      "ACTION": "Action",
+      "IP_ADDRESS": "Adresse IP",
+      "BROWSER": "Navigateur",
+      "DATE": "Date"
+    },
+    "FILTERS": {
+      "PLACEHOLDERS": {
+        "CHOOSE": "Choisir",
+        "EXAMPLE_MATRICULE": "Ex: 1489",
+        "EXAMPLE_EMAIL": "2024@sir.ci"
+      },
+      "LABELS": {
+        "EMAIL": "Adresse e-mail",
+        "USER": "Utilisateur",
+        "MATRICULE": "Matricule",
+        "IP_ADDRESS": "Adresse IP",
+        "BROWSER": "Navigateur",
+        "START_DATE": "Date début",
+        "END_DATE": "Date fin"
+      }
+    }
+  }
 }

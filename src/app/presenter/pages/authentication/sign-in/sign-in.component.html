@@ -7,46 +7,95 @@
             <form class="theme-form" [formGroup]="loginForm" (keydown.enter)="signIn()">
               <div>
                 <a class="logo" [routerLink]="['/auth/sign-in']">
-                  <img class="for-dark" width="200" src="assets/images/logo/logo.png" alt="loginpage">
-                  <img class="for-light" width="200" src="assets/images/logo/logo.png" alt="loginpage">
+                  <img class="for-dark" width="200" src="assets/images/logo/logo.png" alt="logo" />
+                  <img class="for-light" width="200" src="assets/images/logo/logo.png" alt="logo" />
                 </a>
               </div>
               <h3>{{ 'LOGIN.TITLE' | translate }}</h3>
               <p>{{ 'LOGIN.SUBTITLE' | translate }}</p>
 
               <div class="form-group">
-                <label class="col-form-label"><strong>{{ 'LOGIN.EMAIL' | translate }} <span class="text-danger">*</span></strong></label>
-                <input class="form-control" type="email" placeholder="{{ 'LOGIN.EMAIL_PLACEHOLDER' | translate }}" formControlName="email">
-                <div class="text text-danger mt-2" *ngIf="loginForm.controls['email'].touched && loginForm.controls['email'].hasError('required')">
+                <label class="col-form-label"
+                  ><strong
+                    >{{ 'LOGIN.EMAIL' | translate }} <span class="text-danger">*</span></strong
+                  ></label
+                >
+                <input
+                  class="form-control"
+                  type="email"
+                  placeholder="{{ 'LOGIN.EMAIL_PLACEHOLDER' | translate }}"
+                  formControlName="email"
+                />
+                <div
+                  class="text text-danger mt-2"
+                  *ngIf="
+                    loginForm.controls['email'].touched &&
+                    loginForm.controls['email'].hasError('required')
+                  "
+                >
                   {{ 'LOGIN.EMAIL_REQUIRED' | translate }}
                 </div>
-                <div class="text text-danger mt-2" *ngIf="loginForm.controls['email'].touched && loginForm.controls['email'].hasError('email')">
+                <div
+                  class="text text-danger mt-2"
+                  *ngIf="
+                    loginForm.controls['email'].touched &&
+                    loginForm.controls['email'].hasError('email')
+                  "
+                >
                   {{ 'LOGIN.EMAIL_INVALID' | translate }}
                 </div>
               </div>
 
               <div class="form-group">
-                <label class="col-form-label"><strong>{{ 'LOGIN.PASSWORD' | translate }} <span class="text-danger">*</span></strong></label>
+                <label class="col-form-label"
+                  ><strong
+                    >{{ 'LOGIN.PASSWORD' | translate }} <span class="text-danger">*</span></strong
+                  ></label
+                >
                 <div class="form-input position-relative">
-                  <input class="form-control" [type]="show ? 'text' : 'password'" placeholder="{{ 'LOGIN.PASSWORD_PLACEHOLDER' | translate }}" formControlName="password">
+                  <input
+                    class="form-control"
+                    [type]="show ? 'text' : 'password'"
+                    placeholder="{{ 'LOGIN.PASSWORD_PLACEHOLDER' | translate }}"
+                    formControlName="password"
+                  />
                   <div class="show-hide" (click)="showPassword()">
                     <span class="show" *ngIf="!show"><i class="fas fa-eye fa-1x"></i></span>
                     <span class="hide" *ngIf="show"><i class="fas fa-eye-slash fa-1x"></i></span>
                   </div>
-                  <div class="text text-danger mt-1" *ngIf="loginForm.controls['password'].touched && loginForm.controls['password'].hasError('required')">
+                  <div
+                    class="text text-danger mt-1"
+                    *ngIf="
+                      loginForm.controls['password'].touched &&
+                      loginForm.controls['password'].hasError('required')
+                    "
+                  >
                     {{ 'LOGIN.PASSWORD_REQUIRED' | translate }}
                   </div>
+                </div>
+
+                <div class="text-end mt-2">
+                  <a [routerLink]="['/auth/forgot-password']" class="text-success small fw-bold">
+                    {{ 'LOGIN.FORGOT_PASSWORD' | translate }}
+                  </a>
                 </div>
               </div>
 
               <div class="form-group mb-0">
                 <div class="text-end mt-3">
-                  <button class="btn btn-primary btn-block w-100"
-                          (click)="signIn()"
-                          [disabled]="!loginForm.valid || isLoading"
-                          type="button">
-                    <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                    {{ isLoading ? ( 'LOGIN.LOADING' | translate ) : ( 'LOGIN.SUBMIT' | translate ) }}
+                  <button
+                    class="btn btn-primary btn-block w-100"
+                    (click)="signIn()"
+                    [disabled]="!loginForm.valid || isLoading"
+                    type="button"
+                  >
+                    <span
+                      *ngIf="isLoading"
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    {{ isLoading ? ('LOGIN.LOADING' | translate) : ('LOGIN.SUBMIT' | translate) }}
                   </button>
                 </div>
               </div>

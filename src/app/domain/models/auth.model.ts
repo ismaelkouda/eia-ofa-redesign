@@ -3,7 +3,18 @@ export interface SignInPayload {
   password: string;
 }
 
-export interface AuthResponse {
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
   token: string;
-  user: any;
+  password: string;
+  passwordConfirmation: string;
+}
+
+export interface ChangePasswordPayload {
+  lastPassword: string;
+  newPassword: string;
+  newPasswordConfirmation: string;
 }
