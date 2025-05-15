@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+### 0.0.1 (2025-05-15)
+
+
+### Features
+
+* add organizational structure and management menus ([a6ba663](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a6ba66374b70bfd6a63a34d0ae348dee31765859))
+* **auth:** implement full auth flow with password recovery and reset logic ([0d5dc2c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0d5dc2ca23af225cdd73265059ca806b629dde41))
+* **auth:** implement full authentication and password reset flows ([6339f7d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6339f7dc8cd9e5f8504fd3bd3c63bd859c81db25))
+* **challenges:** add infinite scroll and improve card visual style ([febec7e](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/febec7e7cfaf0cbd9b3da1a7ebf582f7bd643dac))
+* complete redesign of the evaluation sheet (EIA) ([18ce86b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/18ce86b3917c80a5c1ba7f8f3f700bfec534dea0))
+* create statistics dashboard for HR management ([405fc39](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/405fc39b2bc043682d09cd64ab45930ac834c890))
+* **data:** improve sample data for challenges and objectives ([6f257c7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6f257c744d717581479513c5b74b2500fc968f8b))
+* **eia-history:** implement EIA history component with PrimeNG ([110fc63](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/110fc63a0fac5a4895fe6bfb1959eee9d543bfe6))
+* **eia:** add animated appreciation badges with dynamic colors ([904bb4a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/904bb4a8d048aeb4c498b74ffe8aa89c1e2a1e14))
+* **eia:** add save button next to recalculate for evaluation submission ([d6f4015](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/d6f4015392a33aaba718a59837e94907281abc79))
+* **eia:** display category score as evaluated score over total maximum score ([9af48cb](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9af48cb398cb3aa30e4384961e4de07d50371fc2))
+* **eia:** update global result display to show scored points over maximum points ([1edb983](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1edb983b7507d9624cbd54d5fe5f6810bae6ee94))
+* Enhance dashboard UI and user experience ([4761b33](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4761b33326f85af55f5351c908cacfb916e9fecc))
+* Enhance dashboard UI with custom background and title ([60e6414](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/60e641463a6c1cb34294c76e4da055df04cd85c7))
+* Enhance DataBook component with improved styling and layout ([f3c5973](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f3c5973875a5bbe47228c168f862cb1c0d1d2a01))
+* enhance tabs UI with responsive design and custom modal ([650e7bd](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/650e7bd0d0ab2fe51d44cf1df7401ea13d8a5d00))
+* **formations:** add training management module ([7944ea2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7944ea26035ff9380ae51a176f05fbb618c56ec5))
+* handle HTTP 404 and 500 errors with automatic redirection ([867133f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/867133f3f9dc038dc9d43d05e626b9251ac776f0))
+* implement career timeline with improved date positioning ([4f74eb2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4f74eb2cae8a132388fe1dc2956f4261543b8bbd))
+* implement modern user information component with dynamic data display ([5638d6c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5638d6cb210ba18fed484f1b0262cce5fc505454))
+* implement tab system with state preservation ([bc0b6c4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bc0b6c4d96238cd8386ad82d9d9a5169dee524d1))
+* Improve window management and taskbar functionality ([a1ffdb6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a1ffdb643c8159c86fefdd49d8b575b6d626c933))
+* init commit ([7112274](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/711227474c24f2f297f8293e15b3d1c7b5ce86e0))
+* integrate feature modules into main routing configuration ([805a9ee](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/805a9eefb20b3ba4376f3fe95c62b2608961c683))
+* **login:** Implemet Auth view UI Login ([d3d4f06](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/d3d4f06a8bf772a47a99e43f380428b4484ba8f6))
+* setup Clean Architecture structure and add mobile access block ([f92b553](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f92b5536c18f1d991e384d69700b2a32abae2c1c))
+* **window-manager:** open applications in fullscreen by default ([4210f04](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4210f049b0ade29c58f417857697ef203a85c3c7))
+
+
+### Bug Fixes
+
+* **layout:** fix tabs disappearing on scroll by correcting overflow ([077eed4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/077eed4ee651500f65b524581eab8916fee5ebe5))
+* **layout:** hide tabs during page refresh until router outlet is ready ([e632e40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e632e4023bce59832b04e4092d4ebc412201fa67))
+* **objectives:** ensure all objectives are displayed by default ([a2998ed](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a2998edcedf6c8ce541cfa639a10a7a4216ec279))
+* **status:** properly type StatusInfo map using enum-based keys ([72a0f68](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/72a0f68d2e4083d064d9bda446b832a55bbc7adf))
