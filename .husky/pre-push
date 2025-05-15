@@ -1,0 +1,16 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "🔍 Running API check..."
+./scripts/run-pnpm.sh verify-api || {
+  echo "❌ API check failed. Push aborted."
+  exit 1
+}
+
+echo "🧪 Running tests..."
+./scripts/run-pnpm.sh test || exit 1
+
+echo "🔧 Checking build..."
+./scripts/run-pnpm.sh build:dev || exit 1
+
+echo "✅ All checks passed. Push proceeding..."

@@ -3,11 +3,18 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, RouteReuseStrategy } from '@angular/router';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { HttpClient, provideHttpClient, withInterceptors, withInterceptorsFromDi } from '@angular/common/http';
+import {
+  HttpClient,
+  provideHttpClient,
+  withInterceptors,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { routes } from './app.routes';
 import { LoadingBarHttpClientModule } from '@ngx-loading-bar/http-client';
-import { AuthInterceptor } from './core/services/auth.interceptor';
 import { CustomRouteReuseStrategy } from './shared/utils/custom-route-reuse-strategy';
+import { AuthInterceptor } from '@core/services/auth.interceptor';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { environment } from '../environments/environment';
 
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -15,14 +22,13 @@ export function HttpLoaderFactory(http: HttpClient) {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     provideAnimations(),
     provideHttpClient(withInterceptorsFromDi(), withInterceptors([AuthInterceptor])),
-    provideRouter(
-      routes,
-    ),
+    provideRouter(routes),
     {
       provide: RouteReuseStrategy,
-      useClass: CustomRouteReuseStrategy
+      useClass: CustomRouteReuseStrategy,
     },
     importProvidersFrom(
       LoadingBarHttpClientModule,
@@ -30,11 +36,9 @@ export const appConfig: ApplicationConfig = {
         loader: {
           provide: TranslateLoader,
           useFactory: HttpLoaderFactory,
-          deps: [HttpClient]
-        }
-      })
-    )
-  ]
+          deps: [HttpClient],
+        },
+      }),
+    ),
+  ],
 };
-
-

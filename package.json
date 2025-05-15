@@ -1,40 +1,31 @@
 {
-  "name": "HrValue",
+  "name": "hr-value",
   "description": "Centralisez et digitalisez l'évaluation des talents, mesurez le climat social et prenez des décisions stratégiques grâce à nos tableaux de bord personnalisables, adaptés aux besoins spécifiques de votre entreprise.",
   "author": "IMAKO",
-  "version": "2.0.0",
+  "version": "1.2.0",
   "scripts": {
-    "set-env": "node set-env.js",
-    "start:dev": "npm run set-env -- dev && ng serve --host 0.0.0.0  --port 5763",
-    "start:prod": "npm run set-env -- prod && ng serve --host 0.0.0.0",
-    "build:dev": "npm run set-env -- dev && ng build",
-    "build:prod": "npm run set-env -- prod && ng build --configuration=production",
+    "start:dev": "ng serve --host 0.0.0.0 --port 5763 --configuration=development",
+    "start:prod": "ng serve --host 0.0.0.0 --configuration=production",
+    "build:dev": "ng build --configuration=development",
+    "build:prod": "ng build --configuration=production",
     "test": "ng test",
-    "compodoc": "npx compodoc -p tsconfig.json -s",
-    "compodoc:build": "npx compodoc -p tsconfig.json",
     "test:coverage": "ng test --code-coverage",
-    "prepare": "husky"
+    "format": "prettier --write .",
+    "lint": "eslint . --ext .ts,.html",
+    "verify-api": "./scripts/verify-api.sh",
+    "verify-api:prod": "./scripts/verify-api.sh production",
+    "prepare": "husky && husky install"
   },
   "lint-staged": {
-    "*.ts": [
-      "eslint --fix",
-      "prettier --write"
+    "*.{ts,js}": [
+      "eslint --fix"
     ],
-    "*.js": [
-      "eslint --fix",
-      "prettier --write"
+    "*.html": [
+      "eslint --fix"
     ],
-    "*.json": [
-      "prettier --write"
-    ],
-    "*.md": [
+    "*.{ts,js,json,scss,html}": [
       "prettier --write"
     ]
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
   },
   "private": true,
   "dependencies": {
@@ -83,10 +74,14 @@
     "@angular-devkit/build-angular": "^18.2.9",
     "@angular-devkit/core": "^18.2.9",
     "@angular-devkit/schematics": "^18.2.9",
+    "@angular-eslint/eslint-plugin": "^19.4.0",
+    "@angular-eslint/eslint-plugin-template": "^19.4.0",
+    "@angular-eslint/template-parser": "^19.4.0",
     "@angular/cli": "^18.2.9",
     "@angular/compiler-cli": "^18.2.8",
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
+    "@eslint/js": "^9.26.0",
     "@nx/angular": "21.0.3",
     "@nx/devkit": "^21.0.3",
     "@nx/workspace": "21.0.3",
@@ -95,7 +90,8 @@
     "@types/jasmine": "~5.1.4",
     "@types/jspdf": "^2.0.0",
     "eslint": "^9.12.0",
-    "husky": "^9.1.6",
+    "globals": "^16.1.0",
+    "husky": "^8.0.0",
     "jasmine-core": "~5.1.2",
     "karma": "~6.4.4",
     "karma-chrome-launcher": "~3.2.0",
@@ -105,6 +101,7 @@
     "lint-staged": "^15.2.10",
     "nx": "21.0.3",
     "prettier": "^3.3.3",
-    "typescript": "~5.4.5"
+    "typescript": "~5.4.5",
+    "typescript-eslint": "^8.32.1"
   }
 }
