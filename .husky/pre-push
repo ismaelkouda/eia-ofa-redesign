@@ -10,4 +10,13 @@ echo "🔍 Running API check..."
 echo "🔧 Checking build..."
 ./scripts/run-pnpm.sh build:dev || exit 1
 
-echo "✅ All checks passed. Push proceeding..."
+echo "🏷️  Creating patch release..."
+pnpm run release:patch || {
+  echo "❌ Release failed. Push aborted."
+  exit 1
+}
+
+echo "📤 Pushing with tags..."
+git push origin staging --follow-tags
+
+echo "✅ All checks passed. Push completed with release tag."
