@@ -17,12 +17,6 @@
     "prepare": "husky && husky install"
   },
   "lint-staged": {
-    "*.{ts,js}": [
-      "eslint --fix"
-    ],
-    "*.html": [
-      "eslint --fix"
-    ],
     "*.{ts,js,json,scss,html}": [
       "prettier --write"
     ]

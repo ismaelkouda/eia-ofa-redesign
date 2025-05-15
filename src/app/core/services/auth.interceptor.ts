@@ -6,7 +6,6 @@ import { from, throwError } from 'rxjs';
 import { NotificationService } from './notification.service';
 import { StorageService } from './storage.service';
 
-
 export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
   const storageService = inject(StorageService);
   const router = inject(Router);
@@ -21,18 +20,41 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
             },
           })
         : req;
-      
+
       return next(authReq);
     }),
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401) {
-        storageService.deleteData('user');
-        // router.navigate(['/auth/sign-in']);
-      } else if (error.status === 422 || error.status === 400) {
-        const errorMessage = error.error?.message || 'Une erreur de validation est survenue';
-        notificationService.error(errorMessage);
+      const status = error.status;
+
+      switch (status) {
+        case 401:
+          storageService.deleteData('user');
+          router.navigate(['/auth/sign-in']);
+          break;
+
+        case 422:
+        case 400:
+          notificationService.error(
+            error.error?.message || 'Une erreur de validation est survenue',
+          );
+          break;
+
+        case 404:
+          router.navigate(['/error/404']);
+          break;
+
+        case 500:
+        case 502:
+        case 503:
+          router.navigate(['/error/500']);
+          break;
+
+        default:
+          console.warn('Unhandled HTTP error status:', status);
+          break;
       }
+
       return throwError(() => error);
-    })
+    }),
   );
 };

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 import { LoaderComponent } from './shared/component/loader/loader.component';
@@ -9,19 +9,36 @@ import { NgxLoadingBar } from '@ngx-loading-bar/core';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet , LoaderComponent, TapToTopComponent, NgxLoadingBar],
+  imports: [CommonModule, RouterOutlet, LoaderComponent, TapToTopComponent, NgxLoadingBar],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrl: './app.component.scss',
 })
-export class AppComponent {
-  constructor(private translate: TranslateService, private router: Router){
+export class AppComponent implements OnInit {
+  constructor(
+    private translate: TranslateService,
+    private router: Router,
+  ) {
     this.translate.setDefaultLang('fr');
     this.translate.use('fr');
-
-    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    if (isMobile) {
-      this.router.navigate(['/mobile-not-supported']);
-    }
   }
-  
+
+  ngOnInit(): void {
+    const checkScreen = () => {
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const isSmallViewport = window.innerWidth <= 1200;
+      const isAlreadyRedirected = this.router.url.includes('/mobile-not-supported');
+
+      if ((isMobile || isSmallViewport) && !isAlreadyRedirected) {
+        this.router.navigate(['/error/mobile-not-supported']);
+      }
+
+      if (!isSmallViewport && isAlreadyRedirected) {
+        this.router.navigate(['/auth/sign-in']);
+      }
+    };
+
+    checkScreen();
+
+    window.addEventListener('resize', checkScreen);
+  }
 }

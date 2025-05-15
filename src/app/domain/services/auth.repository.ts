@@ -1,6 +1,7 @@
 import { Observable } from 'rxjs';
-import { AuthResponse, SignInPayload } from '@domain/models/auth.model';
+import { SignInPayload } from '@domain/models/auth.model';
+import { ApiResponse } from '@domain/models/api-response.model';
 
 export interface AuthRepository {
-  signIn(payload: SignInPayload): Observable<AuthResponse>;
+  signIn(payload: SignInPayload): Observable<ApiResponse>;
 }
