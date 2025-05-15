@@ -1,10 +1,10 @@
 export interface SignInPayload {
-  email: string;
+  username: string;
   password: string;
 }
 
 export interface ForgotPasswordPayload {
-  email: string;
+  username: string;
 }
 
 export interface ResetPasswordPayload {

@@ -36,7 +36,7 @@ export class SignInComponent implements OnInit {
     private route: ActivatedRoute,
   ) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      username: ['', [Validators.required]],
       password: ['', Validators.required],
     });
   }
@@ -62,12 +62,22 @@ export class SignInComponent implements OnInit {
   }
 
   signIn(): void {
-    if (this.loginForm.valid && !this.isLoading) {
-      this.isLoading = true;
-      this.signInUseCase.execute(this.loginForm.value).subscribe({
-        next: (res) => console.log('SUCCESS', res),
-        error: (err) => console.error('FAILED', err),
-      });
-    }
+    if (this.loginForm.invalid || this.isLoading) return;
+
+    this.isLoading = true;
+
+    this.signInUseCase.execute(this.loginForm.value).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+
+        this.router.navigate(['/statistics']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+
+        const errorMessage = err?.error?.message || 'Échec de la connexion. Veuillez réessayer.';
+        this.notificationService.error(errorMessage);
+      },
+    });
   }
 }

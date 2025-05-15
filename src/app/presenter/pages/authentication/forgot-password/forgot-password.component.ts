@@ -35,7 +35,7 @@ export class ForgotPasswordComponent implements OnInit {
     private route: ActivatedRoute,
   ) {
     this.forgotPasswordForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      username: ['', [Validators.required]],
     });
   }
 

@@ -17,32 +17,23 @@
               <div class="form-group">
                 <label class="col-form-label"
                   ><strong
-                    >{{ 'LOGIN.EMAIL' | translate }} <span class="text-danger">*</span></strong
+                    >{{ 'LOGIN.USERNAME' | translate }} <span class="text-danger">*</span></strong
                   ></label
                 >
                 <input
                   class="form-control"
-                  type="email"
-                  placeholder="{{ 'LOGIN.EMAIL_PLACEHOLDER' | translate }}"
-                  formControlName="email"
+                  type="text"
+                  placeholder="{{ 'LOGIN.USERNAME_PLACEHOLDER' | translate }}"
+                  formControlName="username"
                 />
                 <div
                   class="text text-danger mt-2"
                   *ngIf="
-                    loginForm.controls['email'].touched &&
-                    loginForm.controls['email'].hasError('required')
+                    loginForm.controls['username'].touched &&
+                    loginForm.controls['username'].hasError('required')
                   "
                 >
-                  {{ 'LOGIN.EMAIL_REQUIRED' | translate }}
-                </div>
-                <div
-                  class="text text-danger mt-2"
-                  *ngIf="
-                    loginForm.controls['email'].touched &&
-                    loginForm.controls['email'].hasError('email')
-                  "
-                >
-                  {{ 'LOGIN.EMAIL_INVALID' | translate }}
+                  {{ 'LOGIN.USERNAME_REQUIRED' | translate }}
                 </div>
               </div>
 

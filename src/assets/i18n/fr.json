@@ -2,10 +2,9 @@
   "LOGIN": {
     "TITLE": "Connexion à votre compte",
     "SUBTITLE": "Entrez vos identifiants pour vous connecter",
-    "EMAIL": "Adresse e-mail",
-    "EMAIL_PLACEHOLDER": "app@votreemail.com",
-    "EMAIL_REQUIRED": "L'email est requis",
-    "EMAIL_INVALID": "Email invalide",
+    "USERNAME": "Nom d'utilisateur",
+    "USERNAME_PLACEHOLDER": "Ex : 1001",
+    "USERNAME_REQUIRED": "Le nom d'utilisateur est requis",
     "PASSWORD": "Mot de passe",
     "PASSWORD_PLACEHOLDER": "*********",
     "PASSWORD_REQUIRED": "Mot de passe est requis",
@@ -16,10 +15,9 @@
   "FORGOT_PASSWORD": {
     "TITLE": "Réinitialisation de mot de passe",
     "SUBTITLE": "Veuillez saisir votre adresse e-mail. Nous vous enverrons un lien pour réinitialiser votre mot de passe.",
-    "EMAIL": "Adresse e-mail",
-    "EMAIL_PLACEHOLDER": "app@votreemail.com",
-    "EMAIL_REQUIRED": "L'email est requis",
-    "EMAIL_INVALID": "Email invalide",
+    "USERNAME": "Nom d'utiilisateur",
+    "USERNAME_PLACEHOLDER": "Ex : 1001",
+    "USERNAME_REQUIRED": "Le nom d'utilisateur est requis",
     "SUBMIT": "Envoyer le lien de réinitialisation",
     "LOADING": "Envoi en cours...",
     "BACK_TO_SIGNIN": "Retour à la page de connexion"
