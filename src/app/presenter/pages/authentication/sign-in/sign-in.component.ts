@@ -14,6 +14,7 @@ import { SignInUseCase } from '@application/use-cases/auth/sign-in.usecase';
 import { AUTH_REPOSITORY } from '@domain/services/auth.token';
 import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
+import { StorageService } from '@core/services/storage.service';
 
 @Component({
   selector: 'app-sign-in',
@@ -33,11 +34,12 @@ export class SignInComponent implements OnInit {
     private notificationService: NotificationService,
     public router: Router,
     private signInUseCase: SignInUseCase,
+    private storageService: StorageService,
     private route: ActivatedRoute,
   ) {
     this.loginForm = this.fb.group({
-      username: ['', [Validators.required]],
-      password: ['', Validators.required],
+      username: ['admin.vch@imako.digital', [Validators.required]],
+      password: ['EMP001', Validators.required],
     });
   }
 
@@ -67,16 +69,23 @@ export class SignInComponent implements OnInit {
     this.isLoading = true;
 
     this.signInUseCase.execute(this.loginForm.value).subscribe({
-      next: (res) => {
+      next: async (res) => {
         this.isLoading = false;
 
-        this.router.navigate(['/statistics']);
+        const token = res?.data?.token?.value;
+        const user = res?.data?.user;
+
+        if (token && user) {
+          await this.storageService.storeData('token', token);
+          await this.storageService.storeData('user', user);
+          this.router.navigate(['/statistics']);
+        } else {
+          this.notificationService.error("Réponse invalide de l'API.");
+        }
       },
-      error: (err) => {
+      error: () => {
         this.isLoading = false;
-
-        const errorMessage = err?.error?.message || 'Échec de la connexion. Veuillez réessayer.';
-        this.notificationService.error(errorMessage);
+        this.notificationService.error('Échec de la connexion.');
       },
     });
   }

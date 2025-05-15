@@ -1,12 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FeathericonComponent } from '../../feathericon/feathericon.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { ModalProfilComponent } from './features/modal-profil/modal-profil.component';
 import { ModalPasswordComponent } from './features/modal-password/modal-password.component';
+import { SignOutUseCase } from '@application/use-cases/auth';
+import { AUTH_REPOSITORY } from '@domain/services/auth.token';
+import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
+import { ConfirmationModalComponent } from '../../tabs/confirmation-modal.component';
+import { StorageService } from '@core/services/storage.service';
 
 @Component({
   selector: 'app-profile',
@@ -19,41 +24,62 @@ import { ModalPasswordComponent } from './features/modal-password/modal-password
     DialogModule,
     ButtonModule,
     ModalProfilComponent,
-    ModalPasswordComponent
+    ConfirmationModalComponent,
+    ModalPasswordComponent,
   ],
+  providers: [{ provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl }, SignOutUseCase],
   templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.scss']
+  styleUrls: ['./profile.component.scss'],
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent {
   public show: boolean = false;
   public user: any;
+  modalOpen: boolean = false;
   public isLoading: boolean = false;
   visibleDialogs: any = {
     profile: false,
-    password: false
+    password: false,
   };
-  constructor() { }
-
-  ngOnInit(): void {}
+  constructor(
+    private signOutUseCase: SignOutUseCase,
+    private router: Router,
+    private storageService: StorageService,
+  ) {}
 
   showDialog(dialog: string) {
     this.visibleDialogs[dialog] = true;
   }
 
   open() {
-    this.show = !this.show
+    this.show = !this.show;
   }
 
-  logOut() {
+  logOut(): void {
+    this.modalOpen = true;
+  }
+
+  onConfirmLogout(): void {
+    this.signOutUseCase.execute().subscribe({
+      next: async () => {
+        await this.storageService.deleteData('token');
+        await this.storageService.deleteData('user');
+        this.router.navigate(['/auth/sign-in']);
+      },
+      error: () => {
+        this.modalOpen = false;
+      },
+    });
+  }
+
+  onCancelLogout(): void {
+    this.modalOpen = false;
   }
 
   getUserInitials(fullName: any): string {
     if (!fullName) return '';
 
     const nameParts = fullName.split(' ');
-    const initials = nameParts.length > 1
-      ? nameParts[0][0] + nameParts[1][0]
-      : nameParts[0][0];
+    const initials = nameParts.length > 1 ? nameParts[0][0] + nameParts[1][0] : nameParts[0][0];
 
     return initials.toUpperCase();
   }
