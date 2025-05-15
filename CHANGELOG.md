@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.3...v0.0.4) (2025-05-15)
+
+
+### Features
+
+* **auth:** implement sign-out use case with confirmation modal ([db8ce25](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/db8ce2569ba535c20509d47b2ffb2acefef11952))
+* **ui:** display connected user's name and email in profile header ([9ffa0fd](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9ffa0fd401b60061327fcb1da6e4081fcffe8cc4))
+
 ### [0.0.3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.2...v0.0.3) (2025-05-15)
 
 
