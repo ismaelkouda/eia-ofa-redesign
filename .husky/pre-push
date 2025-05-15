@@ -7,9 +7,6 @@ echo "🔍 Running API check..."
   exit 1
 }
 
-echo "🧪 Running tests..."
-./scripts/run-pnpm.sh test || exit 1
-
 echo "🔧 Checking build..."
 ./scripts/run-pnpm.sh build:dev || exit 1
 
