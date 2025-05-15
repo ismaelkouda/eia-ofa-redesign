@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.6...v0.0.3) (2025-05-15)
+
+
+### Bug Fixes
+
+* **husky:** prevent infinite loop caused by git push inside pre-push hook ([eb65e61](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/eb65e619ab89f43bdb8512665f073dd3eeb8f643))
+
 ### [0.0.6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.5...v0.0.6) (2025-05-15)
 
 ### [0.0.5](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.4...v0.0.5) (2025-05-15)
