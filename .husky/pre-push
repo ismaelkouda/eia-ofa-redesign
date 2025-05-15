@@ -16,10 +16,8 @@ pnpm run release:patch || {
   exit 1
 }
 
-echo "📤 Pushing with tags..."
-git push origin staging --follow-tags
+echo "✅ Release generated. Please push manually with tags:"
+echo "   git push origin staging --follow-tags"
 
-echo "✅ All checks passed. Push completed with release tag."
-
-exit 1
-
+# 🟡 Ne pas push automatiquement ici pour éviter la boucle
+exit 0
