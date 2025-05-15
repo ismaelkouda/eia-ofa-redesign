@@ -20,3 +20,6 @@ echo "📤 Pushing with tags..."
 git push origin staging --follow-tags
 
 echo "✅ All checks passed. Push completed with release tag."
+
+exit 1
+
