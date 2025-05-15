@@ -18,10 +18,8 @@
       </div>
       <div class="user-menu" (click)="toggleUserMenu()">
         <div class="user-info">
-          <span class="profile-badge" [ngClass]="{'profile-vch': currentUser?.profile === 'vch', 'profile-agent': currentUser?.profile === 'agent'}">
-            {{ currentUser?.profile === 'vch' ? 'VCH' : 'Agent' }}
+          <span class="profile-badge">
           </span>
-          {{ currentUser?.firstName }}
           <i class="fas fa-chevron-down"></i>
         </div>
         
@@ -33,11 +31,10 @@
                 <i class="fas fa-user-circle"></i>
               </div>
               <div class="profile-info">
-                <div class="profile-name">{{ currentUser?.name }}</div>
-                <div class="profile-email">{{ currentUser?.email }}</div>
+                <div class="profile-name"></div>
+                <div class="profile-email"></div>
                 <div class="profile-type">
-                  <span class="profile-badge" [ngClass]="{'profile-vch': currentUser?.profile === 'vch', 'profile-agent': currentUser?.profile === 'agent'}">
-                    {{ currentUser?.profile === 'vch' ? 'Valorisation Capital Humain' : 'Agent' }}
+                  <span class="profile-badge">
                   </span>
                 </div>
               </div>
@@ -116,7 +113,6 @@
                 <div class="module-placeholder">
                   <i class="fas fa-cogs"></i>
                   <p>Ce module est en cours de développement</p>
-                  <small>Profil: {{ currentUser?.profile === 'vch' ? 'Valorisation du Capital Humain' : 'Agent' }}</small>
                 </div>
               </div>
             </div>

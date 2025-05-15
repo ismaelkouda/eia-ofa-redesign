@@ -1,11 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { FeathericonComponent } from '../../feathericon/feathericon.component';
-import { StorageService } from '@core/services/storage.service';
 import { TranslateModule } from '@ngx-translate/core';
-import { AuthService, User } from 'src/app/application/services/auth/auth.service';
-import { UserEntity } from '@domain/entities/user.entity';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { ModalProfilComponent } from './features/modal-profil/modal-profil.component';
@@ -29,19 +26,15 @@ import { ModalPasswordComponent } from './features/modal-password/modal-password
 })
 export class ProfileComponent implements OnInit {
   public show: boolean = false;
-  public user: UserEntity;
-  currentUser: User | null = null;
+  public user: any;
   public isLoading: boolean = false;
   visibleDialogs: any = {
     profile: false,
     password: false
   };
-  constructor(private router: Router, private storageService: StorageService, private authService: AuthService) { }
+  constructor() { }
 
-  ngOnInit(): void {
-    // Get current user information
-    this.currentUser = this.authService.getCurrentUser();
-  }
+  ngOnInit(): void {}
 
   showDialog(dialog: string) {
     this.visibleDialogs[dialog] = true;
@@ -52,7 +45,6 @@ export class ProfileComponent implements OnInit {
   }
 
   logOut() {
-    this.authService.logout();
   }
 
   getUserInitials(fullName: any): string {

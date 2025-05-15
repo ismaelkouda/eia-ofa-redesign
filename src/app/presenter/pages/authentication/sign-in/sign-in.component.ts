@@ -4,15 +4,19 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { Title } from '@angular/platform-browser';
-import { AuthService } from 'src/app/application/services/auth/auth.service';
-import { NotificationService } from '@core/services/notification.service';
+import { SignInUseCase } from '@application/use-cases/auth/sign-in.usecase';
+import { AUTH_REPOSITORY } from '@domain/services/auth.token';
+import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
 
-declare var bootstrap: any;
 
 @Component({
   selector: 'app-sign-in',
   standalone: true,
   imports: [CommonModule,RouterModule, FormsModule, ReactiveFormsModule, TranslateModule],
+  providers: [
+    { provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl },
+    SignInUseCase
+  ],
   templateUrl: './sign-in.component.html',
   styleUrl: './sign-in.component.scss'
 })
@@ -22,21 +26,10 @@ export class SignInComponent implements OnInit {
   public loginForm: FormGroup;
   public isLoading: boolean = false;
   public forgotPasswordForm: FormGroup;
-  public isResetting: boolean = false;
-  errorMessage = '';
-  returnUrl: string = '/statistics';
-
-  demoAccounts = {
-    'agent-kouadio': { email: 'agent@hrperf.fr', password: 'password123' },
-    'agent-aminata': { email: 'agent2@hrperf.fr', password: 'password123' },
-    'vch-aka': { email: 'vch@hrperf.fr', password: 'password123' },
-    'vch-fanta': { email: 'vch2@hrperf.fr', password: 'password123' }
-  };
 
   constructor(private fb: FormBuilder,
     private title: Title,
-    public router: Router,
-    private authService: AuthService, private notificationService: NotificationService,
+    public router: Router, private signInUseCase: SignInUseCase,
     private route: ActivatedRoute) {
 
     this.loginForm = this.fb.group({
@@ -62,56 +55,11 @@ export class SignInComponent implements OnInit {
   signIn(): void {
     if (this.loginForm.valid && !this.isLoading) {
       this.isLoading = true;
-      this.errorMessage = '';
-      
-      const { email, password } = this.loginForm.value;
-      
-      // Ajouter des logs pour vérifier les données
-      console.log('Tentative de connexion:', {
-        email,
-        timestamp: new Date().toISOString(),
-        userAgent: navigator.userAgent
-      });
-      
-      this.authService.login(email, password).subscribe({
-        next: (response) => {
-          this.isLoading = false;
-          
-          // Ajouter des logs pour l'authentification réussie
-          console.log('Connexion réussie:', {
-            userId: response.user.id,
-            userProfile: response.user.profile,
-            userName: response.user.name,
-            timestamp: new Date().toISOString()
-          });
-          
-          // Rediriger vers le tableau de bord
-          this.router.navigate([this.returnUrl]);
-        },
-        error: (error) => {
-          this.isLoading = false;
-          
-          // Ajouter des logs pour l'échec d'authentification
-          console.error('Échec de connexion:', {
-            email,
-            errorCode: error.code,
-            errorMessage: error.message,
-            timestamp: new Date().toISOString()
-          });
-          this.notificationService.error('Identifiants incorrects. Veuillez réessayer.');
-          this.errorMessage = error.message || 'Identifiants incorrects. Veuillez réessayer.';
-        }
+      this.signInUseCase.execute(this.loginForm.value).subscribe({
+        next: (res) => console.log('SUCCESS', res),
+        error: (err) => console.error('FAILED', err)
       });
     }
   }
 
-  switchAccount(accountType: string): void {
-    const account = this.demoAccounts[accountType as keyof typeof this.demoAccounts];
-    if (account) {
-      this.loginForm.patchValue({
-        email: account.email,
-        password: account.password
-      });
-    }
-  }
 }

@@ -7,7 +7,6 @@ import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { AuthService } from 'src/app/application/services/auth/auth.service';
 
 @Component({
   selector: 'app-modal-profil',
@@ -46,7 +45,6 @@ export class ModalProfilComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private authService: AuthService
   ) {
     this.form = this.fb.group({
       nom: [undefined, [Validators.required]],

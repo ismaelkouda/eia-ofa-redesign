@@ -4,7 +4,6 @@ import { Subscription, interval } from 'rxjs';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Application, ApplicationService } from '../data-access/services/dashboard.service';
-import { AuthService, User } from 'src/app/application/services/auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { DatabookComponent } from '../features/databook/databook.component';
@@ -59,10 +58,7 @@ interface Notification {
 export class DashboardComponent implements OnInit, OnDestroy {
   // Applications
   applications: Application[] = [];
-  
-  // User information
-  currentUser: User | null = null;
-  
+
   // Notifications
   notifications: Notification[] = [];
   showNotifications = false;
@@ -89,15 +85,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   lastLogin: string = '';
   passwordValidTo: string = '';
   
-  // Weather data (exemple de données simulées)
-  weatherInfo = {
-    location: 'Abidjan',
-    temperature: 28,
-    condition: 'Ensoleillé',
-    humidity: 75,
-    icon: 'fas fa-sun'
-  };
-  
+
   // Window dragging
   private draggingWindow: number | null = null;
   private dragOffset = { x: 0, y: 0 };
@@ -110,29 +98,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private applicationService: ApplicationService,
-    private authService: AuthService,
     private title: Title
   ) {}
 
   ngOnInit(): void {
     this.title.setTitle('Mon espace - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.')
-    // Get current user information
-    this.currentUser = this.authService.getCurrentUser();
-    
+
     // Load applications based on user profile
     this.loadApplications();
     
     // Generate fake notifications
     this.generateFakeNotifications();
-    
-    // Set user info
-    if (this.currentUser?.lastLogin) {
-      this.lastLogin = format(new Date(this.currentUser.lastLogin), 'dd/MM/yyyy HH:mm', { locale: fr });
-    } else {
-      const now = new Date();
-      this.lastLogin = format(now, 'dd/MM/yyyy HH:mm', { locale: fr });
-    }
-    
+
     this.passwordValidTo = format(
       new Date(new Date().getTime() + 90 * 24 * 60 * 60 * 1000), 
       'dd/MM/yyyy',
@@ -154,60 +131,28 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Load applications based on user profile
   loadApplications(): void {
-    this.applicationService.getApplicationsForCurrentProfile().subscribe(apps => {
-      this.applications = apps;
-    });
   }
 
   // Generate fake notifications
   generateFakeNotifications(): void {
-    if (this.currentUser?.profile === 'vch') {
-      this.notifications = [
-        {
-          id: 1,
-          title: 'Nouvelle candidature',
-          message: `${this.getRandomName()} a postulé au poste de Développeur Frontend`,
-          type: 'info',
-          date: new Date(new Date().getTime() - 30 * 60 * 1000),
-          read: false
-        },
-        {
-          id: 2,
-          title: 'Évaluation terminée',
-          message: 'L\'évaluation trimestrielle pour l\'équipe Développement a été complétée',
-          type: 'success',
-          date: new Date(new Date().getTime() - 4 * 60 * 60 * 1000),
-          read: false
-        },
-        {
-          id: 3,
-          title: 'Rappel',
-          message: 'La campagne d\'évaluation se termine dans 2 jours',
-          type: 'warning',
-          date: new Date(new Date().getTime() - 1 * 24 * 60 * 60 * 1000),
-          read: true
-        }
-      ];
-    } else {
-      this.notifications = [
-        {
-          id: 1,
-          title: 'Évaluation en attente',
-          message: 'Votre évaluation trimestrielle est en attente de validation',
-          type: 'info',
-          date: new Date(new Date().getTime() - 2 * 60 * 60 * 1000),
-          read: false
-        },
-        {
-          id: 2,
-          title: 'Nouvelle formation disponible',
-          message: 'Une nouvelle formation "Angular Avancé" est disponible',
-          type: 'info',
-          date: new Date(new Date().getTime() - 2 * 24 * 60 * 60 * 1000),
-          read: true
-        }
-      ];
-    }
+    this.notifications = [
+      {
+        id: 1,
+        title: 'Évaluation en attente',
+        message: 'Votre évaluation trimestrielle est en attente de validation',
+        type: 'info',
+        date: new Date(new Date().getTime() - 2 * 60 * 60 * 1000),
+        read: false
+      },
+      {
+        id: 2,
+        title: 'Nouvelle formation disponible',
+        message: 'Une nouvelle formation "Angular Avancé" est disponible',
+        type: 'info',
+        date: new Date(new Date().getTime() - 2 * 24 * 60 * 60 * 1000),
+        read: true
+      }
+    ];
   }
 
   // Update current time and date
@@ -222,13 +167,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.showUserMenu = !this.showUserMenu;
     this.showNotifications = false;
   }
-  
-  // Toggle notifications panel
-  toggleNotifications(): void {
-    this.showNotifications = !this.showNotifications;
-    this.showUserMenu = false;
-  }
-  
+
   // Open user profile
   openUserProfile(): void {
     // Simuler l'ouverture d'une application de profil utilisateur
@@ -244,13 +183,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.showUserMenu = false;
   }
   
-  // Get random Ivorian name for fake data
-  getRandomName(): string {
-    const firstNames = ['Kouadio', 'Aminata', 'Seydou', 'Rokia', 'Mamadou', 'Fatoumata', 'Konan', 'Adjoua', 'Yao', 'Affoué'];
-    const lastNames = ['Koné', 'Touré', 'Bamba', 'Yao', 'Kouassi', 'N\'Guessan', 'Diallo', 'Bakayoko', 'Coulibaly', 'Konaté'];
-    
-    return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
-  }
 
   openApplication(app: Application): void {
     // Check if app is already open
@@ -293,8 +225,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     console.log('App opened:', {
       appId: app.id,
       appName: app.name,
-      userId: this.currentUser?.id,
-      userProfile: this.currentUser?.profile,
       timestamp: new Date().toISOString()
     });
   }
@@ -318,7 +248,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     console.log('App closed:', {
       appId: app.id,
       appName: app.name,
-      userId: this.currentUser?.id,
       timestamp: new Date().toISOString()
     });
     
@@ -456,36 +385,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   getUnreadNotificationsCount(): number {
     return this.notifications.filter(n => !n.read).length;
   }
-  
-  // Mark notification as read
-  markAsRead(notification: Notification): void {
-    notification.read = true;
-  }
-  
-  // Mark all notifications as read
-  markAllAsRead(): void {
-    this.notifications.forEach(notification => {
-      notification.read = true;
-    });
-  }
-  
-  // Format notification date
-  formatNotificationDate(date: Date): string {
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-    
-    if (diffMins < 60) {
-      return `il y a ${diffMins} minute${diffMins > 1 ? 's' : ''}`;
-    } else if (diffHours < 24) {
-      return `il y a ${diffHours} heure${diffHours > 1 ? 's' : ''}`;
-    } else {
-      return `il y a ${diffDays} jour${diffDays > 1 ? 's' : ''}`;
-    }
-  }
-  
+
   // Méthode pour gérer le toggling de la minimisation des fenêtres dans la barre des tâches
   toggleMinimizeAndActivate(window: AppWindow, index: number): void {
     if (window.isMinimized) {
@@ -504,6 +404,5 @@ export class DashboardComponent implements OnInit, OnDestroy {
   
   confirmLogout(): void {
     this.showLogoutConfirmation = false;
-    this.authService.logout();
   }
 }

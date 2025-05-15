@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
 import { ContentComponent } from './shared/component/layout/content/content.component';
 import { dashData } from './shared/routes/routes'
-import { SignInComponent } from './presenter/pages/authentication/sign-in/sign-in.component';
-import { DashboardComponent } from '@presenter/pages/admin/dashboard/ui/dashboard.component';
+import { SignInComponent } from '@pages/authentication/sign-in/sign-in.component';
+import { MobileNotSupportedComponent } from '@pages/mobile-not-supported/mobile-not-supported.component';
 
 export const routes: Routes = [
     {
@@ -15,7 +15,8 @@ export const routes: Routes = [
         component: ContentComponent,
         children: dashData,
     },
-    {
+    { path: 'mobile-not-supported', component: MobileNotSupportedComponent },
+  {
         path: 'auth/sign-in',
         component: SignInComponent,
         data: {

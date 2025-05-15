@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { AuthService } from 'src/app/application/services/auth/auth.service';
 
 export interface Application {
   id: string;
@@ -203,29 +202,10 @@ export class ApplicationService {
     }
   ];
   
-  constructor(
-    private http: HttpClient,
-    private authService: AuthService
-  ) {}
+  constructor() {}
   
-  // Récupérer le profil de l'utilisateur actuel
-  getCurrentUserProfile(): UserProfile {
-    const user = this.authService.getCurrentUser();
-    return user?.profile || 'agent'; // Par défaut, on retourne 'agent' si le profil n'est pas défini
-  }
-  
-  // Récupérer toutes les applications pour le profil actuel
-  getApplicationsForCurrentProfile(): Observable<Application[]> {
-    const currentProfile = this.getCurrentUserProfile();
-    
-    // Filtrer les applications uniquement selon le profil de l'utilisateur
-    const filteredApps = this.applications.filter(app => 
-      app.profiles.includes(currentProfile)
-    );
-    
-    return of(filteredApps);
-  }
-  
+
+
   // Récupérer toutes les applications pour un profil spécifique
   getApplicationsForProfile(profile: UserProfile): Observable<Application[]> {
     const filteredApps = this.applications.filter(app => 
@@ -233,58 +213,5 @@ export class ApplicationService {
     );
     return of(filteredApps);
   }
-  
-  // Récupérer les applications par catégorie pour le profil actuel
-  getApplicationsByCategory(): Observable<{[key: string]: Application[]}> {
-    return new Observable(observer => {
-      this.getApplicationsForCurrentProfile().subscribe(apps => {
-        const categorizedApps: {[key: string]: Application[]} = {};
-        
-        apps.forEach(app => {
-          const category = app.category || 'Autre';
-          if (!categorizedApps[category]) {
-            categorizedApps[category] = [];
-          }
-          categorizedApps[category].push(app);
-        });
-        
-        observer.next(categorizedApps);
-        observer.complete();
-      });
-    });
-  }
-  
-  // Récupérer une application par son ID
-  getApplicationById(id: string): Observable<Application | undefined> {
-    const app = this.applications.find(app => app.id === id);
-    return of(app);
-  }
-  
-  // Récupérer les applications récemment utilisées (simulation)
-  getRecentApplications(limit: number = 5): Observable<Application[]> {
-    // Dans un cas réel, cela viendrait d'un historique stocké
-    // Ici on simule des données aléatoires
-    const currentProfile = this.getCurrentUserProfile();
-    const profileApps = this.applications.filter(app => app.profiles.includes(currentProfile));
-    
-    // Prendre quelques applications au hasard
-    const shuffled = [...profileApps].sort(() => 0.5 - Math.random());
-    const selected = shuffled.slice(0, Math.min(limit, shuffled.length));
-    
-    return of(selected);
-  }
-  
-  // Récupérer les applications favorites (simulation)
-  getFavoriteApplications(): Observable<Application[]> {
-    // Dans un cas réel, cela viendrait des préférences utilisateur
-    // Ici on simule des données aléatoires
-    const currentProfile = this.getCurrentUserProfile();
-    const profileApps = this.applications.filter(app => app.profiles.includes(currentProfile));
-    
-    // Prendre quelques applications au hasard
-    const shuffled = [...profileApps].sort(() => 0.5 - Math.random());
-    const selected = shuffled.slice(0, Math.min(3, shuffled.length));
-    
-    return of(selected);
-  }
+
 }

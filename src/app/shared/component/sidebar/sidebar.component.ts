@@ -9,7 +9,6 @@ import { SvgIconComponent } from '../svg-icon/svg-icon.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { TabService } from '../../services/tab.service';
 import { Subscription, interval } from 'rxjs';
-import { AuthService, User } from '../../../application/services/auth/auth.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -29,7 +28,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
   public screenHeight!: number;
   public pined: boolean = false;
   public pinedItem: number[] = [];
-  public currentUser: User | null = null;
   public isMenuLoading: boolean = true; // État de chargement du menu
 
   // Abonnements
@@ -41,14 +39,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
     public navServices: NavmenuService,
     public layout: LayoutService,
     private tabService: TabService,
-    private authService: AuthService
   ) {
     if(window.innerWidth < 1185){
       this.navServices.closeSidebar = true;
     }
 
-    // Récupérer l'utilisateur courant
-    this.currentUser = this.authService.getCurrentUser();
 
     // S'abonner à l'état de chargement du menu
     this.menuLoadingSubscription = this.navServices.isLoading$.subscribe(isLoading => {
@@ -92,15 +87,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.screenWidth = window.innerWidth;
     this.screenHeight = window.innerHeight;
-
-    // Vérifier régulièrement si l'utilisateur a changé
-    this.userCheckSubscription = interval(2000).subscribe(() => {
-      const newUser = this.authService.getCurrentUser();
-      if (this.currentUser?.id !== newUser?.id) {
-        this.currentUser = newUser;
-        this.navServices.refreshMenu();
-      }
-    });
   }
 
   ngOnDestroy(): void {
@@ -189,14 +175,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // Méthode pour ajouter un onglet
   addTab(item: Menu): void {
     if (item.path && item.title) {
-      // Utiliser un timeout de 0ms pour s'assurer que cet appel se produit
-      // après que tout le traitement actuel soit terminé
       setTimeout(() => {
         const isTablauDeBord = item.id === 1 && item.path === '/statistics';
         this.tabService.addTab(
           item.title || '',
           item.path || '',
-          !isTablauDeBord  // Le tableau de bord n'est pas fermable
+          !isTablauDeBord
         );
       }, 0);
     }

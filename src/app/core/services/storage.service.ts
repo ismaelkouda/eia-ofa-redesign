@@ -15,7 +15,7 @@ export class StorageService {
     private dbPromise: Promise<IDBPDatabase<MyDB>>;
 
     constructor() {
-        this.dbPromise = openDB<MyDB>('planopDB', 1, {
+        this.dbPromise = openDB<MyDB>('hr-valueDB', 1, {
             upgrade(db) {
                 db.createObjectStore('data', { keyPath: 'key' });
             },

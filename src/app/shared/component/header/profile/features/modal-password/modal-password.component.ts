@@ -1,12 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
-import { AuthService } from 'src/app/application/services/auth/auth.service';
 
 @Component({
   selector: 'app-modal-password',
@@ -40,9 +39,8 @@ export class ModalPasswordComponent {
   isLoading: boolean;
 
   constructor(
-    private fb: FormBuilder,
-    private authService: AuthService
-  ) { 
+    private fb: FormBuilder
+  ) {
     this.form = this.fb.group({
       lastPassword: [undefined, [Validators.required]],
       newPassword: [undefined, [Validators.required]],

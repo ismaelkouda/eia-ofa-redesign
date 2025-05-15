@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "planop": {
+    "hr-value": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -75,10 +75,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "planop:build:production"
+              "buildTarget": "hr-value:build:production"
             },
             "development": {
-              "buildTarget": "planop:build:development"
+              "buildTarget": "hr-value:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -86,7 +86,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "buildTarget": "planop:build"
+            "buildTarget": "hr-value:build"
           }
         },
         "test": {

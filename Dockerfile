@@ -14,7 +14,7 @@ FROM dependencies AS build
 
 COPY . .
 RUN pnpm run build:prod
-RUN ls /app/dist/planop/browser
+RUN ls /app/dist/hr-value/browser
 
 
 FROM php:8.2-apache
@@ -26,7 +26,7 @@ RUN apt-get update && \
 
 #COPY --from=build dist /var/www/html
 #RUN npm run test--from=build 
-COPY --from=build /app/dist/planop/browser /var/www/html
+COPY --from=build /app/dist/hr-value/browser /var/www/html
 RUN chmod -R 755 /var/www/html
 
 # Exposez le port Apache
