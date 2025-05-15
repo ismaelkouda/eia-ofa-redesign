@@ -2,7 +2,7 @@
   "name": "hr-value",
   "description": "Centralisez et digitalisez l'évaluation des talents, mesurez le climat social et prenez des décisions stratégiques grâce à nos tableaux de bord personnalisables, adaptés aux besoins spécifiques de votre entreprise.",
   "author": "IMAKO",
-  "version": "1.2.0",
+  "version": "1.0.1",
   "scripts": {
     "start:dev": "ng serve --host 0.0.0.0 --port 5763 --configuration=development",
     "start:prod": "ng serve --host 0.0.0.0 --configuration=production",
@@ -10,6 +10,7 @@
     "build:prod": "ng build --configuration=production",
     "test": "ng test",
     "test:coverage": "ng test --code-coverage",
+    "release": "standard-version",
     "format": "prettier --write .",
     "lint": "eslint . --ext .ts,.html",
     "verify-api": "./scripts/verify-api.sh",
@@ -95,6 +96,7 @@
     "lint-staged": "^15.2.10",
     "nx": "21.0.3",
     "prettier": "^3.3.3",
+    "standard-version": "^9.5.0",
     "typescript": "~5.4.5",
     "typescript-eslint": "^8.32.1"
   }
