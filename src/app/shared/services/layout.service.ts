@@ -15,7 +15,7 @@ export class LayoutService {
       icon: "stroke-svg",
     },
     color: {
-      primary_color: '#2980b9',
+      primary_color: '#69C979',
       secondary_color: '#FE6A49',
     },
   };

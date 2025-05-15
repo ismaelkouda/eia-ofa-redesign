@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DataModule } from "@data/data.module";
 
 @NgModule({
   declarations: [],
@@ -8,8 +7,7 @@ import { DataModule } from "@data/data.module";
     CommonModule,
   ],
   imports: [
-    CommonModule,
-    DataModule,
+    CommonModule
   ],
 })
 export class PresenterModule { }

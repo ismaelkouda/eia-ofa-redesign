@@ -28,7 +28,7 @@ html:hover {
 
     .cursor-outer {
       transform: scale(1.4);
-      border-color: #2980b9;
+      border-color: #69C979;
       opacity: 1;
     }
   }
@@ -56,7 +56,7 @@ html:hover {
   display: block;
   width: 80%;
   height: 80%;
-  background: #2980b9;
+  background: #69C979;
   border-radius: 50%;
   transition: transform .4s $ease-out-quint, opacity .4s $ease-out-quart;
 }
@@ -65,10 +65,10 @@ html:hover {
   display: block;
   width: 70%;
   height: 70%;
-  border: 1px solid rgba(#2980b9, 1);
+  border: 1px solid rgba(#69C979, 1);
   border-radius: 50%;
   box-sizing: border-box;
-  box-shadow: 0px 0px 4px 4px rgba(#2980b9, 0.22);
+  box-shadow: 0px 0px 4px 4px rgba(#69C979, 0.22);
   transition: border .4s $ease-out-quart, transform .4s $ease-out-quint, opacity .4s $ease-out-quart;
 }
 
@@ -1781,7 +1781,7 @@ $landing-color : var(--theme-deafult);
 
   .buy-btn {
     font-size: 16px; 
-    background: linear-gradient(90deg, #2980b9 -18.33%, #2980b9 62.78%);
+    background: linear-gradient(90deg, #69C979 -18.33%, #69C979 62.78%);
     border-radius: 7px;
     padding: 11px 39px; 
     margin-left: 10px;
@@ -2669,7 +2669,7 @@ footer {
     h5 {
       font-weight: 700;
       font-family: $font-Montserrat;
-      color: #2980b9;
+      color: #69C979;
     }
 
     h4 {

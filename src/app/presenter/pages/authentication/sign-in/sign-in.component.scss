@@ -1,0 +1,26 @@
+.form-input {
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.show-hide {
+  position: absolute;
+  right: 20px;
+  transform: translateY(-80%);
+  cursor: pointer;
+  font-size: 13px;
+  color: #e77e21;
+}
+
+
+.text.text-danger.mt-1 {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.py {
+  padding: 100px auto !important;
+}
