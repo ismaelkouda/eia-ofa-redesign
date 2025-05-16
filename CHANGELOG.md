@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.5...v0.0.6) (2025-05-16)
+
+
+### Features
+
+* **auth:** integrate password change and session expiration handling ([fefd5b5](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/fefd5b56174d390784fd50db757a4f07cb702a2b))
+
 ### [0.0.5](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.4...v0.0.5) (2025-05-16)
 
 ### [0.0.4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.3...v0.0.4) (2025-05-15)
