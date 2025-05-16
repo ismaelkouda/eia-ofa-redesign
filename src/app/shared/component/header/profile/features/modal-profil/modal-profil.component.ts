@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { InputTypeComponent } from '@presenter/components/filter/input-type/input-type.component';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
+import { StorageService } from '@core/services/storage.service';
 
 @Component({
   selector: 'app-modal-profil',
@@ -19,72 +20,26 @@ import { DropdownModule } from 'primeng/dropdown';
     CommonModule,
     DropdownModule,
     CalendarModule,
-    InputTypeComponent
+    InputTypeComponent,
   ],
   templateUrl: './modal-profil.component.html',
-  styleUrl: './modal-profil.component.scss'
+  styleUrl: './modal-profil.component.scss',
 })
 export class ModalProfilComponent implements OnInit {
   @Input() visible: boolean = false;
   @Input() title: string;
   @Output() closeDialog = new EventEmitter<boolean>();
-  @Output() onSubmit = new EventEmitter<void>();
-  form: FormGroup;
-  data: {
-    civilite: '',
-    nom: '',
-    prenoms: '',
-    contacts: '',
-    dateNaissance: '',
-  }
   isLoading: boolean;
-  civilities: string[] = ['M.', 'Mme', "Mlle"]
   date: Date | undefined;
-  matricule: string;
-  email: string;
+  user: any;
+  constructor(private storageService: StorageService) {}
 
-  constructor(
-    private fb: FormBuilder,
-  ) {
-    this.form = this.fb.group({
-      nom: [undefined, [Validators.required]],
-      prenoms: [undefined, [Validators.required]],
-      civilite: [undefined, [Validators.required]],
-      dateNaissance: [undefined, [Validators.required]],
-      contacts: [undefined, [Validators.required]],
-    })
-  }
-
-  ngOnInit(): void {
-    this.getUserConnected();
+  async ngOnInit() {
+    const user = await this.storageService.getData('user');
+    this.user = user;
   }
 
   onHide(): void {
     this.closeDialog.emit(false);
-    this.resetErrors();
-  }
-
-  resetErrors() {
-    this.form.get('nom')?.setValue(undefined);
-    this.form.get('prenoms')?.setValue(undefined);
-    this.form.get('civilite')?.setValue(undefined);
-    this.form.get('dateNaissance')?.setValue(undefined);
-    this.form.get('contact')?.setValue(undefined);
-
-    this.form.get('nom')?.setErrors(null);
-    this.form.get('prenoms')?.setErrors(null);
-    this.form.get('civilite')?.setErrors(null);
-    this.form.get('dateNaissance')?.setErrors(null);
-    this.form.get('contact')?.setErrors(null);
-  }
-
-  update() {
-    this.onSubmit.emit();
-  }
-
-  getUserConnected() {
-  }
-
-  updateProfile() {
   }
 }

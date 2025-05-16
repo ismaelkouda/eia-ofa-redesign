@@ -29,7 +29,9 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
       switch (status) {
         case 401:
           storageService.deleteData('user');
-          router.navigate(['/auth/sign-in']);
+          router.navigate(['/auth/sign-in'], {
+            queryParams: { session: 'expired' },
+          });
           break;
 
         case 422:

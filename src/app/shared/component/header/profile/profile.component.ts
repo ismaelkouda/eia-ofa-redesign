@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { FeathericonComponent } from '../../feathericon/feathericon.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
@@ -51,10 +50,6 @@ export class ProfileComponent implements OnInit {
     this.modalOpen = true;
   }
 
-  logOut(): void {
-    this.modalOpen = true;
-  }
-
   onConfirmLogout(): void {
     this.signOutUseCase.execute().subscribe({
       next: async () => {
@@ -66,10 +61,6 @@ export class ProfileComponent implements OnInit {
         this.modalOpen = false;
       },
     });
-  }
-
-  onCancelLogout(): void {
-    this.modalOpen = false;
   }
 
   getUserInitials(name: string): string {

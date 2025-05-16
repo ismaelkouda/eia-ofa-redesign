@@ -35,7 +35,7 @@ import { ModalProfilComponent } from './modal-profil/modal-profil.component';
     <app-modal-profil
       [visible]="visibleDialogs.profile"
       (closeDialog)="visibleDialogs.profile = $event"
-      title="Modifier mon profil"
+      title="Mon compte"
     ></app-modal-profil>
 
     <app-modal-password
@@ -156,7 +156,7 @@ export class AccountOptionsModalComponent {
   }
 
   onCancel(): void {
-    this.close.emit(); // signale au parent de fermer
+    this.close.emit();
   }
 
   showDialog(dialog: string) {

@@ -38,8 +38,8 @@ export class SignInComponent implements OnInit {
     private route: ActivatedRoute,
   ) {
     this.loginForm = this.fb.group({
-      username: ['admin.vch@imako.digital', [Validators.required]],
-      password: ['EMP001', Validators.required],
+      username: ['', [Validators.required]],
+      password: ['', Validators.required],
     });
   }
 
@@ -55,6 +55,10 @@ export class SignInComponent implements OnInit {
 
       if (params['resetLinkSent'] === 'true') {
         this.notificationService.success('Le lien de réinitialisation a été envoyé avec succès.');
+      }
+
+      if (params['session'] === 'expired') {
+        this.notificationService.error('Votre session a expiré. Veuillez vous reconnecter.');
       }
     });
   }

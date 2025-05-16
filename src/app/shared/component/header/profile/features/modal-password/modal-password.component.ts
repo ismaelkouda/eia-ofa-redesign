@@ -6,6 +6,11 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
+import { ChangePasswordUseCase } from '@application/use-cases/auth/change-password.usecase';
+import { AUTH_REPOSITORY } from '@domain/services/auth.token';
+import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
+import { NotificationService } from '@core/services/notification.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-modal-password',
@@ -17,10 +22,11 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
     TranslateModule,
     CommonModule,
     InputGroupAddonModule,
-    InputGroupModule
+    InputGroupModule,
   ],
+  providers: [{ provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl }, ChangePasswordUseCase],
   templateUrl: './modal-password.component.html',
-  styleUrl: './modal-password.component.scss'
+  styleUrl: './modal-password.component.scss',
 })
 export class ModalPasswordComponent {
   @Input() visible: boolean = false;
@@ -32,20 +38,23 @@ export class ModalPasswordComponent {
   password2: boolean = true;
   password3: boolean = true;
   data: {
-    lastPassword: '',
-    newPassword: '',
-    newPasswordConfirmation: '',
-  }
+    lastPassword: '';
+    newPassword: '';
+    newPasswordConfirmation: '';
+  };
   isLoading: boolean;
 
   constructor(
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private notificationService: NotificationService,
+    private changePasswordUseCase: ChangePasswordUseCase,
+    private router: Router,
   ) {
     this.form = this.fb.group({
-      lastPassword: [undefined, [Validators.required]],
-      newPassword: [undefined, [Validators.required]],
-      newPasswordConfirmation: [undefined, [Validators.required]],
-    })
+      lastPassword: ['', [Validators.required]],
+      newPassword: ['', [Validators.required]],
+      newPasswordConfirmation: ['', [Validators.required]],
+    });
   }
 
   onHide(): void {
@@ -63,6 +72,31 @@ export class ModalPasswordComponent {
     this.form.get('newPasswordConfirmation')?.setErrors(null);
   }
 
-  changePassword() {
+  changePassword(): void {
+    if (this.form.invalid || this.isLoading) return;
+
+    const { lastPassword, newPassword, newPasswordConfirmation } = this.form.value;
+
+    if (newPassword !== newPasswordConfirmation) {
+      this.form.get('newPasswordConfirmation')?.setErrors({ mismatch: true });
+      return;
+    }
+
+    this.isLoading = true;
+
+    this.changePasswordUseCase
+      .execute({ lastPassword, newPassword, newPasswordConfirmation })
+      .subscribe({
+        next: () => {
+          this.isLoading = false;
+          this.notificationService.success('Mot de passe modifié avec succès.');
+          this.router.navigate(['/auth/sign-in']);
+          this.closeDialog.emit(false);
+          this.resetErrors();
+        },
+        error: () => {
+          this.isLoading = false;
+        },
+      });
   }
 }
