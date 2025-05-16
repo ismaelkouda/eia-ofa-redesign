@@ -85,7 +85,7 @@ export class SignInComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.notificationService.error('Échec de la connexion.');
+        console.error('Échec de la connexion.');
       },
     });
   }

@@ -1,8 +1,6 @@
-<li class="profile-nav onhover-dropdown" (click)="open()">
+<li class="profile-nav" (click)="openModal()">
   <div class="media profile-media">
-    <span class="user-initials-circle-dropdown">
-      {{ getUserInitials(userName) }}
-    </span>
+    <span class="user-initials-circle-dropdown">{{ getUserInitials(userName) }}</span>
     <div class="media-body d-xxl-block d-none box-col-none">
       <div class="d-flex align-items-center gap-2">
         <span>{{ userName }}</span>
@@ -11,47 +9,13 @@
       <p class="mb-0 font-roboto">{{ userEmail }}</p>
     </div>
   </div>
-  <ul class="profile-dropdown onhover-show-div w-200" [ngClass]="{ active: show == true }">
-    <li>
-      <a href="javascript:void(0)">
-        <app-feathericon [icon]="'user'"></app-feathericon>
-        <span (click)="showDialog('profile')">{{ 'PROFILE.MY_ACCOUNT' | translate }}</span>
-      </a>
-    </li>
-    <li>
-      <a href="javascript:void(0)">
-        <app-feathericon [icon]="'lock'"></app-feathericon>
-        <span (click)="showDialog('password')">{{ 'Mot de passe' | translate }}</span>
-      </a>
-    </li>
-    <li>
-      <a class="btn btn-pill btn-outline-primary btn-sm" (click)="logOut()">
-        {{ 'PROFILE.LOGOUT' | translate }}
-      </a>
-    </li>
-  </ul>
 </li>
 
-<app-modal-profil
-  [visible]="visibleDialogs.profile"
-  (closeDialog)="visibleDialogs.profile = $event"
-  title="Modifier mon profil"
-></app-modal-profil>
-
-<app-modal-password
-  [visible]="visibleDialogs.password"
-  (closeDialog)="visibleDialogs.password = $event"
-  (onSubmit)="logOut()"
-  title="Modifier mon mot de passe"
-></app-modal-password>
-
-<app-confirmation-modal
+<app-account-options-modal
   [isOpen]="modalOpen"
-  [title]="'Déconnexion'"
-  [message]="'Voulez-vous vraiment vous déconnecter ?'"
-  [confirmText]="'Se déconnecter'"
-  [cancelText]="'Annuler'"
-  (confirm)="onConfirmLogout()"
-  (cancel)="onCancelLogout()"
+  [userName]="userName"
+  [userEmail]="userEmail"
+  (logout)="logOut()"
+  (close)="modalOpen = false"
 >
-</app-confirmation-modal>
+</app-account-options-modal>

@@ -5,13 +5,11 @@ import { FeathericonComponent } from '../../feathericon/feathericon.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
-import { ModalProfilComponent } from './features/modal-profil/modal-profil.component';
-import { ModalPasswordComponent } from './features/modal-password/modal-password.component';
 import { SignOutUseCase } from '@application/use-cases/auth';
 import { AUTH_REPOSITORY } from '@domain/services/auth.token';
 import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
-import { ConfirmationModalComponent } from '../../tabs/confirmation-modal.component';
 import { StorageService } from '@core/services/storage.service';
+import { AccountOptionsModalComponent } from './features/account-options-modal.component';
 
 @Component({
   selector: 'app-profile',
@@ -19,13 +17,10 @@ import { StorageService } from '@core/services/storage.service';
   imports: [
     CommonModule,
     RouterModule,
-    FeathericonComponent,
     TranslateModule,
     DialogModule,
     ButtonModule,
-    ModalProfilComponent,
-    ConfirmationModalComponent,
-    ModalPasswordComponent,
+    AccountOptionsModalComponent,
   ],
   providers: [{ provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl }, SignOutUseCase],
   templateUrl: './profile.component.html',
@@ -38,10 +33,6 @@ export class ProfileComponent implements OnInit {
   public isLoading: boolean = false;
   public userName: string = '';
   public userEmail: string = '';
-  visibleDialogs: any = {
-    profile: false,
-    password: false,
-  };
   constructor(
     private signOutUseCase: SignOutUseCase,
     private router: Router,
@@ -56,12 +47,8 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  showDialog(dialog: string) {
-    this.visibleDialogs[dialog] = true;
-  }
-
-  open() {
-    this.show = !this.show;
+  openModal(): void {
+    this.modalOpen = true;
   }
 
   logOut(): void {

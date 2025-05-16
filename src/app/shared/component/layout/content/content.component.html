@@ -1,4 +1,7 @@
-<div [ngClass]="layout.config.settings.layout_type" [class]="layout.config.settings.layout_version"></div>
+<div
+  [ngClass]="layout.config.settings.layout_type"
+  [class]="layout.config.settings.layout_version"
+></div>
 
 <div class="page-wrapper" id="pageWrapper" [ngClass]="layout.config.settings.sidebar_type">
   <div [ngClass]="navmenu.closeSidebar ? 'page-header close_icon' : 'page-header'">
@@ -6,23 +9,19 @@
   </div>
 
   <div class="page-body-wrapper">
-    <div class="sidebar-wrapper" [ngClass]="{'close_icon': navmenu.closeSidebar}" [attr.data-layout]="layout.config.settings.icon">
+    <div
+      class="sidebar-wrapper"
+      [ngClass]="{ close_icon: navmenu.closeSidebar }"
+      [attr.data-layout]="layout.config.settings.icon"
+    >
       <app-sidebar></app-sidebar>
     </div>
 
     <div class="page-body" [attr.data-layout]="layout.config.settings.icon">
       <div class="container-fluid">
-
-        @if (showTabs) {
-          <div class="sticky-tabs-wrapper">
-            <app-tabs></app-tabs>
-          </div>
-        }
-
         <div class="page-content-wrapper">
           <router-outlet></router-outlet>
         </div>
-
       </div>
     </div>
 

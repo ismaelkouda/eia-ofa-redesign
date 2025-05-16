@@ -1,14 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { StatisticsService, StatisticsSummary } from '@pages/admin/statistics/data-access/services/statistics.service';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import {
+  StatisticsService,
+  StatisticsSummary,
+} from '@pages/admin/statistics/data-access/services/statistics.service';
+import { Title } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-statistics',
   standalone: true,
   imports: [CommonModule, RouterModule, DatePipe],
   templateUrl: './statistics.component.html',
-  styleUrls: ['./statistics.component.scss']
+  styleUrls: ['./statistics.component.scss'],
 })
 export class StatisticsComponent implements OnInit {
   currentDate: Date = new Date();
@@ -22,56 +26,62 @@ export class StatisticsComponent implements OnInit {
       count: 0,
       icon: 'building',
       color: 'blue',
-      label: 'Structures'
+      label: 'Structures',
     },
     employees: {
       count: 0,
       icon: 'users',
       color: 'purple',
-      label: 'Agents'
+      label: 'Agents',
     },
     competencies: {
       count: 0,
       icon: 'star',
       color: 'teal',
-      label: 'Compétences'
+      label: 'Compétences',
     },
     openPositions: {
       count: 0,
       icon: 'briefcase',
       color: 'orange',
-      label: 'Postes ouverts'
+      label: 'Postes ouverts',
     },
     evaluationsFilled: {
       count: 0,
       icon: 'clipboard-check',
       color: 'green',
-      label: 'Évaluations remplies'
+      label: 'Évaluations remplies',
     },
     pendingEvaluations: {
       count: 0,
       icon: 'exclamation-circle',
       color: 'purple',
-      label: 'Évaluations en attente'
+      label: 'Évaluations en attente',
     },
     contractsGenerated: {
       count: 0,
       icon: 'file-contract',
       color: 'blue',
-      label: 'Contrats générés'
+      label: 'Contrats générés',
     },
     trainingInProgress: {
       count: 0,
       icon: 'graduation-cap',
       color: 'red',
-      label: 'Formations en cours'
-    }
+      label: 'Formations en cours',
+    },
   };
 
-  constructor(private statisticsService: StatisticsService) {}
+  constructor(
+    private route: ActivatedRoute,
+    private title: Title,
+  ) {}
 
   ngOnInit(): void {
     this.loadDashboardStatistics();
+    this.route.data.subscribe((data) => {
+      this.title.setTitle(data['title']);
+    });
   }
 
   loadDashboardStatistics(): void {
@@ -89,7 +99,7 @@ export class StatisticsComponent implements OnInit {
         pendingEvaluations: 57,
         contractsGenerated: 35,
         trainingInProgress: 23,
-        lastUpdated: new Date()
+        lastUpdated: new Date(),
       };
 
       this.summaryData = mockData;

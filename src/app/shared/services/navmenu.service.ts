@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { StorageService } from '@core/services/storage.service';
 
 export interface Menu {
   headTitle1?: string;
@@ -17,7 +18,7 @@ export interface Menu {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class NavmenuService {
   public language: boolean = false;
@@ -30,19 +31,28 @@ export class NavmenuService {
   private _isLoading = new BehaviorSubject<boolean>(true);
   public isLoading$ = this._isLoading.asObservable();
 
-  constructor() {
+  constructor(private storageService: StorageService) {
     this.initializeMenu();
   }
 
-  private initializeMenu(): void {
+  private async initializeMenu(): Promise<void> {
     this._isLoading.next(true);
-  }
 
-  /**
-   * Rafraîchit le menu (utile après changement de profil)
-   */
-  public refreshMenu(): void {
-    this.initializeMenu();
-  }
+    const user = await this.storageService.getData('user');
+    const permissions = user?.permissions || [];
 
+    const menu: Menu[] = permissions.map((perm: any) => ({
+      title: perm.title,
+      path: perm.path,
+      icon: perm.icon,
+      id: perm.id,
+      level: 1,
+      type: 'link',
+      active: false,
+    }));
+
+    this.menuItems = menu;
+    this.item.next(menu);
+    this._isLoading.next(false);
+  }
 }

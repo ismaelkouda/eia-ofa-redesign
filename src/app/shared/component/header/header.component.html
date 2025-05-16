@@ -2,25 +2,12 @@
   <div class="header-logo-wrapper col-auto p-0">
     <div class="logo-wrapper">
       <a [routerLink]="['/dashboard']">
-        <img
-          class="for-light"
-          width="200"
-          src="assets/images/logo/logo.png"
-          alt="logo-light"
-        />
-        <img
-          class="for-dark"
-          width="200"
-          src="assets/images/logo/logo.png"
-          alt="logo-dark"
-        />
+        <img class="for-light" width="200" src="assets/images/logo/logo.png" alt="logo-light" />
+        <img class="for-dark" width="200" src="assets/images/logo/logo.png" alt="logo-dark" />
       </a>
     </div>
     <div class="toggle-sidebar" (click)="openMenu()">
-      <i
-        class="status_toggle middle sidebar-toggle"
-        data-feather="align-center"
-      ></i>
+      <i class="status_toggle middle sidebar-toggle" data-feather="align-center"></i>
     </div>
   </div>
   <div class="left-header col-xxl-7 col-xl-6 col-lg-5 col-md-4 col-sm-3 p-0">
@@ -38,11 +25,9 @@
       </span>
     </div>
   </div>
-  <div
-    class="nav-right col-xxl-5 col-xl-6 col-md-7 col-8 pull-right right-header p-0 ms-auto"
-  >
+  <div class="nav-right col-xxl-5 col-xl-6 col-md-7 col-8 pull-right right-header p-0 ms-auto">
     <ul class="nav-menus" (clickOutside)="clickOutside()">
-      <li class="profile-nav onhover-dropdown">
+      <li class="profile-nav">
         <app-profile></app-profile>
       </li>
       @if (menuItems.length) {
@@ -56,10 +41,7 @@
             <div class="ProfileCard u-cf">
               <div class="ProfileCard-details">
                 <div class="ProfileCard-realName">
-                  <a
-                    [routerLink]="menuItem.path"
-                    class="realname"
-                    (click)="removeFix()"
+                  <a [routerLink]="menuItem.path" class="realname" (click)="removeFix()"
                     >{{ menuItem.title }}
                   </a>
                   <div class="ProfileCard-avatar">

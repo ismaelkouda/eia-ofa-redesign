@@ -13,13 +13,21 @@ import { Subscription, interval } from 'rxjs';
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, NgbModule, FeathericonComponent, SvgIconComponent, RouterModule, TranslateModule],
+  imports: [
+    CommonModule,
+    NgbModule,
+    FeathericonComponent,
+    SvgIconComponent,
+    RouterModule,
+    TranslateModule,
+  ],
   templateUrl: './sidebar.component.html',
-  styleUrls: ['./sidebar.component.scss']
+  styleUrls: ['./sidebar.component.scss'],
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   public menuItems: Menu[] = [];
   public menu: Menu[] = [];
+  isLoading = true;
   public margin: number = 0;
   public width: number = window.innerWidth;
   public leftArrow: boolean = false;
@@ -40,13 +48,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
     public layout: LayoutService,
     private tabService: TabService,
   ) {
-    if(window.innerWidth < 1185){
+    if (window.innerWidth < 1185) {
       this.navServices.closeSidebar = true;
     }
 
-
     // S'abonner à l'état de chargement du menu
-    this.menuLoadingSubscription = this.navServices.isLoading$.subscribe(isLoading => {
+    this.menuLoadingSubscription = this.navServices.isLoading$.subscribe((isLoading) => {
       this.isMenuLoading = isLoading;
     });
 
@@ -56,7 +63,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
       this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
-          menuItems.filter(items => {
+          menuItems.filter((items) => {
             if (items.path === event.url) {
               this.setNavActive(items);
             }
@@ -75,9 +82,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
                   this.setNavActive(subSubItems);
                 }
               });
-              return
+              return;
             });
-            return
+            return;
           });
         }
       });
@@ -87,6 +94,14 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.screenWidth = window.innerWidth;
     this.screenHeight = window.innerHeight;
+
+    this.navServices.item.subscribe((items) => {
+      this.menuItems = items;
+    });
+
+    this.navServices.isLoading$.subscribe((loading) => {
+      this.isLoading = loading;
+    });
   }
 
   ngOnDestroy(): void {
@@ -100,7 +115,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   setNavActive(item: Menu) {
-    this.menuItems.filter(menuItem => {
+    this.menuItems.filter((menuItem) => {
       if (menuItem !== item) {
         menuItem.active = false;
       }
@@ -108,12 +123,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
         menuItem.active = true;
       }
       if (menuItem.children) {
-        menuItem.children.filter(submenuItems => {
+        menuItem.children.filter((submenuItems) => {
           if (submenuItems.children && submenuItems.children.includes(item)) {
             menuItem.active = true;
             submenuItems.active = true;
-          }
-          else {
+          } else {
             submenuItems.active = false;
           }
         });
@@ -177,11 +191,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     if (item.path && item.title) {
       setTimeout(() => {
         const isTablauDeBord = item.id === 1 && item.path === '/statistics';
-        this.tabService.addTab(
-          item.title || '',
-          item.path || '',
-          !isTablauDeBord
-        );
+        this.tabService.addTab(item.title || '', item.path || '', !isTablauDeBord);
       }, 0);
     }
   }
@@ -203,5 +213,4 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.pined = true;
     }
   }
-
 }
