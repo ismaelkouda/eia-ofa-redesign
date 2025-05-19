@@ -35,7 +35,7 @@
 }
 
 .date {
-  color: #2563eb;
+  color: #69c979;
   font-weight: 700;
 }
 
@@ -83,10 +83,18 @@
   text-transform: capitalize;
 }
 
-.status-open { border-top-color: #22c55e; }
-.status-planned { border-top-color: #3b82f6; }
-.status-closed { border-top-color: #ef4444; }
-.status-pending { border-top-color: #facc15; }
+.status-open {
+  border-top-color: #22c55e;
+}
+.status-planned {
+  border-top-color: #3b82f6;
+}
+.status-closed {
+  border-top-color: #ef4444;
+}
+.status-pending {
+  border-top-color: #facc15;
+}
 
 .header-bottom {
   margin-top: -12px;
@@ -106,7 +114,9 @@
   min-width: 120px;
   text-transform: capitalize;
   animation: popIn 0.4s ease-out;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
@@ -136,8 +146,6 @@
     opacity: 1;
   }
 }
-
-
 
 /* --- Tabs --- */
 
@@ -197,14 +205,13 @@
   }
 }
 
-
 /* --- Evaluation Grid --- */
 
 .evaluation-grid {
   .block-title {
     font-size: 22px;
     font-weight: 700;
-    color: #2563eb;
+    color: #69c979;
     margin-bottom: 20px;
     text-transform: uppercase;
   }
@@ -242,7 +249,7 @@
     padding-right: 20px;
     border-right: 1px solid #e5e7eb;
   }
-  
+
   .objective-score {
     flex: 1;
     text-align: left;
@@ -250,17 +257,17 @@
     font-size: 14px;
     font-weight: 600;
     color: #4b5563;
-  }  
+  }
 
   .objective-radio {
     flex: 0 0 40px;
     display: flex;
     justify-content: center;
 
-    input[type="radio"] {
+    input[type='radio'] {
       width: 20px;
       height: 20px;
-      accent-color: #2563eb;
+      accent-color: #69c979;
     }
   }
 }
@@ -283,7 +290,6 @@ hr.objective-separator {
   min-width: 30px;
   text-align: center;
 }
-
 
 .evaluation-footer {
   position: fixed;
@@ -313,7 +319,7 @@ hr.objective-separator {
     gap: 6px;
 
     strong {
-      color: #2563eb;
+      color: #69c979;
       font-size: 20px;
     }
   }
@@ -337,7 +343,7 @@ hr.objective-separator {
   transition: background-color 0.3s;
 
   &:hover {
-    background-color: #2563eb;
+    background-color: #69c979;
   }
 }
 
@@ -356,7 +362,6 @@ hr.objective-separator {
     background-color: #16a34a;
   }
 }
-
 
 /* --- Responsive Adjustments --- */
 @media (max-width: 768px) {

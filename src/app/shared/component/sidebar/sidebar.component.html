@@ -1,6 +1,6 @@
 <div class="logo-wrapper">
   <a [routerLink]="['/dashboard']">
-    <img class="img-fluid" src="assets/images/logo/logo.png" width="250" alt="Logo" />
+    <img class="img-fluid" src="assets/images/logo/logo.png" width="200" alt="Logo" />
   </a>
 </div>
 <div class="logo-icon-wrapper">
@@ -10,7 +10,7 @@
 </div>
 <nav class="sidebar-main">
   <div id="sidebar-menu" [ngStyle]="{ 'margin-left': layout.margin + 'px' }">
-    <ul *ngIf="!isLoading" class="sidebar-links theme-scrollbar d-flex flex-column" id="simple-bar">
+    <ul class="sidebar-links theme-scrollbar d-flex flex-column" id="simple-bar">
       <li class="back-btn">
         <a href="javascript:void(0)">
           <img class="img-fluid" src="assets/images/logo/logo-icon.png" alt="" />
@@ -55,7 +55,7 @@
                     actived: item.active && item.level === 1,
                   }"
                   [routerLink]="item.path"
-                  (click)="toggleMenu(item); item.type === 'link' && addTab(item)"
+                  (click)="toggleMenu(item)"
                   routerLinkActive="active"
                   [routerLinkActiveOptions]="{ exact: false }"
                 >

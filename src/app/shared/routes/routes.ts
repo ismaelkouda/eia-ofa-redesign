@@ -12,6 +12,18 @@ export const dashData: Routes = [
       import('@presenter/pages/admin/statistics/statistics.routes').then((r) => r.pages),
   },
   {
+    path: 'api-variations',
+    data: {
+      title:
+        "Déclinaisons API - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      breadcrumb: 'Déclinaisons API',
+    },
+    loadChildren: () =>
+      import('@presenter/pages/admin/agent/api-variations/api-variations.routes').then(
+        (r) => r.pages,
+      ),
+  },
+  {
     path: 'organizational-structure',
     data: {
       title:

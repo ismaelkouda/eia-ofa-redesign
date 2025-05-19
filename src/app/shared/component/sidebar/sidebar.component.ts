@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { Menu, NavmenuService } from '../../services/navmenu.service';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { LayoutService } from '../../services/layout.service';
@@ -7,8 +7,6 @@ import { FeathericonComponent } from '../feathericon/feathericon.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { SvgIconComponent } from '../svg-icon/svg-icon.component';
 import { TranslateModule } from '@ngx-translate/core';
-import { TabService } from '../../services/tab.service';
-import { Subscription, interval } from 'rxjs';
 
 @Component({
   selector: 'app-sidebar',
@@ -24,10 +22,9 @@ import { Subscription, interval } from 'rxjs';
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss'],
 })
-export class SidebarComponent implements OnInit, OnDestroy {
-  public menuItems: Menu[] = [];
+export class SidebarComponent {
+  public menuItems = this.navServices.menuItems;
   public menu: Menu[] = [];
-  isLoading = true;
   public margin: number = 0;
   public width: number = window.innerWidth;
   public leftArrow: boolean = false;
@@ -36,31 +33,19 @@ export class SidebarComponent implements OnInit, OnDestroy {
   public screenHeight!: number;
   public pined: boolean = false;
   public pinedItem: number[] = [];
-  public isMenuLoading: boolean = true; // État de chargement du menu
-
-  // Abonnements
-  private userCheckSubscription: Subscription | null = null;
-  private menuLoadingSubscription: Subscription | null = null;
 
   constructor(
     private router: Router,
     public navServices: NavmenuService,
     public layout: LayoutService,
-    private tabService: TabService,
   ) {
     if (window.innerWidth < 1185) {
       this.navServices.closeSidebar = true;
     }
+    this.menu = this.navServices.menuItems;
 
-    // S'abonner à l'état de chargement du menu
-    this.menuLoadingSubscription = this.navServices.isLoading$.subscribe((isLoading) => {
-      this.isMenuLoading = isLoading;
-    });
-
-    // S'abonner aux changements du menu
     this.navServices.item.subscribe((menuItems: Menu[]) => {
       this.menuItems = menuItems;
-
       this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
           menuItems.filter((items) => {
@@ -94,24 +79,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.screenWidth = window.innerWidth;
     this.screenHeight = window.innerHeight;
-
-    this.navServices.item.subscribe((items) => {
-      this.menuItems = items;
-    });
-
-    this.navServices.isLoading$.subscribe((loading) => {
-      this.isLoading = loading;
-    });
-  }
-
-  ngOnDestroy(): void {
-    // Nettoyer les abonnements
-    if (this.userCheckSubscription) {
-      this.userCheckSubscription.unsubscribe();
-    }
-    if (this.menuLoadingSubscription) {
-      this.menuLoadingSubscription.unsubscribe();
-    }
   }
 
   setNavActive(item: Menu) {
@@ -139,7 +106,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.navServices.closeSidebar = !this.navServices.closeSidebar;
   }
 
-  // Pour navigation horizontale
+  // For Horizontal Menu
+
   scrollToLeft() {
     this.rightArrow = true;
     if (this.layout.margin != 0) {
@@ -179,21 +147,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
       });
     }
     item.active = !item.active;
-
-    // Ajouter un onglet si l'élément a un chemin
-    if (item.path && item.type === 'link') {
-      this.addTab(item);
-    }
-  }
-
-  // Méthode pour ajouter un onglet
-  addTab(item: Menu): void {
-    if (item.path && item.title) {
-      setTimeout(() => {
-        const isTablauDeBord = item.id === 1 && item.path === '/statistics';
-        this.tabService.addTab(item.title || '', item.path || '', !isTablauDeBord);
-      }, 0);
-    }
   }
 
   isPined(itemid: number) {
