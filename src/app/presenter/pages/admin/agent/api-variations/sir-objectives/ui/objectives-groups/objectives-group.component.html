@@ -1,45 +1,64 @@
-<div class="card objectives-card">
-  <div class="card-header">
-    <div class="header-content">
-      <h2 class="objectives-title">{{ title }} ({{ filteredObjectives.length }})</h2>
-
-      <div class="search-filter-wrapper">
-        <input
-          type="text"
-          [(ngModel)]="searchTerm"
-          (ngModelChange)="applySearchFilter()"
-          placeholder="🔍 Rechercher un objectif..."
-          class="search-input"
-        />
-
-        <div class="filter-buttons">
-          <button (click)="filterObjectives('Tous')" [class.active]="selectedFilter === 'Tous'">
-            Tous
-          </button>
-          <button
-            (click)="filterObjectives('En cours')"
-            [class.active]="selectedFilter === 'En cours'"
-          >
-            En cours
-          </button>
-          <button
-            (click)="filterObjectives('Terminé')"
-            [class.active]="selectedFilter === 'Terminé'"
-          >
-            Terminés
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card-body">
-    @if (displayedObjectives.length > 0) {
-      @for (objective of displayedObjectives; track objective.id) {
-        <app-objective-card [objective]="objective"></app-objective-card>
-      }
-    } @else {
-      <app-empty-data [message]="'Aucun objectif trouvé.'"></app-empty-data>
+<div class="container-fluid">
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-4">
+    @for (tab of tabs; track tab.key) {
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          [class.active]="selectedTab === tab.key"
+          (click)="selectTab(tab.key)"
+          href="javascript:void(0)"
+        >
+          {{ tab.label }}
+        </a>
+      </li>
     }
+  </ul>
+
+  <!-- Carte tableau -->
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Liste des {{ getSelectedTabLabel() }}</h5>
+      <input
+        type="text"
+        class="form-control w-auto"
+        placeholder="🔍 Rechercher un objectif..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="filterData()"
+      />
+    </div>
+
+    <div class="card-body p-0">
+      @if (filteredData.length > 0) {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Nom</th>
+                <th>Description</th>
+                <th>Échéance</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of filteredData; track item.id) {
+                <tr>
+                  <td>{{ item.name }}</td>
+                  <td>{{ item.description }}</td>
+                  <td>{{ item.deadline }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatusClass(item.status)">
+                      {{ item.status }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="p-4 text-muted text-center">Aucun objectif trouvé.</div>
+      }
+    </div>
   </div>
 </div>

@@ -11,36 +11,79 @@ import { ObjectiveCardComponent } from '@components/objectives-card/objectives-c
   templateUrl: './objectives-group.component.html',
 })
 export class ObjectivesGroupComponent implements OnInit {
-  @Input() title: string = '';
-  @Input() objectives: any[] = [];
-  @Input() initialFilter: 'Tous' | 'En cours' | 'Terminé' = 'Tous';
+  tabs = [
+    { key: 'sir', label: 'Objectifs SIR 2025' },
+    { key: 'structure', label: 'Objectifs de la structure' },
+  ];
 
-  searchTerm: string = '';
-  selectedFilter: string = 'Tous';
-  filteredObjectives: any[] = [];
-  displayedObjectives: any[] = [];
+  selectedTab = 'sir';
+  searchTerm = '';
+  filteredData: any[] = [];
+
+  sirObjectives = [
+    {
+      id: 1,
+      name: 'Optimiser la logistique',
+      description: 'Réduire les coûts',
+      deadline: '2025-10-01',
+      status: 'En cours',
+    },
+    {
+      id: 2,
+      name: 'Améliorer la qualité',
+      description: 'Nouveau système qualité',
+      deadline: '2025-12-31',
+      status: 'Terminé',
+    },
+  ];
+
+  structureObjectives = [
+    {
+      id: 3,
+      name: 'Renforcer le support RH',
+      description: 'Former les managers',
+      deadline: '2025-09-15',
+      status: 'En cours',
+    },
+    {
+      id: 4,
+      name: 'Digitalisation',
+      description: 'Mise en place d’un SIRH',
+      deadline: '2025-11-30',
+      status: 'Terminé',
+    },
+  ];
 
   ngOnInit(): void {
-    this.selectedFilter = this.initialFilter;
-    this.applySearchFilter();
+    this.filterData();
   }
 
-  filterObjectives(filter: string) {
-    this.selectedFilter = filter;
-    this.applySearchFilter();
+  selectTab(tab: string): void {
+    this.selectedTab = tab;
+    this.searchTerm = '';
+    this.filterData();
   }
 
-  applySearchFilter() {
-    const search = this.searchTerm.toLowerCase();
+  getSelectedTabLabel(): string {
+    return this.tabs.find((t) => t.key === this.selectedTab)?.label.toLowerCase() || 'objectifs';
+  }
 
-    this.filteredObjectives = this.objectives.filter((o) => o.name.toLowerCase().includes(search));
+  filterData(): void {
+    const data = this.selectedTab === 'sir' ? this.sirObjectives : this.structureObjectives;
+    this.filteredData = data.filter(
+      (obj) =>
+        obj.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        obj.description.toLowerCase().includes(this.searchTerm.toLowerCase()),
+    );
+  }
 
-    if (this.selectedFilter === 'Tous') {
-      this.displayedObjectives = this.filteredObjectives;
-    } else {
-      this.displayedObjectives = this.filteredObjectives.filter(
-        (o) => o.status === this.selectedFilter,
-      );
+  getStatusClass(status: string): string {
+    if (status === 'En cours') {
+      return 'badge bg-warning text-dark';
     }
+    if (status === 'Terminé') {
+      return 'badge bg-success';
+    }
+    return 'badge bg-secondary';
   }
 }
