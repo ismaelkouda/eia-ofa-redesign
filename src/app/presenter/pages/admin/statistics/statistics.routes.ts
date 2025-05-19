@@ -12,9 +12,7 @@ export const pages: Routes = [
         resolve: {
           dynamicTitle: StatisticsTitleResolver,
         },
-        data: {
-          reuseComponent: true,
-        },
+        runGuardsAndResolvers: 'always',
       },
     ],
   },

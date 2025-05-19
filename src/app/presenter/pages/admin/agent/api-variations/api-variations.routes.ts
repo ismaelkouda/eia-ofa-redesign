@@ -14,18 +14,12 @@ export const pages: Routes = [
         resolve: {
           dynamicTitle: SirObjectivesTitleResolver,
         },
-        data: {
-          reuseComponent: true,
-        },
       },
       {
         path: 'employee/:type',
         component: EmployeeComponent,
         resolve: {
           dynamicTitle: EmployeeTitleResolver,
-        },
-        data: {
-          reuseComponent: true,
         },
       },
     ],
