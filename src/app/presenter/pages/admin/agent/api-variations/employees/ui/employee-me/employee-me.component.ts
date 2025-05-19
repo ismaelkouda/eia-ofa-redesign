@@ -1,14 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { ObjectiveCardComponent } from '@components/objectives-card/objectives-card.component';
 
 @Component({
   selector: 'app-employee-me',
   standalone: true,
-  imports: [],
+  imports: [ObjectiveCardComponent],
   templateUrl: './employee-me.component.html',
   styleUrl: './employee-me.component.scss',
 })
-export class EmployeeMeComponent {
+export class EmployeeMeComponent implements OnInit {
+  mainTabs = [
+    { key: 'sir', label: 'Objectifs SIR' },
+    { key: 'structure', label: 'Objectifs de la structure' },
+    { key: 'me', label: 'Mes objectifs actuels' },
+  ];
+
+  selectedMainTab = 'me';
+
   public categories = [
     { id: '1', libelle: 'HS3SQE' },
     { id: '2', libelle: 'TECHNIQUE' },
@@ -25,6 +34,17 @@ export class EmployeeMeComponent {
     );
   }
 
+  ngOnInit(): void {
+    this.selectCategory(this.selectedCategory);
+  }
+
+  selectMainTab(key: string): void {
+    this.selectedMainTab = key;
+    if (key === 'me') {
+      this.selectCategory(this.selectedCategory);
+    }
+  }
+
   selectCategory(category: any): void {
     this.selectedCategory = category;
     this.loadObjectifsByCategory(category.id);
@@ -34,18 +54,22 @@ export class EmployeeMeComponent {
     this.objectifs = [
       {
         id: 'obj1',
-        titre: 'Améliorer la qualité des rapports',
+        name: 'Améliorer la qualité des rapports',
         description: 'Objectif lié à la catégorie ' + categoryId,
+        deadline: `15/05/2025`,
+        status: 'En cours',
       },
       {
         id: 'obj2',
-        titre: 'Réduire les délais de traitement',
+        name: 'Réduire les délais de traitement',
         description: 'Autre objectif pour la catégorie ' + categoryId,
+        deadline: `15/05/2025`,
+        status: 'En cours',
       },
     ];
   }
 
-  visualiserObjectif(objectif: any): void {
+  handleView(objectif: any): void {
     console.log('Visualisation de', objectif);
   }
 }

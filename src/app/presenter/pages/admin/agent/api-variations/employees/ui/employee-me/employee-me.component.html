@@ -1,32 +1,59 @@
 <div class="employee-me-tabs">
-  <ul class="nav nav-tabs mb-4">
-    @for (category of categories; track category.id) {
+  <!-- Onglets principaux -->
+  <ul class="nav nav-tabs main-tabs mb-4">
+    @for (tab of mainTabs; track tab.key) {
       <li class="nav-item">
         <a
           class="nav-link"
-          [class.active]="selectedCategory?.id === category.id"
-          (click)="selectCategory(category)"
+          [class.active]="selectedMainTab === tab.key"
+          (click)="selectMainTab(tab.key)"
           href="javascript:void(0);"
         >
-          {{ category.libelle }}
+          {{ tab.label }}
         </a>
       </li>
     }
   </ul>
 
-  @if (objectifs.length > 0) {
-    @for (objectif of objectifs; track objectif.id) {
-      <div class="objective-card">
-        <div class="objective-content">
-          <h5>{{ objectif.titre }}</h5>
-          <p>{{ objectif.description }}</p>
-        </div>
-        <button class="btn btn-sm btn-primary" (click)="visualiserObjectif(objectif)">
-          Visualiser
-        </button>
-      </div>
+  <!-- Objectifs SIR -->
+  @if (selectedMainTab === 'sir') {
+    <p>Contenu des Objectifs SIR à implémenter ici...</p>
+  }
+
+  <!-- Objectifs Structure -->
+  @if (selectedMainTab === 'structure') {
+    <p>Contenu des Objectifs de la structure à implémenter ici...</p>
+  }
+
+  <!-- Mes objectifs actuels -->
+  @if (selectedMainTab === 'me') {
+    <!-- Sous-onglets de catégorie -->
+    <ul class="nav nav-tabs sub-tabs mb-3">
+      @for (category of categories; track category.id) {
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            [class.active]="selectedCategory?.id === category.id"
+            (click)="selectCategory(category)"
+            href="javascript:void(0);"
+          >
+            {{ category.libelle }}
+          </a>
+        </li>
+      }
+    </ul>
+
+    @if (objectifs.length > 0) {
+      @for (objectif of objectifs; track objectif.id) {
+        <app-objective-card
+          [objective]="objectif"
+          [showViewButton]="true"
+          (view)="handleView(objectif)"
+        >
+        </app-objective-card>
+      }
+    } @else if (selectedCategory) {
+      <p class="text-muted">Aucun objectif pour cette catégorie.</p>
     }
-  } @else if (selectedCategory) {
-    <p class="text-muted">Aucun objectif pour cette catégorie.</p>
   }
 </div>

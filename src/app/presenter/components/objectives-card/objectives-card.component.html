@@ -1,4 +1,4 @@
-<div class="objective-item">
+<div class="objective-item" (click)="showViewButton ? onView() : ''">
   <h3 class="objective-name">{{ objective.name }}</h3>
   <p class="objective-description">{{ objective.description }}</p>
 
@@ -8,10 +8,4 @@
       Statut : {{ objective.status }}
     </span>
   </div>
-
-  @if (showViewButton) {
-    <div class="objective-actions mt-3">
-      <button class="btn btn-sm btn-primary" (click)="onView()">Visualiser</button>
-    </div>
-  }
 </div>
