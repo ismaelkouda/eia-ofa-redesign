@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.14](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.13...v0.0.14) (2025-05-19)
+
+
+### Features
+
+* **evaluations:** duplicate evaluation views for N-1, N-2, and all collaborators ([9130272](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9130272b852e6e87c602f779aefbfae928442ec0))
+* **filters:** update dropdown filters with no default selection ([6d851b8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6d851b86a5120cd3882bff5167b531ce18181acd))
+
 ### [0.0.13](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.12...v0.0.13) (2025-05-19)
 
 
