@@ -21,7 +21,7 @@
 
   <div class="statistics-grid" *ngIf="!isLoading && statistics">
     <ng-container *ngFor="let key of objectKeys(statistics)">
-      <div class="stat-card" [ngClass]="'card-' + statistics[key].color">
+      <div class="stat-card card-{{ statistics[key].color }}">
         <div class="card-content">
           <div class="stat-value">
             {{ statistics[key].isPercentage ? statistics[key].count + '%' : statistics[key].count }}
