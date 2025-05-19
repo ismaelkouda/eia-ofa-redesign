@@ -23,8 +23,13 @@
     <ng-container *ngFor="let key of objectKeys(statistics)">
       <div class="stat-card card-{{ statistics[key].color }}">
         <div class="card-content">
-          <div class="stat-value">
-            {{ statistics[key].isPercentage ? statistics[key].count + '%' : statistics[key].count }}
+          <div class="stat-header">
+            <div class="stat-value">
+              {{
+                statistics[key].isPercentage ? statistics[key].count + '%' : statistics[key].count
+              }}
+            </div>
+            <i class="stat-icon fa fa-{{ statistics[key].icon }}"></i>
           </div>
           <div class="stat-label"># {{ statistics[key].label }}</div>
           <div *ngIf="statistics[key].subtitle" class="stat-subtitle">

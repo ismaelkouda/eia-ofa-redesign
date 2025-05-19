@@ -10,6 +10,7 @@ type StatCard = {
   label: string;
   subtitle?: string;
   isPercentage?: boolean;
+  icon: string;
   color: string;
 };
 
@@ -33,20 +34,62 @@ export class StatisticsComponent implements OnInit {
       label: 'Agents',
       subtitle: 'dans la structure',
       color: 'white',
+      icon: 'users',
     },
-    agentsN1: { count: 0, label: 'Agents N-1', color: 'orange' },
-    agentsN2: { count: 0, label: 'Agents N-2', color: 'dark' },
-    planifiees: { count: 0, label: 'Planifiées', subtitle: 'Evaluations', color: 'green' },
-    effectuees: { count: 0, label: 'Effectuées', subtitle: 'Evaluations', color: 'blue' },
-    acceptees: { count: 0, label: 'Acceptées', subtitle: 'Evaluations', color: 'green' },
-    validees: { count: 0, label: 'Validées', subtitle: 'Evaluations', color: 'green' },
-    approuvees: { count: 0, label: 'Approuvées', subtitle: 'Evaluations', color: 'orange' },
+    agentsN1: {
+      count: 0,
+      label: 'Agents N-1',
+      color: 'orange',
+      icon: 'user-tie',
+    },
+    agentsN2: {
+      count: 0,
+      label: 'Agents N-2',
+      color: 'dark',
+      icon: 'user-friends',
+    },
+    planifiees: {
+      count: 0,
+      label: 'Planifiées',
+      subtitle: 'Evaluations',
+      color: 'green',
+      icon: 'calendar-check',
+    },
+    effectuees: {
+      count: 0,
+      label: 'Effectuées',
+      subtitle: 'Evaluations',
+      color: 'blue',
+      icon: 'clipboard-check',
+    },
+    acceptees: {
+      count: 0,
+      label: 'Acceptées',
+      subtitle: 'Evaluations',
+      color: 'green',
+      icon: 'thumbs-up',
+    },
+    validees: {
+      count: 0,
+      label: 'Validées',
+      subtitle: 'Evaluations',
+      color: 'green',
+      icon: 'check-circle',
+    },
+    approuvees: {
+      count: 0,
+      label: 'Approuvées',
+      subtitle: 'Evaluations',
+      color: 'orange',
+      icon: 'award',
+    },
     tauxExecution: {
       count: 0,
       label: 'Taux',
       subtitle: "d'execution",
       isPercentage: true,
       color: 'dark',
+      icon: 'percentage',
     },
   };
 
@@ -82,53 +125,61 @@ export class StatisticsComponent implements OnInit {
     });
   }
 
-  private mapResponseToStatistics(data: any) {
+  private mapResponseToStatistics(data: any): { [key: string]: StatCard } {
     return {
       agents: {
         count: data?.nombre_fiche ?? 0,
         label: 'Agents',
         subtitle: 'dans la structure',
         color: 'white',
+        icon: 'users',
       },
       agentsN1: {
         count: data?.nb_n_moins_un ?? 0,
         label: 'Agents N-1',
         color: 'orange',
+        icon: 'user-tie',
       },
       agentsN2: {
         count: data?.nb_n_moins_deux ?? 0,
         label: 'Agents N-2',
         color: 'dark',
+        icon: 'user-friends',
       },
       planifiees: {
         count: data?.planifier ?? 0,
         label: 'Planifiées',
         subtitle: 'Evaluations',
         color: 'green',
+        icon: 'calendar-check',
       },
       effectuees: {
         count: data?.effectuer ?? 0,
         label: 'Effectuées',
         subtitle: 'Evaluations',
         color: 'blue',
+        icon: 'clipboard-check',
       },
       acceptees: {
         count: data?.accepter ?? 0,
         label: 'Acceptées',
         subtitle: 'Evaluations',
         color: 'green',
+        icon: 'thumbs-up',
       },
       validees: {
         count: data?.valider ?? 0,
         label: 'Validées',
         subtitle: 'Evaluations',
         color: 'green',
+        icon: 'check-circle',
       },
       approuvees: {
         count: data?.approuver ?? 0,
         label: 'Approuvées',
         subtitle: 'Evaluations',
         color: 'orange',
+        icon: 'award',
       },
       tauxExecution: {
         count: Math.round((data?.taux ?? 0) * 100),
@@ -136,6 +187,7 @@ export class StatisticsComponent implements OnInit {
         subtitle: "d'execution",
         isPercentage: true,
         color: 'dark',
+        icon: 'percentage',
       },
     };
   }
