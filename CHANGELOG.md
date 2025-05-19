@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.12](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.11...v0.0.12) (2025-05-19)
+
+
+### Features
+
+* **employee-me:** add main and sub-tabs for categorized objective navigation ([96b756b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/96b756b652d98934f4debcc0b28576e9bb6e438c))
+* **employee:** dynamically load section component in card body based on route type ([c304a80](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c304a801c26b888208ec2832f186d5613d9a5d71))
+* **objectives:** add global objective count in objectives view header ([9d80c22](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9d80c222902351d45e98b40c32a77c416571bda6))
+* **objectives:** display total count of objectives on the top-right of header ([8d559a2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8d559a2efa8bd50e1a841f7fb03660e2c0f5517a))
+
+
+### Bug Fixes
+
+* **employee-me:** ensure first category tab is selected by default ([3b6774a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3b6774a2af9ec5462e9be8e6d3c2a005fb81147a))
+* **employee:** ensure mapTitle function returns string as expected by TypeScript ([496e551](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/496e551da64afcf07db196ad94f950f69ef058a3))
+* **objective-card:** replace view.observed check with input-based toggle for button display ([2ca929d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2ca929d52038a954ccdc29a0ebcd4c6972f6a086))
+
 ### [0.0.11](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.10...v0.0.11) (2025-05-19)
 
 
