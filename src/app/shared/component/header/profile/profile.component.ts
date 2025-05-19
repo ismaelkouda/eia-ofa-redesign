@@ -40,7 +40,6 @@ export class ProfileComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const user = await this.storageService.getData('user');
-    console.info(user);
     if (user) {
       this.userName = `${user.nom} ${user.prenoms}`;
       this.userEmail = user.email;

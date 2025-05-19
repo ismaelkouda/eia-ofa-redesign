@@ -1,13 +1,23 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { StatisticsSummary } from '@pages/admin/statistics/data-access/services/statistics.service';
 import { Title } from '@angular/platform-browser';
+import { DashboardRepository } from '@domain/services/dashboard.repository';
+import { DashboardRepositoryImpl } from '@data/repositories/dashboard.repository.impl';
+
+type StatCard = {
+  count: number;
+  label: string;
+  subtitle?: string;
+  isPercentage?: boolean;
+  color: string;
+};
 
 @Component({
   selector: 'app-statistics',
   standalone: true,
   imports: [CommonModule, RouterModule, DatePipe],
+  providers: [{ provide: DashboardRepository, useClass: DashboardRepositoryImpl }],
   templateUrl: './statistics.component.html',
   styleUrls: ['./statistics.component.scss'],
 })
@@ -15,63 +25,35 @@ export class StatisticsComponent implements OnInit {
   currentDate: Date = new Date();
   isLoading: boolean = true;
   error: string | null = null;
+  objectKeys = Object.keys;
 
-  summaryData: StatisticsSummary | null = null;
-
-  statistics = {
-    sectors: {
+  statistics: { [key: string]: StatCard } = {
+    agents: {
       count: 0,
-      icon: 'building',
-      color: 'blue',
-      label: 'Structures',
-    },
-    employees: {
-      count: 0,
-      icon: 'users',
-      color: 'purple',
       label: 'Agents',
+      subtitle: 'dans la structure',
+      color: 'white',
     },
-    competencies: {
+    agentsN1: { count: 0, label: 'Agents N-1', color: 'orange' },
+    agentsN2: { count: 0, label: 'Agents N-2', color: 'dark' },
+    planifiees: { count: 0, label: 'Planifiées', subtitle: 'Evaluations', color: 'green' },
+    effectuees: { count: 0, label: 'Effectuées', subtitle: 'Evaluations', color: 'blue' },
+    acceptees: { count: 0, label: 'Acceptées', subtitle: 'Evaluations', color: 'green' },
+    validees: { count: 0, label: 'Validées', subtitle: 'Evaluations', color: 'green' },
+    approuvees: { count: 0, label: 'Approuvées', subtitle: 'Evaluations', color: 'orange' },
+    tauxExecution: {
       count: 0,
-      icon: 'star',
-      color: 'teal',
-      label: 'Compétences',
-    },
-    openPositions: {
-      count: 0,
-      icon: 'briefcase',
-      color: 'orange',
-      label: 'Postes ouverts',
-    },
-    evaluationsFilled: {
-      count: 0,
-      icon: 'clipboard-check',
-      color: 'green',
-      label: 'Évaluations remplies',
-    },
-    pendingEvaluations: {
-      count: 0,
-      icon: 'exclamation-circle',
-      color: 'purple',
-      label: 'Évaluations en attente',
-    },
-    contractsGenerated: {
-      count: 0,
-      icon: 'file-contract',
-      color: 'blue',
-      label: 'Contrats générés',
-    },
-    trainingInProgress: {
-      count: 0,
-      icon: 'graduation-cap',
-      color: 'red',
-      label: 'Formations en cours',
+      label: 'Taux',
+      subtitle: "d'execution",
+      isPercentage: true,
+      color: 'dark',
     },
   };
 
   constructor(
     private route: ActivatedRoute,
     private title: Title,
+    private dashboardRepository: DashboardRepository,
   ) {}
 
   ngOnInit(): void {
@@ -86,36 +68,76 @@ export class StatisticsComponent implements OnInit {
     this.isLoading = true;
     this.error = null;
 
-    // Utiliser des données fictives pour la démo
-    setTimeout(() => {
-      const mockData: StatisticsSummary = {
-        sectors: 12,
-        employees: 243,
-        competencies: 78,
-        openPositions: 15,
-        evaluationsFilled: 186,
-        pendingEvaluations: 57,
-        contractsGenerated: 35,
-        trainingInProgress: 23,
-        lastUpdated: new Date(),
-      };
+    const campaignId = 6;
 
-      this.summaryData = mockData;
-      this.currentDate = mockData.lastUpdated;
-      this.updateStatisticsDisplay(mockData);
-      this.isLoading = false;
-    }, 1000);
+    this.dashboardRepository.getStatisticsByCampaign(campaignId).subscribe({
+      next: (data) => {
+        this.statistics = this.mapResponseToStatistics(data);
+        this.isLoading = false;
+      },
+      error: () => {
+        this.error = 'Erreur lors du chargement des statistiques';
+        this.isLoading = false;
+      },
+    });
   }
 
-  updateStatisticsDisplay(data: StatisticsSummary): void {
-    this.statistics.sectors.count = data.sectors;
-    this.statistics.employees.count = data.employees;
-    this.statistics.competencies.count = data.competencies;
-    this.statistics.openPositions.count = data.openPositions;
-    this.statistics.evaluationsFilled.count = data.evaluationsFilled;
-    this.statistics.pendingEvaluations.count = data.pendingEvaluations;
-    this.statistics.contractsGenerated.count = data.contractsGenerated;
-    this.statistics.trainingInProgress.count = data.trainingInProgress;
+  private mapResponseToStatistics(data: any) {
+    return {
+      agents: {
+        count: data?.nombre_fiche ?? 0,
+        label: 'Agents',
+        subtitle: 'dans la structure',
+        color: 'white',
+      },
+      agentsN1: {
+        count: data?.nb_n_moins_un ?? 0,
+        label: 'Agents N-1',
+        color: 'orange',
+      },
+      agentsN2: {
+        count: data?.nb_n_moins_deux ?? 0,
+        label: 'Agents N-2',
+        color: 'dark',
+      },
+      planifiees: {
+        count: data?.planifier ?? 0,
+        label: 'Planifiées',
+        subtitle: 'Evaluations',
+        color: 'green',
+      },
+      effectuees: {
+        count: data?.effectuer ?? 0,
+        label: 'Effectuées',
+        subtitle: 'Evaluations',
+        color: 'blue',
+      },
+      acceptees: {
+        count: data?.accepter ?? 0,
+        label: 'Acceptées',
+        subtitle: 'Evaluations',
+        color: 'green',
+      },
+      validees: {
+        count: data?.valider ?? 0,
+        label: 'Validées',
+        subtitle: 'Evaluations',
+        color: 'green',
+      },
+      approuvees: {
+        count: data?.approuver ?? 0,
+        label: 'Approuvées',
+        subtitle: 'Evaluations',
+        color: 'orange',
+      },
+      tauxExecution: {
+        count: Math.round((data?.taux ?? 0) * 100),
+        label: 'Taux',
+        subtitle: "d'execution",
+        isPercentage: true,
+        color: 'dark',
+      },
+    };
   }
 
   getIconClass(icon: string): string {

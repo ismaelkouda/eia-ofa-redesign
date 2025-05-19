@@ -13,7 +13,7 @@ export class DashboardRepositoryImpl implements DashboardRepository {
   ) {}
 
   getStatisticsByCampaign(campaignId: number): Observable<DashboardStatistics> {
-    const url = `${this.baseUrl}/gestion-evaluations/campagnes/${campaignId}/ma-structure`;
+    const url = `${this.baseUrl}gestion-evaluations/campagnes/${campaignId}/ma-structure`;
     return this.http.get<any>(url).pipe(map((res) => res.data));
   }
 }

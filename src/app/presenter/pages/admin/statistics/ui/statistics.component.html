@@ -2,109 +2,36 @@
   <div class="dashboard-header">
     <h1 class="dashboard-title">Vue générale Plateforme HRValue</h1>
     <div class="header-actions">
-      <div class="date-info">
-        Date de maj : {{ currentDate | date:'yyyy-MM-dd HH:mm' }}
-      </div>
+      <div class="date-info">Date de maj : {{ currentDate | date: 'yyyy-MM-dd HH:mm' }}</div>
       <button class="refresh-btn" (click)="refreshData()" [disabled]="isLoading">
         <i class="fa fa-sync-alt" [class.fa-spin]="isLoading"></i>
       </button>
     </div>
   </div>
 
-  <!-- Affichage d'erreur -->
   <div *ngIf="error" class="error-message">
     <i class="fa fa-exclamation-triangle"></i>
     <span>{{ error }}</span>
   </div>
 
-  <!-- Loader pour le chargement initial -->
-  <div *ngIf="isLoading && !summaryData" class="loading-container">
+  <div *ngIf="isLoading && !statistics" class="loading-container">
     <div class="spinner"></div>
     <p>Chargement des statistiques...</p>
   </div>
 
-  <!-- Affichage des statistiques -->
-  <div class="statistics-grid" *ngIf="!isLoading || summaryData">
-    <!-- Première ligne -->
-    <div class="stat-card" [ngClass]="'card-' + statistics.sectors.color">
-      <div class="card-content">
-        <div class="stat-value">{{ statistics.sectors.count }}</div>
-        <div class="stat-label">{{ statistics.sectors.label }}</div>
+  <div class="statistics-grid" *ngIf="!isLoading && statistics">
+    <ng-container *ngFor="let key of objectKeys(statistics)">
+      <div class="stat-card" [ngClass]="'card-' + statistics[key].color">
+        <div class="card-content">
+          <div class="stat-value">
+            {{ statistics[key].isPercentage ? statistics[key].count + '%' : statistics[key].count }}
+          </div>
+          <div class="stat-label"># {{ statistics[key].label }}</div>
+          <div *ngIf="statistics[key].subtitle" class="stat-subtitle">
+            {{ statistics[key].subtitle }}
+          </div>
+        </div>
       </div>
-      <div class="card-icon">
-        <i [ngClass]="getIconClass(statistics.sectors.icon)"></i>
-      </div>
-    </div>
-
-    <div class="stat-card" [ngClass]="'card-' + statistics.employees.color">
-      <div class="card-content">
-        <div class="stat-value">{{ statistics.employees.count }}</div>
-        <div class="stat-label">{{ statistics.employees.label }}</div>
-      </div>
-      <div class="card-icon">
-        <i [ngClass]="getIconClass(statistics.employees.icon)"></i>
-      </div>
-    </div>
-
-    <div class="stat-card" [ngClass]="'card-' + statistics.competencies.color">
-      <div class="card-content">
-        <div class="stat-value">{{ statistics.competencies.count }}</div>
-        <div class="stat-label">{{ statistics.competencies.label }}</div>
-      </div>
-      <div class="card-icon">
-        <i [ngClass]="getIconClass(statistics.competencies.icon)"></i>
-      </div>
-    </div>
-
-    <div class="stat-card" [ngClass]="'card-' + statistics.openPositions.color">
-      <div class="card-content">
-        <div class="stat-value">{{ statistics.openPositions.count }}</div>
-        <div class="stat-label">{{ statistics.openPositions.label }}</div>
-      </div>
-      <div class="card-icon">
-        <i [ngClass]="getIconClass(statistics.openPositions.icon)"></i>
-      </div>
-    </div>
-
-    <!-- Deuxième ligne -->
-    <div class="stat-card" [ngClass]="'card-' + statistics.evaluationsFilled.color">
-      <div class="card-content">
-        <div class="stat-value">{{ statistics.evaluationsFilled.count }}</div>
-        <div class="stat-label">{{ statistics.evaluationsFilled.label }}</div>
-      </div>
-      <div class="card-icon">
-        <i [ngClass]="getIconClass(statistics.evaluationsFilled.icon)"></i>
-      </div>
-    </div>
-
-    <div class="stat-card" [ngClass]="'card-' + statistics.pendingEvaluations.color">
-      <div class="card-content">
-        <div class="stat-value">{{ statistics.pendingEvaluations.count }}</div>
-        <div class="stat-label">{{ statistics.pendingEvaluations.label }}</div>
-      </div>
-      <div class="card-icon">
-        <i [ngClass]="getIconClass(statistics.pendingEvaluations.icon)"></i>
-      </div>
-    </div>
-
-    <div class="stat-card" [ngClass]="'card-' + statistics.contractsGenerated.color">
-      <div class="card-content">
-        <div class="stat-value">{{ statistics.contractsGenerated.count }}</div>
-        <div class="stat-label">{{ statistics.contractsGenerated.label }}</div>
-      </div>
-      <div class="card-icon">
-        <i [ngClass]="getIconClass(statistics.contractsGenerated.icon)"></i>
-      </div>
-    </div>
-
-    <div class="stat-card" [ngClass]="'card-' + statistics.trainingInProgress.color">
-      <div class="card-content">
-        <div class="stat-value">{{ statistics.trainingInProgress.count }}</div>
-        <div class="stat-label">{{ statistics.trainingInProgress.label }}</div>
-      </div>
-      <div class="card-icon">
-        <i [ngClass]="getIconClass(statistics.trainingInProgress.icon)"></i>
-      </div>
-    </div>
+    </ng-container>
   </div>
 </div>
