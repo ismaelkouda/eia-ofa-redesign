@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.11](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.10...v0.0.11) (2025-05-19)
+
+
+### Features
+
+* **dashboard:** implement full dashboard module with real campaign statistics ([55211ab](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/55211ab7b9f09498001ae397417d5f7c22bf1e91))
+* **dashboard:** setup use case and repository to fetch campaign statistics ([327072d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/327072d46d144152105f4e2190b92753f7709bac))
+* **employee:** set dynamic page title based on employee type using resolver ([cb3b613](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cb3b61313efa744a741551adf9b2dd26b34da962))
+* **routing:** add dynamic page titles using resolvers for employee, sir-objectives and statistics routes ([98b9ccd](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/98b9ccd8e24e9af66c697d56a46827e580f99cec))
+* **statistics:** implement full dashboard statistics module with real data, visuals and UX ([948cc12](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/948cc127921506771dbe538cd96bbc1ae1fb31f2))
+
+
+### Bug Fixes
+
+* **employee:** ensure dynamic page title updates without browser refresh ([3a12d93](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3a12d9375a2ed6f8ba4b7a1bc45550988c2648ed))
+* **title:** force title update on route reuse using NavigationEnd event ([32707c9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/32707c9356b9e95c77aac373f47a5bce110cc95a))
+
 ### [0.0.10](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.9...v0.0.10) (2025-05-19)
 
 
