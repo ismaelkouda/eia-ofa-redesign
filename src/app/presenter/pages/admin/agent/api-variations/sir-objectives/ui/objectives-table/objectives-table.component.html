@@ -1,0 +1,30 @@
+<app-action-buttons
+  [buttons]="actionButtons"
+  (actionTriggered)="onActionTriggered($event)"
+></app-action-buttons>
+<div class="row mb-4 px-1">
+  <div class="col d-flex justify-content-between align-items-center">
+    <h2>
+      <strong>
+        {{ title }}
+        <span class="text-success">{{ objectives.length }}</span>
+        [<span>
+          {{ 'GENERAL.PAGE' | translate }}
+          <span class="text-success">{{ data.currentPage }}</span>
+          {{ 'GENERAL.OF_TOTAL' | translate }}
+          {{ data.lastPage }} </span
+        >]
+      </strong>
+    </h2>
+    <app-search (search)="onSearch($event)"></app-search>
+  </div>
+</div>
+<app-table
+  [columns]="columns"
+  [data]="objectives"
+  [totalRecords]="objectives.length"
+  [filterTerm]="searchTerm"
+  [paginationItems]="data"
+  [globalFilterFields]="globalFilterFields"
+  widthColumnAction="190"
+></app-table>

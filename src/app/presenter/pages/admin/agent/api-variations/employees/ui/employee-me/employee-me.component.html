@@ -17,12 +17,12 @@
 
   <!-- Objectifs SIR -->
   @if (selectedMainTab === 'sir') {
-    <app-sir-objectives></app-sir-objectives>
+    <app-objectives-table [title]="'LISTE DES OBJECTIFS SIR 2025'"> </app-objectives-table>
   }
 
   <!-- Objectifs Structure -->
   @if (selectedMainTab === 'structure') {
-    <p>Contenu des Objectifs de la structure à implémenter ici...</p>
+    <app-objectives-table [title]="'LISTE DES OBJECTIFS DE LA STRUCTURE'"> </app-objectives-table>
   }
 
   <!-- Mes objectifs actuels -->
@@ -44,17 +44,6 @@
     </ul>
 
     <br />
-    @if (objectifs.length > 0) {
-      @for (objectif of objectifs; track objectif.id) {
-        <app-objective-card
-          [objective]="objectif"
-          [showViewButton]="true"
-          (view)="handleView(objectif)"
-        >
-        </app-objective-card>
-      }
-    } @else if (selectedCategory) {
-      <p class="text-muted">Aucun objectif pour cette catégorie.</p>
-    }
+    <app-objectives-table [title]="'MES OBJECTIFS ACTUELS'"> </app-objectives-table>
   }
 </div>

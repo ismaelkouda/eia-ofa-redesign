@@ -112,6 +112,27 @@ hr {
   color: white;
 }
 
+.module-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+  position: relative;
+  padding-left: 15px;
+
+  &:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px;
+    height: 25px;
+    background-color: #69c979;
+    border-radius: 3px;
+  }
+}
+
 // .p-splitbutton {
 //     border-radius: 0 !important;
 //     background-color: #17A2B8 !important;

@@ -1,13 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { ObjectivesViewComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-view/objectives-view.component';
+import { ObjectivesGroupComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-groups/objectives-group.component';
 
 @Component({
   selector: 'app-sir-objectives',
   templateUrl: './sir-objectives.component.html',
   standalone: true,
-  imports: [ObjectivesViewComponent],
+  imports: [ObjectivesGroupComponent],
   styleUrls: ['./sir-objectives.component.scss'],
 })
 export class SirObjectivesComponent implements OnInit {

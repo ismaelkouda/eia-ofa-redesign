@@ -1,11 +1,32 @@
+.objectives-card {
+  border: none;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.objectives-card .card-header .badge {
+  background-color: #28a745;
+  color: #fff;
+  font-weight: 600;
+}
+
 .card-header {
   background-color: #fff;
-  border-bottom: 1px solid #eee;
-  padding: 16px 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 20px 25px;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .card-body {
-  background: #fff;
+  padding: 25px;
+  background-color: #fff;
 }
 
 .nav-tabs .nav-link {

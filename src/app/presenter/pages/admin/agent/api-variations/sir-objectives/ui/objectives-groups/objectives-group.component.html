@@ -1,64 +1,30 @@
 <div class="container-fluid">
-  <!-- Tabs -->
-  <ul class="nav nav-tabs mb-4">
-    @for (tab of tabs; track tab.key) {
-      <li class="nav-item">
-        <a
-          class="nav-link"
-          [class.active]="selectedTab === tab.key"
-          (click)="selectTab(tab.key)"
-          href="javascript:void(0)"
-        >
-          {{ tab.label }}
-        </a>
-      </li>
-    }
-  </ul>
-
-  <!-- Carte tableau -->
-  <div class="card shadow-sm">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Liste des {{ getSelectedTabLabel() }}</h5>
-      <input
-        type="text"
-        class="form-control w-auto"
-        placeholder="🔍 Rechercher un objectif..."
-        [(ngModel)]="searchTerm"
-        (ngModelChange)="filterData()"
-      />
+  <div class="card objectives-card">
+    <div class="card-header">
+      <div class="header-content d-flex justify-content-between align-items-center">
+        <h2 class="module-title">Vue d'ensemble des objectifs</h2>
+        <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">
+          Total : {{ totalObjectives }} objectifs
+        </span>
+      </div>
     </div>
 
-    <div class="card-body p-0">
-      @if (filteredData.length > 0) {
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-              <tr>
-                <th>Nom</th>
-                <th>Description</th>
-                <th>Échéance</th>
-                <th>Statut</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of filteredData; track item.id) {
-                <tr>
-                  <td>{{ item.name }}</td>
-                  <td>{{ item.description }}</td>
-                  <td>{{ item.deadline }}</td>
-                  <td>
-                    <span class="badge" [ngClass]="getStatusClass(item.status)">
-                      {{ item.status }}
-                    </span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <div class="p-4 text-muted text-center">Aucun objectif trouvé.</div>
-      }
+    <div class="card-body">
+      <ul class="nav nav-tabs main-tabs mb-4">
+        @for (tab of tabs; track tab.key) {
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              [class.active]="selectedTab === tab.key"
+              (click)="selectTab(tab.key)"
+              href="javascript:void(0)"
+            >
+              {{ tab.label }}
+            </a>
+          </li>
+        }
+      </ul>
+      <app-objectives-table [title]="'LISTE DES ' + getSelectedTabLabel()"></app-objectives-table>
     </div>
   </div>
 </div>
