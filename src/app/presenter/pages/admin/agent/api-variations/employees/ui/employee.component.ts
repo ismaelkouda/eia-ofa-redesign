@@ -15,7 +15,9 @@ export class EmployeeComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const dynamicTitle = this.route.snapshot.data['dynamicTitle'];
-    this.titleService.setTitle(dynamicTitle);
+    this.route.data.subscribe((data) => {
+      const dynamicTitle = data['dynamicTitle'];
+      this.titleService.setTitle(dynamicTitle);
+    });
   }
 }

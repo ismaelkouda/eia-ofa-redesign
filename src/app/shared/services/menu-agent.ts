@@ -23,8 +23,8 @@ export const MENUAGENT: Menu[] = [
     children: [
       { path: '/api-variations/sir-objectives', title: 'Objectifs SIR 2025', type: 'link' },
       { path: '/api-variations/employee/me', title: 'Moi', type: 'link' },
-      { path: '/api-variations/employee/n1', title: 'Mon N-1', type: 'link' },
-      { path: '/api-variations/employee/n2', title: 'Mon N-2', type: 'link' },
+      { path: '/api-variations/employee/n1', title: 'Mes N-1', type: 'link' },
+      { path: '/api-variations/employee/n2', title: 'Mes N-2', type: 'link' },
       {
         path: '/api-variations/employee/all-my-collaborators',
         title: 'Tous mes collaborateurs',

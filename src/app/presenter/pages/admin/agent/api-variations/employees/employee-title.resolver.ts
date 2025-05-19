@@ -10,7 +10,7 @@ export class EmployeeTitleResolver implements Resolve<string> {
         return "Mes N-1 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.";
       case 'n2':
         return "Mes N-2 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.";
-      case 'all':
+      case 'all-my-collaborators':
         return "Tous mes collaborateurs - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.";
       default:
         return "Moi - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.";
