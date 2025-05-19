@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { SirObjectivesComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/sir-objectives.component';
 import { EmployeeComponent } from '@pages/admin/agent/api-variations/employees/ui/employee.component';
+import { EmployeeTitleResolver } from './employees/employee-title.resolver';
 
 export const pages: Routes = [
   {
@@ -18,10 +19,11 @@ export const pages: Routes = [
       {
         path: 'employee/:type',
         component: EmployeeComponent,
+        resolve: {
+          dynamicTitle: EmployeeTitleResolver,
+        },
         data: {
           reuseComponent: true,
-          title:
-            "Employee - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
         },
       },
     ],

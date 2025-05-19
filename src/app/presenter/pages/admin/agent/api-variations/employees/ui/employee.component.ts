@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-employee',
@@ -7,7 +9,13 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./employee.component.scss'],
 })
 export class EmployeeComponent implements OnInit {
-  constructor() {}
+  constructor(
+    private route: ActivatedRoute,
+    private titleService: Title,
+  ) {}
 
-  ngOnInit() {}
+  ngOnInit(): void {
+    const dynamicTitle = this.route.snapshot.data['dynamicTitle'];
+    this.titleService.setTitle(dynamicTitle);
+  }
 }
