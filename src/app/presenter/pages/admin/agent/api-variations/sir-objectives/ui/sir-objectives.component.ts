@@ -3,12 +3,13 @@ import { EmptyDataComponent } from '@presenter/components/empty-data/empty-data.
 import { Title } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { ObjectiveCardComponent } from '@components/objectives-card/objectives-card.component';
 
 @Component({
   selector: 'app-sir-objectives',
   templateUrl: './sir-objectives.component.html',
   standalone: true,
-  imports: [EmptyDataComponent, FormsModule, ReactiveFormsModule],
+  imports: [EmptyDataComponent, FormsModule, ReactiveFormsModule, ObjectiveCardComponent],
   styleUrls: ['./sir-objectives.component.scss'],
 })
 export class SirObjectivesComponent implements OnInit {
