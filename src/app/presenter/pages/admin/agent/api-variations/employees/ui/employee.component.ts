@@ -25,6 +25,7 @@ import { CommonModule } from '@angular/common';
 })
 export class EmployeeComponent implements OnInit {
   public sectionTitle: any;
+  public type: any;
   public componentToRender: any = null;
   constructor(
     private route: ActivatedRoute,
@@ -34,6 +35,7 @@ export class EmployeeComponent implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const type = params.get('type');
+      this.type = type;
       this.sectionTitle = this.mapTitle(type);
       this.componentToRender = this.mapComponent(type);
     });

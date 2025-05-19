@@ -1,0 +1,84 @@
+export interface N1Evaluation {
+  id: number;
+  index?: number;
+  matricule: string;
+  fullName: string;
+  poste: string;
+  structure: string;
+  categorie: string;
+  classification: string;
+  statut: 'planifié' | 'accepté' | 'démarré';
+}
+
+export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
+  {
+    id: 1,
+    matricule: '1506',
+    fullName: 'TIEMOKO HONORE',
+    poste: 'DETACHE SMB SIEGE',
+    structure: 'DRHA',
+    categorie: '13C',
+    classification: 'IC',
+    statut: 'planifié',
+  },
+  {
+    id: 2,
+    matricule: '1666',
+    fullName: 'KUO SAHIE FRANCOIS',
+    poste: 'DETACHE SMB SIEGE',
+    structure: 'DRHA',
+    categorie: '16C',
+    classification: 'IC',
+    statut: 'planifié',
+  },
+  {
+    id: 3,
+    matricule: '1854',
+    fullName: 'BROU MARIE AKOSSI',
+    poste: 'DETACHE SMB SIEGE',
+    structure: 'DRHA',
+    categorie: '16A',
+    classification: 'IC',
+    statut: 'accepté',
+  },
+  {
+    id: 4,
+    matricule: '1867',
+    fullName: 'KONE VAMISSA',
+    poste: 'DETACHE SMB DEPOT (POMPIER)',
+    structure: 'DRHA',
+    categorie: '12A',
+    classification: 'AM',
+    statut: 'planifié',
+  },
+  {
+    id: 5,
+    matricule: '1909',
+    fullName: 'WHO DJAS KANGA ALLOUAN FRANCK',
+    poste: 'RESPONSABLE FORMATION',
+    structure: 'FORM',
+    categorie: '15C',
+    classification: 'IC',
+    statut: 'démarré',
+  },
+  {
+    id: 6,
+    matricule: '1969',
+    fullName: 'TOURE EPSE BERTE KARIDJATOU',
+    poste: 'RESPONSABLE POLE VALORISATION CAPITAL HUMAIN',
+    structure: 'PVCH',
+    categorie: '15C',
+    classification: 'IC',
+    statut: 'planifié',
+  },
+  {
+    id: 7,
+    matricule: '2044',
+    fullName: 'FOLQUET MARIA DIANE ANGELLA',
+    poste: 'RESPONSABLE POLE GESTION CAPITAL',
+    structure: 'PGCH',
+    categorie: '15C',
+    classification: 'IC',
+    statut: 'accepté',
+  },
+];
