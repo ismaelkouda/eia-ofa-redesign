@@ -1,1 +1,51 @@
-<p>employee-collaborators works!</p>
+<div class="row gx-3 gy-3 mb-4">
+  @for (card of statisticsCards; track card.legend) {
+    <div class="col-lg col-md-6 col-sm-6 col-12">
+      <app-employee-statistics
+        [count]="card.count"
+        [taux]="card.taux"
+        [legend]="card.legend"
+        [cardBgColor]="card.cardBgColor"
+        [cardBorderColor]="card.cardBorderColor"
+        [legendColor]="card.legendColor"
+        [countColor]="card.countColor"
+        [showSlash]="true"
+        [hidePercent]="false"
+      ></app-employee-statistics>
+    </div>
+  }
+</div>
+<hr />
+<app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+<hr />
+<app-action-buttons
+  [buttons]="actionButtons"
+  (actionTriggered)="onActionTriggered($event)"
+></app-action-buttons>
+<div class="row mb-4 px-1">
+  <div class="col d-flex justify-content-between align-items-center">
+    <h2>
+      <strong>
+        Liste de tous mes collaborateurs /
+        <span class="text-success">{{ employees.length }}</span>
+        [<span>
+          {{ 'GENERAL.PAGE' | translate }}
+          <span class="text-success">{{ data.currentPage }}</span>
+          {{ 'GENERAL.OF_TOTAL' | translate }}
+          {{ data.lastPage }} </span
+        >]
+      </strong>
+    </h2>
+    <app-search (search)="onSearch($event)"></app-search>
+  </div>
+</div>
+<app-table
+  [columns]="columns"
+  [data]="employees"
+  [totalRecords]="employees.length"
+  [filterTerm]="searchTerm"
+  [actionButtons]="actionButtonsTable"
+  [paginationItems]="data"
+  [globalFilterFields]="globalFilterFields"
+  widthColumnAction="190"
+></app-table>
