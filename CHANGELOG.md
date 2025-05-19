@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.10](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.9...v0.0.10) (2025-05-19)
+
+
+### Features
+
+* **objectives:** add search input with proper alignment in Objectives SIR 2025 view ([774e38f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/774e38f9fc9297f30518299f0cf7fd1e0c8108bd))
+
 ### [0.0.9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.8...v0.0.9) (2025-05-16)
 
 ### [0.0.8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.7...v0.0.8) (2025-05-16)
