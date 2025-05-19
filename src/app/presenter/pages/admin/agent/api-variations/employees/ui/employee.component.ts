@@ -62,7 +62,7 @@ export class EmployeeComponent implements OnInit {
         return EmployeeN1Component;
       case 'n2':
         return EmployeeN2Component;
-      case 'collaborators':
+      case 'all-my-collaborators':
         return EmployeeCollaboratorsComponent;
       default:
         return null;
