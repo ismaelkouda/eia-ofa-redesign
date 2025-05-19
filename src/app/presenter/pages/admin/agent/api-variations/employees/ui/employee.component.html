@@ -1,1 +1,18 @@
-<p>employee works!</p>
+<div class="container-fluid">
+  <div class="card employee-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h2 class="employee-title">
+          {{ sectionTitle }}
+        </h2>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <ng-container
+        *ngIf="componentToRender"
+        [ngComponentOutlet]="componentToRender"
+      ></ng-container>
+    </div>
+  </div>
+</div>
