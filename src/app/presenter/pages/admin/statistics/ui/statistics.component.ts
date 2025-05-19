@@ -1,10 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import {
-  StatisticsService,
-  StatisticsSummary,
-} from '@pages/admin/statistics/data-access/services/statistics.service';
+import { StatisticsSummary } from '@pages/admin/statistics/data-access/services/statistics.service';
 import { Title } from '@angular/platform-browser';
 
 @Component({
@@ -80,7 +77,8 @@ export class StatisticsComponent implements OnInit {
   ngOnInit(): void {
     this.loadDashboardStatistics();
     this.route.data.subscribe((data) => {
-      this.title.setTitle(data['title']);
+      const dynamicTitle = data['dynamicTitle'];
+      this.title.setTitle(dynamicTitle);
     });
   }
 
@@ -107,23 +105,6 @@ export class StatisticsComponent implements OnInit {
       this.updateStatisticsDisplay(mockData);
       this.isLoading = false;
     }, 1000);
-
-    // En cas d'intégration avec un API réel
-    /*
-    this.statisticsService.getDashboardStatistics().subscribe({
-      next: (data) => {
-        this.summaryData = data;
-        this.currentDate = data.lastUpdated;
-        this.updateStatisticsDisplay(data);
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.error = 'Erreur lors du chargement des statistiques. Veuillez réessayer.';
-        this.isLoading = false;
-        console.error('Error loading dashboard statistics:', err);
-      }
-    });
-    */
   }
 
   updateStatisticsDisplay(data: StatisticsSummary): void {

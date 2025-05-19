@@ -10,6 +10,7 @@ import {
 import { AuthRepository } from '@domain/services/auth.repository';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { ApiResponse } from '@domain/models/api-response.model';
+import { AuthApiRoutes } from '@data/repositories/auth-api.routes';
 
 @Injectable()
 export class AuthRepositoryImpl implements AuthRepository {
@@ -19,22 +20,22 @@ export class AuthRepositoryImpl implements AuthRepository {
   ) {}
 
   signIn(payload: SignInPayload): Observable<ApiResponse> {
-    return this.http.post<ApiResponse>(`${this.baseUrl}/auth/v1.0/login`, payload);
+    return this.http.post<ApiResponse>(`${this.baseUrl}${AuthApiRoutes.SignIn}`, payload);
   }
 
   signOut(): Observable<ApiResponse> {
-    return this.http.put<ApiResponse>(`${this.baseUrl}/auth/v1.0/logout`, {});
+    return this.http.put<ApiResponse>(`${this.baseUrl}${AuthApiRoutes.SignOut}`, {});
   }
 
   forgotPassword(payload: ForgotPasswordPayload): Observable<ApiResponse> {
-    return this.http.post<ApiResponse>(`${this.baseUrl}/auth/v1.0/forgot-password`, payload);
+    return this.http.post<ApiResponse>(`${this.baseUrl}${AuthApiRoutes.ForgotPassword}`, payload);
   }
 
   resetPassword(payload: ResetPasswordPayload): Observable<ApiResponse> {
-    return this.http.post<ApiResponse>(`${this.baseUrl}/auth/v1.0/reset-password`, payload);
+    return this.http.post<ApiResponse>(`${this.baseUrl}${AuthApiRoutes.ResetPassword}`, payload);
   }
 
   changePassword(payload: ChangePasswordPayload): Observable<ApiResponse> {
-    return this.http.put<ApiResponse>(`${this.baseUrl}/auth/v1.0/change-password`, payload);
+    return this.http.put<ApiResponse>(`${this.baseUrl}${AuthApiRoutes.ChangePassword}`, payload);
   }
 }

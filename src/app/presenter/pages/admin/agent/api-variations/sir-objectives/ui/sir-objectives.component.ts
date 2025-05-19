@@ -1,8 +1,8 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { EmptyDataComponent } from '@presenter/components/empty-data/empty-data.component';
-import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-sir-objectives',
@@ -22,13 +22,14 @@ export class SirObjectivesComponent implements OnInit {
   selectedFilter = 'Tous';
 
   constructor(
-    private route: ActivatedRoute,
     private title: Title,
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit() {
     this.route.data.subscribe((data) => {
-      this.title.setTitle(data['title']);
+      const dynamicTitle = data['dynamicTitle'];
+      this.title.setTitle(dynamicTitle);
     });
 
     this.allObjectives = Array.from({ length: 20 }, (_, i) => {

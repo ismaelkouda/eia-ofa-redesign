@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
 import { SirObjectivesComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/sir-objectives.component';
 import { EmployeeComponent } from '@pages/admin/agent/api-variations/employees/ui/employee.component';
-import { EmployeeTitleResolver } from './employees/employee-title.resolver';
+import { EmployeeTitleResolver } from '@core/resolvers/employee-title.resolver';
+import { SirObjectivesTitleResolver } from '@core/resolvers/sir-objectives-title.resolver';
 
 export const pages: Routes = [
   {
@@ -10,10 +11,11 @@ export const pages: Routes = [
       {
         path: 'sir-objectives',
         component: SirObjectivesComponent,
+        resolve: {
+          dynamicTitle: SirObjectivesTitleResolver,
+        },
         data: {
           reuseComponent: true,
-          title:
-            "Objectifs SIR - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
         },
       },
       {

@@ -38,7 +38,7 @@ export class SignInComponent implements OnInit {
     private route: ActivatedRoute,
   ) {
     this.loginForm = this.fb.group({
-      username: ['', [Validators.required]],
+      matricule: ['', [Validators.required]],
       password: ['', Validators.required],
     });
   }
@@ -76,8 +76,8 @@ export class SignInComponent implements OnInit {
       next: async (res) => {
         this.isLoading = false;
 
-        const token = res?.data?.token?.value;
-        const user = res?.data?.user;
+        const token = res?.data?.token;
+        const user = res?.data;
 
         if (token && user) {
           await this.storageService.storeData('token', token);
