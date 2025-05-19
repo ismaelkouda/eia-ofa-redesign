@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.13](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.12...v0.0.13) (2025-05-19)
+
+
+### Features
+
+* **n1-evaluation:** add structure, classification, catégorie and poste filters in filterItems ([c29300b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c29300b11f626831d5f9becffb748866efcc37d9))
+
 ### [0.0.12](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.11...v0.0.12) (2025-05-19)
 
 
