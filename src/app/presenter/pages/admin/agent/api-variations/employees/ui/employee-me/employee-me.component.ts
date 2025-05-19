@@ -36,6 +36,7 @@ export class EmployeeMeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.selectedCategory = this.categories[0];
     this.selectCategory(this.selectedCategory);
   }
 
