@@ -1,0 +1,22 @@
+<div class="container-fluid">
+  <div class="mb-4 d-flex justify-content-between align-items-center">
+    <h1 class="page-heading">Vue d'ensemble des objectifs</h1>
+    <span class="badge bg-success fs-5"> Total : {{ globalObjectiveCount }} objectifs </span>
+  </div>
+
+  <!-- Groupe : Objectifs SIR -->
+  <app-objectives-group
+    [title]="'Objectifs SIR 2025'"
+    [objectives]="sirObjectives"
+    [initialFilter]="'Tous'"
+  >
+  </app-objectives-group>
+
+  <!-- Groupe : Objectifs de la structure -->
+  <app-objectives-group
+    [title]="'Objectifs de la structure'"
+    [objectives]="structureObjectives"
+    [initialFilter]="'En cours'"
+  >
+  </app-objectives-group>
+</div>

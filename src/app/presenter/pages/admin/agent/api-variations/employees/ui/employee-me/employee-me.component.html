@@ -17,7 +17,7 @@
 
   <!-- Objectifs SIR -->
   @if (selectedMainTab === 'sir') {
-    <p>Contenu des Objectifs SIR à implémenter ici...</p>
+    <app-sir-objectives></app-sir-objectives>
   }
 
   <!-- Objectifs Structure -->
@@ -43,6 +43,7 @@
       }
     </ul>
 
+    <br />
     @if (objectifs.length > 0) {
       @for (objectif of objectifs; track objectif.id) {
         <app-objective-card
