@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.16](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.15...v0.0.16) (2025-05-20)
+
+
+### Features
+
+* **employee-details:** load mock employee data by matricule and display details ([123fc9b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/123fc9b66adb9b279573bb228a960373e8e41505))
+* **employee:** add navigation to employee detail view with type and matricule ([e7b4560](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e7b456078da9770c2199dcf284af4a7f35dd2b4c))
+
 ### [0.0.15](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.14...v0.0.15) (2025-05-20)
 
 
