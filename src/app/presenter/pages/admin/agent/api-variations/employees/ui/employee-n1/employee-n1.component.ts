@@ -11,6 +11,7 @@ import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { MOCK_N1_EVALUATIONS } from '../../../../../../../../mock/n1-evaluations.mock';
 import { FilterItem } from '@core/interfaces/filter';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-employee-n1',
@@ -98,7 +99,9 @@ export class EmployeeN1Component implements OnInit {
   employees: any = [];
   constructor(
     private title: Title,
+    private route: ActivatedRoute,
     private exportService: ExportService,
+    private router: Router,
   ) {
     this.title.setTitle(
       "Mes N-1 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
@@ -203,7 +206,9 @@ export class EmployeeN1Component implements OnInit {
         icon: 'pi pi-eye',
         styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
         callback: (rowData: any) => {
-          console.log('Consulter :', rowData);
+          const matricule = rowData.matricule;
+          const type = this.route.snapshot.paramMap.get('type');
+          this.router.navigate(['details', matricule], { relativeTo: this.route });
         },
       },
       {
