@@ -34,7 +34,7 @@
     transform: translateY(-50%);
     width: 5px;
     height: 25px;
-    background-color: #69c979;
+    background-color: #009432;
     border-radius: 3px;
   }
 }
@@ -80,7 +80,7 @@
 .start-date {
   font-size: 14px;
   font-weight: 600;
-  color: #69c979;
+  color: #009432;
 }
 
 .end-date {
@@ -108,7 +108,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background-color: #69c979;
+  background-color: #009432;
   border: 2px solid #fff;
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
   z-index: 2;
@@ -119,7 +119,7 @@
   top: 16px;
   width: 2px;
   height: calc(100% + 30px); // Add the bottom margin of timeline-item
-  background-color: #69c979;
+  background-color: #009432;
   opacity: 0.3;
   z-index: 1;
 }
@@ -132,7 +132,7 @@
 .experience-card {
   background-color: #fff;
   border-radius: 8px;
-  border-left: 4px solid #69c979;
+  border-left: 4px solid #009432;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   padding: 20px;
   transition:
@@ -148,7 +148,7 @@
 .experience-title {
   font-size: 18px;
   font-weight: 700;
-  color: #69c979;
+  color: #009432;
   margin: 0 0 15px;
 }
 
@@ -220,18 +220,18 @@
 // Current position styling
 .current-position {
   .dot {
-    background-color: #69c979;
+    background-color: #009432;
     border-color: #fff;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
   }
 
   .start-date {
-    color: #69c979;
+    color: #009432;
     font-weight: 700;
   }
 
   .end-date {
-    color: #69c979;
+    color: #009432;
     font-weight: 700;
   }
 }

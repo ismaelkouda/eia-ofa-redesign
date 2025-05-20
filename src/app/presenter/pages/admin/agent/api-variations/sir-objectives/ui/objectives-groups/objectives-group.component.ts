@@ -15,7 +15,6 @@ export class ObjectivesGroupComponent {
     { key: 'sir', label: 'OBJECTIFS SIR 2025' },
     { key: 'structure', label: 'OBJECTIFS DE LA STRUCTURE' },
   ];
-  totalObjectives: number = 20;
   selectedTab = 'sir';
 
   selectTab(tab: string): void {

@@ -1475,7 +1475,7 @@
       }
       .sidebar-title {
         &.actived {
-          background-color: #69c979;
+          background-color: #009432;
           transition: all 0.3s ease;
           border-radius: 12px;
         }
@@ -2022,11 +2022,11 @@
                       }
 
                       &.active {
-                        color: #69c979;
+                        color: #009432;
 
                         &::before {
                           opacity: 1;
-                          background: #69c979;
+                          background: #009432;
                           visibility: visible;
                         }
                       }
@@ -2172,7 +2172,7 @@
                   &.active {
                     position: relative;
                     // margin-bottom: 10px;
-                    background-color: #69c979;
+                    background-color: #009432;
                     border-radius: 12px;
 
                     &::after {

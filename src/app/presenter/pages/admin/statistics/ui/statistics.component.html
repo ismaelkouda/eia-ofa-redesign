@@ -2,7 +2,7 @@
   <div class="dashboard-header">
     <h1 class="dashboard-title">Vue générale Plateforme HRValue</h1>
     <div class="header-actions">
-      <div class="date-info">Date de maj : {{ currentDate | date: 'yyyy-MM-dd HH:mm' }}</div>
+      <div class="date-info">Mise à jour du : {{ currentDate | date: 'yyyy-MM-dd HH:mm' }}</div>
       <button class="refresh-btn" (click)="refreshData()" [disabled]="isLoading">
         <i class="fa fa-sync-alt" [class.fa-spin]="isLoading"></i>
       </button>

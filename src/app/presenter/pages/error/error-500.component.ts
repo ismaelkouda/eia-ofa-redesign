@@ -48,7 +48,7 @@ import { Title } from '@angular/platform-browser';
       }
 
       .back-home {
-        background-color: #69c979;
+        background-color: #009432;
         color: white;
         border: none;
         padding: 10px 25px;

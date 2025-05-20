@@ -1,12 +1,28 @@
+<ul class="nav nav-tabs sub-tabs mb-3 mt-3">
+  @for (category of categories; track category.id) {
+    <li class="nav-item">
+      <a
+        class="nav-link"
+        [class.active]="selectedCategory.id === category.id"
+        href="javascript:void(0);"
+        (click)="selectCategory(category)"
+      >
+        {{ category.libelle }}
+      </a>
+    </li>
+  }
+</ul>
+
 <app-action-buttons
   [buttons]="actionButtons"
   (actionTriggered)="onActionTriggered($event)"
 ></app-action-buttons>
+
 <div class="row mb-4 px-1">
   <div class="col d-flex justify-content-between align-items-center">
     <h2>
       <strong>
-        {{ title }}
+        {{ title }} /
         <span class="text-success">{{ objectives.length }}</span>
         [<span>
           {{ 'GENERAL.PAGE' | translate }}
@@ -19,6 +35,8 @@
     <app-search (search)="onSearch($event)"></app-search>
   </div>
 </div>
+
+<!-- 4. Tableau -->
 <app-table
   [columns]="columns"
   [data]="objectives"

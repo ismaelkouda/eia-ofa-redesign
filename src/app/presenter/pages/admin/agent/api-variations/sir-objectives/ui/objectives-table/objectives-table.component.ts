@@ -32,6 +32,17 @@ export class ObjectivesTableComponent implements OnInit {
   objectives: Objectif[] = [];
   columns: ColumnDefinition[] = [];
   globalFilterFields = ['name', 'description', 'deadline', 'created_at', 'updated_at', 'status'];
+  categories = [
+    { id: '1', libelle: 'HS3SQE' },
+    { id: '2', libelle: 'TECHNIQUE' },
+    { id: '3', libelle: 'COMMERCIAL' },
+    { id: '4', libelle: 'FINANCES' },
+    { id: '5', libelle: 'OBJECTIF(S) OPERATIONNELS LIES AUX POSTES' },
+    { id: '6', libelle: 'MANAGEMENT' },
+  ];
+
+  selectedCategory = this.categories[0];
+
   searchTerm: string = '';
   data: Pagination = {
     count: 50,
@@ -47,7 +58,7 @@ export class ObjectivesTableComponent implements OnInit {
   ngOnInit(): void {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
-    this.loadObjectives();
+    this.selectCategory(this.selectedCategory);
   }
 
   private initColumns(): ColumnDefinition[] {
@@ -63,35 +74,26 @@ export class ObjectivesTableComponent implements OnInit {
     this.searchTerm = term;
   }
 
-  private loadObjectives(): void {
+  selectCategory(category: any): void {
+    this.selectedCategory = category;
+    this.loadObjectivesByCategory(category.id);
+  }
+
+  loadObjectivesByCategory(categoryId: string): void {
     this.objectives = [
       {
         id: 1,
-        name: 'Optimiser la logistique',
-        description: 'Réduire les coûts',
-        deadline: '2025-10-01',
+        name: `Objectif A`,
+        description: `Objectif lié à la catégorie ${categoryId}`,
+        deadline: '2025-12-01',
         status: ObjectifStatus.EnCours,
       },
       {
         id: 2,
-        name: 'Améliorer la qualité',
-        description: 'Nouveau système qualité',
-        deadline: '2025-12-31',
+        name: `Objectif B`,
+        description: `Deuxième objectif pour ${categoryId}`,
+        deadline: '2025-11-10',
         status: ObjectifStatus.Termine,
-      },
-      {
-        id: 3,
-        name: 'Digitaliser les processus',
-        description: 'Mettre en place un outil de suivi',
-        deadline: '2025-09-15',
-        status: ObjectifStatus.EnCours,
-      },
-      {
-        id: 4,
-        name: 'Renforcer le support client',
-        description: 'Réduire les délais de traitement des tickets',
-        deadline: '2025-11-30',
-        status: ObjectifStatus.EnCours,
       },
     ];
   }
@@ -110,13 +112,18 @@ export class ObjectivesTableComponent implements OnInit {
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
       },
+      {
+        label: 'Télécharger fiche',
+        icon: 'pi pi-download',
+        styleClass: 'p-button-lg p-button-rounded p-button-secondary',
+        action: 'download-fiche',
+      },
     ];
   }
 
   onActionTriggered(action: string) {
     switch (action) {
       case 'refresh':
-        this.loadObjectives();
         break;
       case 'export-xls':
         this.exportService.exportToExcel(this.objectives, this.columns, 'Liste des formations');

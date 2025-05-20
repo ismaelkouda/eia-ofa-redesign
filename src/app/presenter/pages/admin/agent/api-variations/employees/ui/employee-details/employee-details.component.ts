@@ -15,7 +15,7 @@ export class EmployeeDetailsComponent implements OnInit {
   mainTabs = [
     { key: 'sir', label: 'Objectifs SIR 2025 (20)' },
     { key: 'structure', label: 'Objectifs de la structure (7)' },
-    { key: 'me', label: 'Mes objectifs actuels (3)' },
+    { key: 'me', label: 'Mon API (3)' },
   ];
 
   selectedMainTab = 'me';

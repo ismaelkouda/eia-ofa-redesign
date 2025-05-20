@@ -11,12 +11,12 @@ export const MENUAGENT: Menu[] = [
     active: true,
   },
   {
-    headTitle1: 'EXERCICES EN COURS',
+    headTitle1: 'EXERCICE EN COURS',
   },
   {
     id: 1,
     level: 1,
-    title: 'Déclinaisons API',
+    title: 'Déclinaison API',
     icon: 'calendar',
     type: 'sub',
     active: false,
