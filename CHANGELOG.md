@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.15](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.14...v0.0.15) (2025-05-20)
+
+
+### Bug Fixes
+
+* **statistics:** correct display of loader during API call ([38b4e56](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/38b4e565b924f67219f4996c1e8d7e3562f27050))
+
 ### [0.0.14](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.13...v0.0.14) (2025-05-19)
 
 
