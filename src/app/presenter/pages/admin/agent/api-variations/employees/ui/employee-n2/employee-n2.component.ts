@@ -9,8 +9,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ActionButton, ColumnDefinition, TableActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
-import { MOCK_N1_EVALUATIONS } from '../../../../../../../../mock/n1-evaluations.mock';
+import { MOCK_N1_EVALUATIONS } from '@mock/n1-evaluations.mock';
 import { FilterItem } from '@core/interfaces/filter';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-employee-n2',
@@ -98,6 +99,8 @@ export class EmployeeN2Component implements OnInit {
   employees: any = [];
   constructor(
     private title: Title,
+    private route: ActivatedRoute,
+    private router: Router,
     private exportService: ExportService,
   ) {
     this.title.setTitle(
@@ -203,7 +206,8 @@ export class EmployeeN2Component implements OnInit {
         icon: 'pi pi-eye',
         styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
         callback: (rowData: any) => {
-          console.log('Consulter :', rowData);
+          const matricule = rowData.matricule;
+          this.router.navigate(['details', matricule], { relativeTo: this.route });
         },
       },
       {

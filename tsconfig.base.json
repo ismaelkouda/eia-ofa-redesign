@@ -15,6 +15,7 @@
       "@components/*": ["src/app/presenter/components/*"],
       "@core/*": ["src/app/core/*"],
       "@data/*": ["src/app/data/*"],
+      "@mock/*": ["src/app/mock/*"],
       "@application/*": ["src/app/application/*"],
       "@domain/*": ["src/app/domain/*"],
       "@pages/*": ["src/app/presenter/pages/*"],

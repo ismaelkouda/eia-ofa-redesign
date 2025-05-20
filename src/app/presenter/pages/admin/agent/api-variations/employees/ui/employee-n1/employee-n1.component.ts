@@ -9,7 +9,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ActionButton, ColumnDefinition, TableActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
-import { MOCK_N1_EVALUATIONS } from '../../../../../../../../mock/n1-evaluations.mock';
+import { MOCK_N1_EVALUATIONS } from '@mock/n1-evaluations.mock';
 import { FilterItem } from '@core/interfaces/filter';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -207,7 +207,6 @@ export class EmployeeN1Component implements OnInit {
         styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
         callback: (rowData: any) => {
           const matricule = rowData.matricule;
-          const type = this.route.snapshot.paramMap.get('type');
           this.router.navigate(['details', matricule], { relativeTo: this.route });
         },
       },

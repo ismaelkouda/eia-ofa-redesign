@@ -1,1 +1,71 @@
-<p>employee-details works!</p>
+<div class="container-fluid">
+  <div class="card employee-card">
+    <div class="card-header">
+      <div class="header-content d-flex justify-content-between align-items-center">
+        <h2 class="module-title">
+          Détails de l'employé <span class="text-success">{{ employee?.fullName }}</span> [{{
+            employee?.matricule
+          }}]
+        </h2>
+
+        <button class="btn btn-danger btn-sm" (click)="goBack()">
+          <i class="pi pi-times"></i> Fermer
+        </button>
+      </div>
+
+      <div class="card-body">
+        <div class="employee-me-tabs">
+          <!-- Onglets principaux -->
+          <ul class="nav nav-tabs main-tabs mb-4">
+            @for (tab of mainTabs; track tab.key) {
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  [class.active]="selectedMainTab === tab.key"
+                  (click)="selectMainTab(tab.key)"
+                  href="javascript:void(0);"
+                >
+                  {{ tab.label }}
+                </a>
+              </li>
+            }
+          </ul>
+
+          <!-- Objectifs SIR -->
+          @if (selectedMainTab === 'sir') {
+            <app-objectives-table [title]="'LISTE DES OBJECTIFS SIR 2025'"> </app-objectives-table>
+          }
+
+          <!-- Objectifs Structure -->
+          @if (selectedMainTab === 'structure') {
+            <app-objectives-table [title]="'LISTE DES OBJECTIFS DE LA STRUCTURE'">
+            </app-objectives-table>
+          }
+
+          <!-- Mes objectifs actuels -->
+          @if (selectedMainTab === 'me') {
+            <!-- Sous-onglets de catégorie -->
+            <ul class="nav nav-tabs sub-tabs mb-3">
+              @for (category of categories; track category.id) {
+                <li class="nav-item">
+                  <a
+                    class="nav-link"
+                    [class.active]="selectedCategory?.id === category.id"
+                    (click)="selectCategory(category)"
+                    href="javascript:void(0);"
+                  >
+                    {{ category.libelle }}
+                  </a>
+                </li>
+              }
+            </ul>
+
+            <br />
+            <app-objectives-table [title]="'LISTE ' + selectedCategory.libelle">
+            </app-objectives-table>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

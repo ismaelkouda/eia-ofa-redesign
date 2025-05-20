@@ -1,12 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { ObjectiveCardComponent } from '@components/objectives-card/objectives-card.component';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
 
 @Component({
   selector: 'app-employee-me',
   standalone: true,
-  imports: [ObjectiveCardComponent, ObjectivesTableComponent],
+  imports: [ObjectivesTableComponent],
   templateUrl: './employee-me.component.html',
   styleUrl: './employee-me.component.scss',
 })
