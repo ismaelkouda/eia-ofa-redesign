@@ -142,7 +142,10 @@ export class EmployeeListComponent implements OnInit {
     }));
 
     this.initFilterItems();
-    this.tableTitle = this.mapTableTitle(this.type);
+    this.route.paramMap.subscribe((params) => {
+      this.type = params.get('type') || '';
+      this.tableTitle = this.mapTableTitle(this.type);
+    });
   }
 
   mapTableTitle(type: string): string {
