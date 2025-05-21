@@ -69,5 +69,17 @@
 }
 
 .planified-row {
-  background-color: #fffde7; // jaune très clair
+  background-color: #fffde7;
+}
+
+.planification-color-box {
+  width: 16px;
+  height: 16px;
+  background-color: #fffde7;
+  border-radius: 3px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+}
+
+.legend-planification {
+  font-size: 0.875rem;
 }

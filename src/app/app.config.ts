@@ -15,10 +15,14 @@ import { CustomRouteReuseStrategy } from './shared/utils/custom-route-reuse-stra
 import { AuthInterceptor } from '@core/services/auth.interceptor';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../environments/environment';
+import localeFr from '@angular/common/locales/fr';
+import { registerLocaleData } from '@angular/common';
 
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
+
+registerLocaleData(localeFr);
 
 export const appConfig: ApplicationConfig = {
   providers: [

@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { formatDate } from '@angular/common';
 
 @Component({
   selector: 'app-planification-dialog',
@@ -6,10 +7,28 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   templateUrl: './planification-dialog.component.html',
   styleUrl: './planification-dialog.component.scss',
 })
-export class PlanificationDialogComponent {
+export class PlanificationDialogComponent implements OnInit {
   @Input() visible = false;
-  @Input() date = '';
+  @Input() date: string = '';
   @Output() close = new EventEmitter<void>();
+
+  formattedDate = '';
+
+  ngOnInit(): void {
+    this.formatPlanificationDate();
+  }
+
+  ngOnChanges(): void {
+    this.formatPlanificationDate();
+  }
+
+  formatPlanificationDate() {
+    if (this.date && !isNaN(Date.parse(this.date))) {
+      this.formattedDate = formatDate(this.date, 'EEEE dd MMMM yyyy à HH:mm:ss', 'fr');
+    } else {
+      this.formattedDate = 'Date invalide';
+    }
+  }
 
   closeDialog() {
     this.close.emit();

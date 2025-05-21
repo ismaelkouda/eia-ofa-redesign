@@ -179,9 +179,9 @@
   }
 </p-table>
 
-<div class="d-flex align-items-center gap-2 mt-2 text-muted fs-sm">
-  <div style="width: 16px; height: 16px; background-color: #fffde7; border-radius: 3px"></div>
-  <span style="font-weight: 800">Ligne planifiée</span>
+<div class="legend-planification d-flex align-items-center gap-2 mt-2 text-muted fs-sm">
+  <div class="planification-color-box"></div>
+  <span class="fw-bold">Ligne planifiée</span>
 </div>
 
 <app-planification-dialog [visible]="showDialog" [date]="selectedDate" (close)="onCloseDialog()" />
