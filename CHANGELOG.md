@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.25](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.24...v0.0.25) (2025-05-21)
+
+
+### Features
+
+* **modal:** create planification modal with [@if](https://gitlab.imako.digital:2222/if) block, ngModel and responsive styling ([ff590ab](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/ff590ab880cfd23d541c8c244f269cd24ec15bbb))
+
 ### [0.0.24](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.23...v0.0.24) (2025-05-21)
 
 ### [0.0.23](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.22...v0.0.23) (2025-05-21)
