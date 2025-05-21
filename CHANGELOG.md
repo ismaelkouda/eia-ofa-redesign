@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.22](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.21...v0.0.22) (2025-05-21)
+
+
+### Features
+
+* **employee-list:** make table title dynamic based on employee type (N-1, N-2, collaborators) ([2eea2a6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2eea2a63befe508d45a3f5113c6fd8580c7a343f))
+* **employee-list:** make table title dynamic based on employee type (N-1, N-2, collaborators) ([238c2ba](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/238c2baca268ec72d167628e588d6454bf9a83e8))
+* **employee-list:** set dynamic document title based on employee type ([fcf12a8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/fcf12a8375e1e36105ed129eb052a64b1e70a0b8))
+
+
+### Bug Fixes
+
+* **employee-list:** react to route param change to update table title and content instantly ([4f27f05](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4f27f0502c54b32abc3175f684904e1cd4bb4389))
+
 ### [0.0.21](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.20...v0.0.21) (2025-05-21)
 
 ### [0.0.20](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.19...v0.0.20) (2025-05-21)
