@@ -46,24 +46,16 @@
   </ng-template>
 
   <ng-template pTemplate="body" let-row let-i="rowIndex">
-    <tr>
+    <tr
+      [ngClass]="{ 'planified-row': row['is_planified'] }"
+      (click)="onRowClick(row)"
+      style="cursor: pointer"
+      [attr.title]="row['is_planified'] ? 'Planifiée le ' + row['date_planification'] : null"
+    >
       <td *ngIf="showEmptyMessage" class="empty-message" [attr.colspan]="columns.length + 1">
         AUCUNE DONNEE
       </td>
-      <td class="text-center d-flex align-items-center justify-content-center gap-2">
-        <span>{{ i + 1 }}</span>
-
-        <button
-          *ngIf="row['is_planified']"
-          class="btn btn-sm p-0 border-0 bg-transparent"
-          placement="top"
-          [ngbTooltip]="'Planifié le ' + row['date_planification']"
-          tooltipClass="custom-tooltip"
-          style="cursor: pointer"
-        >
-          <i class="pi pi-calendar" style="color: #ff9800; font-size: 1rem"></i>
-        </button>
-      </td>
+      <td class="text-center">{{ i + 1 }}</td>
 
       <td
         *ngFor="let col of columns"
@@ -186,3 +178,10 @@
     </ng-template>
   }
 </p-table>
+
+<div class="d-flex align-items-center gap-2 mt-2 text-muted fs-sm">
+  <div style="width: 16px; height: 16px; background-color: #fffde7; border-radius: 3px"></div>
+  <span style="font-weight: 800">Ligne planifiée</span>
+</div>
+
+<app-planification-dialog [visible]="showDialog" [date]="selectedDate" (close)="onCloseDialog()" />

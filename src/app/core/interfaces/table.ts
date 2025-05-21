@@ -6,6 +6,7 @@ export interface ColumnDefinition {
   centerAlign?: boolean;
   isButton?: boolean;
   isDoubleButton?: boolean;
+  displayWithPlanification?: boolean;
   alert?: string;
   textMd?: boolean;
   viewFunction?: (data: any) => void;

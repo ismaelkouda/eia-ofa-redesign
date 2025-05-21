@@ -16,6 +16,7 @@ import { Pagination } from '@core/interfaces/pagination';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { ColumnDefinition } from '@core/interfaces/table';
 import { EmptyDataComponent } from '../empty-data/empty-data.component';
+import { PlanificationDialogComponent } from '@components/table/planification-dialog/planification-dialog.component';
 
 interface TableActionButton {
   label: string;
@@ -37,6 +38,7 @@ interface TableActionButton {
     PaginationComponent,
     NgbTooltipModule,
     EmptyDataComponent,
+    PlanificationDialogComponent,
   ],
   styleUrls: ['./table.component.scss'],
 })
@@ -62,7 +64,8 @@ export class TableComponent implements OnChanges {
   @Input() callbackFunction!: (data: any) => void;
   showEmptyMessage: boolean = false;
   filteredData: any[] = [];
-
+  showDialog = false;
+  selectedDate = '';
   constructor(private cdr: ChangeDetectorRef) {}
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -119,5 +122,16 @@ export class TableComponent implements OnChanges {
   containsValue(value: string): boolean {
     if (value.includes('matricule')) return true;
     return false;
+  }
+
+  onRowClick(row: any): void {
+    if (row['is_planified']) {
+      this.selectedDate = row['date_planification'];
+      this.showDialog = true;
+    }
+  }
+
+  onCloseDialog(): void {
+    this.showDialog = false;
   }
 }
