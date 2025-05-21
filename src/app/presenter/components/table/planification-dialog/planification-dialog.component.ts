@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges } from '@angular/core';
 import { formatDate } from '@angular/common';
 
 @Component({
@@ -7,7 +7,7 @@ import { formatDate } from '@angular/common';
   templateUrl: './planification-dialog.component.html',
   styleUrl: './planification-dialog.component.scss',
 })
-export class PlanificationDialogComponent implements OnInit {
+export class PlanificationDialogComponent implements OnInit, OnChanges {
   @Input() visible = false;
   @Input() date: string = '';
   @Output() close = new EventEmitter<void>();
