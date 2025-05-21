@@ -7,7 +7,11 @@
     </div>
 
     <div class="card-body">
-      <app-employee-list *ngIf="type !== 'me'" [type]="type" />
+      @if (type === 'me') {
+        <app-employee-me />
+      } @else {
+        <app-employee-list [type]="type" />
+      }
     </div>
   </div>
 </div>

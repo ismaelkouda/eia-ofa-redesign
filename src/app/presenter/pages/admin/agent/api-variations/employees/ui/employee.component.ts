@@ -3,13 +3,14 @@ import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { EmployeeMeComponent } from '@pages/admin/agent/api-variations/employees/ui/employee-me/employee-me.component';
 
 @Component({
   selector: 'app-employee',
   standalone: true,
   templateUrl: './employee.component.html',
   styleUrls: ['./employee.component.scss'],
-  imports: [CommonModule, TranslateModule, EmployeeListComponent],
+  imports: [CommonModule, TranslateModule, EmployeeListComponent, EmployeeMeComponent],
 })
 export class EmployeeComponent implements OnInit {
   public type: string;
