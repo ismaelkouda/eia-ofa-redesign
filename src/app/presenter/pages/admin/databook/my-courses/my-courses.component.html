@@ -7,31 +7,24 @@
     </div>
 
     <div class="card-body">
-      <app-filter
-        [items]="filterItems"
-        (actionTriggered)="onFilter()"
-      ></app-filter>
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
       <hr />
       <app-action-buttons
         [buttons]="actionButtons"
         (actionTriggered)="onActionTriggered($event)"
       ></app-action-buttons>
       <div class="row mb-4 px-1">
-        <div
-          class="col d-flex justify-content-between align-items-center"
-        >
+        <div class="col d-flex justify-content-between align-items-center">
           <h2>
             <strong>
               Liste de mes formations
               <span class="text-success">{{ courses.length }}</span>
               [<span>
-                          {{ 'GENERAL.PAGE' | translate }}
-              <span class="text-success">{{
-                  data.currentPage
-                }}</span>
-              {{ 'GENERAL.OF_TOTAL' | translate }}
-              {{ data.lastPage }} </span
-            >]
+                {{ 'GENERAL.PAGE' | translate }}
+                <span class="text-success">{{ data.currentPage }}</span>
+                {{ 'GENERAL.OF_TOTAL' | translate }}
+                {{ data.lastPage }} </span
+              >]
             </strong>
           </h2>
           <app-search (search)="onSearch($event)"></app-search>
@@ -42,7 +35,6 @@
         [data]="courses"
         [totalRecords]="courses.length"
         [filterTerm]="searchTerm"
-        [actionButtons]="actionButtonsTable"
         [paginationItems]="data"
         [globalFilterFields]="globalFilterFields"
         widthColumnAction="190"

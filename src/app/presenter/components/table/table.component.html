@@ -50,7 +50,6 @@
       [ngClass]="{ 'planified-row': row['is_planified'] }"
       (click)="onRowClick(row)"
       style="cursor: pointer"
-      [attr.title]="row['is_planified'] ? 'Planifiée le ' + row['date_planification'] : null"
     >
       <td *ngIf="showEmptyMessage" class="empty-message" [attr.colspan]="columns.length + 1">
         AUCUNE DONNEE
@@ -148,7 +147,7 @@
             [icon]="button.icon"
             [label]="button.label"
             [class]="button.styleClass"
-            (click)="button.callback(row)"
+            (click)="onButtonClick($event, button, row)"
           ></button>
         </ng-container>
       </td>

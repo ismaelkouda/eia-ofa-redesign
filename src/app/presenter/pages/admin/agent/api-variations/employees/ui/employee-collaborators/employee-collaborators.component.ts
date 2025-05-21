@@ -95,7 +95,6 @@ export class EmployeeCollaboratorsComponent implements OnInit {
   };
   filterItems: FilterItem[] = [];
   actionButtons: ActionButton[];
-  actionButtonsTable: TableActionButton[];
   employees: any = [];
   constructor(
     private title: Title,
@@ -111,7 +110,6 @@ export class EmployeeCollaboratorsComponent implements OnInit {
   ngOnInit() {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
-    this.actionButtonsTable = this.initActionButtonsTable();
     this.employees = MOCK_N1_EVALUATIONS.map((item, index) => ({
       ...item,
       index: index + 1,
@@ -195,28 +193,6 @@ export class EmployeeCollaboratorsComponent implements OnInit {
         icon: 'pi pi-file-excel',
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
-      },
-    ];
-  }
-
-  private initActionButtonsTable(): TableActionButton[] {
-    return [
-      {
-        label: '',
-        icon: 'pi pi-eye',
-        styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
-        callback: (rowData: any) => {
-          const matricule = rowData.matricule;
-          this.router.navigate(['details', matricule], { relativeTo: this.route });
-        },
-      },
-      {
-        label: '',
-        icon: 'pi pi-pencil',
-        styleClass: 'p-button btn-light text-dark p-button-sm p-button-rounded',
-        callback: (rowData: any) => {
-          console.log('Modifier :', rowData);
-        },
       },
     ];
   }

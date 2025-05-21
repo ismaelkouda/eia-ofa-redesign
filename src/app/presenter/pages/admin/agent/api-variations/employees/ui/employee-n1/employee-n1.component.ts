@@ -12,6 +12,7 @@ import { ExportService } from '@core/services/export.service';
 import { MOCK_N1_EVALUATIONS } from '@mock/n1-evaluations.mock';
 import { FilterItem } from '@core/interfaces/filter';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 
 @Component({
   selector: 'app-employee-n1',
@@ -120,6 +121,7 @@ export class EmployeeN1Component implements OnInit {
     private title: Title,
     private route: ActivatedRoute,
     private exportService: ExportService,
+    private actionResolver: ActionResolverService,
     private router: Router,
   ) {
     this.title.setTitle(
@@ -134,7 +136,7 @@ export class EmployeeN1Component implements OnInit {
     this.employees = MOCK_N1_EVALUATIONS.map((item, index) => ({
       ...item,
       index: index + 1,
-      actions: this.getActionsByStatut(item),
+      actions: this.actionResolver.getActionsByStatutAndRole(item, this.currentUserRole),
     }));
 
     this.initFilterItems();

@@ -13,13 +13,13 @@ import { FilterItem } from '@core/interfaces/filter';
 
 interface Course {
   id: number;
-  year: string;           // ANNEE
-  type: string;           // TYPE FORMATION
-  title: string;          // INTITULE FORMATION
-  location?: string;      // LIEU FORMATION
-  startDate: string;      // DATE DEBUT
-  endDate: string;        // DATE FIN
-  status: 'effectué' | 'En cours' | 'Planifié' | 'Annulé';  // Statut de la formation
+  year: string; // ANNEE
+  type: string; // TYPE FORMATION
+  title: string; // INTITULE FORMATION
+  location?: string; // LIEU FORMATION
+  startDate: string; // DATE DEBUT
+  endDate: string; // DATE FIN
+  status: 'effectué' | 'En cours' | 'Planifié' | 'Annulé'; // Statut de la formation
 }
 
 @Component({
@@ -57,15 +57,13 @@ export class MyCoursesComponent implements OnInit {
   ngOnInit(): void {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
-    this.actionButtonsTable = this.initActionButtonsTable();
 
     this.initFilterItems();
     // Charger les données fictives
     this.loadCourses();
-
   }
 
-  onFilter(){}
+  onFilter() {}
 
   private initColumns(): ColumnDefinition[] {
     return [
@@ -113,12 +111,8 @@ export class MyCoursesComponent implements OnInit {
         type: 'dropdown',
         placeholder: 'Sélectionner',
         labelText: 'Type formation',
-      }
+      },
     ];
-  }
-
-  private initActionButtonsTable() {
-    return [];
   }
 
   loadCourses(): void {
@@ -127,31 +121,31 @@ export class MyCoursesComponent implements OnInit {
         id: 1,
         year: '2023',
         type: 'FORMATION LOCALE',
-        title: 'FORM. A L\' IDENTIF. DES AES DS LE CADRE DE L\'ANALYSE ENVIRO',
+        title: "FORM. A L' IDENTIF. DES AES DS LE CADRE DE L'ANALYSE ENVIRO",
         location: '2D CONSULTING',
         startDate: '2023-11-06',
         endDate: '2023-11-07',
-        status: 'effectué'
+        status: 'effectué',
       },
       {
         id: 2,
         year: '2023',
         type: 'FORMATION LOCALE',
-        title: 'FORM. A L\' IDENTIF. DES AES DS LE CADRE DE L\'ANALYSE ENVIRO',
+        title: "FORM. A L' IDENTIF. DES AES DS LE CADRE DE L'ANALYSE ENVIRO",
         location: '2D CONSULTING',
         startDate: '2023-11-06',
         endDate: '2023-11-07',
-        status: 'effectué'
+        status: 'effectué',
       },
       {
         id: 3,
         year: '2023',
-        type: 'FORMATION A L\'ETRANGER',
+        type: "FORMATION A L'ETRANGER",
         title: 'Mise à jour des process /matrice des risques et opportunités',
         location: '',
         startDate: '2023-05-23',
         endDate: '2023-06-15',
-        status: 'effectué'
+        status: 'effectué',
       },
       {
         id: 4,
@@ -161,17 +155,17 @@ export class MyCoursesComponent implements OnInit {
         location: 'CIAGE',
         startDate: '2022-09-27',
         endDate: '2022-09-30',
-        status: 'effectué'
+        status: 'effectué',
       },
       {
         id: 5,
         year: '2022',
-        type: 'FORMATION A L\'ETRANGER',
+        type: "FORMATION A L'ETRANGER",
         title: 'ETHIQUE DANS UN CONTEXTE DE GOUVERNANCE',
         location: 'EXPERT INTERNATIONAL',
         startDate: '2022-09-07',
         endDate: '2022-09-07',
-        status: 'effectué'
+        status: 'effectué',
       },
       {
         id: 6,
@@ -181,7 +175,7 @@ export class MyCoursesComponent implements OnInit {
         location: 'CONSEILS PLUS',
         startDate: '2022-03-09',
         endDate: '2022-03-09',
-        status: 'effectué'
+        status: 'effectué',
       },
       {
         id: 7,
@@ -191,18 +185,18 @@ export class MyCoursesComponent implements OnInit {
         location: 'INSTITUT DE MANAGEMENT',
         startDate: '2024-05-15',
         endDate: '2024-06-30',
-        status: 'Annulé'
+        status: 'Annulé',
       },
       {
         id: 8,
         year: '2024',
-        type: 'FORMATION A L\'ETRANGER',
+        type: "FORMATION A L'ETRANGER",
         title: 'INTELLIGENCE ARTIFICIELLE POUR MANAGERS',
         location: 'DIGITAL ACADEMY',
         startDate: '2024-03-01',
         endDate: '2024-04-15',
-        status: 'Annulé'
-      }
+        status: 'Annulé',
+      },
     ];
   }
 
@@ -216,13 +210,10 @@ export class MyCoursesComponent implements OnInit {
         this.loadCourses();
         break;
       case 'export-xls':
-        this.exportService.exportToExcel(this.courses, this.columns,
-          'Liste des formations');
+        this.exportService.exportToExcel(this.courses, this.columns, 'Liste des formations');
         break;
       case 'export':
         break;
     }
   }
-
-
 }

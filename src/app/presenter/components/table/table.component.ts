@@ -17,6 +17,7 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { ColumnDefinition } from '@core/interfaces/table';
 import { EmptyDataComponent } from '../empty-data/empty-data.component';
 import { PlanificationDialogComponent } from '@components/table/planification-dialog/planification-dialog.component';
+import { DropdownModule } from 'primeng/dropdown';
 
 interface TableActionButton {
   label: string;
@@ -34,6 +35,7 @@ interface TableActionButton {
     CommonModule,
     TableModule,
     ButtonModule,
+    DropdownModule,
     BadgeComponent,
     PaginationComponent,
     NgbTooltipModule,
@@ -90,6 +92,11 @@ export class TableComponent implements OnChanges {
 
   onCurrentPageChange(currentPage: number) {
     this.currentPageChange.emit(currentPage);
+  }
+
+  onButtonClick(event: MouseEvent, button: any, row: any): void {
+    event.stopPropagation();
+    button.callback?.(row);
   }
 
   onSelect(event: any) {

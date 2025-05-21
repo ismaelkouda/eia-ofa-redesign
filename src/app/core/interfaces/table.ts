@@ -26,7 +26,8 @@ export interface ActionButton {
 
 export interface TableActionButton {
   label: string;
-  icon: string;
-  styleClass: string;
-  callback: (rowData: any) => void;
+  icon?: string;
+  styleClass?: string;
+  tooltipLabel?: string;
+  callback: (row?: any) => void | Promise<any>;
 }
