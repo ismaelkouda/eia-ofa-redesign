@@ -8,6 +8,8 @@ export interface N1Evaluation {
   categorie: string;
   classification: string;
   statut: 'initialisé' | 'fixé' | 'revu' | 'accepté' | 'validé' | 'approuvé';
+  is_planified: boolean;
+  date_planification?: string;
 }
 
 export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
@@ -20,6 +22,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     categorie: '13C',
     classification: 'IC',
     statut: 'initialisé',
+    is_planified: false,
   },
   {
     id: 2,
@@ -30,6 +33,8 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     categorie: '16C',
     classification: 'IC',
     statut: 'fixé',
+    is_planified: true,
+    date_planification: '2025-06-01 10:00:00',
   },
   {
     id: 3,
@@ -40,6 +45,8 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     categorie: '16A',
     classification: 'IC',
     statut: 'revu',
+    is_planified: true,
+    date_planification: '2025-06-02 09:00:00',
   },
   {
     id: 4,
@@ -50,6 +57,8 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     categorie: '12A',
     classification: 'AM',
     statut: 'accepté',
+    is_planified: true,
+    date_planification: '2025-06-03 14:30:00',
   },
   {
     id: 5,
@@ -60,6 +69,8 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     categorie: '15C',
     classification: 'IC',
     statut: 'validé',
+    is_planified: true,
+    date_planification: '2025-06-05 11:00:00',
   },
   {
     id: 6,
@@ -70,6 +81,8 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     categorie: '15C',
     classification: 'IC',
     statut: 'approuvé',
+    is_planified: true,
+    date_planification: '2025-06-06 16:00:00',
   },
   {
     id: 7,
@@ -80,5 +93,6 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     categorie: '15C',
     classification: 'IC',
     statut: 'validé',
+    is_planified: false,
   },
 ];
