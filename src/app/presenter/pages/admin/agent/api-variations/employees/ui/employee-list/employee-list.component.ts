@@ -144,6 +144,7 @@ export class EmployeeListComponent implements OnInit {
     this.initFilterItems();
     this.route.paramMap.subscribe((params) => {
       this.type = params.get('type') || '';
+      this.setDocumentTitle(this.type);
       this.tableTitle = this.mapTableTitle(this.type);
     });
   }
@@ -159,6 +160,28 @@ export class EmployeeListComponent implements OnInit {
       default:
         return 'Liste des employés';
     }
+  }
+
+  private setDocumentTitle(type: string): void {
+    const base =
+      "HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.";
+    let prefix = '';
+
+    switch (type) {
+      case 'n1':
+        prefix = 'Mes N-1';
+        break;
+      case 'n2':
+        prefix = 'Mes N-2';
+        break;
+      case 'all-my-collaborators':
+        prefix = 'Tous mes collaborateurs';
+        break;
+      default:
+        prefix = 'Employés';
+    }
+
+    this.title.setTitle(`${prefix} - ${base}`);
   }
 
   private initFilterItems() {
