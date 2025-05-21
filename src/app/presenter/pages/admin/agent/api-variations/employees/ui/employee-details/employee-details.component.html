@@ -44,23 +44,6 @@
 
           <!-- Mes objectifs actuels -->
           @if (selectedMainTab === 'me') {
-            <!-- Sous-onglets de catégorie -->
-            <ul class="nav nav-tabs sub-tabs mb-3">
-              @for (category of categories; track category.id) {
-                <li class="nav-item">
-                  <a
-                    class="nav-link"
-                    [class.active]="selectedCategory?.id === category.id"
-                    (click)="selectCategory(category)"
-                    href="javascript:void(0);"
-                  >
-                    {{ category.libelle }}
-                  </a>
-                </li>
-              }
-            </ul>
-
-            <br />
             <app-objectives-table [title]="'LISTE ' + selectedCategory.libelle">
             </app-objectives-table>
           }
