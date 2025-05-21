@@ -13,7 +13,7 @@ export enum Status {
 export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.ACTIF]: { color: 'green', label: 'Actif' },
   [Status.CLOTURE]: { color: 'gray', label: 'Clôturé' },
-  [Status.ACCEPTE]: { color: '#00cba9', label: 'Accepté' },
+  [Status.ACCEPTE]: { color: '#048C04', label: 'Accepté' },
   [Status.INCONNU]: { color: 'red', label: 'Inconnu' },
 
   [Status.INITIALISE]: {
