@@ -7,7 +7,7 @@ export interface N1Evaluation {
   structure: string;
   categorie: string;
   classification: string;
-  statut: 'planifié' | 'accepté' | 'démarré';
+  statut: 'initialisé' | 'fixé' | 'revu' | 'accepté' | 'validé' | 'approuvé';
 }
 
 export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
@@ -19,7 +19,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     structure: 'DRHA',
     categorie: '13C',
     classification: 'IC',
-    statut: 'planifié',
+    statut: 'initialisé',
   },
   {
     id: 2,
@@ -29,7 +29,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     structure: 'DRHA',
     categorie: '16C',
     classification: 'IC',
-    statut: 'planifié',
+    statut: 'fixé',
   },
   {
     id: 3,
@@ -39,7 +39,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     structure: 'DRHA',
     categorie: '16A',
     classification: 'IC',
-    statut: 'accepté',
+    statut: 'revu',
   },
   {
     id: 4,
@@ -49,7 +49,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     structure: 'DRHA',
     categorie: '12A',
     classification: 'AM',
-    statut: 'planifié',
+    statut: 'accepté',
   },
   {
     id: 5,
@@ -59,7 +59,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     structure: 'FORM',
     categorie: '15C',
     classification: 'IC',
-    statut: 'démarré',
+    statut: 'validé',
   },
   {
     id: 6,
@@ -69,7 +69,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     structure: 'PVCH',
     categorie: '15C',
     classification: 'IC',
-    statut: 'planifié',
+    statut: 'approuvé',
   },
   {
     id: 7,
@@ -79,6 +79,6 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     structure: 'PGCH',
     categorie: '15C',
     classification: 'IC',
-    statut: 'accepté',
+    statut: 'validé',
   },
 ];
