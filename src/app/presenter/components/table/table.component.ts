@@ -5,7 +5,6 @@ import {
   EventEmitter,
   Input,
   OnChanges,
-  OnInit,
   Output,
   SimpleChanges,
 } from '@angular/core';
@@ -41,7 +40,7 @@ interface TableActionButton {
   ],
   styleUrls: ['./table.component.scss'],
 })
-export class TableComponent implements OnChanges, OnInit {
+export class TableComponent implements OnChanges {
   @Input() columns: ColumnDefinition[] = [];
   @Input() data: any[] = [];
   @Input() totalRecords: number = 0;
@@ -72,8 +71,6 @@ export class TableComponent implements OnChanges, OnInit {
       this.cdr.detectChanges();
     }
   }
-
-  ngOnInit(): void {}
 
   triggerFunction(data: any) {
     if (this.callbackFunction) {

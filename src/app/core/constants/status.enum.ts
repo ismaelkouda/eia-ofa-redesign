@@ -16,9 +16,12 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.ACCEPTE]: { color: '#00cba9', label: 'Accepté' },
   [Status.INCONNU]: { color: 'red', label: 'Inconnu' },
 
-  [Status.INITIALISE]: { color: '#e0e0e0', label: 'Initialisé' },
+  [Status.INITIALISE]: {
+    color: '#2d3436',
+    label: 'Initialisé',
+  },
   [Status.FIXE]: { color: '#42a5f5', label: 'Fixé' },
   [Status.REVU]: { color: '#5c6bc0', label: 'Revu' },
   [Status.VALIDE]: { color: '#00936e', label: 'Validé' },
-  [Status.APPROUVE]: { color: '#ff3c00', label: 'Approuvé' },
+  [Status.APPROUVE]: { color: '#673ab7', label: 'Approuvé' },
 };
