@@ -4,17 +4,25 @@ import { CommonModule } from '@angular/common';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { EmployeeMeComponent } from '@pages/admin/agent/api-variations/employees/ui/employee-me/employee-me.component';
+import { EvaluationStepperComponent } from '@pages/admin/agent/api-variations/employees/ui/evaluation-stepper/evaluation-stepper.component';
 
 @Component({
   selector: 'app-employee',
   standalone: true,
   templateUrl: './employee.component.html',
   styleUrls: ['./employee.component.scss'],
-  imports: [CommonModule, TranslateModule, EmployeeListComponent, EmployeeMeComponent],
+  imports: [
+    CommonModule,
+    TranslateModule,
+    EmployeeListComponent,
+    EmployeeMeComponent,
+    EvaluationStepperComponent,
+  ],
 })
 export class EmployeeComponent implements OnInit {
   public type: string;
   public sectionTitle: string;
+  currentStep: string = '';
 
   constructor(private route: ActivatedRoute) {}
 
@@ -23,6 +31,10 @@ export class EmployeeComponent implements OnInit {
       this.type = params.get('type') || '';
       this.sectionTitle = this.mapTitle(this.type);
     });
+
+    if (this.type === 'me') {
+      this.currentStep = 'revu';
+    }
   }
 
   private mapTitle(type: string): string {

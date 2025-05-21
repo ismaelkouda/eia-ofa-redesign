@@ -3,6 +3,10 @@
     <div class="card-header">
       <div class="header-content">
         <h2 class="module-title">{{ sectionTitle }}</h2>
+
+        @if (type === 'me') {
+          <app-evaluation-stepper [activeStep]="currentStep" />
+        }
       </div>
     </div>
 
