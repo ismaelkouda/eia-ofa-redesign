@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.20](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.19...v0.0.20) (2025-05-21)
+
+
+### Features
+
+* **table:** add calendar icon with tooltip for planified rows ([602e697](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/602e6974773912bc441667d2199676b2afbbe134))
+
+
+### Bug Fixes
+
+* **dialog:** prevent crash when planification date is empty or invalid ([396a9b0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/396a9b0dd6652bd9503dcb90cb3745e5ad94e054))
+
 ### [0.0.19](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.18...v0.0.19) (2025-05-21)
 
 
