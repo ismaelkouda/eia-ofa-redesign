@@ -32,11 +32,7 @@
         </th>
       }
       <th
-        *ngIf="
-          actionButtons.length > 0 ||
-          (data.length > 0 && data[0]?.actions) ||
-          addAction
-        "
+        *ngIf="actionButtons.length > 0 || (data.length > 0 && data[0]?.actions) || addAction"
         [hidden]="checkboxExist"
         class="text-center"
         [style.width]="widthColumnAction && widthColumnAction + 'px'"
@@ -51,14 +47,23 @@
 
   <ng-template pTemplate="body" let-row let-i="rowIndex">
     <tr>
-      <td
-        *ngIf="showEmptyMessage"
-        class="empty-message"
-        [attr.colspan]="columns.length + 1"
-      >
+      <td *ngIf="showEmptyMessage" class="empty-message" [attr.colspan]="columns.length + 1">
         AUCUNE DONNEE
       </td>
-      <td class="text-center">{{ i + 1 }}</td>
+      <td class="text-center d-flex align-items-center justify-content-center gap-2">
+        <span>{{ i + 1 }}</span>
+
+        <button
+          *ngIf="row['is_planified']"
+          class="btn btn-sm p-0 border-0 bg-transparent"
+          placement="top"
+          [ngbTooltip]="'Planifié le ' + row['date_planification']"
+          tooltipClass="custom-tooltip"
+          style="cursor: pointer"
+        >
+          <i class="pi pi-calendar" style="color: #ff9800; font-size: 1rem"></i>
+        </button>
+      </td>
 
       <td
         *ngFor="let col of columns"
@@ -96,20 +101,11 @@
         <app-badge *ngIf="col.isBadge" [status]="row[col.field]"></app-badge>
         <span
           class="alerte bg-danger"
-          *ngIf="
-            stateEffectiveCo &&
-            row['declencheur'] == col.alert &&
-            row['alerte'] == 'oui'
-          "
+          *ngIf="stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui'"
         >
           {{ row[col.field] }}
         </span>
-        <ng-container
-          *ngIf="
-            col.displayFields && col.displayFields.length;
-            else singleField
-          "
-        >
+        <ng-container *ngIf="col.displayFields && col.displayFields.length; else singleField">
           <span *ngFor="let field of col.displayFields; let last = last">
             @if (getNestedValue(row, field) != null) {
               @if (containsValue(field)) {
@@ -126,9 +122,7 @@
               col.isBadge ||
               col.isButton ||
               col.isDoubleButton ||
-              (stateEffectiveCo &&
-                row['declencheur'] == col.alert &&
-                row['alerte'] == 'oui')
+              (stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui')
             "
           >
             {{ getFormattedValue(row, col) }}
