@@ -115,6 +115,7 @@ export class EmployeeN1Component implements OnInit {
   actionButtons: ActionButton[];
   actionButtonsTable: TableActionButton[];
   employees: any = [];
+  currentUserRole = 'N+1';
   constructor(
     private title: Title,
     private route: ActivatedRoute,
@@ -133,6 +134,7 @@ export class EmployeeN1Component implements OnInit {
     this.employees = MOCK_N1_EVALUATIONS.map((item, index) => ({
       ...item,
       index: index + 1,
+      actions: this.getActionsByStatut(item),
     }));
 
     this.initFilterItems();
@@ -250,5 +252,104 @@ export class EmployeeN1Component implements OnInit {
       case 'export':
         break;
     }
+  }
+
+  private getActionsByStatut(row: any): TableActionButton[] {
+    const statut = row.statut;
+    const role = this.currentUserRole;
+
+    const actions: TableActionButton[] = [];
+
+    const viewBtn: TableActionButton = {
+      label: '',
+      icon: 'pi pi-eye',
+      styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
+      callback: () => this.router.navigate(['details', row.matricule], { relativeTo: this.route }),
+    };
+
+    const editBtn: TableActionButton = {
+      label: '',
+      icon: 'pi pi-pencil',
+      styleClass: 'p-button btn-light text-dark p-button-sm p-button-rounded',
+      callback: () => console.log('Modifier :', row),
+    };
+
+    const planBtn: TableActionButton = {
+      label: '',
+      icon: 'pi pi-calendar-plus',
+      styleClass: 'p-button p-button-warning p-button-sm p-button-rounded',
+      callback: () => console.log('Planifier :', row),
+    };
+
+    const validateBtn: TableActionButton = {
+      label: '',
+      icon: 'pi pi-check',
+      styleClass: 'p-button p-button-success p-button-sm p-button-rounded',
+      callback: () => console.log('Valider :', row),
+    };
+
+    const reviewBtn: TableActionButton = {
+      label: '',
+      icon: 'pi pi-refresh',
+      styleClass: 'p-button p-button-info p-button-sm p-button-rounded',
+      callback: () => console.log('Faire la Revue :', row),
+    };
+
+    const acceptBtn: TableActionButton = {
+      label: '',
+      icon: 'pi pi-thumbs-up',
+      styleClass: 'p-button p-button-success p-button-sm p-button-rounded',
+      callback: () => console.log('Accepter :', row),
+    };
+
+    const commentBtn: TableActionButton = {
+      label: '',
+      icon: 'pi pi-comment',
+      styleClass: 'p-button p-button-secondary p-button-sm p-button-rounded',
+      callback: () => console.log('Commenter :', row),
+    };
+
+    switch (statut) {
+      case 'initialisé':
+        if (role === 'N+1') actions.push({ ...planBtn });
+        if (['Agent', 'PVCH'].includes(role)) actions.push({ ...viewBtn });
+        break;
+
+      case 'fixé':
+        if (role === 'Agent') actions.push({ ...viewBtn });
+        if (role === 'N+1') actions.push({ ...editBtn, ...planBtn });
+        if (['N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn, ...planBtn });
+        break;
+
+      case 'planifié':
+        if (role === 'N+1') actions.push({ ...reviewBtn });
+        if (['Agent', 'N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn });
+        if (role === 'GRH') actions.push({ ...planBtn });
+        break;
+
+      case 'revu':
+        if (role === 'Agent') actions.push({ ...viewBtn, ...acceptBtn });
+        if (['N+1', 'N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn });
+        break;
+
+      case 'accepté':
+        if (role === 'N+1') actions.push({ ...validateBtn });
+        if (['Agent', 'N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn });
+        break;
+
+      case 'validé':
+        if (role === 'N+2') actions.push({ ...commentBtn });
+        if (['Agent', 'N+1', 'GRH'].includes(role)) actions.push({ ...viewBtn });
+        break;
+
+      case 'approuvé':
+        if (['Agent', 'N+1', 'N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn });
+        break;
+
+      default:
+        actions.push({ ...viewBtn });
+    }
+
+    return actions;
   }
 }
