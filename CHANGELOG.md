@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.19](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.18...v0.0.19) (2025-05-21)
+
+
+### Features
+
+* **statistics-cards:** add status-based cards for all evaluation steps ([fabeeea](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/fabeeea09520ac4ca044b293099dda2d7706e3ec))
+* **status:** add full evaluation statuses to enum and info map with colors ([0a9f56a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0a9f56a7d35ab61bfb9d6a6e136097393654e562))
+
+
+### Bug Fixes
+
+* **status:** update approved color to violet for better semantic clarity ([5b213c3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5b213c37bb943bae2949eb52c07c9ea08b12104f))
+
 ### [0.0.18](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.17...v0.0.18) (2025-05-20)
 
 ### [0.0.17](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.16...v0.0.17) (2025-05-20)
