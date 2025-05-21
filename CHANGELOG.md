@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.26](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.25...v0.0.26) (2025-05-21)
+
+
+### Features
+
+* **modal-planification:** improve spacing and styling for better UX ([606aada](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/606aadad1229bb4b8f23da2c79ff5512798e8ce8))
+
 ### [0.0.25](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.24...v0.0.25) (2025-05-21)
 
 
