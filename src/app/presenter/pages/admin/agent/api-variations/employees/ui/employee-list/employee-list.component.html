@@ -48,3 +48,9 @@
   [globalFilterFields]="globalFilterFields"
   widthColumnAction="190"
 ></app-table>
+
+<app-planification-modal
+  [visible]="showPlanModal"
+  (submit)="handlePlanSubmit($event)"
+  (close)="closePlanModal()"
+/>

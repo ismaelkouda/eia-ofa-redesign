@@ -6,7 +6,7 @@ import { TableActionButton } from '@core/interfaces/table';
 export class ActionResolverService {
   constructor(private router: Router) {}
 
-  getActionsByStatutAndRole(row: any, role: string): TableActionButton[] {
+  getActionsByStatutAndRole(row: any, role: string, context?: any): TableActionButton[] {
     const statut = row.statut;
     const actions: TableActionButton[] = [];
 
@@ -33,7 +33,7 @@ export class ActionResolverService {
       icon: 'pi pi-calendar-plus',
       tooltipLabel: 'Planifier',
       styleClass: `p-button-warning ${baseClass}`,
-      callback: () => console.log('Planifier :', row),
+      callback: () => context?.openPlanification?.(row),
     };
 
     const validate: TableActionButton = {
@@ -68,7 +68,6 @@ export class ActionResolverService {
       callback: () => console.log('Commenter :', row),
     };
 
-    // --- Actions par statut et rôle ---
     switch (statut) {
       case 'initialisé':
         if (role === 'N+1') actions.push(plan);

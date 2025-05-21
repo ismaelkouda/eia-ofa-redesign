@@ -6,13 +6,14 @@ import { FilterComponent } from '@components/filter/filter.component';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
 import { TranslateModule } from '@ngx-translate/core';
-import { ActionButton, ColumnDefinition, TableActionButton } from '@core/interfaces/table';
+import { ActionButton, ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { MOCK_N1_EVALUATIONS } from '@mock/n1-evaluations.mock';
 import { FilterItem } from '@core/interfaces/filter';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
+import { PlanificationModalComponent } from '@components/table/planification-modal/planification-modal.component';
 
 @Component({
   selector: 'app-employee-list',
@@ -24,6 +25,7 @@ import { ActionResolverService } from '@core/resolvers/action-resolver.service';
     SearchComponent,
     TableComponent,
     TranslateModule,
+    PlanificationModalComponent,
   ],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.scss',
@@ -115,16 +117,16 @@ export class EmployeeListComponent implements OnInit {
   };
   filterItems: FilterItem[] = [];
   actionButtons: ActionButton[];
-  actionButtonsTable: TableActionButton[];
   employees: any = [];
   currentUserRole = 'N+1';
   tableTitle: string = '';
+  showPlanModal = false;
+  selectedRow: any = null;
   constructor(
     private title: Title,
     private route: ActivatedRoute,
     private exportService: ExportService,
     private actionResolver: ActionResolverService,
-    private router: Router,
   ) {
     this.title.setTitle(
       "Mes N-1 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
@@ -134,7 +136,6 @@ export class EmployeeListComponent implements OnInit {
   ngOnInit() {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
-    this.actionButtonsTable = this.initActionButtonsTable();
     this.employees = MOCK_N1_EVALUATIONS.map((item, index) => ({
       ...item,
       index: index + 1,
@@ -263,28 +264,6 @@ export class EmployeeListComponent implements OnInit {
     ];
   }
 
-  private initActionButtonsTable(): TableActionButton[] {
-    return [
-      {
-        label: '',
-        icon: 'pi pi-eye',
-        styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
-        callback: (rowData: any) => {
-          const matricule = rowData.matricule;
-          this.router.navigate(['details', matricule], { relativeTo: this.route });
-        },
-      },
-      {
-        label: '',
-        icon: 'pi pi-pencil',
-        styleClass: 'p-button btn-light text-dark p-button-sm p-button-rounded',
-        callback: (rowData: any) => {
-          console.log('Modifier :', rowData);
-        },
-      },
-    ];
-  }
-
   onActionTriggered(action: string) {
     switch (action) {
       case 'refresh':
@@ -298,102 +277,17 @@ export class EmployeeListComponent implements OnInit {
     }
   }
 
-  private getActionsByStatut(row: any): TableActionButton[] {
-    const statut = row.statut;
-    const role = this.currentUserRole;
+  openPlanification(row: any) {
+    this.selectedRow = row;
+    this.showPlanModal = true;
+  }
 
-    const actions: TableActionButton[] = [];
+  handlePlanSubmit(date: string) {
+    console.log('📅 Date planifiée pour', this.selectedRow, ':', date);
+    this.showPlanModal = false;
+  }
 
-    const viewBtn: TableActionButton = {
-      label: '',
-      icon: 'pi pi-eye',
-      styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
-      callback: () => this.router.navigate(['details', row.matricule], { relativeTo: this.route }),
-    };
-
-    const editBtn: TableActionButton = {
-      label: '',
-      icon: 'pi pi-pencil',
-      styleClass: 'p-button btn-light text-dark p-button-sm p-button-rounded',
-      callback: () => console.log('Modifier :', row),
-    };
-
-    const planBtn: TableActionButton = {
-      label: '',
-      icon: 'pi pi-calendar-plus',
-      styleClass: 'p-button p-button-warning p-button-sm p-button-rounded',
-      callback: () => console.log('Planifier :', row),
-    };
-
-    const validateBtn: TableActionButton = {
-      label: '',
-      icon: 'pi pi-check',
-      styleClass: 'p-button p-button-success p-button-sm p-button-rounded',
-      callback: () => console.log('Valider :', row),
-    };
-
-    const reviewBtn: TableActionButton = {
-      label: '',
-      icon: 'pi pi-refresh',
-      styleClass: 'p-button p-button-info p-button-sm p-button-rounded',
-      callback: () => console.log('Faire la Revue :', row),
-    };
-
-    const acceptBtn: TableActionButton = {
-      label: '',
-      icon: 'pi pi-thumbs-up',
-      styleClass: 'p-button p-button-success p-button-sm p-button-rounded',
-      callback: () => console.log('Accepter :', row),
-    };
-
-    const commentBtn: TableActionButton = {
-      label: '',
-      icon: 'pi pi-comment',
-      styleClass: 'p-button p-button-secondary p-button-sm p-button-rounded',
-      callback: () => console.log('Commenter :', row),
-    };
-
-    switch (statut) {
-      case 'initialisé':
-        if (role === 'N+1') actions.push({ ...planBtn });
-        if (['Agent', 'PVCH'].includes(role)) actions.push({ ...viewBtn });
-        break;
-
-      case 'fixé':
-        if (role === 'Agent') actions.push({ ...viewBtn });
-        if (role === 'N+1') actions.push({ ...editBtn, ...planBtn });
-        if (['N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn, ...planBtn });
-        break;
-
-      case 'planifié':
-        if (role === 'N+1') actions.push({ ...reviewBtn });
-        if (['Agent', 'N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn });
-        if (role === 'GRH') actions.push({ ...planBtn });
-        break;
-
-      case 'revu':
-        if (role === 'Agent') actions.push({ ...viewBtn, ...acceptBtn });
-        if (['N+1', 'N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn });
-        break;
-
-      case 'accepté':
-        if (role === 'N+1') actions.push({ ...validateBtn });
-        if (['Agent', 'N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn });
-        break;
-
-      case 'validé':
-        if (role === 'N+2') actions.push({ ...commentBtn });
-        if (['Agent', 'N+1', 'GRH'].includes(role)) actions.push({ ...viewBtn });
-        break;
-
-      case 'approuvé':
-        if (['Agent', 'N+1', 'N+2', 'GRH'].includes(role)) actions.push({ ...viewBtn });
-        break;
-
-      default:
-        actions.push({ ...viewBtn });
-    }
-
-    return actions;
+  closePlanModal() {
+    this.showPlanModal = false;
   }
 }
