@@ -139,7 +139,7 @@ export class EmployeeListComponent implements OnInit {
     this.employees = MOCK_N1_EVALUATIONS.map((item, index) => ({
       ...item,
       index: index + 1,
-      actions: this.actionResolver.getActionsByStatutAndRole(item, this.currentUserRole),
+      actions: this.actionResolver.getActionsByStatutAndRole(item, this.currentUserRole, this),
     }));
 
     this.initFilterItems();
