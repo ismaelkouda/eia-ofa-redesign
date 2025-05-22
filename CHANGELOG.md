@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.28](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.27...v0.0.28) (2025-05-22)
+
+
+### Bug Fixes
+
+* **actions:** correct route navigation for employee details view ([8511124](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/85111248fa7455d565af2b801af183e6ebf83b9c))
+
 ### [0.0.27](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.26...v0.0.27) (2025-05-22)
 
 
