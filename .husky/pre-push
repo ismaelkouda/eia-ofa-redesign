@@ -1,8 +1,6 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-TYPE=${1:-dev} # par défaut dev
-
 echo "🔍 Running API check..."
 ./scripts/run-pnpm.sh verify-api || {
   echo "❌ API check failed. Push aborted."
@@ -12,12 +10,4 @@ echo "🔍 Running API check..."
 echo "🔧 Checking build..."
 ./scripts/run-pnpm.sh build:dev || exit 1
 
-echo "🏷️  Creating $TYPE patch release..."
-pnpm run release:$TYPE || {
-  echo "❌ Release failed. Push aborted."
-  exit 1
-}
-
-echo "✅ Release $TYPE generated. Please push manually:"
-echo "   git push origin staging --follow-tags"
 exit 0
