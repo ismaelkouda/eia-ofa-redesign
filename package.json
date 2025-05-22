@@ -14,6 +14,8 @@
     "release:patch": "standard-version --release-as patch",
     "release:minor": "standard-version --release-as minor",
     "release:major": "standard-version --release-as major",
+    "release:dev": "standard-version --release-as patch --tag-prefix dev.",
+    "release:test": "standard-version --release-as patch --tag-prefix test.",
     "format": "prettier --write .",
     "lint": "eslint . --ext .ts,.html",
     "verify-api": "./scripts/verify-api.sh",
