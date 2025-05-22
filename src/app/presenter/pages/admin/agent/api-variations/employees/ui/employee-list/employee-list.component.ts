@@ -1,6 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { EmployeeStatisticsComponent } from '@pages/admin/agent/api-variations/employees/ui/employee-statistics/employee-statistics.component';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { FilterComponent } from '@components/filter/filter.component';
 import { SearchComponent } from '@components/table/search/search.component';
@@ -14,89 +13,27 @@ import { FilterItem } from '@core/interfaces/filter';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 import { PlanificationModalComponent } from '@components/table/planification-modal/planification-modal.component';
+import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
+import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
 
 @Component({
   selector: 'app-employee-list',
   standalone: true,
   imports: [
-    EmployeeStatisticsComponent,
     ActionButtonsComponent,
     FilterComponent,
     SearchComponent,
     TableComponent,
     TranslateModule,
     PlanificationModalComponent,
+    StatisticsCardsComponent,
   ],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.scss',
 })
 export class EmployeeListComponent implements OnInit {
   @Input() type: string;
-  statisticsCards = [
-    {
-      legend: 'Total',
-      count: 10,
-      taux: 100,
-      cardBgColor: '#ffffff',
-      cardBorderColor: '#000000',
-      legendColor: '#000000',
-      countColor: '#000000',
-    },
-    {
-      legend: 'Initialisés',
-      count: 2,
-      taux: 20,
-      cardBgColor: '#2d3436',
-      cardBorderColor: '#9e9e9e',
-      legendColor: '#fff',
-      countColor: '#fff',
-    },
-    {
-      legend: 'Fixés',
-      count: 2,
-      taux: 20,
-      cardBgColor: '#42A5F5',
-      cardBorderColor: '#42A5F5',
-      legendColor: '#ffffff',
-      countColor: '#ffffff',
-    },
-    {
-      legend: 'Revus',
-      count: 2,
-      taux: 20,
-      cardBgColor: '#7986cb',
-      cardBorderColor: '#5c6bc0',
-      legendColor: '#ffffff',
-      countColor: '#ffffff',
-    },
-    {
-      legend: 'Acceptées',
-      count: 1,
-      taux: 10,
-      cardBgColor: '#048C04',
-      cardBorderColor: '#048C04',
-      legendColor: '#ffffff',
-      countColor: '#ffffff',
-    },
-    {
-      legend: 'Validées',
-      count: 1,
-      taux: 10,
-      cardBgColor: '#00936e',
-      cardBorderColor: '#00936e',
-      legendColor: '#ffffff',
-      countColor: '#ffffff',
-    },
-    {
-      legend: 'Approuvées',
-      count: 2,
-      taux: 20,
-      cardBgColor: '#673ab7',
-      cardBorderColor: '#673ab7',
-      legendColor: '#ffffff',
-      countColor: '#ffffff',
-    },
-  ];
+  statisticsCards = MOCK_N1_STATISTICS;
   columns: ColumnDefinition[] = [];
   globalFilterFields = [
     'matricule',

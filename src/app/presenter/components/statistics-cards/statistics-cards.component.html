@@ -1,0 +1,18 @@
+<div class="row gx-3 gy-3 mb-4">
+  @for (card of cards; track card.legend) {
+    <div class="col-lg col-md-6 col-sm-6 col-12">
+      <app-employee-statistics
+        [count]="card.count"
+        [taux]="card.taux"
+        [legend]="card.legend"
+        [cardBgColor]="card.cardBgColor"
+        [cardBorderColor]="card.cardBorderColor"
+        [legendColor]="card.legendColor"
+        [countColor]="card.countColor"
+        [showSlash]="true"
+        [hidePercent]="false"
+      ></app-employee-statistics>
+    </div>
+  }
+</div>
+<hr />
