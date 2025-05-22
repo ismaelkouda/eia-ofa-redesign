@@ -1,13 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
-import { Location, NgIf } from '@angular/common';
+import { Location } from '@angular/common';
 import { MOCK_N1_EVALUATIONS, N1Evaluation } from '@mock/n1-evaluations.mock';
+import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
+import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 
 @Component({
   selector: 'app-employee-details',
   standalone: true,
-  imports: [ObjectivesTableComponent, NgIf],
+  imports: [ObjectivesTableComponent, StatisticsCardsComponent],
   templateUrl: './employee-details.component.html',
   styleUrl: './employee-details.component.scss',
 })
@@ -17,7 +19,7 @@ export class EmployeeDetailsComponent implements OnInit {
     { key: 'structure', label: 'Objectifs de la structure (7)' },
     { key: 'me', label: 'Mon API (3)' },
   ];
-
+  statisticsCards = MOCK_N1_STATISTICS;
   selectedMainTab = 'me';
 
   public categories = [

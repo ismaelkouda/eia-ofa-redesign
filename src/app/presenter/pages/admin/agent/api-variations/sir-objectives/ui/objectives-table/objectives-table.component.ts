@@ -8,6 +8,7 @@ import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { Status } from '@core/constants/status.enum';
 import { MOCK_OBJECTIFS } from '@mock/objectives.mock';
+import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 
 export interface Objectif {
   id: number;
@@ -52,7 +53,14 @@ export class ObjectivesTableComponent implements OnInit {
   };
   actionButtons: ActionButton[];
 
-  constructor(private exportService: ExportService) {}
+  selectedObjective: Objectif | null = null;
+  showViewModal: boolean = false;
+  showJournalModal: boolean = false;
+
+  constructor(
+    private exportService: ExportService,
+    private actionResolver: ActionResolverService,
+  ) {}
 
   ngOnInit(): void {
     this.columns = this.initColumns();
@@ -77,11 +85,24 @@ export class ObjectivesTableComponent implements OnInit {
 
   selectCategory(category: any): void {
     this.selectedCategory = category;
-    this.loadObjectivesByCategory(category.id);
+    this.loadObjectivesByCategory();
   }
 
-  loadObjectivesByCategory(categoryId: string): void {
-    this.objectives = MOCK_OBJECTIFS;
+  loadObjectivesByCategory(): void {
+    this.objectives = MOCK_OBJECTIFS.map((item, index) => ({
+      ...item,
+      actions: this.actionResolver.getObjectiveActions(item, this),
+    }));
+  }
+
+  onViewObjective(row: any): void {
+    this.selectedObjective = row;
+    this.showViewModal = true;
+  }
+
+  onViewJournal(row: any): void {
+    this.selectedObjective = row;
+    this.showJournalModal = true;
   }
 
   private initActionButtons() {

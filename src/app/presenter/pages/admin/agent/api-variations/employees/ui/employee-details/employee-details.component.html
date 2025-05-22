@@ -31,6 +31,8 @@
             }
           </ul>
 
+          <app-statistics-cards [cards]="statisticsCards"></app-statistics-cards>
+
           <!-- Objectifs SIR -->
           @if (selectedMainTab === 'sir') {
             <app-objectives-table [title]="'LISTE DES OBJECTIFS SIR 2025'"> </app-objectives-table>

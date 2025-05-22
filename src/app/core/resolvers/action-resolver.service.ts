@@ -109,4 +109,25 @@ export class ActionResolverService {
 
     return actions;
   }
+
+  getObjectiveActions(row: any, context?: any): TableActionButton[] {
+    const baseClass = 'p-button-rounded p-button-text p-button-sm mr-2';
+
+    return [
+      {
+        label: '',
+        icon: 'pi pi-eye',
+        tooltipLabel: 'Visualiser',
+        styleClass: `p-button-dark ${baseClass} mr-10`,
+        callback: () => context?.onViewObjective?.(row),
+      },
+      {
+        label: '',
+        icon: 'pi pi-book',
+        tooltipLabel: 'Voir le journal',
+        styleClass: `p-button-secondary ${baseClass}`,
+        callback: () => context?.onViewJournal?.(row),
+      },
+    ];
+  }
 }
