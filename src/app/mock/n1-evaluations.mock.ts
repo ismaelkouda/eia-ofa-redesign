@@ -10,6 +10,7 @@ export interface N1Evaluation {
   statut: 'initialisé' | 'fixé' | 'revu' | 'accepté' | 'validé' | 'approuvé';
   is_planified: boolean;
   date_planification?: string;
+  nombre_objectifs: number;
 }
 
 export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
@@ -23,6 +24,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     classification: 'IC',
     statut: 'initialisé',
     is_planified: false,
+    nombre_objectifs: 7,
   },
   {
     id: 2,
@@ -35,6 +37,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     statut: 'fixé',
     is_planified: true,
     date_planification: '2025-06-01 10:00:00',
+    nombre_objectifs: 9,
   },
   {
     id: 3,
@@ -47,6 +50,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     statut: 'revu',
     is_planified: true,
     date_planification: '2025-06-02 09:00:00',
+    nombre_objectifs: 8,
   },
   {
     id: 4,
@@ -59,6 +63,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     statut: 'accepté',
     is_planified: true,
     date_planification: '2025-06-03 14:30:00',
+    nombre_objectifs: 10,
   },
   {
     id: 5,
@@ -71,6 +76,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     statut: 'validé',
     is_planified: true,
     date_planification: '2025-06-05 11:00:00',
+    nombre_objectifs: 6,
   },
   {
     id: 6,
@@ -83,6 +89,7 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     statut: 'approuvé',
     is_planified: true,
     date_planification: '2025-06-06 16:00:00',
+    nombre_objectifs: 9,
   },
   {
     id: 7,
@@ -94,5 +101,6 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     classification: 'IC',
     statut: 'validé',
     is_planified: false,
+    nombre_objectifs: 8,
   },
 ];

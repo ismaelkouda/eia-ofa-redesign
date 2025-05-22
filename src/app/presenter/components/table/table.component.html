@@ -7,7 +7,6 @@
   [(selection)]="selectedArray"
   [dataKey]="dataKey"
   (selectionChange)="onSelect($event)"
-  sortMode="multiple"
 >
   <ng-template pTemplate="header">
     <tr>
@@ -15,12 +14,10 @@
       @if (showSort) {
         <th
           *ngFor="let col of columns"
-          pSortableColumn="{{ col.field }}"
           [ngClass]="{ 'text-center': col.centerAlign }"
           [style.width]="col.width && col.width + 'px'"
         >
           {{ col.header }}
-          <p-sortIcon field="{{ col.field }}"></p-sortIcon>
         </th>
       } @else {
         <th

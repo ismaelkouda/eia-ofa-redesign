@@ -139,7 +139,12 @@ export class EmployeeListComponent implements OnInit {
     this.employees = MOCK_N1_EVALUATIONS.map((item, index) => ({
       ...item,
       index: index + 1,
-      actions: this.actionResolver.getActionsByStatutAndRole(item, this.currentUserRole, this),
+      actions: this.actionResolver.getActionsByStatutAndRole(
+        item,
+        this.currentUserRole,
+        this.type,
+        this,
+      ),
     }));
 
     this.initFilterItems();
@@ -233,10 +238,9 @@ export class EmployeeListComponent implements OnInit {
     return [
       { field: 'matricule', header: 'Mle', centerAlign: true, width: '80' },
       { field: 'fullName', header: 'Nom & Prénoms' },
-      { field: 'poste', header: 'Poste' },
+      { field: 'poste', header: 'Poste', width: '300' },
       { field: 'structure', header: 'Structure' },
-      { field: 'categorie', header: 'Cat.', centerAlign: true, width: '70' },
-      { field: 'classification', header: 'Class.', centerAlign: true, width: '70' },
+      { field: 'nombre_objectifs', header: '# Objectifs', centerAlign: true },
       { field: 'statut', header: 'Statut', isBadge: true, centerAlign: true },
     ];
   }

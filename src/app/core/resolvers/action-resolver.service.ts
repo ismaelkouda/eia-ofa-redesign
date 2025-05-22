@@ -6,7 +6,12 @@ import { TableActionButton } from '@core/interfaces/table';
 export class ActionResolverService {
   constructor(private router: Router) {}
 
-  getActionsByStatutAndRole(row: any, role: string, context?: any): TableActionButton[] {
+  getActionsByStatutAndRole(
+    row: any,
+    role: string,
+    type: string,
+    context?: any,
+  ): TableActionButton[] {
     const statut = row.statut;
     const actions: TableActionButton[] = [];
 
@@ -17,7 +22,9 @@ export class ActionResolverService {
       icon: 'pi pi-eye',
       tooltipLabel: 'Visualiser',
       styleClass: `p-button-dark ${baseClass}`,
-      callback: () => this.router.navigate(['details', row.matricule]),
+      callback: () =>
+        context?.route &&
+        this.router.navigate(['details', row.matricule], { relativeTo: context.route }),
     };
 
     const edit: TableActionButton = {
