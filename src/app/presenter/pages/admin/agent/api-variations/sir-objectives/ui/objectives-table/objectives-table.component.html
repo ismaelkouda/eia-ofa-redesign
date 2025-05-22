@@ -20,9 +20,9 @@
 
 <div class="row mb-4 px-1">
   <div class="col d-flex justify-content-between align-items-center">
-    <h2>
+    <h2 class="d-flex align-items-center gap-3 flex-wrap">
       <strong>
-        {{ title }} /
+        {{ title.toUpperCase() }} /
         <span class="text-success">{{ objectives.length }}</span>
         [<span>
           {{ 'GENERAL.PAGE' | translate }}
@@ -31,12 +31,16 @@
           {{ data.lastPage }} </span
         >]
       </strong>
+
+      <span class="badge bg-primary-subtle text-dark px-3 py-2 fw-bold" style="font-size: 0.95rem">
+        {{ selectedCategory.libelle }}
+      </span>
     </h2>
+
     <app-search (search)="onSearch($event)"></app-search>
   </div>
 </div>
 
-<!-- 4. Tableau -->
 <app-table
   [columns]="columns"
   [data]="objectives"
@@ -45,4 +49,4 @@
   [paginationItems]="data"
   [globalFilterFields]="globalFilterFields"
   widthColumnAction="190"
-></app-table>
+/>

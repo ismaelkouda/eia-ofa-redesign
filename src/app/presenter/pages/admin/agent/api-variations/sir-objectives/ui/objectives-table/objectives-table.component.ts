@@ -6,18 +6,17 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ActionButton, ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
-
-export enum ObjectifStatus {
-  EnCours = 'En cours',
-  Termine = 'Terminé',
-}
+import { Status } from '@core/constants/status.enum';
+import { MOCK_OBJECTIFS } from '@mock/objectives.mock';
 
 export interface Objectif {
   id: number;
-  name: string;
+  mission: string;
   description: string;
-  deadline: string;
-  status: ObjectifStatus;
+  cible: string;
+  indicateur: string;
+  date: string;
+  statut: Status;
 }
 
 @Component({
@@ -63,10 +62,12 @@ export class ObjectivesTableComponent implements OnInit {
 
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'name', header: 'LIBELLÉ' },
-      { field: 'description', header: 'DESCRIPTION' },
-      { field: 'deadline', header: 'ÉCHÉANCE', centerAlign: true, width: '140' },
-      { field: 'status', header: 'STATUT', isBadge: true, centerAlign: true, width: '120' },
+      { field: 'mission', header: 'Mission', centerAlign: true, width: '50' },
+      { field: 'description', header: 'Description objectif' },
+      { field: 'cible', header: 'Cibles' },
+      { field: 'indicateur', header: 'Indicateurs de mesure' },
+      { field: 'date', header: 'Date', centerAlign: true, width: '180' },
+      { field: 'statut', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
     ];
   }
 
@@ -80,22 +81,7 @@ export class ObjectivesTableComponent implements OnInit {
   }
 
   loadObjectivesByCategory(categoryId: string): void {
-    this.objectives = [
-      {
-        id: 1,
-        name: `Objectif A`,
-        description: `Objectif lié à la catégorie ${categoryId}`,
-        deadline: '2025-12-01',
-        status: ObjectifStatus.EnCours,
-      },
-      {
-        id: 2,
-        name: `Objectif B`,
-        description: `Deuxième objectif pour ${categoryId}`,
-        deadline: '2025-11-10',
-        status: ObjectifStatus.Termine,
-      },
-    ];
+    this.objectives = MOCK_OBJECTIFS;
   }
 
   private initActionButtons() {
