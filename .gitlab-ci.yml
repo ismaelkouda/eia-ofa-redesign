@@ -16,20 +16,15 @@ stages:
   - image
   - deploy
 
-.before_script_template:
-  before_script:
-    - echo "ENV: ${ENV}"
-    - IMAGE_NAME=$(echo "${CI_PROJECT_NAME}-${ENV}" | tr '[:upper:]' '[:lower:]' | sed 's/-*$//')
-    - DOCKER_TAG="${CI_COMMIT_TAG}"
-    - FULL_IMAGE_NAME="${IMAGE_NAME}:${DOCKER_TAG}"
-    - APP_NAME="${IMAGE_NAME}"
-    - echo "Image: $FULL_IMAGE_NAME"
-
-############# DEV #############
+before_script:
+  - export APP_NAME=${CI_PROJECT_NAME}
+  - export CI_REGISTRY_IMAGE=${APP_NAME}
+  - IMAGE_NAME=$(basename "$CI_REGISTRY_IMAGE")
+  - IMAGE_TAG="${IMAGE_NAME}:${CI_COMMIT_TAG}"
 
 build-dev:
   stage: build
-  tags: 
+  tags:
     - vm-sir-hrvalue-local
   script:
     - export ENV=dev
@@ -40,13 +35,13 @@ build-dev:
 docker-dev:
   stage: image
   tags:
-    -  vm-sir-hrvalue-local
-  extends: .before_script_template
+    - vm-sir-hrvalue-local
   script:
     - export ENV=dev
     - touch .env.${ENV}
     - cp .env.${ENV} .env
-    - docker build -t "$FULL_IMAGE_NAME" .
+    #- CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+    - docker build -t ${IMAGE_TAG} .
   rules:
     - if: '$CI_COMMIT_TAG =~ /^dev\.\d+\.\d+\.\d+$/'
 
@@ -54,19 +49,17 @@ deploy-dev:
   stage: deploy
   tags:
     - vm-sir-hrvalue-local
-  extends: .before_script_template
   script:
     - export ENV=dev
     - docker stop ${APP_NAME} || true
     - docker rm ${APP_NAME} || true
-    - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${FULL_IMAGE_NAME}
+    - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+    - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${IMAGE_TAG}
     - docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
     - docker stop ${APP_NAME} || true
     - docker rm ${APP_NAME} || true
   rules:
     - if: '$CI_COMMIT_TAG =~ /^dev\.\d+\.\d+\.\d+$/'
-
-############# TEST #############
 
 build-test:
   stage: build
@@ -81,37 +74,35 @@ build-test:
 docker-test:
   stage: image
   tags:
-    -  vm-sir-hrvalue-test
-  extends: .before_script_template
+    - vm-sir-hrvalue-test
   script:
     - export ENV=test
     - touch .env.${ENV}
     - cp .env.${ENV} .env
-    - docker build -t "$FULL_IMAGE_NAME" .
+    - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+    - docker build -t ${CI_REGISTRY_IMAGE} .
   rules:
     - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
 
 deploy-test:
   stage: deploy
-  tags: 
+  tags:
     - vm-sir-hrvalue-test
-  extends: .before_script_template
   script:
     - export ENV=test
     - docker stop ${APP_NAME} || true
     - docker rm ${APP_NAME} || true
-    - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${FULL_IMAGE_NAME}
+    - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+    - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${CI_REGISTRY_IMAGE}
     - docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
     - docker stop ${APP_NAME} || true
     - docker rm ${APP_NAME} || true
   rules:
     - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
 
-############# PROD #############
-
 build-prod:
   stage: build
-  tags: 
+  tags:
     - vm-sir-hrvalue-prod
   script:
     - export ENV=prod
@@ -123,12 +114,12 @@ docker-prod:
   stage: image
   tags:
     - vm-sir-hrvalue-prod
-  extends: .before_script_template
   script:
     - export ENV=prod
     - touch .env.${ENV}
     - cp .env.${ENV} .env
-    - docker build -t "$FULL_IMAGE_NAME" .
+    - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+    - docker build -t ${CI_REGISTRY_IMAGE} .
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
 
@@ -136,12 +127,12 @@ deploy-prod:
   stage: deploy
   tags:
     - vm-sir-hrvalue-prod
-  extends: .before_script_template
   script:
     - export ENV=prod
     - docker stop ${APP_NAME} || true
     - docker rm ${APP_NAME} || true
-    - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${FULL_IMAGE_NAME}
+    - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+    - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${CI_REGISTRY_IMAGE}
     - docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
     - docker stop ${APP_NAME} || true
     - docker rm ${APP_NAME} || true
