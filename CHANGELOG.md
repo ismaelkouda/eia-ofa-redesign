@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.27](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.26...v0.0.27) (2025-05-22)
+
+
+### Features
+
+* **objectives:** unify title with selected category badge display ([2433450](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/24334505b789207844a88374680f8eb60123ab93))
+
 ### [0.0.26](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.25...v0.0.26) (2025-05-21)
 
 
