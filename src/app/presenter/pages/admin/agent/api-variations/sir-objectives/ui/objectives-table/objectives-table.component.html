@@ -46,3 +46,9 @@
   [globalFilterFields]="globalFilterFields"
   widthColumnAction="190"
 />
+
+<app-objective-details-modal
+  [visible]="showObjectiveModal"
+  (close)="closeObjectiveModal()"
+  (save)="saveObjective($event)"
+/>

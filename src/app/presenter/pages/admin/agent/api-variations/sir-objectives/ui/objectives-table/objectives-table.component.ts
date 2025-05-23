@@ -9,6 +9,7 @@ import { ExportService } from '@core/services/export.service';
 import { Status } from '@core/constants/status.enum';
 import { MOCK_OBJECTIFS } from '@mock/objectives.mock';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
+import { ObjectiveDetailsModalComponent } from '@pages/admin/agent/api-variations/employees/modals/objective-details-modal/objective-details-modal.component';
 
 export interface Objectif {
   id: number;
@@ -23,7 +24,13 @@ export interface Objectif {
 @Component({
   selector: 'app-objectives-table',
   standalone: true,
-  imports: [ActionButtonsComponent, SearchComponent, TableComponent, TranslateModule],
+  imports: [
+    ActionButtonsComponent,
+    SearchComponent,
+    TableComponent,
+    TranslateModule,
+    ObjectiveDetailsModalComponent,
+  ],
   templateUrl: './objectives-table.component.html',
   styleUrl: './objectives-table.component.scss',
 })
@@ -56,6 +63,9 @@ export class ObjectivesTableComponent implements OnInit {
   selectedObjective: Objectif | null = null;
   showViewModal: boolean = false;
   showJournalModal: boolean = false;
+
+  // Propriétés manquantes pour le modal
+  showObjectiveModal: boolean = false;
 
   constructor(
     private exportService: ExportService,
@@ -97,7 +107,7 @@ export class ObjectivesTableComponent implements OnInit {
 
   onViewObjective(row: any): void {
     this.selectedObjective = row;
-    this.showViewModal = true;
+    this.showObjectiveModal = true;
   }
 
   onViewJournal(row: any): void {
@@ -105,8 +115,76 @@ export class ObjectivesTableComponent implements OnInit {
     this.showJournalModal = true;
   }
 
+  // Nouvelles méthodes pour le modal d'objectif
+  openObjectiveDetails(objective?: Objectif): void {
+    this.selectedObjective = objective || null;
+    this.showObjectiveModal = true;
+  }
+
+  closeObjectiveModal(): void {
+    this.showObjectiveModal = false;
+    this.selectedObjective = null;
+  }
+
+  saveObjective(objectiveData: any): void {
+    console.log('💾 Objectif sauvegardé:', objectiveData);
+
+    if (this.selectedObjective) {
+      // Mode édition - mettre à jour l'objectif existant
+      const index = this.objectives.findIndex((obj) => obj.id === this.selectedObjective!.id);
+      if (index !== -1) {
+        this.objectives[index] = {
+          ...this.objectives[index],
+          ...objectiveData,
+          // Garder l'ID existant
+          id: this.selectedObjective.id,
+        };
+      }
+    } else {
+      // Mode création - ajouter un nouvel objectif
+      const newObjective: Objectif = {
+        id: Math.max(...this.objectives.map((o) => o.id)) + 1,
+        reference: objectiveData.code || '',
+        description: objectiveData.description || '',
+        cible: objectiveData.cible || '',
+        indicateur: objectiveData.indicateur || '',
+        date: objectiveData.dateLimite
+          ? new Date(objectiveData.dateLimite).toLocaleDateString()
+          : '',
+        statut: Status.ACCEPTE,
+      };
+
+      this.objectives.push(newObjective);
+    }
+
+    this.closeObjectiveModal();
+
+    // Optionnel: Afficher un message de succès
+    // this.messageService.add({
+    //   severity: 'success',
+    //   summary: 'Succès',
+    //   detail: this.selectedObjective ? 'Objectif mis à jour' : 'Objectif créé'
+    // });
+  }
+
+  // Méthode appelée depuis les actions du tableau
+  editObjective(objective: Objectif): void {
+    this.openObjectiveDetails(objective);
+  }
+
+  // Méthode pour créer un nouvel objectif
+  createNewObjective(): void {
+    this.openObjectiveDetails();
+  }
+
   private initActionButtons() {
     return [
+      {
+        label: 'Nouveau',
+        icon: 'pi pi-plus',
+        styleClass: 'p-button-lg p-button-rounded p-button-success mr-10',
+        action: 'new-objective',
+      },
       {
         label: 'Rafraichir',
         icon: 'pi pi-refresh',
@@ -130,10 +208,18 @@ export class ObjectivesTableComponent implements OnInit {
 
   onActionTriggered(action: string) {
     switch (action) {
+      case 'new-objective':
+        this.createNewObjective();
+        break;
       case 'refresh':
+        this.loadObjectivesByCategory();
         break;
       case 'export-xls':
-        this.exportService.exportToExcel(this.objectives, this.columns, 'Liste des formations');
+        this.exportService.exportToExcel(this.objectives, this.columns, 'Liste des objectifs');
+        break;
+      case 'download-fiche':
+        // Logique pour télécharger la fiche
+        console.log('Téléchargement de la fiche...');
         break;
       case 'export':
         break;
