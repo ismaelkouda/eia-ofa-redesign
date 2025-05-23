@@ -2,11 +2,10 @@ FROM node:18 AS base
 WORKDIR /app
 COPY package.json .
 #COPY package.json pnpm-lock.yaml ./
-#RUN npm install --frozen-lockfile
+RUN npm install --frozen-lockfile
 
 FROM base AS dependencies
 RUN npm install -g pnpm
-#RUN pnpm install --frozen-lockfile
 RUN pnpm install
 
 # ---- Build ----
@@ -14,7 +13,7 @@ FROM dependencies AS build
 
 COPY . .
 RUN pnpm run build:prod
-RUN ls /app/dist/HrValue/browser
+RUN ls /app/dist/planop/browser
 
 
 FROM php:8.2-apache
@@ -26,7 +25,7 @@ RUN apt-get update && \
 
 #COPY --from=build dist /var/www/html
 #RUN npm run test--from=build 
-COPY --from=build /app/dist/HrValue/browser /var/www/html
+COPY --from=build /app/dist/planop/browser /var/www/html
 RUN chmod -R 755 /var/www/html
 
 # Exposez le port Apache
