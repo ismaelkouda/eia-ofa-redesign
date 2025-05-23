@@ -1,12 +1,13 @@
 FROM node:18 AS base
 WORKDIR /app
-#COPY package.json .
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY package.json .
+#COPY package.json pnpm-lock.yaml ./
+#RUN pnpm install --frozen-lockfile
 
 FROM base AS dependencies
 RUN npm install -g pnpm
 RUN pnpm install
+RUN pnpm install --frozen-lockfile
 
 # ---- Build ----
 FROM dependencies AS build
