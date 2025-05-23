@@ -89,6 +89,8 @@ export class EmployeeListComponent implements OnInit {
       this.type = params.get('type') || '';
       this.setDocumentTitle(this.type);
       this.tableTitle = this.mapTableTitle(this.type);
+
+      this.actionButtons = this.initActionButtons();
     });
   }
 
@@ -189,7 +191,7 @@ export class EmployeeListComponent implements OnInit {
   onFilter() {}
 
   private initActionButtons() {
-    return [
+    const baseButtons = [
       {
         label: 'Rafraichir',
         icon: 'pi pi-refresh',
@@ -203,6 +205,25 @@ export class EmployeeListComponent implements OnInit {
         action: 'export-xls',
       },
     ];
+
+    if (this.type === 'n1') {
+      baseButtons.push({
+        label: 'Mon calendrier',
+        icon: 'pi pi-calendar',
+        styleClass: 'p-button-lg p-button-rounded btn-calendar mr-10',
+        action: 'my-calendar',
+      });
+    }
+
+    return baseButtons;
+  }
+
+  openMyCalendar() {
+    // Votre logique pour ouvrir le calendrier
+    console.log('Ouverture de mon calendrier');
+    // Exemple : navigation vers une page calendrier
+    // this.router.navigate(['/calendar']);
+    // Ou ouverture d'un modal calendrier
   }
 
   onActionTriggered(action: string) {
@@ -212,6 +233,9 @@ export class EmployeeListComponent implements OnInit {
         break;
       case 'export-xls':
         this.exportService.exportToExcel(this.employees, this.columns, 'Liste des N-1');
+        break;
+      case 'my-calendar':
+        this.openMyCalendar();
         break;
       case 'export':
         break;

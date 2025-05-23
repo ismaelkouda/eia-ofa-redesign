@@ -16,6 +16,21 @@
   margin-right: 10px;
 }
 
+.btn-calendar {
+  background-color: #6f42c1 !important;
+  border-color: #6f42c1 !important;
+  color: white !important;
+
+  &:hover {
+    background-color: #5a32a3 !important;
+    border-color: #5a32a3 !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25) !important;
+  }
+}
+
 h2 {
   font-size: 24px !important;
 }
