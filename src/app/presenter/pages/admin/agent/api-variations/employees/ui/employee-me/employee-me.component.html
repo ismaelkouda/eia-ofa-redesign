@@ -14,17 +14,17 @@
     }
   </ul>
 
-  <!-- Objectifs SIR -->
-  @if (selectedMainTab === 'sir') {
-    <app-objectives-table [title]="'LISTE DES OBJECTIFS SIR 2025'"> </app-objectives-table>
+  <!-- Objectifs DIRECTION -->
+  @if (selectedMainTab === 'direction') {
+    <app-objectives-table [title]="'Liste des objectifs de la direction'"> </app-objectives-table>
   }
 
   <!-- Objectifs Structure -->
   @if (selectedMainTab === 'structure') {
-    <app-objectives-table [title]="'LISTE DES OBJECTIFS DE LA STRUCTURE'"> </app-objectives-table>
+    <app-objectives-table [title]="'Liste des objectifs de la structure'"> </app-objectives-table>
   }
 
   @if (selectedMainTab === 'me') {
-    <app-objectives-table [title]="'LISTE DE MES OBJECTIFS'"> </app-objectives-table>
+    <app-objectives-table [title]="'Liste de mes objectifs'"> </app-objectives-table>
   }
 </div>

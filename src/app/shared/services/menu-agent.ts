@@ -71,12 +71,9 @@ export const MENUAGENT: Menu[] = [
     ],
   },
   {
-    headTitle1: 'EVALUATION FINALE',
-  },
-  {
     id: 1,
     level: 1,
-    title: 'EIA',
+    title: 'EIA Final',
     icon: 'calendar',
     type: 'sub',
     active: false,
@@ -95,7 +92,7 @@ export const MENUAGENT: Menu[] = [
   {
     id: 1,
     level: 1,
-    title: 'API',
+    title: 'API Final',
     icon: 'calendar',
     type: 'sub',
     active: false,
@@ -112,7 +109,7 @@ export const MENUAGENT: Menu[] = [
     ],
   },
   {
-    headTitle1: '	Historique des performances',
+    headTitle1: '	HISTORIQUE EIA & API',
   },
   {
     id: 1,

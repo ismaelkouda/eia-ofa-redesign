@@ -2,7 +2,7 @@ import { Status } from '@core/constants/status.enum';
 
 export interface Objectif {
   id: number;
-  mission: string;
+  reference: string;
   description: string;
   cible: string;
   indicateur: string;
@@ -13,7 +13,7 @@ export interface Objectif {
 export const MOCK_OBJECTIFS: Objectif[] = [
   {
     id: 1,
-    mission: 'RP1',
+    reference: 'RP1',
     description: 'Visiter au moins 15 PDVs par coordinateur chaque semaine',
     cible: '15 visites hebdomadaires',
     indicateur: 'Nombre de visites réalisées',
@@ -22,7 +22,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 2,
-    mission: 'RP2',
+    reference: 'RP2',
     description: 'Mise en place de plans de grattage sur les PDVs actifs',
     cible: '100% des PDVs actifs avec grattage',
     indicateur: 'Taux de couverture grattage',
@@ -31,7 +31,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 3,
-    mission: 'RP3',
+    reference: 'RP3',
     description: 'Maintenir un stock moyen de 1.5 jours sur chaque PDV',
     cible: 'Stock > 1.5 jours',
     indicateur: 'Stock moyen par point de vente',
@@ -40,7 +40,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 4,
-    mission: 'RP1',
+    reference: 'RP1',
     description: 'Activer 90% des PDVs chaque mois',
     cible: '90% de PDVs actifs',
     indicateur: '% de PDVs actifs',
@@ -49,7 +49,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 5,
-    mission: 'RP4',
+    reference: 'RP4',
     description: 'S’assurer de la disponibilité produit 100% du temps',
     cible: 'Pas de rupture constatée',
     indicateur: 'Taux de rupture de stock',
@@ -58,7 +58,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 6,
-    mission: 'RP5',
+    reference: 'RP5',
     description: 'Recruter 50 nouveaux PDVs d’ici fin trimestre',
     cible: '50 nouveaux PDVs',
     indicateur: 'Nombre de recrutements validés',
@@ -67,7 +67,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 7,
-    mission: 'RP6',
+    reference: 'RP6',
     description: 'Former les agents sur le nouveau module de vente',
     cible: '100% des agents formés',
     indicateur: 'Nombre d’agents formés / total',
@@ -76,7 +76,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 8,
-    mission: 'RP7',
+    reference: 'RP7',
     description: 'Atteindre un taux de satisfaction client > 80%',
     cible: '> 80%',
     indicateur: 'Résultats enquête satisfaction',
@@ -85,7 +85,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 9,
-    mission: 'RP8',
+    reference: 'RP8',
     description: 'Mettre en place un suivi automatisé des ventes',
     cible: 'Système de reporting en place',
     indicateur: 'Rapports générés hebdomadairement',
@@ -94,7 +94,7 @@ export const MOCK_OBJECTIFS: Objectif[] = [
   },
   {
     id: 10,
-    mission: 'RP9',
+    reference: 'RP9',
     description: 'Réduire le délai de traitement des commandes à 24h',
     cible: 'Traitement < 24h',
     indicateur: 'Temps moyen de traitement',

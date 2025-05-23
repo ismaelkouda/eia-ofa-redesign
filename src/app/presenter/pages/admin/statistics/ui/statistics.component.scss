@@ -132,8 +132,12 @@
 }
 
 .stat-label {
-  font-weight: 600;
-  font-size: 1.4rem;
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.stat-subtitle {
+  font-size: 1.1rem;
 }
 
 .stat-value {
@@ -158,7 +162,7 @@
 }
 
 .card-green {
-  background-color: #22c55e;
+  background-color: #16a085;
   color: #ffffff;
 }
 

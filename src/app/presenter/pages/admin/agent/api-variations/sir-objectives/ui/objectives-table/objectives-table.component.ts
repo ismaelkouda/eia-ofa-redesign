@@ -12,7 +12,7 @@ import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 
 export interface Objectif {
   id: number;
-  mission: string;
+  reference: string;
   description: string;
   cible: string;
   indicateur: string;
@@ -70,9 +70,9 @@ export class ObjectivesTableComponent implements OnInit {
 
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'mission', header: 'Mission', centerAlign: true, width: '50' },
+      { field: 'reference', header: 'Réference', centerAlign: true, width: '50' },
       { field: 'description', header: 'Description objectif' },
-      { field: 'cible', header: 'Cibles' },
+      { field: 'cible', header: 'Cibles & Délais' },
       { field: 'indicateur', header: 'Indicateurs de mesure' },
       { field: 'date', header: 'Date', centerAlign: true, width: '180' },
       { field: 'statut', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },

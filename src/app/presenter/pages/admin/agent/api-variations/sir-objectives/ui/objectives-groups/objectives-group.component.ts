@@ -22,6 +22,7 @@ export class ObjectivesGroupComponent {
   }
 
   getSelectedTabLabel(): string {
-    return this.tabs.find((t) => t.key === this.selectedTab)?.label.toUpperCase() || 'objectifs';
+    const label = this.tabs.find((t) => t.key === this.selectedTab)?.label || 'objectifs';
+    return label.toLowerCase().replace(/\bsir\b/gi, 'SIR');
   }
 }

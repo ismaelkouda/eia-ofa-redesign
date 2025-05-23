@@ -15,9 +15,9 @@ import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 })
 export class EmployeeDetailsComponent implements OnInit {
   mainTabs = [
-    { key: 'sir', label: 'Objectifs SIR 2025 (20)' },
+    { key: 'direction', label: 'Objectifs de la direction (20)' },
     { key: 'structure', label: 'Objectifs de la structure (7)' },
-    { key: 'me', label: 'Mon API (3)' },
+    { key: 'me', label: 'API (3)' },
   ];
   statisticsCards = MOCK_N1_STATISTICS;
   selectedMainTab = 'me';

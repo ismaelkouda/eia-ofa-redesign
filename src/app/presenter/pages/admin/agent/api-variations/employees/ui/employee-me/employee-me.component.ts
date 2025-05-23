@@ -11,7 +11,7 @@ import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-
 })
 export class EmployeeMeComponent {
   mainTabs = [
-    { key: 'sir', label: 'Objectifs SIR 2025 (20)' },
+    { key: 'direction', label: 'Objectifs de la direction (20)' },
     { key: 'structure', label: 'Objectifs de la structure (7)' },
     { key: 'me', label: 'Mon API (3)' },
   ];

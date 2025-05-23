@@ -18,6 +18,7 @@ import { ColumnDefinition } from '@core/interfaces/table';
 import { EmptyDataComponent } from '../empty-data/empty-data.component';
 import { PlanificationDialogComponent } from '@components/table/planification-dialog/planification-dialog.component';
 import { DropdownModule } from 'primeng/dropdown';
+import { Router } from '@angular/router';
 
 interface TableActionButton {
   label: string;
@@ -68,7 +69,10 @@ export class TableComponent implements OnChanges {
   filteredData: any[] = [];
   showDialog = false;
   selectedDate = '';
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] || changes['filterTerm']) {
@@ -131,10 +135,16 @@ export class TableComponent implements OnChanges {
     return false;
   }
 
+  get isEmployeeN1Route(): boolean {
+    return this.router.url.includes('api-variations/employee/n1');
+  }
+
   onRowClick(row: any): void {
-    if (row['is_planified']) {
-      this.selectedDate = row['date_planification'];
-      this.showDialog = true;
+    if (this.isEmployeeN1Route) {
+      if (row['is_planified']) {
+        this.selectedDate = row['date_planification'];
+        this.showDialog = true;
+      }
     }
   }
 

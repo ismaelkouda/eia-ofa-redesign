@@ -44,9 +44,9 @@
 
   <ng-template pTemplate="body" let-row let-i="rowIndex">
     <tr
-      [ngClass]="{ 'planified-row': row['is_planified'] }"
+      [ngClass]="{ 'planified-row': isEmployeeN1Route && row['is_planified'] }"
       (click)="onRowClick(row)"
-      style="cursor: pointer"
+      [style.cursor]="isEmployeeN1Route ? 'pointer' : 'default'"
     >
       <td *ngIf="showEmptyMessage" class="empty-message" [attr.colspan]="columns.length + 1">
         AUCUNE DONNEE
@@ -175,9 +175,17 @@
   }
 </p-table>
 
-<div class="legend-planification d-flex align-items-center gap-2 mt-2 text-muted fs-sm">
-  <div class="planification-color-box"></div>
-  <span class="fw-bold">Ligne planifiée</span>
-</div>
+@if (isEmployeeN1Route) {
+  <div class="legend-planification d-flex align-items-center gap-2 mt-2 text-muted fs-sm">
+    <div class="planification-color-box"></div>
+    <span class="fw-bold">Ligne planifiée</span>
+  </div>
+}
 
-<app-planification-dialog [visible]="showDialog" [date]="selectedDate" (close)="onCloseDialog()" />
+@if (isEmployeeN1Route) {
+  <app-planification-dialog
+    [visible]="showDialog"
+    [date]="selectedDate"
+    (close)="onCloseDialog()"
+  />
+}

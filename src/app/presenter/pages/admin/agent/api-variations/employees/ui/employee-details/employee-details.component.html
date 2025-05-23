@@ -3,9 +3,9 @@
     <div class="card-header">
       <div class="header-content d-flex justify-content-between align-items-center">
         <h2 class="module-title">
-          Détails de l'employé <span class="text-success">{{ employee?.fullName }}</span> [{{
+          API de l'agent <span class="text-success">{{ employee?.fullName }}</span> [{{
             employee?.matricule
-          }}]
+          }}] - {{ employee?.poste }}
         </h2>
 
         <button class="btn btn-danger btn-sm" (click)="goBack()">
@@ -33,20 +33,21 @@
 
           <app-statistics-cards [cards]="statisticsCards"></app-statistics-cards>
 
-          <!-- Objectifs SIR -->
-          @if (selectedMainTab === 'sir') {
-            <app-objectives-table [title]="'LISTE DES OBJECTIFS SIR 2025'"> </app-objectives-table>
+          <!-- Objectifs DIRECTION -->
+          @if (selectedMainTab === 'direction') {
+            <app-objectives-table [title]="'Liste des objectifs de la direction'">
+            </app-objectives-table>
           }
 
           <!-- Objectifs Structure -->
           @if (selectedMainTab === 'structure') {
-            <app-objectives-table [title]="'LISTE DES OBJECTIFS DE LA STRUCTURE'">
+            <app-objectives-table [title]="'Liste des objectifs de la structure'">
             </app-objectives-table>
           }
 
-          <!-- Mes objectifs actuels -->
+          <!-- Objectifs actuels -->
           @if (selectedMainTab === 'me') {
-            <app-objectives-table [title]="'LISTE ' + selectedCategory.libelle">
+            <app-objectives-table [title]="'Liste ' + selectedCategory.libelle">
             </app-objectives-table>
           }
         </div>
