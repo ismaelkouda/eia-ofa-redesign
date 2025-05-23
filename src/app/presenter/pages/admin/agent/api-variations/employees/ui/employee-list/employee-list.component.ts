@@ -15,6 +15,7 @@ import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 import { PlanificationModalComponent } from '@components/table/planification-modal/planification-modal.component';
 import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
+import { CalendarModalComponent } from '@pages/admin/agent/api-variations/employees/modals/calendar-modal/calendar-modal.component';
 
 @Component({
   selector: 'app-employee-list',
@@ -26,6 +27,7 @@ import { StatisticsCardsComponent } from '@components/statistics-cards/statistic
     TableComponent,
     TranslateModule,
     PlanificationModalComponent,
+    CalendarModalComponent,
     StatisticsCardsComponent,
   ],
   templateUrl: './employee-list.component.html',
@@ -59,6 +61,7 @@ export class EmployeeListComponent implements OnInit {
   tableTitle: string = '';
   showPlanModal = false;
   selectedRow: any = null;
+  showCalendarModal = false;
   constructor(
     private title: Title,
     private route: ActivatedRoute,
@@ -219,11 +222,11 @@ export class EmployeeListComponent implements OnInit {
   }
 
   openMyCalendar() {
-    // Votre logique pour ouvrir le calendrier
-    console.log('Ouverture de mon calendrier');
-    // Exemple : navigation vers une page calendrier
-    // this.router.navigate(['/calendar']);
-    // Ou ouverture d'un modal calendrier
+    this.showCalendarModal = true;
+  }
+
+  closeCalendarModal() {
+    this.showCalendarModal = false;
   }
 
   onActionTriggered(action: string) {
