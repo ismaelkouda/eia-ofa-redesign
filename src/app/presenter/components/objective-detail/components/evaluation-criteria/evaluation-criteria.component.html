@@ -1,0 +1,23 @@
+<div *ngFor="let crit of criteria; let i = index" class="evaluation-criterion">
+  <div class="row align-items-center mb-4">
+    <div class="col-md-5">
+      <input
+        type="text"
+        class="form-control level-input"
+        [(ngModel)]="crit.level"
+        placeholder="Saisir niveau de réalisation"
+      />
+    </div>
+
+    <div class="col-md-5" style="width: 50% !important">
+      <input class="form-control bg-light disabled" [value]="crit.description" />
+    </div>
+
+    <!-- Note -->
+    <div class="col-md-2 text-end mw-5">
+      <span class="badge note-badge" [ngClass]="getNoteColor(crit.percentage)">
+        {{ crit.percentage }}
+      </span>
+    </div>
+  </div>
+</div>

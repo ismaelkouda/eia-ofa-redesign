@@ -73,7 +73,7 @@ export const MENUAGENT: Menu[] = [
   {
     id: 1,
     level: 1,
-    title: 'EIA Final',
+    title: 'Evaluation EIA',
     icon: 'calendar',
     type: 'sub',
     active: false,
@@ -92,7 +92,7 @@ export const MENUAGENT: Menu[] = [
   {
     id: 1,
     level: 1,
-    title: 'API Final',
+    title: 'Evaluation API',
     icon: 'calendar',
     type: 'sub',
     active: false,

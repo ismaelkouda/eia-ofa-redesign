@@ -46,7 +46,7 @@ export const MOCK_N1_STATISTICS: EmployeeStatisticsCard[] = [
     countColor: '#ffffff',
   },
   {
-    legend: 'Acceptées',
+    legend: 'Acceptés',
     count: 1,
     taux: 10,
     cardBgColor: '#048C04',
@@ -55,7 +55,7 @@ export const MOCK_N1_STATISTICS: EmployeeStatisticsCard[] = [
     countColor: '#ffffff',
   },
   {
-    legend: 'Validées',
+    legend: 'Validés',
     count: 1,
     taux: 10,
     cardBgColor: '#00936e',
@@ -64,7 +64,7 @@ export const MOCK_N1_STATISTICS: EmployeeStatisticsCard[] = [
     countColor: '#ffffff',
   },
   {
-    legend: 'Approuvées',
+    legend: 'Approuvés',
     count: 2,
     taux: 20,
     cardBgColor: '#673ab7',

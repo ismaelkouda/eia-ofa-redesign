@@ -1,0 +1,40 @@
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div class="flex-grow-1">
+    <div class="kr-title mb-1">Définissez vos résultats mesurables</div>
+    <p class="text-muted mb-0" style="font-size: 0.85rem">
+      Les Résultats Clés sont les "comment" un Objectif sera atteint. Les RC sont les éléments
+      d'entrée ou les livrables pour atteindre le résultat (Objectif). <br />
+      Les RC décrivent des livrables ou des résultats, pas des activités.
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <div class="kr-counter">
+      <span>{{ keyResults.length }}</span
+      >/5 KR
+    </div>
+    <button class="add-kr-btn" (click)="addKeyResult()" [disabled]="keyResults.length >= 5">
+      {{ keyResults.length >= 5 ? 'Limite atteinte (5/5)' : '+ Ajouter un résultat clé' }}
+    </button>
+  </div>
+</div>
+
+<div class="kr-container">
+  @if (keyResults.length === 0) {
+    <div class="kr-empty-state">
+      <div class="empty-icon">🎯</div>
+      <h4>Aucun résultat clé défini</h4>
+      <p>Ajoutez des résultats clés mesurables pour cet objectif</p>
+    </div>
+  }
+  <div *ngFor="let kr of keyResults; let i = index" class="kr-item">
+    <div class="kr-number">{{ i + 1 }}</div>
+    <input
+      type="text"
+      class="kr-input"
+      [(ngModel)]="kr.value"
+      placeholder="Décrivez un résultat clé mesurable..."
+      maxlength="120"
+    />
+    <button class="kr-remove-btn" (click)="removeKeyResult(i)" title="Supprimer">&times;</button>
+  </div>
+</div>
