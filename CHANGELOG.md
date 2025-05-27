@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.32](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.1...dev.0.0.32) (2025-05-27)
+
+
+### Features
+
+* add "Mon calendrier" button for n1 route only ([afd008d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/afd008d6131655dd73a7ee937d159d2e02492e0e))
+* add calendar modal for interview management ([e0c3b7d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e0c3b7dcdb6850ae6097fbd6350ba9efafeb2360))
+* restrict planification functionality to specific route ([9ac5ebc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9ac5ebc92b11f01cdec2e610de9ca890851e3cdb))
+* **ui:** enhance parent objective display ([a4b9490](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a4b949018b7e8b2cd71b807213504943b86162ba))
+
 ### [0.0.31](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.30...dev.0.0.31) (2025-05-23)
 
 
