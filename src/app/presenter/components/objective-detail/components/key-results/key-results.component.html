@@ -12,7 +12,12 @@
       <span>{{ keyResults.length }}</span
       >/5
     </div>
-    <button class="add-kr-btn" (click)="addKeyResult()" [disabled]="keyResults.length >= 5">
+    <button
+      *ngIf="!isViewMode"
+      class="add-kr-btn"
+      (click)="addKeyResult()"
+      [disabled]="keyResults.length >= 5"
+    >
       {{ keyResults.length >= 5 ? 'Limite atteinte (5/5)' : '+ Ajouter un résultat clé' }}
     </button>
   </div>

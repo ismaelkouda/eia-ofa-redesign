@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -10,6 +10,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
   styleUrls: ['./key-results.component.scss'],
 })
 export class KeyResultsComponent {
+  @Input() mode: 'view' | 'create' = 'view';
   keyResults: { value: string }[] = [];
   maxKeyResults = 5;
 
@@ -23,7 +24,7 @@ export class KeyResultsComponent {
     this.keyResults.splice(index, 1);
   }
 
-  trackByIndex(index: number, item: any): any {
-    return index;
+  get isViewMode(): boolean {
+    return this.mode === 'view';
   }
 }

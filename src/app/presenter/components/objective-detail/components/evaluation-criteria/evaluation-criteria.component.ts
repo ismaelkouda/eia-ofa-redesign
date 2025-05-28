@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./evaluation-criteria.component.scss'],
 })
 export class EvaluationCriteriaComponent {
+  @Input() mode: 'view' | 'create' = 'view';
   criteria = [
     {
       level: 'Réaliser à 70%',
@@ -40,5 +41,9 @@ export class EvaluationCriteriaComponent {
     if (value >= 80) return 'note-green';
     if (value >= 60) return 'note-orange';
     return 'note-red';
+  }
+
+  get isViewMode(): boolean {
+    return this.mode === 'view';
   }
 }
