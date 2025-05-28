@@ -66,7 +66,10 @@
       </div>
       <div class="accordion-content">
         <div class="accordion-body">
-          <app-objective-definition [mode]="mode"></app-objective-definition>
+          <app-objective-definition
+            [mode]="mode"
+            [(smartDefinition)]="smartDefinition"
+          ></app-objective-definition>
         </div>
       </div>
     </div>
@@ -90,6 +93,20 @@
       </div>
       <div class="accordion-content">
         <div class="accordion-body">
+          <div class="smart-summary-box mb-3">
+            <div class="smart-summary-item">
+              <strong>Description:</strong> {{ smartDefinition.description || '—' }}
+            </div>
+            <div class="smart-summary-item">
+              <strong>Cible:</strong> {{ smartDefinition.cible || '—' }}
+            </div>
+            <div class="smart-summary-item">
+              <strong>Délai:</strong> {{ smartDefinition.delai || '—' }}
+            </div>
+            <div class="smart-summary-item">
+              <strong>Indicateurs:</strong> {{ smartDefinition.indicateurs || '—' }}
+            </div>
+          </div>
           <app-evaluation-criteria [mode]="mode"></app-evaluation-criteria>
         </div>
       </div>

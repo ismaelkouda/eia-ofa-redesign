@@ -255,3 +255,21 @@ textarea.form-control {
   font-weight: 600;
   font-size: 1.3rem;
 }
+
+.smart-summary-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background-color: #f6f6f6;
+  border: 1px solid #dee2e6;
+  border-left: 4px solid #4b8d09;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.smart-summary-item {
+  flex: 1 1 220px;
+  min-width: 200px;
+}

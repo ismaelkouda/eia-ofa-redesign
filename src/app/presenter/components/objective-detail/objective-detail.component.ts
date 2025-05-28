@@ -28,7 +28,12 @@ export class ObjectiveDetailComponent implements OnInit {
 
   krCount = 0;
   maxKrs = 5;
-
+  smartDefinition: {
+    description?: string;
+    cible?: string;
+    delai?: string;
+    indicateurs?: string;
+  } = {};
   parentObjectives = [
     {
       label: 'Mettre en place une stratégie commerciale régionale innovante et mesurable',

@@ -8,6 +8,7 @@
         type="text"
         class="form-control"
         [disabled]="isViewMode"
+        (input)="onUpdate('description', $any($event.target).value)"
         [value]="
           isViewMode
             ? 'S\'assurer de la visite effective et efficiente des PDVs (15 PDVs visités par coordinateur)'
@@ -24,14 +25,25 @@
         Cible <span *ngIf="!isViewMode" class="text-danger">*</span>
       </label>
       <div *ngIf="isViewMode" class="target-display">65% des PDVs de son territoire visités</div>
-      <input *ngIf="!isViewMode" type="text" class="form-control" placeholder="Saisir la cible" />
+      <input
+        *ngIf="!isViewMode"
+        (input)="onUpdate('cible', $any($event.target).value)"
+        type="text"
+        class="form-control"
+        placeholder="Saisir la cible"
+      />
     </div>
     <div class="col-md-3">
       <label class="form-label">
         Délai <span *ngIf="!isViewMode" class="text-danger">*</span>
       </label>
       <div *ngIf="isViewMode" class="deadline-display">31 Décembre 2024</div>
-      <input *ngIf="!isViewMode" type="date" class="form-control" />
+      <input
+        *ngIf="!isViewMode"
+        (input)="onUpdate('delai', $any($event.target).value)"
+        type="date"
+        class="form-control"
+      />
     </div>
     <div class="col-md-3">
       <label class="form-label">
@@ -42,6 +54,7 @@
         *ngIf="!isViewMode"
         type="text"
         class="form-control"
+        (input)="onUpdate('indicateurs', $any($event.target).value)"
         placeholder="Saisir un indicateur"
       />
     </div>

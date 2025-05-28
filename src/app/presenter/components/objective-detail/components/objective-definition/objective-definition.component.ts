@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -10,9 +10,16 @@ import { CommonModule } from '@angular/common';
 })
 export class ObjectiveDefinitionComponent {
   @Input() mode: 'view' | 'create' = 'view';
+  @Input() smartDefinition: any = {};
+  @Output() smartDefinitionChange = new EventEmitter<any>();
   isDescriptionView: boolean = true;
 
   get isViewMode(): boolean {
     return this.mode === 'view';
+  }
+
+  onUpdate(field: string, value: any) {
+    this.smartDefinition[field] = value;
+    this.smartDefinitionChange.emit(this.smartDefinition);
   }
 }
