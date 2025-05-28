@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.33](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.32...dev.0.0.33) (2025-05-28)
+
+
+### Features
+
+* **key-results:** implement dynamic key result inputs with improved UI ([ae1f4df](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/ae1f4df922cb16fbf54139a2ada353f405551857))
+* **objective-detail:** conditionally display required markers and switch inputs based on mode ([bdc7131](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bdc713119db5d332ce3557edab6e85dea34a25dc))
+* **objective-modal:** support dynamic mode with contextual data and title ([0fb308c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0fb308c8c6f8bece8767fde42533b9041e72d30e))
+
 ### [0.0.32](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.1...dev.0.0.32) (2025-05-27)
 
 
