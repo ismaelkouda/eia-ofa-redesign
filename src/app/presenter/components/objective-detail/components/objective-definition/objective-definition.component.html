@@ -1,39 +1,4 @@
 <div class="container-fluid p-0">
-  <div class="row g-2 mt-1">
-    <div class="col-md-2">
-      <label class="form-label">Code</label>
-      <input type="text" value="2024-0977-CO-FI-07" class="form-control" />
-    </div>
-    <div class="col-md-3">
-      <label class="form-label">Mission <span class="required">*</span></label>
-      <select class="form-select h-55">
-        <option>Sélectionner la Mission</option>
-        <option>Mission Commerciale</option>
-        <option>Mission Technique</option>
-        <option>Mission Administrative</option>
-      </select>
-    </div>
-    <div class="col-md-4">
-      <label class="form-label">Document de référence</label>
-      <input type="file" class="form-control" />
-    </div>
-  </div>
-  <br />
-  <div class="row g-2">
-    <div class="col-md-4">
-      <label class="form-label">Cible</label>
-      <div class="target-display">65% des PDVs de son territoire visités</div>
-    </div>
-    <div class="col-md-4">
-      <label class="form-label">Délai</label>
-      <div class="deadline-display">31 Décembre 2024</div>
-    </div>
-    <div class="col-md-4">
-      <label class="form-label">Indicateurs</label>
-      <div class="indicator-display">% des PDVs de son territoire visités</div>
-    </div>
-  </div>
-  <br />
   <div class="row g-2">
     <div class="col-12">
       <label class="form-label">Description</label>
@@ -47,6 +12,24 @@
   </div>
   <br />
   <div class="row g-2">
+    <div class="col-md-3">
+      <label class="form-label">Cible</label>
+      <div class="target-display">65% des PDVs de son territoire visités</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Délai</label>
+      <div class="deadline-display">31 Décembre 2024</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Indicateurs</label>
+      <div class="indicator-display">% des PDVs de son territoire visités</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Document de référence</label>
+      <input type="file" class="form-control" />
+    </div>
+  </div>
+  <div class="row g-2" *ngIf="isDescriptionView">
     <div class="col-12">
       <label class="form-label">Commentaire</label>
       <textarea

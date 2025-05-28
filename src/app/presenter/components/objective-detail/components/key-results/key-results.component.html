@@ -10,7 +10,7 @@
   <div class="d-flex align-items-center gap-2">
     <div class="kr-counter">
       <span>{{ keyResults.length }}</span
-      >/5 KR
+      >/5
     </div>
     <button class="add-kr-btn" (click)="addKeyResult()" [disabled]="keyResults.length >= 5">
       {{ keyResults.length >= 5 ? 'Limite atteinte (5/5)' : '+ Ajouter un résultat clé' }}
@@ -18,23 +18,18 @@
   </div>
 </div>
 
-<div class="kr-container">
-  @if (keyResults.length === 0) {
-    <div class="kr-empty-state">
-      <div class="empty-icon">🎯</div>
-      <h4>Aucun résultat clé défini</h4>
-      <p>Ajoutez des résultats clés mesurables pour cet objectif</p>
+@if (keyResults.length > 0) {
+  <div class="kr-container">
+    <div *ngFor="let kr of keyResults; let i = index" class="kr-item">
+      <div class="kr-number">{{ i + 1 }}</div>
+      <input
+        type="text"
+        class="kr-input"
+        [(ngModel)]="kr.value"
+        placeholder="Décrivez un résultat clé mesurable..."
+        maxlength="120"
+      />
+      <button class="kr-remove-btn" (click)="removeKeyResult(i)" title="Supprimer">&times;</button>
     </div>
-  }
-  <div *ngFor="let kr of keyResults; let i = index" class="kr-item">
-    <div class="kr-number">{{ i + 1 }}</div>
-    <input
-      type="text"
-      class="kr-input"
-      [(ngModel)]="kr.value"
-      placeholder="Décrivez un résultat clé mesurable..."
-      maxlength="120"
-    />
-    <button class="kr-remove-btn" (click)="removeKeyResult(i)" title="Supprimer">&times;</button>
   </div>
-</div>
+}

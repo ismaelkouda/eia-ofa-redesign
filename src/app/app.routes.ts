@@ -16,10 +16,6 @@ export const routes: Routes = [
     children: dashData,
   },
   {
-    path: '**',
-    redirectTo: 'error/404',
-  },
-  {
     path: '',
     component: FullComponent,
     children: fullRoutes,
