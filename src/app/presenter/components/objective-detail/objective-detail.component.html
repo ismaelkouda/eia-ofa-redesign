@@ -19,7 +19,7 @@
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-header">Revu par</div>
+      <div class="sidebar-header">Révu par</div>
       <div class="sidebar-content">
         <p><strong>Matricule :</strong> 1206</p>
         <p><strong>Nom complet :</strong> KOUASSI Pierre Alain</p>
@@ -36,16 +36,31 @@
       <span>Validé : [-- : --]</span>
     </div>
 
-    <div class="parent-objective-banner">
+    <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create'">
+      <span class="badge-strategic-axis">{{ category?.libelle }}</span>
+
+      <p-dropdown
+        [options]="parentObjectives"
+        [(ngModel)]="selectedParentObjective"
+        optionLabel="label"
+        placeholder="Choisir un objectif parent"
+        [showClear]="true"
+        [filter]="true"
+        styleClass="dropdown-objective"
+        [style]="{ width: '350px' }"
+      ></p-dropdown>
+    </div>
+
+    <div class="parent-objective-banner" *ngIf="selectedParentObjective">
       <h5 class="mb-1">🎯 Objectif Parent</h5>
       <p class="parent-title mb-0">
-        Mettre en place une stratégie commerciale régionale innovante et mesurable
+        {{ selectedParentObjective?.label }}
       </p>
     </div>
 
     <div class="accordion active" id="accordion1">
       <div class="accordion-header" (click)="toggleAccordion('accordion1')">
-        <span>Définition de l'objectif</span>
+        <span>Définition de l'objectif SMART</span>
         <span class="accordion-badge">2024-0977-CO-FI-07</span>
         <span class="accordion-icon">&#9660;</span>
       </div>

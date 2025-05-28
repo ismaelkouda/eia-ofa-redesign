@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ObjectiveDetailComponent } from '@components/objective-detail/objective-detail.component';
 
@@ -8,7 +8,9 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
     <div
       class="modal-header bg-success text-white d-flex justify-content-between align-items-center position-relative"
     >
-      <h4 class="modal-title text-uppercase text-white fw-bold m-0">Détails de l'objectif</h4>
+      <h4 class="modal-title text-uppercase text-white fw-bold m-0">
+        {{ modalTitle }}
+      </h4>
 
       <div class="campaign-title-wrapper position-absolute start-50 translate-middle-x">
         <span class="campaign-title"> CAMPAGNE API {{ annee }} </span>
@@ -23,7 +25,11 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
     </div>
 
     <div class="modal-body p-0">
-      <app-objective-detail></app-objective-detail>
+      <app-objective-detail
+        [mode]="mode"
+        [objective]="objective"
+        [category]="category"
+      ></app-objective-detail>
     </div>
   `,
   styles: [
@@ -81,6 +87,13 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
   imports: [ObjectiveDetailComponent],
 })
 export class ObjectiveDetailModalComponent {
+  @Input() mode: 'view' | 'create' = 'view';
+  @Input() objective: any;
+  @Input() category: any;
   public annee: string = '2025';
   constructor(public activeModal: NgbActiveModal) {}
+
+  get modalTitle(): string {
+    return this.mode === 'create' ? "Ajout d'un objectif" : "Détails de l'objectif";
+  }
 }

@@ -66,7 +66,6 @@ export class ObjectivesTableComponent implements OnInit {
 
   selectedObjective: Objectif | null = null;
   showJournalModal: boolean = false;
-  showObjectiveDetailDialog: boolean = false;
 
   constructor(
     private exportService: ExportService,
@@ -108,12 +107,13 @@ export class ObjectivesTableComponent implements OnInit {
   }
 
   onViewObjective(row: any): void {
-    this.selectedObjective = row;
-    this.modalService.open(ObjectiveDetailModalComponent, {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
       backdrop: 'static',
       fullscreen: true,
       scrollable: true,
     });
+    modalRef.componentInstance.mode = 'view';
+    modalRef.componentInstance.objective = row;
   }
 
   onViewJournal(row: any): void {
@@ -121,17 +121,19 @@ export class ObjectivesTableComponent implements OnInit {
     this.showJournalModal = true;
   }
 
-  openObjectiveDetails(objective?: Objectif): void {
-    this.selectedObjective = objective || null;
-    this.modalService.open(ObjectiveDetailModalComponent, {
+  createObjectif(objective?: Objectif): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
       backdrop: 'static',
       fullscreen: true,
       scrollable: true,
     });
+    modalRef.componentInstance.mode = 'create';
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.objective = objective || null;
   }
 
   createNewObjective(): void {
-    this.openObjectiveDetails();
+    this.createObjectif();
   }
 
   private initActionButtons() {
@@ -175,7 +177,6 @@ export class ObjectivesTableComponent implements OnInit {
         this.exportService.exportToExcel(this.objectives, this.columns, 'Liste des objectifs');
         break;
       case 'download-fiche':
-        // Logique pour télécharger la fiche
         console.log('Téléchargement de la fiche...');
         break;
       case 'export':

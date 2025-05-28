@@ -132,7 +132,7 @@
   padding: 4px 8px;
   border-radius: 12px;
   white-space: nowrap;
-  margin-right: 72%;
+  margin-right: 65%;
 }
 
 input.form-control,
@@ -245,4 +245,13 @@ textarea.form-control {
   font-weight: bold;
   font-size: 18px;
   padding: 1rem 1.5rem;
+}
+
+.badge-strategic-axis {
+  background: #5cad47;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 1.3rem;
 }

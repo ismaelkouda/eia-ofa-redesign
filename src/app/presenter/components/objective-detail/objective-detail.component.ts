@@ -1,21 +1,51 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ObjectiveDefinitionComponent } from '@components/objective-detail/components/objective-definition/objective-definition.component';
 import { KeyResultsComponent } from '@components/objective-detail/components/key-results/key-results.component';
 import { EvaluationCriteriaComponent } from '@components/objective-detail/components/evaluation-criteria/evaluation-criteria.component';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
   selector: 'app-objective-detail',
   standalone: true,
   templateUrl: './objective-detail.component.html',
-  imports: [ObjectiveDefinitionComponent, KeyResultsComponent, EvaluationCriteriaComponent],
+  imports: [
+    ObjectiveDefinitionComponent,
+    KeyResultsComponent,
+    EvaluationCriteriaComponent,
+    CommonModule,
+    FormsModule,
+    DropdownModule,
+  ],
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit {
+  @Input() mode: 'view' | 'create' = 'view';
+  @Input() objective: any;
+  @Input() category: any;
+
   krCount = 0;
   maxKrs = 5;
 
+  parentObjectives = [
+    {
+      label: 'Mettre en place une stratégie commerciale régionale innovante et mesurable',
+      value: 1,
+    },
+    { label: 'Améliorer la performance des équipes terrain', value: 2 },
+    { label: 'Réduire les coûts opérationnels de 10%', value: 3 },
+    { label: 'Augmenter la satisfaction client de 20%', value: 4 },
+    { label: 'Renforcer la présence digitale de la marque', value: 5 },
+    { label: 'Optimiser la chaîne logistique', value: 6 },
+    { label: 'Développer de nouveaux partenariats stratégiques', value: 7 },
+    { label: 'Accroître les ventes dans les zones rurales', value: 8 },
+  ];
+  selectedParentObjective: any = null;
+
   ngOnInit(): void {
     this.updateKrCounter();
+    console.info(this.category);
   }
 
   toggleAccordion(id: string): void {
@@ -38,30 +68,5 @@ export class ObjectiveDetailComponent implements OnInit {
     if (emptyState) {
       emptyState.style.display = this.krCount === 0 ? 'block' : 'none';
     }
-  }
-
-  addKeyResult(): void {
-    if (this.krCount >= this.maxKrs) return;
-    this.krCount++;
-
-    const krHtml = `
-      <div class="kr-item" id="kr-${this.krCount}">
-        <div class="kr-number">${this.krCount}</div>
-        <input type="text" class="kr-input" placeholder="Décrivez un résultat clé mesurable..." maxlength="120" />
-        <button class="kr-remove-btn" (click)="removeKeyResult(${this.krCount})" title="Supprimer">×</button>
-      </div>
-    `;
-
-    const container = document.getElementById('krContainer');
-    if (container) container.insertAdjacentHTML('beforeend', krHtml);
-
-    this.updateKrCounter();
-  }
-
-  removeKeyResult(id: number): void {
-    const item = document.getElementById(`kr-${id}`);
-    if (item) item.remove();
-    this.krCount--;
-    this.updateKrCounter();
   }
 }
