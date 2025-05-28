@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -9,5 +9,10 @@ import { CommonModule } from '@angular/common';
   styleUrl: './objective-definition.component.scss',
 })
 export class ObjectiveDefinitionComponent {
-  isDescriptionView: boolean = false;
+  @Input() mode: 'view' | 'create' = 'view';
+  isDescriptionView: boolean = true;
+
+  get isViewMode(): boolean {
+    return this.mode === 'view';
+  }
 }

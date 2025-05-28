@@ -10,7 +10,6 @@ import { Status } from '@core/constants/status.enum';
 import { MOCK_OBJECTIFS } from '@mock/objectives.mock';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 import { DialogModule } from 'primeng/dialog';
-import { ObjectiveDetailComponent } from '@components/objective-detail/objective-detail.component';
 import { ObjectiveDetailModalComponent } from '@components/objective-detail/objective-detail-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
@@ -27,19 +26,13 @@ export interface Objectif {
 @Component({
   selector: 'app-objectives-table',
   standalone: true,
-  imports: [
-    ActionButtonsComponent,
-    SearchComponent,
-    TableComponent,
-    ObjectiveDetailComponent,
-    TranslateModule,
-    DialogModule,
-  ],
+  imports: [ActionButtonsComponent, SearchComponent, TableComponent, TranslateModule, DialogModule],
   templateUrl: './objectives-table.component.html',
   styleUrl: './objectives-table.component.scss',
 })
 export class ObjectivesTableComponent implements OnInit {
   @Input() title: string = 'Liste de mes objectifs';
+  @Input() employee: any;
   objectives: Objectif[] = [];
   columns: ColumnDefinition[] = [];
   globalFilterFields = ['name', 'description', 'deadline', 'created_at', 'updated_at', 'status'];
@@ -114,6 +107,7 @@ export class ObjectivesTableComponent implements OnInit {
     });
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = row;
+    modalRef.componentInstance.employee = this.employee;
   }
 
   onViewJournal(row: any): void {
@@ -129,6 +123,7 @@ export class ObjectivesTableComponent implements OnInit {
     });
     modalRef.componentInstance.mode = 'create';
     modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
     modalRef.componentInstance.objective = objective || null;
   }
 

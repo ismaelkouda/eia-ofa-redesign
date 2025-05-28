@@ -43,7 +43,6 @@ export class EmployeeDetailsComponent implements OnInit {
     if (matricule) {
       this.employee = MOCK_N1_EVALUATIONS.find((emp) => emp.matricule === matricule);
     }
-
     this.selectedCategory = this.categories[0];
     this.selectCategory(this.selectedCategory);
   }

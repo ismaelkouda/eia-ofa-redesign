@@ -24,6 +24,7 @@ export class ObjectiveDetailComponent implements OnInit {
   @Input() mode: 'view' | 'create' = 'view';
   @Input() objective: any;
   @Input() category: any;
+  @Input() employee: any;
 
   krCount = 0;
   maxKrs = 5;

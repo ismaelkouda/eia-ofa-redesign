@@ -1,37 +1,63 @@
 <div class="container-fluid p-0">
   <div class="row g-2">
     <div class="col-12">
-      <label class="form-label">Description</label>
+      <label class="form-label">
+        Description <span *ngIf="!isViewMode" class="text-danger">*</span>
+      </label>
       <input
         type="text"
         class="form-control"
-        disabled
-        value="S'assurer de la visite effective et efficiente des PDVs (15 PDVs visités par coordinateur)"
+        [disabled]="isViewMode"
+        [value]="
+          isViewMode
+            ? 'S\'assurer de la visite effective et efficiente des PDVs (15 PDVs visités par coordinateur)'
+            : ''
+        "
+        placeholder="Saisir la description de l'objectif"
       />
     </div>
   </div>
   <br />
   <div class="row g-2">
     <div class="col-md-3">
-      <label class="form-label">Cible</label>
-      <div class="target-display">65% des PDVs de son territoire visités</div>
+      <label class="form-label">
+        Cible <span *ngIf="!isViewMode" class="text-danger">*</span>
+      </label>
+      <div *ngIf="isViewMode" class="target-display">65% des PDVs de son territoire visités</div>
+      <input *ngIf="!isViewMode" type="text" class="form-control" placeholder="Saisir la cible" />
     </div>
     <div class="col-md-3">
-      <label class="form-label">Délai</label>
-      <div class="deadline-display">31 Décembre 2024</div>
+      <label class="form-label">
+        Délai <span *ngIf="!isViewMode" class="text-danger">*</span>
+      </label>
+      <div *ngIf="isViewMode" class="deadline-display">31 Décembre 2024</div>
+      <input *ngIf="!isViewMode" type="date" class="form-control" />
     </div>
     <div class="col-md-3">
-      <label class="form-label">Indicateurs</label>
-      <div class="indicator-display">% des PDVs de son territoire visités</div>
+      <label class="form-label">
+        Indicateurs <span *ngIf="!isViewMode" class="text-danger">*</span>
+      </label>
+      <div *ngIf="isViewMode" class="indicator-display">% des PDVs de son territoire visités</div>
+      <input
+        *ngIf="!isViewMode"
+        type="text"
+        class="form-control"
+        placeholder="Saisir un indicateur"
+      />
     </div>
     <div class="col-md-3">
-      <label class="form-label">Document de référence</label>
-      <input type="file" class="form-control" />
+      <label class="form-label">
+        Document de référence <span *ngIf="!isViewMode" class="text-danger">*</span>
+      </label>
+      <input type="file" class="form-control" [disabled]="isViewMode" />
     </div>
   </div>
-  <div class="row g-2" *ngIf="isDescriptionView">
+
+  <div class="row g-2" *ngIf="!isViewMode" [hidden]="isDescriptionView">
     <div class="col-12">
-      <label class="form-label">Commentaire</label>
+      <label class="form-label">
+        Commentaire <span *ngIf="!isViewMode" class="text-danger">*</span>
+      </label>
       <textarea
         class="form-control description-textarea no-focus-border"
         placeholder="Ajouter un commentaire sur cet objectif..."

@@ -28,6 +28,7 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
       <app-objective-detail
         [mode]="mode"
         [objective]="objective"
+        [employee]="employee"
         [category]="category"
       ></app-objective-detail>
     </div>
@@ -90,6 +91,7 @@ export class ObjectiveDetailModalComponent {
   @Input() mode: 'view' | 'create' = 'view';
   @Input() objective: any;
   @Input() category: any;
+  @Input() employee: any;
   public annee: string = '2025';
   constructor(public activeModal: NgbActiveModal) {}
 
