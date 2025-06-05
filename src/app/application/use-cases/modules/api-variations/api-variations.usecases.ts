@@ -1,0 +1,49 @@
+import { Inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiVariationsRepository } from '@domain/modules/api-variations/repositories/api-variations.repository';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { ApiVariation } from '@domain/modules/api-variations/models/api-variations.model';
+
+@Injectable()
+export class ApiVariationsUseCases {
+  constructor(
+    @Inject(API_VARIATIONS_REPOSITORY)
+    private readonly apiVariationRepo: ApiVariationsRepository,
+  ) {}
+
+  getAll(): Observable<ApiVariation[]> {
+    return this.apiVariationRepo.getAll();
+  }
+
+  getMyDirection(): Observable<ApiVariation[]> {
+    return this.apiVariationRepo.getMyDirection();
+  }
+
+  getMyStructure(): Observable<ApiVariation[]> {
+    return this.apiVariationRepo.getMyStructure();
+  }
+
+  getMyAPI(): Observable<ApiVariation[]> {
+    return this.apiVariationRepo.getMyAPI();
+  }
+
+  findOne(code: string): Observable<ApiVariation> {
+    return this.apiVariationRepo.findOne(code);
+  }
+
+  enable(code: string): Observable<void> {
+    return this.apiVariationRepo.enable(code);
+  }
+
+  disable(code: string): Observable<void> {
+    return this.apiVariationRepo.disable(code);
+  }
+
+  create(payload: FormData): Observable<ApiVariation> {
+    return this.apiVariationRepo.create(payload);
+  }
+
+  update(code: string, payload: Partial<ApiVariation>): Observable<ApiVariation> {
+    return this.apiVariationRepo.update(code, payload);
+  }
+}

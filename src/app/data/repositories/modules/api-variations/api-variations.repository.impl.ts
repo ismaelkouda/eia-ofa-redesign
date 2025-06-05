@@ -1,0 +1,64 @@
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ApiVariationsRepository } from '@domain/modules/api-variations/repositories/api-variations.repository';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { ApiVariation } from '@domain/modules/api-variations/models/api-variations.model';
+import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/api-variations.endpoints';
+
+@Injectable()
+export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
+  constructor(
+    private http: HttpClient,
+    @Inject(API_BASE_URL) private baseUrl: string,
+  ) {}
+
+  getAll(): Observable<ApiVariation[]> {
+    return this.http.get<ApiVariation[]>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL}`);
+  }
+
+  getMyDirection(): Observable<ApiVariation[]> {
+    return this.http.get<ApiVariation[]>(
+      `${this.baseUrl}${ApiVariationsEndpoints.GET_MY_DIRECTION}`,
+    );
+  }
+
+  getMyStructure(): Observable<ApiVariation[]> {
+    return this.http.get<ApiVariation[]>(
+      `${this.baseUrl}${ApiVariationsEndpoints.GET_MY_STRUCTURE}`,
+    );
+  }
+
+  getMyAPI(): Observable<ApiVariation[]> {
+    return this.http.get<ApiVariation[]>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_API}`);
+  }
+
+  findOne(code: string): Observable<ApiVariation> {
+    return this.http.get<ApiVariation>(
+      `${this.baseUrl}${ApiVariationsEndpoints.FIND_ONE.replace('{code}', code)}`,
+    );
+  }
+
+  enable(code: string): Observable<void> {
+    return this.http.get<void>(
+      `${this.baseUrl}${ApiVariationsEndpoints.ENABLE.replace('{code}', code)}`,
+    );
+  }
+
+  disable(code: string): Observable<void> {
+    return this.http.get<void>(
+      `${this.baseUrl}${ApiVariationsEndpoints.DISABLE.replace('{code}', code)}`,
+    );
+  }
+
+  create(payload: FormData): Observable<ApiVariation> {
+    return this.http.post<ApiVariation>(`${this.baseUrl}${ApiVariationsEndpoints.STORE}`, payload);
+  }
+
+  update(code: string, payload: Partial<ApiVariation>): Observable<ApiVariation> {
+    return this.http.post<ApiVariation>(
+      `${this.baseUrl}${ApiVariationsEndpoints.UPDATE.replace('{code}', code)}`,
+      payload,
+    );
+  }
+}
