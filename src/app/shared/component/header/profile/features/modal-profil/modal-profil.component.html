@@ -20,7 +20,7 @@
           type="input"
           [disabled]="true"
           labelText="Nom d'utilisateur"
-          [value]="user?.agent?.matricule"
+          [value]="user?.employeeId"
         ></app-input-type>
       </div>
 
@@ -38,7 +38,7 @@
           type="input"
           [disabled]="true"
           labelText="Nom"
-          [value]="user?.nom"
+          [value]="user?.firstName"
         ></app-input-type>
       </div>
 
@@ -47,7 +47,7 @@
           type="input"
           [disabled]="true"
           labelText="Prénoms"
-          [value]="user?.prenoms"
+          [value]="user?.lastName"
         ></app-input-type>
       </div>
 
@@ -56,7 +56,7 @@
           type="input"
           [disabled]="true"
           labelText="Profil"
-          [value]="user?.profil?.libelle"
+          [value]="user?.profile"
         ></app-input-type>
       </div>
     </div>

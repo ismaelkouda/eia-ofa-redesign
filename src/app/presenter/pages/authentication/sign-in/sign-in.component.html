@@ -24,13 +24,13 @@
                   class="form-control"
                   type="text"
                   placeholder="{{ 'LOGIN.USERNAME_PLACEHOLDER' | translate }}"
-                  formControlName="matricule"
+                  formControlName="username"
                 />
                 <div
                   class="text text-danger mt-2"
                   *ngIf="
-                    loginForm.controls['matricule'].touched &&
-                    loginForm.controls['matricule'].hasError('required')
+                    loginForm.controls['username'].touched &&
+                    loginForm.controls['username'].hasError('required')
                   "
                 >
                   {{ 'LOGIN.USERNAME_REQUIRED' | translate }}
