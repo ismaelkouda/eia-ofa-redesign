@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.34](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.28...v0.0.34) (2025-06-11)
+
+
+### Features
+
+* add "Mon calendrier" button for n1 route only ([afd008d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/afd008d6131655dd73a7ee937d159d2e02492e0e))
+* add calendar modal for interview management ([e0c3b7d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e0c3b7dcdb6850ae6097fbd6350ba9efafeb2360))
+* **api-variations:** implement full API integration with clean architecture ([7accfcb](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7accfcb13f3d08d33146eca3ec51208bf91fa05b))
+* **auth:** improve authentication and profile modal ([782ff0e](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/782ff0eb5b81590e4e5d29d1451f247047dccb54))
+* **component:** create reusable statistics-cards component ([5e839bb](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5e839bbfdc3864bdf3b7a3fceec6a409b3986970))
+* **evaluation-criteria:** display SMART objective data inside evaluation section ([47acaed](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/47acaedd348e1021c7e79a719f28cbeb0839f63a))
+* **key-results:** implement dynamic key result inputs with improved UI ([ae1f4df](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/ae1f4df922cb16fbf54139a2ada353f405551857))
+* **objective-detail:** conditionally display required markers and switch inputs based on mode ([bdc7131](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bdc713119db5d332ce3557edab6e85dea34a25dc))
+* **objective-modal:** support dynamic mode with contextual data and title ([0fb308c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0fb308c8c6f8bece8767fde42533b9041e72d30e))
+* **objectives:** add Visualiser and Voir le journal actions via resolver ([973bca6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/973bca65dbdc1421bfd6337a15cd680146358628))
+* **release:** restructure tagging system with dev. and test. prefixes ([7546d6f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7546d6f34ee057b1c606f6fb5ff1b5861c25c12a))
+* restrict planification functionality to specific route ([9ac5ebc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9ac5ebc92b11f01cdec2e610de9ca890851e3cdb))
+* **ui:** enhance parent objective display ([a4b9490](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a4b949018b7e8b2cd71b807213504943b86162ba))
+
 ### [0.0.33](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.32...dev.0.0.33) (2025-05-28)
 
 
