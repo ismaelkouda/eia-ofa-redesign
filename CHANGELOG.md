@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.35](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.33...dev.0.0.35) (2025-06-12)
+
+
+### Features
+
+* **api-variations:** implement full API integration with clean architecture ([7accfcb](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7accfcb13f3d08d33146eca3ec51208bf91fa05b))
+* **auth:** improve authentication and profile modal ([782ff0e](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/782ff0eb5b81590e4e5d29d1451f247047dccb54))
+* **evaluation-criteria:** display SMART objective data inside evaluation section ([47acaed](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/47acaedd348e1021c7e79a719f28cbeb0839f63a))
+
 ### [0.0.34](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.28...v0.0.34) (2025-06-11)
 
 
