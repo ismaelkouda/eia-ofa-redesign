@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.37](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.36...dev.0.0.37) (2025-06-13)
+
+
+### Bug Fixes
+
+* **auth:** remove leading slashes from password-related API endpoints ([6b57554](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6b57554d823df6c96d14cf73212dfa33500b4df1))
+
 ### [0.0.36](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.35...dev.0.0.36) (2025-06-13)
 
 
