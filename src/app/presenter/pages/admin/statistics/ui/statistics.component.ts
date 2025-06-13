@@ -6,6 +6,7 @@ import { DashboardRepository } from '@domain/services/dashboard.repository';
 import { DashboardRepositoryImpl } from '@data/repositories/dashboard.repository.impl';
 
 type StatCard = {
+  name: string;
   count: number;
   label: string;
   subtitle?: string;
@@ -30,39 +31,64 @@ export class StatisticsComponent implements OnInit {
 
   statistics: { [key: string]: StatCard } = {
     agents: {
+      name: '',
       count: 0,
-      label: 'Agents',
+      label: '#Agents',
       subtitle: 'dans la structure',
       color: 'white',
       icon: 'users',
     },
-    agentsN1: {
+    campaign: {
+      name: 'API 2025',
       count: 0,
-      label: 'Agents N-1',
+      label: 'Campagnes',
+      subtitle: 'actives',
+      color: 'purple',
+      icon: 'bullhorn',
+    },
+    agentsN1: {
+      name: '',
+      count: 0,
+      label: '#Agents N-1',
+      subtitle: 'à évaluer',
       color: 'orange',
       icon: 'user-tie',
     },
     agentsN2: {
+      name: '',
       count: 0,
-      label: 'Agents N-2',
+      label: '#Agents N-2',
+      subtitle: 'à approuver',
       color: 'dark',
       icon: 'user-friends',
     },
-    planifiees: {
+    tauxExecution: {
+      name: '',
       count: 0,
-      label: 'Planifiées',
-      subtitle: 'Evaluations',
+      label: 'Taux',
+      subtitle: "d'execution",
+      isPercentage: true,
+      color: 'dark',
+      icon: 'percentage',
+    },
+    planifiees: {
+      name: '',
+      count: 0,
+      label: '#Planifiées',
+      subtitle: '',
       color: 'green',
       icon: 'calendar-check',
     },
     effectuees: {
+      name: '',
       count: 0,
-      label: 'Effectuées',
+      label: '#Effectuées',
       subtitle: 'Evaluations',
       color: 'blue',
       icon: 'clipboard-check',
     },
     acceptees: {
+      name: '',
       count: 0,
       label: 'Acceptées',
       subtitle: 'Evaluations',
@@ -70,6 +96,7 @@ export class StatisticsComponent implements OnInit {
       icon: 'thumbs-up',
     },
     validees: {
+      name: '',
       count: 0,
       label: 'Validées',
       subtitle: 'Evaluations',
@@ -77,19 +104,12 @@ export class StatisticsComponent implements OnInit {
       icon: 'check-circle',
     },
     approuvees: {
+      name: '',
       count: 0,
       label: 'Approuvées',
       subtitle: 'Evaluations',
       color: 'orange',
       icon: 'award',
-    },
-    tauxExecution: {
-      count: 0,
-      label: 'Taux',
-      subtitle: "d'execution",
-      isPercentage: true,
-      color: 'dark',
-      icon: 'percentage',
     },
   };
 
@@ -128,6 +148,7 @@ export class StatisticsComponent implements OnInit {
   private mapResponseToStatistics(data: any): { [key: string]: StatCard } {
     return {
       agents: {
+        name: '',
         count: data?.nombre_fiche ?? 0,
         label: 'Agents',
         subtitle: 'dans la structure',
@@ -135,18 +156,21 @@ export class StatisticsComponent implements OnInit {
         icon: 'users',
       },
       agentsN1: {
+        name: '',
         count: data?.nb_n_moins_un ?? 0,
         label: 'Agents N-1',
         color: 'orange',
         icon: 'user-tie',
       },
       agentsN2: {
+        name: '',
         count: data?.nb_n_moins_deux ?? 0,
         label: 'Agents N-2',
         color: 'dark',
         icon: 'user-friends',
       },
       planifiees: {
+        name: '',
         count: data?.planifier ?? 0,
         label: 'Planifiées',
         subtitle: 'Evaluations',
@@ -154,6 +178,7 @@ export class StatisticsComponent implements OnInit {
         icon: 'calendar-check',
       },
       effectuees: {
+        name: '',
         count: data?.effectuer ?? 0,
         label: 'Effectuées',
         subtitle: 'Evaluations',
@@ -161,6 +186,7 @@ export class StatisticsComponent implements OnInit {
         icon: 'clipboard-check',
       },
       acceptees: {
+        name: '',
         count: data?.accepter ?? 0,
         label: 'Acceptées',
         subtitle: 'Evaluations',
@@ -168,6 +194,7 @@ export class StatisticsComponent implements OnInit {
         icon: 'thumbs-up',
       },
       validees: {
+        name: '',
         count: data?.valider ?? 0,
         label: 'Validées',
         subtitle: 'Evaluations',
@@ -175,6 +202,7 @@ export class StatisticsComponent implements OnInit {
         icon: 'check-circle',
       },
       approuvees: {
+        name: '',
         count: data?.approuver ?? 0,
         label: 'Approuvées',
         subtitle: 'Evaluations',
@@ -182,6 +210,7 @@ export class StatisticsComponent implements OnInit {
         icon: 'award',
       },
       tauxExecution: {
+        name: '',
         count: Math.round((data?.taux ?? 0) * 100),
         label: 'Taux',
         subtitle: "d'execution",

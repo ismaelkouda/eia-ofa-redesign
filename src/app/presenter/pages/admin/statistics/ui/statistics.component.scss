@@ -97,7 +97,7 @@
 
 .statistics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(5, 1fr);
   gap: 20px;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .stat-value {
-  font-size: 36px;
+  font-size: 30px;
   font-weight: 800;
   line-height: 1;
 }
@@ -154,6 +154,11 @@
 .card-white {
   background-color: #ffffff;
   color: #1a202c;
+}
+
+.card-purple {
+  background-color: #a29bfe;
+  color: #fff;
 }
 
 .card-orange {
