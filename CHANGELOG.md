@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.36](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.35...dev.0.0.36) (2025-06-13)
+
+
+### Features
+
+* **statistics:** restructure stat grid to enforce 5 cards per row and custom display for campaign ([15597c9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/15597c93cc6d26c63e0e2a64b4359e9748739636))
+
 ### [0.0.35](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.33...dev.0.0.35) (2025-06-12)
 
 
