@@ -44,7 +44,7 @@
 
   <ng-template pTemplate="body" let-row let-i="rowIndex">
     <tr
-      [ngClass]="{ 'planified-row': isEmployeeN1Route && row['is_planified'] }"
+      [ngClass]="{ 'planified-row': isEmployeeN1Route && row['isPlanned'] }"
       (click)="onRowClick(row)"
       [style.cursor]="isEmployeeN1Route ? 'pointer' : 'default'"
     >
@@ -162,17 +162,15 @@
     </tr>
   </ng-template>
 
-  @if (pagination && filteredData.length > 0) {
-    <ng-template pTemplate="summary">
-      <app-pagination
-        [itemsPerPage]="paginationItems.perPage"
-        [currentPage]="paginationItems.currentPage"
-        [totalPages]="paginationItems.lastPage"
-        (currentPageChange)="onCurrentPageChange($event)"
-        [data]="data"
-      ></app-pagination>
-    </ng-template>
-  }
+  <ng-template pTemplate="summary">
+    <app-pagination
+      [itemsPerPage]="paginationItems.perPage"
+      [currentPage]="paginationItems.currentPage"
+      [totalPages]="totalPages"
+      (currentPageChange)="onCurrentPageChange($event)"
+      [data]="data"
+    ></app-pagination>
+  </ng-template>
 </p-table>
 
 @if (isEmployeeN1Route) {

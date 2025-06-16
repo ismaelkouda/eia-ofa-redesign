@@ -56,7 +56,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   ];
   searchTerm: string = '';
   data: Pagination = {
-    count: 50,
+    count: 10,
     currentPage: 1,
     lastPage: 0,
     perPage: 0,
@@ -118,6 +118,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     request$.subscribe({
       next: (response) => {
         this.mapStatisticsToCards(response?.data);
+
+        const pagination = response?.data?.data;
+
         this.employees = response?.data?.data?.data.map((item: any, index: number) => ({
           ...item,
           index: index + 1,
@@ -128,6 +131,11 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
             this
           ),
         })) || [];
+
+        this.data.currentPage = pagination?.currentPage ?? 1;
+        this.data.lastPage = pagination?.lastPage ?? 1;
+        this.data.total = pagination?.total ?? this.employees.length;
+
         this.isLoadingObjectives = false;
       },
       error: () => {
@@ -291,7 +299,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   handlePlanSubmit(date: string) {
-    console.log('📅 Date planifiée pour', this.selectedRow, ':', date);
     this.showPlanModal = false;
   }
 

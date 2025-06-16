@@ -12,7 +12,7 @@ export class ActionResolverService {
     type: string,
     context?: any,
   ): TableActionButton[] {
-    const statut = row.statut;
+    const statut = row.status;
     const actions: TableActionButton[] = [];
 
     const baseClass = 'p-button-rounded p-button-text p-button-sm mr-2';
@@ -76,33 +76,33 @@ export class ActionResolverService {
     };
 
     switch (statut) {
-      case 'initialisé':
+      case 'initialized':
         if (role === 'N+1') actions.push(plan);
         if (['Agent', 'PVCH'].includes(role)) actions.push(view);
         break;
-      case 'fixé':
+      case 'fixed':
         if (role === 'Agent') actions.push(view);
         if (role === 'N+1') actions.push(edit, plan);
         if (['N+2', 'GRH'].includes(role)) actions.push(view, plan);
         break;
-      case 'planifié':
+      case 'planned':
         if (role === 'N+1') actions.push(review);
         if (['Agent', 'N+2', 'GRH'].includes(role)) actions.push(view);
         if (role === 'GRH') actions.push(plan);
         break;
-      case 'revu':
+      case 'reviewed':
         if (role === 'Agent') actions.push(view, accept);
         if (['N+1', 'N+2', 'GRH'].includes(role)) actions.push(view);
         break;
-      case 'accepté':
+      case 'accepted':
         if (role === 'N+1') actions.push(validate);
         if (['Agent', 'N+2', 'GRH'].includes(role)) actions.push(view);
         break;
-      case 'validé':
+      case 'validated':
         if (role === 'N+2') actions.push(comment);
         if (['Agent', 'N+1', 'GRH'].includes(role)) actions.push(view);
         break;
-      case 'approuvé':
+      case 'approved':
         actions.push(view);
         break;
     }

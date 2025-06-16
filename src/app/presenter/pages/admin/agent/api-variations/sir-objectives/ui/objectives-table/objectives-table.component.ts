@@ -80,7 +80,7 @@ export class ObjectivesTableComponent implements OnInit {
       { field: 'cible', header: 'Cibles & Délais' },
       { field: 'indicateur', header: 'Indicateurs de mesure' },
       { field: 'date', header: 'Date', centerAlign: true, width: '180' },
-      { field: 'statut', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
+      { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
     ];
   }
 

@@ -60,6 +60,8 @@ export class TableComponent implements OnChanges {
   @Input() showSort: boolean = true;
   @Input() widthColumnAction: string;
   @Input() addAction: boolean;
+  @Input() itemsPerPage = 10;
+  @Input() currentPage = 1;
   selectedArray: any[] = [];
   @Input() dataKey: string;
   @Output() currentPageChange: EventEmitter<number> = new EventEmitter<number>();
@@ -77,8 +79,23 @@ export class TableComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] || changes['filterTerm']) {
       this.applyFilter();
+      this.paginate();
       this.cdr.detectChanges();
     }
+    if (changes['currentPage'] || changes['itemsPerPage']) {
+      this.paginate();
+    }
+  }
+
+  get totalPages(): number {
+    return Math.ceil(this.data.length / this.itemsPerPage);
+  }
+
+  paginate(): void {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    const end = start + this.itemsPerPage;
+    this.filteredData = this.data.slice(start, end);
+    this.totalRecords = this.data.length;
   }
 
   triggerFunction(data: any) {
@@ -95,7 +112,9 @@ export class TableComponent implements OnChanges {
   }
 
   onCurrentPageChange(currentPage: number) {
+    this.currentPage = currentPage;
     this.currentPageChange.emit(currentPage);
+    this.paginate();
   }
 
   onButtonClick(event: MouseEvent, button: any, row: any): void {
