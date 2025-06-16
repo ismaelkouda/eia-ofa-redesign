@@ -22,15 +22,22 @@
     <app-search (search)="onSearch($event)"></app-search>
   </div>
 </div>
-<app-table
-  [columns]="columns"
-  [data]="employees"
-  [totalRecords]="employees.length"
-  [filterTerm]="searchTerm"
-  [paginationItems]="data"
-  [globalFilterFields]="globalFilterFields"
-  widthColumnAction="190"
-></app-table>
+@if (isLoadingObjectives) {
+  <div class="text-center my-4">
+    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
+    <p class="mt-2">Chargement des employés...</p>
+  </div>
+} @else {
+  <app-table
+    [columns]="columns"
+    [data]="employees"
+    [totalRecords]="employees.length"
+    [filterTerm]="searchTerm"
+    [paginationItems]="data"
+    [globalFilterFields]="globalFilterFields"
+    widthColumnAction="190"
+  />
+}
 
 <app-planification-modal
   [visible]="showPlanModal"

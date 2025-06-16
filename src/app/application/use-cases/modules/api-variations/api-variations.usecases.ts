@@ -19,6 +19,18 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getAll(data);
   }
 
+  getAllN1(): Observable<any> {
+    return this.apiVariationRepo.getAllN1();
+  }
+
+  getAllN2(): Observable<any> {
+    return this.apiVariationRepo.getAllN2();
+  }
+
+  getAllCollaborators(): Observable<any> {
+    return this.apiVariationRepo.getAllCollaborators();
+  }
+
   getMyDirection(): Observable<ApiVariation[]> {
     return this.apiVariationRepo.getMyDirection();
   }

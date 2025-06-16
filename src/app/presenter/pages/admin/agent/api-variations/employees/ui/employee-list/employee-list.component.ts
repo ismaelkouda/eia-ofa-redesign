@@ -8,7 +8,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ActionButton, ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
-import { MOCK_N1_EVALUATIONS } from '@mock/n1-evaluations.mock';
 import { FilterItem } from '@core/interfaces/filter';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
@@ -16,6 +15,10 @@ import { PlanificationModalComponent } from '@components/table/planification-mod
 import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
 import { CalendarModalComponent } from '@pages/admin/agent/api-variations/employees/modals/calendar-modal/calendar-modal.component';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { Observable } from 'rxjs';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 
 @Component({
   selector: 'app-employee-list',
@@ -30,6 +33,10 @@ import { CalendarModalComponent } from '@pages/admin/agent/api-variations/employ
     CalendarModalComponent,
     StatisticsCardsComponent,
   ],
+  providers: [
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+  ],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.scss',
 })
@@ -40,7 +47,7 @@ export class EmployeeListComponent implements OnInit {
   globalFilterFields = [
     'matricule',
     'fullName',
-    'poste',
+    'positionString',
     'structure',
     'categorie',
     'classification',
@@ -62,10 +69,11 @@ export class EmployeeListComponent implements OnInit {
   showPlanModal = false;
   selectedRow: any = null;
   showCalendarModal = false;
+  isLoadingObjectives = false;
   constructor(
     private title: Title,
     private route: ActivatedRoute,
-    private exportService: ExportService,
+    private exportService: ExportService, private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
   ) {
     this.title.setTitle(
@@ -76,26 +84,55 @@ export class EmployeeListComponent implements OnInit {
   ngOnInit() {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
-    this.employees = MOCK_N1_EVALUATIONS.map((item, index) => ({
-      ...item,
-      index: index + 1,
-      actions: this.actionResolver.getActionsByStatutAndRole(
-        item,
-        this.currentUserRole,
-        this.type,
-        this,
-      ),
-    }));
-
     this.initFilterItems();
+    this.loadObjectivesByCategory();
     this.route.paramMap.subscribe((params) => {
       this.type = params.get('type') || '';
       this.setDocumentTitle(this.type);
       this.tableTitle = this.mapTableTitle(this.type);
-
       this.actionButtons = this.initActionButtons();
     });
   }
+
+  loadObjectivesByCategory(): void {
+    this.isLoadingObjectives = true;
+    let request$: Observable<any>;
+    switch (this.type) {
+      case 'n1':
+        request$ = this.apiVariations.getAllN1();
+        break;
+      case 'n2':
+        request$ = this.apiVariations.getAllN2();
+        break;
+      case 'all-my-collaborators':
+        request$ = this.apiVariations.getAllCollaborators();
+        break;
+      default:
+        this.isLoadingObjectives = false;
+        return;
+    }
+    request$.subscribe({
+      next: (response) => {
+        this.mapStatisticsToCards(response?.data);
+        this.employees = response?.data?.data?.data.map((item: any, index: number) => ({
+          ...item,
+          index: index + 1,
+          actions: this.actionResolver.getActionsByStatutAndRole(
+            item,
+            this.currentUserRole,
+            this.type,
+            this
+          ),
+        })) || [];
+        this.isLoadingObjectives = false;
+      },
+      error: () => {
+        this.employees = [];
+        this.isLoadingObjectives = false;
+      },
+    });
+  }
+
 
   mapTableTitle(type: string): string {
     switch (type) {
@@ -232,7 +269,7 @@ export class EmployeeListComponent implements OnInit {
   onActionTriggered(action: string) {
     switch (action) {
       case 'refresh':
-        // this.loadObjectives();
+        this.loadObjectivesByCategory();
         break;
       case 'export-xls':
         this.exportService.exportToExcel(this.employees, this.columns, 'Liste des N-1');
@@ -258,4 +295,73 @@ export class EmployeeListComponent implements OnInit {
   closePlanModal() {
     this.showPlanModal = false;
   }
+
+  private mapStatisticsToCards(response: any): void {
+    this.statisticsCards = [
+      {
+        legend: 'Total',
+        count: response.total,
+        taux: response.totalPercent,
+        cardBgColor: '#ffffff',
+        cardBorderColor: '#000000',
+        legendColor: '#000000',
+        countColor: '#000000',
+      },
+      {
+        legend: 'Initialisés',
+        count: response.totalInitialized,
+        taux: response.totalInitializedPercent,
+        cardBgColor: '#2d3436',
+        cardBorderColor: '#9e9e9e',
+        legendColor: '#ffffff',
+        countColor: '#ffffff',
+      },
+      {
+        legend: 'Fixés',
+        count: response.totalFixed,
+        taux: response.totalFixedPercent,
+        cardBgColor: '#42A5F5',
+        cardBorderColor: '#42A5F5',
+        legendColor: '#ffffff',
+        countColor: '#ffffff',
+      },
+      {
+        legend: 'Revus',
+        count: response.totalReviewed,
+        taux: response.totalReviewedPercent,
+        cardBgColor: '#7986cb',
+        cardBorderColor: '#5c6bc0',
+        legendColor: '#ffffff',
+        countColor: '#ffffff',
+      },
+      {
+        legend: 'Acceptés',
+        count: response.totalAccepted,
+        taux: response.totalAcceptedPercent,
+        cardBgColor: '#048C04',
+        cardBorderColor: '#048C04',
+        legendColor: '#ffffff',
+        countColor: '#ffffff',
+      },
+      {
+        legend: 'Validés',
+        count: response.totalValidated,
+        taux: response.totalValidatedPercent,
+        cardBgColor: '#00936e',
+        cardBorderColor: '#00936e',
+        legendColor: '#ffffff',
+        countColor: '#ffffff',
+      },
+      {
+        legend: 'Approuvés',
+        count: response.totalApproved,
+        taux: response.totalApprovedPercent,
+        cardBgColor: '#673ab7',
+        cardBorderColor: '#673ab7',
+        legendColor: '#ffffff',
+        countColor: '#ffffff',
+      },
+    ];
+  }
+
 }
