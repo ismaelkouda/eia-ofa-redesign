@@ -46,13 +46,13 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
   columns: ColumnDefinition[] = [];
   globalFilterFields = [
-    'matricule',
+    'employeeId',
     'fullName',
     'positionString',
     'structure',
     'categorie',
-    'classification',
-    'statut',
+    'totalGoals',
+    'status',
   ];
   searchTerm: string = '';
   data: Pagination = {
@@ -218,12 +218,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'matricule', header: 'Mle', centerAlign: true, width: '80' },
+      { field: 'employeeId', header: 'Mle', centerAlign: true, width: '80' },
       { field: 'fullName', header: 'Nom & Prénoms' },
-      { field: 'poste', header: 'Poste', width: '300' },
+      { field: 'positionString', header: 'Poste', width: '300' },
       { field: 'structure', header: 'Structure' },
-      { field: 'nombre_objectifs', header: '# Objectifs', centerAlign: true },
-      { field: 'statut', header: 'Statut', isBadge: true, centerAlign: true },
+      { field: 'totalGoals', header: '# Objectifs', centerAlign: true },
+      { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
     ];
   }
 

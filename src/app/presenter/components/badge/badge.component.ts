@@ -28,8 +28,13 @@ export class BadgeComponent implements OnInit {
   }
 
   private getStatusEnumValue(status: Status | string): Status {
-    return Object.values(Status).includes(status as Status)
-      ? (status as Status)
-      : Status.INCONNU;
+    const normalizedStatus = (status || '').toLowerCase();
+
+    const matchedKey = Object.entries(Status).find(
+      ([, value]) => value.toLowerCase() === normalizedStatus
+    );
+
+    return matchedKey ? (matchedKey[1] as Status) : Status.INCONNU;
   }
+
 }
