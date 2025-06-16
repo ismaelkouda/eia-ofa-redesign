@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.42](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.41...dev.0.0.42) (2025-06-16)
+
+
+### Features
+
+* **employee-list:** add skeleton loader for statistics cards during data fetch ([0b9dcec](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0b9dcec74500fb6e0a61344e08a688010aa7c236))
+
 ### [0.0.41](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.40...dev.0.0.41) (2025-06-16)
 
 
