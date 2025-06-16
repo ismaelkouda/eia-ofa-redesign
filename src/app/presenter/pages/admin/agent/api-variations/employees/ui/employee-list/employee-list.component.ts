@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { FilterComponent } from '@components/filter/filter.component';
@@ -12,11 +12,11 @@ import { FilterItem } from '@core/interfaces/filter';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 import { PlanificationModalComponent } from '@components/table/planification-modal/planification-modal.component';
-import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
+import { EmployeeStatisticsCard, MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
 import { CalendarModalComponent } from '@pages/admin/agent/api-variations/employees/modals/calendar-modal/calendar-modal.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 
@@ -40,9 +40,10 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.scss',
 })
-export class EmployeeListComponent implements OnInit {
+export class EmployeeListComponent implements OnInit, OnDestroy {
   @Input() type: string;
-  statisticsCards = MOCK_N1_STATISTICS;
+  statisticsCards: any;
+  private subscriptions = new Subscription();
   columns: ColumnDefinition[] = [];
   globalFilterFields = [
     'matricule',
@@ -85,13 +86,15 @@ export class EmployeeListComponent implements OnInit {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.initFilterItems();
-    this.loadObjectivesByCategory();
-    this.route.paramMap.subscribe((params) => {
-      this.type = params.get('type') || '';
-      this.setDocumentTitle(this.type);
-      this.tableTitle = this.mapTableTitle(this.type);
-      this.actionButtons = this.initActionButtons();
-    });
+    this.subscriptions.add(
+      this.route.paramMap.subscribe((params) => {
+        this.type = params.get('type') || '';
+        this.setDocumentTitle(this.type);
+        this.tableTitle = this.mapTableTitle(this.type);
+        this.actionButtons = this.initActionButtons();
+        this.loadObjectivesByCategory();
+      })
+    );
   }
 
   loadObjectivesByCategory(): void {
@@ -362,6 +365,10 @@ export class EmployeeListComponent implements OnInit {
         countColor: '#ffffff',
       },
     ];
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
 }
