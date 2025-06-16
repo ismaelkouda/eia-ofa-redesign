@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.43](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.42...dev.0.0.43) (2025-06-16)
+
+
+### Bug Fixes
+
+* **badge:** normalize status value to handle API lowercase strings ([524de77](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/524de7717178a1678dc3c0ae9e7a3e59c70a9967))
+
 ### [0.0.42](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.41...dev.0.0.42) (2025-06-16)
 
 
