@@ -1,17 +1,25 @@
-<ul class="nav nav-tabs sub-tabs mb-3 mt-3">
-  @for (category of categories; track category.id) {
-    <li class="nav-item">
-      <a
-        class="nav-link"
-        [class.active]="selectedCategory.id === category.id"
-        href="javascript:void(0);"
-        (click)="selectCategory(category)"
-      >
-        {{ category?.name }}
-      </a>
-    </li>
-  }
-</ul>
+@if (isLoadingCategories) {
+  <div class="text-center my-4">
+    <i class="pi pi-spin pi-spinner" style="font-size: 1.8rem; color: #6c757d;"></i>
+    <p class="mt-2">Chargement des catégories...</p>
+  </div>
+} @else {
+  <ul class="nav nav-tabs sub-tabs mb-3 mt-3">
+    @for (category of categories; track category.id) {
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          [class.active]="selectedCategory?.id === category.id"
+          href="javascript:void(0);"
+          (click)="selectCategory(category)"
+        >
+          {{ category?.name }}
+        </a>
+      </li>
+    }
+  </ul>
+}
+
 
 <app-action-buttons
   [buttons]="actionButtons"
@@ -37,12 +45,19 @@
   </div>
 </div>
 
-<app-table
-  [columns]="columns"
-  [data]="objectives"
-  [totalRecords]="objectives.length"
-  [filterTerm]="searchTerm"
-  [paginationItems]="data"
-  [globalFilterFields]="globalFilterFields"
-  widthColumnAction="190"
-/>
+@if (isLoadingObjectives) {
+  <div class="text-center my-4 w-100">
+    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #0d6efd;"></i>
+    <p class="mt-2">Chargement des objectifs...</p>
+  </div>
+} @else {
+  <app-table
+    [columns]="columns"
+    [data]="objectives"
+    [totalRecords]="objectives.length"
+    [filterTerm]="searchTerm"
+    [paginationItems]="data"
+    [globalFilterFields]="globalFilterFields"
+    widthColumnAction="190"
+  />
+}

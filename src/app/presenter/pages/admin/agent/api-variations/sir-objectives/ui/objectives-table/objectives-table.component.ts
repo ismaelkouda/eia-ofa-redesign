@@ -56,6 +56,8 @@ export class ObjectivesTableComponent implements OnInit {
   selectedObjective: Objectif | null = null;
   showJournalModal: boolean = false;
   selectedCategory: any;
+  isLoadingObjectives = false;
+  isLoadingCategories = false;
 
   constructor(
     private exportService: ExportService,
@@ -68,12 +70,12 @@ export class ObjectivesTableComponent implements OnInit {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.selectCategory(this.selectedCategory);
-    this.loadObjectiveTable();
+    this.loadCategories();
   }
 
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'reference', header: 'Réference', centerAlign: true, width: '50' },
+      { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '50' },
       { field: 'description', header: 'Description objectif' },
       { field: 'cible', header: 'Cibles & Délais' },
       { field: 'indicateur', header: 'Indicateurs de mesure' },
@@ -91,10 +93,12 @@ export class ObjectivesTableComponent implements OnInit {
     this.loadObjectivesByCategory();
   }
 
-  loadObjectiveTable(): void {
+  loadCategories(): void {
+    this.isLoadingCategories = true;
     this.apiVariations.getAllStrategicAxis().subscribe({
       next: (response) => {
         this.categories = response.data;
+        this.isLoadingCategories = false;
         if (this.categories.length > 0) {
           this.selectedCategory = this.categories[0];
           this.selectCategory(this.selectedCategory);
@@ -102,6 +106,7 @@ export class ObjectivesTableComponent implements OnInit {
       },
       error: () => {
         this.categories = [];
+        this.isLoadingCategories = false;
       },
     });
   }
@@ -109,15 +114,19 @@ export class ObjectivesTableComponent implements OnInit {
   loadObjectivesByCategory(): void {
     if (!this.selectedCategory) return;
 
-    this.apiVariations.getAll(this.selectedCategory.id).subscribe({
+    this.isLoadingObjectives = true;
+
+    this.apiVariations.getAll(this.selectedCategory.uniqId).subscribe({
       next: (objectives) => {
-        this.objectives = objectives.map((item) => ({
+        this.objectives = objectives?.data.map((item: any) => ({
           ...item,
           actions: this.actionResolver.getObjectiveActions(item, this),
         }));
+        this.isLoadingObjectives = false;
       },
       error: () => {
         this.objectives = [];
+        this.isLoadingObjectives = false;
       },
     });
   }
@@ -156,12 +165,6 @@ export class ObjectivesTableComponent implements OnInit {
 
   private initActionButtons() {
     return [
-      {
-        label: 'Nouveau',
-        icon: 'pi pi-plus',
-        styleClass: 'p-button-lg p-button-rounded p-button-success mr-10',
-        action: 'new-objective',
-      },
       {
         label: 'Rafraichir',
         icon: 'pi pi-refresh',

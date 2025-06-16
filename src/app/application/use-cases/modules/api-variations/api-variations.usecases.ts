@@ -15,7 +15,7 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getAllStrategicAxis();
   }
 
-  getAll(data: any): Observable<ApiVariation[]> {
+  getAll(data: any): Observable<any> {
     return this.apiVariationRepo.getAll(data);
   }
 
