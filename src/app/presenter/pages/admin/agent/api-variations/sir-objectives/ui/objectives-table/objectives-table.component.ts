@@ -111,6 +111,11 @@ export class ObjectivesTableComponent implements OnInit {
     });
   }
 
+  onCurrentPageChanged(page: number): void {
+    this.data.currentPage = page;
+    this.loadObjectivesByCategory();
+  }
+
   loadObjectivesByCategory(): void {
     if (!this.selectedCategory) return;
 
@@ -118,10 +123,12 @@ export class ObjectivesTableComponent implements OnInit {
 
     this.apiVariations.getAll(this.selectedCategory.uniqId).subscribe({
       next: (objectives) => {
+
         this.objectives = objectives?.data.map((item: any) => ({
           ...item,
           actions: this.actionResolver.getObjectiveActions(item, this),
         }));
+
         this.isLoadingObjectives = false;
       },
       error: () => {
