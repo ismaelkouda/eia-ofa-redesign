@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.41](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.40...dev.0.0.41) (2025-06-16)
+
+
+### Features
+
+* **statistics:** generate dynamic statistics cards from API response ([b121b7e](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/b121b7ec3412d568c212ba8792d14bd96e99f171))
+
+
+### Bug Fixes
+
+* **route:** re-trigger API calls when route type changes ([a30b26d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a30b26d8de3a960121b9ee1df6b321fc69f6d98c))
+
 ### [0.0.40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.38...dev.0.0.40) (2025-06-16)
 
 
