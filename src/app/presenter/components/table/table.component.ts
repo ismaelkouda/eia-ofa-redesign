@@ -60,7 +60,7 @@ export class TableComponent implements OnChanges {
   @Input() showSort: boolean = true;
   @Input() widthColumnAction: string;
   @Input() addAction: boolean;
-  @Input() itemsPerPage = 10;
+  @Input() itemsPerPage = 50;
   @Input() currentPage = 1;
   selectedArray: any[] = [];
   @Input() dataKey: string;

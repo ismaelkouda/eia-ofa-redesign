@@ -19,16 +19,16 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getAll(data);
   }
 
-  getAllN1(): Observable<any> {
-    return this.apiVariationRepo.getAllN1();
+  getAllN1(page: number): Observable<any> {
+    return this.apiVariationRepo.getAllN1(page);
   }
 
-  getAllN2(): Observable<any> {
-    return this.apiVariationRepo.getAllN2();
+  getAllN2(page: number): Observable<any> {
+    return this.apiVariationRepo.getAllN2(page);
   }
 
-  getAllCollaborators(): Observable<any> {
-    return this.apiVariationRepo.getAllCollaborators();
+  getAllCollaborators(page: number): Observable<any> {
+    return this.apiVariationRepo.getAllCollaborators(page);
   }
 
   getMyDirection(): Observable<ApiVariation[]> {

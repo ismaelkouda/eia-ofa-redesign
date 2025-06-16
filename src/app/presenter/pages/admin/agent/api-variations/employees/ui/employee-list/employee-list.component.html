@@ -43,6 +43,7 @@
     [totalRecords]="employees.length"
     [filterTerm]="searchTerm"
     [paginationItems]="data"
+    (currentPageChange)="onCurrentPageChanged($event)"
     [globalFilterFields]="globalFilterFields"
     widthColumnAction="190"
   />

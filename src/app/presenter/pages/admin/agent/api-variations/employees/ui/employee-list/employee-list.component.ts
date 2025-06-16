@@ -101,15 +101,18 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   loadObjectivesByCategory(): void {
     this.isLoadingObjectives = true;
     let request$: Observable<any>;
+
+    const currentPage = this.data.currentPage || 1;
+
     switch (this.type) {
       case 'n1':
-        request$ = this.apiVariations.getAllN1();
+        request$ = this.apiVariations.getAllN1(currentPage);
         break;
       case 'n2':
-        request$ = this.apiVariations.getAllN2();
+        request$ = this.apiVariations.getAllN2(currentPage);
         break;
       case 'all-my-collaborators':
-        request$ = this.apiVariations.getAllCollaborators();
+        request$ = this.apiVariations.getAllCollaborators(currentPage);
         break;
       default:
         this.isLoadingObjectives = false;
@@ -240,6 +243,11 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   onFilter() {}
+
+  onCurrentPageChanged(page: number): void {
+    this.data.currentPage = page;
+    this.loadObjectivesByCategory();
+  }
 
   private initActionButtons() {
     const baseButtons = [

@@ -23,16 +23,16 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     });
   }
 
-  getAllN1(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_N1}`);
+  getAllN1(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_N1}?page=${page}`);
   }
 
-  getAllN2(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_N2}`);
+  getAllN2(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_N2}?page=${page}`);
   }
 
-  getAllCollaborators(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_COLLABORATORS}`);
+  getAllCollaborators(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_COLLABORATORS}?page=${page}`);
   }
 
   getMyDirection(): Observable<ApiVariation[]> {
