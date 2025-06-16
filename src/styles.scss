@@ -44,6 +44,10 @@ hr {
   margin-top: 1px !important;
 }
 
+.nav-tabs {
+  --bs-nav-tabs-border-color : none !important;
+}
+
 .p-dialog-titlebar {
   margin: 0 !important;
   padding: 0 !important;

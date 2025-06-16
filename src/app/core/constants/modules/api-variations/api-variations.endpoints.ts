@@ -9,4 +9,8 @@ export const ApiVariationsEndpoints = {
   DISABLE: 'goal-setting/v1.0/objectives/{code}/disable',
   STORE: 'goal-setting/v1.0/objectives/store',
   UPDATE: 'goal-setting/v1.0/objectives/{code}/update',
+  GET_ALL_N1: 'goal-setting/v1.0/collaborators/my-n1',
+  GET_ALL_N2: 'goal-setting/v1.0/collaborators/my-n2',
+  GET_ALL_COLLAB: 'goal-setting/v1.0/collaborators',
+
 };

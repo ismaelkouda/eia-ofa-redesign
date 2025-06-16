@@ -1,8 +1,13 @@
 @if (isLoadingCategories) {
-  <div class="text-center my-4">
-    <i class="pi pi-spin pi-spinner" style="font-size: 1.8rem; color: #6c757d;"></i>
-    <p class="mt-2">Chargement des catégories...</p>
-  </div>
+  <ul class="nav nav-tabs sub-tabs mb-3 mt-3">
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <li class="nav-item">
+        <a class="nav-link disabled">
+          <div class="skeleton skeleton-tab"></div>
+        </a>
+      </li>
+    }
+  </ul>
 } @else {
   <ul class="nav nav-tabs sub-tabs mb-3 mt-3">
     @for (category of categories; track category.id) {
@@ -19,7 +24,6 @@
     }
   </ul>
 }
-
 
 <app-action-buttons
   [buttons]="actionButtons"
@@ -47,7 +51,7 @@
 
 @if (isLoadingObjectives) {
   <div class="text-center my-4 w-100">
-    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #0d6efd;"></i>
+    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
     <p class="mt-2">Chargement des objectifs...</p>
   </div>
 } @else {
