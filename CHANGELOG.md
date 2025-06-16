@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.38...dev.0.0.40) (2025-06-16)
+
+
+### Features
+
+* **objectives:** add loader for category and objective loading using Angular [@if](https://gitlab.imako.digital:2222/if) ([a3fc127](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a3fc12753638c4ef6d2314a29befc1a4de900aa4))
+* **objectives:** add skeleton loader for categories tab during initial load ([53690e7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/53690e79414bbbb81a5ff2c7ebb712b63c0cf5b6))
+
 ### [0.0.39](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.34...v0.0.39) (2025-06-16)
 
 
