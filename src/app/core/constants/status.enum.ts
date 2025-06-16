@@ -3,7 +3,7 @@ export enum Status {
   INCONNU = 'inconnu',
   CLOTURE = 'clôturé',
   ACCEPTE = 'accepté',
-  INITIALISE = 'initialisé',
+  INITIALISE = 'initialized',
   FIXE = 'fixé',
   REVU = 'revu',
   VALIDE = 'validé',
@@ -18,7 +18,7 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
 
   [Status.INITIALISE]: {
     color: '#2d3436',
-    label: 'Initialisé',
+    label: 'initialized',
   },
   [Status.FIXE]: { color: '#42a5f5', label: 'Fixé' },
   [Status.REVU]: { color: '#5c6bc0', label: 'Revu' },

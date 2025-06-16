@@ -71,6 +71,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   selectedRow: any = null;
   showCalendarModal = false;
   isLoadingObjectives = false;
+  isLoadingStatistics = true;
   constructor(
     private title: Title,
     private route: ActivatedRoute,
@@ -135,7 +136,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       },
     });
   }
-
 
   mapTableTitle(type: string): string {
     switch (type) {
@@ -301,70 +301,15 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   private mapStatisticsToCards(response: any): void {
     this.statisticsCards = [
-      {
-        legend: 'Total',
-        count: response.total,
-        taux: response.totalPercent,
-        cardBgColor: '#ffffff',
-        cardBorderColor: '#000000',
-        legendColor: '#000000',
-        countColor: '#000000',
-      },
-      {
-        legend: 'Initialisés',
-        count: response.totalInitialized,
-        taux: response.totalInitializedPercent,
-        cardBgColor: '#2d3436',
-        cardBorderColor: '#9e9e9e',
-        legendColor: '#ffffff',
-        countColor: '#ffffff',
-      },
-      {
-        legend: 'Fixés',
-        count: response.totalFixed,
-        taux: response.totalFixedPercent,
-        cardBgColor: '#42A5F5',
-        cardBorderColor: '#42A5F5',
-        legendColor: '#ffffff',
-        countColor: '#ffffff',
-      },
-      {
-        legend: 'Revus',
-        count: response.totalReviewed,
-        taux: response.totalReviewedPercent,
-        cardBgColor: '#7986cb',
-        cardBorderColor: '#5c6bc0',
-        legendColor: '#ffffff',
-        countColor: '#ffffff',
-      },
-      {
-        legend: 'Acceptés',
-        count: response.totalAccepted,
-        taux: response.totalAcceptedPercent,
-        cardBgColor: '#048C04',
-        cardBorderColor: '#048C04',
-        legendColor: '#ffffff',
-        countColor: '#ffffff',
-      },
-      {
-        legend: 'Validés',
-        count: response.totalValidated,
-        taux: response.totalValidatedPercent,
-        cardBgColor: '#00936e',
-        cardBorderColor: '#00936e',
-        legendColor: '#ffffff',
-        countColor: '#ffffff',
-      },
-      {
-        legend: 'Approuvés',
-        count: response.totalApproved,
-        taux: response.totalApprovedPercent,
-        cardBgColor: '#673ab7',
-        cardBorderColor: '#673ab7',
-        legendColor: '#ffffff',
-        countColor: '#ffffff',
-      },
+      { legend: 'Total', count: response.total, taux: response.totalPercent, cardBgColor: '#ffffff', cardBorderColor: '#000000', legendColor: '#000000', countColor: '#000000' },
+      { legend: 'Initialisés', count: response.totalInitialized, taux: response.totalInitializedPercent, cardBgColor: '#2d3436', cardBorderColor: '#9e9e9e', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Fixés', count: response.totalFixed, taux: response.totalFixedPercent, cardBgColor: '#42A5F5', cardBorderColor: '#42A5F5', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Revus', count: response.totalReviewed, taux: response.totalReviewedPercent, cardBgColor: '#7986cb', cardBorderColor: '#5c6bc0', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Acceptés', count: response.totalAccepted, taux: response.totalAcceptedPercent, cardBgColor: '#048C04', cardBorderColor: '#048C04', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Validés', count: response.totalValidated, taux: response.totalValidatedPercent, cardBgColor: '#00936e', cardBorderColor: '#00936e', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Approuvés', count: response.totalApproved, taux: response.totalApprovedPercent, cardBgColor: '#673ab7', cardBorderColor: '#673ab7', legendColor: '#ffffff', countColor: '#ffffff' },
     ];
+    this.isLoadingStatistics = false;
   }
 
   ngOnDestroy(): void {

@@ -1,4 +1,13 @@
-<app-statistics-cards [cards]="statisticsCards"></app-statistics-cards>
+@if (isLoadingStatistics) {
+  <div class="statistics-skeleton-container d-flex flex-wrap gap-3 mb-4">
+    @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) {
+      <div class="skeleton-card-placeholder rounded"></div>
+    }
+  </div>
+} @else {
+  <app-statistics-cards [cards]="statisticsCards"></app-statistics-cards>
+}
+
 <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
 <hr />
 <app-action-buttons
@@ -25,7 +34,7 @@
 @if (isLoadingObjectives) {
   <div class="text-center my-4">
     <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
-    <p class="mt-2">Chargement des employés...</p>
+    <p class="mt-2">Chargement des collaborateurs...</p>
   </div>
 } @else {
   <app-table

@@ -1,0 +1,20 @@
+.statistics-skeleton-container {
+  justify-content: flex-start;
+}
+
+.skeleton-card-placeholder {
+  width: 203px;
+  height: 81px;
+  background: linear-gradient(90deg, #eeeeee 25%, #dddddd 50%, #eeeeee 75%);
+  background-size: 200% 100%;
+  animation: loading 1.2s ease-in-out infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
