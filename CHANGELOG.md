@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.44](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.43...dev.0.0.44) (2025-06-16)
+
+
+### Features
+
+* **pagination:** support GET API pagination with page query param ([401be14](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/401be1478eb0e97e4eda0c8a3f65a8007e77dc8d))
+* **pagination:** support GET API pagination with page query param ([055b3e3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/055b3e3000e885024f6ab34b4a4584f60f91959b))
+
+
+### Bug Fixes
+
+* **employee-list:** use real pagination data from API response ([2f5ab39](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2f5ab39b14bef3fa0522184bbb216135509a1ed9))
+
 ### [0.0.43](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.42...dev.0.0.43) (2025-06-16)
 
 
