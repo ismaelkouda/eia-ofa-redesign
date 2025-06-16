@@ -18,8 +18,8 @@
     "release:test": "standard-version --release-as patch --tag-prefix test.",
     "format": "prettier --write .",
     "lint": "eslint . --ext .ts,.html",
-    "verify-api": "./scripts/verify-api.sh",
-    "verify-api:prod": "./scripts/verify-api.sh production",
+    "verify-api": "/scripts/verify-api.sh",
+    "verify-api:prod": "/scripts/verify-api.sh production",
     "prepare": "husky && husky install"
   },
   "lint-staged": {
