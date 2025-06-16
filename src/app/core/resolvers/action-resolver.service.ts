@@ -113,12 +113,15 @@ export class ActionResolverService {
   getObjectiveActions(row: any, context?: any): TableActionButton[] {
     const baseClass = 'p-button-rounded p-button-text p-button-sm mr-2';
 
+    const isLoading = context?.loadingObjectiveCode === row.objectiveCode;
+
     return [
       {
         label: '',
-        icon: 'pi pi-eye',
+        icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
         tooltipLabel: 'Visualiser',
         styleClass: `p-button-dark ${baseClass} mr-10`,
+        disabled: isLoading,
         callback: () => context?.onViewObjective?.(row),
       },
       {
@@ -130,4 +133,5 @@ export class ActionResolverService {
       },
     ];
   }
+
 }

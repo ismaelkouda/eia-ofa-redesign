@@ -57,6 +57,7 @@ export class ObjectivesTableComponent implements OnInit {
   showJournalModal: boolean = false;
   selectedCategory: any;
   isLoadingObjectives = false;
+  loadingObjectiveCode: string | null = null;
   isLoadingCategories = false;
 
   constructor(
@@ -139,15 +140,28 @@ export class ObjectivesTableComponent implements OnInit {
   }
 
   onViewObjective(row: any): void {
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
-      backdrop: 'static',
-      fullscreen: true,
-      scrollable: true,
+    this.loadingObjectiveCode = row.objectiveCode;
+
+    this.apiVariations.findOne(row.objectiveCode).subscribe({
+      next: (objective) => {
+        this.loadingObjectiveCode = null;
+
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: true,
+          scrollable: true,
+        });
+
+        modalRef.componentInstance.mode = 'view';
+        modalRef.componentInstance.objective = objective;
+      },
+      error: (err) => {
+        this.loadingObjectiveCode = null;
+        console.error('Erreur lors de la récupération de l’objectif', err);
+      },
     });
-    modalRef.componentInstance.mode = 'view';
-    modalRef.componentInstance.objective = row;
-    modalRef.componentInstance.employee = this.employee;
   }
+
 
   onViewJournal(row: any): void {
     this.selectedObjective = row;

@@ -42,13 +42,13 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
           break;
 
         case 404:
-          router.navigate(['/error/404']);
+          router.navigate(['error/error-404']);
           break;
 
         case 500:
         case 502:
         case 503:
-          router.navigate(['/error/500']);
+          router.navigate(['error/error-500']);
           break;
 
         default:

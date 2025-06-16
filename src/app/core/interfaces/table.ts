@@ -29,5 +29,6 @@ export interface TableActionButton {
   icon?: string;
   styleClass?: string;
   tooltipLabel?: string;
+  disabled?: boolean;
   callback: (row?: any) => void | Promise<any>;
 }
