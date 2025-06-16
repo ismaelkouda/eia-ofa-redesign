@@ -13,8 +13,14 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     @Inject(API_BASE_URL) private baseUrl: string,
   ) {}
 
-  getAll(): Observable<ApiVariation[]> {
-    return this.http.get<ApiVariation[]>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL}`);
+  getAllStrategicAxis(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_STRATEGIC_AXIS}`);
+  }
+
+  getAll(data: any): Observable<ApiVariation[]> {
+    return this.http.post<ApiVariation[]>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL}`, {
+      strategicAxisUniqId: data,
+    });
   }
 
   getMyDirection(): Observable<ApiVariation[]> {

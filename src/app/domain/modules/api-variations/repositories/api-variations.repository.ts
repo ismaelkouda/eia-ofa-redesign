@@ -2,7 +2,8 @@ import { Observable } from 'rxjs';
 import { ApiVariation } from '@domain/modules/api-variations/models/api-variations.model';
 
 export interface ApiVariationsRepository {
-  getAll(): Observable<ApiVariation[]>;
+  getAllStrategicAxis(): Observable<any>;
+  getAll(data: any): Observable<ApiVariation[]>;
   getMyDirection(): Observable<ApiVariation[]>;
   getMyStructure(): Observable<ApiVariation[]>;
   getMyAPI(): Observable<ApiVariation[]>;

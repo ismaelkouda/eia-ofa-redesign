@@ -41,8 +41,8 @@ export class StatisticsComponent implements OnInit {
     campaign: {
       name: 'API 2025',
       count: 0,
-      label: 'Campagnes',
-      subtitle: 'actives',
+      label: 'Campagne',
+      subtitle: 'active',
       color: 'purple',
       icon: 'bullhorn',
     },

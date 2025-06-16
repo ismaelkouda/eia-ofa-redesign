@@ -1,0 +1,78 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          @if (!isLoading) {
+            @if (userProfile) {
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex align-items-center gap-3">
+                  <h2 [innerHTML]="detailsTitle"></h2>
+                  <app-badge [status]="userProfile!.statut"></app-badge>
+                </div>
+                <button
+                  pButton
+                  label="Fermer"
+                  type="button"
+                  class="p-button-lg p-button-rounded btn-danger text-white"
+                  (click)="onClose()"
+                ></button>
+              </div>
+              <p-tabView [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
+                <p-tabPanel header="DETAILS PROFIL">
+                  <fieldset>
+                    <legend>
+                      {{ 'GENERAL.FIELDSET_LEGEND' | translate }}
+                    </legend>
+                    <div class="row mx-0 mt-3">
+                      <div class="col-12 col-lg-3 mb-4">
+                        <app-input-type
+                          type="input"
+                          placeholder=""
+                          labelText="Nom"
+                          [disabled]="true"
+                          [value]="userProfile!.nom"
+                        ></app-input-type>
+                      </div>
+                      <div class="col-12 col-lg-9 mb-4">
+                        <app-input-type
+                          type="input"
+                          placeholder=""
+                          labelText="Description"
+                          [disabled]="true"
+                          [value]="userProfile!.description"
+                        ></app-input-type>
+                      </div>
+                    </div>
+                  </fieldset>
+                </p-tabPanel>
+                <p-tabPanel [header]="'GENERAL.HISTORY' | translate">
+                  <app-history
+                    [histories]="histories"
+                    [data]="data"
+                    [isLoading]="isLoading"
+                    (valueSearch)="onSearchHistory($event)"
+                    (refreshData)="loadHistoryDatas($event)"
+                  ></app-history>
+                </p-tabPanel>
+              </p-tabView>
+            } @else {
+              <div class="d-flex justify-content-end align-items-center">
+                <button
+                  pButton
+                  label="Fermer"
+                  type="button"
+                  class="p-button-lg p-button-rounded btn-danger text-white"
+                  (click)="onClose()"
+                ></button>
+              </div>
+              <app-empty-data [message]="errorMessage!"></app-empty-data>
+            }
+          } @else {
+            <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

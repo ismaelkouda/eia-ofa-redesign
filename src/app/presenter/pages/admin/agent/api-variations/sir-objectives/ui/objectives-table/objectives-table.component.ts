@@ -7,11 +7,13 @@ import { ActionButton, ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { Status } from '@core/constants/status.enum';
-import { MOCK_OBJECTIFS } from '@mock/objectives.mock';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 import { DialogModule } from 'primeng/dialog';
 import { ObjectiveDetailModalComponent } from '@components/objective-detail/objective-detail-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 
 export interface Objectif {
   id: number;
@@ -27,26 +29,20 @@ export interface Objectif {
   selector: 'app-objectives-table',
   standalone: true,
   imports: [ActionButtonsComponent, SearchComponent, TableComponent, TranslateModule, DialogModule],
+  providers: [
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+  ],
   templateUrl: './objectives-table.component.html',
   styleUrl: './objectives-table.component.scss',
 })
 export class ObjectivesTableComponent implements OnInit {
   @Input() title: string = 'Liste de mes objectifs';
   @Input() employee: any;
-  objectives: Objectif[] = [];
+  objectives: any = [];
   columns: ColumnDefinition[] = [];
   globalFilterFields = ['name', 'description', 'deadline', 'created_at', 'updated_at', 'status'];
-  categories = [
-    { id: '1', libelle: 'HS3SQE' },
-    { id: '2', libelle: 'TECHNIQUE' },
-    { id: '3', libelle: 'COMMERCIAL' },
-    { id: '4', libelle: 'FINANCES' },
-    { id: '5', libelle: 'OBJECTIF(S) OPERATIONNELS LIES AUX POSTES' },
-    { id: '6', libelle: 'MANAGEMENT' },
-  ];
-
-  selectedCategory = this.categories[0];
-
+  categories: any;
   searchTerm: string = '';
   data: Pagination = {
     count: 50,
@@ -59,10 +55,12 @@ export class ObjectivesTableComponent implements OnInit {
 
   selectedObjective: Objectif | null = null;
   showJournalModal: boolean = false;
+  selectedCategory: any;
 
   constructor(
     private exportService: ExportService,
     private modalService: NgbModal,
+    private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
   ) {}
 
@@ -70,6 +68,7 @@ export class ObjectivesTableComponent implements OnInit {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.selectCategory(this.selectedCategory);
+    this.loadObjectiveTable();
   }
 
   private initColumns(): ColumnDefinition[] {
@@ -92,11 +91,35 @@ export class ObjectivesTableComponent implements OnInit {
     this.loadObjectivesByCategory();
   }
 
+  loadObjectiveTable(): void {
+    this.apiVariations.getAllStrategicAxis().subscribe({
+      next: (response) => {
+        this.categories = response.data;
+        if (this.categories.length > 0) {
+          this.selectedCategory = this.categories[0];
+          this.selectCategory(this.selectedCategory);
+        }
+      },
+      error: () => {
+        this.categories = [];
+      },
+    });
+  }
+
   loadObjectivesByCategory(): void {
-    this.objectives = MOCK_OBJECTIFS.map((item, index) => ({
-      ...item,
-      actions: this.actionResolver.getObjectiveActions(item, this),
-    }));
+    if (!this.selectedCategory) return;
+
+    this.apiVariations.getAll(this.selectedCategory.id).subscribe({
+      next: (objectives) => {
+        this.objectives = objectives.map((item) => ({
+          ...item,
+          actions: this.actionResolver.getObjectiveActions(item, this),
+        }));
+      },
+      error: () => {
+        this.objectives = [];
+      },
+    });
   }
 
   onViewObjective(row: any): void {

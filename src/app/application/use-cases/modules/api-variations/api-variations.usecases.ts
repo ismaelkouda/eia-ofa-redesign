@@ -11,8 +11,12 @@ export class ApiVariationsUseCases {
     private readonly apiVariationRepo: ApiVariationsRepository,
   ) {}
 
-  getAll(): Observable<ApiVariation[]> {
-    return this.apiVariationRepo.getAll();
+  getAllStrategicAxis(): Observable<any> {
+    return this.apiVariationRepo.getAllStrategicAxis();
+  }
+
+  getAll(data: any): Observable<ApiVariation[]> {
+    return this.apiVariationRepo.getAll(data);
   }
 
   getMyDirection(): Observable<ApiVariation[]> {
