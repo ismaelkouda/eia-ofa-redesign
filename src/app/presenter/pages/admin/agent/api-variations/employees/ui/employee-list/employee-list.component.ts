@@ -49,7 +49,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     'employeeId',
     'fullName',
     'positionString',
-    'structure',
+    'orgEntity.fullName',
     'categorie',
     'totalGoals',
     'status',
@@ -232,7 +232,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       { field: 'employeeId', header: 'Mle', centerAlign: true, width: '80' },
       { field: 'fullName', header: 'Nom & Prénoms' },
       { field: 'positionString', header: 'Poste', width: '300' },
-      { field: 'structure', header: 'Structure' },
+      { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Structure' },
       { field: 'totalGoals', header: '# Objectifs', centerAlign: true },
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
     ];

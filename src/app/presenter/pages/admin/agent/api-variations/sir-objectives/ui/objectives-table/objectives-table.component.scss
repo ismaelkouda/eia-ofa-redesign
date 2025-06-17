@@ -17,3 +17,55 @@ h2 {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
+
+@media (max-width: 768px) {
+  .nav-tabs.sub-tabs {
+    flex-direction: column;
+    align-items: stretch;
+
+    .nav-item {
+      width: 100%;
+      margin-bottom: 8px;
+
+      .nav-link {
+        text-align: center;
+        padding: 10px;
+      }
+    }
+  }
+
+  .row.mb-4.px-1 {
+    flex-direction: column;
+    align-items: flex-start !important;
+
+    .col {
+      width: 100%;
+
+      h2 {
+        font-size: 1.2rem !important;
+        margin-bottom: 10px;
+      }
+
+      app-search {
+        width: 100%;
+        display: block;
+      }
+    }
+  }
+
+  .text-center.my-4 {
+    text-align: center;
+    width: 100%;
+    font-size: 0.9rem;
+  }
+}
+
+.title-statistics {
+  font-size: 1.2rem;
+  font-weight: 600;
+
+  @media (max-width: 576px) {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+}

@@ -1,0 +1,44 @@
+@if (data.length > 0) {
+  <div class="card-list">
+    @for (row of data; track row) {
+      <div class="mobile-card">
+        @for (col of columns; track col.field) {
+          @if (col.field === 'status') {
+            <div class="card-section">
+              <div class="label">{{ col.header }}</div>
+              <div class="value">
+                <app-badge [status]="row[col.field]"></app-badge>
+              </div>
+            </div>
+          } @else {
+            <div class="card-section">
+              <div class="label">{{ col.header }}</div>
+              <div class="value">
+                {{ getFormattedValue(row, col) || '—' }}
+              </div>
+            </div>
+          }
+        }
+
+        @if (row.actions?.length > 0) {
+          <div class="card-actions">
+            @for (btn of row.actions; track btn.icon) {
+              <button
+                pButton
+                [icon]="btn.icon"
+                [label]="btn.label"
+                [class]="btn.styleClass"
+                (click)="triggerAction(btn, row)"
+              ></button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <div class="no-data-message">
+    <i class="pi pi-info-circle icon"></i>
+    <p>Aucune donnée disponible</p>
+  </div>
+}

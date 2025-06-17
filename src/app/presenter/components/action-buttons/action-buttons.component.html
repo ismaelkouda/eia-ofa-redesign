@@ -1,23 +1,25 @@
-<div class="btn-group">
-  <button
-    *ngFor="let button of buttons"
-    pButton
-    type="button"
-    [disabled]="button.disabled"
-    [icon]="button.icon"
-    [label]="button.label"
-    [class]="'p-button-rounded ' + button.styleClass"
-    (click)="onAction(button.action)"
-  ></button>
-  <p-splitButton
-    *ngIf="items && items.length > 0"
-    icon="pi pi-file-export"
-    severity="info"
-    class="p-button-lg"
-    (onClick)="save('info')"
-    label="Exporter"
-    [rounded]="true"
-    [model]="items"
-    [style]="{ 'border-radius': '0', height: '47px' }"
-  />
+<div class="row mb-3">
+  <div class="col-12 d-flex flex-wrap gap-2 justify-content-start justify-content-md-end">
+    <button
+      *ngFor="let button of buttons"
+      pButton
+      type="button"
+      [disabled]="button.disabled"
+      [icon]="button.icon"
+      [label]="button.label"
+      [class]="'p-button-sm p-button-rounded ' + button.styleClass"
+      (click)="onAction(button.action)"
+    ></button>
+
+    <p-splitButton
+      *ngIf="items && items.length > 0"
+      icon="pi pi-file-export"
+      severity="info"
+      class="p-button-sm"
+      (onClick)="save('info')"
+      label="Exporter"
+      [rounded]="true"
+      [model]="items"
+    />
+  </div>
 </div>

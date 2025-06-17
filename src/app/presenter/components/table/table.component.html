@@ -1,3 +1,5 @@
+
+@if (!isMobile) {
 <p-table
   class="custom-table"
   [value]="filteredData"
@@ -172,6 +174,14 @@
     ></app-pagination>
   </ng-template>
 </p-table>
+}  @else {
+  <app-mobile-card-table
+    [data]="data"
+    [columns]="columns"
+    [actionButtons]="actionButtons"
+    (actionTriggered)="onActionTriggered($event)"
+  />
+}
 
 @if (isEmployeeN1Route) {
   <div class="legend-planification d-flex align-items-center gap-2 mt-2 text-muted fs-sm">

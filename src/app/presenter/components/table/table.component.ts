@@ -2,9 +2,9 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
-  EventEmitter,
+  EventEmitter, HostListener,
   Input,
-  OnChanges,
+  OnChanges, OnInit,
   Output,
   SimpleChanges,
 } from '@angular/core';
@@ -19,6 +19,8 @@ import { EmptyDataComponent } from '../empty-data/empty-data.component';
 import { PlanificationDialogComponent } from '@components/table/planification-dialog/planification-dialog.component';
 import { DropdownModule } from 'primeng/dropdown';
 import { Router } from '@angular/router';
+import { MobileCardTableComponent } from '@components/mobile-card-table/mobile-card-table.component';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 interface TableActionButton {
   label: string;
@@ -42,10 +44,11 @@ interface TableActionButton {
     NgbTooltipModule,
     EmptyDataComponent,
     PlanificationDialogComponent,
+    MobileCardTableComponent,
   ],
   styleUrls: ['./table.component.scss'],
 })
-export class TableComponent implements OnChanges {
+export class TableComponent implements OnChanges, OnInit {
   @Input() columns: ColumnDefinition[] = [];
   @Input() data: any[] = [];
   @Input() totalRecords: number = 0;
@@ -71,10 +74,17 @@ export class TableComponent implements OnChanges {
   filteredData: any[] = [];
   showDialog = false;
   selectedDate = '';
+  isMobile = false;
   constructor(
     private cdr: ChangeDetectorRef,
-    private router: Router,
+    private router: Router, private breakpointObserver: BreakpointObserver
   ) {}
+
+  ngOnInit() {
+    this.breakpointObserver.observe([Breakpoints.Handset]).subscribe(result => {
+      this.isMobile = result.matches;
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] || changes['filterTerm']) {
@@ -85,6 +95,14 @@ export class TableComponent implements OnChanges {
     if (changes['currentPage'] || changes['itemsPerPage']) {
       this.paginate();
     }
+  }
+
+  private checkIfMobile() {
+    this.isMobile = window.innerWidth <= 768;
+  }
+
+  onActionTriggered(event: { action: any; row: any }) {
+    event.action.callback?.(event.row);
   }
 
   get totalPages(): number {

@@ -125,10 +125,16 @@ export class ObjectivesTableComponent implements OnInit {
     this.apiVariations.getAll(this.selectedCategory.uniqId).subscribe({
       next: (objectives) => {
 
-        this.objectives = objectives?.data.map((item: any) => ({
+        const pagination = objectives?.data;
+
+        this.objectives = objectives?.data?.data?.map((item: any) => ({
           ...item,
           actions: this.actionResolver.getObjectiveActions(item, this),
         }));
+
+        this.data.currentPage = pagination?.currentPage ?? 1;
+        this.data.lastPage = pagination?.lastPage ?? 1;
+        this.data.total = pagination?.total ?? this.objectives.length;
 
         this.isLoadingObjectives = false;
       },
@@ -143,24 +149,23 @@ export class ObjectivesTableComponent implements OnInit {
     this.loadingObjectiveCode = row.objectiveCode;
 
     this.apiVariations.findOne(row.objectiveCode).subscribe({
-      next: (objective) => {
-        this.loadingObjectiveCode = null;
-
+      next: (response) => {
         const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
           backdrop: 'static',
           fullscreen: true,
           scrollable: true,
         });
-
         modalRef.componentInstance.mode = 'view';
-        modalRef.componentInstance.objective = objective;
+        modalRef.componentInstance.objective = response['data'];
       },
-      error: (err) => {
+      error: () => {
+      },
+      complete: () => {
         this.loadingObjectiveCode = null;
-        console.error('Erreur lors de la récupération de l’objectif', err);
-      },
+      }
     });
   }
+
 
 
   onViewJournal(row: any): void {
