@@ -97,10 +97,6 @@ export class TableComponent implements OnChanges, OnInit {
     }
   }
 
-  private checkIfMobile() {
-    this.isMobile = window.innerWidth <= 768;
-  }
-
   onActionTriggered(event: { action: any; row: any }) {
     event.action.callback?.(event.row);
   }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Menu, NavmenuService } from '../../services/navmenu.service';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { LayoutService } from '../../services/layout.service';
@@ -7,6 +7,7 @@ import { FeathericonComponent } from '../feathericon/feathericon.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { SvgIconComponent } from '../svg-icon/svg-icon.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-sidebar',
@@ -22,7 +23,7 @@ import { TranslateModule } from '@ngx-translate/core';
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss'],
 })
-export class SidebarComponent {
+export class SidebarComponent implements OnInit {
   public menuItems = this.navServices.menuItems;
   public menu: Menu[] = [];
   public margin: number = 0;
@@ -33,7 +34,6 @@ export class SidebarComponent {
   public screenHeight!: number;
   public pined: boolean = false;
   public pinedItem: number[] = [];
-
   constructor(
     private router: Router,
     public navServices: NavmenuService,
@@ -80,6 +80,11 @@ export class SidebarComponent {
     this.screenWidth = window.innerWidth;
     this.screenHeight = window.innerHeight;
   }
+
+  private isMobile(): boolean {
+    return window.innerWidth < 992;
+  }
+
 
   setNavActive(item: Menu) {
     this.menuItems.filter((menuItem) => {
@@ -147,6 +152,10 @@ export class SidebarComponent {
       });
     }
     item.active = !item.active;
+
+    if (this.isMobile() && !item.children) {
+      this.navServices.closeSidebar = true;
+    }
   }
 
   isPined(itemid: number) {
