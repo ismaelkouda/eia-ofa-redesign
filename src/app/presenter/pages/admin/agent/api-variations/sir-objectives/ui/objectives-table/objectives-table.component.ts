@@ -41,7 +41,7 @@ export class ObjectivesTableComponent implements OnInit {
   @Input() employee: any;
   objectives: any = [];
   columns: ColumnDefinition[] = [];
-  globalFilterFields = ['name', 'description', 'deadline', 'created_at', 'updated_at', 'status'];
+  globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
   categories: any;
   searchTerm: string = '';
   data: Pagination = {
@@ -77,9 +77,10 @@ export class ObjectivesTableComponent implements OnInit {
   private initColumns(): ColumnDefinition[] {
     return [
       { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '50' },
-      { field: 'description', header: 'Description objectif' },
-      { field: 'cible', header: 'Cibles & Délais' },
-      { field: 'indicateur', header: 'Indicateurs de mesure' },
+      { field: 'description', width: '380', header: 'Description objectif' },
+      { field: 'target', header: 'Cibles' },
+      { field: 'deadline', header: 'Délais' },
+      { field: 'indicator', header: 'Indicateurs de mesure' },
       { field: 'date', header: 'Date', centerAlign: true, width: '180' },
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
     ];

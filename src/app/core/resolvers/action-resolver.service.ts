@@ -6,11 +6,11 @@ import { TableActionButton } from '@core/interfaces/table';
 export class ActionResolverService {
   constructor(private router: Router) {}
 
-  getActionsByStatutAndRole(
+  getActionsByStatutAndView(
     row: any,
-    role: string,
+    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'me',
     type: string,
-    context?: any,
+    context?: any
   ): TableActionButton[] {
     const statut = row.status;
     const actions: TableActionButton[] = [];
@@ -21,7 +21,7 @@ export class ActionResolverService {
       label: '',
       icon: 'pi pi-eye',
       tooltipLabel: 'Visualiser',
-      styleClass: `p-button-dark ${baseClass}`,
+      styleClass: `p-button-dark mr-10 ${baseClass}`,
       callback: () =>
         context?.route &&
         this.router.navigate(['details', row.matricule], { relativeTo: context.route }),
@@ -31,7 +31,7 @@ export class ActionResolverService {
       label: '',
       icon: 'pi pi-pencil',
       tooltipLabel: 'Modifier',
-      styleClass: `p-button-info ${baseClass}`,
+      styleClass: `p-button-info mr-10 ${baseClass}`,
       callback: () => console.log('Modifier :', row),
     };
 
@@ -39,7 +39,7 @@ export class ActionResolverService {
       label: '',
       icon: 'pi pi-calendar-plus',
       tooltipLabel: 'Planifier',
-      styleClass: `p-button-warning ${baseClass}`,
+      styleClass: `p-button-warning mr-10 ${baseClass}`,
       callback: () => context?.openPlanification?.(row),
     };
 
@@ -47,7 +47,7 @@ export class ActionResolverService {
       label: '',
       icon: 'pi pi-check',
       tooltipLabel: 'Valider',
-      styleClass: `p-button-success ${baseClass}`,
+      styleClass: `p-button-success mr-10 ${baseClass}`,
       callback: () => console.log('Valider :', row),
     };
 
@@ -55,7 +55,7 @@ export class ActionResolverService {
       label: '',
       icon: 'pi pi-thumbs-up',
       tooltipLabel: 'Accepter',
-      styleClass: `p-button-success ${baseClass}`,
+      styleClass: `p-button-success mr-10 ${baseClass}`,
       callback: () => console.log('Accepter :', row),
     };
 
@@ -63,7 +63,7 @@ export class ActionResolverService {
       label: '',
       icon: 'pi pi-refresh',
       tooltipLabel: 'Faire la revue',
-      styleClass: `p-button-primary ${baseClass}`,
+      styleClass: `p-button-primary mr-10 ${baseClass}`,
       callback: () => console.log('Revue :', row),
     };
 
@@ -71,41 +71,45 @@ export class ActionResolverService {
       label: '',
       icon: 'pi pi-comment',
       tooltipLabel: 'Commenter',
-      styleClass: `p-button-secondary ${baseClass}`,
+      styleClass: `p-button-secondary mr-10 ${baseClass}`,
       callback: () => console.log('Commenter :', row),
     };
 
     switch (statut) {
       case 'initialized':
-        if (role === 'N+1') actions.push(plan);
-        if (['Agent', 'PVCH'].includes(role)) actions.push(view);
+        if (currentView === 'n1') actions.push(view, plan);
+        if (['all-my-collaborators', 'n2'].includes(currentView)) actions.push(view);
         break;
+
       case 'fixed':
-        if (role === 'Agent') actions.push(view);
-        if (role === 'N+1') actions.push(edit, plan);
-        if (['N+2', 'GRH'].includes(role)) actions.push(view, plan);
+        if (currentView === 'n1') actions.push(edit, plan);
+        if (['n2', 'all-my-collaborators'].includes(currentView)) actions.push(view, plan);
         break;
+
       case 'planned':
-        if (role === 'N+1') actions.push(review);
-        if (['Agent', 'N+2', 'GRH'].includes(role)) actions.push(view);
-        if (role === 'GRH') actions.push(plan);
+        if (currentView === 'n1') actions.push(review);
+        if (['me', 'n2', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
+
       case 'reviewed':
-        if (role === 'Agent') actions.push(view, accept);
-        if (['N+1', 'N+2', 'GRH'].includes(role)) actions.push(view);
+        if (currentView === 'me') actions.push(view, accept);
+        if (['n1', 'n2', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
+
       case 'accepted':
-        if (role === 'N+1') actions.push(validate);
-        if (['Agent', 'N+2', 'GRH'].includes(role)) actions.push(view);
+        if (currentView === 'n1') actions.push(validate);
+        if (['n2', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
+
       case 'validated':
-        if (role === 'N+2') actions.push(comment);
-        if (['Agent', 'N+1', 'GRH'].includes(role)) actions.push(view);
+        if (currentView === 'n2') actions.push(comment);
+        if (['me', 'n1', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
       case 'approved':
         actions.push(view);
         break;
     }
+
 
     return actions;
   }

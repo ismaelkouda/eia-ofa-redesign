@@ -9,10 +9,9 @@ import { ActionButton, ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { FilterItem } from '@core/interfaces/filter';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 import { PlanificationModalComponent } from '@components/table/planification-modal/planification-modal.component';
-import { EmployeeStatisticsCard, MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
 import { CalendarModalComponent } from '@pages/admin/agent/api-variations/employees/modals/calendar-modal/calendar-modal.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
@@ -65,7 +64,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   filterItems: FilterItem[] = [];
   actionButtons: ActionButton[];
   employees: any = [];
-  currentUserRole = 'N+1';
+  currentView: any;
   tableTitle: string = '';
   showPlanModal = false;
   selectedRow: any = null;
@@ -94,6 +93,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.tableTitle = this.mapTableTitle(this.type);
         this.actionButtons = this.initActionButtons();
         this.loadObjectivesByCategory();
+        this.currentView = this.type;
       })
     );
   }
@@ -127,9 +127,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.employees = response?.data?.data?.data.map((item: any, index: number) => ({
           ...item,
           index: index + 1,
-          actions: this.actionResolver.getActionsByStatutAndRole(
+          actions: this.actionResolver.getActionsByStatutAndView(
             item,
-            this.currentUserRole,
+            this.currentView,
             this.type,
             this
           ),
