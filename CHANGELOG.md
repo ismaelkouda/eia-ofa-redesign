@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.45](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.44...dev.0.0.45) (2025-06-17)
+
+
+### Features
+
+* **mobile:** improve responsive card layout and handle empty state with icon ([c317280](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c3172804635019b199cb23722c9aa64638ac9f79))
+* **objective:** add per-row loading spinner for objective detail view ([38e9aae](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/38e9aaebf830fb8c254b46628270b7d2382c9dd9))
+* **sidebar:** close sidebar on mobile only when clicking on leaf menu items ([6733426](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/673342659519d7ed651e415596d1ae090f0bac50))
+
 ### [0.0.44](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.43...dev.0.0.44) (2025-06-16)
 
 
