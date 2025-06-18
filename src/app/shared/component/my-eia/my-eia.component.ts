@@ -97,6 +97,10 @@ export class MyEiaComponent implements OnInit {
   }
 
   getCategoryScoreDisplay(category: any): string {
+    if (!category.sections || !Array.isArray(category.sections)) {
+      return '—';
+    }
+  
     const totalSelected = category.sections
       .flatMap((section: any) => section.blocks)
       .filter((block: any) => block.selectedScore !== null);
@@ -106,6 +110,7 @@ export class MyEiaComponent implements OnInit {
   
     return `${scored} / ${maxScore || 150}`;
   }
+  
 
   getAppreciation(result: number | null, max: number | null): string {
     if (result === null || max === null || max === 0) {

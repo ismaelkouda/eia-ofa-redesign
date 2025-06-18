@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
+import { fakeEvaluation } from 'src/app/shared/component/my-eia/evaluation-data';
 
 @Component({
   selector: 'app-auto-evaluation-eia-final',
@@ -15,7 +16,7 @@ import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component
   styleUrl: './auto-evaluation.component.scss',
 })
 export class AutoEvaluationEiaFinalComponent implements OnInit {
-  evaluations: any[] = [];
+  evaluations = fakeEvaluation;
   selectedEvaluation: any = null;
 
   constructor(private title: Title) {
