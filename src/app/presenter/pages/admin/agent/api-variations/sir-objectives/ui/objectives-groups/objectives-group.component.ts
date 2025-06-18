@@ -7,7 +7,12 @@ import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-
 @Component({
   selector: 'app-objectives-group',
   standalone: true,
-  imports: [CommonModule, FormsModule, ObjectivesTableComponent, TranslateModule],
+  imports: [
+    CommonModule, 
+    FormsModule, 
+    ObjectivesTableComponent, 
+    TranslateModule
+  ],
   templateUrl: './objectives-group.component.html',
 })
 export class ObjectivesGroupComponent {

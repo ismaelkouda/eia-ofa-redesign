@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Injector } from '@angular/core';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
@@ -14,6 +14,8 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { StorageService } from '@core/services/storage.service';
+import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
 
 export interface Objectif {
   id: number;
@@ -28,7 +30,13 @@ export interface Objectif {
 @Component({
   selector: 'app-objectives-table',
   standalone: true,
-  imports: [ActionButtonsComponent, SearchComponent, TableComponent, TranslateModule, DialogModule],
+  imports: [
+    ActionButtonsComponent, 
+    SearchComponent, 
+    TableComponent, 
+    TranslateModule, 
+    DialogModule
+  ],
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
@@ -40,6 +48,7 @@ export class ObjectivesTableComponent implements OnInit {
   @Input() title: string = 'Liste de mes objectifs';
   @Input() employee: any;
   objectives: any = [];
+  pdfObjectives: any[] = [];
   columns: ColumnDefinition[] = [];
   globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
   categories: any;
@@ -61,18 +70,49 @@ export class ObjectivesTableComponent implements OnInit {
   loadingJournalCode: string | null = null;
   isLoadingCategories = false;
 
+  
+  // Agent connecté
+  connectedAgent: any = null;
+
   constructor(
     private exportService: ExportService,
     private modalService: NgbModal,
     private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
+    private storageService: StorageService,
+    private injector: Injector,
+    private pdfFicheService: PdfFicheService
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    // Récupérer les informations de l'agent connecté
+    await this.loadConnectedAgent();
+    
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.selectCategory(this.selectedCategory);
     this.loadCategories();
+  }
+
+  // Charger les informations de l'agent connecté
+  private async loadConnectedAgent(): Promise<void> {
+    try {
+      const user = await this.storageService.getData('user');
+      if (user) {
+        this.connectedAgent = {
+          fullName: `${user.firstName} ${user.lastName}`,
+          matricule: user.matricule || user.employeeId || 'Non spécifié',
+          poste: user.poste || user.position || user.role || 'Non spécifié'
+        };
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement des informations de l\'agent connecté:', error);
+      this.connectedAgent = {
+        fullName: 'Agent non identifié',
+        matricule: 'Non spécifié',
+        poste: 'Non spécifié'
+      };
+    }
   }
 
   private initColumns(): ColumnDefinition[] {
@@ -138,13 +178,58 @@ export class ObjectivesTableComponent implements OnInit {
         this.data.lastPage = pagination?.lastPage ?? 1;
         this.data.total = pagination?.total ?? this.objectives.length;
 
+        // Convert objectives to PDF format
+        this.convertObjectivesForPdf();
+
+        // Update action buttons to reflect the new objectives state
+        this.updateActionButtons();
+
         this.isLoadingObjectives = false;
       },
       error: () => {
         this.objectives = [];
         this.isLoadingObjectives = false;
+        // Update action buttons even when there's an error
+        this.updateActionButtons();
       },
     });
+  }
+
+  // Convert objectives to PDF format
+  private convertObjectivesForPdf(): void {
+    this.pdfObjectives = this.objectives.map((obj: any) => ({
+      code: obj.objectiveCode || obj.reference || '',
+      objectif: obj.description || '',
+      cible: obj.target || obj.cible || '',
+      delai: obj.deadline || obj.delais || ''
+    }));
+  }
+
+  // Generate PDF directly
+  async togglePdfGenerator() {
+    const user = await this.storageService.getData('user');
+    
+    // Préparation des données agent selon le template
+    const agent = {
+      // Informations employé (section info-left et info-right)
+      nom: user?.lastName || user?.nom || '',
+      prenoms: user?.firstName || user?.prenoms || '',
+      matricule: user?.matricule || user?.employeeId || '',
+      dateEmbauche: user?.hireDate || user?.dateEmbauche || '',
+      poste: user?.poste || user?.profile || user?.jobTitle || '',
+      direction: user?.direction || user?.department || '',
+      structure: user?.structure || user?.unit || '',
+      
+      // Informations responsable (section signatures)
+      responsable: user?.responsable || user?.managerName || user?.supervisor || '',
+      responsableMatricule: user?.responsableMatricule || user?.managerId || user?.supervisorId || ''
+    };
+
+    if (this.pdfObjectives.length > 0) {
+      await this.pdfFicheService.generatePdf(agent, this.pdfObjectives);
+    } else {
+      console.warn('Aucun objectif sélectionné pour la génération PDF');
+    }
   }
 
   onViewObjective(row: any): void {
@@ -199,7 +284,6 @@ export class ObjectivesTableComponent implements OnInit {
     modalRef.componentInstance.mode = 'create';
     modalRef.componentInstance.category = this.selectedCategory;
     modalRef.componentInstance.employee = this.employee;
-    modalRef.componentInstance.objective = objective || null;
   }
 
   createNewObjective(): void {
@@ -221,12 +305,18 @@ export class ObjectivesTableComponent implements OnInit {
         action: 'export-xls',
       },
       {
-        label: 'Télécharger fiche',
-        icon: 'pi pi-download',
-        styleClass: 'p-button-lg p-button-rounded p-button-secondary',
+        label: 'Télécharger la fiche',
+        icon: 'pi pi-file-pdf',
+        styleClass: 'p-button-lg p-button-rounded btn-pdf mr-10',
         action: 'download-fiche',
+        disabled: this.objectives.length === 0,
       },
     ];
+  }
+
+  // Méthode pour mettre à jour les boutons d'action
+  private updateActionButtons(): void {
+    this.actionButtons = this.initActionButtons();
   }
 
   onActionTriggered(action: string) {
@@ -241,7 +331,10 @@ export class ObjectivesTableComponent implements OnInit {
         this.exportService.exportToExcel(this.objectives, this.columns, 'Liste des objectifs');
         break;
       case 'download-fiche':
-        console.log('Téléchargement de la fiche...');
+        // Vérifier si le bouton est désactivé
+        if (this.objectives.length > 0) {
+          this.togglePdfGenerator();
+        }
         break;
       case 'export':
         break;

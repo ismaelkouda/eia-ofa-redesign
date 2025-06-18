@@ -9,7 +9,10 @@ import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 @Component({
   selector: 'app-employee-details',
   standalone: true,
-  imports: [ObjectivesTableComponent, StatisticsCardsComponent],
+  imports: [
+    ObjectivesTableComponent, 
+    StatisticsCardsComponent
+  ],
   templateUrl: './employee-details.component.html',
   styleUrl: './employee-details.component.scss',
 })
@@ -33,6 +36,7 @@ export class EmployeeDetailsComponent implements OnInit {
   selectedCategory: any = 1;
   objectifs: any[] = [];
   employee!: N1Evaluation | undefined;
+  
   constructor(
     private route: ActivatedRoute,
     private location: Location,

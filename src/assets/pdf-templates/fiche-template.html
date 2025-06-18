@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accord de Performance Individuelle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #000;
+            background: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 2px solid #000;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #000;
+        }
+        
+        .logo-section {
+            width: 120px;
+            padding: 10px;
+            border-right: 2px solid #000;
+            text-align: center;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: #00a651;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            margin: 0 auto 5px;
+        }
+        
+        .logo-text {
+            font-size: 8px;
+            color: #00a651;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .title-section {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-right: 2px solid #000;
+        }
+        
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .year {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .meta-section {
+            width: 150px;
+            padding: 10px;
+        }
+        
+        .meta-item {
+            margin-bottom: 10px;
+        }
+        
+        .meta-label {
+            font-weight: bold;
+            font-size: 10px;
+        }
+        
+        .employee-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 2px solid #000;
+        }
+        
+        .info-left, .info-right {
+            padding: 10px;
+            border-right: 2px solid #000;
+        }
+        
+        .info-right {
+            border-right: none;
+        }
+        
+        .info-item {
+            margin-bottom: 8px;
+            display: flex;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            margin-right: 5px;
+            min-width: 80px;
+        }
+        
+        .info-value {
+            color: #6b46c1;
+            font-weight: bold;
+        }
+        
+        .objectives-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .objectives-table th {
+            background: #f5f5f5;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            border: 1px solid #000;
+        }
+        
+        .objectives-table td {
+            padding: 8px;
+            border: 1px solid #000;
+            vertical-align: top;
+        }
+        
+        .code-cell {
+            text-align: center;
+            font-weight: bold;
+            width: 80px;
+        }
+        
+        .objective-cell {
+            width: 40%;
+        }
+        
+        .target-cell {
+            text-align: center;
+            width: 20%;
+        }
+        
+        .deadline-cell {
+            text-align: center;
+            width: 15%;
+        }
+        
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-top: 2px solid #000;
+        }
+        
+        .signature-left, .signature-right {
+            padding: 15px;
+            border-right: 2px solid #000;
+        }
+        
+        .signature-right {
+            border-right: none;
+        }
+        
+        .signature-title {
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            text-decoration: underline;
+        }
+        
+        .signature-item {
+            margin-bottom: 8px;
+        }
+        
+        .signature-label {
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .signature-line {
+            border-bottom: 1px solid #000;
+            height: 20px;
+            margin: 20px 0;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+            }
+            .container {
+                border: 2px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <div class="header">
+            <div class="logo-section">
+                <div class="logo">SIR</div>
+                <div class="logo-text">Société Ivoirienne de Raffinage</div>
+            </div>
+            <div class="title-section">
+                <div class="title">ACCORD DE PERFORMANCE</div>
+                <div class="title">INDIVIDUELLE</div>
+                <div class="year">Année <span id="year">2025</span></div>
+            </div>
+            <div class="meta-section">
+                <div class="meta-item">
+                    <div class="meta-label">Date :</div>
+                    <div id="document-date">13/02/2025</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">DRHA/PVCH</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Version :</div>
+                    <div id="version">00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations employé -->
+        <div class="employee-info">
+            <div class="info-left">
+                <div class="info-item">
+                    <span class="info-label">NOM :</span>
+                    <span class="info-value" id="nom">DJAHA</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Prénoms :</span>
+                    <span class="info-value" id="prenoms">KOUAME JACQUES FERRAND</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Matricule :</span>
+                    <span class="info-value" id="matricule">1917</span>
+                </div>
+            </div>
+            <div class="info-right">
+                <div class="info-item">
+                    <span class="info-label">Date d'embauche :</span>
+                    <span class="info-value" id="date-embauche">2006</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Poste occupé :</span>
+                    <span class="info-value" id="poste">Responsable construction projets</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Direction :</span>
+                    <span class="info-value" id="direction">DDTE</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Structure :</span>
+                    <span class="info-value" id="structure">CONSTRUCTION PROJETS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau des objectifs -->
+        <table class="objectives-table">
+            <thead>
+                <tr>
+                    <th>Code objectif Direct°</th>
+                    <th>Objectifs individuels</th>
+                    <th>Cible</th>
+                    <th>Délai</th>
+                </tr>
+            </thead>
+            <tbody id="objectives-tbody">
+                <tr>
+                    <td class="code-cell">DDTE 01</td>
+                    <td class="objective-cell">Recenser les besoins en ressources humaines pour la supervision travaux de tous les chantiers</td>
+                    <td class="target-cell">100% réalisé</td>
+                    <td class="deadline-cell">Fin mars 2025</td>
+                </tr>
+                <tr>
+                    <td class="code-cell">DDTE 01</td>
+                    <td class="objective-cell">Mettre en place un plan de formation/recyclage HSE des superviseurs travaux de la SIR et des contractants</td>
+                    <td class="target-cell">100% réalisé</td>
+                    <td class="deadline-cell">Fin mars 2025</td>
+                </tr>
+                <tr>
+                    <td class="code-cell">DDTE 03</td>
+                    <td class="objective-cell">Finaliser la préparation du site HDS</td>
+                    <td class="target-cell">Site libéré à 100% et terrassé</td>
+                    <td class="deadline-cell">Fin novembre 2025</td>
+                </tr>
+                <tr>
+                    <td class="code-cell">DDTE 03</td>
+                    <td class="objective-cell">Réaliser la construction des commodités associées au chantier HDS</td>
+                    <td class="target-cell">100% des travaux réalisés</td>
+                    <td class="deadline-cell">Fin novembre 2025</td>
+                </tr>
+                <tr>
+                    <td class="code-cell">DDTE 03</td>
+                    <td class="objective-cell">Réaliser la dépollution du site HDS</td>
+                    <td class="target-cell">Site dépollué à 100% et remblayé</td>
+                    <td class="deadline-cell">Fin novembre 2025</td>
+                </tr>
+                <tr>
+                    <td class="code-cell">DDTE 03</td>
+                    <td class="objective-cell">Recenser et mobiliser les ressources humaines idoines pour la supervision travaux de la phase construction du projet HDS</td>
+                    <td class="target-cell">100% réalisé</td>
+                    <td class="deadline-cell">Fin décembre 2025</td>
+                </tr>
+                <tr>
+                    <td class="code-cell">DDTE 05</td>
+                    <td class="objective-cell">Démanteler le site existant à utiliser pour la cogénération</td>
+                    <td class="target-cell">100% réalisé</td>
+                    <td class="deadline-cell">Fin décembre 2025</td>
+                </tr>
+                <tr>
+                    <td class="code-cell">DDTE 05</td>
+                    <td class="objective-cell">Construire toutes les commodités associées au chantier de construction du projet cogénération</td>
+                    <td class="target-cell">100% réalisé</td>
+                    <td class="deadline-cell">Fin décembre 2025</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Signatures -->
+        <div class="signatures">
+            <div class="signature-left">
+                <div class="signature-title">AGENT</div>
+                <div class="signature-item">
+                    <span class="signature-label">Date :</span>
+                    <span id="agent-date">25/02/25</span>
+                </div>
+                <div class="signature-item">
+                    <span class="signature-label">Commentaires :</span>
+                </div>
+                <div class="signature-line"></div>
+                <div class="signature-item">
+                    <span class="signature-label">Signature :</span>
+                </div>
+                <div class="signature-line"></div>
+            </div>
+            <div class="signature-right">
+                <div class="signature-title">RESPONSABLE HIERARCHIQUE</div>
+                <div class="signature-item">
+                    <span class="signature-label">Nom & Prénoms :</span>
+                    <span id="responsable-nom">SOUANGA RAPHAEL</span>
+                </div>
+                <div class="signature-item">
+                    <span class="signature-label">Matricule :</span>
+                    <span id="responsable-matricule">1625</span>
+                </div>
+                <div class="signature-item">
+                    <span class="signature-label">Date :</span>
+                </div>
+                <div class="signature-line"></div>
+                <div class="signature-item">
+                    <span class="signature-label">Signature :</span>
+                </div>
+                <div class="signature-line"></div>
+            </div>
+        </div>
+    </div>
+
+
+</body>
+</html>

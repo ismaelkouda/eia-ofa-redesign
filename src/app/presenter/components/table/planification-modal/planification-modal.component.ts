@@ -26,12 +26,80 @@ export class PlanificationModalComponent {
 
   selectedDate: string = '';
   isLoading: boolean = false;
+  dateError: string = '';
+  minDateTime: string = '';
 
-  constructor(private apiVariations: ApiVariationsUseCases) {}
+  constructor(private apiVariations: ApiVariationsUseCases) {
+    this.setMinDateTime();
+  }
+
+  ngOnInit() {
+    this.setMinDateTime();
+  }
+
+  private setMinDateTime() {
+    const now = new Date();
+    // Ajouter 1 minute pour éviter les problèmes de timing
+    now.setMinutes(now.getMinutes() + 1);
+    this.minDateTime = this.formatDateTimeForInput(now);
+  }
+
+  private formatDateTimeForInput(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
+
+  onDateChange() {
+    this.validateDateTime();
+  }
+
+  private validateDateTime(): boolean {
+    if (!this.selectedDate) {
+      this.dateError = '';
+      return false;
+    }
+
+    const selectedDateTime = new Date(this.selectedDate);
+    const now = new Date();
+
+    // Vérifier si la date/heure sélectionnée est dans le passé
+    if (selectedDateTime <= now) {
+      this.dateError = 'La date et l\'heure sélectionnées ne peuvent pas être dans le passé';
+      return false;
+    }
+
+    // Vérifier si c'est aujourd'hui mais l'heure est déjà passée
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const selectedDate = new Date(selectedDateTime);
+    selectedDate.setHours(0, 0, 0, 0);
+
+    if (selectedDate.getTime() === today.getTime()) {
+      const currentTime = new Date();
+      if (selectedDateTime.getTime() <= currentTime.getTime()) {
+        this.dateError = 'L\'heure sélectionnée est déjà passée pour aujourd\'hui';
+        return false;
+      }
+    }
+
+    this.dateError = '';
+    return true;
+  }
 
   onSubmit() {
     if (!this.selectedDate || !this.apiNumber) {
       this.error.emit('Veuillez sélectionner une date et un API Number');
+      return;
+    }
+
+    // Valider la date/heure avant soumission
+    if (!this.validateDateTime()) {
+      this.error.emit(this.dateError || 'Date/heure invalide');
       return;
     }
 
@@ -74,5 +142,7 @@ export class PlanificationModalComponent {
   private resetForm() {
     this.selectedDate = '';
     this.isLoading = false;
+    this.dateError = '';
+    this.setMinDateTime();
   }
 }

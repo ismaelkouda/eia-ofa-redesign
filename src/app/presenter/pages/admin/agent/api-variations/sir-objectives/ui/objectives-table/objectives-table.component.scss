@@ -85,3 +85,55 @@ h2 {
     font-size: 1.25rem;
   }
 }
+
+.pdf-section {
+  .card {
+    border: 1px solid #e3e6f0;
+    border-radius: 0.35rem;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    
+    .card-header {
+      background-color: #f8f9fc;
+      border-bottom: 1px solid #e3e6f0;
+      padding: 1rem 1.25rem;
+      
+      h5 {
+        color: #5a5c69;
+        font-weight: 600;
+      }
+      
+      .btn-outline-secondary {
+        border-color: #d1d3e2;
+        color: #858796;
+        
+        &:hover {
+          background-color: #eaecf4;
+          border-color: #d1d3e2;
+          color: #858796;
+        }
+      }
+    }
+    
+    .card-body {
+      padding: 1.25rem;
+    }
+  }
+}
+
+// Style pour le bouton PDF dans les action buttons
+.btn-pdf {
+  background-color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  color: white !important;
+  
+  &:hover {
+    background-color: #c82333 !important;
+    border-color: #bd2130 !important;
+  }
+  
+  &:disabled {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    opacity: 0.6;
+  }
+}

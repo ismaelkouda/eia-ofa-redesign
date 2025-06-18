@@ -12,12 +12,21 @@
           id="date"
           type="datetime-local"
           [(ngModel)]="selectedDate"
+          [min]="minDateTime"
+          (change)="onDateChange()"
           class="form-control shadow-sm"
+          [class.is-invalid]="dateError"
           [disabled]="isLoading"
         />
+        @if (dateError) {
+          <div class="invalid-feedback d-block">
+            <i class="pi pi-exclamation-triangle me-1"></i>
+            {{ dateError }}
+          </div>
+        }
       </div>
 
-      <div class="modal-footer d-flex justify-content-end mt-4 gap-2">
+      <div class="modal-footer d-flex justify-end mt-4 gap-2">
         <button 
           class="btn btn-outline-dark" 
           (click)="onClose()"
@@ -27,7 +36,7 @@
         </button>
         <button 
           class="btn btn-primary text-white" 
-          [disabled]="!selectedDate || isLoading" 
+          [disabled]="!selectedDate || isLoading || dateError" 
           (click)="onSubmit()"
         >
           @if (isLoading) {
