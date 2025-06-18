@@ -15,4 +15,5 @@ export interface ApiVariationsRepository {
   disable(code: string): Observable<void>;
   create(payload: FormData): Observable<ApiVariation>;
   update(code: string, payload: Partial<ApiVariation>): Observable<ApiVariation>;
+  scheduleAPI(apiNumber: string, planForDate: string): Observable<any>;
 }

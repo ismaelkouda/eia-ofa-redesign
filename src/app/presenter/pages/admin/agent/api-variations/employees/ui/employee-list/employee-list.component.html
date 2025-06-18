@@ -57,7 +57,10 @@
 
 <app-planification-modal
   [visible]="showPlanModal"
+  [apiNumber]="selectedRow?.apiNumber || ''"
   (submit)="handlePlanSubmit($event)"
   (close)="closePlanModal()"
+  (success)="handlePlanSuccess($event)"
+  (error)="handlePlanError($event)"
 />
 <app-calendar-modal [visible]="showCalendarModal" (close)="closeCalendarModal()" />

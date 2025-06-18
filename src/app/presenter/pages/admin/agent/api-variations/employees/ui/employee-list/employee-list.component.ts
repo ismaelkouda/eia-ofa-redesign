@@ -18,6 +18,7 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
 import { Observable, Subscription } from 'rxjs';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-employee-list',
@@ -76,6 +77,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private exportService: ExportService, private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
+    private notificationService: NotificationService,
   ) {
     this.title.setTitle(
       "Mes N-1 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
@@ -308,10 +310,22 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   handlePlanSubmit(date: string) {
     this.showPlanModal = false;
+    this.loadObjectivesByCategory();
+  }
+
+  handlePlanSuccess(response: any) {
+    console.log('Planification réussie:', response);
+    this.notificationService.success('La planification a été effectuée avec succès.');
+  }
+
+  handlePlanError(errorMessage: string) {
+    console.error('Erreur de planification:', errorMessage);
+    this.notificationService.error(errorMessage);
   }
 
   closePlanModal() {
     this.showPlanModal = false;
+    this.selectedRow = null;
   }
 
   private mapStatisticsToCards(response: any): void {

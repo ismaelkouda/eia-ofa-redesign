@@ -13,15 +13,28 @@
           type="datetime-local"
           [(ngModel)]="selectedDate"
           class="form-control shadow-sm"
+          [disabled]="isLoading"
         />
       </div>
 
       <div class="modal-footer d-flex justify-content-end mt-4 gap-2">
-        <button class="btn btn-outline-dark" (click)="onClose()">
+        <button 
+          class="btn btn-outline-dark" 
+          (click)="onClose()"
+          [disabled]="isLoading"
+        >
           <i class="pi pi-times me-1"></i> Annuler
         </button>
-        <button class="btn btn-primary text-white" [disabled]="!selectedDate" (click)="onSubmit()">
-          <i class="pi pi-check me-1"></i> Valider
+        <button 
+          class="btn btn-primary text-white" 
+          [disabled]="!selectedDate || isLoading" 
+          (click)="onSubmit()"
+        >
+          @if (isLoading) {
+            <i class="pi pi-spin pi-spinner me-1"></i> Planification...
+          } @else {
+            <i class="pi pi-check me-1"></i> Valider
+          }
         </button>
       </div>
     </div>

@@ -35,6 +35,10 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getAllCollaborators(page);
   }
 
+  scheduleAPI(apiNumber: string, planForDate: string): Observable<any> {
+    return this.apiVariationRepo.scheduleAPI(apiNumber, planForDate);
+  }
+
   getMyDirection(): Observable<ApiVariation[]> {
     return this.apiVariationRepo.getMyDirection();
   }

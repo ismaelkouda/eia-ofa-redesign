@@ -79,4 +79,11 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       payload,
     );
   }
+
+  scheduleAPI(apiNumber: string, planForDate: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.SCHEDULE_API}`, {
+      apiNumber,
+      planForDate
+    });
+  }
 }
