@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.51](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.50...dev.0.0.51) (2025-06-18)
+
+
+### Features
+
+* Fix table actions pattern and add 'me' components for EIA campaigns ([7047fbb](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7047fbb50c807e68c9608f1fd77c3eec3e0e336f))
+* inject mock evaluation data structure for EIA evaluation form ([149a882](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/149a8824bd059e61eedd2c12aadc2164a7bbbffc))
+
+
+### Bug Fixes
+
+* ensure actionButtons in EIA final employee component have callback property ([d67b694](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/d67b694fd72fe1927b8acb8f9ee9d9462d1823db))
+
 ### [0.0.50](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.49...dev.0.0.50) (2025-06-18)
 
 
