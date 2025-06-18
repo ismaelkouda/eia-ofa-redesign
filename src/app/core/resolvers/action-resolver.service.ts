@@ -118,6 +118,7 @@ export class ActionResolverService {
     const baseClass = 'p-button-rounded p-button-text p-button-sm mr-2';
 
     const isLoading = context?.loadingObjectiveCode === row.objectiveCode;
+    const isLoadingJournal = context?.loadingJournalCode === row.objectiveCode;
 
     return [
       {
@@ -130,9 +131,10 @@ export class ActionResolverService {
       },
       {
         label: '',
-        icon: 'pi pi-book',
+        icon: isLoadingJournal ? 'pi pi-spin pi-spinner' : 'pi pi-book',
         tooltipLabel: 'Voir le journal',
         styleClass: `p-button-secondary ${baseClass}`,
+        disabled: isLoadingJournal,
         callback: () => context?.onViewJournal?.(row),
       },
     ];

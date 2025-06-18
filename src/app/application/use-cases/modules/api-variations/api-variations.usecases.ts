@@ -31,6 +31,10 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getAllCollaborators(page);
   }
 
+  planApi(page: number): Observable<any> {
+    return this.apiVariationRepo.getAllCollaborators(page);
+  }
+
   getMyDirection(): Observable<ApiVariation[]> {
     return this.apiVariationRepo.getMyDirection();
   }

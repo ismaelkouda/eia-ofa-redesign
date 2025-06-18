@@ -58,6 +58,7 @@ export class ObjectivesTableComponent implements OnInit {
   selectedCategory: any;
   isLoadingObjectives = false;
   loadingObjectiveCode: string | null = null;
+  loadingJournalCode: string | null = null;
   isLoadingCategories = false;
 
   constructor(
@@ -148,6 +149,7 @@ export class ObjectivesTableComponent implements OnInit {
 
   onViewObjective(row: any): void {
     this.loadingObjectiveCode = row.objectiveCode;
+    this.updateObjectiveActions(row.objectiveCode);
 
     this.apiVariations.findOne(row.objectiveCode).subscribe({
       next: (response) => {
@@ -163,15 +165,29 @@ export class ObjectivesTableComponent implements OnInit {
       },
       complete: () => {
         this.loadingObjectiveCode = null;
+        this.updateObjectiveActions(row.objectiveCode);
       }
     });
   }
 
-
+  private updateObjectiveActions(objectiveCode: string): void {
+    const objective = this.objectives.find((obj: any) => obj.objectiveCode === objectiveCode);
+    if (objective) {
+      objective.actions = this.actionResolver.getObjectiveActions(objective, this);
+    }
+  }
 
   onViewJournal(row: any): void {
-    this.selectedObjective = row;
-    this.showJournalModal = true;
+    this.loadingJournalCode = row.objectiveCode;
+    this.updateObjectiveActions(row.objectiveCode);
+    
+    // Simuler un délai pour l'ouverture du modal (vous pouvez ajuster selon vos besoins)
+    setTimeout(() => {
+      this.selectedObjective = row;
+      this.showJournalModal = true;
+      this.loadingJournalCode = null;
+      this.updateObjectiveActions(row.objectiveCode);
+    }, 100);
   }
 
   createObjectif(objective?: Objectif): void {
