@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { HistoryEiaComponent } from '@pages/admin/history/history-eia/history-eia.component';
-import { HistoryApiComponent } from '@pages/admin/history/history-api/history-api.component';
-import { HistoryOfaComponent } from '@pages/admin/history/history-ofa/history-ofa.component';
+import { HistoryEiaComponent } from '@pages/admin/agent/history/history-eia/history-eia.component';
+import { HistoryApiComponent } from '@pages/admin/agent/history/history-api/history-api.component';
+import { HistoryOfaComponent } from '@pages/admin/agent/history/history-ofa/history-ofa.component';
 
 export const pages: Routes = [
     {

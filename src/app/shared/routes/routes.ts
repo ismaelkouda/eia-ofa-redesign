@@ -121,7 +121,7 @@ export const dashData: Routes = [
       breadcrumb: 'Historique',
     },
     loadChildren: () =>
-      import('@presenter/pages/admin/history/history.routes').then((r) => r.pages),
+      import('@presenter/pages/admin/agent/history/history.routes').then((r) => r.pages),
   },
   {
     path: 'ofa-proposal',
