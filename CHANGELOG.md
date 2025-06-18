@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.48](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.47...dev.0.0.48) (2025-06-18)
+
+
+### Features
+
+* update planification modal to use correct API payload format ([86b2067](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/86b2067fe131982fa91bb5793d4d1dc14d073c59))
+
 ### [0.0.47](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.46...dev.0.0.47) (2025-06-18)
 
 
