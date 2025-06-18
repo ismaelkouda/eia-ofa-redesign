@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.47](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.46...dev.0.0.47) (2025-06-18)
+
+
+### Features
+
+* add loading spinners to objective table action buttons ([add8ee2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/add8ee21ed78fb4fa53734b10c7a53ec19b798f1))
+
 ### [0.0.46](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.45...dev.0.0.46) (2025-06-17)
 
 ### [0.0.45](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.44...dev.0.0.45) (2025-06-17)
