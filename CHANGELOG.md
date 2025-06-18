@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.50](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.49...dev.0.0.50) (2025-06-18)
+
+
+### Features
+
+* Add PDF export for SIR performance agreements and date validation ([bd50b50](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bd50b504895bc524d8ab1e07b0a6453875ec6c7a))
+
 ### [0.0.49](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.48...dev.0.0.49) (2025-06-18)
 
 
