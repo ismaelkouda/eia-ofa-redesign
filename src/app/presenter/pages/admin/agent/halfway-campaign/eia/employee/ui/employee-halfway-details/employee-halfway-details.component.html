@@ -1,0 +1,103 @@
+<div class="page-wrapper">
+  <div class="page-body">
+    <div class="container-fluid">
+      <div class="page-title">
+        <div class="row">
+          <div class="col-6">
+            <h3>{{ 'EIA Employee Details' | translate }}</h3>
+          </div>
+          <div class="col-6">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item">
+                <a href="javascript:void(0)">
+                  <i class="feather icon-home"></i>
+                </a>
+              </li>
+              <li class="breadcrumb-item">{{ 'Halfway Campaign' | translate }}</li>
+              <li class="breadcrumb-item">{{ 'EIA' | translate }}</li>
+              <li class="breadcrumb-item active">{{ 'Employee Details' | translate }}</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-sm-12">
+          <div class="card">
+            <div class="card-header">
+              <h5>{{ 'Employee Information' | translate }}</h5>
+            </div>
+            <div class="card-body">
+              @if (isLoading) {
+                <div class="text-center">
+                  <div class="spinner-border" role="status">
+                    <span class="sr-only">Loading...</span>
+                  </div>
+                </div>
+              }
+              
+              @if (!isLoading && employeeData) {
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="employee-info">
+                      <h6>{{ 'Basic Information' | translate }}</h6>
+                      <table class="table table-borderless">
+                        <tr>
+                          <td><strong>{{ 'Employee ID' | translate }}:</strong></td>
+                          <td>{{ employeeData.id }}</td>
+                        </tr>
+                        <tr>
+                          <td><strong>{{ 'Full Name' | translate }}:</strong></td>
+                          <td>{{ employeeData.fullName }}</td>
+                        </tr>
+                        <tr>
+                          <td><strong>{{ 'Position' | translate }}:</strong></td>
+                          <td>{{ employeeData.position }}</td>
+                        </tr>
+                        <tr>
+                          <td><strong>{{ 'Department' | translate }}:</strong></td>
+                          <td>{{ employeeData.department }}</td>
+                        </tr>
+                        <tr>
+                          <td><strong>{{ 'Evaluation Status' | translate }}:</strong></td>
+                          <td>
+                            <span class="badge badge-warning">{{ employeeData.evaluationStatus }}</span>
+                          </td>
+                        </tr>
+                      </table>
+                    </div>
+                  </div>
+                  
+                  <div class="col-md-6">
+                    <div class="goals-section">
+                      <h6>{{ 'Goals and Objectives' | translate }}</h6>
+                      @for (goal of employeeData.goals; track goal.id) {
+                        <div class="goal-item">
+                          <div class="goal-header">
+                            <h6>{{ goal.title }}</h6>
+                            <span class="badge" [ngClass]="{
+                              'badge-success': goal.status === 'Completed',
+                              'badge-warning': goal.status === 'In Progress',
+                              'badge-secondary': goal.status === 'Not Started'
+                            }">{{ goal.status }}</span>
+                          </div>
+                          <div class="progress">
+                            <div class="progress-bar" [style.width.%]="goal.progress" role="progressbar" 
+                                 [attr.aria-valuenow]="goal.progress" aria-valuemin="0" aria-valuemax="100">
+                              {{ goal.progress }}%
+                            </div>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

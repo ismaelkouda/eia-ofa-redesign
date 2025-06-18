@@ -1,0 +1,73 @@
+.card-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-bottom: none;
+  
+  .card-title {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+  
+  .card-subtitle {
+    opacity: 0.9;
+    margin-bottom: 0;
+  }
+}
+
+.evaluation-form {
+  .form-label {
+    font-weight: 600;
+    color: #333;
+  }
+  
+  .form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    
+    &:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+  }
+}
+
+.rating-stars {
+  font-size: 1.5rem;
+  
+  i {
+    cursor: pointer;
+    transition: color 0.3s ease;
+    
+    &:hover {
+      color: #ffc107 !important;
+    }
+  }
+}
+
+.status-card {
+  background: #f8f9fa;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+  
+  i {
+    font-size: 1.2rem;
+  }
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  }
+} 

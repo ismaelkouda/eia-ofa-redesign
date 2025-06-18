@@ -97,12 +97,12 @@ export const MENUAGENT: Menu[] = [
     type: 'sub',
     active: false,
     children: [
-      { path: '/final-campaign/eia/auto-evaluation', title: 'Auto-Evaluation', type: 'link' },
-      { path: '/final-campaign/eia/employee/me', title: 'Moi', type: 'link' },
-      { path: '/final-campaign/eia/employee/n1', title: 'Mes N-1', type: 'link' },
-      { path: '/final-campaign/eia/employee/n2', title: 'Mes N-2', type: 'link' },
+      { path: '/final-campaign/api/auto-evaluation', title: 'Auto-Evaluation', type: 'link' },
+      { path: '/final-campaign/api/employee/me', title: 'Moi', type: 'link' },
+      { path: '/final-campaign/api/employee/n1', title: 'Mes N-1', type: 'link' },
+      { path: '/final-campaign/api/employee/n2', title: 'Mes N-2', type: 'link' },
       {
-        path: '/final-campaign/eia/employee/all-my-collaborators',
+        path: '/final-campaign/api/employee/all-my-collaborators',
         title: 'Tous mes collaborateurs',
         type: 'link',
       },

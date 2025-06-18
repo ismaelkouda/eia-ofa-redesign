@@ -1,0 +1,107 @@
+<div class="page-wrapper">
+  <div class="page-body">
+    <div class="container-fluid">
+      <div class="page-title">
+        <div class="row">
+          <div class="col-6">
+            <h3>{{ tableTitle | translate }}</h3>
+          </div>
+          <div class="col-6">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item">
+                <a href="javascript:void(0)">
+                  <i class="feather icon-home"></i>
+                </a>
+              </li>
+              <li class="breadcrumb-item">{{ 'Final Campaign' | translate }}</li>
+              <li class="breadcrumb-item">{{ 'API' | translate }}</li>
+              <li class="breadcrumb-item active">{{ tableTitle | translate }}</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-sm-12">
+          <div class="card">
+            <div class="card-header">
+              <h5>{{ tableTitle | translate }}</h5>
+            </div>
+            <div class="card-body">
+              @if (isLoadingStatistics) {
+                <div class="statistics-skeleton-container d-flex flex-wrap gap-3 mb-4">
+                  @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) {
+                    <div class="skeleton-card-placeholder rounded"></div>
+                  }
+                </div>
+              } @else {
+                <app-statistics-cards [cards]="statisticsCards"></app-statistics-cards>
+              }
+
+              <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+              <hr />
+
+              <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+                <div class="col-auto mb-2 mb-sm-0">
+                  <h2 class="mb-0">
+                    <strong>
+                      {{ tableTitle }} :
+                      <span class="text-success">{{ employees.length }}</span>
+                      [<span>
+                        {{ 'GENERAL.PAGE' | translate }}
+                      <span class="text-success">{{ data.currentPage }}</span>
+                      {{ 'GENERAL.OF_TOTAL' | translate }}
+                      {{ data.lastPage }}
+                      </span>]
+                    </strong>
+                  </h2>
+                </div>
+
+                <div class="col d-flex flex-wrap justify-content-end gap-3">
+                  <app-action-buttons
+                    [buttons]="actionButtons"
+                    (actionTriggered)="onActionTriggered($event)"
+                  ></app-action-buttons>
+
+                  <app-search (search)="onSearch($event)"></app-search>
+                </div>
+              </div>
+
+              @if (isLoadingObjectives) {
+                <div class="text-center my-4">
+                  <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
+                  <p class="mt-2">Loading employees...</p>
+                </div>
+              } @else {
+                <app-table
+                  [columns]="columns"
+                  [data]="employees"
+                  [totalRecords]="employees.length"
+                  [filterTerm]="searchTerm"
+                  [paginationItems]="data"
+                  (currentPageChange)="onCurrentPageChanged($event)"
+                  [globalFilterFields]="globalFilterFields"
+                  widthColumnAction="190"
+                />
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Planification Modal -->
+<app-planification-modal
+  [visible]="showPlanModal"
+  [apiNumber]="selectedRow?.apiNumber || ''"
+  (submit)="handlePlanSubmit($event)"
+  (close)="closePlanModal()"
+  (success)="handlePlanSuccess($event)"
+  (error)="handlePlanError($event)"
+/>
+
+<!-- Calendar Modal -->
+<app-calendar-modal [visible]="showCalendarModal" (close)="closeCalendarModal()" /> 

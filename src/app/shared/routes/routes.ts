@@ -24,6 +24,30 @@ export const dashData: Routes = [
       ),
   },
   {
+    path: 'halfway-campaign',
+    data: {
+      title:
+        "Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      breadcrumb: 'Mi-Parcours',
+    },
+    loadChildren: () =>
+      import('@presenter/pages/admin/agent/halfway-campaign/halfway-campaign.routes').then(
+        (r) => r.HALFWAY_CAMPAIGN_ROUTES,
+      ),
+  },
+  {
+    path: 'final-campaign',
+    data: {
+      title:
+        "Evaluation Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      breadcrumb: 'Evaluation Finale',
+    },
+    loadChildren: () =>
+      import('@presenter/pages/admin/agent/final-campaign/final-campaign.routes').then(
+        (r) => r.FINAL_CAMPAIGN_ROUTES,
+      ),
+  },
+  {
     path: 'organizational-structure',
     data: {
       title:
@@ -132,16 +156,6 @@ export const dashData: Routes = [
       import('@presenter/pages/admin/campaign-management/campaign-management.routes').then(
         (r) => r.pages,
       ),
-  },
-  {
-    path: 'contract',
-    data: {
-      title:
-        "Contrats - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'Contrats',
-    },
-    loadChildren: () =>
-      import('@presenter/pages/admin/contract/contract.routes').then((r) => r.pages),
   },
   {
     path: 'evaluation',
