@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.49](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.48...dev.0.0.49) (2025-06-18)
+
+
+### Bug Fixes
+
+* migrate to Angular 18+ control flow ([@if](https://gitlab.imako.digital:2222/if), [@for](https://gitlab.imako.digital:2222/for)), fix bindings, add CommonModule, and harmonize new campaign modules ([91e78ae](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/91e78ae28b8e2951578f1544f570d7d67c7d2b70))
+
 ### [0.0.48](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.47...dev.0.0.48) (2025-06-18)
 
 
