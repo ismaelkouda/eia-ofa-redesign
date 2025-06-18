@@ -41,7 +41,7 @@ export const MENUAGENT: Menu[] = [
     active: false,
     children: [
       { path: '/halfway-campaign/eia/auto-evaluation', title: 'Auto-Evaluation', type: 'link' },
-      { path: '/halfway-campaign/eia/employee/me', title: 'Moi', type: 'link' },
+      { path: '/halfway-campaign/eia/me', title: 'Moi', type: 'link' },
       { path: '/halfway-campaign/eia/employee/n1', title: 'Mes N-1', type: 'link' },
       { path: '/halfway-campaign/eia/employee/n2', title: 'Mes N-2', type: 'link' },
       {
@@ -79,7 +79,7 @@ export const MENUAGENT: Menu[] = [
     active: false,
     children: [
       { path: '/final-campaign/eia/auto-evaluation', title: 'Auto-Evaluation', type: 'link' },
-      { path: '/final-campaign/eia/employee/me', title: 'Moi', type: 'link' },
+      { path: '/final-campaign/eia/me', title: 'Moi', type: 'link' },
       { path: '/final-campaign/eia/employee/n1', title: 'Mes N-1', type: 'link' },
       { path: '/final-campaign/eia/employee/n2', title: 'Mes N-2', type: 'link' },
       {

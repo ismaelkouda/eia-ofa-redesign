@@ -4,23 +4,23 @@
       <div class="header-top">
         <div class="header-info">
           <strong>FICHE D'ÉVALUATION</strong>
-          <span class="date">{{ evaluation.campaign.start_date }} <span class="text-dark">au</span> {{ evaluation.campaign.end_date }}</span>
+          <span class="date">{{ evaluation?.campaign.start_date }} <span class="text-dark">au</span> {{ evaluation?.campaign.end_date }}</span>
         </div>
         <div class="header-status">
-          <div class="status-card" [ngClass]="getStatusClass(evaluation.campaign.status)">
+          <div class="status-card" [ngClass]="getStatusClass(evaluation?.campaign.status)">
             <div class="status-title">Statut campagne</div>
-            <div class="status-value">{{ evaluation.campaign.status }}</div>
+            <div class="status-value">{{ evaluation?.campaign.status }}</div>
           </div>
-          <div class="status-card" [ngClass]="getStatusClass(evaluation.agent_evaluation_status)">
+          <div class="status-card" [ngClass]="getStatusClass(evaluation?.agent_evaluation_status)">
             <div class="status-title">Statut évaluation</div>
-            <div class="status-value">{{ evaluation.agent_evaluation_status }}</div>
+            <div class="status-value">{{ evaluation?.agent_evaluation_status }}</div>
           </div>
         </div>
       </div>
 
       <div class="header-bottom">
-        <strong>{{ evaluation.agent.last_name }} {{ evaluation.agent.first_name }}</strong>
-        | Matricule : <strong>{{ evaluation.agent.matricule }}</strong>
+        <strong>{{ evaluation?.agent.last_name }} {{ evaluation?.agent.first_name }}</strong>
+        | Matricule : <strong>{{ evaluation?.agent.matricule }}</strong>
       </div>
     </div>
 
@@ -28,7 +28,7 @@
 
       <!-- Onglets catégories -->
       <div class="category-tabs">
-        @for (category of evaluation.categories; track category.title) {
+        @for (category of evaluation?.categories; track category.title) {
           <button (click)="selectCategory($index)" [class.active]="selectedCategoryIndex === $index">
             {{ category.title }}
             <span *ngIf="category" class="tab-result">
@@ -40,7 +40,7 @@
 
       <!-- Onglets sections -->
       <div class="section-tabs">
-        @for (section of evaluation.categories[selectedCategoryIndex].sections; track section.title) {
+        @for (section of evaluation?.categories[selectedCategoryIndex].sections; track section.title) {
           <button (click)="selectSection($index)" [class.active]="selectedSectionIndex === $index">
             {{ section.title }}
           </button>
@@ -49,7 +49,7 @@
 
       <!-- Grille d’évaluation -->
       <div class="evaluation-grid">
-        @for (block of evaluation.categories[selectedCategoryIndex].sections[selectedSectionIndex].blocks; track block.label) {
+        @for (block of evaluation?.categories[selectedCategoryIndex].sections[selectedSectionIndex].blocks; track block.label) {
           <h3 class="block-title">{{ block.label }}</h3>
 
           <div class="objective-table">
@@ -77,22 +77,22 @@
       <div class="evaluation-footer">
         <div class="results">
           <div>
-            Résultat de {{ evaluation.categories[selectedCategoryIndex].title }} :
+            Résultat de {{ evaluation?.categories[selectedCategoryIndex].title }} :
             <strong>
-              {{ evaluation.categories[selectedCategoryIndex].category_result || 0 }}/
-              {{ evaluation.categories[selectedCategoryIndex].category_max_score || 0 }}
+              {{ evaluation?.categories[selectedCategoryIndex].category_result || 0 }}/
+              {{ evaluation?.categories[selectedCategoryIndex].category_max_score || 0 }}
             </strong>
         
             <span
               class="appreciation-badge"
               [ngClass]="getAppreciationBadgeClass(
-                evaluation.categories[selectedCategoryIndex].category_result || 0,
-                evaluation.categories[selectedCategoryIndex].category_max_score || 0
+                evaluation?.categories[selectedCategoryIndex].category_result || 0,
+                evaluation?.categories[selectedCategoryIndex].category_max_score || 0
               )"
             >
               {{ getAppreciation(
-                evaluation.categories[selectedCategoryIndex].category_result || 0,
-                evaluation.categories[selectedCategoryIndex].category_max_score || 0
+                evaluation?.categories[selectedCategoryIndex].category_result || 0,
+                evaluation?.categories[selectedCategoryIndex].category_max_score || 0
               ) }}
             </span>
           </div>
@@ -100,19 +100,19 @@
           <div>
             Résultat Global :
             <strong>
-              {{ evaluation.globalScored || 0 }}/{{ evaluation.globalMaxScore || 0 }}
+              {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }} {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }}
             </strong>
         
             <span
               class="appreciation-badge"
               [ngClass]="getAppreciationBadgeClass(
-                evaluation.globalScored || 0,
-                evaluation.globalMaxScore || 0
+                evaluation?.globalScored || 0,
+                evaluation?.globalMaxScore || 0
               )"
             >
               {{ getAppreciation(
-                evaluation.globalScored || 0,
-                evaluation.globalMaxScore || 0
+                evaluation?.globalScored || 0,
+                evaluation?.globalMaxScore || 0
               ) }}
             </span>
           </div>

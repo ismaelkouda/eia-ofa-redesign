@@ -33,6 +33,13 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       ),
   },
   {
+    path: 'eia/me',
+    loadComponent: () =>
+      import('./eia/me/ui/me-halfway.component').then(
+        (m) => m.MeHalfwayEiaComponent
+      ),
+  },
+  {
     path: 'eia/employee/:type',
     loadComponent: () =>
       import('./eia/employee/ui/employee-halfway.component').then(

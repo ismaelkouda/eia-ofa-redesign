@@ -29,7 +29,14 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
     path: 'eia/auto-evaluation',
     loadComponent: () =>
       import('./eia/auto-evaluation/ui/auto-evaluation.component').then(
-        (m) => m.AutoEvaluationFinalEiaComponent
+        (m) => m.AutoEvaluationEiaFinalComponent
+      ),
+  },
+  {
+    path: 'eia/me',
+    loadComponent: () =>
+      import('./eia/me/ui/me-final.component').then(
+        (m) => m.MeFinalEiaComponent
       ),
   },
   {

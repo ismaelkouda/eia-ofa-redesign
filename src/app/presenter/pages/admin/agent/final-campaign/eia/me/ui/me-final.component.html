@@ -1,0 +1,26 @@
+<div class="container-fluid">
+  <div class="card campaign-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h2 class="campaign-title">Moi</h2>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <app-table
+        [columns]="columns"
+        [data]="evaluations"
+        [totalRecords]="evaluations.length"
+        [filterTerm]="searchTerm"
+        [paginationItems]="data"
+        (currentPageChange)="onCurrentPageChanged($event)"
+        [globalFilterFields]="globalFilterFields"
+        [pagination]="true"
+      ></app-table>
+
+      @if (selectedEvaluation) {
+        <app-my-eia [evaluation]="selectedEvaluation" (close)="onCloseEia()"></app-my-eia>
+      }
+    </div>
+  </div>
+</div>

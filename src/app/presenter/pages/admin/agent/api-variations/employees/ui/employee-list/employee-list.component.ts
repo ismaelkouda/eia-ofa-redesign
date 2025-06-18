@@ -63,7 +63,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     total: 0,
   };
   filterItems: FilterItem[] = [];
-  actionButtons: ActionButton[];
+  actionButtons: ActionButton[] = [];
   employees: any = [];
   currentView: any;
   tableTitle: string = '';
@@ -258,12 +258,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         icon: 'pi pi-refresh',
         styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
         action: 'refresh',
+        callback: (row: any) => this.onActionTriggered({ action: 'refresh', row })
       },
       {
         label: 'Exporter',
         icon: 'pi pi-file-excel',
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
+        callback: (row: any) => this.onActionTriggered({ action: 'export-xls', row })
       },
     ];
 
@@ -273,6 +275,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         icon: 'pi pi-calendar',
         styleClass: 'p-button-lg p-button-rounded btn-calendar mr-10',
         action: 'my-calendar',
+        callback: (row: any) => this.onActionTriggered({ action: 'my-calendar', row })
       });
     }
 
@@ -287,8 +290,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.showCalendarModal = false;
   }
 
-  onActionTriggered(action: string) {
-    switch (action) {
+  onActionTriggered(event: any) {
+    switch (event.action) {
       case 'refresh':
         this.loadObjectivesByCategory();
         break;
@@ -298,7 +301,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       case 'my-calendar':
         this.openMyCalendar();
         break;
-      case 'export':
+      case 'voir':
+        this.selectedRow = event.row;
         break;
     }
   }

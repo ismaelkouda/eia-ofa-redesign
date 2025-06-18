@@ -19,6 +19,7 @@ import { Observable, Subscription } from 'rxjs';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
+import { MyEiaComponent } from 'src/app/presenter/pages/admin/fixation-campaign/my-eia/my-eia.component';
 
 @Component({
   selector: 'app-employee-halfway-eia',
@@ -32,6 +33,7 @@ import { NotificationService } from '@core/services/notification.service';
     PlanificationModalComponent,
     CalendarModalComponent,
     StatisticsCardsComponent,
+    MyEiaComponent,
   ],
   providers: [
     ApiVariationsUseCases,
@@ -62,7 +64,14 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     total: 0,
   };
   filterItems: FilterItem[] = [];
-  actionButtons: ActionButton[];
+  actionButtons = [
+    {
+      label: 'Voir',
+      icon: 'pi pi-eye',
+      styleClass: 'btn btn-primary',
+      action: 'voir'
+    }
+  ];
   employees: any = [];
   currentView: any;
   tableTitle: string = '';
@@ -71,6 +80,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   showCalendarModal = false;
   isLoadingObjectives = false;
   isLoadingStatistics = true;
+  selectedEvaluation: any = null;
 
   constructor(
     private title: Title,
@@ -291,7 +301,11 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     this.showCalendarModal = false;
   }
 
-  onActionTriggered(action: string) {
+  onActionTriggered(action: string | { action: string, row?: any }) {
+    if (typeof action === 'object' && action.action === 'voir') {
+      this.selectedEvaluation = action.row;
+      return;
+    }
     switch (action) {
       case 'refresh':
         this.loadObjectivesByCategory();

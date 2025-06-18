@@ -1,7 +1,6 @@
 import { CommonModule, NgFor } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { fakeEvaluation } from './evaluation-data';
 
 @Component({
   selector: 'app-my-eia',
@@ -11,7 +10,7 @@ import { fakeEvaluation } from './evaluation-data';
   standalone: true,
 })
 export class MyEiaComponent implements OnInit {
-  evaluation = fakeEvaluation;
+  @Input() evaluation: any;
   evaluationGrid = [
     { label: 'Insuffisant', score: 50 },
     { label: 'Point à améliorer', score: 75 },
@@ -66,12 +65,12 @@ export class MyEiaComponent implements OnInit {
     let globalScored = 0;
     let globalMaxScore = 0;
   
-    this.evaluation.categories.forEach(category => {
+    this.evaluation.categories.forEach((category: any) => {
       let categoryScored = 0;
       let categoryMaxScore = 0;
   
-      category.sections.forEach(section => {
-        section.blocks.forEach(block => {
+      category.sections.forEach((section: any) => {
+        section.blocks.forEach((block: any) => {
           if (block.selectedScore !== null && block.selectedScore !== undefined) {
             categoryScored += block.selectedScore;
             categoryMaxScore += 150;
