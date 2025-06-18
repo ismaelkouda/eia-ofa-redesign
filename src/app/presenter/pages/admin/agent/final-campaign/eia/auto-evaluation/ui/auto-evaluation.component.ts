@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
-import { MyEiaComponent } from 'src/app/presenter/pages/admin/fixation-campaign/my-eia/my-eia.component';
+import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
 
 @Component({
   selector: 'app-auto-evaluation-eia-final',

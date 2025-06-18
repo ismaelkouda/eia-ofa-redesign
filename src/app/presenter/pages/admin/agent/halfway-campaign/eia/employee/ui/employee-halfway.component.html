@@ -19,8 +19,39 @@
       
       <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
       <hr />
+
+      <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+        <div class="col-auto mb-2 mb-sm-0">
+          <h2 class="mb-0">
+            <strong>
+              {{ tableTitle }} :
+              <span class="text-success">{{ employees.length }}</span>
+              [<span>
+                {{ 'GENERAL.PAGE' | translate }}
+              <span class="text-success">{{ data.currentPage }}</span>
+              {{ 'GENERAL.OF_TOTAL' | translate }}
+              {{ data.lastPage }}
+              </span>]
+            </strong>
+          </h2>
+        </div>
       
-      @if (type === 'me') {
+        <div class="col d-flex flex-wrap justify-content-end gap-3">
+          <app-action-buttons
+            [buttons]="actionButtons"
+            (actionTriggered)="onActionTriggered($event)"
+          ></app-action-buttons>
+      
+          <app-search (search)="onSearch($event)"></app-search>
+        </div>
+      </div>
+      
+      @if (isLoadingObjectives) {
+        <div class="text-center my-4">
+          <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
+          <p class="mt-2">Loading employees...</p>
+        </div>
+      } @else {
         <app-table
           [columns]="columns"
           [data]="employees"
@@ -29,56 +60,12 @@
           [paginationItems]="data"
           (currentPageChange)="onCurrentPageChanged($event)"
           [globalFilterFields]="globalFilterFields"
-          [actionButtons]="actionButtons"
           widthColumnAction="190"
         />
-        @if (selectedEvaluation) {
-          <app-my-eia [evaluation]="selectedEvaluation"></app-my-eia>
-        }
-      } @else {
-        <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
-          <div class="col-auto mb-2 mb-sm-0">
-            <h2 class="mb-0">
-              <strong>
-                {{ tableTitle }} :
-                <span class="text-success">{{ employees.length }}</span>
-                [<span>
-                  {{ 'GENERAL.PAGE' | translate }}
-                <span class="text-success">{{ data.currentPage }}</span>
-                {{ 'GENERAL.OF_TOTAL' | translate }}
-                {{ data.lastPage }}
-                </span>]
-              </strong>
-            </h2>
-          </div>
-        
-          <div class="col d-flex flex-wrap justify-content-end gap-3">
-            <app-action-buttons
-              [buttons]="actionButtons"
-              (actionTriggered)="onActionTriggered($event)"
-            ></app-action-buttons>
-        
-            <app-search (search)="onSearch($event)"></app-search>
-          </div>
-        </div>
-        
-        @if (isLoadingObjectives) {
-          <div class="text-center my-4">
-            <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
-            <p class="mt-2">Loading employees...</p>
-          </div>
-        } @else {
-          <app-table
-            [columns]="columns"
-            [data]="employees"
-            [totalRecords]="employees.length"
-            [filterTerm]="searchTerm"
-            [paginationItems]="data"
-            (currentPageChange)="onCurrentPageChanged($event)"
-            [globalFilterFields]="globalFilterFields"
-            widthColumnAction="190"
-          />
-        }
+      }
+
+      @if (selectedEvaluation) {
+        <app-my-eia [evaluation]="selectedEvaluation"></app-my-eia>
       }
       
       <app-planification-modal

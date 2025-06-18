@@ -2,10 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
-import { MyEiaComponent } from 'src/app/presenter/pages/admin/fixation-campaign/my-eia/my-eia.component';
 import { TableComponent } from 'src/app/presenter/components/table/table.component';
 import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
+import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
 
 @Component({
   selector: 'app-me-halfway',

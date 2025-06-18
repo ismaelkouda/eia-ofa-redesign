@@ -19,7 +19,7 @@ import { Observable, Subscription } from 'rxjs';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
-import { MyEiaComponent } from 'src/app/presenter/pages/admin/fixation-campaign/my-eia/my-eia.component';
+import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
 
 @Component({
   selector: 'app-employee-halfway-eia',

@@ -5,7 +5,7 @@ import { FilterComponent } from '@components/filter/filter.component';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
 import { TranslateModule } from '@ngx-translate/core';
-import { ActionButton, ColumnDefinition } from '@core/interfaces/table';
+import { ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { FilterItem } from '@core/interfaces/filter';
@@ -19,7 +19,7 @@ import { Observable, Subscription } from 'rxjs';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
-import { MyEiaComponent } from 'src/app/presenter/pages/admin/fixation-campaign/my-eia/my-eia.component';
+import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
 
 @Component({
   selector: 'app-employee-final-eia',
@@ -66,10 +66,18 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   filterItems: FilterItem[] = [];
   actionButtons = [
     {
-      label: 'Voir',
-      icon: 'pi pi-eye',
-      styleClass: 'btn btn-primary',
-      action: 'voir'
+      label: 'Refresh',
+      icon: 'pi pi-refresh',
+      styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
+      action: 'refresh',
+      callback: () => this.onActionTriggered('refresh')
+    },
+    {
+      label: 'Export',
+      icon: 'pi pi-file-excel',
+      styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
+      action: 'export-xls',
+      callback: () => this.onActionTriggered('export-xls')
     }
   ];
   employees: any = [];
@@ -272,12 +280,14 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         icon: 'pi pi-refresh',
         styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
         action: 'refresh',
+        callback: () => this.onActionTriggered('refresh')
       },
       {
         label: 'Export',
         icon: 'pi pi-file-excel',
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
+        callback: () => this.onActionTriggered('export-xls')
       },
     ];
 
@@ -287,6 +297,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         icon: 'pi pi-calendar',
         styleClass: 'p-button-lg p-button-rounded btn-calendar mr-10',
         action: 'my-calendar',
+        callback: () => this.onActionTriggered('my-calendar')
       });
     }
 
