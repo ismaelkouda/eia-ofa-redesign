@@ -1,12 +1,13 @@
 import { CommonModule, NgFor } from '@angular/common';
 import { Component, OnInit, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-my-eia',
   templateUrl: './my-eia.component.html',
   styleUrls: ['./my-eia.component.scss'],
-  imports: [FormsModule, NgFor, CommonModule],
+  imports: [FormsModule, NgFor, CommonModule, TooltipModule],
   standalone: true,
 })
 export class MyEiaComponent implements OnInit {
@@ -150,6 +151,22 @@ export class MyEiaComponent implements OnInit {
 
   saveEvaluation(): void {
     console.log('Données à enregistrer :', this.evaluation);
+  }
+
+  submitEvaluation(): void {
+    console.log('Soumission de la fiche d\'évaluation');
+    // TODO: Implémenter la logique de soumission
+    // - Validation des données
+    // - Appel API pour soumettre
+    // - Gestion des erreurs
+  }
+
+  validateEvaluation(): void {
+    console.log('Validation de la fiche d\'évaluation');
+    // TODO: Implémenter la logique de validation
+    // - Vérification des scores
+    // - Appel API pour valider
+    // - Gestion des erreurs
   }
   
   

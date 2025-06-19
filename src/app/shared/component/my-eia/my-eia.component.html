@@ -4,23 +4,31 @@
       <div class="header-top">
         <div class="header-info">
           <strong>FICHE D'ÉVALUATION</strong>
-          <span class="date">{{ evaluation?.campaign.start_date }} <span class="text-dark">au</span> {{ evaluation?.campaign.end_date }}</span>
+          <span class="date">
+            {{ evaluation?.campaign.start_date }} <span class="text-dark">au</span> {{ evaluation?.campaign.end_date }}
+            <span class="status-badges-inline">
+              <span class="status-badge campaign-status" [ngClass]="getStatusClass(evaluation?.campaign.status)" pTooltip="Statut campagne" tooltipPosition="top">
+                {{ evaluation?.campaign.status }}
+              </span>
+              <span class="status-badge evaluation-status" [ngClass]="getStatusClass(evaluation?.agent_evaluation_status)" pTooltip="Statut évaluation" tooltipPosition="top">
+                {{ evaluation?.agent_evaluation_status }}
+              </span>
+            </span>
+          </span>
         </div>
         <div class="header-status">
-          <div class="status-card" [ngClass]="getStatusClass(evaluation?.campaign.status)">
-            <div class="status-title">Statut campagne</div>
-            <div class="status-value">{{ evaluation?.campaign.status }}</div>
-          </div>
-          <div class="status-card" [ngClass]="getStatusClass(evaluation?.agent_evaluation_status)">
-            <div class="status-title">Statut évaluation</div>
-            <div class="status-value">{{ evaluation?.agent_evaluation_status }}</div>
-          </div>
+          <button class="action-button submit-button" (click)="submitEvaluation()">
+            Soumettre la fiche
+          </button>
+          <button class="action-button validate-button" (click)="validateEvaluation()">
+            Valider
+          </button>
         </div>
       </div>
 
       <div class="header-bottom">
         <strong>{{ evaluation?.agent.last_name }} {{ evaluation?.agent.first_name }}</strong>
-        | Matricule : <strong>{{ evaluation?.agent.matricule }}</strong>
+        | <strong>{{ evaluation?.agent.poste }}</strong> | Matricule : <strong>{{ evaluation?.agent.matricule }}</strong>
       </div>
     </div>
 
@@ -30,10 +38,7 @@
       <div class="category-tabs">
         @for (category of evaluation?.categories; track category.title) {
           <button (click)="selectCategory($index)" [class.active]="selectedCategoryIndex === $index">
-            {{ category.title }}
-            <span *ngIf="category" class="tab-result">
-              {{ getCategoryScoreDisplay(category) }}
-            </span>            
+            {{ category.title }}         
           </button>
         }
       </div>
@@ -47,7 +52,7 @@
         }
       </div>
 
-      <!-- Grille d’évaluation -->
+      <!-- Grille d'évaluation -->
       <div class="evaluation-grid">
         @for (block of evaluation?.categories[selectedCategoryIndex].sections[selectedSectionIndex].blocks; track block.label) {
           <h3 class="block-title">{{ block.label }}</h3>

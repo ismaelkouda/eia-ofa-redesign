@@ -32,6 +32,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .date {
@@ -87,7 +88,7 @@
   border-top-color: #22c55e;
 }
 .status-planned {
-  border-top-color: #3b82f6;
+  border-top-color: #f59e0b;
 }
 .status-closed {
   border-top-color: #ef4444;
@@ -96,8 +97,57 @@
   border-top-color: #facc15;
 }
 
+/* --- Action Buttons --- */
+.action-button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.submit-button {
+  background-color: #10b981;
+  color: white;
+
+  &:hover {
+    background-color: #059669;
+  }
+
+  &:active {
+    background-color: #047857;
+  }
+}
+
+.validate-button {
+  background-color: #10b981;
+  color: white;
+
+  &:hover {
+    background-color: #059669;
+  }
+
+  &:active {
+    background-color: #047857;
+  }
+}
+
 .header-bottom {
-  margin-top: -12px;
+  margin-top: 8px;
   font-size: 18px;
   font-weight: 600;
   color: #374151;
@@ -199,7 +249,7 @@
     }
 
     &.active {
-      background: #3b82f6;
+      background: #f59e0b;
       color: white;
     }
   }
@@ -332,7 +382,7 @@ hr.objective-separator {
 }
 
 .save-button {
-  background-color: #3b82f6; /* Bleu */
+  background-color: #f59e0b; /* Orange */
   color: white;
   border: none;
   padding: 10px 20px;
@@ -343,7 +393,7 @@ hr.objective-separator {
   transition: background-color 0.3s;
 
   &:hover {
-    background-color: #009432;
+    background-color: #d97706;
   }
 }
 
@@ -387,4 +437,102 @@ hr.objective-separator {
     width: 100%;
     text-align: right;
   }
+}
+
+.status-badges {
+  display: flex;
+  gap: 8px;
+  margin-left: 16px;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.campaign-status {
+  background-color: #f59e0b;
+  
+  &.status-open {
+    background-color: #10b981;
+  }
+  
+  &.status-planned {
+    background-color: #f59e0b;
+  }
+  
+  &.status-closed {
+    background-color: #ef4444;
+  }
+  
+  &.status-pending {
+    background-color: #facc15;
+  }
+}
+
+.evaluation-status {
+  background-color: #3b82f6;
+  
+  &.status-open {
+    background-color: #10b981;
+  }
+  
+  &.status-planned {
+    background-color: #f59e0b;
+  }
+  
+  &.status-closed {
+    background-color: #ef4444;
+  }
+  
+  &.status-pending {
+    background-color: #facc15;
+  }
+}
+
+.status-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 0 0;
+  flex-wrap: wrap;
+}
+
+.status-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-right: 2px;
+}
+
+.status-badges-inline {
+  display: inline-flex;
+  gap: 8px;
+  margin-left: 16px;
+  vertical-align: middle;
+}
+
+.status-badge {
+  padding: 4px 14px;
+  font-size: 12px;
+  border-radius: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  transition: all 0.2s;
+  line-height: 1.2;
 }

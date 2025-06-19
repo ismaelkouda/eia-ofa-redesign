@@ -3,6 +3,7 @@ export const fakeEvaluation = {
       first_name: 'IBRAHIM NANGUIN',
       last_name: 'COULIBALY',
       matricule: '1695',
+      poste: 'P879 - CONSEILLER DIRECTEUR GENERAL'
     },
     campaign: {
       start_date: '15-09-2024',
