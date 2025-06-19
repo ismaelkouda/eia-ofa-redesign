@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.52](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.51...dev.0.0.52) (2025-06-19)
+
+
+### Features
+
+* **my-eia:** UX improvements for status badges and actions on the evaluation sheet ([0bd3ae1](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0bd3ae149ee355a28f684e855d6dc21f0df38a46))
+
 ### [0.0.51](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.50...dev.0.0.51) (2025-06-18)
 
 
