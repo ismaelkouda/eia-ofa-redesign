@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.55](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.54...dev.0.0.55) (2025-06-23)
+
+
+### Features
+
+* add sticky header to table component ([75c325a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/75c325aa9c253f72fef2e9adc3c849d6bc678916))
+* implement CSV export functionality and enhance action buttons ([e511b65](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e511b6577114bc31dff7aba35fbef52aa7cddddb))
+
 ### [0.0.54](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.53...dev.0.0.54) (2025-06-23)
 
 ### [0.0.53](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.52...dev.0.0.53) (2025-06-23)
