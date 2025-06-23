@@ -24,7 +24,7 @@ export class PlanificationModalComponent {
   @Output() success = new EventEmitter<any>();
   @Output() error = new EventEmitter<string>();
 
-  selectedDate: string = '';
+  planForDate: string = '';
   isLoading: boolean = false;
   dateError: string = '';
   minDateTime: string = '';
@@ -59,12 +59,12 @@ export class PlanificationModalComponent {
   }
 
   private validateDateTime(): boolean {
-    if (!this.selectedDate) {
+    if (!this.planForDate) {
       this.dateError = '';
       return false;
     }
 
-    const selectedDateTime = new Date(this.selectedDate);
+    const selectedDateTime = new Date(this.planForDate);
     const now = new Date();
 
     // Vérifier si la date/heure sélectionnée est dans le passé
@@ -92,7 +92,7 @@ export class PlanificationModalComponent {
   }
 
   onSubmit() {
-    if (!this.selectedDate || !this.apiNumber) {
+    if (!this.planForDate || !this.apiNumber) {
       this.error.emit('Veuillez sélectionner une date et un API Number');
       return;
     }
@@ -105,19 +105,19 @@ export class PlanificationModalComponent {
 
     this.isLoading = true;
 
-    const formattedDate = this.formatDateForAPI(this.selectedDate);
+    const formattedDate = this.formatDateForAPI(this.planForDate);
 
     this.apiVariations.scheduleAPI(this.apiNumber, formattedDate).subscribe({
       next: (response) => {
         this.isLoading = false;
         this.success.emit(response);
-        this.submit.emit(this.selectedDate);
+        this.submit.emit(this.planForDate);
         this.resetForm();
       },
       error: (err) => {
         this.isLoading = false;
         const errorMessage = err?.error?.message || 'Erreur lors de la planification';
-        this.error.emit(errorMessage);
+        console.error(errorMessage);
       }
     });
   }
@@ -136,11 +136,26 @@ export class PlanificationModalComponent {
     const minutes = String(date.getMinutes()).padStart(2, '0');
     const seconds = String(date.getSeconds()).padStart(2, '0');
     
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+  }
+
+  getFormattedDisplayDate(): string {
+    if (!this.planForDate) {
+      return '';
+    }
+    
+    const date = new Date(this.planForDate);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    
+    return `${day}-${month}-${year} ${hours}:${minutes}`;
   }
 
   private resetForm() {
-    this.selectedDate = '';
+    this.planForDate = '';
     this.isLoading = false;
     this.dateError = '';
     this.setMinDateTime();

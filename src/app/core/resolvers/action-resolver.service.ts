@@ -24,7 +24,7 @@ export class ActionResolverService {
       styleClass: `p-button-dark mr-10 ${baseClass}`,
       callback: () =>
         context?.route &&
-        this.router.navigate(['details', row.matricule], { relativeTo: context.route }),
+        this.router.navigate(['details', row.employeeId], { relativeTo: context.route }),
     };
 
     const edit: TableActionButton = {

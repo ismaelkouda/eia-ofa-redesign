@@ -291,7 +291,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   onActionTriggered(event: any) {
-    switch (event.action) {
+    // Handle both string and object formats
+    const action = typeof event === 'string' ? event : event.action;
+    
+    switch (action) {
       case 'refresh':
         this.loadObjectivesByCategory();
         break;
@@ -302,7 +305,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.openMyCalendar();
         break;
       case 'voir':
-        this.selectedRow = event.row;
+        this.selectedRow = typeof event === 'object' ? event.row : null;
         break;
     }
   }

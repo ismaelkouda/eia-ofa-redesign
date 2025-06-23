@@ -2,12 +2,13 @@ import { CommonModule, NgFor } from '@angular/common';
 import { Component, OnInit, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
+import { EiaCompetencesComponent } from './competences/eia-competences.component';
 
 @Component({
   selector: 'app-my-eia',
   templateUrl: './my-eia.component.html',
   styleUrls: ['./my-eia.component.scss'],
-  imports: [FormsModule, NgFor, CommonModule, TooltipModule],
+  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent],
   standalone: true,
 })
 export class MyEiaComponent implements OnInit {

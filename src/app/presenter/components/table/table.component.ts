@@ -174,8 +174,8 @@ export class TableComponent implements OnChanges, OnInit {
 
   onRowClick(row: any): void {
     if (this.isEmployeeN1Route) {
-      if (row['is_planified']) {
-        this.selectedDate = row['date_planification'];
+      if (row['isPlanned']) {
+        this.selectedDate = row['planForDate'];
         this.showDialog = true;
       }
     }

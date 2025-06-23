@@ -11,13 +11,19 @@
         <input
           id="date"
           type="datetime-local"
-          [(ngModel)]="selectedDate"
+          [(ngModel)]="planForDate"
           [min]="minDateTime"
           (change)="onDateChange()"
           class="form-control shadow-sm"
           [class.is-invalid]="dateError"
           [disabled]="isLoading"
         />
+        @if (planForDate) {
+          <div class="mt-2 text-muted small">
+            <i class="pi pi-calendar me-1"></i>
+            Date sélectionnée : {{ getFormattedDisplayDate() }}
+          </div>
+        }
         @if (dateError) {
           <div class="invalid-feedback d-block">
             <i class="pi pi-exclamation-triangle me-1"></i>
@@ -36,7 +42,7 @@
         </button>
         <button 
           class="btn btn-primary text-white" 
-          [disabled]="!selectedDate || isLoading || dateError" 
+          [disabled]="!planForDate || isLoading || dateError" 
           (click)="onSubmit()"
         >
           @if (isLoading) {

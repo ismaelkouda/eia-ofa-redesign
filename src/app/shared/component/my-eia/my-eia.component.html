@@ -52,81 +52,98 @@
         }
       </div>
 
-      <!-- Grille d'évaluation -->
-      <div class="evaluation-grid">
-        @for (block of evaluation?.categories[selectedCategoryIndex].sections[selectedSectionIndex].blocks; track block.label) {
-          <h3 class="block-title">{{ block.label }}</h3>
+      <!-- Affichage dynamique selon la catégorie -->
+      <ng-container *ngIf="evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')">
+        <app-eia-competences [competences]="evaluation?.categories[selectedCategoryIndex]?.competences || []"></app-eia-competences>
+      </ng-container>
+      <ng-container *ngIf="!evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')">
+        <!-- Grille d'évaluation -->
+        <div class="evaluation-grid">
+          @for (block of evaluation?.categories[selectedCategoryIndex].sections[selectedSectionIndex].blocks; track block.label) {
+            <h3 class="block-title">{{ block.label }}</h3>
 
-          <div class="objective-table">
-            @for (objective of block.objectives; track objective.id) {
-              <div class="objective-row" (click)="selectBlockScore(block, objective.score)">
-                <div class="objective-text">{{ objective.title }}</div>
-                <div class="objective-score">{{ getSelectedLabel(objective.score) }}</div>
-                <div class="objective-radio">
-                  <input
-                    type="radio"
-                    name="block-{{ block.label }}"
-                    [value]="objective.score"
-                    [checked]="block.selectedScore === objective.score"
-                    (click)="selectBlockScore(block, objective.score)"
-                  />
+            <div class="objective-table">
+              @for (objective of block.objectives; track objective.id) {
+                <div class="objective-row" (click)="selectBlockScore(block, objective.score)">
+                  <div class="objective-text">{{ objective.title }}</div>
+                  <div class="objective-score">{{ getSelectedLabel(objective.score) }}</div>
+                  <div class="objective-radio">
+                    <input
+                      type="radio"
+                      name="block-{{ block.label }}"
+                      [value]="objective.score"
+                      [checked]="block.selectedScore === objective.score"
+                      (click)="selectBlockScore(block, objective.score)"
+                    />
+                  </div>
                 </div>
-              </div>
-            }
-          </div>
-          <hr class="objective-separator" />
-        }
-      </div>
+              }
+            </div>
+            <hr class="objective-separator" />
+          }
+        </div>
+      </ng-container>
 
       <!-- Résultats en footer -->
-      <div class="evaluation-footer">
-        <div class="results">
-          <div>
-            Résultat de {{ evaluation?.categories[selectedCategoryIndex].title }} :
-            <strong>
-              {{ evaluation?.categories[selectedCategoryIndex].category_result || 0 }}/
-              {{ evaluation?.categories[selectedCategoryIndex].category_max_score || 0 }}
-            </strong>
-        
-            <span
-              class="appreciation-badge"
-              [ngClass]="getAppreciationBadgeClass(
-                evaluation?.categories[selectedCategoryIndex].category_result || 0,
-                evaluation?.categories[selectedCategoryIndex].category_max_score || 0
-              )"
-            >
-              {{ getAppreciation(
-                evaluation?.categories[selectedCategoryIndex].category_result || 0,
-                evaluation?.categories[selectedCategoryIndex].category_max_score || 0
-              ) }}
-            </span>
+      @if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')) {
+        <div class="evaluation-footer">
+          <div class="results">
+            <div class="competences-footer-title">Évaluation des compétences</div>
           </div>
-        
-          <div>
-            Résultat Global :
-            <strong>
-              {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }} {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }}
-            </strong>
-        
-            <span
-              class="appreciation-badge"
-              [ngClass]="getAppreciationBadgeClass(
-                evaluation?.globalScored || 0,
-                evaluation?.globalMaxScore || 0
-              )"
-            >
-              {{ getAppreciation(
-                evaluation?.globalScored || 0,
-                evaluation?.globalMaxScore || 0
-              ) }}
-            </span>
+          <div class="footer-actions">
+            <button class="save-button" (click)="saveEvaluation()">Enregistrer</button>
           </div>
         </div>
-        <div class="footer-actions">
-          <button class="save-button" (click)="saveEvaluation()">Enregistrer</button>
-          <button class="recalculate-button" (click)="calculateResults()">Recalculer</button>
+      } @else {
+        <div class="evaluation-footer">
+          <div class="results">
+            <div>
+              Résultat de {{ evaluation?.categories[selectedCategoryIndex].title }} :
+              <strong>
+                {{ evaluation?.categories[selectedCategoryIndex].category_result || 0 }}/
+                {{ evaluation?.categories[selectedCategoryIndex].category_max_score || 0 }}
+              </strong>
+          
+              <span
+                class="appreciation-badge"
+                [ngClass]="getAppreciationBadgeClass(
+                  evaluation?.categories[selectedCategoryIndex].category_result || 0,
+                  evaluation?.categories[selectedCategoryIndex].category_max_score || 0
+                )"
+              >
+                {{ getAppreciation(
+                  evaluation?.categories[selectedCategoryIndex].category_result || 0,
+                  evaluation?.categories[selectedCategoryIndex].category_max_score || 0
+                ) }}
+              </span>
+            </div>
+          
+            <div>
+              Résultat Global :
+              <strong>
+                {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }} {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }}
+              </strong>
+          
+              <span
+                class="appreciation-badge"
+                [ngClass]="getAppreciationBadgeClass(
+                  evaluation?.globalScored || 0,
+                  evaluation?.globalMaxScore || 0
+                )"
+              >
+                {{ getAppreciation(
+                  evaluation?.globalScored || 0,
+                  evaluation?.globalMaxScore || 0
+                ) }}
+              </span>
+            </div>
+          </div>
+          <div class="footer-actions">
+            <button class="save-button" (click)="saveEvaluation()">Enregistrer</button>
+            <button class="recalculate-button" (click)="calculateResults()">Recalculer</button>
+          </div>
         </div>
-      </div>
+      }
 
     </div>
   </div>

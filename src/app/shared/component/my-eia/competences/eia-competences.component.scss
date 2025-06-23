@@ -1,0 +1,53 @@
+.competences-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+
+  th, td {
+    border: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    text-align: center;
+  }
+
+  th {
+    background: #19915a;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .text-center {
+    text-align: center;
+    font-weight: 600;
+    color: #222;
+  }
+}
+
+.competences-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.competences-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #19915a;
+  text-transform: uppercase;
+}
+
+.competences-fetch-btn {
+  background-color: #10b981;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.competences-fetch-btn:hover {
+  background-color: #059669;
+} 
