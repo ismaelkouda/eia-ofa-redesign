@@ -1,8 +1,9 @@
-
 @if (!isMobile) {
 <p-table
   class="custom-table"
   [value]="filteredData"
+  [scrollable]="true"
+  scrollHeight="60vh"
   [responsiveLayout]="'scroll'"
   [totalRecords]="totalRecords"
   [globalFilterFields]="globalFilterFields"

@@ -10,6 +10,7 @@ interface ActionButton {
   styleClass: string;
   disabled?: boolean;
   action: string;
+  callback?: (data?: any) => void;
 }
 
 @Component({
@@ -22,10 +23,16 @@ interface ActionButton {
 export class ActionButtonsComponent {
   @Input() buttons: ActionButton[] = [];
   @Output() actionTriggered = new EventEmitter<string>();
-  @Input() items:  MenuItem[] = [];
 
   onAction(action: string) {
     this.actionTriggered.emit(action);
   }
+
+  onExportAction(event: any) {
+    if (event.item && event.item.command) {
+      event.item.command();
+    }
+  }
+
   save(h?: string){}
 }

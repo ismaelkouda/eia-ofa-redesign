@@ -67,6 +67,44 @@ export class ExportService {
   }
   
   /**
+   * Export data to CSV
+   * @param rows Data to be exported
+   * @param columns Table columns
+   * @param fileName Name of the exported file
+   */
+  exportToCsv(rows: any[], columns: any[], fileName: string = 'export') {
+    const header = columns.map((col) => col.header).join(',');
+    const csvRows = rows.map((row) =>
+      columns
+        .map((col) => {
+          let value;
+          if (col.displayFields) {
+            value = col.displayFields
+              .map((field: string) => {
+                const fields = field.split('.');
+                let nestedValue = row;
+                fields.forEach((f: string) => {
+                  nestedValue = nestedValue ? nestedValue[f] : null;
+                });
+                return nestedValue;
+              })
+              .join(' ');
+          } else {
+            value = row[col.field];
+          }
+          // Échapper les guillemets et les virgules
+          const stringValue = String(value ?? '');
+          return `"${stringValue.replace(/"/g, '""')}"`;
+        })
+        .join(',')
+    );
+
+    const csvContent = [header, ...csvRows].join('\\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    saveAs(blob, `${fileName}_${new Date().toISOString()}.csv`);
+  }
+  
+  /**
    * Fonction utilitaire pour convertir une image en base64
    * @param img L'élément Image HTML
    * @returns Une promesse avec la chaîne base64
@@ -83,7 +121,7 @@ export class ExportService {
         const dataUrl = canvas.toDataURL('image/png');
         resolve(dataUrl.split(',')[1]); // Supprime le préfixe de l'URL de données
       } else {
-        reject('Impossible de créer un contexte 2D pour l’image.');
+        reject("Impossible de créer un contexte 2D pour l'image.");
       }
     });
   }

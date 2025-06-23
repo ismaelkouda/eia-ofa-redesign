@@ -19,6 +19,7 @@ import { Observable, Subscription } from 'rxjs';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
+import { MenuItem } from 'primeng/api';
 
 @Component({
   selector: 'app-employee-list',
@@ -86,14 +87,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.columns = this.initColumns();
-    this.actionButtons = this.initActionButtons();
+    this.initActionButtons();
     this.initFilterItems();
     this.subscriptions.add(
       this.route.paramMap.subscribe((params) => {
         this.type = params.get('type') || '';
         this.setDocumentTitle(this.type);
         this.tableTitle = this.mapTableTitle(this.type);
-        this.actionButtons = this.initActionButtons();
+        this.initActionButtons();
         this.loadObjectivesByCategory();
         this.currentView = this.type;
       })
@@ -142,10 +143,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.data.total = pagination?.total ?? this.employees.length;
 
         this.isLoadingObjectives = false;
+        this.initActionButtons();
       },
       error: () => {
         this.employees = [];
         this.isLoadingObjectives = false;
+        this.initActionButtons();
       },
     });
   }
@@ -252,34 +255,30 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   private initActionButtons() {
-    const baseButtons = [
+    this.actionButtons = [
       {
-        label: 'Rafraichir',
+        label: 'Rafraîchir',
         icon: 'pi pi-refresh',
         styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
         action: 'refresh',
-        callback: (row: any) => this.onActionTriggered({ action: 'refresh', row })
       },
       {
         label: 'Exporter',
         icon: 'pi pi-file-excel',
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
-        callback: (row: any) => this.onActionTriggered({ action: 'export-xls', row })
+        disabled: this.employees.length === 0,
       },
     ];
 
     if (this.type === 'n1') {
-      baseButtons.push({
+      this.actionButtons.push({
         label: 'Mon calendrier',
         icon: 'pi pi-calendar',
         styleClass: 'p-button-lg p-button-rounded btn-calendar mr-10',
         action: 'my-calendar',
-        callback: (row: any) => this.onActionTriggered({ action: 'my-calendar', row })
       });
     }
-
-    return baseButtons;
   }
 
   openMyCalendar() {
@@ -290,22 +289,20 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.showCalendarModal = false;
   }
 
-  onActionTriggered(event: any) {
-    // Handle both string and object formats
-    const action = typeof event === 'string' ? event : event.action;
-    
+  onActionTriggered(action: string) {
     switch (action) {
       case 'refresh':
         this.loadObjectivesByCategory();
         break;
       case 'export-xls':
-        this.exportService.exportToExcel(this.employees, this.columns, 'Liste des N-1');
+        this.exportService.exportToExcel(
+          this.employees,
+          this.columns,
+          `Export-N1-${new Date().getTime()}`
+        );
         break;
       case 'my-calendar':
         this.openMyCalendar();
-        break;
-      case 'voir':
-        this.selectedRow = typeof event === 'object' ? event.row : null;
         break;
     }
   }

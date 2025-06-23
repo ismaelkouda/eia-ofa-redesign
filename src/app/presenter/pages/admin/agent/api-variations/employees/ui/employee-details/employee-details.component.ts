@@ -4,7 +4,6 @@ import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-
 import { Location } from '@angular/common';
 import { MOCK_N1_EVALUATIONS, N1Evaluation } from '@mock/n1-evaluations.mock';
 import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
-import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 
 @Component({
   selector: 'app-employee-details',
@@ -18,11 +17,10 @@ import { MOCK_N1_STATISTICS } from '@mock/n1-statistics.mock';
 })
 export class EmployeeDetailsComponent implements OnInit {
   mainTabs = [
-    { key: 'direction', label: 'Objectifs de la direction (20)' },
-    { key: 'structure', label: 'Objectifs de la structure (7)' },
-    { key: 'me', label: 'API (3)' },
+    { key: 'direction', label: 'Objectifs direction' },
+    { key: 'structure', label: 'Objectifs structure' },
+    { key: 'me', label: 'API' },
   ];
-  statisticsCards = MOCK_N1_STATISTICS;
   selectedMainTab = 'me';
 
   public categories = [
@@ -49,6 +47,7 @@ export class EmployeeDetailsComponent implements OnInit {
     }
     this.selectedCategory = this.categories[0];
     this.selectCategory(this.selectedCategory);
+    console.info(this.employee);
   }
 
   selectMainTab(key: string): void {

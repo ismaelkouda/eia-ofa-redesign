@@ -291,7 +291,9 @@ export class EmployeeHalfwayComponent implements OnInit, OnDestroy {
     this.showCalendarModal = false;
   }
 
-  onActionTriggered(action: string) {
+  onActionTriggered(event: { action: string; type?: string } | string): void {
+    const action = typeof event === 'string' ? event : event.action;
+
     switch (action) {
       case 'refresh':
         this.loadObjectivesByCategory();

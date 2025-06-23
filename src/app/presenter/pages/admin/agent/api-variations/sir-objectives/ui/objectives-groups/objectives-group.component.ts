@@ -18,7 +18,7 @@ import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-
 export class ObjectivesGroupComponent {
   tabs = [
     { key: 'sir', label: 'OBJECTIFS SIR 2025' },
-    { key: 'structure', label: 'OBJECTIFS DE LA STRUCTURE' },
+    { key: 'structure', label: 'OBJECTIFS STRUCTURE' },
   ];
   selectedTab = 'sir';
 

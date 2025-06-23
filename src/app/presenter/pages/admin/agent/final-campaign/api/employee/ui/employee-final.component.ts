@@ -291,7 +291,7 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     this.showCalendarModal = false;
   }
 
-  onActionTriggered(action: string) {
+  onActionTriggered(action: string): void {
     switch (action) {
       case 'refresh':
         this.loadObjectivesByCategory();

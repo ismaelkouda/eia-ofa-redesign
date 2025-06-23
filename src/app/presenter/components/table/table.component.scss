@@ -115,3 +115,12 @@
     color: #000;
   }
 }
+
+:host ::ng-deep .p-datatable-scrollable .p-datatable-thead > tr > th {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+}

@@ -31,13 +31,11 @@
             }
           </ul>
 
-          <app-statistics-cards [cards]="statisticsCards"></app-statistics-cards>
-
           <!-- Objectifs DIRECTION -->
           @if (selectedMainTab === 'direction') {
             <app-objectives-table
               [employee]="employee"
-              [title]="'Liste des objectifs de la direction'"
+              [title]="'Liste des objectifs direction'"
             >
             </app-objectives-table>
           }
@@ -46,7 +44,7 @@
           @if (selectedMainTab === 'structure') {
             <app-objectives-table
               [employee]="employee"
-              [title]="'Liste des objectifs de la structure'"
+              [title]="'Liste des objectifs structure'"
             >
             </app-objectives-table>
           }

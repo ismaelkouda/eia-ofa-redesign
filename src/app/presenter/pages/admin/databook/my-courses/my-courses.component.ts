@@ -213,6 +213,7 @@ export class MyCoursesComponent implements OnInit {
         this.exportService.exportToExcel(this.courses, this.columns, 'Liste des formations');
         break;
       case 'export':
+        // Géré par le composant enfant si on l'adapte
         break;
     }
   }
