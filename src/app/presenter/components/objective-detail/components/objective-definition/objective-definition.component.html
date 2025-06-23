@@ -9,11 +9,7 @@
         class="form-control"
         [disabled]="isViewMode"
         (input)="onUpdate('description', $any($event.target).value)"
-        [value]="
-          isViewMode
-            ? 'S\'assurer de la visite effective et efficiente des PDVs (15 PDVs visités par coordinateur)'
-            : ''
-        "
+        [value]="objective?.description || smartDefinition.description || ''"
         placeholder="Saisir la description de l'objectif"
       />
     </div>
@@ -24,12 +20,13 @@
       <label class="form-label">
         Cible <span *ngIf="!isViewMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="target-display">65% des PDVs de son territoire visités</div>
+      <div *ngIf="isViewMode" class="target-display">{{ objective?.target || smartDefinition.cible || '—' }}</div>
       <input
         *ngIf="!isViewMode"
         (input)="onUpdate('cible', $any($event.target).value)"
         type="text"
         class="form-control"
+        [value]="objective?.target || smartDefinition.cible || ''"
         placeholder="Saisir la cible"
       />
     </div>
@@ -37,32 +34,44 @@
       <label class="form-label">
         Délai <span *ngIf="!isViewMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="deadline-display">31 Décembre 2024</div>
+      <div *ngIf="isViewMode" class="deadline-display">{{ objective?.deadline ? (objective.deadline | date:'dd/MM/yyyy') : (smartDefinition.delai || '—') }}</div>
       <input
         *ngIf="!isViewMode"
         (input)="onUpdate('delai', $any($event.target).value)"
         type="date"
         class="form-control"
+        [value]="objective?.deadline || smartDefinition.delai || ''"
       />
     </div>
     <div class="col-md-3">
       <label class="form-label">
         Indicateurs <span *ngIf="!isViewMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="indicator-display">% des PDVs de son territoire visités</div>
+      <div *ngIf="isViewMode" class="indicator-display">{{ objective?.indicator || smartDefinition.indicateurs || '—' }}</div>
       <input
         *ngIf="!isViewMode"
         type="text"
         class="form-control"
         (input)="onUpdate('indicateurs', $any($event.target).value)"
+        [value]="objective?.indicator || smartDefinition.indicateurs || ''"
         placeholder="Saisir un indicateur"
       />
     </div>
     <div class="col-md-3">
-      <label class="form-label">
-        Document de référence <span *ngIf="!isViewMode" class="text-danger">*</span>
-      </label>
-      <input type="file" class="form-control" [disabled]="isViewMode" />
+      <label class="form-label"> Document de référence </label>
+      <div *ngIf="isViewMode" class="document-display">
+        <button
+          *ngIf="objective?.supportingDocument"
+          class="btn btn-sm btn-outline-primary download-btn"
+        >
+          <i class="pi pi-download me-2"></i>
+          Télécharger le document
+        </button>
+        <span *ngIf="!objective?.supportingDocument" class="badge-custom bg-warning"
+          >Aucun document chargé</span
+        >
+      </div>
+      <input *ngIf="!isViewMode" type="file" class="form-control" />
     </div>
   </div>
 

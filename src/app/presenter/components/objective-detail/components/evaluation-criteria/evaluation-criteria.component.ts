@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -9,8 +9,10 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './evaluation-criteria.component.html',
   styleUrls: ['./evaluation-criteria.component.scss'],
 })
-export class EvaluationCriteriaComponent {
+export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' = 'view';
+  @Input() levelsOfAchievement: any[] = [];
+  
   criteria = [
     {
       level: 'Réaliser à 70%',
@@ -35,6 +37,26 @@ export class EvaluationCriteriaComponent {
       description: 'DÉPASSE LES OBJECTIFS, EXTRA ORDINAIRE',
     },
   ];
+
+  ngOnInit(): void {
+    this.initializeCriteria();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue) {
+      this.initializeCriteria();
+    }
+  }
+
+  private initializeCriteria(): void {
+    if (this.levelsOfAchievement && this.levelsOfAchievement.length > 0) {
+      this.criteria = this.levelsOfAchievement.map(level => ({
+        level: level.name || 'Niveau d\'atteinte',
+        percentage: level.headingEvaluation?.value ? `${level.headingEvaluation.value}%` : '0%',
+        description: level.headingEvaluation?.name || 'Description non disponible',
+      }));
+    }
+  }
 
   getNoteColor(percent: string): string {
     const value = parseInt(percent.replace('%', ''), 10);

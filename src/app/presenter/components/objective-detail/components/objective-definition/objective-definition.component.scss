@@ -21,7 +21,9 @@
 
 .target-display,
 .deadline-display,
-.indicator-display {
+.indicator-display,
+.badge-custom,
+.download-btn {
   background: #f8f9fa;
   padding: 15px 20px;
   border-radius: 6px;
@@ -29,6 +31,26 @@
   font-weight: 600;
   color: #495057;
   border: 1px solid #dee2e6;
+  display: flex;
+  width: 100%;
+  height: 55px;
+  box-sizing: border-box;
+}
+
+.badge-custom.bg-warning {
+  background-color: #ffc107 !important;
+  color: #212529;
+  border-color: #ffc107;
+}
+
+.download-btn {
+  background-color: transparent;
+  color: #0d6efd;
+  border-color: #0d6efd;
+  &:hover {
+    background-color: #0d6efd;
+    color: white;
+  }
 }
 
 .description-textarea {

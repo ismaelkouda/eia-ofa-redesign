@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ObjectiveDetailComponent } from '@components/objective-detail/objective-detail.component';
 
@@ -87,13 +87,33 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
   standalone: true,
   imports: [ObjectiveDetailComponent],
 })
-export class ObjectiveDetailModalComponent {
+export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
   public annee: string = '2025';
+  
   constructor(public activeModal: NgbActiveModal) {}
+
+  ngOnInit(): void {
+    this.updateAnnee();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['objective'] && changes['objective'].currentValue) {
+      this.updateAnnee();
+    }
+  }
+
+  private updateAnnee(): void {
+    if (this.objective && this.objective.year) {
+      this.annee = this.objective.year.toString();
+    } else {
+      // Fallback sur l'année courante si pas d'année dans l'objectif
+      this.annee = new Date().getFullYear().toString();
+    }
+  }
 
   get modalTitle(): string {
     return this.mode === 'create' ? "Ajout d'un objectif" : "Détails de l'objectif";

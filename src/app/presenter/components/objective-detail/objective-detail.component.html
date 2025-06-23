@@ -3,37 +3,37 @@
     <div class="sidebar-section">
       <div class="sidebar-header">Agent</div>
       <div class="sidebar-content">
-        <p><strong>Matricule :</strong> {{ employee?.matricule }}</p>
-        <p><strong>Nom complet :</strong> {{ employee?.fullName }}</p>
-        <p><strong>Email :</strong> {{ employee?.email }}</p>
+        <p><strong>Matricule :</strong> {{ employee?.employeeId || employee?.matricule || '—' }}</p>
+        <p><strong>Nom complet :</strong> {{ employee?.fullName || '—' }}</p>
+        <p><strong>Email :</strong> {{ employee?.email || '—' }}</p>
       </div>
     </div>
 
     <div class="sidebar-section">
       <div class="sidebar-header">Fixé par</div>
       <div class="sidebar-content">
-        <p><strong>Matricule :</strong> 1206</p>
-        <p><strong>Nom complet :</strong> KOUASSI Pierre Alain</p>
-        <p><strong>Email :</strong> pakouassi&#64;lonaci.ci</p>
+        <p><strong>Matricule :</strong> {{ objective?.fixedBy?.employeeId || objective?.fixedBy?.matricule || '—' }}</p>
+        <p><strong>Nom complet :</strong> {{ objective?.fixedBy?.fullName || '—' }}</p>
+        <p><strong>Email :</strong> {{ objective?.fixedBy?.email || '—' }}</p>
       </div>
     </div>
 
     <div class="sidebar-section">
       <div class="sidebar-header">Révu par</div>
       <div class="sidebar-content">
-        <p><strong>Matricule :</strong> 1206</p>
-        <p><strong>Nom complet :</strong> KOUASSI Pierre Alain</p>
-        <p><strong>Email :</strong> pakouassi&#64;lonaci.ci</p>
+        <p><strong>Matricule :</strong> {{ objective?.reviewedBy?.employeeId || objective?.reviewedBy?.matricule || '—' }}</p>
+        <p><strong>Nom complet :</strong> {{ objective?.reviewedBy?.fullName || '—' }}</p>
+        <p><strong>Email :</strong> {{ objective?.reviewedBy?.email || '—' }}</p>
       </div>
     </div>
   </div>
 
   <div class="main-content">
     <div class="status-bar">
-      <span>Fixé : [2025-03-04 09:31:34]</span>
-      <span>Révu : [2025-03-07 13:49:16]</span>
-      <span>Accepté : [-- : --]</span>
-      <span>Validé : [-- : --]</span>
+      <span>Fixé : [{{ objective?.fixedAt ? (objective.fixedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+      <span>Révu : [{{ objective?.reviewedAt ? (objective.reviewedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+      <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+      <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
     </div>
 
     <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create'">
@@ -51,17 +51,21 @@
       ></p-dropdown>
     </div>
 
-    <div class="parent-objective-banner" *ngIf="selectedParentObjective">
+    <div class="parent-objective-banner" *ngIf="objective?.parentObjective || selectedParentObjective">
       <h5 class="mb-1">🎯 Objectif Parent</h5>
       <p class="parent-title mb-0">
-        {{ selectedParentObjective?.label }}
+        {{ objective?.parentObjective?.description || selectedParentObjective?.label || '—' }}
       </p>
     </div>
 
-    <div class="accordion active" id="accordion1">
+    <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">
       <div class="accordion-header" (click)="toggleAccordion('accordion1')">
-        <span>Définition de l'objectif SMART</span>
-        <span class="accordion-badge" *ngIf="mode === 'view'">2024-0977-CO-FI-07</span>
+        <div class="header-left">
+          <span>Définition de l'objectif SMART</span>
+          <span class="accordion-badge" *ngIf="mode === 'view'">{{
+            objective?.objectiveCode || '—'
+          }}</span>
+        </div>
         <span class="accordion-icon">&#9660;</span>
       </div>
       <div class="accordion-content">
@@ -69,45 +73,42 @@
           <app-objective-definition
             [mode]="mode"
             [(smartDefinition)]="smartDefinition"
+            [objective]="objective"
           ></app-objective-definition>
         </div>
       </div>
     </div>
 
-    <div class="accordion" id="accordion2">
+    <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2">
       <div class="accordion-header" (click)="toggleAccordion('accordion2')">
-        <span>Détermination des Résultats Clés OKR</span>
+        <div class="header-left">
+          <span>Détermination des Résultats Clés OKR</span>
+        </div>
         <span class="accordion-icon">&#9660;</span>
       </div>
       <div class="accordion-content">
         <div class="accordion-body">
-          <app-key-results [mode]="mode"></app-key-results>
+          <app-key-results 
+            [mode]="mode"
+            [okr]="objective?.okr || []"
+          ></app-key-results>
         </div>
       </div>
     </div>
 
-    <div class="accordion" id="accordion3">
+    <div class="accordion" [class.active]="accordionState['accordion3']" id="accordion3">
       <div class="accordion-header" (click)="toggleAccordion('accordion3')">
-        <span>Critères d'évaluation</span>
+        <div class="header-left">
+          <span>Critères d'évaluation</span>
+        </div>
         <span class="accordion-icon">&#9660;</span>
       </div>
       <div class="accordion-content">
         <div class="accordion-body">
-          <div class="smart-summary-box mb-3">
-            <div class="smart-summary-item">
-              <strong>Description:</strong> {{ smartDefinition.description || '—' }}
-            </div>
-            <div class="smart-summary-item">
-              <strong>Cible:</strong> {{ smartDefinition.cible || '—' }}
-            </div>
-            <div class="smart-summary-item">
-              <strong>Délai:</strong> {{ smartDefinition.delai || '—' }}
-            </div>
-            <div class="smart-summary-item">
-              <strong>Indicateurs:</strong> {{ smartDefinition.indicateurs || '—' }}
-            </div>
-          </div>
-          <app-evaluation-criteria [mode]="mode"></app-evaluation-criteria>
+          <app-evaluation-criteria 
+            [mode]="mode"
+            [levelsOfAchievement]="objective?.levelsOfAchievement || []"
+          ></app-evaluation-criteria>
         </div>
       </div>
     </div>

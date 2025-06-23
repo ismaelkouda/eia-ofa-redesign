@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -9,10 +9,33 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
   imports: [CommonModule, ReactiveFormsModule, FormsModule],
   styleUrls: ['./key-results.component.scss'],
 })
-export class KeyResultsComponent {
+export class KeyResultsComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' = 'view';
-  keyResults: { value: string }[] = [];
+  @Input() okr: any[] = [];
+  keyResults: { value: string; uniqId?: string; name?: string }[] = [];
   maxKeyResults = 5;
+
+  ngOnInit(): void {
+    this.initializeKeyResults();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['okr'] && changes['okr'].currentValue) {
+      this.initializeKeyResults();
+    }
+  }
+
+  private initializeKeyResults(): void {
+    if (this.okr && this.okr.length > 0) {
+      this.keyResults = this.okr.map(kr => ({
+        value: kr.name || '',
+        uniqId: kr.uniqId,
+        name: kr.name
+      }));
+    } else {
+      this.keyResults = [];
+    }
+  }
 
   addKeyResult() {
     if (this.keyResults.length < this.maxKeyResults) {

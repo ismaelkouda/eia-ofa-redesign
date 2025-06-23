@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 export class ObjectiveDefinitionComponent {
   @Input() mode: 'view' | 'create' = 'view';
   @Input() smartDefinition: any = {};
+  @Input() objective: any = null;
   @Output() smartDefinitionChange = new EventEmitter<any>();
   isDescriptionView: boolean = true;
 
