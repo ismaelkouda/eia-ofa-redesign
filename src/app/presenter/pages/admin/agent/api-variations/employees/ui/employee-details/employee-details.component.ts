@@ -36,6 +36,7 @@ export class EmployeeDetailsComponent implements OnInit {
   employee: any;
   connectedUser: any;
   isLoadingCategories = false;
+  hidePlannedLegend: boolean = false;
   
   constructor(
     private router: Router,
@@ -47,8 +48,9 @@ export class EmployeeDetailsComponent implements OnInit {
     this.employee = navigation?.extras?.state?.['employee'] || (localStorage.getItem('employee') && JSON.parse(localStorage.getItem('employee')!));
     if (this.employee) {
       localStorage.setItem('employee', JSON.stringify(this.employee));
-    } 
-   }
+    }
+    this.hidePlannedLegend = this.router.url.startsWith('/api-variations/employee/n1/details/');
+  }
 
   async ngOnInit(): Promise<void> {
     this.connectedUser = await this.storageService.getData('user');

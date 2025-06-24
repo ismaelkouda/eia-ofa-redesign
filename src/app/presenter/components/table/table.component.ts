@@ -65,16 +65,17 @@ export class TableComponent implements OnChanges, OnInit {
   @Input() addAction: boolean;
   @Input() itemsPerPage = 50;
   @Input() currentPage = 1;
-  selectedArray: any[] = [];
+  @Input() selectedArray: any[] = [];
   @Input() dataKey: string;
   @Output() currentPageChange: EventEmitter<number> = new EventEmitter<number>();
   @Output() selectionChange: EventEmitter<any[]> = new EventEmitter<any[]>();
   @Input() callbackFunction!: (data: any) => void;
-  showEmptyMessage: boolean = false;
-  filteredData: any[] = [];
-  showDialog = false;
-  selectedDate = '';
-  isMobile = false;
+  @Input() showEmptyMessage: boolean = false;
+  @Input() filteredData: any[] = [];
+  @Input() showDialog = false;
+  @Input() selectedDate = '';
+  @Input() isMobile = false;
+  @Input() hidePlannedLegend: boolean = false;
   constructor(
     private cdr: ChangeDetectorRef,
     private router: Router, private breakpointObserver: BreakpointObserver

@@ -49,6 +49,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   @Input() employee: any;
   @Input() tab: string;
   @Input() selectedCategory: any;
+  @Input() hidePlannedLegend: boolean = false;
   objectives: any[] = [];
   pdfObjectives: any[] = [];
   columns: ColumnDefinition[] = [];
@@ -96,7 +97,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['tab'] && !changes['tab'].firstChange) {
-      console.debug('Changement d’onglet détecté →', this.tab);
+      console.debug("Changement d'onglet détecté →", this.tab);
       this.loadObjectivesByTab();
       this.updateTitle();
     }
@@ -335,6 +336,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         icon: 'pi pi-file-excel',
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
+        disabled: this.objectives.length === 0,
       },
       {
         label: 'Télécharger la fiche',
