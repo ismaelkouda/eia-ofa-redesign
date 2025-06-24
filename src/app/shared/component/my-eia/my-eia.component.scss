@@ -353,7 +353,6 @@ hr.objective-separator {
   align-items: center;
   padding: 12px 30px;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
-  z-index: 100;
 }
 
 .results {
@@ -377,66 +376,55 @@ hr.objective-separator {
 
 .footer-actions {
   display: flex;
+  gap: 12px;
   align-items: center;
-  gap: 15px;
+  justify-content: flex-end;
 }
 
 .save-button {
-  background-color: #f59e0b; /* Orange */
-  color: white;
+  background: #f59e0b;
+  color: #fff;
   border: none;
-  padding: 10px 20px;
   border-radius: 8px;
+  padding: 8px 22px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 1rem;
   cursor: pointer;
-  transition: background-color 0.3s;
-
-  &:hover {
-    background-color: #d97706;
-  }
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s;
+}
+.save-button:disabled {
+  background: #e2e8f0;
+  color: #aaa;
+  cursor: not-allowed;
+}
+.save-button:not(:disabled):hover {
+  background: #fbbf24;
 }
 
 .recalculate-button {
-  background-color: #22c55e; /* Vert */
-  color: white;
+  background: #22c55e;
+  color: #fff;
   border: none;
-  padding: 10px 20px;
   border-radius: 8px;
+  padding: 8px 22px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 1rem;
   cursor: pointer;
-  transition: background-color 0.3s;
-
-  &:hover {
-    background-color: #16a34a;
-  }
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s;
 }
-
-/* --- Responsive Adjustments --- */
-@media (max-width: 768px) {
-  .header-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .evaluation-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    left: 0;
-  }
-
-  .results {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .recalculate {
-    width: 100%;
-    text-align: right;
-  }
+.recalculate-button:disabled {
+  background: #e2e8f0;
+  color: #aaa;
+  cursor: not-allowed;
+}
+.recalculate-button:not(:disabled):hover {
+  background: #16a34a;
 }
 
 .status-badges {
@@ -535,4 +523,61 @@ hr.objective-separator {
   box-shadow: 0 1px 3px rgba(0,0,0,0.08);
   transition: all 0.2s;
   line-height: 1.2;
+}
+
+.alert-info {
+  background: #eaf4fd;
+  color: #1991ea;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 1rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  line-height: 1.2;
+  height: 40px;
+}
+.alert-info i {
+  font-size: 1.1rem;
+}
+
+.my-eia-info-banner {
+  background: #fff6da;
+  color: #222;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 16px 0;
+  border-radius: 8px;
+  margin: 18px auto 18px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 800px;
+  width: 100%;
+}
+.my-eia-info-banner i {
+  font-size: 1.2rem;
+}
+
+.export-button {
+  background: #fff;
+  color: #222;
+  border: 2px solid #1991ea;
+  border-radius: 8px;
+  padding: 8px 22px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, color 0.2s, border 0.2s;
+}
+.export-button:hover {
+  background: #1991ea;
+  color: #fff;
+  border-color: #1991ea;
 }

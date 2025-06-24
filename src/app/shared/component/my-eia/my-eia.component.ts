@@ -1,18 +1,26 @@
 import { CommonModule, NgFor } from '@angular/common';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
 import { EiaCompetencesComponent } from './competences/eia-competences.component';
+import { EiaCareerComponent } from './career/eia-career.component';
+import { ModalConfirmComponent } from '@presenter/components/confirm-dialog/modal-confirm.component';
+import { SyntheseGlobaleComponent } from './synthese-globale/synthese-globale.component';
+import { Router } from '@angular/router';
+import { StorageService } from 'src/app/core/services/storage.service';
 
 @Component({
   selector: 'app-my-eia',
   templateUrl: './my-eia.component.html',
   styleUrls: ['./my-eia.component.scss'],
-  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent],
+  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent, EiaCareerComponent, ModalConfirmComponent, SyntheseGlobaleComponent],
   standalone: true,
 })
 export class MyEiaComponent implements OnInit {
   @Input() evaluation: any;
+  @ViewChild(EiaCompetencesComponent) competencesChild?: EiaCompetencesComponent;
+  @ViewChild(EiaCareerComponent) careerChild?: EiaCareerComponent;
+  @ViewChild(ModalConfirmComponent) confirmDialogChild?: ModalConfirmComponent;
   evaluationGrid = [
     { label: 'Insuffisant', score: 50 },
     { label: 'Point à améliorer', score: 75 },
@@ -23,8 +31,79 @@ export class MyEiaComponent implements OnInit {
 
   selectedCategoryIndex = 0;
   selectedSectionIndex = 0;
+  competencesAllSelected = false;
+  showConfirmDialog = false;
+  confirmDialogType: 'save' | 'submit' | 'validate' | 'career' | 'synthese' = 'save';
+  confirmDialogConfig = {
+    save: {
+      title: 'Confirmation',
+      message: 'Êtes-vous sûr de vouloir enregistrer ces données ?',
+      confirmText: 'Oui, enregistrer',
+      cancelText: 'Annuler',
+      icon: 'pi pi-save'
+    },
+    submit: {
+      title: 'Confirmation de soumission',
+      message: 'Êtes-vous sûr de vouloir soumettre cette fiche d\'évaluation ? Cette action ne peut pas être annulée.',
+      confirmText: 'Oui, soumettre',
+      cancelText: 'Annuler',
+      icon: 'pi pi-send'
+    },
+    validate: {
+      title: 'Confirmation de validation',
+      message: 'Êtes-vous sûr de vouloir valider cette fiche d\'évaluation ? Cette action ne peut pas être annulée.',
+      confirmText: 'Oui, valider',
+      cancelText: 'Annuler',
+      icon: 'pi pi-check-circle'
+    },
+    career: {
+      title: 'Confirmation',
+      message: 'Êtes-vous sûr de vouloir enregistrer l\'évolution de carrière ?',
+      confirmText: 'Oui, enregistrer',
+      cancelText: 'Annuler',
+      icon: 'pi pi-briefcase'
+    },
+    synthese: {
+      title: 'Confirmation',
+      message: 'Êtes-vous sûr de vouloir enregistrer la synthèse globale ?',
+      confirmText: 'Oui, enregistrer',
+      cancelText: 'Annuler',
+      icon: 'pi pi-save'
+    }
+  };
+  careerAllFilled = false;
+  careerData: any = null;
+  isAutoEvaluation = false;
 
-  ngOnInit() {
+  constructor(private router: Router, private storageService: StorageService) {}
+
+  async ngOnInit() {
+    if (!this.careerData) {
+      this.careerData = {
+        id: 'career-1',
+        agentId: 'agent-1',
+        answers: [
+          { question: 'Comment vous sentez-vous, dans votre poste actuel ?', answer: '' },
+          { question: 'Quelle est de façon réaliste, votre projection professionnelle dans 2 ans, 3 ans, 5 ans ?', answer: '' },
+          { question: 'Vous souhaitez évoluer vers quel (s) type (s) de poste ? A quel horizon ?', answer: '' },
+          { question: 'Quels sont les moyens individuels que vous comptez mettre en œuvre pour atteindre votre projection professionnelle ?', answer: '' },
+        ]
+      };
+    }
+    const currentRoute = this.router.url;
+    this.isAutoEvaluation = currentRoute.includes('/auto-evaluation');
+    if (currentRoute.includes('/auto-evaluation')) {
+      const user = await this.storageService.getData('user');
+      if (user) {
+        this.evaluation.agent = {
+          last_name: user.lastName || user.nom || '',
+          first_name: user.firstName || user.prenoms || '',
+          matricule: user.matricule || user.employeeId || '',
+          poste: user.poste || user.position || user.role || '',
+          structure: user.structure || user.orgEntity?.fullName || user.direction || '',
+        };
+      }
+    }
   }
 
   selectCategory(index: number) {
@@ -150,8 +229,21 @@ export class MyEiaComponent implements OnInit {
     }
   }
 
+  isCompetenceSaveDisabled(): boolean {
+    const cat = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    if (cat?.title?.toLowerCase().includes('compétence') && this.competencesChild) {
+      return !this.competencesChild.allSelected();
+    }
+    return false;
+  }
+
   saveEvaluation(): void {
-    console.log('Données à enregistrer :', this.evaluation);
+    const cat = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    if (cat?.title?.toLowerCase().includes('compétence') && this.competencesChild) {
+      console.log('Compétences à enregistrer :', this.competencesChild.competences);
+    } else {
+      console.log('Données à enregistrer :', this.evaluation);
+    }
   }
 
   submitEvaluation(): void {
@@ -169,7 +261,62 @@ export class MyEiaComponent implements OnInit {
     // - Appel API pour valider
     // - Gestion des erreurs
   }
-  
-  
-  
+
+  onCompetenceSelectionChange(allSelected: boolean) {
+    this.competencesAllSelected = allSelected;
+  }
+
+  openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'career' | 'synthese' = 'save') {
+    this.confirmDialogType = type;
+    this.showConfirmDialog = true;
+  }
+
+  onConfirmSave() {
+    this.showConfirmDialog = false;
+    switch (this.confirmDialogType) {
+      case 'save':
+        this.saveEvaluation();
+        break;
+      case 'submit':
+        this.submitEvaluation();
+        break;
+      case 'validate':
+        this.validateEvaluation();
+        break;
+      case 'career':
+        this.saveCareer();
+        break;
+      case 'synthese':
+        this.saveSyntheseGlobale();
+        break;
+    }
+  }
+
+  onCancelSave() {
+    this.showConfirmDialog = false;
+  }
+
+
+  onCareerSave(career: any) {
+    this.careerData = career;
+    this.openConfirmDialog('save');
+  }
+
+  onCareerFetch() {
+    // TODO: Appeler le usecase pour récupérer les données carrière
+  }
+
+  saveCareer() {
+    console.log('Carrière enregistrée :', this.careerData);
+  }
+
+  saveSyntheseGlobale() {
+    // Logique de sauvegarde synthèse globale (à compléter selon besoin)
+    console.log('Synthèse globale enregistrée');
+  }
+
+  calculateSyntheseGlobale() {
+    // Logique de recalcul synthèse globale (à compléter selon besoin)
+    console.log('Recalcul synthèse globale');
+  }
 }

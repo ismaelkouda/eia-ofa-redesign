@@ -1,0 +1,158 @@
+<div class="fiche-synthese-wrapper container-fluid">
+  <div class="card shadow-sm rounded-3">
+    <div class="card-body p-4">
+
+      <!-- Header -->
+      <div class="fiche-header d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div class="logo-bloc">
+          <img src="assets/images/logo/logo_sir.gif" alt="Logo" width="120" />
+          <div class="mt-2 text-dark">DRHA/GRH/PVCH</div>
+        </div>
+        <div class="text-center flex-grow-1">
+          <h2 class="mb-1 text-uppercase fs-4">Entretien individuel annuel 2025</h2>
+          <p class="text-muted">Une copie de ce document doit être conservée par le salarié</p>
+        </div>
+      </div>
+
+      <div class="row row-cols-1 row-cols-md-3 gy-3 mb-4 border p-3 rounded bg-dark">
+        <div><strong>Nom :</strong> <span class="text-primary"> {{ evaluation?.agent?.last_name }}</span></div>
+        <div><strong>Prénoms :</strong> <span class="text-primary"> {{ evaluation?.agent?.first_name }}</span></div>
+        <div><strong>Matricule :</strong> <span class="text-primary"> {{ evaluation?.agent?.matricule }}</span></div>
+        <div><strong>Structure :</strong> <span class="text-primary"> {{ evaluation?.agent?.structure || '—' }}</span></div>
+        <div><strong>Poste :</strong> <span class="text-primary"> {{ evaluation?.agent?.poste }}</span></div>
+        <div><strong>Ancienneté Poste :</strong> <span class="text-primary"> 2 ans</span></div>
+        <div><strong>Catégorie :</strong> <span class="text-primary"> B3</span></div>
+        <div><strong>Ancienneté Catégorie :</strong> <span class="text-primary"> 1 an</span></div>
+        <div><strong>Au :</strong> <span class="text-primary"> 01/01/2025</span></div>
+      </div>
+
+      <div class="mb-4">
+        <h4 class="fw-bold mb-2 text-uppercase">NOTE SYNTHESE COMPETENCES / NBRE RUBRIQUES :
+          <span class="text-primary">Note</span>
+        </h4>
+        <h3 class="fw-bold mb-2 text-uppercase">NOTE SYNTHESE PERFORMANCES / NBRE RUBRIQUES :
+          <span class="text-primary">Note</span>
+        </h3>
+        <h2 class="fw-bold mb-2 text-uppercase">Synthèse des réalisations annuelles / appréciation globale :
+          <span class="text-primary">Note</span>
+        </h2>
+        <p class="text-muted small">
+          Cette partie du document ne doit être complétée qu'après avoir renseigné les pages suivantes.
+        </p>
+      </div>
+
+      <div class="table-responsive mb-4">
+        <table class="table table-bordered">
+          <thead class="table-light">
+            <tr>
+              <th colspan="3">Contribution par rapport aux missions et objectifs fixés, les réalisations :</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="w-75">Vont très largement au-delà des objectifs fixés et des missions confiées.</td>
+              <td><strong>Exceptionnelle</strong></td>
+              <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" /></td>
+            </tr>
+            <tr>
+              <td>Vont au-delà des objectifs fixés et des missions confiées.</td>
+              <td><strong>Significative</strong></td>
+              <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" /></td>
+            </tr>
+            <tr>
+              <td>Répondent pleinement à tous les objectifs fixés et aux missions confiées.</td>
+              <td><strong>Normale / Conforme</strong></td>
+              <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" /></td>
+            </tr>
+            <tr>
+              <td>Répondent partiellement aux objectifs fixés et aux missions confiées.</td>
+              <td><strong>Insuffisante</strong></td>
+              <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="border rounded p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 mobility-row">
+          <div class="fw-bold">Proposition pour une mobilité :</div>
+          <div class="d-flex gap-3 align-items-center">
+            <label><input type="radio" class="custom-radio" name="mobilite" /> Oui</label>
+            <label><input type="radio" class="custom-radio" name="mobilite" /> Non</label>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label>Commentaire :</label>
+          <textarea rows="3" class="custom-textarea"></textarea>
+        </div>
+        <div>
+          <label>Indicateur ou commentaire lié à la contribution exceptionnelle ou insuffisante :</label>
+          <textarea rows="3" class="custom-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="accordion-group">
+        <div class="accordion-panel" [class.open]="activeAccordion === 'n1'">
+          <div class="accordion-header" (click)="openAccordion('n1')">
+            <i class="pi" [ngClass]="activeAccordion === 'n1' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+            <span>Commentaire Hiérarchie (N+1)</span>
+          </div>
+          <div class="accordion-body" *ngIf="activeAccordion === 'n1'">
+            <textarea rows="3" class="custom-textarea mb-2" [disabled]="isTextareaDisabled('n1')"></textarea>
+            <div class="row">
+              <div class="col-md-6">
+                <label>Date :</label>
+                <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+              </div>
+              <div class="col-md-6">
+                <label>Nom & Signature :</label>
+                <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="accordion-panel" [class.open]="activeAccordion === 'agent'">
+          <div class="accordion-header" (click)="openAccordion('agent')">
+            <i class="pi" [ngClass]="activeAccordion === 'agent' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+            <span>Commentaire Agent</span>
+          </div>
+          <div class="accordion-body" *ngIf="activeAccordion === 'agent'">
+            <textarea rows="3" class="custom-textarea mb-2"></textarea>
+            <div class="row">
+              <div class="col-md-6">
+                <label>Date :</label>
+                <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+              </div>
+              <div class="col-md-6">
+                <label>Nom & Signature :</label>
+                <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="accordion-panel" [class.open]="activeAccordion === 'n2'">
+          <div class="accordion-header" (click)="openAccordion('n2')">
+            <i class="pi" [ngClass]="activeAccordion === 'n2' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+            <span>Commentaire Hiérarchie (N+2)</span>
+          </div>
+          <div class="accordion-body" *ngIf="activeAccordion === 'n2'">
+            <textarea rows="3" class="custom-textarea mb-2" [disabled]="isTextareaDisabled('n2')"></textarea>
+            <div class="row">
+              <div class="col-md-6">
+                <label>Date :</label>
+                <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+              </div>
+              <div class="col-md-6">
+                <label>Nom & Signature :</label>
+                <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>        
+
+    </div>
+  </div>
+</div>

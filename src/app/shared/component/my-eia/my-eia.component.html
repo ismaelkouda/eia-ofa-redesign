@@ -17,12 +17,14 @@
           </span>
         </div>
         <div class="header-status">
-          <button class="action-button submit-button" (click)="submitEvaluation()">
+          <button class="action-button submit-button" (click)="openConfirmDialog('submit')">
             Soumettre la fiche
           </button>
-          <button class="action-button validate-button" (click)="validateEvaluation()">
-            Valider
-          </button>
+          @if (!isAutoEvaluation) {
+            <button class="action-button validate-button" (click)="openConfirmDialog('validate')">
+              Valider
+            </button>
+          }
         </div>
       </div>
 
@@ -30,6 +32,12 @@
         <strong>{{ evaluation?.agent.last_name }} {{ evaluation?.agent.first_name }}</strong>
         | <strong>{{ evaluation?.agent.poste }}</strong> | Matricule : <strong>{{ evaluation?.agent.matricule }}</strong>
       </div>
+    </div>
+
+    <!-- Bandeau d'information -->
+    <div class="my-eia-info-banner">
+      <i class="pi pi-info-circle"></i>
+      <b>NB: N'oubliez pas d'enregistrer avant de fermer</b>
     </div>
 
     <div class="evaluation-body">
@@ -53,98 +61,172 @@
       </div>
 
       <!-- Affichage dynamique selon la catégorie -->
-      <ng-container *ngIf="evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')">
-        <app-eia-competences [competences]="evaluation?.categories[selectedCategoryIndex]?.competences || []"></app-eia-competences>
-      </ng-container>
-      <ng-container *ngIf="!evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')">
-        <!-- Grille d'évaluation -->
-        <div class="evaluation-grid">
-          @for (block of evaluation?.categories[selectedCategoryIndex].sections[selectedSectionIndex].blocks; track block.label) {
-            <h3 class="block-title">{{ block.label }}</h3>
-
-            <div class="objective-table">
-              @for (objective of block.objectives; track objective.id) {
-                <div class="objective-row" (click)="selectBlockScore(block, objective.score)">
-                  <div class="objective-text">{{ objective.title }}</div>
-                  <div class="objective-score">{{ getSelectedLabel(objective.score) }}</div>
-                  <div class="objective-radio">
-                    <input
-                      type="radio"
-                      name="block-{{ block.label }}"
-                      [value]="objective.score"
-                      [checked]="block.selectedScore === objective.score"
-                      (click)="selectBlockScore(block, objective.score)"
-                    />
+      @if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
+        <app-synthese-globale [evaluation]="evaluation"></app-synthese-globale>
+        @if (showConfirmDialog && confirmDialogType === 'synthese') {
+          <app-modal-confirm
+            [visible]="showConfirmDialog"
+            [title]="confirmDialogConfig[confirmDialogType].title"
+            [message]="confirmDialogConfig[confirmDialogType].message"
+            [confirmText]="confirmDialogConfig[confirmDialogType].confirmText"
+            [cancelText]="confirmDialogConfig[confirmDialogType].cancelText"
+            [icon]="confirmDialogConfig[confirmDialogType].icon"
+            (confirm)="onConfirmSave()"
+            (cancel)="onCancelSave()"
+          ></app-modal-confirm>
+        }
+      } @else if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {
+        <!-- Affichage spécifique pour l'onglet Formations si besoin -->
+      } @else {
+        <ng-container *ngIf="evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')">
+          <app-eia-competences [competences]="evaluation?.categories[selectedCategoryIndex]?.competences || []" (selectionChange)="onCompetenceSelectionChange($event)"></app-eia-competences>
+        </ng-container>
+        <ng-container *ngIf="evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('carrière')">
+          <app-eia-career [career]="careerData" (save)="onCareerSave($event)" (fetch)="onCareerFetch()"></app-eia-career>
+        </ng-container>
+        <ng-container *ngIf="!evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence') && !evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('carrière')">
+          <!-- Grille d'évaluation -->
+          <div class="evaluation-grid">
+            @for (block of evaluation?.categories[selectedCategoryIndex]?.sections?.[selectedSectionIndex]?.blocks || []; track block.label) {
+              <h3 class="block-title">{{ block.label }}</h3>
+              <div class="objective-table">
+                @for (objective of block.objectives; track objective.id) {
+                  <div class="objective-row" (click)="selectBlockScore(block, objective.score)">
+                    <div class="objective-text">{{ objective.title }}</div>
+                    <div class="objective-score">{{ getSelectedLabel(objective.score) }}</div>
+                    <div class="objective-radio">
+                      <input
+                        type="radio"
+                        name="block-{{ block.label }}"
+                        [value]="objective.score"
+                        [checked]="block.selectedScore === objective.score"
+                        (click)="selectBlockScore(block, objective.score)"
+                      />
+                    </div>
                   </div>
-                </div>
+                }
+              </div>
+              <hr class="objective-separator" />
+            }
+          </div>
+        </ng-container>
+      }
+
+      <!-- Footer général -->
+      @if (!(evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('formations'))) {
+        <div class="evaluation-footer">
+          @if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
+            <div class="results">
+              <div class="competences-footer-title">SYNTHESE GLOBALE</div>
+            </div>
+            <div class="footer-actions">
+              <button class="save-button" (click)="openConfirmDialog('synthese')">
+                Enregistrer
+              </button>
+              <button class="export-button">
+                <i class="pi pi-upload"></i> Exporter
+              </button>
+              <button class="recalculate-button" (click)="calculateSyntheseGlobale()">
+                <i class="pi pi-calculator"></i> Recalculer
+              </button>
+              @if (showConfirmDialog && confirmDialogType === 'synthese') {
+                <app-modal-confirm
+                  [visible]="showConfirmDialog"
+                  [title]="confirmDialogConfig[confirmDialogType].title"
+                  [message]="confirmDialogConfig[confirmDialogType].message"
+                  [confirmText]="confirmDialogConfig[confirmDialogType].confirmText"
+                  [cancelText]="confirmDialogConfig[confirmDialogType].cancelText"
+                  [icon]="confirmDialogConfig[confirmDialogType].icon"
+                  (confirm)="onConfirmSave()"
+                  (cancel)="onCancelSave()"
+                ></app-modal-confirm>
               }
             </div>
-            <hr class="objective-separator" />
+          } @else if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')) {
+            <div class="results">
+              <div class="competences-footer-title">Évaluation des compétences</div>
+            </div>
+            <div class="footer-actions">
+              @if (!competencesAllSelected) {
+                <div class="alert-info">
+                  <i class="pi pi-info-circle"></i>
+                  Veuillez évaluer toutes les compétences avant d'enregistrer.
+                </div>
+              }
+              <button class="save-button" (click)="openConfirmDialog('save')" [disabled]="!competencesAllSelected">
+                Enregistrer
+              </button>
+            </div>
+          } @else if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('carrière')) {
+            <div class="results">
+              <div class="competences-footer-title">EVOLUTION DE CARRIÈRE</div>
+            </div>
+            <div class="footer-actions">
+              <button class="save-button" (click)="openConfirmDialog('career')" [disabled]="!careerAllFilled">
+                Enregistrer
+              </button>
+            </div>
+          } @else {
+            <div class="results">
+              <div>
+                Résultat de {{ evaluation?.categories[selectedCategoryIndex].title }} :
+                <strong>
+                  {{ evaluation?.categories[selectedCategoryIndex].category_result || 0 }}/
+                  {{ evaluation?.categories[selectedCategoryIndex].category_max_score || 0 }}
+                </strong>
+                <span
+                  class="appreciation-badge"
+                  [ngClass]="getAppreciationBadgeClass(
+                    evaluation?.categories[selectedCategoryIndex].category_result || 0,
+                    evaluation?.categories[selectedCategoryIndex].category_max_score || 0
+                  )"
+                >
+                  {{ getAppreciation(
+                    evaluation?.categories[selectedCategoryIndex].category_result || 0,
+                    evaluation?.categories[selectedCategoryIndex].category_max_score || 0
+                  ) }}
+                </span>
+              </div>
+              <div>
+                Résultat Global :
+                <strong>
+                  {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }}
+                </strong>
+                <span
+                  class="appreciation-badge"
+                  [ngClass]="getAppreciationBadgeClass(
+                    evaluation?.globalScored || 0,
+                    evaluation?.globalMaxScore || 0
+                  )"
+                >
+                  {{ getAppreciation(
+                    evaluation?.globalScored || 0,
+                    evaluation?.globalMaxScore || 0
+                  ) }}
+                </span>
+              </div>
+            </div>
+            <div class="footer-actions">
+              <button class="save-button" (click)="openConfirmDialog('save')">Enregistrer</button>
+              <button class="recalculate-button" (click)="calculateResults()">Recalculer</button>
+            </div>
           }
-        </div>
-      </ng-container>
-
-      <!-- Résultats en footer -->
-      @if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')) {
-        <div class="evaluation-footer">
-          <div class="results">
-            <div class="competences-footer-title">Évaluation des compétences</div>
-          </div>
-          <div class="footer-actions">
-            <button class="save-button" (click)="saveEvaluation()">Enregistrer</button>
-          </div>
-        </div>
-      } @else {
-        <div class="evaluation-footer">
-          <div class="results">
-            <div>
-              Résultat de {{ evaluation?.categories[selectedCategoryIndex].title }} :
-              <strong>
-                {{ evaluation?.categories[selectedCategoryIndex].category_result || 0 }}/
-                {{ evaluation?.categories[selectedCategoryIndex].category_max_score || 0 }}
-              </strong>
-          
-              <span
-                class="appreciation-badge"
-                [ngClass]="getAppreciationBadgeClass(
-                  evaluation?.categories[selectedCategoryIndex].category_result || 0,
-                  evaluation?.categories[selectedCategoryIndex].category_max_score || 0
-                )"
-              >
-                {{ getAppreciation(
-                  evaluation?.categories[selectedCategoryIndex].category_result || 0,
-                  evaluation?.categories[selectedCategoryIndex].category_max_score || 0
-                ) }}
-              </span>
-            </div>
-          
-            <div>
-              Résultat Global :
-              <strong>
-                {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }} {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }}
-              </strong>
-          
-              <span
-                class="appreciation-badge"
-                [ngClass]="getAppreciationBadgeClass(
-                  evaluation?.globalScored || 0,
-                  evaluation?.globalMaxScore || 0
-                )"
-              >
-                {{ getAppreciation(
-                  evaluation?.globalScored || 0,
-                  evaluation?.globalMaxScore || 0
-                ) }}
-              </span>
-            </div>
-          </div>
-          <div class="footer-actions">
-            <button class="save-button" (click)="saveEvaluation()">Enregistrer</button>
-            <button class="recalculate-button" (click)="calculateResults()">Recalculer</button>
-          </div>
         </div>
       }
 
     </div>
   </div>
 </div>
+
+@if (showConfirmDialog) {
+  <app-modal-confirm
+    [visible]="showConfirmDialog"
+    [title]="confirmDialogConfig[confirmDialogType].title"
+    [message]="confirmDialogConfig[confirmDialogType].message"
+    [confirmText]="confirmDialogConfig[confirmDialogType].confirmText"
+    [cancelText]="confirmDialogConfig[confirmDialogType].cancelText"
+    [icon]="confirmDialogConfig[confirmDialogType].icon"
+    (confirm)="onConfirmSave()"
+    (cancel)="onCancelSave()"
+  ></app-modal-confirm>
+}

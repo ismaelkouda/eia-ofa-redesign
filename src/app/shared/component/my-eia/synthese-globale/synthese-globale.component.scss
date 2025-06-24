@@ -1,0 +1,145 @@
+.fiche-synthese-wrapper .table th,
+.fiche-synthese-wrapper .table td {
+  vertical-align: middle;
+}
+
+.fiche-synthese-wrapper .form-control {
+  font-size: 14px;
+  padding: 0.6rem;
+}
+
+.accordion-group {
+  .accordion-panel {
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+
+    &.open {
+      border-color: #2ecc71;
+
+      .accordion-header {
+        background-color: #e8f8f1;
+        color: #1e7e34;
+
+        i {
+          color: #1e7e34;
+        }
+      }
+    }
+
+    .accordion-header {
+      background-color: #f8f9fa;
+      padding: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+      color: #343a40;
+      border-bottom: 1px solid #dee2e6;
+      transition: background-color 0.3s;
+
+      i {
+        font-size: 1rem;
+        color: #495057;
+        transition: color 0.3s;
+      }
+
+      &:hover {
+        background-color: #e9ecef;
+      }
+    }
+
+    .accordion-body {
+      padding: 1.2rem 1rem;
+      background-color: #ffffff;
+
+      textarea {
+        resize: vertical;
+        min-height: 90px;
+        font-size: 0.95rem;
+
+        &:disabled {
+          background-color: #f5f5f5;
+          color: #6c757d;
+          cursor: not-allowed;
+        }
+      }
+
+      input {
+        font-size: 0.95rem;
+
+        &:disabled {
+          background-color: #f5f5f5;
+          color: #6c757d;
+          cursor: not-allowed;
+        }
+      }
+
+      label {
+        font-weight: 500;
+        margin-bottom: 0.3rem;
+        display: block;
+        color: #495057;
+      }
+
+      .row {
+        margin-top: 1rem;
+      }
+    }
+  }
+}
+
+.custom-textarea {
+  width: 100%;
+  min-height: 80px;
+  border: 1.5px solid #bfc9d1;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #222;
+  transition: border-color 0.2s;
+  resize: vertical;
+}
+.custom-textarea:focus {
+  border-color: #1976d2;
+  outline: none;
+  background: #fff;
+}
+
+.custom-radio {
+  width: 22px;
+  height: 22px;
+  accent-color: #1976d2;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.d-flex.justify-content-end {
+  justify-content: flex-end !important;
+}
+
+label {
+  font-size: 1.08rem;
+  margin-right: 18px;
+  display: flex;
+  align-items: center;
+}
+
+// Optionnel : améliorer l'espacement des radios dans le tableau
+.table input.custom-radio {
+  margin: 0 auto;
+  display: block;
+}
+
+.mobility-row .fw-bold {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+
