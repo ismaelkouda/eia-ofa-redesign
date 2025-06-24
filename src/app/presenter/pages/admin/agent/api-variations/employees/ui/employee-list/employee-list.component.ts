@@ -351,6 +351,25 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.isLoadingStatistics = false;
   }
 
+  getPlannedInterviews(): any[] {
+    return this.employees
+      .filter((emp: any) => emp.isPlanned && emp.planForDate)
+      .map((emp: any, idx: number) => ({
+        id: emp.employeeId || String(idx),
+        date: new Date(emp.planForDate),
+        time: emp.planForDate ? new Date(emp.planForDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+        employee: {
+          matricule: emp.matricule,
+          fullName: emp.fullName,
+          poste: emp.positionString,
+          structure: emp.orgEntity?.fullName || '',
+        },
+        type: 'entretien_annuel',
+        status: 'planifie',
+        location: emp.location || '',
+        notes: emp.notes || '',
+      }));
+  }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();

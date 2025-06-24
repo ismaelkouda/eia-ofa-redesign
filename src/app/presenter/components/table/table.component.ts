@@ -185,4 +185,8 @@ export class TableComponent implements OnChanges, OnInit {
   onCloseDialog(): void {
     this.showDialog = false;
   }
+
+  get plannedAgents(): any[] {
+    return this.data.filter(agent => agent.isPlanned);
+  }
 }

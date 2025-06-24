@@ -63,4 +63,4 @@
   (success)="handlePlanSuccess($event)"
   (error)="handlePlanError($event)"
 />
-<app-calendar-modal [visible]="showCalendarModal" (close)="closeCalendarModal()" />
+<app-calendar-modal [visible]="showCalendarModal" [interviews]="getPlannedInterviews()" (close)="closeCalendarModal()" />

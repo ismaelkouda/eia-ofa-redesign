@@ -83,7 +83,7 @@ import { InterviewEvent, MOCK_CALENDAR_INTERVIEWS } from '@mock/calendar-intervi
 
                 <div class="interview-content">
                   <h4>{{ interview.employee.fullName }}</h4>
-                  <p><strong>Matricule:</strong> {{ interview.employee.matricule }}</p>
+                  <p><strong>Matricule:</strong> {{ interview.id }}</p>
                   <p><strong>Poste:</strong> {{ interview.employee.poste }}</p>
                   <p><strong>Structure:</strong> {{ interview.employee.structure }}</p>
                   @if (interview.location) {
@@ -117,8 +117,7 @@ import { InterviewEvent, MOCK_CALENDAR_INTERVIEWS } from '@mock/calendar-intervi
 export class CalendarModalComponent {
   @Input() visible = false;
   @Output() close = new EventEmitter<void>();
-
-  interviews: InterviewEvent[] = MOCK_CALENDAR_INTERVIEWS;
+  @Input() interviews: InterviewEvent[] = [];
   selectedDate: Date | null = null;
 
   onClose() {

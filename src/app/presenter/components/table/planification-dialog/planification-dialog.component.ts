@@ -10,6 +10,7 @@ import { formatDate } from '@angular/common';
 export class PlanificationDialogComponent implements OnInit {
   @Input() visible = false;
   @Input() date: string = '';
+  @Input() plannedAgents: any[] = [];
   @Output() close = new EventEmitter<void>();
 
   formattedDate = '';
