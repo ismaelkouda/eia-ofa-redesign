@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.57](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.56...dev.0.0.57) (2025-06-24)
+
+
+### Features
+
+* **ui:** hide 'Ligne planifiée' legend on employee details route ([5309937](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/53099376a7637e7ef4b38a065c32ca2b0269b99f))
+
 ### [0.0.56](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.55...dev.0.0.56) (2025-06-24)
 
 
