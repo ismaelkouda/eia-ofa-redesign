@@ -44,7 +44,7 @@ export interface Objectif {
   templateUrl: './objectives-table.component.html',
   styleUrl: './objectives-table.component.scss',
 })
-export class ObjectivesTableComponent implements OnInit {
+export class ObjectivesTableComponent implements OnInit, OnChanges  {
   @Input() title: string = 'Liste de mes objectifs';
   @Input() employee: any;
   @Input() tab: string;
@@ -94,6 +94,20 @@ export class ObjectivesTableComponent implements OnInit {
     this.loadCategories();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['tab'] && !changes['tab'].firstChange) {
+      console.debug('Changement d’onglet détecté →', this.tab);
+      this.loadObjectivesByTab();
+      this.updateTitle();
+    }
+  
+    if (changes['selectedCategory'] && !changes['selectedCategory'].firstChange) {
+      console.debug('Changement de catégorie détecté →', this.selectedCategory);
+      this.loadObjectivesByTab();
+    }
+  }
+  
+
   private updateTitle(): void {
     const titles: Record<string, string> = {
       direction: 'Objectifs de la Direction',
@@ -104,7 +118,6 @@ export class ObjectivesTableComponent implements OnInit {
     this.title = titles[this.tab] || 'Liste de mes objectifs';
   }
   
-  // Charger les informations de l'agent connecté
   private async loadConnectedAgent(): Promise<void> {
     try {
       const user = await this.storageService.getData('user');
@@ -112,7 +125,10 @@ export class ObjectivesTableComponent implements OnInit {
         this.connectedAgent = {
           fullName: `${user.firstName} ${user.lastName}`,
           matricule: user.matricule || user.employeeId || 'Non spécifié',
-          poste: user.poste || user.position || user.role || 'Non spécifié'
+          poste: user.poste || user.position || user.role || 'Non spécifié',
+          orgEntity: user.orgEntity || null,
+          structureCode: user?.orgEntity?.code || user.structureCode || null,
+          organizationnalEntityCode: user?.orgEntity?.code || null,
         };
       }
     } catch (error) {
@@ -120,10 +136,13 @@ export class ObjectivesTableComponent implements OnInit {
       this.connectedAgent = {
         fullName: 'Agent non identifié',
         matricule: 'Non spécifié',
-        poste: 'Non spécifié'
+        poste: 'Non spécifié',
+        structureCode: null,
+        organizationnalEntityCode: null,
       };
     }
   }
+  
 
   private initColumns(): ColumnDefinition[] {
     return [
@@ -358,8 +377,16 @@ export class ObjectivesTableComponent implements OnInit {
       return;
     }
     this.isLoadingObjectives = true;
+    const employeeCode = 
+    this.employee?.employeeId ||
+    this.connectedAgent?.matricule || null;
     const strategicAxisUniqId = this.selectedCategory?.uniqId
-    const organizationnalEntityCode = this.employee?.orgEntity?.code;
+    const organizationnalEntityCode =
+    this.employee?.orgEntity?.code ||
+    this.connectedAgent?.orgEntity?.code ||
+    this.connectedAgent?.structureCode ||
+    this.connectedAgent?.organizationnalEntityCode ||
+    null;
     const payload = { strategicAxisUniqId, organizationnalEntityCode };
     if (this.tab === 'direction') {
       this.apiVariations.getMyDirection(payload).subscribe(data => {
@@ -384,6 +411,21 @@ export class ObjectivesTableComponent implements OnInit {
         this.isLoadingObjectives = false;
       });
     } else if (this.tab === 'me' || this.tab === 'api') {
+      this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode).subscribe(data => {
+        const arr = Array.isArray(data?.data)
+        ? data.data
+        : Array.isArray(data)
+          ? data
+          : [];
+        this.objectives = arr.map((item: any) => ({
+          ...item,
+          actions: this.actionResolver.getObjectiveActions(item, this),
+        }));
+        this.convertObjectivesForPdf();
+        this.updateActionButtons();
+        this.isLoadingObjectives = false;
+      });
+    }  else if (this.tab === 'sir') {
       this.apiVariations.getAll(strategicAxisUniqId).subscribe(data => {
         const arr = Array.isArray(data?.data)
         ? data.data

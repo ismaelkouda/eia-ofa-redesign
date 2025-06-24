@@ -21,7 +21,10 @@
           </li>
         }
       </ul>
-      <app-objectives-table [title]="'Liste des ' + getSelectedTabLabel()"></app-objectives-table>
+      <app-objectives-table
+        [tab]="selectedTab"
+        [title]="'Liste des ' + getSelectedTabLabel()"
+      ></app-objectives-table>    
     </div>
   </div>
 </div>
