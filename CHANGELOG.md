@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.56](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.55...dev.0.0.56) (2025-06-24)
+
+
+### Features
+
+* **objectives:** implement POST myObjective API integration ([970ef13](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/970ef132d30f914ff0ccb94475f7a0ada741ad15))
+
+
+### Bug Fixes
+
+* **employee-details:** robust async category loading and null safety ([19eb473](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/19eb473da4425d5ff0b5fe7e26e91a1d41b00094))
+
 ### [0.0.55](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.54...dev.0.0.55) (2025-06-23)
 
 
