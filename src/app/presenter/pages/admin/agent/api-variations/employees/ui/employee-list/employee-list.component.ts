@@ -9,7 +9,7 @@ import { ActionButton, ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { FilterItem } from '@core/interfaces/filter';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 import { PlanificationModalComponent } from '@components/table/planification-modal/planification-modal.component';
 import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
@@ -20,6 +20,7 @@ import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/a
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
 import { MenuItem } from 'primeng/api';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-employee-list',
@@ -73,12 +74,17 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   showCalendarModal = false;
   isLoadingObjectives = false;
   isLoadingStatistics = true;
+  employee: any;
+
   constructor(
     private title: Title,
     private route: ActivatedRoute,
-    private exportService: ExportService, private apiVariations: ApiVariationsUseCases,
+    private exportService: ExportService,
+    private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
     private notificationService: NotificationService,
+    private router: Router,
+    private modalService: NgbModal,
   ) {
     this.title.setTitle(
       "Mes N-1 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
@@ -344,6 +350,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     ];
     this.isLoadingStatistics = false;
   }
+
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();

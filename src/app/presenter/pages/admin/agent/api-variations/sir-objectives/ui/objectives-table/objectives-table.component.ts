@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Injector } from '@angular/core';
+import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges } from '@angular/core';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
@@ -47,7 +47,9 @@ export interface Objectif {
 export class ObjectivesTableComponent implements OnInit {
   @Input() title: string = 'Liste de mes objectifs';
   @Input() employee: any;
-  objectives: any = [];
+  @Input() tab: string;
+  @Input() selectedCategory: any;
+  objectives: any[] = [];
   pdfObjectives: any[] = [];
   columns: ColumnDefinition[] = [];
   globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
@@ -64,11 +66,11 @@ export class ObjectivesTableComponent implements OnInit {
 
   selectedObjective: Objectif | null = null;
   showJournalModal: boolean = false;
-  selectedCategory: any;
   isLoadingObjectives = false;
   loadingObjectiveCode: string | null = null;
   loadingJournalCode: string | null = null;
   isLoadingCategories = false;
+  initialCategorySet = false;
 
   
   // Agent connecté
@@ -82,18 +84,26 @@ export class ObjectivesTableComponent implements OnInit {
     private storageService: StorageService,
     private injector: Injector,
     private pdfFicheService: PdfFicheService
-  ) {}
+  ) {
+  }
 
   async ngOnInit(): Promise<void> {
-    // Récupérer les informations de l'agent connecté
     await this.loadConnectedAgent();
-    
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
-    this.selectCategory(this.selectedCategory);
     this.loadCategories();
   }
 
+  private updateTitle(): void {
+    const titles: Record<string, string> = {
+      direction: 'Objectifs de la Direction',
+      structure: 'Objectifs de la Structure',
+      me: 'Mes Objectifs',
+      api: 'Objectifs API',
+    };
+    this.title = titles[this.tab] || 'Liste de mes objectifs';
+  }
+  
   // Charger les informations de l'agent connecté
   private async loadConnectedAgent(): Promise<void> {
     try {
@@ -133,8 +143,10 @@ export class ObjectivesTableComponent implements OnInit {
 
   selectCategory(category: any): void {
     this.selectedCategory = category;
-    this.loadObjectivesByCategory();
+    this.loadObjectivesByTab(); 
+    this.updateTitle();         
   }
+  
 
   loadCategories(): void {
     this.isLoadingCategories = true;
@@ -144,8 +156,9 @@ export class ObjectivesTableComponent implements OnInit {
         this.isLoadingCategories = false;
         if (this.categories.length > 0) {
           this.selectedCategory = this.categories[0];
-          this.selectCategory(this.selectedCategory);
-        }
+          this.updateTitle();              
+          this.loadObjectivesByTab();   
+        }      
       },
       error: () => {
         this.categories = [];
@@ -156,8 +169,9 @@ export class ObjectivesTableComponent implements OnInit {
 
   onCurrentPageChanged(page: number): void {
     this.data.currentPage = page;
-    this.loadObjectivesByCategory();
+    this.loadObjectivesByTab();
   }
+  
 
   loadObjectivesByCategory(): void {
     if (!this.selectedCategory) return;
@@ -266,7 +280,6 @@ export class ObjectivesTableComponent implements OnInit {
     this.loadingJournalCode = row.objectiveCode;
     this.updateObjectiveActions(row.objectiveCode);
     
-    // Simuler un délai pour l'ouverture du modal (vous pouvez ajuster selon vos besoins)
     setTimeout(() => {
       this.selectedObjective = row;
       this.showJournalModal = true;
@@ -314,7 +327,6 @@ export class ObjectivesTableComponent implements OnInit {
     ];
   }
 
-  // Méthode pour mettre à jour les boutons d'action
   private updateActionButtons(): void {
     this.actionButtons = this.initActionButtons();
   }
@@ -325,19 +337,70 @@ export class ObjectivesTableComponent implements OnInit {
         this.createNewObjective();
         break;
       case 'refresh':
-        this.loadObjectivesByCategory();
+        this.loadObjectivesByTab();
         break;
       case 'export-xls':
         this.exportService.exportToExcel(this.objectives, this.columns, 'Liste des objectifs');
         break;
       case 'download-fiche':
-        // Vérifier si le bouton est désactivé
         if (this.objectives.length > 0) {
           this.togglePdfGenerator();
         }
         break;
       case 'export':
         break;
+    }
+  }
+
+  loadObjectivesByTab(): void {
+    if (!this.selectedCategory || !this.tab) {
+      console.warn('loadObjectivesByTab() bloqué : category ou tab non défini');
+      return;
+    }
+    this.isLoadingObjectives = true;
+    const strategicAxisUniqId = this.selectedCategory?.uniqId
+    const organizationnalEntityCode = this.employee?.orgEntity?.code;
+    const payload = { strategicAxisUniqId, organizationnalEntityCode };
+    if (this.tab === 'direction') {
+      this.apiVariations.getMyDirection(payload).subscribe(data => {
+        const arr: any[] = Array.isArray(data) ? data : (data && (data as any).data) ? (data as any).data : [];
+        this.objectives = arr.map((item: any) => ({
+          ...item,
+          actions: this.actionResolver.getObjectiveActions(item, this),
+        }));
+        this.convertObjectivesForPdf();
+        this.updateActionButtons();
+        this.isLoadingObjectives = false;
+      });
+    } else if (this.tab === 'structure') {
+      this.apiVariations.getMyStructure(payload).subscribe(data => {
+        const arr: any[] = Array.isArray(data) ? data : (data && (data as any).data) ? (data as any).data : [];
+        this.objectives = arr.map((item: any) => ({
+          ...item,
+          actions: this.actionResolver.getObjectiveActions(item, this),
+        }));
+        this.convertObjectivesForPdf();
+        this.updateActionButtons();
+        this.isLoadingObjectives = false;
+      });
+    } else if (this.tab === 'me' || this.tab === 'api') {
+      this.apiVariations.getAll(strategicAxisUniqId).subscribe(data => {
+        const arr = Array.isArray(data?.data)
+        ? data.data
+        : Array.isArray(data)
+          ? data
+          : [];
+        this.objectives = arr.map((item: any) => ({
+          ...item,
+          actions: this.actionResolver.getObjectiveActions(item, this),
+        }));
+        this.convertObjectivesForPdf();
+        this.updateActionButtons();
+        this.isLoadingObjectives = false;
+      });
+    } else {
+      console.warn('Aucune API appelée : valeur inattendue pour tab =', this.tab);
+      this.isLoadingObjectives = false;
     }
   }
 }

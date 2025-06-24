@@ -35,15 +35,17 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_COLLABORATORS}?page=${page}`);
   }
 
-  getMyDirection(): Observable<ApiVariation[]> {
-    return this.http.get<ApiVariation[]>(
+  getMyDirection(data: any): Observable<ApiVariation[]> {
+    return this.http.post<ApiVariation[]>(
       `${this.baseUrl}${ApiVariationsEndpoints.GET_MY_DIRECTION}`,
+      data
     );
   }
 
-  getMyStructure(): Observable<ApiVariation[]> {
-    return this.http.get<ApiVariation[]>(
+  getMyStructure(data: any): Observable<ApiVariation[]> {
+    return this.http.post<ApiVariation[]>(
       `${this.baseUrl}${ApiVariationsEndpoints.GET_MY_STRUCTURE}`,
+      data
     );
   }
 
@@ -84,6 +86,13 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.SCHEDULE_API}`, {
       apiNumber,
       planForDate
+    });
+  }
+
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_OBJECTIVES}`, {
+      strategicAxisUniqId,
+      employeeId,
     });
   }
 }

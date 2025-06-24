@@ -7,8 +7,8 @@ export interface ApiVariationsRepository {
   getAllN2(page: number): Observable<any>;
   getAllCollaborators(page: number): Observable<any>;
   getAll(data: any): Observable<ApiVariation[]>;
-  getMyDirection(): Observable<ApiVariation[]>;
-  getMyStructure(): Observable<ApiVariation[]>;
+  getMyDirection(data: any): Observable<ApiVariation[]>;
+  getMyStructure(data: any): Observable<ApiVariation[]>;
   getMyAPI(): Observable<ApiVariation[]>;
   findOne(code: string): Observable<ApiVariation>;
   enable(code: string): Observable<void>;
@@ -16,4 +16,5 @@ export interface ApiVariationsRepository {
   create(payload: FormData): Observable<ApiVariation>;
   update(code: string, payload: Partial<ApiVariation>): Observable<ApiVariation>;
   scheduleAPI(apiNumber: string, planForDate: string): Observable<any>;
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string): Observable<any>;
 }

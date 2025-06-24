@@ -1,16 +1,23 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
 import { Location } from '@angular/common';
-import { MOCK_N1_EVALUATIONS, N1Evaluation } from '@mock/n1-evaluations.mock';
 import { StatisticsCardsComponent } from '@components/statistics-cards/statistics-cards.component';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { StorageService } from '@core/services/storage.service';
 
 @Component({
   selector: 'app-employee-details',
   standalone: true,
   imports: [
-    ObjectivesTableComponent, 
+    ObjectivesTableComponent,
     StatisticsCardsComponent
+  ],
+  providers: [
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
   ],
   templateUrl: './employee-details.component.html',
   styleUrl: './employee-details.component.scss',
@@ -23,65 +30,98 @@ export class EmployeeDetailsComponent implements OnInit {
   ];
   selectedMainTab = 'me';
 
-  public categories = [
-    { id: '1', libelle: 'HS3SQE' },
-    { id: '2', libelle: 'TECHNIQUE' },
-    { id: '3', libelle: 'COMMERCIAL' },
-    { id: '4', libelle: 'FINANCES' },
-    { id: '5', libelle: 'OBJECTIF(S) OPERATIONNELS LIES AUX POSTES' },
-    { id: '6', libelle: 'MANAGEMENT' },
-  ];
-  selectedCategory: any = 1;
+  public categories: any[] = [];
+  selectedCategory: any = null;
   objectifs: any[] = [];
-  employee!: N1Evaluation | undefined;
+  employee: any;
+  connectedUser: any;
+  isLoadingCategories = false;
   
   constructor(
-    private route: ActivatedRoute,
+    private router: Router,
     private location: Location,
-  ) {}
+    private apiVariations: ApiVariationsUseCases,
+    private storageService: StorageService,
+  ) {
+    const navigation = this.router.getCurrentNavigation();
+    this.employee = navigation?.extras?.state?.['employee'] || (localStorage.getItem('employee') && JSON.parse(localStorage.getItem('employee')!));
+    if (this.employee) {
+      localStorage.setItem('employee', JSON.stringify(this.employee));
+    } 
+   }
 
-  ngOnInit(): void {
-    const matricule = this.route.snapshot.paramMap.get('matricule');
-    if (matricule) {
-      this.employee = MOCK_N1_EVALUATIONS.find((emp) => emp.matricule === matricule);
+  async ngOnInit(): Promise<void> {
+    this.connectedUser = await this.storageService.getData('user');
+    if (this.employee) {
+      this.loadCategories();
     }
-    this.selectedCategory = this.categories[0];
-    this.selectCategory(this.selectedCategory);
-    console.info(this.employee);
+  }
+
+  loadCategories(): void {
+    this.isLoadingCategories = true;
+    this.apiVariations.getAllStrategicAxis().subscribe({
+      next: (response) => {
+        this.categories = response.data || [];
+        this.isLoadingCategories = false;
+        if (this.categories.length > 0) {
+          this.selectedCategory = this.categories[0];
+          this.loadObjectives();
+        }
+      },
+      error: () => {
+        this.categories = [];
+        this.isLoadingCategories = false;
+      },
+    });
   }
 
   selectMainTab(key: string): void {
     this.selectedMainTab = key;
-    if (key === 'me') {
-      this.selectCategory(this.selectedCategory);
-    }
+    this.loadObjectives();
   }
 
   selectCategory(category: any): void {
-    this.selectedCategory = category;
-    this.loadObjectifsByCategory(category.id);
+    this.selectedCategory = { ...category };
+    this.loadObjectives();
   }
 
   goBack(): void {
     this.location.back();
   }
 
-  loadObjectifsByCategory(categoryId: string): void {
-    this.objectifs = [
-      {
-        id: 'obj1',
-        name: 'Améliorer la qualité des rapports',
-        description: 'Objectif lié à la catégorie ' + categoryId,
-        deadline: `15/05/2025`,
-        status: 'En cours',
-      },
-      {
-        id: 'obj2',
-        name: 'Réduire les délais de traitement',
-        description: 'Autre objectif pour la catégorie ' + categoryId,
-        deadline: `15/05/2025`,
-        status: 'En cours',
-      },
-    ];
+  loadObjectives(): void {
+    if (!this.selectedCategory?.uniqId) return;
+    
+    const strategicAxisUniqId = this.selectedCategory.uniqId;
+    const orgEntityCode = this.getOrgEntityCode();
+
+    if (!strategicAxisUniqId || !orgEntityCode) return;
+
+    const payload = { strategicAxisUniqId, organizationnalEntityCode: orgEntityCode };
+
+    switch (this.selectedMainTab) {
+      case 'direction':
+        this.apiVariations.getMyDirection(payload).subscribe(data => this.objectifs = data);
+        break;
+      case 'structure':
+        this.apiVariations.getMyStructure(payload).subscribe(data => this.objectifs = data);
+        break;
+      case 'me':
+        this.apiVariations.getMyObjectives(strategicAxisUniqId, this.employee.matricule).subscribe(data => {
+          this.objectifs = data;
+        });
+        break;
+    }
+  }
+
+  private getOrgEntityCode(): string | null {
+    if (this.isMeView()) {
+      return this.connectedUser?.orgEntity?.code || null;
+    }
+    return this.employee?.orgEntity?.code || null;
+  }
+
+  private isMeView(): boolean {
+    return this.employee?.matricule === this.connectedUser?.matricule;
   }
 }

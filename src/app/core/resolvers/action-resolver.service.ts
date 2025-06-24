@@ -22,9 +22,17 @@ export class ActionResolverService {
       icon: 'pi pi-eye',
       tooltipLabel: 'Visualiser',
       styleClass: `p-button-dark mr-10 ${baseClass}`,
-      callback: () =>
-        context?.route &&
-        this.router.navigate(['details', row.employeeId], { relativeTo: context.route }),
+      callback: () => {
+        if (row) {
+          localStorage.setItem('employee', JSON.stringify(row));
+        }
+        if (context?.route) {
+          this.router.navigate(
+            ['details', row.employeeId],
+            { relativeTo: context.route, state: { employee: row } }
+          );
+        }
+      },
     };
 
     const edit: TableActionButton = {

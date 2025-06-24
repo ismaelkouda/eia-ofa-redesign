@@ -39,12 +39,12 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.scheduleAPI(apiNumber, planForDate);
   }
 
-  getMyDirection(): Observable<ApiVariation[]> {
-    return this.apiVariationRepo.getMyDirection();
+  getMyDirection(data: any): Observable<ApiVariation[]> {
+    return this.apiVariationRepo.getMyDirection(data);
   }
 
-  getMyStructure(): Observable<ApiVariation[]> {
-    return this.apiVariationRepo.getMyStructure();
+  getMyStructure(data: any): Observable<ApiVariation[]> {
+    return this.apiVariationRepo.getMyStructure(data);
   }
 
   getMyAPI(): Observable<ApiVariation[]> {
@@ -69,5 +69,9 @@ export class ApiVariationsUseCases {
 
   update(code: string, payload: Partial<ApiVariation>): Observable<ApiVariation> {
     return this.apiVariationRepo.update(code, payload);
+  }
+
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string): Observable<any> {
+    return this.apiVariationRepo.getMyObjectives(strategicAxisUniqId, employeeId);
   }
 }
