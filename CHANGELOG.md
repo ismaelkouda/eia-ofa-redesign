@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.58](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.57...dev.0.0.58) (2025-06-24)
+
+
+### Features
+
+* **calendar:** use dynamic planned employees in calendar modal for N-1 ([9ff4414](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9ff441403640b8481f80eb2d7d4fbfa57f5949b4))
+
 ### [0.0.57](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.56...dev.0.0.57) (2025-06-24)
 
 
