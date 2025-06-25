@@ -123,8 +123,9 @@
               <button class="save-button" (click)="openConfirmDialog('synthese')">
                 Enregistrer
               </button>
-              <button class="export-button" (click)="exportSynthesePdf()">
-                <i class="pi pi-upload"></i> Exporter
+              <button class="export-button" (click)="exportSynthesePdf()" [disabled]="isExportingPdf">
+                <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-upload'"></i> 
+                {{ isExportingPdf ? 'Génération...' : 'Exporter' }}
               </button>
               <button class="recalculate-button" (click)="calculateSyntheseGlobale()">
                 <i class="pi pi-calculator"></i> Recalculer
@@ -235,7 +236,7 @@
   <div class="pdf-loader-overlay">
     <div class="pdf-loader-modal">
       <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem;"></i>
-      <div>Téléchargement du PDF en cours...</div>
+      <div>Génération en cours...</div>
     </div>
   </div>
 }

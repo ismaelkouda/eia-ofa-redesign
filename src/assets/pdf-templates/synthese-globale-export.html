@@ -1,111 +1,572 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entretien Individuel Annuel</title>
   <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; color: #222; }
-    .header { display: flex; align-items: center; margin-bottom: 18px; }
-    .header-logo { width: 90px; }
-    .header-title { flex: 1; text-align: center; }
-    .header-title h1 { color: #1976d2; font-size: 1.6rem; margin: 0; }
-    .header-title .subtitle { color: #888; font-size: 1rem; }
-    .info-table { width: 100%; border-radius: 8px; border: 1px solid #e0e0e0; margin-bottom: 18px; }
-    .info-table td { padding: 6px 10px; }
-    .section-title { background: #e3f0fa; color: #1976d2; font-weight: bold; padding: 8px; border-radius: 6px 6px 0 0; }
-    .main-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
-    .main-table th, .main-table td { border: 1px solid #bfc9d1; padding: 8px; }
-    .checkbox { font-size: 1.2em; color: #1976d2; }
-    .signature-box { border: 1px solid #bfc9d1; border-radius: 6px; padding: 10px; margin-top: 10px; }
-    .value { color: #1976d2; font-weight: 500; }
-    .comment { margin-bottom: 10px; }
-    .watermark { position: fixed; top: 40%; left: 30%; opacity: 0.07; font-size: 5rem; color: #1976d2; pointer-events: none; z-index: 0; }
-    .mobility-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
-    .mobility-table th, .mobility-table td { border: 1px solid #bfc9d1; padding: 8px; text-align: center; }
+    @page {
+      size: A4;
+      margin: 20mm;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Arial', 'Helvetica', sans-serif;
+      font-size: 10pt;
+      line-height: 1.3;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      background: white;
+      overflow-x: hidden;
+    }
+    
+    .document-container {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      background: white;
+      padding: 15px;
+      min-height: auto;
+      box-sizing: border-box;
+    }
+    
+    /* En-tête */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid #39B54A;
+    }
+    
+    .header-logo {
+      width: 100px;
+      height: auto;
+      flex-shrink: 0;
+    }
+    
+    .header-content {
+      flex: 1;
+      text-align: center;
+      padding: 0 15px;
+    }
+    
+    .header-title {
+      color: #39B54A;
+      font-size: 16pt;
+      font-weight: bold;
+      margin: 0 0 4px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .header-subtitle {
+      color: #666;
+      font-size: 9pt;
+      font-style: italic;
+      margin: 0;
+    }
+    
+    /* Informations générales */
+    .info-section {
+      margin-bottom: 15px;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 6px;
+      border-left: 4px solid #39B54A;
+    }
+    
+    .info-row {
+      display: flex;
+      align-items: center;
+      min-height: 20px;
+    }
+    
+    .info-label {
+      font-weight: bold;
+      color: #555;
+      min-width: 95px;
+      margin-right: 8px;
+      font-size: 9pt;
+    }
+    
+    .info-value {
+      color: #39B54A;
+      font-weight: 600;
+      flex: 1;
+      font-size: 9pt;
+    }
+    
+    /* Sections */
+    .section {
+      margin-bottom: 15px;
+      break-inside: avoid;
+    }
+    
+    .section-title {
+      background: #39B54A;
+      color: white;
+      font-weight: bold;
+      font-size: 10pt;
+      padding: 6px 12px;
+      margin: 0 0 2px 0;
+      border-radius: 4px 4px 0 0;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    
+    /* Tableaux */
+    .table-container {
+      border: 1px solid #ddd;
+      border-radius: 0 0 4px 4px;
+      overflow: hidden;
+      background: white;
+    }
+    
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    
+    .data-table th {
+      background: #f1f3f4;
+      color: #333;
+      font-weight: bold;
+      font-size: 9pt;
+      padding: 8px 6px;
+      text-align: center;
+      border-bottom: 2px solid #ddd;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+    
+    .data-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+      font-size: 9pt;
+    }
+    
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .data-table tr:nth-child(even) {
+      background: #fafafa;
+    }
+    
+    /* Notes de synthèse */
+    .scores-table td {
+      text-align: center;
+      font-size: 12pt;
+      font-weight: bold;
+      color: #39B54A;
+      padding: 10px;
+    }
+    
+    /* Évaluations */
+    .evaluation-table td:first-child {
+      width: 60%;
+      font-size: 8pt;
+      line-height: 1.2;
+    }
+    
+    .evaluation-table td:nth-child(2) {
+      width: 25%;
+      text-align: center;
+      font-weight: bold;
+      font-size: 8pt;
+    }
+    
+    .evaluation-table td:last-child {
+      width: 15%;
+      text-align: center;
+    }
+    
+    /* Cases à cocher */
+    .checkbox {
+      font-size: 14pt;
+      color: #39B54A;
+      font-weight: bold;
+    }
+    
+    .checkbox.checked::before {
+      content: "✓";
+    }
+    
+    .checkbox.unchecked::before {
+      content: "☐";
+    }
+    
+    .mobility-checkbox.checked::before {
+      content: "✓";
+      color: white;
+    }
+    
+    .mobility-checkbox.unchecked::before {
+      content: "☐";
+      color: white;
+    }
+    
+    /* Mobilité - disposition en ligne */
+    .mobility-section {
+      background: #39B54A;
+      color: white;
+      font-weight: bold;
+      font-size: 10pt;
+      padding: 6px 12px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .mobility-title {
+      margin: 0;
+    }
+    
+    .mobility-choices {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .mobility-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: white;
+    }
+    
+    .mobility-label {
+      font-weight: bold;
+      font-size: 9pt;
+      text-transform: uppercase;
+    }
+    
+    .mobility-checkbox {
+      font-size: 14pt;
+      color: white;
+      font-weight: bold;
+    }
+    
+    /* Commentaires */
+    .comment-section {
+      background: #f8f9fa;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      border-left: 3px solid #39B54A;
+    }
+    
+    .comment-label {
+      font-weight: bold;
+      color: #39B54A;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 8pt;
+      text-transform: uppercase;
+    }
+    
+    .comment-content {
+      color: #555;
+      line-height: 1.3;
+      min-height: 25px;
+      padding: 5px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      font-size: 8pt;
+    }
+    
+    .signature-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 7pt;
+    }
+    
+    .signature-date {
+      font-weight: bold;
+      color: #666;
+    }
+    
+    .signature-name {
+      font-weight: bold;
+      color: #39B54A;
+    }
+    
+    /* Pied de page */
+    .footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 2px solid #39B54A;
+      text-align: center;
+      color: #666;
+      font-size: 8pt;
+      font-style: italic;
+      font-weight: 500;
+    }
+    
+    /* Styles responsives pour applications */
+    @media screen and (max-width: 768px) {
+      .document-container {
+        padding: 10px;
+      }
+      
+      .header-title {
+        font-size: 14pt;
+      }
+      
+      .info-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      
+      .data-table th,
+      .data-table td {
+        padding: 4px;
+        font-size: 8pt;
+      }
+      
+      .footer {
+        font-size: 7pt;
+      }
+    }
+    
+    /* Optimisation pour conteneurs avec hauteur fixe */
+    .compact-view {
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+    
+    .compact-view .document-container {
+      padding: 10px;
+    }
+    
+    .compact-view .section {
+      margin-bottom: 12px;
+    }
+    
+    .compact-view .info-section {
+      margin-bottom: 12px;
+    }
+    
+    .compact-view .footer {
+      margin-top: 10px;
+      padding-top: 6px;
+    }
+    
+    /* Impression */
+    @media print {
+      body {
+        font-size: 10pt;
+      }
+      
+      .document-container {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+      }
+      
+      .section {
+        break-inside: avoid;
+      }
+      
+      .header {
+        break-after: avoid;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <img src="assets/images/logo/logo_sir.gif" class="header-logo" />
-    <div class="header-title">
-      <h1>ENTRETIEN INDIVIDUEL ANNUEL</h1>
-      <div class="subtitle">Une copie de ce document doit être conservée par le salarié</div>
+  <div class="document-container">
+    <!-- En-tête -->
+    <div class="header">
+      <img src="assets/images/logo/logo_sir.gif" class="header-logo" alt="Logo SIR" />
+      <div class="header-content">
+        <h1 class="header-title">Entretien Individuel Annuel</h1>
+        <p class="header-subtitle">Une copie de ce document doit être conservée par le salarié</p>
+      </div>
+    </div>
+
+    <!-- Informations générales -->
+    <div class="info-section">
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Nom :</span>
+          <span class="info-value">{{last_name}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Prénoms :</span>
+          <span class="info-value">{{first_name}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Matricule :</span>
+          <span class="info-value">{{matricule}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Structure :</span>
+          <span class="info-value">{{structure}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Poste :</span>
+          <span class="info-value">{{poste}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Catégorie :</span>
+          <span class="info-value">{{categorie}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Ancienneté Poste :</span>
+          <span class="info-value">{{anciennete_poste}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Ancienneté Catégorie :</span>
+          <span class="info-value">{{anciennete_categorie}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Synthèse des notes -->
+    <div class="section">
+      <div class="section-title">Synthèse des notes</div>
+      <div class="table-container">
+        <table class="data-table scores-table">
+          <thead>
+            <tr>
+              <th>Compétences</th>
+              <th>Performances</th>
+              <th>Appréciation Globale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{note_competences}}</td>
+              <td>{{note_performances}}</td>
+              <td>{{note_globale}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Contribution -->
+    <div class="section">
+      <div class="section-title">Contribution par rapport aux missions et objectifs fixés</div>
+      <div class="table-container">
+        <table class="data-table evaluation-table">
+          <thead>
+            <tr>
+              <th>Libellé</th>
+              <th>Appréciation</th>
+              <th>Choix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vont très largement au-delà des objectifs fixés et des missions confiées.</td>
+              <td>Exceptionnelle</td>
+              <td><span class="checkbox {{appreciation_exceptionnelle}}"></span></td>
+            </tr>
+            <tr>
+              <td>Vont au-delà des objectifs fixés et des missions confiées.</td>
+              <td>Significative</td>
+              <td><span class="checkbox {{appreciation_significative}}"></span></td>
+            </tr>
+            <tr>
+              <td>Répondent pleinement à tous les objectifs fixés et aux missions confiées.</td>
+              <td>Normale / Conforme</td>
+              <td><span class="checkbox {{appreciation_normale}}"></span></td>
+            </tr>
+            <tr>
+              <td>Répondent partiellement aux objectifs fixés et aux missions confiées.</td>
+              <td>Insuffisante</td>
+              <td><span class="checkbox {{appreciation_insuffisante}}"></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Proposition de mobilité -->
+    <div class="mobility-section">
+      <div class="mobility-title">Proposition pour une mobilité</div>
+      <div class="mobility-choices">
+        <div class="mobility-option">
+          <span class="mobility-label">OUI</span>
+          <span class="mobility-checkbox {{mobilite_oui}}"></span>
+        </div>
+        <div class="mobility-option">
+          <span class="mobility-label">NON</span>
+          <span class="mobility-checkbox {{mobilite_non}}"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Commentaires -->
+    <div class="section">
+      <div class="section-title">Commentaires</div>
+      
+      <div class="comment-section">
+        <span class="comment-label">Commentaire mobilité :</span>
+        <div class="comment-content">{{commentaire_mobilite}}</div>
+      </div>
+
+      <div class="comment-section">
+        <span class="comment-label">Indicateur ou commentaire lié à la contribution :</span>
+        <div class="comment-content">{{commentaire_contribution}}</div>
+      </div>
+
+      <div class="comment-section">
+        <span class="comment-label">Commentaire Hiérarchie (N+1) :</span>
+        <div class="comment-content">{{commentaire_n1}}</div>
+        <div class="signature-row">
+          <span class="signature-date">Date : {{date_n1}}</span>
+          <span class="signature-name">Nom & Signature : {{signature_n1}}</span>
+        </div>
+      </div>
+
+      <div class="comment-section">
+        <span class="comment-label">Commentaire Agent :</span>
+        <div class="comment-content">{{commentaire_agent}}</div>
+        <div class="signature-row">
+          <span class="signature-date">Date : {{date_agent}}</span>
+          <span class="signature-name">Nom & Signature : {{signature_agent}}</span>
+        </div>
+      </div>
+
+      <div class="comment-section">
+        <span class="comment-label">Commentaire Hiérarchie (N+2) :</span>
+        <div class="comment-content">{{commentaire_n2}}</div>
+        <div class="signature-row">
+          <span class="signature-date">Date : {{date_n2}}</span>
+          <span class="signature-name">Nom & Signature : {{signature_n2}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pied de page -->
+    <div class="footer">
+      <p>Société Ivoirienne de Raffinage (SIR) - Document confidentiel</p>
     </div>
   </div>
-  <table class="info-table">
-    <tr>
-      <td><b>Nom :</b> <span class="value">{{last_name}}</span></td>
-      <td><b>Prénoms :</b> <span class="value">{{first_name}}</span></td>
-      <td><b>Matricule :</b> <span class="value">{{matricule}}</span></td>
-      <td><b>Structure :</b> <span class="value">{{structure}}</span></td>
-    </tr>
-    <tr>
-      <td><b>Poste :</b> <span class="value">{{poste}}</span></td>
-      <td><b>Catégorie :</b> <span class="value">{{categorie}}</span></td>
-      <td><b>Ancienneté Poste :</b> <span class="value">{{anciennete_poste}}</span></td>
-      <td><b>Ancienneté Catégorie :</b> <span class="value">{{anciennete_categorie}}</span></td>
-    </tr>
-  </table>
-  <div class="section-title">Synthèse des notes</div>
-  <table class="main-table">
-    <tr>
-      <th>Compétences</th>
-      <th>Performances</th>
-      <th>Appréciation Globale</th>
-    </tr>
-    <tr>
-      <td class="value">{{note_competences}}</td>
-      <td class="value">{{note_performances}}</td>
-      <td class="value">{{note_globale}}</td>
-    </tr>
-  </table>
-  <div class="section-title">Contribution par rapport aux missions et objectifs fixés</div>
-  <table class="main-table">
-    <tr>
-      <th>Libellé</th>
-      <th>Appréciation</th>
-      <th>Choix</th>
-    </tr>
-    <tr>
-      <td>Vont très largement au-delà des objectifs fixés et des missions confiées.</td>
-      <td>Exceptionnelle</td>
-      <td class="checkbox">{{appreciation_exceptionnelle}}</td>
-    </tr>
-    <tr>
-      <td>Vont au-delà des objectifs fixés et des missions confiées.</td>
-      <td>Significative</td>
-      <td class="checkbox">{{appreciation_significative}}</td>
-    </tr>
-    <tr>
-      <td>Répondent pleinement à tous les objectifs fixés et aux missions confiées.</td>
-      <td>Normale / Conforme</td>
-      <td class="checkbox">{{appreciation_normale}}</td>
-    </tr>
-    <tr>
-      <td>Répondent partiellement aux objectifs fixés et aux missions confiées.</td>
-      <td>Insuffisante</td>
-      <td class="checkbox">{{appreciation_insuffisante}}</td>
-    </tr>
-  </table>
-  <div class="section-title">Proposition pour une mobilité</div>
-  <table class="mobility-table">
-    <tr>
-      <th>OUI</th>
-      <th>NON</th>
-    </tr>
-    <tr>
-      <td class="checkbox">{{mobilite_oui}}</td>
-      <td class="checkbox">{{mobilite_non}}</td>
-    </tr>
-  </table>
-  <div class="comment"><b>Commentaire mobilité :</b> {{commentaire_mobilite}}</div>
-  <div class="comment"><b>Indicateur ou commentaire lié à la contribution exceptionnelle ou insuffisante :</b> {{commentaire_contribution}}</div>
-  <div class="section-title">Commentaires</div>
-  <div class="comment"><b>Commentaire Hiérarchie (N+1) :</b> {{commentaire_n1}}</div>
-  <div class="comment"><b>Date N+1 :</b> {{date_n1}} <b>Nom & Signature N+1 :</b> {{signature_n1}}</div>
-  <div class="comment"><b>Commentaire Agent :</b> {{commentaire_agent}}</div>
-  <div class="comment"><b>Date Agent :</b> {{date_agent}} <b>Nom & Signature Agent :</b> {{signature_agent}}</div>
-  <div class="comment"><b>Commentaire Hiérarchie (N+2) :</b> {{commentaire_n2}}</div>
-  <div class="comment"><b>Date N+2 :</b> {{date_n2}} <b>Nom & Signature N+2 :</b> {{signature_n2}}</div>
-  <div class="watermark">SIR</div>
 </body>
-</html> 
+</html>
