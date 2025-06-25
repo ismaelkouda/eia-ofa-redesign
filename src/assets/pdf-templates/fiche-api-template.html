@@ -7,7 +7,7 @@
     <style>
         @page {
             size: A4;
-            margin: 10mm;
+            margin: 0;
         }
         
         * {
@@ -17,395 +17,482 @@
         }
         
         body {
-            font-family: 'Arial', sans-serif;
-            font-size: 10px;
-            line-height: 1.3;
-            color: #333;
-            background: #fff;
-            padding: 0;
-            margin: 0;
-        }
-        
-        .container {
+            font-size: 12px;
+            line-height: 1.4;
+            color: #1a1a1a;
+            background: #ffffff;
             width: 210mm;
             min-height: 297mm;
             margin: 0 auto;
-            background: white;
-            padding: 10mm;
-            box-sizing: border-box;
+            padding: 0;
         }
         
-        /* En-tête sobre */
-        .header {
+        .document-container {
+            width: 100%;
+            min-height: 297mm;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* En-tête avec background bleu très clair */
+        .header-section {
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f8ff 100%);
+            padding: 20px 40px;
             display: flex;
             align-items: center;
-            padding: 12px;
-            border-bottom: 2px solid #00a651;
-            background: #fafafa;
-            height: 70px;
+            justify-content: space-between;
+            min-height: 100px;
         }
         
-        .logo-section {
-            display: flex;
-            align-items: center;
-            margin-right: 15px;
-            width: 140px;
-        }
-        
-        .logo-img {
-            width: 45px;
-            height: auto;
-            margin-right: 8px;
-        }
-        
-        .company-name {
-            font-size: 7px;
-            color: #666;
-            text-transform: uppercase;
-            font-weight: 500;
-            line-height: 1.2;
-        }
-        
-        .title-section {
-            flex: 1;
-            text-align: center;
-        }
-        
-        .main-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #00a651;
-            text-transform: uppercase;
-            margin-bottom: 3px;
-        }
-        
-        .year-info {
-            font-size: 11px;
-            color: #333;
-            font-weight: 600;
-        }
-        
-        .meta-section {
-            text-align: right;
-            font-size: 7px;
-            color: #666;
+        .logo-container img {
             width: 120px;
         }
         
-        .meta-item {
-            margin-bottom: 5px;
+        .title-area {
+            flex: 1;
+            text-align: center;
+            padding: 0 15px;
         }
         
-        .meta-label {
-            font-weight: bold;
+        .main-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+            line-height: 1.1;
         }
         
-        /* Informations employé */
-        .employee-info {
-            padding: 12px;
-            background: #f9f9f9;
-            border-bottom: 1px solid #ddd;
+        .sub-title {
+            font-size: 16px;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-weight: 400;
         }
         
-        .employee-grid {
+        .year-container {
+            display: inline-block;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .meta-area {
+            flex: 0 0 100px;
+            text-align: right;
+            font-size: 9px;
+            color: #4a5568;
+        }
+        
+        .meta-box {
+            background: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            margin-bottom: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            font-size: 8px;
+        }
+        
+        /* Corps principal */
+        .main-content {
+            flex: 1;
+            padding: 20px 40px;
+            background: white;
+        }
+        
+        /* Section informations agent */
+        .agent-info-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .section-indicator {
+            width: 4px;
+            height: 20px;
+            background: #00a651;
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #00a651;
+        }
+        
+        .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: 30px;
+            background: #f8fdff;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #e2eff7;
         }
         
-        .info-item {
+        .info-column {
             display: flex;
-            margin-bottom: 5px;
-            padding: 2px 0;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .info-row {
+            display: flex;
+            align-items: center;
         }
         
         .info-label {
-            font-weight: bold;
-            min-width: 100px;
-            color: #555;
-            font-size: 8px;
+            font-weight: 600;
+            color: #2d3748;
+            min-width: 120px;
+            font-size: 11px;
         }
         
         .info-value {
             color: #00a651;
-            font-weight: 600;
-            font-size: 8px;
+            font-weight: 700;
+            font-size: 11px;
         }
         
-        /* Tableau sobre */
+        /* Section objectifs */
         .objectives-section {
-            margin: 0;
+            margin-bottom: 20px;
+        }
+        
+        .objectives-container {
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .objectives-header {
+            background: #00a651;
+            color: white;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 700;
         }
         
         .objectives-table {
             width: 100%;
             border-collapse: collapse;
+            background: white;
         }
         
-        .objectives-table th {
+        .table-header {
             background: #00a651;
             color: white;
-            padding: 8px 6px;
+        }
+        
+        .table-header th {
+            padding: 10px 8px;
             text-align: center;
-            font-weight: bold;
-            font-size: 8px;
+            font-weight: 600;
+            font-size: 10px;
             text-transform: uppercase;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .table-header th:last-child {
+            border-right: none;
         }
         
         .objectives-table td {
-            padding: 6px 5px;
-            border: 1px solid #ddd;
+            padding: 8px;
+            border-bottom: 1px solid #e8f2f8;
+            border-right: 1px solid #e8f2f8;
             vertical-align: top;
-            font-size: 7px;
-            background: white;
-            line-height: 1.3;
+            font-size: 10px;
         }
         
-        .objectives-table tr:nth-child(even) td {
-            background: #f9f9f9;
+        .objectives-table td:last-child {
+            border-right: none;
         }
         
-        .code-cell {
+        .objectives-table tr:nth-child(even) {
+            background: #f8fdff;
+        }
+        
+        .code-column {
             text-align: center;
-            font-weight: bold;
-            width: 100px;
-            color: #00a651;
-            background: #f0f8f0 !important;
+            font-weight: 700;
+            color: #2d3748;
+            width: 120px;
+            background: #e8f4fd !important;
         }
         
-        .objective-cell {
+        .description-column {
             width: 45%;
+            color: #1a1a1a;
         }
         
-        .target-cell {
+        .target-column {
             text-align: center;
             width: 20%;
+            color: #2d3748;
             font-weight: 500;
         }
         
-        .deadline-cell {
+        .deadline-column {
             text-align: center;
             width: 15%;
-            font-weight: bold;
-            color: #d32f2f;
+            color: #7c3aed;
+            font-weight: 700;
         }
         
-        /* Signatures sobres */
-        .signatures {
+        /* Section signatures */
+        .signatures-section {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            border-top: 2px solid #00a651;
+            gap: 20px;
+            margin-top: 20px;
         }
         
-        .signature-section {
-            padding: 20px;
-            background: #fafafa;
-        }
-        
-        .signature-left {
-            border-right: 1px solid #ddd;
+        .signature-block {
+            background: #f8fdff;
+            border-radius: 6px;
+            padding: 15px;
+            border: 1px solid #e2eff7;
+            border-left: 3px solid #00a651;
         }
         
         .signature-title {
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 15px;
             font-size: 12px;
+            font-weight: 700;
             color: #00a651;
-            text-transform: uppercase;
-            padding-bottom: 5px;
-            border-bottom: 1px solid #00a651;
-        }
-        
-        .signature-item {
+            text-align: center;
             margin-bottom: 12px;
-            display: flex;
-            align-items: center;
+            text-transform: uppercase;
         }
         
-        .signature-label {
-            font-weight: bold;
-            margin-right: 10px;
-            min-width: 90px;
+        .signature-field {
+            margin-bottom: 10px;
+        }
+        
+        .field-title {
             font-size: 9px;
-            color: #555;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 3px;
         }
         
-        .signature-value {
-            font-weight: bold;
+        .field-content {
             color: #00a651;
-            font-size: 9px;
+            font-weight: 700;
+            font-size: 10px;
+            min-height: 15px;
         }
         
-        .signature-line {
-            border-bottom: 1px solid #333;
+        .signature-area {
+            border-bottom: 1px solid #87ceeb;
             height: 25px;
-            margin: 15px 0;
+            margin: 8px 0;
         }
         
         .comments-area {
             min-height: 40px;
-            border: 1px solid #ddd;
+            border: 1px dashed #87ceeb;
+            border-radius: 3px;
             background: white;
-            margin: 10px 0;
+            margin: 8px 0;
         }
         
-        /* Footer sobre */
-        .footer {
-            text-align: center;
-            padding: 15px;
-            margin-top: 20px;
-            color: #666;
-            font-size: 9px;
-            border-top: 1px solid #ddd;
-        }
-        
-        /* Impression */
+        /* Responsive pour différentes tailles */
         @media print {
             body {
-                padding: 0;
-                font-size: 10px;
+                width: 210mm;
+                min-height: 297mm;
             }
             
-            .container {
-                max-width: none;
+            .document-container {
+                width: 210mm;
+                min-height: 297mm;
             }
-            
-            .objectives-table {
-                page-break-inside: auto;
-            }
-            
-            .objectives-table tr {
-                page-break-inside: avoid;
-            }
-            
-            .signatures {
-                page-break-inside: avoid;
-            }
+        }
+        
+        /* Optimisation PDF export */
+        .pdf-export {
+            width: 794px !important;
+            min-height: 1123px !important;
+            font-size: 11px;
+        }
+        
+        .pdf-export .header-section {
+            padding: 15px 30px;
+            min-height: 80px;
+        }
+        
+        .pdf-export .main-content {
+            padding: 15px 30px;
+        }
+        
+        .pdf-export .main-title {
+            font-size: 22px;
+        }
+        
+        .pdf-export .sub-title {
+            font-size: 14px;
+        }
+        
+        .pdf-export .year-container {
+            font-size: 12px;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- En-tête sobre -->
-        <div class="header">
-            <div class="logo-section">
-                <img src="assets/images/logo/logo_sir.gif" class="logo-img" alt="Logo SIR" />
-                <div class="company-name">Société Ivoirienne<br>de Raffinage</div>
+    <div class="document-wrapper document-container">
+        <!-- En-tête -->
+        <div class="header-section">
+            <div class="logo-container">
+                <img src="assets/images/logo/logo_sir.gif" alt="Logo SIR" />
             </div>
-            <div class="title-section">
+            
+            <div class="title-area">
                 <div class="main-title">Accord de Performance Individuelle</div>
-                <div class="year-info">Année <span id="year">{{year}}</span></div>
+                <div class="sub-title">Évaluation Annuelle</div>
+                <div class="year-container">Année <span id="year">{{year}}</span></div>
             </div>
-            <div class="meta-section">
-                <div class="meta-item">
-                    <span class="meta-label">Date :</span> <span id="document-date">{{document-date}}</span>
+            
+            <div class="meta-area">
+                <div class="meta-box">
+                    <strong>Date :</strong><br>
+                    <span id="document-date">{{document-date}}</span>
                 </div>
-                <div class="meta-item">
-                    <span class="meta-label">DRHA/PVCH</span>
+                <div class="meta-box">
+                    <strong>DRHA/PVCH</strong>
                 </div>
-                <div class="meta-item">
-                    <span class="meta-label">Version :</span> <span id="version">{{version}}</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Informations employé -->
-        <div class="employee-info">
-            <div class="employee-grid">
-                <div>
-                    <div class="info-item">
-                        <span class="info-label">NOM :</span>
-                        <span class="info-value" id="nom">{{nom}}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Prénoms :</span>
-                        <span class="info-value" id="prenoms">{{prenoms}}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Matricule :</span>
-                        <span class="info-value" id="matricule">{{matricule}}</span>
-                    </div>
-                </div>
-                <div>
-                    <div class="info-item">
-                        <span class="info-label">Date d'embauche :</span>
-                        <span class="info-value" id="date-embauche">{{date-embauche}}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Poste occupé :</span>
-                        <span class="info-value" id="poste">{{poste}}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Direction :</span>
-                        <span class="info-value" id="direction">{{direction}}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Structure :</span>
-                        <span class="info-value" id="structure">{{structure}}</span>
-                    </div>
+                <div class="meta-box">
+                    <strong>Version :</strong><br>
+                    <span id="version">{{version}}</span>
                 </div>
             </div>
         </div>
 
-        <!-- Tableau des objectifs -->
-        <div class="objectives-section">
-            <table class="objectives-table">
-                <thead>
-                    <tr>
-                        <th>Code objectif Direct°</th>
-                        <th>Objectifs individuels</th>
-                        <th>Cible</th>
-                        <th>Délai</th>
-                    </tr>
-                </thead>
-                <tbody id="objectives-tbody">
-                    <!-- Les lignes d'objectifs seront injectées ici -->
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Signatures -->
-        <div class="signatures">
-            <div class="signature-section signature-left">
-                <div class="signature-title">Agent</div>
-                <div class="signature-item">
-                    <span class="signature-label">Date :</span>
-                    <span class="signature-value" id="agent-date">{{agent-date}}</span>
+        <!-- Corps principal -->
+        <div class="main-content">
+            <!-- Section informations agent -->
+            <div class="agent-info-section">
+                <div class="section-header">
+                    <div class="section-indicator"></div>
+                    <div class="section-title">Informations de l'Agent</div>
                 </div>
-                <div class="signature-item">
-                    <span class="signature-label">Commentaires :</span>
+                
+                <div class="info-grid">
+                    <div class="info-column">
+                        <div class="info-row">
+                            <span class="info-label">Nom :</span>
+                            <span class="info-value" id="nom">{{last_name}}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Prénoms :</span>
+                            <span class="info-value" id="prenoms">{{first_name}}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Matricule :</span>
+                            <span class="info-value" id="matricule">{{matricule}}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Date d'embauche :</span>
+                            <span class="info-value" id="date-embauche">{{date-embauche}}</span>
+                        </div>
+                    </div>
+                    <div class="info-column">
+                        <div class="info-row">
+                            <span class="info-label">Poste occupé :</span>
+                            <span class="info-value" id="poste">{{poste}}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Direction :</span>
+                            <span class="info-value" id="direction">{{direction}}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Structure :</span>
+                            <span class="info-value" id="structure">{{structure}}</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="comments-area"></div>
-                <div class="signature-item">
-                    <span class="signature-label">Signature :</span>
-                </div>
-                <div class="signature-line"></div>
             </div>
-            <div class="signature-section">
-                <div class="signature-title">Responsable Hiérarchique</div>
-                <div class="signature-item">
-                    <span class="signature-label">Nom & Prénoms :</span>
-                    <span class="signature-value" id="responsable-nom">{{responsable-nom}}</span>
-                </div>
-                <div class="signature-item">
-                    <span class="signature-label">Matricule :</span>
-                    <span class="signature-value" id="responsable-matricule">{{responsable-matricule}}</span>
-                </div>
-                <div class="signature-item">
-                    <span class="signature-label">Date :</span>
-                </div>
-                <div class="signature-line"></div>
-                <div class="signature-item">
-                    <span class="signature-label">Signature :</span>
-                </div>
-                <div class="signature-line"></div>
-            </div>
-        </div>
 
-        <!-- Footer -->
-        <div class="footer">
-            Société Ivoirienne de Raffinage (SIR) - Document confidentiel
+            <!-- Section objectifs -->
+            <div class="objectives-section">
+                <div class="objectives-container">
+                    <div class="objectives-header">
+                        Objectifs Individuels de Performance
+                    </div>
+                    <table class="objectives-table">
+                        <thead class="table-header">
+                            <tr>
+                                <th>Code Objectif</th>
+                                <th>Description des Objectifs</th>
+                                <th>Cible à Atteindre</th>
+                                <th>Échéance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="objectives-tbody">
+                            <!-- Les objectifs seront injectés ici -->
+                            <tr>
+                                <td class="code-column">DIR-DG-2025-001</td>
+                                <td class="description-column">Objectif Direction #1 pour DIRECTION GENERAL</td>
+                                <td class="target-column">Cible Direction</td>
+                                <td class="deadline-column">2026-04-23</td>
+                            </tr>
+                            <tr>
+                                <td class="code-column">DIR-DG-2025-002</td>
+                                <td class="description-column">Objectif Direction #2 pour DIRECTION GENERAL</td>
+                                <td class="target-column">Cible Direction</td>
+                                <td class="deadline-column">2026-04-23</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section signatures -->
+            <div class="signatures-section">
+                <div class="signature-block">
+                    <div class="signature-title">Agent Évalué</div>
+                    <div class="signature-field">
+                        <div class="field-title">Date de signature :</div>
+                        <div class="field-content" id="agent-date">{{agent-date}}</div>
+                    </div>
+                    <div class="signature-field">
+                        <div class="field-title">Commentaires et observations :</div>
+                        <div class="comments-area"></div>
+                    </div>
+                    <div class="signature-field">
+                        <div class="field-title">Signature :</div>
+                        <div class="signature-area"></div>
+                    </div>
+                </div>
+
+                <div class="signature-block">
+                    <div class="signature-title">Responsable Hiérarchique</div>
+                    <div class="signature-field">
+                        <div class="field-title">Nom et Prénoms :</div>
+                        <div class="field-content" id="responsable-nom">{{responsable-nom}}</div>
+                    </div>
+                    <div class="signature-field">
+                        <div class="field-title">Matricule :</div>
+                        <div class="field-content" id="responsable-matricule">{{responsable-matricule}}</div>
+                    </div>
+                    <div class="signature-field">
+                        <div class="field-title">Date de validation :</div>
+                        <div class="signature-area"></div>
+                    </div>
+                    <div class="signature-field">
+                        <div class="field-title">Signature et cachet :</div>
+                        <div class="signature-area"></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </body>

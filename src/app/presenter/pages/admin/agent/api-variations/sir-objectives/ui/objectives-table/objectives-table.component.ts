@@ -243,25 +243,27 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   // Generate PDF directly
   async togglePdfGenerator() {
+    console.info(this.employee);
     this.isExportingPdf = true;
-    const user = await this.storageService.getData('user');
-    
-    // Préparation des données agent selon le template
+    let agentSource = null;
+    // Si on est sur une page de détails employé, utiliser employee
+    if (this.employee) {
+      agentSource = this.employee;
+    } else {
+      // Sinon, utiliser l'utilisateur connecté
+      agentSource = await this.storageService.getData('user');
+    }
     const agent = {
-      // Informations employé (section info-left et info-right)
-      nom: user?.lastName || user?.nom || '',
-      prenoms: user?.firstName || user?.prenoms || '',
-      matricule: user?.matricule || user?.employeeId || '',
-      dateEmbauche: user?.hireDate || user?.dateEmbauche || '',
-      poste: user?.poste || user?.profile || user?.jobTitle || '',
-      direction: user?.direction || user?.department || '',
-      structure: user?.structure || user?.unit || '',
-      
-      // Informations responsable (section signatures)
-      responsable: user?.responsable || user?.managerName || user?.supervisor || '',
-      responsableMatricule: user?.responsableMatricule || user?.managerId || user?.supervisorId || ''
+      nom: agentSource?.lastName || agentSource?.nom || agentSource?.name || '',
+      prenoms: agentSource?.firstName || agentSource?.prenoms || '',
+      matricule: agentSource?.matricule || agentSource?.employeeId || '',
+      dateEmbauche: agentSource?.hireDate || agentSource?.dateEmbauche || '',
+      poste: agentSource?.poste || agentSource?.profile || agentSource?.jobTitle || '',
+      direction: agentSource?.direction || agentSource?.department || '',
+      structure: agentSource?.structure || agentSource?.unit || '',
+      responsable: agentSource?.responsable || agentSource?.managerName || agentSource?.supervisor || '',
+      responsableMatricule: agentSource?.responsableMatricule || agentSource?.managerId || agentSource?.supervisorId || ''
     };
-
     if (this.pdfObjectives.length > 0) {
       try {
         await this.pdfFicheService.generatePdf(agent, this.pdfObjectives);

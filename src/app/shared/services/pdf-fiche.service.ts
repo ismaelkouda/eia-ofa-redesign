@@ -17,7 +17,7 @@ export class PdfFicheService {
 
       // 2. Injecte les variables dans le template
       let html = this.injectVariables(ficheHtml!, agent);
-      
+
       // 3. Injecte les objectifs dans le tableau
       html = html.replace(
         /<tbody id="objectives-tbody">[\s\S]*?<\/tbody>/,
@@ -31,11 +31,22 @@ export class PdfFicheService {
       container.style.top = '-9999px';
       container.style.width = '210mm';
       container.style.height = '297mm';
+      container.style.opacity = '0';
+      container.style.pointerEvents = 'none';
+      container.style.zIndex = '-1';
       container.innerHTML = html;
       document.body.appendChild(container);
 
       // 5. Génère le PDF
-      const ficheDiv = container.querySelector('.container') as HTMLElement;
+      console.log('HTML injecté dans le container:', container.innerHTML);
+      let ficheDiv = container.querySelector('.document-wrapper') as HTMLElement;
+      if (!ficheDiv) {
+        console.warn('document-wrapper non trouvé, fallback sur firstElementChild');
+        ficheDiv = container.firstElementChild as HTMLElement;
+      }
+      if (!ficheDiv) {
+        throw new Error('Aucun élément racine trouvé pour la génération du PDF');
+      }
       const canvas = await html2canvas(ficheDiv, { 
         scale: 2,
         width: 794, // A4 width in pixels at 96 DPI
@@ -79,6 +90,9 @@ export class PdfFicheService {
       container.style.top = '-9999px';
       container.style.width = '210mm';
       container.style.height = '297mm';
+      container.style.opacity = '0';
+      container.style.pointerEvents = 'none';
+      container.style.zIndex = '-1';
       container.innerHTML = html;
       document.body.appendChild(container);
 
@@ -170,41 +184,38 @@ export class PdfFicheService {
 
   private injectVariables(html: string, data: any): string {
     let result = html;
-    
     // Mapping des variables vers les IDs du template
     const variableMapping: { [key: string]: string } = {
       // Informations employé
       'nom': data.nom || data.lastName || '',
       'prenoms': data.prenoms || data.firstName || '',
+      'last_name': data.nom || data.lastName || '',
+      'first_name': data.prenoms || data.firstName || '',
       'matricule': data.matricule || data.employeeId || '',
       'date-embauche': data.dateEmbauche || data.hireDate || '',
       'poste': data.poste || data.profile || '',
       'direction': data.direction || '',
       'structure': data.structure || '',
-      
       // Informations responsable
       'responsable-nom': data.responsable || data.managerName || '',
       'responsable-matricule': data.responsableMatricule || data.managerId || '',
-      
       // Informations document
       'year': new Date().getFullYear().toString(),
       'document-date': new Date().toLocaleDateString('fr-FR'),
       'version': '00',
       'agent-date': new Date().toLocaleDateString('fr-FR')
     };
-
-    // Injection des variables dans les spans avec ID spécifiques
+    // Injection des variables dans les spans/divs avec ID spécifiques
     Object.keys(variableMapping).forEach(key => {
-      const regex = new RegExp(`<span id="${key}">[^<]*</span>`, 'g');
-      result = result.replace(regex, `<span id="${key}">${variableMapping[key]}</span>`);
+      const regexSpan = new RegExp(`<span id="${key}">[^<]*</span>`, 'g');
+      result = result.replace(regexSpan, `<span id="${key}">${variableMapping[key]}</span>`);
+      const regexDiv = new RegExp(`<div id="${key}">[^<]*</div>`, 'g');
+      result = result.replace(regexDiv, `<div id="${key}">${variableMapping[key]}</div>`);
+      // Remplacement direct des {{key}}
+      const regexMustache = new RegExp(`{{${key}}}`, 'g');
+      result = result.replace(regexMustache, variableMapping[key]);
     });
-
-    // Injection des variables dans les divs avec ID spécifiques
-    Object.keys(variableMapping).forEach(key => {
-      const regex = new RegExp(`<div id="${key}">[^<]*</div>`, 'g');
-      result = result.replace(regex, `<div id="${key}">${variableMapping[key]}</div>`);
-    });
-
+    console.log('HTML après injection des variables:', result);
     return result;
   }
 
