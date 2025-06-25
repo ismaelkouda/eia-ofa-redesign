@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.63](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.62...dev.0.0.63) (2025-06-25)
+
+
+### Bug Fixes
+
+* **pdf:** robust category injection and debug logging for fiche-api template ([058d64d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/058d64d94fcb581cf3b48e10029ccf25b7a4df27))
+
 ### [0.0.62](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.61...dev.0.0.62) (2025-06-25)
 
 
