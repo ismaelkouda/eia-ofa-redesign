@@ -123,7 +123,7 @@
               <button class="save-button" (click)="openConfirmDialog('synthese')">
                 Enregistrer
               </button>
-              <button class="export-button">
+              <button class="export-button" (click)="exportSynthesePdf()">
                 <i class="pi pi-upload"></i> Exporter
               </button>
               <button class="recalculate-button" (click)="calculateSyntheseGlobale()">
@@ -229,4 +229,13 @@
     (confirm)="onConfirmSave()"
     (cancel)="onCancelSave()"
   ></app-modal-confirm>
+}
+
+@if (isExportingPdf) {
+  <div class="pdf-loader-overlay">
+    <div class="pdf-loader-modal">
+      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem;"></i>
+      <div>Téléchargement du PDF en cours...</div>
+    </div>
+  </div>
 }
