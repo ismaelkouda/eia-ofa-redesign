@@ -38,7 +38,6 @@ export class PdfFicheService {
       document.body.appendChild(container);
 
       // 5. Génère le PDF
-      console.log('HTML injecté dans le container:', container.innerHTML);
       let ficheDiv = container.querySelector('.document-wrapper') as HTMLElement;
       if (!ficheDiv) {
         console.warn('document-wrapper non trouvé, fallback sur firstElementChild');
@@ -189,8 +188,6 @@ export class PdfFicheService {
       // Informations employé
       'nom': data.nom || data.lastName || '',
       'prenoms': data.prenoms || data.firstName || '',
-      'last_name': data.nom || data.lastName || '',
-      'first_name': data.prenoms || data.firstName || '',
       'matricule': data.matricule || data.employeeId || '',
       'date-embauche': data.dateEmbauche || data.hireDate || '',
       'poste': data.poste || data.profile || '',
@@ -203,17 +200,21 @@ export class PdfFicheService {
       'year': new Date().getFullYear().toString(),
       'document-date': new Date().toLocaleDateString('fr-FR'),
       'version': '00',
-      'agent-date': new Date().toLocaleDateString('fr-FR')
+      'agent-date': new Date().toLocaleDateString('fr-FR'),
+      'categorie': data.categorie || 'B3'
     };
+    console.log('Valeur de categorie transmise:', data.categorie);
     // Injection des variables dans les spans/divs avec ID spécifiques
     Object.keys(variableMapping).forEach(key => {
       const regexSpan = new RegExp(`<span id="${key}">[^<]*</span>`, 'g');
       result = result.replace(regexSpan, `<span id="${key}">${variableMapping[key]}</span>`);
       const regexDiv = new RegExp(`<div id="${key}">[^<]*</div>`, 'g');
       result = result.replace(regexDiv, `<div id="${key}">${variableMapping[key]}</div>`);
-      // Remplacement direct des {{key}}
+      // Remplacement direct des {{key}} et {{ key }}
       const regexMustache = new RegExp(`{{${key}}}`, 'g');
       result = result.replace(regexMustache, variableMapping[key]);
+      const regexMustacheSpace = new RegExp(`{{\s*${key}\s*}}`, 'g');
+      result = result.replace(regexMustacheSpace, variableMapping[key]);
     });
     console.log('HTML après injection des variables:', result);
     return result;

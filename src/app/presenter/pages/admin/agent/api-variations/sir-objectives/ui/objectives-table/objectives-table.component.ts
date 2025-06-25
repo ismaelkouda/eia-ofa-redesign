@@ -256,13 +256,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     const agent = {
       nom: agentSource?.lastName || agentSource?.nom || agentSource?.name || '',
       prenoms: agentSource?.firstName || agentSource?.prenoms || '',
+      last_name: agentSource?.lastName || agentSource?.nom || agentSource?.name || '',
+      first_name: agentSource?.firstName || agentSource?.prenoms || '',
       matricule: agentSource?.matricule || agentSource?.employeeId || '',
       dateEmbauche: agentSource?.hireDate || agentSource?.dateEmbauche || '',
       poste: agentSource?.poste || agentSource?.profile || agentSource?.jobTitle || '',
       direction: agentSource?.direction || agentSource?.department || '',
       structure: agentSource?.structure || agentSource?.unit || '',
       responsable: agentSource?.responsable || agentSource?.managerName || agentSource?.supervisor || '',
-      responsableMatricule: agentSource?.responsableMatricule || agentSource?.managerId || agentSource?.supervisorId || ''
+      responsableMatricule: agentSource?.responsableMatricule || agentSource?.managerId || agentSource?.supervisorId || '',
+      categorie: this.selectedCategory?.name || this.selectedCategory?.title || '',
     };
     if (this.pdfObjectives.length > 0) {
       try {
