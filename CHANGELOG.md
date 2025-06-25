@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.62](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.61...dev.0.0.62) (2025-06-25)
+
+
+### Bug Fixes
+
+* **pdf:** harmonize loader overlay for objectives PDF export with synthesis export ([2c5aeb0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2c5aeb0a6413fedc442ee40910f44e701224c83d))
+* **pdf:** support both {{nom}}/{{prenoms}} and {{last_name}}/{{first_name}} in agent info injection ([2293ca9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2293ca9bb9307ccfeb55249123ff8209dc0fe8c0))
+
 ### [0.0.61](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.60...dev.0.0.61) (2025-06-25)
 
 
