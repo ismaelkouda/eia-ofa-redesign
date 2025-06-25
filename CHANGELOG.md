@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.61](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.60...dev.0.0.61) (2025-06-25)
+
+
+### Features
+
+* add loading state for PDF export with template integration ([f28d46c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f28d46cb95eb128ad887fe2dee3335dc18ea8265))
+* implement comprehensive unit test suite ([8ed81c0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8ed81c0ac83dd7acdaaf66f00b71e274c7d8fe69))
+
 ### [0.0.60](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.59...dev.0.0.60) (2025-06-24)
 
 
