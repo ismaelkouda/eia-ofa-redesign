@@ -42,7 +42,7 @@
       justify-content: space-between;
       margin-bottom: 20px;
       padding-bottom: 12px;
-      border-bottom: 3px solid #39B54A;
+      border-bottom: 3px solid #2c3e50;
     }
     
     .header-logo {
@@ -116,7 +116,7 @@
     }
     
     .section-title {
-      background: #39B54A;
+      background: #2c3e50;
       color: white;
       font-weight: bold;
       font-size: 10pt;
@@ -179,7 +179,7 @@
     
     /* Évaluations */
     .evaluation-table td:first-child {
-      width: 60%;
+      width: 15%;
       font-size: 8pt;
       line-height: 1.2;
     }
@@ -192,7 +192,7 @@
     }
     
     .evaluation-table td:last-child {
-      width: 15%;
+      width: 60%;
       text-align: center;
     }
     
@@ -223,7 +223,7 @@
     
     /* Mobilité - disposition en ligne */
     .mobility-section {
-      background: #39B54A;
+      background: #2c3e50;
       color: white;
       font-weight: bold;
       font-size: 10pt;
@@ -447,20 +447,18 @@
 
     <!-- Synthèse des notes -->
     <div class="section">
-      <div class="section-title">Synthèse des notes</div>
+      <div class="section-title">Synthèse des resultats</div>
       <div class="table-container">
         <table class="data-table scores-table">
           <thead>
             <tr>
-              <th>Compétences</th>
-              <th>Performances</th>
-              <th>Appréciation Globale</th>
+              <th>Note EIA</th>
+              <th>Appréciation</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>{{note_competences}}</td>
-              <td>{{note_performances}}</td>
               <td>{{note_globale}}</td>
             </tr>
           </tbody>
@@ -475,31 +473,31 @@
         <table class="data-table evaluation-table">
           <thead>
             <tr>
-              <th>Libellé</th>
+              <th>Résultat</th>
               <th>Appréciation</th>
-              <th>Choix</th>
+              <th>Description</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Vont très largement au-delà des objectifs fixés et des missions confiées.</td>
-              <td>Exceptionnelle</td>
               <td><span class="checkbox {{appreciation_exceptionnelle}}"></span></td>
+              <td>Exceptionnelle</td>
+              <td>Vont très largement au-delà des objectifs fixés et des missions confiées.</td>
             </tr>
             <tr>
-              <td>Vont au-delà des objectifs fixés et des missions confiées.</td>
-              <td>Significative</td>
               <td><span class="checkbox {{appreciation_significative}}"></span></td>
+              <td>Significative</td>
+              <td>Vont au-delà des objectifs fixés et des missions confiées.</td>
             </tr>
             <tr>
-              <td>Répondent pleinement à tous les objectifs fixés et aux missions confiées.</td>
-              <td>Normale / Conforme</td>
               <td><span class="checkbox {{appreciation_normale}}"></span></td>
+              <td>Normale / Conforme</td>
+              <td>Répondent pleinement à tous les objectifs fixés et aux missions confiées.</td>
             </tr>
             <tr>
-              <td>Répondent partiellement aux objectifs fixés et aux missions confiées.</td>
-              <td>Insuffisante</td>
               <td><span class="checkbox {{appreciation_insuffisante}}"></span></td>
+              <td>Insuffisante</td>
+              <td>Répondent partiellement aux objectifs fixés et aux missions confiées.</td>
             </tr>
           </tbody>
         </table>
@@ -540,7 +538,7 @@
         <div class="comment-content">{{commentaire_n1}}</div>
         <div class="signature-row">
           <span class="signature-date">Date : {{date_n1}}</span>
-          <span class="signature-name">Nom & Signature : {{signature_n1}}</span>
+          <span class="signature-name">Nom & Prénoms : {{signature_n1}}</span>
         </div>
       </div>
 
@@ -549,7 +547,7 @@
         <div class="comment-content">{{commentaire_agent}}</div>
         <div class="signature-row">
           <span class="signature-date">Date : {{date_agent}}</span>
-          <span class="signature-name">Nom & Signature : {{signature_agent}}</span>
+          <span class="signature-name">Nom & Prénoms : {{signature_agent}}</span>
         </div>
       </div>
 
@@ -558,7 +556,7 @@
         <div class="comment-content">{{commentaire_n2}}</div>
         <div class="signature-row">
           <span class="signature-date">Date : {{date_n2}}</span>
-          <span class="signature-name">Nom & Signature : {{signature_n2}}</span>
+          <span class="signature-name">Nom & Prénoms : {{signature_n2}}</span>
         </div>
       </div>
     </div>

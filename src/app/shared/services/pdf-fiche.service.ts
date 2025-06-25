@@ -5,49 +5,63 @@ import { HttpClient } from '@angular/common/http';
 
 @Injectable({ providedIn: 'root' })
 export class PdfFicheService {
-  private templateUrl = 'assets/pdf-templates/fiche-template.html';
+  private templateUrl = 'assets/pdf-templates/fiche-api-template.html';
   private syntheseTemplateUrl = 'assets/pdf-templates/synthese-globale-export.html';
 
   constructor(private http: HttpClient) {}
 
   async generatePdf(agent: any, objectifs: any[]): Promise<void> {
-    // 1. Charge le template HTML
-    const ficheHtml = await this.http.get(this.templateUrl, { responseType: 'text' }).toPromise();
+    try {
+      // 1. Charge le template HTML
+      const ficheHtml = await this.http.get(this.templateUrl, { responseType: 'text' }).toPromise();
 
-    // 2. Injecte les variables dans le template
-    let html = this.injectVariables(ficheHtml!, agent);
-    
-    // 3. Injecte les objectifs dans le tableau
-    html = html.replace(
-      /<tbody id="objectives-tbody">[\s\S]*?<\/tbody>/,
-      `<tbody id="objectives-tbody">${this.buildObjectivesRows(objectifs)}</tbody>`
-    );
+      // 2. Injecte les variables dans le template
+      let html = this.injectVariables(ficheHtml!, agent);
+      
+      // 3. Injecte les objectifs dans le tableau
+      html = html.replace(
+        /<tbody id="objectives-tbody">[\s\S]*?<\/tbody>/,
+        `<tbody id="objectives-tbody">${this.buildObjectivesRows(objectifs)}</tbody>`
+      );
 
-    // 4. Insère le HTML dans le DOM (caché)
-    const container = document.createElement('div');
-    container.style.position = 'fixed';
-    container.style.left = '-9999px';
-    container.innerHTML = html;
-    document.body.appendChild(container);
+      // 4. Insère le HTML dans le DOM (caché)
+      const container = document.createElement('div');
+      container.style.position = 'fixed';
+      container.style.left = '-9999px';
+      container.style.top = '-9999px';
+      container.style.width = '210mm';
+      container.style.height = '297mm';
+      container.innerHTML = html;
+      document.body.appendChild(container);
 
-    // 5. Génère le PDF
-    const ficheDiv = container.querySelector('.container') as HTMLElement;
-    const canvas = await html2canvas(ficheDiv, { scale: 2 });
-    const imgData = canvas.toDataURL('image/png');
-    const pdf = new jsPDF('p', 'mm', 'a4');
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-    
-    // Nom du fichier avec nom, matricule et date
-    const nom = agent.nom || agent.lastName || '';
-    const matricule = agent.matricule || agent.employeeId || '';
-    const date = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
-    const fileName = `API_${nom}_${matricule}_${date}.pdf`;
-    pdf.save(fileName);
+      // 5. Génère le PDF
+      const ficheDiv = container.querySelector('.container') as HTMLElement;
+      const canvas = await html2canvas(ficheDiv, { 
+        scale: 2,
+        width: 794, // A4 width in pixels at 96 DPI
+        height: 1123, // A4 height in pixels at 96 DPI
+        useCORS: true,
+        allowTaint: true
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      
+      // Nom du fichier avec nom, matricule et date
+      const nom = agent.nom || agent.lastName || '';
+      const matricule = agent.matricule || agent.employeeId || '';
+      const date = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
+      const fileName = `API_${nom}_${matricule}_${date}.pdf`;
+      pdf.save(fileName);
 
-    // 6. Nettoie le DOM
-    document.body.removeChild(container);
+      // 6. Nettoie le DOM
+      document.body.removeChild(container);
+    } catch (error) {
+      console.error('Erreur lors de la génération du PDF:', error);
+      throw error;
+    }
   }
 
   async generateSynthesePdf(evaluation: any): Promise<void> {

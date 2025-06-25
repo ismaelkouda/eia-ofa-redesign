@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accord de Performance Individuelle</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 10px;
+            line-height: 1.3;
+            color: #333;
+            background: #fff;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: white;
+            padding: 10mm;
+            box-sizing: border-box;
+        }
+        
+        /* En-tête sobre */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 2px solid #00a651;
+            background: #fafafa;
+            height: 70px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+            width: 140px;
+        }
+        
+        .logo-img {
+            width: 45px;
+            height: auto;
+            margin-right: 8px;
+        }
+        
+        .company-name {
+            font-size: 7px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+        
+        .title-section {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .main-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #00a651;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+        
+        .year-info {
+            font-size: 11px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .meta-section {
+            text-align: right;
+            font-size: 7px;
+            color: #666;
+            width: 120px;
+        }
+        
+        .meta-item {
+            margin-bottom: 5px;
+        }
+        
+        .meta-label {
+            font-weight: bold;
+        }
+        
+        /* Informations employé */
+        .employee-info {
+            padding: 12px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .employee-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            min-width: 100px;
+            color: #555;
+            font-size: 8px;
+        }
+        
+        .info-value {
+            color: #00a651;
+            font-weight: 600;
+            font-size: 8px;
+        }
+        
+        /* Tableau sobre */
+        .objectives-section {
+            margin: 0;
+        }
+        
+        .objectives-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .objectives-table th {
+            background: #00a651;
+            color: white;
+            padding: 8px 6px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 8px;
+            text-transform: uppercase;
+        }
+        
+        .objectives-table td {
+            padding: 6px 5px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+            font-size: 7px;
+            background: white;
+            line-height: 1.3;
+        }
+        
+        .objectives-table tr:nth-child(even) td {
+            background: #f9f9f9;
+        }
+        
+        .code-cell {
+            text-align: center;
+            font-weight: bold;
+            width: 100px;
+            color: #00a651;
+            background: #f0f8f0 !important;
+        }
+        
+        .objective-cell {
+            width: 45%;
+        }
+        
+        .target-cell {
+            text-align: center;
+            width: 20%;
+            font-weight: 500;
+        }
+        
+        .deadline-cell {
+            text-align: center;
+            width: 15%;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+        
+        /* Signatures sobres */
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-top: 2px solid #00a651;
+        }
+        
+        .signature-section {
+            padding: 20px;
+            background: #fafafa;
+        }
+        
+        .signature-left {
+            border-right: 1px solid #ddd;
+        }
+        
+        .signature-title {
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #00a651;
+            text-transform: uppercase;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #00a651;
+        }
+        
+        .signature-item {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .signature-label {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 90px;
+            font-size: 9px;
+            color: #555;
+        }
+        
+        .signature-value {
+            font-weight: bold;
+            color: #00a651;
+            font-size: 9px;
+        }
+        
+        .signature-line {
+            border-bottom: 1px solid #333;
+            height: 25px;
+            margin: 15px 0;
+        }
+        
+        .comments-area {
+            min-height: 40px;
+            border: 1px solid #ddd;
+            background: white;
+            margin: 10px 0;
+        }
+        
+        /* Footer sobre */
+        .footer {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            color: #666;
+            font-size: 9px;
+            border-top: 1px solid #ddd;
+        }
+        
+        /* Impression */
+        @media print {
+            body {
+                padding: 0;
+                font-size: 10px;
+            }
+            
+            .container {
+                max-width: none;
+            }
+            
+            .objectives-table {
+                page-break-inside: auto;
+            }
+            
+            .objectives-table tr {
+                page-break-inside: avoid;
+            }
+            
+            .signatures {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête sobre -->
+        <div class="header">
+            <div class="logo-section">
+                <img src="assets/images/logo/logo_sir.gif" class="logo-img" alt="Logo SIR" />
+                <div class="company-name">Société Ivoirienne<br>de Raffinage</div>
+            </div>
+            <div class="title-section">
+                <div class="main-title">Accord de Performance Individuelle</div>
+                <div class="year-info">Année <span id="year">{{year}}</span></div>
+            </div>
+            <div class="meta-section">
+                <div class="meta-item">
+                    <span class="meta-label">Date :</span> <span id="document-date">{{document-date}}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">DRHA/PVCH</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Version :</span> <span id="version">{{version}}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations employé -->
+        <div class="employee-info">
+            <div class="employee-grid">
+                <div>
+                    <div class="info-item">
+                        <span class="info-label">NOM :</span>
+                        <span class="info-value" id="nom">{{nom}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Prénoms :</span>
+                        <span class="info-value" id="prenoms">{{prenoms}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Matricule :</span>
+                        <span class="info-value" id="matricule">{{matricule}}</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="info-item">
+                        <span class="info-label">Date d'embauche :</span>
+                        <span class="info-value" id="date-embauche">{{date-embauche}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Poste occupé :</span>
+                        <span class="info-value" id="poste">{{poste}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Direction :</span>
+                        <span class="info-value" id="direction">{{direction}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Structure :</span>
+                        <span class="info-value" id="structure">{{structure}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau des objectifs -->
+        <div class="objectives-section">
+            <table class="objectives-table">
+                <thead>
+                    <tr>
+                        <th>Code objectif Direct°</th>
+                        <th>Objectifs individuels</th>
+                        <th>Cible</th>
+                        <th>Délai</th>
+                    </tr>
+                </thead>
+                <tbody id="objectives-tbody">
+                    <!-- Les lignes d'objectifs seront injectées ici -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Signatures -->
+        <div class="signatures">
+            <div class="signature-section signature-left">
+                <div class="signature-title">Agent</div>
+                <div class="signature-item">
+                    <span class="signature-label">Date :</span>
+                    <span class="signature-value" id="agent-date">{{agent-date}}</span>
+                </div>
+                <div class="signature-item">
+                    <span class="signature-label">Commentaires :</span>
+                </div>
+                <div class="comments-area"></div>
+                <div class="signature-item">
+                    <span class="signature-label">Signature :</span>
+                </div>
+                <div class="signature-line"></div>
+            </div>
+            <div class="signature-section">
+                <div class="signature-title">Responsable Hiérarchique</div>
+                <div class="signature-item">
+                    <span class="signature-label">Nom & Prénoms :</span>
+                    <span class="signature-value" id="responsable-nom">{{responsable-nom}}</span>
+                </div>
+                <div class="signature-item">
+                    <span class="signature-label">Matricule :</span>
+                    <span class="signature-value" id="responsable-matricule">{{responsable-matricule}}</span>
+                </div>
+                <div class="signature-item">
+                    <span class="signature-label">Date :</span>
+                </div>
+                <div class="signature-line"></div>
+                <div class="signature-item">
+                    <span class="signature-label">Signature :</span>
+                </div>
+                <div class="signature-line"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Société Ivoirienne de Raffinage (SIR) - Document confidentiel
+        </div>
+    </div>
+</body>
+</html>

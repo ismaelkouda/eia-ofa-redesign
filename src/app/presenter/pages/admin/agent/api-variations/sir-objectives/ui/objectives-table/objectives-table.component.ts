@@ -77,6 +77,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   // Agent connecté
   connectedAgent: any = null;
 
+  isExportingPdf = false;
+
   constructor(
     private exportService: ExportService,
     private modalService: NgbModal,
@@ -241,6 +243,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   // Generate PDF directly
   async togglePdfGenerator() {
+    this.isExportingPdf = true;
     const user = await this.storageService.getData('user');
     
     // Préparation des données agent selon le template
@@ -260,10 +263,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     };
 
     if (this.pdfObjectives.length > 0) {
-      await this.pdfFicheService.generatePdf(agent, this.pdfObjectives);
+      try {
+        await this.pdfFicheService.generatePdf(agent, this.pdfObjectives);
+      } catch (error) {
+        console.error('Erreur lors de la génération du PDF:', error);
+      }
     } else {
       console.warn('Aucun objectif sélectionné pour la génération PDF');
     }
+    this.isExportingPdf = false;
   }
 
   onViewObjective(row: any): void {
