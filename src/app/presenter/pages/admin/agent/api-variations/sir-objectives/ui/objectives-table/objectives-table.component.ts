@@ -214,10 +214,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         this.data.lastPage = pagination?.lastPage ?? 1;
         this.data.total = pagination?.total ?? this.objectives.length;
 
-        // Convert objectives to PDF format
         this.convertObjectivesForPdf();
 
-        // Update action buttons to reflect the new objectives state
         this.updateActionButtons();
 
         this.isLoadingObjectives = false;
@@ -225,7 +223,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       error: () => {
         this.objectives = [];
         this.isLoadingObjectives = false;
-        // Update action buttons even when there's an error
         this.updateActionButtons();
       },
     });
@@ -246,11 +243,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     console.info(this.employee);
     this.isExportingPdf = true;
     let agentSource = null;
-    // Si on est sur une page de détails employé, utiliser employee
     if (this.employee) {
       agentSource = this.employee;
     } else {
-      // Sinon, utiliser l'utilisateur connecté
       agentSource = await this.storageService.getData('user');
     }
     const agent = {
@@ -350,14 +345,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
         disabled: this.objectives.length === 0,
-      },
-      {
-        label: 'Télécharger la fiche',
-        icon: 'pi pi-file-pdf',
-        styleClass: 'p-button-lg p-button-rounded btn-pdf mr-10',
-        action: 'download-fiche',
-        disabled: this.objectives.length === 0,
-      },
+      }
     ];
   }
 

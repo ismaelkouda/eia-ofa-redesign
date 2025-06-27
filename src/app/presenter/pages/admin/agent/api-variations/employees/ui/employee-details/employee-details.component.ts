@@ -109,7 +109,7 @@ export class EmployeeDetailsComponent implements OnInit {
         this.apiVariations.getMyStructure(payload).subscribe(data => this.objectifs = data);
         break;
       case 'me':
-        this.apiVariations.getMyObjectives(strategicAxisUniqId, this.employee.matricule).subscribe(data => {
+        this.apiVariations.getMyObjectives(strategicAxisUniqId, this.employee.employeeId).subscribe(data => {
           this.objectifs = data;
         });
         break;
