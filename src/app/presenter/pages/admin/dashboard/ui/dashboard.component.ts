@@ -131,6 +131,114 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Load applications based on user profile
   loadApplications(): void {
+    // Simuler un profil utilisateur (vous pouvez changer entre 'agent' et 'vch' pour tester)
+    const userProfile: 'agent' | 'vch' = 'agent'; // Changez ici pour tester différents profils
+    
+    // Charger les applications depuis le service
+    this.applicationService.getApplicationsForProfile(userProfile).subscribe(
+      (apps) => {
+        this.applications = apps;
+        console.log(`Applications chargées pour le profil ${userProfile}:`, apps);
+      },
+      (error) => {
+        console.error('Erreur lors du chargement des applications:', error);
+        // En cas d'erreur, charger des données factices de secours
+        this.loadFallbackApplications(userProfile);
+      }
+    );
+  }
+
+  // Méthode de secours avec des données factices
+  private loadFallbackApplications(profile: 'agent' | 'vch'): void {
+    if (profile === 'agent') {
+      this.applications = [
+        {
+          id: 'databook',
+          name: 'DataBook',
+          icon: 'assets/icons/databook.svg',
+          description: 'Consultez vos données personnelles et professionnelles',
+          category: 'Personnel',
+          profiles: ['agent']
+        },
+        {
+          id: 'historique-eia',
+          name: 'Historique EIA',
+          icon: 'assets/icons/history.png',
+          description: 'Consultez l\'historique de vos entretiens individuels annuels',
+          category: 'Évaluations',
+          profiles: ['agent']
+        },
+        {
+          id: 'campagnes',
+          name: 'Campagnes',
+          icon: 'assets/icons/campaign.svg',
+          description: 'Participez aux campagnes d\'évaluation en cours',
+          category: 'Évaluations',
+          profiles: ['agent']
+        },
+        {
+          id: 'evaluation-eia-agent',
+          name: 'Évaluation EIA',
+          icon: 'assets/icons/evaluation.svg',
+          description: 'Participez à vos évaluations d\'entretien individuel annuel',
+          category: 'Évaluations',
+          profiles: ['agent']
+        },
+        {
+          id: 'proposition-ofa-agent',
+          name: 'Proposition OFA',
+          icon: 'assets/icons/proposal.svg',
+          description: 'Proposez des offres de formation et actions',
+          category: 'Formation',
+          profiles: ['agent']
+        }
+      ];
+    } else {
+      this.applications = [
+        {
+          id: 'parametrage',
+          name: 'Paramétrage',
+          icon: 'assets/icons/settings.svg',
+          description: 'Configurez les paramètres du système',
+          category: 'Administration',
+          profiles: ['vch']
+        },
+        {
+          id: 'structure-organisationnelle',
+          name: 'Structure organisationnelle',
+          icon: 'assets/icons/organization.svg',
+          description: 'Gérez la structure organisationnelle de l\'entreprise',
+          category: 'Organisation',
+          profiles: ['vch']
+        },
+        {
+          id: 'capital-humain',
+          name: 'Capital Humain',
+          icon: 'assets/icons/users.svg',
+          description: 'Gérez le capital humain de l\'entreprise',
+          category: 'RH',
+          profiles: ['vch']
+        },
+        {
+          id: 'gestion-campagnes',
+          name: 'Gestion des Campagnes',
+          icon: 'assets/icons/campaign.svg',
+          description: 'Créez et gérez les campagnes d\'évaluation',
+          category: 'Évaluations',
+          profiles: ['vch']
+        },
+        {
+          id: 'analyse-ofa',
+          name: 'Analyse OFA',
+          icon: 'assets/icons/analysis.svg',
+          description: 'Analysez les offres de formation et actions',
+          category: 'Formation',
+          profiles: ['vch']
+        }
+      ];
+    }
+    
+    console.log(`Données factices chargées pour le profil ${profile}:`, this.applications);
   }
 
   // Generate fake notifications

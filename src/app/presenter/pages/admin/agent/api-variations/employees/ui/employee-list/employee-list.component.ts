@@ -82,9 +82,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     private exportService: ExportService,
     private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
-    private notificationService: NotificationService,
-    private router: Router,
-    private modalService: NgbModal,
+    private notificationService: NotificationService
   ) {
     this.title.setTitle(
       "Mes N-1 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",

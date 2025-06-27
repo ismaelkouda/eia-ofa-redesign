@@ -130,6 +130,14 @@ hr {
   color: white;
 }
 
+.emoji-fix-icon::before {
+  content: "🎯";
+  display: inline-block;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+
 .module-title {
   font-size: 1.2rem;
   font-weight: 700;

@@ -43,6 +43,25 @@ export class ActionResolverService {
       callback: () => console.log('Modifier :', row),
     };
 
+    const fix: TableActionButton = {
+      label: '',
+      icon: 'emoji-fix-icon',
+      tooltipLabel: 'Fixer',
+      styleClass: `p-button-light mr-10 ${baseClass}`,
+      callback: () => {
+        if (row) {
+          localStorage.setItem('employee', JSON.stringify(row));
+        }
+        if (context?.route) {
+          this.router.navigate(
+            ['details', row.employeeId],
+            { relativeTo: context.route, state: { employee: row } }
+          );
+        }
+      },
+    };
+    
+
     const plan: TableActionButton = {
       label: '',
       icon: 'pi pi-calendar-plus',
@@ -85,38 +104,37 @@ export class ActionResolverService {
 
     switch (statut) {
       case 'initialized':
-        if (currentView === 'n1') actions.push(view, plan);
-        if (['all-my-collaborators', 'n2'].includes(currentView)) actions.push(view);
+        if (currentView === 'n1') actions.push(view, fix);
+        else if (['n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
-
+    
       case 'fixed':
-        if (currentView === 'n1') actions.push(edit, plan);
-        if (['n2', 'all-my-collaborators'].includes(currentView)) actions.push(view, plan);
+        if (currentView === 'n1') {
+          actions.push(view);
+          const now = new Date();
+          const planningDate = new Date(row.planForDate);
+          if (planningDate > now) actions.push(plan);
+        }
+        if (['n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
-
-      case 'planned':
-        if (currentView === 'n1') actions.push(review);
-        if (['me', 'n2', 'all-my-collaborators'].includes(currentView)) actions.push(view);
-        break;
-
+    
       case 'reviewed':
-        if (currentView === 'me') actions.push(view, accept);
-        if (['n1', 'n2', 'all-my-collaborators'].includes(currentView)) actions.push(view);
+        if (['n1', 'n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
-
+    
       case 'accepted':
-        if (currentView === 'n1') actions.push(validate);
-        if (['n2', 'all-my-collaborators'].includes(currentView)) actions.push(view);
+        if (['n1', 'n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
-
+    
       case 'validated':
-        if (currentView === 'n2') actions.push(comment);
-        if (['me', 'n1', 'all-my-collaborators'].includes(currentView)) actions.push(view);
+        if (['n1', 'n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
-      case 'approved':
+    
+      default:
         actions.push(view);
         break;
     }
+    
 
 
     return actions;
