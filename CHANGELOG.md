@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.65](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.64...dev.0.0.65) (2025-06-27)
+
+
+### Features
+
+* **ui:** move bulk objective actions to employee details header ([eefe876](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/eefe876b924c80001503d82d92894e9c082058c7))
+
 ### [0.0.64](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.63...dev.0.0.64) (2025-06-27)
 
 
