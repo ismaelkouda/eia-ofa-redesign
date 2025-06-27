@@ -3,11 +3,30 @@
     <div class="modal-box-custom animate-in">
       <div class="modal-header d-flex align-items-center mb-4">
         <i class="pi pi-calendar-plus text-success fs-4 me-2"></i>
-        <h4 class="mb-0 fw-bold">Planifier un entretien</h4>
+        <h4 class="mb-0 fw-bold">
+          @if (isRescheduling) {
+            Réplanifier un entretien
+          } @else {
+            Planifier un entretien
+          }
+        </h4>
       </div>
 
       <div class="modal-body mt-3">
-        <label for="date" class="form-label fw-semibold mb-2">Date de planification</label>
+        @if (isRescheduling && existingPlanDate) {
+          <div class="alert alert-info mb-3">
+            <i class="pi pi-info-circle me-2"></i>
+            <strong>Date actuellement planifiée :</strong> {{ getFormattedExistingDate() }}
+          </div>
+        }
+        
+        <label for="date" class="form-label fw-semibold mb-2">
+          @if (isRescheduling) {
+            Nouvelle date de planification
+          } @else {
+            Date de planification
+          }
+        </label>
         <input
           id="date"
           type="datetime-local"
@@ -21,7 +40,11 @@
         @if (planForDate) {
           <div class="mt-2 text-muted small">
             <i class="pi pi-calendar me-1"></i>
-            Date sélectionnée : {{ getFormattedDisplayDate() }}
+            @if (isRescheduling) {
+              Nouvelle date sélectionnée : {{ getFormattedDisplayDate() }}
+            } @else {
+              Date sélectionnée : {{ getFormattedDisplayDate() }}
+            }
           </div>
         }
         @if (dateError) {
@@ -46,9 +69,19 @@
           (click)="onSubmit()"
         >
           @if (isLoading) {
-            <i class="pi pi-spin pi-spinner me-1"></i> Planification...
+            <i class="pi pi-spin pi-spinner me-1"></i> 
+            @if (isRescheduling) {
+              Réplanification...
+            } @else {
+              Planification...
+            }
           } @else {
-            <i class="pi pi-check me-1"></i> Valider
+            <i class="pi pi-check me-1"></i> 
+            @if (isRescheduling) {
+              Réplanifier
+            } @else {
+              Valider
+            }
           }
         </button>
       </div>

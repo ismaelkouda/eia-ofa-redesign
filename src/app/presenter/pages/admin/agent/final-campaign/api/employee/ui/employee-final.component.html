@@ -72,6 +72,7 @@
 <app-planification-modal
   [visible]="showPlanModal"
   [apiNumber]="selectedRow?.apiNumber || ''"
+  [existingPlanDate]="selectedRow?.planForDate || ''"
   (submit)="handlePlanSubmit($event)"
   (close)="closePlanModal()"
   (success)="handlePlanSuccess($event)"

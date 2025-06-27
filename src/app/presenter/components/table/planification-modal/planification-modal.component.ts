@@ -19,6 +19,7 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
 export class PlanificationModalComponent {
   @Input() visible = false;
   @Input() apiNumber: string = '';
+  @Input() existingPlanDate: string = '';
   @Output() close = new EventEmitter<void>();
   @Output() submit = new EventEmitter<string>();
   @Output() success = new EventEmitter<any>();
@@ -28,6 +29,7 @@ export class PlanificationModalComponent {
   isLoading: boolean = false;
   dateError: string = '';
   minDateTime: string = '';
+  isRescheduling: boolean = false;
 
   constructor(private apiVariations: ApiVariationsUseCases) {
     this.setMinDateTime();
@@ -35,6 +37,27 @@ export class PlanificationModalComponent {
 
   ngOnInit() {
     this.setMinDateTime();
+  }
+
+  ngOnChanges() {
+    if (this.visible && this.existingPlanDate) {
+      this.isRescheduling = true;
+      if (!this.planForDate) {
+        this.planForDate = this.formatExistingDateForInput(this.existingPlanDate);
+      }
+    } else {
+      this.isRescheduling = false;
+    }
+  }
+
+  private formatExistingDateForInput(dateString: string): string {
+    try {
+      const date = new Date(dateString);
+      return this.formatDateTimeForInput(date);
+    } catch (error) {
+      console.error('Erreur lors du formatage de la date existante:', error);
+      return '';
+    }
   }
 
   private setMinDateTime() {
@@ -154,10 +177,32 @@ export class PlanificationModalComponent {
     return `${day}-${month}-${year} ${hours}:${minutes}`;
   }
 
+  getFormattedExistingDate(): string {
+    if (!this.existingPlanDate) {
+      return '';
+    }
+    
+    try {
+      const date = new Date(this.existingPlanDate);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      
+      return `${day}-${month}-${year} ${hours}:${minutes}`;
+    } catch (error) {
+      console.error('Erreur lors du formatage de la date existante:', error);
+      return this.existingPlanDate; // Retourner la chaîne originale si le formatage échoue
+    }
+  }
+
   private resetForm() {
     this.planForDate = '';
     this.isLoading = false;
     this.dateError = '';
+    this.isRescheduling = false;
+    this.existingPlanDate = '';
     this.setMinDateTime();
   }
 }
