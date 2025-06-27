@@ -159,7 +159,9 @@ export class EmployeeDetailsComponent implements OnInit {
       next: () => {
         this.isFixingAll = false;
         this.showConfirmFixAll = false;
-        this.loadObjectives();
+        this.router.navigate(['/api-variations/employee/n1'], { replaceUrl: true }).then(() => {
+          window.location.reload();
+        });
       },
       error: () => {
         this.isFixingAll = false;

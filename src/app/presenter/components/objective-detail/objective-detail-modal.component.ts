@@ -45,7 +45,6 @@ import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.
       confirmText="Oui, fixer"
       cancelText="Annuler"
       icon="pi pi-exclamation-triangle"
-      (confirm)="confirmFixAllObjectives()"
       (cancel)="showConfirmFixAll = false"
     ></app-modal-confirm>
 
@@ -68,7 +67,7 @@ import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.
             type="button" 
             class="btn btn-success" 
             (click)="onSave()"
-            [disabled]="isSaving || !objectiveDetailComponent?.isFormValid"
+            [disabled]="isSaving || !objectiveDetailComponent?.isFormValid || !isParentObjectiveSelected"
           >
             <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-check me-1"></i> Enregistrer
@@ -78,7 +77,7 @@ import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.
             type="button" 
             class="btn btn-primary" 
             (click)="onUpdate()"
-            [disabled]="isUpdating || !objectiveDetailComponent?.isFormValid"
+            [disabled]="isUpdating || !objectiveDetailComponent?.isFormValid || !isParentObjectiveSelected"
           >
             <span *ngIf="isUpdating" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-save me-1"></i> Modifier
@@ -214,6 +213,10 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll';
   }
 
+  get isParentObjectiveSelected(): boolean {
+    return this.objectiveDetailComponent?.isParentObjectiveSelected ?? false;
+  }
+
   onSave(): void {
     this.isSaving = true;
     const smart = this.objectiveDetailComponent.smartDefinition;
@@ -221,21 +224,19 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     const okrArray = this.objectiveDetailComponent.okrArray;
     const levelsOfAchievementArray = this.objectiveDetailComponent.levelsOfAchievementArray;
     const supportingDocument = this.objectiveDetailComponent.supportingDocument;
-    // Détermine le type dynamiquement
     let type = 'direction';
     if (this.category?.key) {
       type = this.category.key;
     } else if (this.category?.type) {
       type = this.category.type;
     }
-    // Construction du FormData
     const formData = new FormData();
     formData.append('description', smart.description || '');
     formData.append('target', smart.cible || '');
     formData.append('deadline', smart.delai || '');
     formData.append('indicator', smart.indicateurs || '');
     formData.append('employeeId', this.employee?.employeeId || '');
-    formData.append('strategicAxisUniqId', this.category?.strategicAxisUniqId || '');
+    formData.append('strategicAxisUniqId', this.category?.uniqId || '');
     formData.append('parentObjectiveCode', parent?.value || '');
     formData.append('type', type);
     formData.append('okrArray', JSON.stringify(okrArray));
@@ -274,7 +275,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     formData.append('deadline', smart.delai || '');
     formData.append('indicator', smart.indicateurs || '');
     formData.append('employeeId', this.employee?.employeeId || '');
-    formData.append('strategicAxisUniqId', this.category?.name || '');
+    formData.append('strategicAxisUniqId', this.category?.uniqId || '');
     formData.append('parentObjectiveCode', parent?.value || '');
     formData.append('type', type);
     formData.append('okrArray', JSON.stringify(okrArray));
@@ -291,30 +292,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         },
         error: () => { this.isUpdating = false; }
       });
-  }
-
-  onFixAllObjectives(): void {
-    this.isFixingAll = true;
-    const payload = {
-      apiNumber: this.employee?.apiNumber,
-      employeeId: this.employee?.employeeId,
-      year: this.employee?.year
-    };
-
-    this.apiVariationsUseCases.fixAllObjectives(payload)
-      .subscribe({
-        next: () => {
-          this.isFixingAll = false;
-          this.activeModal.close('fixedAll');
-          this.refreshList.emit();
-        },
-        error: () => { this.isFixingAll = false; }
-      });
-  }
-
-  confirmFixAllObjectives(): void {
-    this.showConfirmFixAll = false;
-    this.onFixAllObjectives();
   }
 
   onCancel(): void {

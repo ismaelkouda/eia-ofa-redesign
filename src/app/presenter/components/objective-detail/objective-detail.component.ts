@@ -34,19 +34,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     delai?: string;
     indicateurs?: string;
   } = {};
-  parentObjectives = [
-    {
-      label: 'Mettre en place une stratégie commerciale régionale innovante et mesurable',
-      value: 1,
-    },
-    { label: 'Améliorer la performance des équipes terrain', value: 2 },
-    { label: 'Réduire les coûts opérationnels de 10%', value: 3 },
-    { label: 'Augmenter la satisfaction client de 20%', value: 4 },
-    { label: 'Renforcer la présence digitale de la marque', value: 5 },
-    { label: 'Optimiser la chaîne logistique', value: 6 },
-    { label: 'Développer de nouveaux partenariats stratégiques', value: 7 },
-    { label: 'Accroître les ventes dans les zones rurales', value: 8 },
-  ];
+  parentObjectives = [];
   selectedParentObjective: any = null;
   accordionState: { [key: string]: boolean } = {};
   comment: string = '';
@@ -211,5 +199,15 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
   get supportingDocument(): File | null {
     return this.objectiveDefinitionComponent?.supportingDocument || null;
+  }
+
+  get isParentObjectiveSelected(): boolean {
+    if (this.mode === 'create') {
+      return !!this.selectedParentObjective;
+    }
+    if (this.mode === 'edit') {
+      return !!this.selectedParentObjective || !!this.objective?.parentObjective;
+    }
+    return true;
   }
 }

@@ -20,7 +20,7 @@ import { Location } from '@angular/common';
         Veuillez réessayer plus tard ou contacter le support technique.
       </p>
 
-      <a (click)="goBack()" class="back-home">Retour</a>
+      <a (click)="goBack()" class="back-home cursor-pointer">Retour</a>
     </div>
   `,
   styles: [
