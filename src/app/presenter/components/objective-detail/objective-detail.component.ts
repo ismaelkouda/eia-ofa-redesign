@@ -21,7 +21,7 @@ import { DropdownModule } from 'primeng/dropdown';
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -49,6 +49,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   ];
   selectedParentObjective: any = null;
   accordionState: { [key: string]: boolean } = {};
+  comment: string = '';
 
   ngOnInit(): void {
     this.initializeFromObjective();
@@ -66,19 +67,35 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   private setInitialAccordionState(): void {
-    if (this.mode === 'view') {
-      this.accordionState = {
-        accordion1: true,
-        accordion2: true,
-        accordion3: false,
-      };
-    } else {
-      // Mode 'create'
-      this.accordionState = {
-        accordion1: true,
-        accordion2: false,
-        accordion3: true,
-      };
+    switch (this.mode) {
+      case 'view':
+        this.accordionState = {
+          accordion1: true,
+          accordion2: true,
+          accordion3: false,
+        };
+        break;
+      case 'create':
+        this.accordionState = {
+          accordion1: true,
+          accordion2: false,
+          accordion3: true,
+        };
+        break;
+      case 'edit':
+        this.accordionState = {
+          accordion1: true,
+          accordion2: true,
+          accordion3: true,
+        };
+        break;
+      case 'comment':
+        this.accordionState = {
+          accordion1: false,
+          accordion2: false,
+          accordion3: true,
+        };
+        break;
     }
   }
 
@@ -140,6 +157,34 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
     if (emptyState) {
       emptyState.style.display = this.krCount === 0 ? 'block' : 'none';
+    }
+  }
+
+  get isEditable(): boolean {
+    return this.mode === 'create' || this.mode === 'edit';
+  }
+
+  get isCommentMode(): boolean {
+    return this.mode === 'comment';
+  }
+
+  get isViewMode(): boolean {
+    return this.mode === 'view';
+  }
+
+  // Méthode pour mapper les modes vers les modes acceptés par les composants enfants
+  getChildMode(): 'view' | 'create' {
+    switch (this.mode) {
+      case 'view':
+        return 'view';
+      case 'create':
+        return 'create';
+      case 'edit':
+        return 'create'; // Mode édition traité comme création pour les composants enfants
+      case 'comment':
+        return 'view'; // Mode commentaire traité comme vue pour les composants enfants
+      default:
+        return 'view';
     }
   }
 }

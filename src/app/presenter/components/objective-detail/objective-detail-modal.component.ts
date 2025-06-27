@@ -20,7 +20,7 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
         type="button"
         class="btn-close btn-close-white"
         aria-label="Close"
-        (click)="activeModal.dismiss()"
+        (click)="onCancel()"
       ></button>
     </div>
 
@@ -32,6 +32,25 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
         [category]="category"
       ></app-objective-detail>
     </div>
+
+    @if (showActionButtons) {
+      <div class="modal-footer d-flex justify-content-end gap-2">
+        <button 
+          type="button" 
+          class="btn btn-outline-secondary" 
+          (click)="onCancel()"
+        >
+          <i class="pi pi-times me-1"></i> Annuler
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-success" 
+          (click)="onSave()"
+        >
+          <i class="pi pi-check me-1"></i> Enregistrer
+        </button>
+      </div>
+    }
   `,
   styles: [
     `
@@ -88,7 +107,7 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
   imports: [ObjectiveDetailComponent],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -116,6 +135,29 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   get modalTitle(): string {
-    return this.mode === 'create' ? "Ajout d'un objectif" : "Détails de l'objectif";
+    switch (this.mode) {
+      case 'create':
+        return "Ajout d'un objectif";
+      case 'edit':
+        return "Modification de l'objectif";
+      case 'comment':
+        return "Ajout d'un commentaire";
+      default:
+        return "Détails de l'objectif";
+    }
+  }
+
+  get showActionButtons(): boolean {
+    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create';
+  }
+
+  onSave(): void {
+    // Logique de sauvegarde
+    console.log('Sauvegarde de l\'objectif');
+    this.activeModal.close('saved');
+  }
+
+  onCancel(): void {
+    this.activeModal.dismiss();
   }
 }

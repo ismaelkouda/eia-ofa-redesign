@@ -36,65 +36,83 @@
       <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
     </div>
 
-    <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create'">
-      <span class="badge-strategic-axis">{{ category?.libelle }}</span>
-
-      <p-dropdown
-        [options]="parentObjectives"
-        [(ngModel)]="selectedParentObjective"
-        optionLabel="label"
-        placeholder="Choisir un objectif parent"
-        [showClear]="true"
-        [filter]="true"
-        styleClass="dropdown-objective"
-        [style]="{ width: '350px' }"
-      ></p-dropdown>
-    </div>
-
-    <div class="parent-objective-banner" *ngIf="objective?.parentObjective || selectedParentObjective">
-      <h5 class="mb-1">🎯 Objectif Parent</h5>
-      <p class="parent-title mb-0">
-        {{ objective?.parentObjective?.description || selectedParentObjective?.label || '—' }}
-      </p>
-    </div>
-
-    <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">
-      <div class="accordion-header" (click)="toggleAccordion('accordion1')">
-        <div class="header-left">
-          <span>Définition de l'objectif SMART</span>
-          <span class="accordion-badge" *ngIf="mode === 'view'">{{
-            objective?.objectiveCode || '—'
-          }}</span>
-        </div>
-        <span class="accordion-icon">&#9660;</span>
-      </div>
-      <div class="accordion-content">
-        <div class="accordion-body">
-          <app-objective-definition
-            [mode]="mode"
-            [(smartDefinition)]="smartDefinition"
-            [objective]="objective"
-          ></app-objective-definition>
+    @if (isCommentMode) {
+      <div class="comment-section mb-4">
+        <h4 class="mb-3">Ajouter un commentaire</h4>
+        <div class="form-group">
+          <label for="comment" class="form-label fw-semibold">Commentaire :</label>
+          <textarea 
+            id="comment" 
+            class="form-control" 
+            rows="5" 
+            placeholder="Saisissez votre commentaire..."
+            [(ngModel)]="comment"
+          ></textarea>
         </div>
       </div>
-    </div>
+    }
 
-    <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2">
-      <div class="accordion-header" (click)="toggleAccordion('accordion2')">
-        <div class="header-left">
-          <span>Détermination des Résultats Clés OKR</span>
-        </div>
-        <span class="accordion-icon">&#9660;</span>
+    @if (!isCommentMode) {
+      <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create'">
+        <span class="badge-strategic-axis">{{ category?.libelle }}</span>
+
+        <p-dropdown
+          [options]="parentObjectives"
+          [(ngModel)]="selectedParentObjective"
+          optionLabel="label"
+          placeholder="Choisir un objectif parent"
+          [showClear]="true"
+          [filter]="true"
+          styleClass="dropdown-objective"
+          [style]="{ width: '350px' }"
+        ></p-dropdown>
       </div>
-      <div class="accordion-content">
-        <div class="accordion-body">
-          <app-key-results 
-            [mode]="mode"
-            [okr]="objective?.okr || []"
-          ></app-key-results>
+
+      <div class="parent-objective-banner" *ngIf="objective?.parentObjective || selectedParentObjective">
+        <h5 class="mb-1">🎯 Objectif Parent</h5>
+        <p class="parent-title mb-0">
+          {{ objective?.parentObjective?.description || selectedParentObjective?.label || '—' }}
+        </p>
+      </div>
+
+      <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">
+        <div class="accordion-header" (click)="toggleAccordion('accordion1')">
+          <div class="header-left">
+            <span>Définition de l'objectif SMART</span>
+            <span class="accordion-badge" *ngIf="mode === 'view'">{{
+              objective?.objectiveCode || '—'
+            }}</span>
+          </div>
+          <span class="accordion-icon">&#9660;</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-body">
+            <app-objective-definition
+              [mode]="getChildMode()"
+              [(smartDefinition)]="smartDefinition"
+              [objective]="objective"
+            ></app-objective-definition>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2">
+        <div class="accordion-header" (click)="toggleAccordion('accordion2')">
+          <div class="header-left">
+            <span>Détermination des Résultats Clés OKR</span>
+          </div>
+          <span class="accordion-icon">&#9660;</span>
+        </div>
+        <div class="accordion-content">
+          <div class="accordion-body">
+            <app-key-results 
+              [mode]="getChildMode()"
+              [okr]="objective?.okr || []"
+            ></app-key-results>
+          </div>
+        </div>
+      </div>
+    }
 
     <div class="accordion" [class.active]="accordionState['accordion3']" id="accordion3">
       <div class="accordion-header" (click)="toggleAccordion('accordion3')">
@@ -106,7 +124,7 @@
       <div class="accordion-content">
         <div class="accordion-body">
           <app-evaluation-criteria 
-            [mode]="mode"
+            [mode]="getChildMode()"
             [levelsOfAchievement]="objective?.levelsOfAchievement || []"
           ></app-evaluation-criteria>
         </div>

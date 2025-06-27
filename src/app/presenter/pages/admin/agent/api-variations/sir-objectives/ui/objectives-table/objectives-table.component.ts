@@ -85,7 +85,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
     private storageService: StorageService,
-    private injector: Injector,
     private pdfFicheService: PdfFicheService
   ) {
   }
@@ -149,7 +148,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '50' },
+      { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '120' },
       { field: 'description', width: '380', header: 'Description objectif' },
       { field: 'target', header: 'Cibles' },
       { field: 'deadline', header: 'Délais' },
@@ -332,7 +331,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   private initActionButtons() {
-    return [
+    const baseButtons = [
       {
         label: 'Rafraichir',
         icon: 'pi pi-refresh',
@@ -347,6 +346,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         disabled: this.objectives.length === 0,
       }
     ];
+
+    // Ajouter les actions en masse selon le statut et le rôle
+    const bulkActions = this.actionResolver.getObjectiveBulkActions(this.objectives, this);
+    
+    return [...baseButtons, ...bulkActions];
   }
 
   private updateActionButtons(): void {
@@ -356,6 +360,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   onActionTriggered(action: string) {
     switch (action) {
       case 'new-objective':
+        this.createNewObjective();
+        break;
+      case 'create-objective':
         this.createNewObjective();
         break;
       case 'refresh':
@@ -371,6 +378,48 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         break;
       case 'export':
         break;
+    }
+  }
+
+  onEditObjective(objective: any): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: true,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'edit';
+    modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+  }
+
+  onAddComment(objective: any): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: true,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'comment';
+    modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+  }
+
+  onAcceptObjective(objective: any): void {
+    if (confirm('Êtes-vous sûr de vouloir accepter cet objectif ?')) {
+      console.log('Acceptation de l\'objectif:', objective.objectiveCode);
+    }
+  }
+
+  onValidateObjective(objective: any): void {
+    if (confirm('Êtes-vous sûr de vouloir valider cet objectif ?')) {
+      console.log('Validation de l\'objectif:', objective.objectiveCode);
+    }
+  }
+
+  onApproveObjective(objective: any): void {
+    if (confirm('Êtes-vous sûr de vouloir approuver cet objectif ?')) {
+      console.log('Approbation de l\'objectif:', objective.objectiveCode);
     }
   }
 
@@ -447,5 +496,39 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       console.warn('Aucune API appelée : valeur inattendue pour tab =', this.tab);
       this.isLoadingObjectives = false;
     }
+  }
+
+  get bulkActionButtons() {
+    return this.actionButtons?.filter(btn => btn.action && !['create-objective', 'refresh', 'export-xls'].includes(btn.action)) || [];
+  }
+
+  get mainActionButtons() {
+    const path = window.location.pathname;
+    const isN1 = path.includes('/employee/n1');
+    const isInitialized = this.employee?.status === Status.INITIALISE;
+    const buttons = [
+      {
+        label: 'Ajouter un objectif',
+        icon: 'pi pi-plus',
+        styleClass: 'btn btn-success text-white',
+        action: 'create-objective',
+        show: isN1 && isInitialized,
+      },
+      {
+        label: 'Rafraîchir',
+        icon: 'pi pi-refresh',
+        styleClass: 'btn btn-custom-dark text-white',
+        action: 'refresh',
+        show: true,
+      },
+      {
+        label: 'Exporter',
+        icon: 'pi pi-file-excel',
+        styleClass: 'btn btn-success text-white',
+        action: 'export-xls',
+        show: true,
+      }
+    ];
+    return buttons.filter(btn => btn.show);
   }
 }

@@ -43,12 +43,10 @@
 
   <div class="col d-flex flex-wrap justify-content-end gap-3">
     <app-action-buttons
-      [buttons]="actionButtons"
+      [buttons]="mainActionButtons"
       (actionTriggered)="onActionTriggered($event)"
     ></app-action-buttons>
-
     <app-search (search)="onSearch($event)"></app-search>
-
   </div>
 </div>
 

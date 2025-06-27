@@ -13,9 +13,9 @@ export class EmployeeMeComponent implements OnInit {
   mainTabs = [
     { key: 'direction', label: 'Objectifs direction' },
     { key: 'structure', label: 'Objectifs structure' },
-    { key: 'me', label: 'Mon API' },
+    { key: 'api', label: 'Mon API' },
   ];
-  selectedMainTab = 'me';
+  selectedMainTab = 'api';
   objectifs: any[] = [];
 
   constructor(

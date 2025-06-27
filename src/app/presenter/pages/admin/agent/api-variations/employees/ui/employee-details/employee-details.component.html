@@ -8,9 +8,16 @@
           }}] - {{ employee?.positionString }}
         </h3>
 
-        <button class="btn btn-danger btn-sm" (click)="goBack()">
-          <i class="pi pi-times"></i> Fermer
-        </button>
+        <div class="d-flex gap-2 align-items-center">
+          <ng-container *ngIf="bulkActionButton">
+            <button [ngClass]="bulkActionButton.styleClass" (click)="onBulkAction(bulkActionButton.action)">
+              <i [class]="bulkActionButton.icon"></i> {{ bulkActionButton.label }}
+            </button>
+          </ng-container>
+          <button class="btn btn-danger btn-sm" (click)="goBack()">
+            <i class="pi pi-times"></i> Fermer
+          </button>
+        </div>
       </div>
 
       <div class="card-body">
@@ -56,7 +63,7 @@
           }
 
           <!-- Objectifs actuels -->
-          @if (selectedMainTab === 'me') {
+          @if (selectedMainTab === 'api') {
             <app-objectives-table
               [employee]="employee"
               [title]="'Liste ' + (selectedCategory?.libelle || '')"
