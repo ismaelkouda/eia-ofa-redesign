@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { ObjectiveDefinitionComponent } from '@components/objective-detail/components/objective-definition/objective-definition.component';
 import { KeyResultsComponent } from '@components/objective-detail/components/key-results/key-results.component';
 import { EvaluationCriteriaComponent } from '@components/objective-detail/components/evaluation-criteria/evaluation-criteria.component';
@@ -21,7 +21,7 @@ import { DropdownModule } from 'primeng/dropdown';
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -50,6 +50,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   selectedParentObjective: any = null;
   accordionState: { [key: string]: boolean } = {};
   comment: string = '';
+
+  @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
+  @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
+  @ViewChild(ObjectiveDefinitionComponent) objectiveDefinitionComponent!: ObjectiveDefinitionComponent;
 
   ngOnInit(): void {
     this.initializeFromObjective();
@@ -186,5 +190,26 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       default:
         return 'view';
     }
+  }
+
+  get okrArray(): string[] {
+    return this.keyResultsComponent?.keyResults?.map(kr => kr.value) || [];
+  }
+
+  get isFormValid(): boolean {
+    const smart = this.smartDefinition;
+    const hasSmartFields = !!smart.description && !!smart.cible && !!smart.delai && !!smart.indicateurs;
+    const hasAtLeastOneOKR = this.okrArray.length > 0 && this.okrArray.every(val => !!val && val.trim() !== '');
+    const hasCriteria = this.evaluationCriteriaComponent?.criteriaRefValues?.length > 0;
+    return hasSmartFields && hasAtLeastOneOKR && hasCriteria;
+  }
+
+  get levelsOfAchievementArray(): any[] {
+    // Retourne le payload formaté avec name et headingEvaluationId
+    return this.evaluationCriteriaComponent?.getCriteriaPayload() || [];
+  }
+
+  get supportingDocument(): File | null {
+    return this.objectiveDefinitionComponent?.supportingDocument || null;
   }
 }

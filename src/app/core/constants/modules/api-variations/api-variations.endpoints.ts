@@ -13,5 +13,9 @@ export const ApiVariationsEndpoints = {
   GET_ALL_N2: 'goal-setting/v1.0/collaborators/my-n2',
   GET_ALL_COLLABORATORS: 'goal-setting/v1.0/collaborators',
   SCHEDULE_API: 'goal-setting/v1.0/individual-perfs-agree/plan',
-  GET_MY_OBJECTIVES: 'goal-setting/v1.0/objectives/my-objectives'
+  GET_MY_OBJECTIVES: 'goal-setting/v1.0/objectives/my-objectives',
+  FIX_OBJECTIVE: 'goal-setting/v1.0/objectives/fix/{code}',
+  STORE_OBJECTIVE: 'goal-setting/v1.0/objectives/store',
+  UPDATE_OBJECTIVE: 'goal-setting/v1.0/objectives/{code}/update',
+  FIX_ALL_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/fix'
 };

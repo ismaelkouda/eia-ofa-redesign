@@ -95,4 +95,32 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       employeeId,
     });
   }
+
+  fixObjective(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.FIX_OBJECTIVE.replace('{code}', code)}`,
+      payload
+    );
+  }
+
+  storeObjective(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.STORE_OBJECTIVE}`,
+      payload
+    );
+  }
+
+  updateObjective(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.UPDATE_OBJECTIVE.replace('{code}', code)}`,
+      payload
+    );
+  }
+
+  fixAllObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.FIX_ALL_OBJECTIVES}`,
+      payload
+    );
+  }
 }

@@ -74,4 +74,20 @@ export class ApiVariationsUseCases {
   getMyObjectives(strategicAxisUniqId: string, employeeId: string): Observable<any> {
     return this.apiVariationRepo.getMyObjectives(strategicAxisUniqId, employeeId);
   }
+
+  fixObjective(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.fixObjective(code, payload);
+  }
+
+  storeObjective(payload: any): Observable<any> {
+    return this.apiVariationRepo.storeObjective(payload);
+  }
+
+  updateObjective(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.updateObjective(code, payload);
+  }
+
+  fixAllObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.apiVariationRepo.fixAllObjectives(payload);
+  }
 }

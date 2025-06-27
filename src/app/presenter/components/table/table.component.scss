@@ -86,8 +86,6 @@
   }
 }
 
-
-
 .planification-color-box {
   width: 16px;
   height: 16px;
@@ -125,4 +123,37 @@
   z-index: 1;
   background: #f8f9fa;
   border-bottom: 1px solid #dee2e6;
+}
+
+// Styles custom pour les boutons d'action du tableau
+.table-action-btn {
+  padding: 2px 6px !important;
+  font-size: 13px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  line-height: 1 !important;
+  border-radius: 6px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.table-action-btn i {
+  font-size: 15px !important;
+}
+
+.custom-table td .p-button,
+.custom-table td .table-action-btn {
+  margin-right: 2px !important;
+  margin-left: 2px !important;
+}
+
+.custom-table td .p-button:last-child,
+.custom-table td .table-action-btn:last-child {
+  margin-right: 0 !important;
+}
+
+// Réduit l'espacement entre les boutons d'action
+.custom-table td .d-flex {
+  gap: 4px !important;
 }

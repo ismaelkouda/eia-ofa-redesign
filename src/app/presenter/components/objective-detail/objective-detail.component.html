@@ -54,7 +54,7 @@
 
     @if (!isCommentMode) {
       <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create'">
-        <span class="badge-strategic-axis">{{ category?.libelle }}</span>
+        <span class="badge-strategic-axis">{{ category?.name }}</span>
 
         <p-dropdown
           [options]="parentObjectives"
@@ -66,13 +66,29 @@
           styleClass="dropdown-objective"
           [style]="{ width: '350px' }"
         ></p-dropdown>
+
+        <div class="parent-objective-container"
+             [class.invisible]="!selectedParentObjective"
+             [attr.aria-hidden]="!selectedParentObjective">
+          <span class="parent-objective-badge">
+            <i class="pi pi-sitemap"></i> Objectif parent
+          </span>
+          <span class="parent-objective-label">
+            {{ selectedParentObjective?.label || '' }}
+          </span>
+        </div>
       </div>
 
-      <div class="parent-objective-banner" *ngIf="objective?.parentObjective || selectedParentObjective">
-        <h5 class="mb-1">🎯 Objectif Parent</h5>
-        <p class="parent-title mb-0">
-          {{ objective?.parentObjective?.description || selectedParentObjective?.label || '—' }}
-        </p>
+      <div
+        class="parent-objective-container"
+        *ngIf="mode === 'view' && objective?.parentObjective"
+      >
+        <span class="parent-objective-badge">
+          <i class="pi pi-sitemap"></i> Objectif parent
+        </span>
+        <span class="parent-objective-label">
+          {{ objective.parentObjective.description }}
+        </span>
       </div>
 
       <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">

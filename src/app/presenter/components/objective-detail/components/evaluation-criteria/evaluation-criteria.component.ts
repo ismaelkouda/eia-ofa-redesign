@@ -1,6 +1,8 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { HeadingEvaluationUseCases } from '@application/use-cases/heading-evaluation.usecases';
 
 @Component({
   selector: 'app-evaluation-criteria',
@@ -13,49 +15,38 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' = 'view';
   @Input() levelsOfAchievement: any[] = [];
   
-  criteria = [
-    {
-      level: 'Réaliser à 70%',
-      percentage: '50%',
-      description: "NON ATTEINT : N'A PAS ATTEINT L'OBJECTIF CONVENU",
-    },
-    {
-      level: 'Réaliser à 70%',
-      percentage: '60%',
-      description: 'PARTIELLEMENT ATTEINT : DAVANTAGE EST ATTENDU',
-    },
-    {
-      level: 'Réaliser à 70%',
-      percentage: '65%',
-      description:
-        'ATTENTES ATTEINTES / OBJECTIFS ATTEINTS : DANS LES LIMITES DES CONTRAINTES DE COÛT',
-    },
-    { level: 'Réaliser à 70%', percentage: '90%', description: 'RÉALISÉ PLUS QUE PRÉVU' },
-    {
-      level: 'Réaliser à 70%',
-      percentage: '100%',
-      description: 'DÉPASSE LES OBJECTIFS, EXTRA ORDINAIRE',
-    },
-  ];
+  criteriaRefValues: any[] = [];
+  isLoading = true;
+
+  constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) {}
 
   ngOnInit(): void {
-    this.initializeCriteria();
+    this.headingEvaluationUseCases.getHeadingEvaluationsForIPA().subscribe({
+      next: (res) => {
+        this.criteriaRefValues = res?.data || [];
+        this.isLoading = false;
+      },
+      error: () => {
+        this.criteriaRefValues = [];
+        this.isLoading = false;
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue) {
-      this.initializeCriteria();
+      // Les données sont déjà disponibles via criteriaRefValues
     }
   }
 
-  private initializeCriteria(): void {
-    if (this.levelsOfAchievement && this.levelsOfAchievement.length > 0) {
-      this.criteria = this.levelsOfAchievement.map(level => ({
-        level: level.name || 'Niveau d\'atteinte',
-        percentage: level.headingEvaluation?.value ? `${level.headingEvaluation.value}%` : '0%',
-        description: level.headingEvaluation?.name || 'Description non disponible',
+  // Méthode pour obtenir le payload des critères d'évaluation
+  getCriteriaPayload(): any[] {
+    return this.criteriaRefValues
+      .filter(crit => crit.level && crit.level.trim() !== '')
+      .map(crit => ({
+        name: crit.level.trim(),
+        headingEvaluationId: crit.id
       }));
-    }
   }
 
   getNoteColor(percent: string): string {

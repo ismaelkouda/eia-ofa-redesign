@@ -9,13 +9,15 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
 import { StorageService } from '@core/services/storage.service';
 import { ActionResolverService } from 'src/app/core/resolvers/action-resolver.service';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
+import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.component';
 
 @Component({
   selector: 'app-employee-details',
   standalone: true,
   imports: [
     ObjectivesTableComponent, CommonModule,
-    StatisticsCardsComponent, ActionButtonsComponent
+    StatisticsCardsComponent, ActionButtonsComponent,
+    ModalConfirmComponent
   ],
   providers: [
     ApiVariationsUseCases,
@@ -40,6 +42,8 @@ export class EmployeeDetailsComponent implements OnInit {
   isLoadingCategories = false;
   hidePlannedLegend: boolean = false;
   bulkActionButton: any = null;
+  showConfirmFixAll = false;
+  isFixingAll = false;
   
   constructor(
     private router: Router,
@@ -140,8 +144,28 @@ export class EmployeeDetailsComponent implements OnInit {
 
   onBulkAction(action: string) {
     if (action === 'fix-all-objectifs') {
-      // ... ta logique
+      this.showConfirmFixAll = true;
     }
+  }
+
+  confirmFixAllObjectives(): void {
+    this.isFixingAll = true;
+    const payload = {
+      apiNumber: this.employee?.apiNumber,
+      employeeId: this.employee?.employeeId,
+      year: this.employee?.year
+    };
+    this.apiVariations.fixAllObjectives(payload).subscribe({
+      next: () => {
+        this.isFixingAll = false;
+        this.showConfirmFixAll = false;
+        this.loadObjectives();
+      },
+      error: () => {
+        this.isFixingAll = false;
+        this.showConfirmFixAll = false;
+      }
+    });
   }
 
   onClose() {

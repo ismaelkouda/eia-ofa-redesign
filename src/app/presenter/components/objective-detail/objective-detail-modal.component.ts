@@ -1,6 +1,11 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild, Output, EventEmitter } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ObjectiveDetailComponent } from '@components/objective-detail/objective-detail.component';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { CommonModule } from '@angular/common';
+import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.component';
 
 @Component({
   selector: 'app-objective-detail-modal',
@@ -33,22 +38,62 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
       ></app-objective-detail>
     </div>
 
+    <app-modal-confirm
+      [visible]="showConfirmFixAll"
+      title="Confirmation"
+      message="Voulez-vous vraiment fixer tous les objectifs ?"
+      confirmText="Oui, fixer"
+      cancelText="Annuler"
+      icon="pi pi-exclamation-triangle"
+      (confirm)="confirmFixAllObjectives()"
+      (cancel)="showConfirmFixAll = false"
+    ></app-modal-confirm>
+
     @if (showActionButtons) {
-      <div class="modal-footer d-flex justify-content-end gap-2">
-        <button 
-          type="button" 
-          class="btn btn-outline-secondary" 
-          (click)="onCancel()"
-        >
-          <i class="pi pi-times me-1"></i> Annuler
-        </button>
-        <button 
-          type="button" 
-          class="btn btn-success" 
-          (click)="onSave()"
-        >
-          <i class="pi pi-check me-1"></i> Enregistrer
-        </button>
+      <div class="modal-footer d-flex flex-column align-items-end gap-2">
+        <div *ngIf="(!objectiveDetailComponent?.isFormValid && (isSaving || isUpdating))" class="alert alert-danger w-100 mb-2">
+          Merci de remplir tous les champs obligatoires, d'ajouter au moins un OKR et de définir au moins un critère d'évaluation.
+        </div>
+        <div class="d-flex justify-content-end gap-2 w-100">
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary" 
+            (click)="onCancel()"
+            [disabled]="isSaving || isUpdating || isFixingAll"
+          >
+            <i class="pi pi-times me-1"></i> Annuler
+          </button>
+          <button 
+            *ngIf="mode === 'create'" 
+            type="button" 
+            class="btn btn-success" 
+            (click)="onSave()"
+            [disabled]="isSaving || !objectiveDetailComponent?.isFormValid"
+          >
+            <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="pi pi-check me-1"></i> Enregistrer
+          </button>
+          <button 
+            *ngIf="mode === 'edit'" 
+            type="button" 
+            class="btn btn-primary" 
+            (click)="onUpdate()"
+            [disabled]="isUpdating || !objectiveDetailComponent?.isFormValid"
+          >
+            <span *ngIf="isUpdating" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="pi pi-save me-1"></i> Modifier
+          </button>
+          <button 
+            *ngIf="mode === 'fixAll'" 
+            type="button" 
+            class="btn btn-warning" 
+            (click)="showConfirmFixAll = true"
+            [disabled]="isFixingAll"
+          >
+            <span *ngIf="isFixingAll" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="pi pi-cog me-1"></i> Fixer tous les objectifs
+          </button>
+        </div>
       </div>
     }
   `,
@@ -104,16 +149,32 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
     `,
   ],
   standalone: true,
-  imports: [ObjectiveDetailComponent],
+  imports: [ObjectiveDetailComponent, CommonModule, ModalConfirmComponent],
+  providers: [
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl }
+  ],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
   public annee: string = '2025';
   
-  constructor(public activeModal: NgbActiveModal) {}
+  @ViewChild(ObjectiveDetailComponent) objectiveDetailComponent!: ObjectiveDetailComponent;
+
+  isSaving = false;
+  isUpdating = false;
+  isFixingAll = false;
+  showConfirmFixAll = false;
+
+  @Output() refreshList = new EventEmitter<void>();
+
+  constructor(
+    public activeModal: NgbActiveModal,
+    private apiVariationsUseCases: ApiVariationsUseCases
+  ) {}
 
   ngOnInit(): void {
     this.updateAnnee();
@@ -142,19 +203,118 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         return "Modification de l'objectif";
       case 'comment':
         return "Ajout d'un commentaire";
+      case 'fixAll':
+        return "Fixer tous les objectifs";
       default:
         return "Détails de l'objectif";
     }
   }
 
   get showActionButtons(): boolean {
-    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create';
+    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll';
   }
 
   onSave(): void {
-    // Logique de sauvegarde
-    console.log('Sauvegarde de l\'objectif');
-    this.activeModal.close('saved');
+    this.isSaving = true;
+    const smart = this.objectiveDetailComponent.smartDefinition;
+    const parent = this.objectiveDetailComponent.selectedParentObjective;
+    const okrArray = this.objectiveDetailComponent.okrArray;
+    const levelsOfAchievementArray = this.objectiveDetailComponent.levelsOfAchievementArray;
+    const supportingDocument = this.objectiveDetailComponent.supportingDocument;
+    // Détermine le type dynamiquement
+    let type = 'direction';
+    if (this.category?.key) {
+      type = this.category.key;
+    } else if (this.category?.type) {
+      type = this.category.type;
+    }
+    // Construction du FormData
+    const formData = new FormData();
+    formData.append('description', smart.description || '');
+    formData.append('target', smart.cible || '');
+    formData.append('deadline', smart.delai || '');
+    formData.append('indicator', smart.indicateurs || '');
+    formData.append('employeeId', this.employee?.employeeId || '');
+    formData.append('strategicAxisUniqId', this.category?.strategicAxisUniqId || '');
+    formData.append('parentObjectiveCode', parent?.value || '');
+    formData.append('type', type);
+    formData.append('okrArray', JSON.stringify(okrArray));
+    formData.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
+    if (supportingDocument) {
+      formData.append('supportingDocument', supportingDocument);
+    }
+    this.apiVariationsUseCases.storeObjective(formData)
+      .subscribe({
+        next: () => {
+          this.isSaving = false;
+          this.activeModal.close('saved');
+          this.refreshList.emit();
+        },
+        error: () => { this.isSaving = false; }
+      });
+  }
+
+  onUpdate(): void {
+    this.isUpdating = true;
+    const smart = this.objectiveDetailComponent.smartDefinition;
+    const parent = this.objectiveDetailComponent.selectedParentObjective;
+    const okrArray = this.objectiveDetailComponent.okrArray;
+    const levelsOfAchievementArray = this.objectiveDetailComponent.levelsOfAchievementArray;
+    const supportingDocument = this.objectiveDetailComponent.supportingDocument;
+    let type = 'direction';
+    if (this.category?.key) {
+      type = this.category.key;
+    } else if (this.category?.type) {
+      type = this.category.type;
+    }
+    const code = this.objective?.objectiveCode;
+    const formData = new FormData();
+    formData.append('description', smart.description || '');
+    formData.append('target', smart.cible || '');
+    formData.append('deadline', smart.delai || '');
+    formData.append('indicator', smart.indicateurs || '');
+    formData.append('employeeId', this.employee?.employeeId || '');
+    formData.append('strategicAxisUniqId', this.category?.name || '');
+    formData.append('parentObjectiveCode', parent?.value || '');
+    formData.append('type', type);
+    formData.append('okrArray', JSON.stringify(okrArray));
+    formData.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
+    if (supportingDocument) {
+      formData.append('supportingDocument', supportingDocument);
+    }
+    this.apiVariationsUseCases.updateObjective(code, formData)
+      .subscribe({
+        next: () => {
+          this.isUpdating = false;
+          this.activeModal.close('updated');
+          this.refreshList.emit();
+        },
+        error: () => { this.isUpdating = false; }
+      });
+  }
+
+  onFixAllObjectives(): void {
+    this.isFixingAll = true;
+    const payload = {
+      apiNumber: this.employee?.apiNumber,
+      employeeId: this.employee?.employeeId,
+      year: this.employee?.year
+    };
+
+    this.apiVariationsUseCases.fixAllObjectives(payload)
+      .subscribe({
+        next: () => {
+          this.isFixingAll = false;
+          this.activeModal.close('fixedAll');
+          this.refreshList.emit();
+        },
+        error: () => { this.isFixingAll = false; }
+      });
+  }
+
+  confirmFixAllObjectives(): void {
+    this.showConfirmFixAll = false;
+    this.onFixAllObjectives();
   }
 
   onCancel(): void {

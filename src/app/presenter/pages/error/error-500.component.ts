@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-error-500',
@@ -19,7 +20,7 @@ import { Title } from '@angular/platform-browser';
         Veuillez réessayer plus tard ou contacter le support technique.
       </p>
 
-      <a routerLink="/" class="back-home">Retour à l’accueil</a>
+      <a (click)="goBack()" class="back-home">Retour</a>
     </div>
   `,
   styles: [
@@ -62,12 +63,16 @@ import { Title } from '@angular/platform-browser';
 })
 export class Error500Component implements OnInit {
   constructor(
-    private title: Title,
+    private title: Title, private location: Location,
     private route: ActivatedRoute,
   ) {}
   ngOnInit() {
     this.route.data.subscribe((data) => {
       this.title.setTitle(data['title']);
     });
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 }

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-error-404',
@@ -19,7 +20,7 @@ import { Title } from '@angular/platform-browser';
         Vérifiez l’URL ou retournez à la page d’accueil.
       </p>
 
-      <a routerLink="/" class="back-home">Retour à l’accueil</a>
+      <a (click)="goBack()" class="back-home">Retour</a>
     </div>
   `,
   styles: [
@@ -62,7 +63,7 @@ import { Title } from '@angular/platform-browser';
 })
 export class Error404Component implements OnInit {
   constructor(
-    private title: Title,
+    private title: Title, private location: Location,
     private route: ActivatedRoute,
   ) {}
   ngOnInit() {
@@ -70,4 +71,9 @@ export class Error404Component implements OnInit {
       this.title.setTitle(data['title']);
     });
   }
+
+  goBack(): void {
+    this.location.back();
+  }
+  
 }

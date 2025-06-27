@@ -78,3 +78,14 @@
     </div>
   </div>
 </div>
+
+<app-modal-confirm
+  [visible]="showConfirmFixAll"
+  title="Confirmation"
+  message="Voulez-vous vraiment fixer tous les objectifs ?"
+  confirmText="Oui, fixer"
+  cancelText="Annuler"
+  icon="pi pi-exclamation-triangle"
+  (confirm)="confirmFixAllObjectives()"
+  (cancel)="showConfirmFixAll = false"
+></app-modal-confirm>

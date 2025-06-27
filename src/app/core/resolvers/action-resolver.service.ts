@@ -16,7 +16,7 @@ export class ActionResolverService {
     const statut = row.status;
     const actions: TableActionButton[] = [];
 
-    const baseClass = 'p-button-rounded p-button-text p-button-sm mr-2';
+    const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
 
     const view: TableActionButton = {
       label: '',
@@ -104,7 +104,7 @@ export class ActionResolverService {
 
     switch (statut) {
       case 'initialized':
-        if (currentView === 'n1') actions.push(view, fix);
+        if (currentView === 'n1') actions.push(fix);
         else if (['n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
     
@@ -141,7 +141,7 @@ export class ActionResolverService {
   }
 
   getObjectiveActions(row: any, context?: any): TableActionButton[] {
-    const baseClass = 'p-button-rounded p-button-text p-button-sm mr-2';
+    const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
     const status = row.status;
     const userRole = this.getUserRole();
     const actions: TableActionButton[] = [];

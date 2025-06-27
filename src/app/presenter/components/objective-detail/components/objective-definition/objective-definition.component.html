@@ -41,6 +41,7 @@
         type="date"
         class="form-control"
         [value]="objective?.deadline || smartDefinition.delai || ''"
+        [min]="today"
       />
     </div>
     <div class="col-md-3">
@@ -71,7 +72,7 @@
           >Aucun document chargé</span
         >
       </div>
-      <input *ngIf="!isViewMode" type="file" class="form-control" />
+      <input *ngIf="!isViewMode" type="file" class="form-control" (change)="onFileChange($event)" />
     </div>
   </div>
 

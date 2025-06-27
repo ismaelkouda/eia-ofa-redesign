@@ -5,10 +5,12 @@ import { catchError, switchMap } from 'rxjs/operators';
 import { from, throwError } from 'rxjs';
 import { NotificationService } from './notification.service';
 import { StorageService } from './storage.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
   const storageService = inject(StorageService);
   const router = inject(Router);
+  const modalService = inject(NgbModal);
   const notificationService = inject(NotificationService);
 
   return from(storageService.getData('token')).pipe(
@@ -43,12 +45,14 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
 
         case 404:
           router.navigate(['error/error-404']);
+          modalService.dismissAll();
           break;
 
         case 500:
         case 502:
         case 503:
           router.navigate(['error/error-500']);
+          modalService.dismissAll();
           break;
 
         default:
