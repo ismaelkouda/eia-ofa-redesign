@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.64](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.63...dev.0.0.64) (2025-06-27)
+
+
+### Features
+
+* **actions:** add "Fixer" action button with emoji icon and highlight planned rows ([fcc07e6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/fcc07e67a64df0732f0b9adbbf5960f32e00aac0))
+* display existing plan date in rescheduling modal ([8d01093](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8d010939333a1c904a9fc68eda0bcca62cb09eea))
+
 ### [0.0.63](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.62...dev.0.0.63) (2025-06-25)
 
 
