@@ -5,6 +5,7 @@ import { EvaluationCriteriaComponent } from '@components/objective-detail/compon
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 
 @Component({
   selector: 'app-objective-detail',
@@ -43,10 +44,15 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
   @ViewChild(ObjectiveDefinitionComponent) objectiveDefinitionComponent!: ObjectiveDefinitionComponent;
 
+  constructor(private apiVariationsUseCases: ApiVariationsUseCases) {}
+
   ngOnInit(): void {
     this.initializeFromObjective();
     this.setInitialAccordionState();
     this.updateKrCounter();
+    if (this.mode === 'create') {
+      this.loadParentObjectives();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -55,6 +61,9 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
     if (changes['mode'] && !changes['mode'].firstChange) {
       this.setInitialAccordionState();
+      if (changes['mode'].currentValue === 'create') {
+        this.loadParentObjectives();
+      }
     }
   }
 
@@ -209,5 +218,20 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       return !!this.selectedParentObjective || !!this.objective?.parentObjective;
     }
     return true;
+  }
+
+  private loadParentObjectives(): void {
+    this.apiVariationsUseCases.getMyParentsObjectives().subscribe({
+      next: (response) => {
+        const data = response?.data || [];
+        this.parentObjectives = data.map((obj: any) => ({
+          label: obj.description,
+          value: obj.objectiveCode
+        }));
+      },
+      error: () => {
+        this.parentObjectives = [];
+      }
+    });
   }
 }

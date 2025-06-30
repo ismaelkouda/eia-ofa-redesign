@@ -123,4 +123,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       payload
     );
   }
+
+  getMyParentsObjectives(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_PARENTS_OBJECTIVES}`);
+  }
 }

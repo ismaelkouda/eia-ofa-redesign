@@ -21,4 +21,5 @@ export interface ApiVariationsRepository {
   storeObjective(payload: any): Observable<any>;
   updateObjective(code: string, payload: any): Observable<any>;
   fixAllObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
+  getMyParentsObjectives(): Observable<any>;
 }

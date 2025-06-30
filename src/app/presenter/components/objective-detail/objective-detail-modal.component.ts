@@ -6,6 +6,7 @@ import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/a
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { CommonModule } from '@angular/common';
 import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.component';
+import { Title } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-objective-detail-modal',
@@ -172,16 +173,21 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   constructor(
     public activeModal: NgbActiveModal,
-    private apiVariationsUseCases: ApiVariationsUseCases
+    private apiVariationsUseCases: ApiVariationsUseCases,
+    private titleService: Title
   ) {}
 
   ngOnInit(): void {
     this.updateAnnee();
+    this.updateBrowserTitle();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
       this.updateAnnee();
+    }
+    if (changes['mode'] && !changes['mode'].firstChange) {
+      this.updateBrowserTitle();
     }
   }
 
@@ -194,18 +200,35 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     }
   }
 
+  private updateBrowserTitle(): void {
+    let title = '';
+    switch (this.mode) {
+      case 'create':
+        title = "Ajout d'un objectif";
+        break;
+      case 'edit':
+        title = "Modification de l'objectif";
+        break;
+      case 'view':
+      default:
+        title = "Détails de l'objectif";
+        break;
+    }
+    this.titleService.setTitle(title);
+  }
+
   get modalTitle(): string {
     switch (this.mode) {
       case 'create':
-        return "Ajout d'un objectif";
+        return "Ajout d'un objectif - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
       case 'edit':
-        return "Modification de l'objectif";
+        return "Modification de l'objectif - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
       case 'comment':
-        return "Ajout d'un commentaire";
+        return "Ajout d'un commentaire - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
       case 'fixAll':
-        return "Fixer tous les objectifs";
+        return "Fixer tous les objectifs - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
       default:
-        return "Détails de l'objectif";
+        return "Détails de l'objectif - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
     }
   }
 

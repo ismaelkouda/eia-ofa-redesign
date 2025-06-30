@@ -17,5 +17,6 @@ export const ApiVariationsEndpoints = {
   FIX_OBJECTIVE: 'goal-setting/v1.0/objectives/fix/{code}',
   STORE_OBJECTIVE: 'goal-setting/v1.0/objectives/store',
   UPDATE_OBJECTIVE: 'goal-setting/v1.0/objectives/{code}/update',
-  FIX_ALL_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/fix'
+  FIX_ALL_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/fix',
+  GET_MY_PARENTS_OBJECTIVES: 'goal-setting/v1.0/objectives/my-parents-objectives'
 };

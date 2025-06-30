@@ -90,4 +90,8 @@ export class ApiVariationsUseCases {
   fixAllObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
     return this.apiVariationRepo.fixAllObjectives(payload);
   }
+
+  getMyParentsObjectives(): Observable<any> {
+    return this.apiVariationRepo.getMyParentsObjectives();
+  }
 }

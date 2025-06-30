@@ -506,13 +506,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     const path = window.location.pathname;
     const isN1 = path.includes('/employee/n1');
     const isInitialized = this.employee?.status === Status.INITIALISE;
+    const isApiTab = this.tab === 'api';
     const buttons = [
       {
         label: 'Ajouter un objectif',
         icon: 'pi pi-plus',
         styleClass: 'btn btn-success text-white',
         action: 'create-objective',
-        show: isN1 && isInitialized,
+        show: isN1 && isInitialized && isApiTab,
       },
       {
         label: 'Rafraîchir',
