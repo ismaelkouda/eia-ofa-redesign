@@ -194,37 +194,51 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
   
 
-  loadObjectivesByCategory(): void {
-    if (!this.selectedCategory) return;
-
+  loadObjectivesByTab(): void {
+    if (!this.selectedCategory || !this.tab) {
+      console.warn('loadObjectivesByTab() bloqué : category ou tab non défini');
+      return;
+    }
     this.isLoadingObjectives = true;
-
-    this.apiVariations.getAll(this.selectedCategory.uniqId).subscribe({
-      next: (objectives) => {
-
-        const pagination = objectives?.data;
-
-        this.objectives = objectives?.data?.data?.map((item: any) => ({
-          ...item,
-          actions: this.actionResolver.getObjectiveActions(item, this),
-        }));
-
-        this.data.currentPage = pagination?.currentPage ?? 1;
-        this.data.lastPage = pagination?.lastPage ?? 1;
-        this.data.total = pagination?.total ?? this.objectives.length;
-
-        this.convertObjectivesForPdf();
-
-        this.updateActionButtons();
-
-        this.isLoadingObjectives = false;
-      },
-      error: () => {
-        this.objectives = [];
-        this.isLoadingObjectives = false;
-        this.updateActionButtons();
-      },
-    });
+    const employeeCode = 
+    this.employee?.employeeId ||
+    this.connectedAgent?.matricule || null;
+    const strategicAxisUniqId = this.selectedCategory?.uniqId
+    const organizationnalEntityCode =
+    this.employee?.orgEntity?.code ||
+    this.connectedAgent?.orgEntity?.code ||
+    this.connectedAgent?.structureCode ||
+    this.connectedAgent?.organizationnalEntityCode ||
+    null;
+    const payload = { strategicAxisUniqId, organizationnalEntityCode };
+    const handleApiResponse = (data: any) => {
+      const response = data;
+      const stats = response?.data || {};
+      const pagination = stats.data || {};
+      const objectives = pagination.data || [];
+      this.objectives = objectives.map((item: any) => ({
+        ...item,
+        actions: this.actionResolver.getObjectiveActions(item, this),
+      }));
+      this.data.currentPage = pagination.currentPage ?? 1;
+      this.data.lastPage = pagination.lastPage ?? 1;
+      this.data.total = pagination.total ?? this.objectives.length;
+      this.convertObjectivesForPdf();
+      this.updateActionButtons();
+      this.isLoadingObjectives = false;
+    };
+    if (this.tab === 'direction') {
+      this.apiVariations.getMyDirection(payload).subscribe(handleApiResponse);
+    } else if (this.tab === 'structure') {
+      this.apiVariations.getMyStructure(payload).subscribe(handleApiResponse);
+    } else if (this.tab === 'me' || this.tab === 'api') {
+      this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode).subscribe(handleApiResponse);
+    }  else if (this.tab === 'sir') {
+      this.apiVariations.getAll(strategicAxisUniqId).subscribe(handleApiResponse);
+    } else {
+      console.warn('Aucune API appelée : valeur inattendue pour tab =', this.tab);
+      this.isLoadingObjectives = false;
+    }
   }
 
   // Convert objectives to PDF format
@@ -420,81 +434,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   onApproveObjective(objective: any): void {
     if (confirm('Êtes-vous sûr de vouloir approuver cet objectif ?')) {
       console.log('Approbation de l\'objectif:', objective.objectiveCode);
-    }
-  }
-
-  loadObjectivesByTab(): void {
-    if (!this.selectedCategory || !this.tab) {
-      console.warn('loadObjectivesByTab() bloqué : category ou tab non défini');
-      return;
-    }
-    this.isLoadingObjectives = true;
-    const employeeCode = 
-    this.employee?.employeeId ||
-    this.connectedAgent?.matricule || null;
-    const strategicAxisUniqId = this.selectedCategory?.uniqId
-    const organizationnalEntityCode =
-    this.employee?.orgEntity?.code ||
-    this.connectedAgent?.orgEntity?.code ||
-    this.connectedAgent?.structureCode ||
-    this.connectedAgent?.organizationnalEntityCode ||
-    null;
-    const payload = { strategicAxisUniqId, organizationnalEntityCode };
-    if (this.tab === 'direction') {
-      this.apiVariations.getMyDirection(payload).subscribe(data => {
-        const arr: any[] = Array.isArray(data) ? data : (data && (data as any).data) ? (data as any).data : [];
-        this.objectives = arr.map((item: any) => ({
-          ...item,
-          actions: this.actionResolver.getObjectiveActions(item, this),
-        }));
-        this.convertObjectivesForPdf();
-        this.updateActionButtons();
-        this.isLoadingObjectives = false;
-      });
-    } else if (this.tab === 'structure') {
-      this.apiVariations.getMyStructure(payload).subscribe(data => {
-        const arr: any[] = Array.isArray(data) ? data : (data && (data as any).data) ? (data as any).data : [];
-        this.objectives = arr.map((item: any) => ({
-          ...item,
-          actions: this.actionResolver.getObjectiveActions(item, this),
-        }));
-        this.convertObjectivesForPdf();
-        this.updateActionButtons();
-        this.isLoadingObjectives = false;
-      });
-    } else if (this.tab === 'me' || this.tab === 'api') {
-      this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode).subscribe(data => {
-        const arr = Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data)
-          ? data
-          : [];
-        this.objectives = arr.map((item: any) => ({
-          ...item,
-          actions: this.actionResolver.getObjectiveActions(item, this),
-        }));
-        this.convertObjectivesForPdf();
-        this.updateActionButtons();
-        this.isLoadingObjectives = false;
-      });
-    }  else if (this.tab === 'sir') {
-      this.apiVariations.getAll(strategicAxisUniqId).subscribe(data => {
-        const arr = Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data)
-          ? data
-          : [];
-        this.objectives = arr.map((item: any) => ({
-          ...item,
-          actions: this.actionResolver.getObjectiveActions(item, this),
-        }));
-        this.convertObjectivesForPdf();
-        this.updateActionButtons();
-        this.isLoadingObjectives = false;
-      });
-    } else {
-      console.warn('Aucune API appelée : valeur inattendue pour tab =', this.tab);
-      this.isLoadingObjectives = false;
     }
   }
 
