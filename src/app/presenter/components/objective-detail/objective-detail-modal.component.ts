@@ -220,15 +220,15 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   get modalTitle(): string {
     switch (this.mode) {
       case 'create':
-        return "Ajout d'un objectif - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
+        return "Ajout d'un objectif";
       case 'edit':
-        return "Modification de l'objectif - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
+        return "Modification de l'objectif";
       case 'comment':
-        return "Ajout d'un commentaire - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
+        return "Ajout d'un commentaire";
       case 'fixAll':
-        return "Fixer tous les objectifs - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
+        return "Fixer tous les objectifs";
       default:
-        return "Détails de l'objectif - HrValue | Solution complète d'évaluation des talents et de gestion du climat social";
+        return "Détails de l'objectif";
     }
   }
 
