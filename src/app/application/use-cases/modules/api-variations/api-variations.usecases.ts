@@ -94,4 +94,20 @@ export class ApiVariationsUseCases {
   getMyParentsObjectives(): Observable<any> {
     return this.apiVariationRepo.getMyParentsObjectives();
   }
+
+  bulkReviewObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.apiVariationRepo.bulkReviewObjectives(payload);
+  }
+
+  bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.apiVariationRepo.bulkAcceptObjectives(payload);
+  }
+
+  bulkValidateObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.apiVariationRepo.bulkValidateObjectives(payload);
+  }
+
+  bulkApproveObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.apiVariationRepo.bulkApproveObjectives(payload);
+  }
 }

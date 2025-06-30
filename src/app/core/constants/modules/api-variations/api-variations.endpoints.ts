@@ -18,5 +18,9 @@ export const ApiVariationsEndpoints = {
   STORE_OBJECTIVE: 'goal-setting/v1.0/objectives/store',
   UPDATE_OBJECTIVE: 'goal-setting/v1.0/objectives/{code}/update',
   FIX_ALL_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/fix',
-  GET_MY_PARENTS_OBJECTIVES: 'goal-setting/v1.0/objectives/my-parents-objectives'
+  GET_MY_PARENTS_OBJECTIVES: 'goal-setting/v1.0/objectives/my-parents-objectives',
+  BULK_REVIEW_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/review',
+  BULK_ACCEPT_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/accept',
+  BULK_VALIDATE_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/validate',
+  BULK_APPROVE_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/approve'
 };

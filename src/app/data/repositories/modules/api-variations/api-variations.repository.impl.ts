@@ -127,4 +127,32 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   getMyParentsObjectives(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_PARENTS_OBJECTIVES}`);
   }
+
+  bulkReviewObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.BULK_REVIEW_OBJECTIVES}`,
+      payload
+    );
+  }
+
+  bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.BULK_ACCEPT_OBJECTIVES}`,
+      payload
+    );
+  }
+
+  bulkValidateObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.BULK_VALIDATE_OBJECTIVES}`,
+      payload
+    );
+  }
+
+  bulkApproveObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.BULK_APPROVE_OBJECTIVES}`,
+      payload
+    );
+  }
 }

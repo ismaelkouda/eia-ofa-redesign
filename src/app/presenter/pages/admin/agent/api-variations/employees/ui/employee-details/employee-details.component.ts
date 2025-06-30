@@ -44,6 +44,30 @@ export class EmployeeDetailsComponent implements OnInit {
   bulkActionButton: any = null;
   showConfirmFixAll = false;
   isFixingAll = false;
+  showConfirmBulkReview = false;
+  isBulkReviewing = false;
+  showConfirmBulkAccept = false;
+  isBulkAccepting = false;
+  showConfirmBulkValidate = false;
+  isBulkValidating = false;
+  showConfirmBulkApprove = false;
+  isBulkApproving = false;
+  
+  bulkStates = {
+    fix: { loading: false, show: false },
+    review: { loading: false, show: false },
+    accept: { loading: false, show: false },
+    validate: { loading: false, show: false },
+    approve: { loading: false, show: false }
+  };
+
+  private bulkActionMap = {
+    fix: (payload: any) => this.apiVariations.fixAllObjectives(payload),
+    review: (payload: any) => this.apiVariations.bulkReviewObjectives(payload),
+    accept: (payload: any) => this.apiVariations.bulkAcceptObjectives(payload),
+    validate: (payload: any) => this.apiVariations.bulkValidateObjectives(payload),
+    approve: (payload: any) => this.apiVariations.bulkApproveObjectives(payload)
+  };
   
   constructor(
     private router: Router,
@@ -144,28 +168,34 @@ export class EmployeeDetailsComponent implements OnInit {
 
   onBulkAction(action: string) {
     if (action === 'fix-all-objectifs') {
-      this.showConfirmFixAll = true;
+      this.bulkStates.fix.show = true;
+    } else if (action === 'validate-review-bulk') {
+      this.bulkStates.review.show = true;
+    } else if (action === 'accept-all-objectives') {
+      this.bulkStates.accept.show = true;
+    } else if (action === 'validate-all-objectives') {
+      this.bulkStates.validate.show = true;
+    } else if (action === 'approve-all-objectives') {
+      this.bulkStates.approve.show = true;
     }
   }
 
-  confirmFixAllObjectives(): void {
-    this.isFixingAll = true;
+  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve') {
+    this.bulkStates[type].loading = true;
     const payload = {
       apiNumber: this.employee?.apiNumber,
       employeeId: this.employee?.employeeId,
       year: this.employee?.year
     };
-    this.apiVariations.fixAllObjectives(payload).subscribe({
+    this.bulkActionMap[type](payload).subscribe({
       next: () => {
-        this.isFixingAll = false;
-        this.showConfirmFixAll = false;
-        this.router.navigate(['/api-variations/employee/n1'], { replaceUrl: true }).then(() => {
-          window.location.reload();
-        });
+        this.bulkStates[type].loading = false;
+        this.bulkStates[type].show = false;
+        this.router.navigate(['/api-variations/employee/n1']);
       },
       error: () => {
-        this.isFixingAll = false;
-        this.showConfirmFixAll = false;
+        this.bulkStates[type].loading = false;
+        this.bulkStates[type].show = false;
       }
     });
   }
