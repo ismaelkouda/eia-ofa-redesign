@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.70](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.69...dev.0.0.70) (2025-06-30)
+
+
+### Bug Fixes
+
+* **objectives-table:** adapt loadObjectivesByTab to new objectives API response structure ([3edf7a2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3edf7a26a210b1488917bad5e54df030a16a6b65))
+
 ### [0.0.69](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.68...dev.0.0.69) (2025-06-30)
 
 ### [0.0.68](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.67...dev.0.0.68) (2025-06-30)
