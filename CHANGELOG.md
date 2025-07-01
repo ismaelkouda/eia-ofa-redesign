@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.73](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.72...dev.0.0.73) (2025-07-01)
+
+
+### Features
+
+* **objectives:** robustify and harmonize objective fixing/editing flow for N+1 ([575d553](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/575d553d6b153549e9438e5a964c1b120886d33e))
+* **planification-modal:** increase modal width for better usability ([4e22189](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4e22189407fcc14accd60471b89c4a9f3a7d82da))
+
+
+### Bug Fixes
+
+* resolve action buttons disappearing issue and clean up stepper placement ([3253ade](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3253ade9abf6c5203269f3897e129efde0a2f960))
+
 ### [0.0.72](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.71...dev.0.0.72) (2025-07-01)
 
 
