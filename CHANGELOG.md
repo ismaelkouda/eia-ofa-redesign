@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.74](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.73...dev.0.0.74) (2025-07-01)
+
+
+### Bug Fixes
+
+* implement role-based status logic for action buttons ([7338005](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7338005242872a18e6676ac7d52779345f2c0481))
+* update comment property names in API payloads for accept/approve actions ([f038a55](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f038a557e3bc18e3117ea62a4db4be3ca01290bf))
+
 ### [0.0.73](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.72...dev.0.0.73) (2025-07-01)
 
 
