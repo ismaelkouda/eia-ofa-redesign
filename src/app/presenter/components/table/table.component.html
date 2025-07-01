@@ -48,7 +48,6 @@
   <ng-template pTemplate="body" let-row let-i="rowIndex">
     <tr
       [ngClass]="{ 'planified-row': isEmployeeN1Route && row['isPlanned'] }"
-      (click)="onRowClick(row)"
       [style.cursor]="isEmployeeN1Route ? 'pointer' : 'default'"
     >
       <td *ngIf="showEmptyMessage" class="empty-message" [attr.colspan]="columns.length + 1">
@@ -121,35 +120,22 @@
         </ng-template>
       </td>
 
-      <td *ngIf="actionButtons.length > 0" class="text-center">
-        <ng-container *ngFor="let button of actionButtons">
-          <button
-            pButton
-            tooltipClass="custom-tooltip"
-            placement="bottom"
-            [ngbTooltip]="button.tooltipLabel"
-            type="button"
-            [icon]="button.icon"
-            [label]="button.label"
-            [class]="button.styleClass"
-            (click)="button.callback(row)"
-          ></button>
-        </ng-container>
-      </td>
       <td *ngIf="row.actions?.length > 0" class="text-center">
-        <ng-container *ngFor="let button of row.actions">
-          <button
-            pButton
-            tooltipClass="custom-tooltip"
-            placement="bottom"
-            [ngbTooltip]="button.tooltipLabel"
-            type="button"
-            [icon]="button.icon"
-            [label]="button.label"
-            [class]="button.styleClass"
-            (click)="onButtonClick($event, button, row)"
-          ></button>
-        </ng-container>
+        <div class="dropdown dropup">
+          <button class="btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Choisir
+          </button>
+          <ul class="dropdown-menu">
+            <li *ngFor="let action of row.actions">
+              <button 
+                class="dropdown-item d-flex align-items-center"
+                [disabled]="action.disabled"
+                (click)="onButtonClick($event, action, row)">
+                <i [ngClass]="action.icon" class="me-2"></i> {{ action.tooltipLabel }}
+              </button>
+            </li>
+          </ul>
+        </div>
       </td>
       <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }">
         <p-tableCheckbox [value]="row" />
@@ -188,7 +174,7 @@
   <div class="legend-planification d-flex align-items-center gap-2 mt-2 text-muted fs-sm">
     <div class="planification-color-box"></div>
     <span class="fw-bold">Ligne planifiée</span>
-    <span class="text-muted ms-2">Cliquez sur la ligne pour consulter la date de planification ou la visualiser dans votre calendrier</span>
+    <span class="text-muted ms-2">Cliquez sur Mon calendrier pour voir les planifications qui ont été faites</span>  
   </div>
 }
 

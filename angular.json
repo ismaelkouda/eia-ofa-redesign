@@ -40,7 +40,10 @@
               "src/styles.scss",
               "node_modules/notyf/notyf.min.css"
             ],
-            "scripts": ["node_modules/notyf/notyf.min.js"]
+            "scripts": [
+              "node_modules/notyf/notyf.min.js",
+              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+            ]
           },
           "configurations": {
             "production": {
