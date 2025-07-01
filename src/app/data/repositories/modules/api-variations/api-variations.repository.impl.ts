@@ -193,4 +193,11 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   getEiaAllCollaborators(page: number = 1): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_ALL_COLLABORATORS}?page=${page}`);
   }
+
+  getMyEia(): Observable<any> {
+    console.log('Repository getMyEia called');
+    console.log('Base URL:', this.baseUrl);
+    console.log('Full URL:', `${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`);
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`);
+  }
 }

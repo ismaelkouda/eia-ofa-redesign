@@ -46,6 +46,8 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   @Input() type: string;
   statisticsCards: any;
   private subscriptions = new Subscription();
+  private dataSubscription: Subscription;
+  private isDataLoading = false;
   columns: ColumnDefinition[] = [];
   globalFilterFields = [
     'employeeId',
@@ -134,12 +136,19 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   loadObjectivesByCategory(): void {
+    console.log('Loading EIA data for type:', this.type, 'page:', this.data.currentPage);
+    
+    // Éviter les appels multiples
+    if (this.isDataLoading) {
+      console.log('Data already loading, skipping...');
+      return;
+    }
+    
+    this.isDataLoading = true;
     this.isLoadingObjectives = true;
     let request$: Observable<any>;
 
     const currentPage = this.data.currentPage || 1;
-    
-    console.log('Loading EIA data for type:', this.type, 'page:', currentPage);
 
     switch (this.type) {
       case 'me':
@@ -159,9 +168,16 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         break;
       default:
         this.isLoadingObjectives = false;
+        this.isDataLoading = false;
         return;
     }
-    request$.subscribe({
+    
+    // Annuler la souscription précédente si elle existe
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    
+    this.dataSubscription = request$.subscribe({
       next: (response) => {
         console.log('EIA API response:', response);
         this.mapStatisticsToCards(response?.data);
@@ -184,11 +200,13 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         this.data.total = pagination?.total ?? this.employees.length;
 
         this.isLoadingObjectives = false;
+        this.isDataLoading = false;
       },
       error: (error) => {
         console.error('EIA API error:', error);
         this.employees = [];
         this.isLoadingObjectives = false;
+        this.isDataLoading = false;
       },
     });
   }
@@ -196,15 +214,15 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   mapTableTitle(type: string): string {
     switch (type) {
       case 'me':
-        return 'My EIA Mid-Year Evaluation';
+        return 'Mon Évaluation EIA Mi-Parcours';
       case 'n1':
-        return 'My EIA N-1 Mid-Year Evaluations';
+        return 'Mes Évaluations EIA N-1 Mi-Parcours';
       case 'n2':
-        return 'My EIA N-2 Mid-Year Evaluations';
+        return 'Mes Évaluations EIA N-2 Mi-Parcours';
       case 'all-my-collaborators':
-        return 'All My EIA Collaborators Mid-Year Evaluations';
+        return 'Toutes Mes Évaluations EIA Collaborateurs Mi-Parcours';
       default:
-        return 'EIA Employee Mid-Year Evaluations';
+        return 'Évaluations EIA Employés Mi-Parcours';
     }
   }
 
@@ -215,19 +233,19 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
 
     switch (type) {
       case 'me':
-        prefix = 'My EIA Mid-Year Evaluation';
+        prefix = 'Mon Évaluation EIA Mi-Parcours';
         break;
       case 'n1':
-        prefix = 'My EIA N-1 Mid-Year Evaluations';
+        prefix = 'Mes Évaluations EIA N-1 Mi-Parcours';
         break;
       case 'n2':
-        prefix = 'My EIA N-2 Mid-Year Evaluations';
+        prefix = 'Mes Évaluations EIA N-2 Mi-Parcours';
         break;
       case 'all-my-collaborators':
-        prefix = 'All My EIA Collaborators Mid-Year Evaluations';
+        prefix = 'Toutes Mes Évaluations EIA Collaborateurs Mi-Parcours';
         break;
       default:
-        prefix = 'EIA Employee Mid-Year Evaluations';
+        prefix = 'Évaluations EIA Employés Mi-Parcours';
     }
 
     this.title.setTitle(`${prefix} - ${base}`);
@@ -239,7 +257,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         col: 2,
         type: 'dropdown' as const,
         labelText: 'Structure',
-        placeholder: 'Select',
+        placeholder: 'Sélectionner',
         data: ['DRHA', 'FORM', 'PGCH'].map((value) => ({ label: value, value })),
         value: null,
         optionFilterLabel: 'label',
@@ -248,7 +266,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         col: 2,
         type: 'dropdown' as const,
         labelText: 'Classification',
-        placeholder: 'Select',
+        placeholder: 'Sélectionner',
         data: ['IC', 'AM'].map((value) => ({ label: value, value })),
         value: null,
         optionFilterLabel: 'label',
@@ -256,8 +274,8 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       {
         col: 2,
         type: 'dropdown' as const,
-        labelText: 'Category',
-        placeholder: 'Select',
+        labelText: 'Catégorie',
+        placeholder: 'Sélectionner',
         data: ['13C', '15C', '16A'].map((value) => ({ label: value, value })),
         value: null,
         optionFilterLabel: 'label',
@@ -265,8 +283,8 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       {
         col: 2,
         type: 'dropdown' as const,
-        labelText: 'Position',
-        placeholder: 'Select',
+        labelText: 'Poste',
+        placeholder: 'Sélectionner',
         data: ['DETACHE SMB SIEGE', 'RESPONSABLE FORMATION'].map((value) => ({
           label: value,
           value,
@@ -280,11 +298,11 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   private initColumns(): ColumnDefinition[] {
     return [
       { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
-      { field: 'fullName', header: 'Full Name' },
-      { field: 'positionString', header: 'Position', width: '300' },
+      { field: 'fullName', header: 'Nom & Prénoms' },
+      { field: 'positionString', header: 'Poste', width: '300' },
       { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Structure' },
-      { field: 'totalGoals', header: '# Goals', centerAlign: true },
-      { field: 'status', header: 'Status', isBadge: true, centerAlign: true },
+      { field: 'totalGoals', header: '# Objectifs', centerAlign: true },
+      { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
     ];
   }
 
@@ -302,13 +320,13 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   private initActionButtons() {
     const baseButtons = [
       {
-        label: 'Refresh',
+        label: 'Actualiser',
         icon: 'pi pi-refresh',
         styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
         action: 'refresh',
       },
       {
-        label: 'Export',
+        label: 'Exporter',
         icon: 'pi pi-file-excel',
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
@@ -317,7 +335,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
 
     if (this.type === 'n1') {
       baseButtons.push({
-        label: 'My Calendar',
+        label: 'Mon Calendrier',
         icon: 'pi pi-calendar',
         styleClass: 'p-button-lg p-button-rounded btn-calendar mr-10',
         action: 'my-calendar',
@@ -345,7 +363,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         this.loadObjectivesByCategory();
         break;
       case 'export-xls':
-        this.exportService.exportToExcel(this.employees, this.columns, 'EIA Mid-Year Evaluations');
+        this.exportService.exportToExcel(this.employees, this.columns, 'Évaluations EIA Mi-Parcours');
         break;
       case 'my-calendar':
         this.openMyCalendar();
@@ -367,7 +385,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
 
   handlePlanSuccess(response: any) {
     console.log('Planning successful:', response);
-    this.notificationService.success('Planning completed successfully.');
+    this.notificationService.success('Planification effectuée avec succès.');
   }
 
   handlePlanError(errorMessage: string) {
@@ -393,5 +411,8 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 } 

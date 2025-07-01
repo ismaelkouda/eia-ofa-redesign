@@ -139,4 +139,9 @@ export class ApiVariationsUseCases {
   getEiaAllCollaborators(page: number): Observable<any> {
     return this.apiVariationRepo.getEiaAllCollaborators(page);
   }
+
+  getMyEia(): Observable<any> {
+    console.log('UseCases getMyEia called');
+    return this.apiVariationRepo.getMyEia();
+  }
 }

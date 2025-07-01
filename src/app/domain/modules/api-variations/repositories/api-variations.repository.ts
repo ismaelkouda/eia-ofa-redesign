@@ -35,4 +35,5 @@ export interface ApiVariationsRepository {
   getEiaN1(page: number): Observable<any>;
   getEiaN2(page: number): Observable<any>;
   getEiaAllCollaborators(page: number): Observable<any>;
+  getMyEia(): Observable<any>;
 }
