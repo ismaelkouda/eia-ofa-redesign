@@ -109,7 +109,6 @@ export class ActionResolverService {
 
   getObjectiveActions(row: any, context?: any): TableActionButton[] {
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
-    const status = row.status;
     const userRole = this.getUserRole();
     const actions: TableActionButton[] = [];
 
@@ -136,32 +135,13 @@ export class ActionResolverService {
       callback: () => context?.onViewJournal?.(row),
     });
 
-    // Actions selon le statut et le rôle
-    switch (status) {
-      case Status.INITIALISE:
-        if (userRole === 'n1') {
-          actions.push({
-            label: '',
-            icon: 'emoji-fix-icon',
-            tooltipLabel: 'Fixer',
-            styleClass: `p-button-light ${baseClass}`,
-            callback: () => context?.onEditObjective?.(row),
-          });
-        }
-        break;
-      case Status.FIXE:
-        if (userRole === 'n1') {
-          actions.push({
-            label: '',
-            icon: 'pi pi-pencil',
-            tooltipLabel: 'Modifier',
-            styleClass: `p-button-info ${baseClass}`,
-            callback: () => context?.onEditObjective?.(row),
-          });
-        }
-        break;
-      case Status.REVU:
-        if (userRole === 'me') {
+    // Logique différente selon le rôle
+    if (userRole === 'me') {
+      // Pour l'agent (me) : utiliser le status global de l'API
+      const currentStatus = context?.currentStatus;
+      switch (currentStatus) {
+        case 'reviewed':
+        case Status.REVU:
           // Agent peut accepter (par objectif) avec commentaire
           actions.push({
             label: '',
@@ -170,20 +150,47 @@ export class ActionResolverService {
             styleClass: `p-button-success ${baseClass}`,
             callback: () => context?.onAcceptObjectiveWithComment?.(row),
           });
-        }
-        break;
-      case Status.VALIDE:
-        if (userRole === 'n2') {
-          // N+2 peut approuver (par objectif) avec commentaire
-          actions.push({
-            label: '',
-            icon: 'pi pi-check-circle',
-            tooltipLabel: 'Approuver',
-            styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onApproveObjectiveWithComment?.(row),
-          });
-        }
-        break;
+          break;
+      }
+    } else {
+      // Pour N+1 et autres : utiliser le status de l'objectif individuel
+      const status = row.status;
+      switch (status) {
+        case Status.INITIALISE:
+          if (userRole === 'n1') {
+            actions.push({
+              label: '',
+              icon: 'emoji-fix-icon',
+              tooltipLabel: 'Fixer',
+              styleClass: `p-button-light ${baseClass}`,
+              callback: () => context?.onEditObjective?.(row),
+            });
+          }
+          break;
+        case Status.FIXE:
+          if (userRole === 'n1') {
+            actions.push({
+              label: '',
+              icon: 'pi pi-pencil',
+              tooltipLabel: 'Modifier',
+              styleClass: `p-button-info ${baseClass}`,
+              callback: () => context?.onEditObjective?.(row),
+            });
+          }
+          break;
+        case Status.VALIDE:
+          if (userRole === 'n2') {
+            // N+2 peut approuver (par objectif) avec commentaire
+            actions.push({
+              label: '',
+              icon: 'pi pi-check-circle',
+              tooltipLabel: 'Approuver',
+              styleClass: `p-button-success ${baseClass}`,
+              callback: () => context?.onApproveObjectiveWithComment?.(row),
+            });
+          }
+          break;
+      }
     }
 
     return actions;
@@ -191,48 +198,55 @@ export class ActionResolverService {
 
   getObjectiveBulkActions(objectives: any[], context?: any): any[] {
     const userRole = this.getUserRole();
-    const employeeStatus = context?.employeeStatus || context?.employee?.status || objectives[0]?.status;
     let actions: any[] = [];
 
-    // N+1 : Fixer tout (en masse) même si pas d'objectifs, si statut INITIALISE
-    if (userRole === 'n1' && (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE')) {
-      actions.push({
-        label: 'Fixer tous les objectifs',
-        icon: 'pi pi-plus',
-        styleClass: 'btn btn-primary',
-        action: 'fix-all-objectives',
-        callback: () => context?.onFixAllObjectives?.(),
-      });
-    }
-    // N+1 : Valider la revue en masse
-    if (userRole === 'n1' && employeeStatus === Status.FIXE) {
-      actions.push({
-        label: 'Valider la revue en masse',
-        icon: 'pi pi-check-circle',
-        styleClass: 'btn btn-primary',
-        action: 'validate-review-bulk',
-        callback: () => context?.onValidateReviewObjectives?.(),
-      });
-    }
-    // Agent : Accepter tous (en masse) avec commentaire
-    if (userRole === 'me' && employeeStatus === Status.REVU) {
-      actions.push({
-        label: 'Accepter tous',
-        icon: 'pi pi-thumbs-up',
-        styleClass: 'btn btn-primary',
-        action: 'accept-all-objectives-with-comment',
-        callback: () => context?.onAcceptAllObjectivesWithComment?.(),
-      });
-    }
-    // N+2 : Approuver tous (en masse) avec commentaire
-    if (userRole === 'n2' && employeeStatus === Status.VALIDE) {
-      actions.push({
-        label: 'Approuver tous',
-        icon: 'pi pi-check-circle',
-        styleClass: 'btn btn-primary',
-        action: 'approve-all-objectives-with-comment',
-        callback: () => context?.onApproveAllObjectivesWithComment?.(),
-      });
+    if (userRole === 'me') {
+      // Pour l'agent (me) : utiliser le status global de l'API
+      const currentStatus = context?.currentStatus;
+      // Agent : Accepter tous (en masse) avec commentaire
+      if (currentStatus === Status.REVU || currentStatus === 'reviewed') {
+        actions.push({
+          label: 'Accepter tous',
+          icon: 'pi pi-thumbs-up',
+          styleClass: 'btn btn-primary',
+          action: 'accept-all-objectives-with-comment',
+          callback: () => context?.onAcceptAllObjectivesWithComment?.(),
+        });
+      }
+    } else {
+      // Pour N+1 et N+2 : utiliser le status de l'objectif individuel
+      const employeeStatus = context?.employeeStatus || context?.employee?.status || objectives[0]?.status;
+      
+      // N+1 : Fixer tout (en masse) même si pas d'objectifs, si statut INITIALISE
+      if (userRole === 'n1' && (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE')) {
+        actions.push({
+          label: 'Fixer tous les objectifs',
+          icon: 'pi pi-plus',
+          styleClass: 'btn btn-primary',
+          action: 'fix-all-objectives',
+          callback: () => context?.onFixAllObjectives?.(),
+        });
+      }
+      // N+1 : Valider la revue en masse
+      if (userRole === 'n1' && employeeStatus === Status.FIXE) {
+        actions.push({
+          label: 'Valider la revue en masse',
+          icon: 'pi pi-check-circle',
+          styleClass: 'btn btn-primary',
+          action: 'validate-review-bulk',
+          callback: () => context?.onValidateReviewObjectives?.(),
+        });
+      }
+      // N+2 : Approuver tous (en masse) avec commentaire
+      if (userRole === 'n2' && employeeStatus === Status.VALIDE) {
+        actions.push({
+          label: 'Approuver tous',
+          icon: 'pi pi-check-circle',
+          styleClass: 'btn btn-primary',
+          action: 'approve-all-objectives-with-comment',
+          callback: () => context?.onApproveAllObjectivesWithComment?.(),
+        });
+      }
     }
     return actions;
   }

@@ -353,7 +353,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
     // Ajouter les actions en masse selon le statut et le rôle
     let bulkActions = [];
-    if (this.currentStatus === 'revu') {
+    // Vérifier si le status est 'reviewed' (anglais) ou 'revu' (français)
+    if (this.currentStatus === 'reviewed' || this.currentStatus === 'revu') {
       bulkActions = this.actionResolver.getObjectiveBulkActions(this.objectives, this);
     }
     return [...baseButtons, ...bulkActions];
