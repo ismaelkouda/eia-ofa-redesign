@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.76](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.75...dev.0.0.76) (2025-07-01)
+
+
+### Bug Fixes
+
+* resolve API call issues in EIA module - prevent duplicate calls and ensure reload on navigation ([02a0d57](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/02a0d57f10228417d5a6c57855c5d8927d454aa2))
+
 ### [0.0.75](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.74...dev.0.0.75) (2025-07-01)
 
 
