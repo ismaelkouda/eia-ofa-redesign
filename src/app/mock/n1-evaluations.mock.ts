@@ -13,6 +13,19 @@ export interface N1Evaluation {
   nombre_objectifs: number;
 }
 
+export interface EiaEvaluation {
+  id: number;
+  index?: number;
+  employeeId: string;
+  fullName: string;
+  positionString: string;
+  orgEntity: {
+    fullName: string;
+  };
+  totalGoals: number;
+  status: 'initialized' | 'submitted' | 'completed' | 'accepted' | 'validated' | 'approved';
+}
+
 export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
   {
     id: 1,
@@ -104,3 +117,82 @@ export const MOCK_N1_EVALUATIONS: N1Evaluation[] = [
     nombre_objectifs: 8,
   },
 ];
+
+export const MOCK_EIA_EVALUATIONS: EiaEvaluation[] = [
+  {
+    id: 1,
+    employeeId: '1506',
+    fullName: 'TIEMOKO HONORE',
+    positionString: 'DETACHE SMB SIEGE',
+    orgEntity: { fullName: 'DRHA' },
+    totalGoals: 7,
+    status: 'initialized',
+  },
+  {
+    id: 2,
+    employeeId: '1666',
+    fullName: 'KUO SAHIE FRANCOIS',
+    positionString: 'DETACHE SMB SIEGE',
+    orgEntity: { fullName: 'DRHA' },
+    totalGoals: 9,
+    status: 'submitted',
+  },
+  {
+    id: 3,
+    employeeId: '1854',
+    fullName: 'BROU MARIE AKOSSI',
+    positionString: 'DETACHE SMB SIEGE',
+    orgEntity: { fullName: 'DRHA' },
+    totalGoals: 8,
+    status: 'completed',
+  },
+  {
+    id: 4,
+    employeeId: '1867',
+    fullName: 'KONE VAMISSA',
+    positionString: 'DETACHE SMB DEPOT (POMPIER)',
+    orgEntity: { fullName: 'DRHA' },
+    totalGoals: 10,
+    status: 'accepted',
+  },
+  {
+    id: 5,
+    employeeId: '1909',
+    fullName: 'WHO DJAS KANGA ALLOUAN FRANCK',
+    positionString: 'RESPONSABLE FORMATION',
+    orgEntity: { fullName: 'FORM' },
+    totalGoals: 6,
+    status: 'validated',
+  },
+  {
+    id: 6,
+    employeeId: '1969',
+    fullName: 'TOURE EPSE BERTE KARIDJATOU',
+    positionString: 'RESPONSABLE POLE VALORISATION CAPITAL HUMAIN',
+    orgEntity: { fullName: 'PVCH' },
+    totalGoals: 9,
+    status: 'approved',
+  },
+  {
+    id: 7,
+    employeeId: '2044',
+    fullName: 'FOLQUET MARIA DIANE ANGELLA',
+    positionString: 'RESPONSABLE POLE GESTION CAPITAL',
+    orgEntity: { fullName: 'PGCH' },
+    totalGoals: 8,
+    status: 'validated',
+  },
+];
+
+export const MOCK_EIA_STATISTICS = {
+  total: 7,
+  totalPercent: 100,
+  totalCompleted: 3,
+  totalCompletedPercent: 42.86,
+  totalAccepted: 1,
+  totalAcceptedPercent: 14.29,
+  totalValidated: 2,
+  totalValidatedPercent: 28.57,
+  totalApproved: 1,
+  totalApprovedPercent: 14.29,
+};

@@ -180,4 +180,17 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   getMyApiStatus(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.MY_API_STATUS}`);
   }
+
+  // EIA Methods
+  getEiaN1(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_N1}?page=${page}`);
+  }
+
+  getEiaN2(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_N2}?page=${page}`);
+  }
+
+  getEiaAllCollaborators(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_ALL_COLLABORATORS}?page=${page}`);
+  }
 }

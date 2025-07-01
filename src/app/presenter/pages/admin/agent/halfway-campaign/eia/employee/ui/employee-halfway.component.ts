@@ -96,6 +96,33 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // Écouter les changements de paramètres de route
+    this.subscriptions.add(
+      this.route.params.subscribe(params => {
+        const newType = params['type'];
+        if (newType !== this.type) {
+          this.type = newType;
+          this.currentView = this.type;
+          this.tableTitle = this.mapTableTitle(this.type);
+          this.setDocumentTitle(this.type);
+          this.columns = this.initColumns();
+          this.actionButtons = this.initActionButtons();
+          this.filterItems = this.initFilterItems();
+          
+          // Réinitialiser les données
+          this.data.currentPage = 1;
+          this.employees = [];
+          this.statisticsCards = [];
+          this.isLoadingStatistics = true;
+          this.isLoadingObjectives = false;
+          
+          // Charger les nouvelles données
+          this.loadObjectivesByCategory();
+        }
+      })
+    );
+    
+    // Initialisation initiale
     this.type = this.route.snapshot.params['type'];
     this.currentView = this.type;
     this.tableTitle = this.mapTableTitle(this.type);
@@ -111,19 +138,24 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     let request$: Observable<any>;
 
     const currentPage = this.data.currentPage || 1;
+    
+    console.log('Loading EIA data for type:', this.type, 'page:', currentPage);
 
     switch (this.type) {
       case 'me':
         request$ = this.apiVariations.getAllN1(currentPage);
         break;
       case 'n1':
-        request$ = this.apiVariations.getAllN1(currentPage);
+        console.log('Calling EIA N1 API');
+        request$ = this.apiVariations.getEiaN1(currentPage);
         break;
       case 'n2':
-        request$ = this.apiVariations.getAllN2(currentPage);
+        console.log('Calling EIA N2 API');
+        request$ = this.apiVariations.getEiaN2(currentPage);
         break;
       case 'all-my-collaborators':
-        request$ = this.apiVariations.getAllCollaborators(currentPage);
+        console.log('Calling EIA All Collaborators API');
+        request$ = this.apiVariations.getEiaAllCollaborators(currentPage);
         break;
       default:
         this.isLoadingObjectives = false;
@@ -131,6 +163,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     }
     request$.subscribe({
       next: (response) => {
+        console.log('EIA API response:', response);
         this.mapStatisticsToCards(response?.data);
 
         const pagination = response?.data?.data;
@@ -152,7 +185,8 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
 
         this.isLoadingObjectives = false;
       },
-      error: () => {
+      error: (error) => {
+        console.error('EIA API error:', error);
         this.employees = [];
         this.isLoadingObjectives = false;
       },
@@ -349,12 +383,10 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   private mapStatisticsToCards(response: any): void {
     this.statisticsCards = [
       { legend: 'Total', count: response.total, taux: response.totalPercent, cardBgColor: '#ffffff', cardBorderColor: '#000000', legendColor: '#000000', countColor: '#000000' },
-      { legend: 'Initialized', count: response.totalInitialized, taux: response.totalInitializedPercent, cardBgColor: '#2d3436', cardBorderColor: '#9e9e9e', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Fixed', count: response.totalFixed, taux: response.totalFixedPercent, cardBgColor: '#42A5F5', cardBorderColor: '#42A5F5', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Reviewed', count: response.totalReviewed, taux: response.totalReviewedPercent, cardBgColor: '#7986cb', cardBorderColor: '#5c6bc0', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Accepted', count: response.totalAccepted, taux: response.totalAcceptedPercent, cardBgColor: '#048C04', cardBorderColor: '#048C04', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Validated', count: response.totalValidated, taux: response.totalValidatedPercent, cardBgColor: '#00936e', cardBorderColor: '#00936e', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Approved', count: response.totalApproved, taux: response.totalApprovedPercent, cardBgColor: '#673ab7', cardBorderColor: '#673ab7', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Effectuées', count: response.totalCompleted, taux: response.totalCompletedPercent, cardBgColor: '#42A5F5', cardBorderColor: '#42A5F5', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Acceptées', count: response.totalAccepted, taux: response.totalAcceptedPercent, cardBgColor: '#048C04', cardBorderColor: '#048C04', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Validées', count: response.totalValidated, taux: response.totalValidatedPercent, cardBgColor: '#00936e', cardBorderColor: '#00936e', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Approuvées', count: response.totalApproved, taux: response.totalApprovedPercent, cardBgColor: '#673ab7', cardBorderColor: '#673ab7', legendColor: '#ffffff', countColor: '#ffffff' },
     ];
     this.isLoadingStatistics = false;
   }

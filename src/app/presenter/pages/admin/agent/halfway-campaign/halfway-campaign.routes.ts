@@ -8,6 +8,10 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       import('./api/auto-evaluation/ui/auto-evaluation.component').then(
         (m) => m.AutoEvaluationComponent
       ),
+    data: {
+      reuseComponent: true,
+      title: "Auto-Evaluation API Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
   },
   {
     path: 'api/employee/:type',
@@ -15,6 +19,10 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       import('./api/employee/ui/employee-halfway.component').then(
         (m) => m.EmployeeHalfwayComponent
       ),
+    data: {
+      reuseComponent: true,
+      title: "API Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
   },
   {
     path: 'api/employee/:type/details/:id',
@@ -22,6 +30,10 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       import('./api/employee/ui/employee-halfway-details/employee-halfway-details.component').then(
         (m) => m.EmployeeHalfwayDetailsComponent
       ),
+    data: {
+      reuseComponent: true,
+      title: "Détails API Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
   },
 
   // EIA Module Routes
@@ -31,6 +43,10 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       import('./eia/auto-evaluation/ui/auto-evaluation.component').then(
         (m) => m.AutoEvaluationEiaComponent
       ),
+    data: {
+      reuseComponent: true,
+      title: "Auto-Evaluation EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
   },
   {
     path: 'eia/me',
@@ -38,6 +54,10 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       import('./eia/me/ui/me-halfway.component').then(
         (m) => m.MeHalfwayEiaComponent
       ),
+    data: {
+      reuseComponent: true,
+      title: "Mon EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
   },
   {
     path: 'eia/employee/:type',
@@ -45,6 +65,10 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       import('./eia/employee/ui/employee-halfway.component').then(
         (m) => m.EmployeeHalfwayEiaComponent
       ),
+    data: {
+      reuseComponent: true,
+      title: "EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
   },
   {
     path: 'eia/employee/:type/details/:id',
@@ -52,5 +76,9 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       import('./eia/employee/ui/employee-halfway-details/employee-halfway-details.component').then(
         (m) => m.EmployeeHalfwayDetailsEiaComponent
       ),
+    data: {
+      reuseComponent: true,
+      title: "Détails EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
   },
 ]; 

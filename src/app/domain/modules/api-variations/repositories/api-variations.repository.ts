@@ -30,4 +30,9 @@ export interface ApiVariationsRepository {
   validateObjective(code: string, payload: any): Observable<any>;
   approveObjective(code: string, payload: any): Observable<any>;
   getMyApiStatus(): Observable<any>;
+  
+  // EIA Methods
+  getEiaN1(page: number): Observable<any>;
+  getEiaN2(page: number): Observable<any>;
+  getEiaAllCollaborators(page: number): Observable<any>;
 }

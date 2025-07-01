@@ -126,4 +126,17 @@ export class ApiVariationsUseCases {
   getMyApiStatus(): Observable<any> {
     return this.apiVariationRepo.getMyApiStatus();
   }
+
+  // EIA Methods
+  getEiaN1(page: number): Observable<any> {
+    return this.apiVariationRepo.getEiaN1(page);
+  }
+
+  getEiaN2(page: number): Observable<any> {
+    return this.apiVariationRepo.getEiaN2(page);
+  }
+
+  getEiaAllCollaborators(page: number): Observable<any> {
+    return this.apiVariationRepo.getEiaAllCollaborators(page);
+  }
 }
