@@ -155,4 +155,25 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       payload
     );
   }
+
+  acceptObjective(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.ACCEPT_OBJECTIVE.replace('{code}', code)}`,
+      payload
+    );
+  }
+
+  validateObjective(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.VALIDATE_OBJECTIVE.replace('{code}', code)}`,
+      payload
+    );
+  }
+
+  approveObjective(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.APPROVE_OBJECTIVE.replace('{code}', code)}`,
+      payload
+    );
+  }
 }

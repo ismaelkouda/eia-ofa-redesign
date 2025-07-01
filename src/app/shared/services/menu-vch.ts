@@ -5,7 +5,7 @@ export const MENUVCH: Menu[] = [
     id: 1,
     level: 1,
     title: "Tableau de bord",
-    icon: "home",
+    icon: "fas fa-home",
     path: '/statistics',
     type: "link",
     active: true,
@@ -16,110 +16,81 @@ export const MENUVCH: Menu[] = [
   {
     id: 2,
     level: 1,
-    title: "Structure Organisationnelle",
-    icon: "project",
-    type: "link",
-    path: '/organizational-structure',
+    title: "Initialisation",
+    icon: "fas fa-cog",
+    type: "sub",
     active: false,
+    children: [
+      { path: '/initialization/campaign', title: 'Campagne', type: 'link' },
+      { path: '/initialization/job-skills', title: 'Compétences emplois', type: 'link' },
+      { path: '/initialization/agent-objectives', title: 'Objectifs agents', type: 'link' },
+      { path: '/initialization/agents', title: 'Agents', type: 'link' },
+      { path: '/initialization/structures', title: 'Structures', type: 'link' },
+      { path: '/initialization/evaluation-tracking', title: 'Suivi évaluation', type: 'link' },
+      { path: '/initialization/hierarchy-assignment', title: 'Affectation hiérarchie', type: 'link' },
+      { path: '/initialization/transferred-agents', title: 'Agents mutés', type: 'link' },
+      { path: '/initialization/interview-planner', title: 'Planifier entretien', type: 'link' }
+    ]
   },
   {
     id: 3,
     level: 1,
-    title: "Referentiel de competences",
-    icon: "board",
-    type: "link",
-    path: '/skills-referential',
-    active: false
+    title: "Reporting",
+    icon: "fas fa-chart-bar",
+    type: "sub",
+    active: false,
+    children: [
+      { path: '/reporting/triennial-analysis', title: 'Analyse triennale', type: 'link' },
+      { path: '/reporting/evaluation-tracking-tb', title: 'TB suivi évaluation', type: 'link' },
+      { path: '/reporting/evaluation-result-tb', title: 'TB résultat évaluation', type: 'link' },
+      { path: '/reporting/exceptional-agents', title: 'Agents Exceptionnels', type: 'link' },
+      { path: '/reporting/eia-analysis', title: 'Analyse EIA', type: 'link' },
+      { path: '/reporting/execution-rate', title: 'Taux execution', type: 'link' },
+      { path: '/reporting/execution-deadline', title: 'Delai execution', type: 'link' },
+      { path: '/reporting/structure-performance', title: 'Performances structures', type: 'link' },
+      { path: '/reporting/agent-performance', title: 'Performances agents', type: 'link' },
+      { path: '/reporting/agent-skills', title: 'Compétences agents', type: 'link' },
+      { path: '/reporting/top-flop', title: 'Top 10/Flop 10', type: 'link' },
+      { path: '/reporting/formations', title: 'Formations', type: 'link' }
+    ]
   },
   {
     id: 4,
     level: 1,
-    title: "Réferentiel d'évaluations",
-    icon: "widget",
+    title: "Extractions",
+    icon: "fas fa-download",
     type: "sub",
     active: false,
     children: [
-      { path: '/assessment-referential/levels', title: 'Niveaux', type: 'link' },
-      { path: '/assessment-referential/appreciation', title: 'Appreciation', type: 'link' },
-      { path: '/assessment-referential/grid', title: 'Grille Evaluations', type: 'link' }
+      { path: '/extractions/competences', title: 'Compétences', type: 'link' },
+      { path: '/extractions/formations', title: 'Formations', type: 'link' },
+      { path: '/extractions/analyses', title: 'Analyses', type: 'link' }
     ]
   },
   {
     id: 5,
     level: 1,
-    title: "Capital Humain",
-    icon: "user",
+    title: "Synthèse EIA",
+    icon: "fas fa-file-alt",
     type: "sub",
     active: false,
     children: [
-      { path: '/human-capital/agents', title: 'Liste Agent', type: 'link' },
-      { path: '/human-capital/movements', title: 'Mouvement RH', type: 'link' },
-      { path: '/human-capital/recruitment', title: 'Recrutement RH', type: 'link' },
-      { path: '/human-capital/exit', title: 'Sortie RH', type: 'link' }
+      { path: '/synthesis-eia/objective', title: 'Objectif EIA', type: 'link' },
+      { path: '/synthesis-eia/know-being', title: 'Savoir être', type: 'link' },
+      { path: '/synthesis-eia/know-doing', title: 'Savoir faire', type: 'link' },
+      { path: '/synthesis-eia/global-appreciation', title: 'Appréciation globale', type: 'link' },
+      { path: '/synthesis-eia/realization', title: 'Réalisation', type: 'link' }
     ]
   },
   {
     id: 6,
     level: 1,
-    title: "Gestion Campagne",
-    icon: "calendar",
+    title: "Historique",
+    icon: "fas fa-history",
     type: "sub",
     active: false,
     children: [
-      { path: '/campaign/objectives', title: 'Contrat objectifs', type: 'link' },
-      { path: '/campaign/mid-year', title: 'Evaluation Mi-Parcours', type: 'link' },
-      { path: '/campaign/annual', title: 'Evaluation Annuelle', type: 'link' }
-    ]
-  },
-  {
-    id: 7,
-    level: 1,
-    title: "Contrat",
-    icon: "task",
-    type: "sub",
-    active: false,
-    children: [
-      { path: '/contract/eia', title: 'Contrat EIA', type: 'link' },
-      { path: '/contract/api', title: 'Contrat API', type: 'link' }
-    ]
-  },
-  {
-    id: 8,
-    level: 1,
-    title: "Evaluation",
-    icon: "file",
-    type: "sub",
-    active: false,
-    children: [
-      { path: '/evaluation/eia', title: 'Evaluation EIA', type: 'link' },
-      { path: '/evaluation/api', title: 'Evaluation API', type: 'link' }
-    ]
-  },
-  {
-    id: 9,
-    level: 1,
-    title: "OFA",
-    icon: "editors",
-    type: "sub",
-    active: false,
-    children: [
-      { path: '/ofa/proposition', title: 'Proposition', type: 'link' },
-      { path: '/ofa/analysis', title: 'Analyse', type: 'link' }
-    ]
-  },
-  {
-    headTitle1: "ADMINISTRATION",
-  },
-  {
-    id: 10,
-    level: 1,
-    title: "Paramètres & Sécurité",
-    icon: "icons",
-    type: "sub",
-    active: false,
-    children: [
-      { path: '/settings-security/users', title: 'Utilisateurs', type: 'link' },
-      { path: '/settings-security/access-logs', title: 'Journal des accès', type: 'link' }
+      { path: '/history/agents', title: 'Agents', type: 'link' }
     ]
   }
 ];

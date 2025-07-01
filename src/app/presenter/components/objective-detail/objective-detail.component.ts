@@ -22,7 +22,7 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -50,7 +50,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     this.initializeFromObjective();
     this.setInitialAccordionState();
     this.updateKrCounter();
-    if (this.mode === 'create') {
+    if (this.mode === 'create' || this.mode === 'fix') {
       this.loadParentObjectives();
     }
   }
@@ -61,7 +61,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
     if (changes['mode'] && !changes['mode'].firstChange) {
       this.setInitialAccordionState();
-      if (changes['mode'].currentValue === 'create') {
+      if (changes['mode'].currentValue === 'create' || changes['mode'].currentValue === 'fix') {
         this.loadParentObjectives();
       }
     }
@@ -79,8 +79,8 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'create':
         this.accordionState = {
           accordion1: true,
-          accordion2: false,
-          accordion3: true,
+          accordion2: true,
+          accordion3: false,
         };
         break;
       case 'edit':
@@ -88,6 +88,13 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           accordion1: true,
           accordion2: true,
           accordion3: true,
+        };
+        break;
+      case 'fix':
+        this.accordionState = {
+          accordion1: true,
+          accordion2: true,
+          accordion3: false,
         };
         break;
       case 'comment':
@@ -116,6 +123,8 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           label: this.objective.parentObjective.description,
           value: this.objective.parentObjective.id || this.objective.parentObjective.objectiveCode,
         };
+      } else {
+        this.selectedParentObjective = null;
       }
 
       // Mettre à jour le compteur de KR
@@ -162,7 +171,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   get isEditable(): boolean {
-    return this.mode === 'create' || this.mode === 'edit';
+    return this.mode === 'create' || this.mode === 'edit' || this.mode === 'fix';
   }
 
   get isCommentMode(): boolean {
@@ -181,9 +190,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'create':
         return 'create';
       case 'edit':
-        return 'create'; // Mode édition traité comme création pour les composants enfants
+        return 'create';
+      case 'fix':
+        return 'create';
       case 'comment':
-        return 'view'; // Mode commentaire traité comme vue pour les composants enfants
+        return 'view';
       default:
         return 'view';
     }

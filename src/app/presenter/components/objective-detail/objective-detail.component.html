@@ -36,24 +36,8 @@
       <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
     </div>
 
-    @if (isCommentMode) {
-      <div class="comment-section mb-4">
-        <h4 class="mb-3">Ajouter un commentaire</h4>
-        <div class="form-group">
-          <label for="comment" class="form-label fw-semibold">Commentaire :</label>
-          <textarea 
-            id="comment" 
-            class="form-control" 
-            rows="5" 
-            placeholder="Saisissez votre commentaire..."
-            [(ngModel)]="comment"
-          ></textarea>
-        </div>
-      </div>
-    }
-
     @if (!isCommentMode) {
-      <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create'">
+      <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create' || mode === 'fix'">
         <span class="badge-strategic-axis">{{ category?.name }}</span>
 
         <p-dropdown

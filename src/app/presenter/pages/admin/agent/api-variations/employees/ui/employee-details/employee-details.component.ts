@@ -167,7 +167,7 @@ export class EmployeeDetailsComponent implements OnInit {
   }
 
   onBulkAction(action: string) {
-    if (action === 'fix-all-objectifs') {
+    if (action === 'fix-all-objectives') {
       this.bulkStates.fix.show = true;
     } else if (action === 'validate-review-bulk') {
       this.bulkStates.review.show = true;

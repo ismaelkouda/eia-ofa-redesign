@@ -153,7 +153,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       { field: 'target', header: 'Cibles' },
       { field: 'deadline', header: 'Délais' },
       { field: 'indicator', header: 'Indicateurs de mesure' },
-      { field: 'date', header: 'Date', centerAlign: true, width: '180' },
+      { field: 'updated_at', header: 'Date MAJ', centerAlign: true, width: '180' },
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
     ];
   }
@@ -396,15 +396,22 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   onEditObjective(objective: any): void {
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
-      backdrop: 'static',
-      fullscreen: true,
-      scrollable: true,
+    // Appel de l'API pour récupérer les détails à jour avant d'ouvrir la modale
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: true,
+          scrollable: true,
+        });
+        const isFix = response['data'].status === Status.INITIALISE;
+        modalRef.componentInstance.mode = isFix ? 'fix' : 'edit';
+        modalRef.componentInstance.actionTitle = isFix ? "Fixer l'objectif" : "Modification de l'objectif";
+        modalRef.componentInstance.objective = response['data'];
+        modalRef.componentInstance.category = this.selectedCategory;
+        modalRef.componentInstance.employee = this.employee;
+      }
     });
-    modalRef.componentInstance.mode = 'edit';
-    modalRef.componentInstance.objective = objective;
-    modalRef.componentInstance.category = this.selectedCategory;
-    modalRef.componentInstance.employee = this.employee;
   }
 
   onAddComment(objective: any): void {
@@ -435,6 +442,113 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     if (confirm('Êtes-vous sûr de vouloir approuver cet objectif ?')) {
       console.log('Approbation de l\'objectif:', objective.objectiveCode);
     }
+  }
+
+  // Ajout : Acceptation avec commentaire (agent)
+  onAcceptObjectiveWithComment(objective: any): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: false,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'comment';
+    modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+    modalRef.result.then((result: any) => {
+      if (result && result.comment) {
+        const payload = {
+          apiNumber: objective.objectiveCode,
+          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+          year: objective.year,
+          comment: result.comment
+        };
+        this.apiVariations.acceptObjective(objective.objectiveCode, payload).subscribe({
+          next: () => this.loadObjectivesByTab(),
+        });
+      }
+    }).catch(() => {});
+  }
+
+  // Ajout : Approbation avec commentaire (N+2)
+  onApproveObjectiveWithComment(objective: any): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: false,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'comment';
+    modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+    modalRef.result.then((result: any) => {
+      if (result && result.comment) {
+        const payload = {
+          apiNumber: objective.objectiveCode,
+          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+          year: objective.year,
+          comment: result.comment
+        };
+        this.apiVariations.approveObjective(objective.objectiveCode, payload).subscribe({
+          next: () => this.loadObjectivesByTab(),
+        });
+      }
+    }).catch(() => {});
+  }
+
+  // Ajout : Acceptation en masse avec commentaire (agent)
+  onAcceptAllObjectivesWithComment(): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: false,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'comment';
+    modalRef.componentInstance.objective = null;
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+    modalRef.result.then((result: any) => {
+      if (result && result.comment) {
+        // Pour l'exemple, on prend le premier objectif pour les infos nécessaires
+        const first = this.objectives[0];
+        const payload = {
+          apiNumber: first?.objectiveCode,
+          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+          year: first?.year,
+          comment: result.comment
+        };
+        this.apiVariations.bulkAcceptObjectives(payload).subscribe({
+          next: () => this.loadObjectivesByTab(),
+        });
+      }
+    }).catch(() => {});
+  }
+
+  // Ajout : Approbation en masse avec commentaire (N+2)
+  onApproveAllObjectivesWithComment(): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: false,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'comment';
+    modalRef.componentInstance.objective = null;
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+    modalRef.result.then((result: any) => {
+      if (result && result.comment) {
+        const first = this.objectives[0];
+        const payload = {
+          apiNumber: first?.objectiveCode,
+          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+          year: first?.year,
+          comment: result.comment
+        };
+        this.apiVariations.bulkApproveObjectives(payload).subscribe({
+          next: () => this.loadObjectivesByTab(),
+        });
+      }
+    }).catch(() => {});
   }
 
   get bulkActionButtons() {

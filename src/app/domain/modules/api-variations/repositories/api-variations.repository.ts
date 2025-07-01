@@ -26,4 +26,7 @@ export interface ApiVariationsRepository {
   bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
   bulkValidateObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
   bulkApproveObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
+  acceptObjective(code: string, payload: any): Observable<any>;
+  validateObjective(code: string, payload: any): Observable<any>;
+  approveObjective(code: string, payload: any): Observable<any>;
 }

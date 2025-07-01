@@ -110,4 +110,16 @@ export class ApiVariationsUseCases {
   bulkApproveObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
     return this.apiVariationRepo.bulkApproveObjectives(payload);
   }
+
+  acceptObjective(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.acceptObjective(code, payload);
+  }
+
+  validateObjective(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.validateObjective(code, payload);
+  }
+
+  approveObjective(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.approveObjective(code, payload);
+  }
 }

@@ -61,10 +61,10 @@ import { Title } from '@angular/platform-browser';
             (click)="onCancel()"
             [disabled]="isSaving || isUpdating || isFixingAll"
           >
-            <i class="pi pi-times me-1"></i> Annuler
+            <i class="pi pi-times me-1"></i> Fermer
           </button>
           <button 
-            *ngIf="mode === 'create'" 
+            *ngIf="mode === 'create' || mode === 'fix'" 
             type="button" 
             class="btn btn-success" 
             (click)="onSave()"
@@ -92,6 +92,14 @@ import { Title } from '@angular/platform-browser';
           >
             <span *ngIf="isFixingAll" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-cog me-1"></i> Fixer tous les objectifs
+          </button>
+          <button
+            *ngIf="mode === 'comment'"
+            type="button"
+            class="btn btn-success"
+            (click)="onValidateComment()"
+          >
+            <i class="pi pi-check me-1"></i> Valider
           </button>
         </div>
       </div>
@@ -156,10 +164,11 @@ import { Title } from '@angular/platform-browser';
   ],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
+  @Input() actionTitle?: string;
   public annee: string = '2025';
   
   @ViewChild(ObjectiveDetailComponent) objectiveDetailComponent!: ObjectiveDetailComponent;
@@ -179,15 +188,11 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.updateAnnee();
-    this.updateBrowserTitle();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
       this.updateAnnee();
-    }
-    if (changes['mode'] && !changes['mode'].firstChange) {
-      this.updateBrowserTitle();
     }
   }
 
@@ -200,40 +205,26 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     }
   }
 
-  private updateBrowserTitle(): void {
-    let title = '';
-    switch (this.mode) {
-      case 'create':
-        title = "Ajout d'un objectif";
-        break;
-      case 'edit':
-        title = "Modification de l'objectif";
-        break;
-      case 'view':
-      default:
-        title = "Détails de l'objectif";
-        break;
-    }
-    this.titleService.setTitle(title);
-  }
-
   get modalTitle(): string {
+    if (this.actionTitle) return this.actionTitle;
     switch (this.mode) {
-      case 'create':
-        return "Ajout d'un objectif";
+      case 'fix':
+        return "Fixer l'objectif";
       case 'edit':
         return "Modification de l'objectif";
-      case 'comment':
-        return "Ajout d'un commentaire";
-      case 'fixAll':
-        return "Fixer tous les objectifs";
-      default:
+      case 'create':
+        return "Création d'un objectif";
+      case 'view':
         return "Détails de l'objectif";
+      case 'comment':
+        return 'Ajouter un commentaire';
+      default:
+        return '';
     }
   }
 
   get showActionButtons(): boolean {
-    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll';
+    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix';
   }
 
   get isParentObjectiveSelected(): boolean {
@@ -241,6 +232,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   onSave(): void {
+    if (this.mode !== 'create' && this.mode !== 'fix') return;
     this.isSaving = true;
     const smart = this.objectiveDetailComponent.smartDefinition;
     const parent = this.objectiveDetailComponent.selectedParentObjective;
@@ -267,11 +259,12 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     if (supportingDocument) {
       formData.append('supportingDocument', supportingDocument);
     }
-    this.apiVariationsUseCases.storeObjective(formData)
+    const code = this.objective?.objectiveCode;
+    this.apiVariationsUseCases.updateObjective(code, formData)
       .subscribe({
         next: () => {
           this.isSaving = false;
-          this.activeModal.close('saved');
+          this.activeModal.close(true);
           this.refreshList.emit();
         },
         error: () => { this.isSaving = false; }
@@ -319,5 +312,9 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   onCancel(): void {
     this.activeModal.dismiss();
+  }
+
+  onValidateComment(): void {
+    this.activeModal.close({ comment: this.objectiveDetailComponent.comment });
   }
 }

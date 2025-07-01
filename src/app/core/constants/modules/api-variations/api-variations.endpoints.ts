@@ -22,5 +22,8 @@ export const ApiVariationsEndpoints = {
   BULK_REVIEW_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/review',
   BULK_ACCEPT_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/accept',
   BULK_VALIDATE_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/validate',
-  BULK_APPROVE_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/approve'
+  BULK_APPROVE_OBJECTIVES: 'goal-setting/v1.0/individual-perfs-agree/approve',
+  ACCEPT_OBJECTIVE: 'goal-setting/v1.0/objectives/accept/{code}',
+  VALIDATE_OBJECTIVE: 'goal-setting/v1.0/objectives/validate/{code}',
+  APPROVE_OBJECTIVE: 'goal-setting/v1.0/objectives/approve/{code}'
 };

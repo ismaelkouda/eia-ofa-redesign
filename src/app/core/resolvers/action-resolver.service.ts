@@ -15,10 +15,10 @@ export class ActionResolverService {
   ): TableActionButton[] {
     const statut = row.status;
     const actions: TableActionButton[] = [];
-
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
 
-    const view: TableActionButton = {
+    // Action de visualisation toujours disponible
+    actions.push({
       label: '',
       icon: 'pi pi-eye',
       tooltipLabel: 'Visualiser',
@@ -34,109 +34,76 @@ export class ActionResolverService {
           );
         }
       },
-    };
-
-    const edit: TableActionButton = {
-      label: '',
-      icon: 'pi pi-pencil',
-      tooltipLabel: 'Modifier',
-      styleClass: `p-button-info mr-10 ${baseClass}`,
-      callback: () => console.log('Modifier :', row),
-    };
-
-    const fix: TableActionButton = {
-      label: '',
-      icon: 'emoji-fix-icon',
-      tooltipLabel: 'Fixer',
-      styleClass: `p-button-light mr-10 ${baseClass}`,
-      callback: () => {
-        if (row) {
-          localStorage.setItem('employee', JSON.stringify(row));
-        }
-        if (context?.route) {
-          this.router.navigate(
-            ['details', row.employeeId],
-            { relativeTo: context.route, state: { employee: row } }
-          );
-        }
-      },
-    };
-    
-    const plan: TableActionButton = {
-      label: '',
-      icon: 'pi pi-calendar-plus',
-      tooltipLabel: 'Planifier',
-      styleClass: `p-button-warning mr-10 ${baseClass}`,
-      callback: () => context?.openPlanification?.(row),
-    };
-
-    const validate: TableActionButton = {
-      label: '',
-      icon: 'pi pi-check',
-      tooltipLabel: 'Valider',
-      styleClass: `p-button-success mr-10 ${baseClass}`,
-      callback: () => console.log('Valider :', row),
-    };
-
-    const accept: TableActionButton = {
-      label: '',
-      icon: 'pi pi-thumbs-up',
-      tooltipLabel: 'Accepter',
-      styleClass: `p-button-success mr-10 ${baseClass}`,
-      callback: () => console.log('Accepter :', row),
-    };
-
-    const review: TableActionButton = {
-      label: '',
-      icon: 'pi pi-refresh',
-      tooltipLabel: 'Faire la revue',
-      styleClass: `p-button-primary mr-10 ${baseClass}`,
-      callback: () => console.log('Revue :', row),
-    };
-
-    const comment: TableActionButton = {
-      label: '',
-      icon: 'pi pi-comment',
-      tooltipLabel: 'Commenter',
-      styleClass: `p-button-secondary mr-10 ${baseClass}`,
-      callback: () => console.log('Commenter :', row),
-    };
+    });
 
     switch (statut) {
       case 'initialized':
-        if (currentView === 'n1') actions.push(fix);
-        else if (['n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
-        break;
-    
-      case 'fixed':
+      case Status.INITIALISE:
         if (currentView === 'n1') {
-          actions.push(view);
-          const now = new Date();
-          const planningDate = new Date(row.planForDate);
-          if (planningDate > now) actions.push(plan);
+          actions.length = 0;
+          actions.push({
+            label: '',
+            icon: 'emoji-fix-icon',
+            tooltipLabel: 'Fixer',
+            styleClass: `p-button-light mr-10 ${baseClass}`,
+            callback: () => {
+              if (row) {
+                localStorage.setItem('employee', JSON.stringify(row));
+              }
+              if (context?.route) {
+                this.router.navigate(
+                  ['details', row.employeeId],
+                  { relativeTo: context.route, state: { employee: row } }
+                );
+              }
+            },
+          });
+          actions.push({
+            label: '',
+            icon: 'pi pi-calendar',
+            tooltipLabel: 'Planifier',
+            styleClass: `p-button-warning ${baseClass}`,
+            callback: () => context?.openPlanification?.(row),
+          });
         }
-        if (['n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
         break;
-    
+      case 'fixed':
+      case Status.FIXE:
+        if (currentView === 'n1') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Valider la revue',
+            styleClass: `p-button-success ${baseClass}`,
+            callback: () => context?.onValidateReviewObjective?.(row),
+          });
+        }
+        break;
       case 'reviewed':
-        if (['n1', 'n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
+      case Status.REVU:
+        if (currentView === 'me') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-thumbs-up',
+            tooltipLabel: 'Accepter',
+            styleClass: `p-button-success ${baseClass}`,
+            callback: () => context?.onAcceptObjectiveWithComment?.(row),
+          });
+        }
         break;
-    
-      case 'accepted':
-        if (['n1', 'n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
-        break;
-    
       case 'validated':
-        if (['n1', 'n2', 'me', 'all-my-collaborators'].includes(currentView)) actions.push(view);
-        break;
-    
-      default:
-        actions.push(view);
+      case Status.VALIDE:
+        if (currentView === 'n2') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check-circle',
+            tooltipLabel: 'Approuver',
+            styleClass: `p-button-success ${baseClass}`,
+            callback: () => context?.onApproveObjectiveWithComment?.(row),
+          });
+        }
         break;
     }
-    
-
-
     return actions;
   }
 
@@ -173,7 +140,17 @@ export class ActionResolverService {
     switch (status) {
       case Status.INITIALISE:
         if (userRole === 'n1') {
-          // N+1 peut modifier les objectifs initialisés
+          actions.push({
+            label: '',
+            icon: 'emoji-fix-icon',
+            tooltipLabel: 'Fixer',
+            styleClass: `p-button-light ${baseClass}`,
+            callback: () => context?.onEditObjective?.(row),
+          });
+        }
+        break;
+      case Status.FIXE:
+        if (userRole === 'n1') {
           actions.push({
             label: '',
             icon: 'pi pi-pencil',
@@ -183,64 +160,27 @@ export class ActionResolverService {
           });
         }
         break;
-
-      case Status.FIXE:
-        if (userRole === 'n1') {
-          const now = new Date();
-          const planningDate = new Date(row.planForDate || row.fixedAt);
-          
-          // Vérifier si la date de planification est atteinte
-          if (planningDate <= now) {
-            actions.push({
-              label: '',
-              icon: 'pi pi-pencil',
-              tooltipLabel: 'Modifier',
-              styleClass: `p-button-info ${baseClass}`,
-              callback: () => context?.onEditObjective?.(row),
-            });
-          }
-        }
-        break;
-
       case Status.REVU:
-        if (userRole === 'n1') {
-          actions.push({
-            label: '',
-            icon: 'pi pi-comment',
-            tooltipLabel: 'Ajouter un commentaire',
-            styleClass: `p-button-secondary ${baseClass}`,
-            callback: () => context?.onAddComment?.(row),
-          });
+        if (userRole === 'me') {
+          // Agent peut accepter (par objectif) avec commentaire
           actions.push({
             label: '',
             icon: 'pi pi-thumbs-up',
             tooltipLabel: 'Accepter',
             styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onAcceptObjective?.(row),
+            callback: () => context?.onAcceptObjectiveWithComment?.(row),
           });
         }
         break;
-
-      case Status.ACCEPTE_OBJECTIF:
-        if (userRole === 'n1') {
-          actions.push({
-            label: '',
-            icon: 'pi pi-check',
-            tooltipLabel: 'Valider',
-            styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onValidateObjective?.(row),
-          });
-        }
-        break;
-
       case Status.VALIDE:
         if (userRole === 'n2') {
+          // N+2 peut approuver (par objectif) avec commentaire
           actions.push({
             label: '',
             icon: 'pi pi-check-circle',
             tooltipLabel: 'Approuver',
             styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onApproveObjective?.(row),
+            callback: () => context?.onApproveObjectiveWithComment?.(row),
           });
         }
         break;
@@ -251,51 +191,50 @@ export class ActionResolverService {
 
   getObjectiveBulkActions(objectives: any[], context?: any): any[] {
     const userRole = this.getUserRole();
-    const employeeStatus = context?.employeeStatus;
-    let action: any = null;
+    const employeeStatus = context?.employeeStatus || context?.employee?.status || objectives[0]?.status;
+    let actions: any[] = [];
 
-    // N+1
-    if (userRole === 'n1') {
-      if (employeeStatus === Status.INITIALISE) {
-        action = {
-          label: 'Fixer tous les objectifs',
-          icon: 'pi pi-check-square',
-          styleClass: 'btn btn-primary',
-          action: 'fix-all-objectifs',
-        };
-      } else if (employeeStatus === Status.FIXE) {
-        action = {
-          label: 'Valider la revue en masse',
-          icon: 'pi pi-check-circle',
-          styleClass: 'btn btn-primary',
-          action: 'validate-review-bulk',
-        };
-      } else if (employeeStatus === Status.REVU) {
-        action = {
-          label: 'Accepter tous',
-          icon: 'pi pi-thumbs-up',
-          styleClass: 'btn btn-primary',
-          action: 'accept-all-objectives',
-        };
-      } else if (employeeStatus === Status.ACCEPTE_OBJECTIF) {
-        action = {
-          label: 'Valider tous',
-          icon: 'pi pi-check',
-          styleClass: 'btn btn-primary',
-          action: 'validate-all-objectives',
-        };
-      }
+    // N+1 : Fixer tout (en masse) même si pas d'objectifs, si statut INITIALISE
+    if (userRole === 'n1' && (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE')) {
+      actions.push({
+        label: 'Fixer tous les objectifs',
+        icon: 'pi pi-plus',
+        styleClass: 'btn btn-primary',
+        action: 'fix-all-objectives',
+        callback: () => context?.onFixAllObjectives?.(),
+      });
     }
-    // N+2
+    // N+1 : Valider la revue en masse
+    if (userRole === 'n1' && employeeStatus === Status.FIXE) {
+      actions.push({
+        label: 'Valider la revue en masse',
+        icon: 'pi pi-check-circle',
+        styleClass: 'btn btn-primary',
+        action: 'validate-review-bulk',
+        callback: () => context?.onValidateReviewObjectives?.(),
+      });
+    }
+    // Agent : Accepter tous (en masse) avec commentaire
+    if (userRole === 'me' && employeeStatus === Status.REVU) {
+      actions.push({
+        label: 'Accepter tous',
+        icon: 'pi pi-thumbs-up',
+        styleClass: 'btn btn-primary',
+        action: 'accept-all-objectives-with-comment',
+        callback: () => context?.onAcceptAllObjectivesWithComment?.(),
+      });
+    }
+    // N+2 : Approuver tous (en masse) avec commentaire
     if (userRole === 'n2' && employeeStatus === Status.VALIDE) {
-      action = {
+      actions.push({
         label: 'Approuver tous',
         icon: 'pi pi-check-circle',
         styleClass: 'btn btn-primary',
-        action: 'approve-all-objectives',
-      };
+        action: 'approve-all-objectives-with-comment',
+        callback: () => context?.onApproveAllObjectivesWithComment?.(),
+      });
     }
-    return action ? [action] : [];
+    return actions;
   }
 
   private getUserRole(): 'n1' | 'n2' | 'me' | 'all-my-collaborators' {
