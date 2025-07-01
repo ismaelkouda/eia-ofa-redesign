@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.75](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.74...dev.0.0.75) (2025-07-01)
+
+
+### Features
+
+* implement EIA mid-year campaign module with proper API integration ([2d3b98b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2d3b98bd81e1a009b411b4f6da6be56859e8c822))
+
 ### [0.0.74](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.73...dev.0.0.74) (2025-07-01)
 
 
