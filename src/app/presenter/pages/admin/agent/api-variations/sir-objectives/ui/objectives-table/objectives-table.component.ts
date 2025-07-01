@@ -16,6 +16,7 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { StorageService } from '@core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
+import { NotificationService } from '@core/services/notification.service';
 
 export interface Objectif {
   id: number;
@@ -86,7 +87,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
     private storageService: StorageService,
-    private pdfFicheService: PdfFicheService
+    private pdfFicheService: PdfFicheService,
+    private notificationService: NotificationService
   ) {
   }
 
@@ -333,7 +335,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     modalRef.result.then((result: any) => {
       if (result && result.success) {
         // Afficher le message de succès
-        this.showSuccessMessage('Objectif créé avec succès');
+        this.notificationService.success('Objectif créé avec succès');
         // Rafraîchir le tableau
         this.loadObjectivesByTab();
       }
@@ -344,16 +346,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   createNewObjective(): void {
     this.createObjectif();
-  }
-
-  // Méthode pour afficher les messages de succès
-  private showSuccessMessage(message: string): void {
-    // Utiliser une notification toast ou alert selon la librairie disponible
-    if (typeof window !== 'undefined' && (window as any).notyf) {
-      (window as any).notyf.success(message);
-    } else {
-      alert(message);
-    }
   }
 
   private initActionButtons() {
@@ -431,7 +423,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           if (result && result.success) {
             // Afficher le message de succès
             const action = isFix ? 'fixé' : 'modifié';
-            this.showSuccessMessage(`L'objectif a été ${action} avec succès`);
+            this.notificationService.success(`L'objectif a été ${action} avec succès`);
             // Rafraîchir le tableau
             this.loadObjectivesByTab();
           }
@@ -493,7 +485,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         };
         this.apiVariations.acceptObjective(objective.objectiveCode, payload).subscribe({
           next: () => {
-            this.showSuccessMessage('Objectif accepté avec succès');
+            this.notificationService.success('Objectif accepté avec succès');
             this.loadObjectivesByTab();
           },
         });
@@ -522,7 +514,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         };
         this.apiVariations.approveObjective(objective.objectiveCode, payload).subscribe({
           next: () => {
-            this.showSuccessMessage('Objectif approuvé avec succès');
+            this.notificationService.success('Objectif approuvé avec succès');
             this.loadObjectivesByTab();
           },
         });
@@ -553,7 +545,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         };
         this.apiVariations.bulkAcceptObjectives(payload).subscribe({
           next: () => {
-            this.showSuccessMessage('Tous les objectifs ont été acceptés avec succès');
+            this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
             this.loadObjectivesByTab();
           },
         });
@@ -583,7 +575,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         };
         this.apiVariations.bulkApproveObjectives(payload).subscribe({
           next: () => {
-            this.showSuccessMessage('Tous les objectifs ont été approuvés avec succès');
+            this.notificationService.success('Tous les objectifs ont été approuvés avec succès');
             this.loadObjectivesByTab();
           },
         });

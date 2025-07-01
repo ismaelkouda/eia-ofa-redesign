@@ -8,6 +8,9 @@ import { EvaluationStepperComponent } from '@pages/admin/agent/api-variations/em
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { ObjectiveDetailModalComponent } from '@components/objective-detail/objective-detail-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-employee',
@@ -34,7 +37,9 @@ export class EmployeeComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private apiVariations: ApiVariationsUseCases
+    private apiVariations: ApiVariationsUseCases,
+    private modalService: NgbModal,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -55,6 +60,37 @@ export class EmployeeComponent implements OnInit {
         this.currentStep = this.currentStatus;
       }
     });
+  }
+
+  onAcceptAllObjectives(): void {
+    // Ouvrir le modal de commentaire pour accepter tous les objectifs
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: false,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'comment';
+    modalRef.componentInstance.objective = null;
+    modalRef.componentInstance.category = null;
+    modalRef.componentInstance.employee = null;
+    modalRef.result.then((result: any) => {
+      if (result && result.comment) {
+        // Appeler l'API pour accepter tous les objectifs
+        const payload = {
+          apiNumber: '', // Sera rempli par l'API
+          employeeId: '', // Sera rempli par l'API
+          year: new Date().getFullYear().toString(),
+          acceptedComment: result.comment
+        };
+        this.apiVariations.bulkAcceptObjectives(payload).subscribe({
+          next: () => {
+            this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
+            // Rafraîchir le status
+            this.getCurrentStatus();
+          },
+        });
+      }
+    }).catch(() => {});
   }
 
   private mapTitle(type: string): string {

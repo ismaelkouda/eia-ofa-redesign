@@ -5,7 +5,17 @@
         <h2 class="module-title">{{ sectionTitle }}</h2>
 
         @if (type === 'me') {
-          <app-evaluation-stepper [activeStep]="currentStep" />
+          <div class="d-flex align-items-center gap-3">
+            <app-evaluation-stepper [activeStep]="currentStep" />
+            @if (currentStatus === 'revu') {
+              <button 
+                class="btn btn-success"
+                (click)="onAcceptAllObjectives()">
+                <i class="pi pi-thumbs-up me-2"></i>
+                Accepter tous
+              </button>
+            }
+          </div>
         }
       </div>
     </div>
