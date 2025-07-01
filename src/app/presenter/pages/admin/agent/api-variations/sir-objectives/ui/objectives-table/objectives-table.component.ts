@@ -328,10 +328,32 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     modalRef.componentInstance.mode = 'create';
     modalRef.componentInstance.category = this.selectedCategory;
     modalRef.componentInstance.employee = this.employee;
+    
+    // Gérer le résultat du modal
+    modalRef.result.then((result: any) => {
+      if (result && result.success) {
+        // Afficher le message de succès
+        this.showSuccessMessage('Objectif créé avec succès');
+        // Rafraîchir le tableau
+        this.loadObjectivesByTab();
+      }
+    }).catch(() => {
+      // Modal fermé sans action
+    });
   }
 
   createNewObjective(): void {
     this.createObjectif();
+  }
+
+  // Méthode pour afficher les messages de succès
+  private showSuccessMessage(message: string): void {
+    // Utiliser une notification toast ou alert selon la librairie disponible
+    if (typeof window !== 'undefined' && (window as any).notyf) {
+      (window as any).notyf.success(message);
+    } else {
+      alert(message);
+    }
   }
 
   private initActionButtons() {
@@ -403,6 +425,19 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
         modalRef.componentInstance.employee = this.employee;
+        
+        // Gérer le résultat du modal
+        modalRef.result.then((result: any) => {
+          if (result && result.success) {
+            // Afficher le message de succès
+            const action = isFix ? 'fixé' : 'modifié';
+            this.showSuccessMessage(`L'objectif a été ${action} avec succès`);
+            // Rafraîchir le tableau
+            this.loadObjectivesByTab();
+          }
+        }).catch(() => {
+          // Modal fermé sans action
+        });
       }
     });
   }
@@ -454,10 +489,13 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           apiNumber: objective.objectiveCode,
           employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
           year: objective.year,
-          comment: result.comment
+          acceptedComment: result.comment
         };
         this.apiVariations.acceptObjective(objective.objectiveCode, payload).subscribe({
-          next: () => this.loadObjectivesByTab(),
+          next: () => {
+            this.showSuccessMessage('Objectif accepté avec succès');
+            this.loadObjectivesByTab();
+          },
         });
       }
     }).catch(() => {});
@@ -480,10 +518,13 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           apiNumber: objective.objectiveCode,
           employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
           year: objective.year,
-          comment: result.comment
+          approvedComment: result.comment
         };
         this.apiVariations.approveObjective(objective.objectiveCode, payload).subscribe({
-          next: () => this.loadObjectivesByTab(),
+          next: () => {
+            this.showSuccessMessage('Objectif approuvé avec succès');
+            this.loadObjectivesByTab();
+          },
         });
       }
     }).catch(() => {});
@@ -508,10 +549,13 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           apiNumber: first?.objectiveCode,
           employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
           year: first?.year,
-          comment: result.comment
+          acceptedComment: result.comment
         };
         this.apiVariations.bulkAcceptObjectives(payload).subscribe({
-          next: () => this.loadObjectivesByTab(),
+          next: () => {
+            this.showSuccessMessage('Tous les objectifs ont été acceptés avec succès');
+            this.loadObjectivesByTab();
+          },
         });
       }
     }).catch(() => {});
@@ -535,10 +579,13 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           apiNumber: first?.objectiveCode,
           employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
           year: first?.year,
-          comment: result.comment
+          approvedComment: result.comment
         };
         this.apiVariations.bulkApproveObjectives(payload).subscribe({
-          next: () => this.loadObjectivesByTab(),
+          next: () => {
+            this.showSuccessMessage('Tous les objectifs ont été approuvés avec succès');
+            this.loadObjectivesByTab();
+          },
         });
       }
     }).catch(() => {});
