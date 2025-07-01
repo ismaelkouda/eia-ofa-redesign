@@ -14,10 +14,25 @@ export class EvaluationStepperComponent {
   steps = ['initialisé', 'fixé', 'revu', 'accepté', 'validé', 'approuvé'];
 
   isActive(step: string): boolean {
-    return this.steps.indexOf(step) <= this.steps.indexOf(this.activeStep);
+    const mappedStep = this.mapStatusToStep(this.activeStep);
+    return this.steps.indexOf(step) <= this.steps.indexOf(mappedStep);
   }
 
   isCurrent(step: string): boolean {
-    return this.steps.indexOf(step) === this.steps.indexOf(this.activeStep);
+    const mappedStep = this.mapStatusToStep(this.activeStep);
+    return this.steps.indexOf(step) === this.steps.indexOf(mappedStep);
+  }
+
+  private mapStatusToStep(status: string): string {
+    const statusMapping: { [key: string]: string } = {
+      'initialized': 'initialisé',
+      'fixed': 'fixé',
+      'reviewed': 'revu',
+      'accepted': 'accepté',
+      'validated': 'validé',
+      'approved': 'approuvé'
+    };
+    
+    return statusMapping[status] || status;
   }
 }

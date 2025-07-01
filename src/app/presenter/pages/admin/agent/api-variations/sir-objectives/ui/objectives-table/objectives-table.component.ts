@@ -50,6 +50,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   @Input() tab: string;
   @Input() selectedCategory: any;
   @Input() hidePlannedLegend: boolean = false;
+  @Input() currentStatus: string = '';
   objectives: any[] = [];
   pdfObjectives: any[] = [];
   columns: ColumnDefinition[] = [];
@@ -289,7 +290,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   onViewObjective(row: any): void {
     this.loadingObjectiveCode = row.objectiveCode;
-    this.updateObjectiveActions(row.objectiveCode);
 
     this.apiVariations.findOne(row.objectiveCode).subscribe({
       next: (response) => {
@@ -305,27 +305,17 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       },
       complete: () => {
         this.loadingObjectiveCode = null;
-        this.updateObjectiveActions(row.objectiveCode);
       }
     });
   }
 
-  private updateObjectiveActions(objectiveCode: string): void {
-    const objective = this.objectives.find((obj: any) => obj.objectiveCode === objectiveCode);
-    if (objective) {
-      objective.actions = this.actionResolver.getObjectiveActions(objective, this);
-    }
-  }
-
   onViewJournal(row: any): void {
     this.loadingJournalCode = row.objectiveCode;
-    this.updateObjectiveActions(row.objectiveCode);
     
     setTimeout(() => {
       this.selectedObjective = row;
       this.showJournalModal = true;
       this.loadingJournalCode = null;
-      this.updateObjectiveActions(row.objectiveCode);
     }, 100);
   }
 
@@ -362,8 +352,10 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     ];
 
     // Ajouter les actions en masse selon le statut et le rôle
-    const bulkActions = this.actionResolver.getObjectiveBulkActions(this.objectives, this);
-    
+    let bulkActions = [];
+    if (this.currentStatus === 'revu') {
+      bulkActions = this.actionResolver.getObjectiveBulkActions(this.objectives, this);
+    }
     return [...baseButtons, ...bulkActions];
   }
 

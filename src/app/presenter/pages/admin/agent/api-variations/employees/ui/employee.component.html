@@ -12,7 +12,7 @@
 
     <div class="card-body">
       @if (type === 'me') {
-        <app-employee-me />
+        <app-employee-me [currentStatus]="currentStatus" />
       } @else {
         <app-employee-list [type]="type" />
       }

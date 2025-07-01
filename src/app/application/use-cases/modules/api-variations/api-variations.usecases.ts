@@ -122,4 +122,8 @@ export class ApiVariationsUseCases {
   approveObjective(code: string, payload: any): Observable<any> {
     return this.apiVariationRepo.approveObjective(code, payload);
   }
+
+  getMyApiStatus(): Observable<any> {
+    return this.apiVariationRepo.getMyApiStatus();
+  }
 }

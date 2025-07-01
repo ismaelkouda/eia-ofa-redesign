@@ -29,4 +29,5 @@ export interface ApiVariationsRepository {
   acceptObjective(code: string, payload: any): Observable<any>;
   validateObjective(code: string, payload: any): Observable<any>;
   approveObjective(code: string, payload: any): Observable<any>;
+  getMyApiStatus(): Observable<any>;
 }

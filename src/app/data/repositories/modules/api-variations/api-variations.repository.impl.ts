@@ -176,4 +176,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       payload
     );
   }
+
+  getMyApiStatus(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.MY_API_STATUS}`);
+  }
 }
