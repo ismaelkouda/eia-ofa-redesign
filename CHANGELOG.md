@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.77](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.76...dev.0.0.77) (2025-07-02)
+
+
+### Features
+
+* Add extractions module with unified card components ([af6bfa8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/af6bfa8180b3d429a2fa7b50de0312f73bbcaf6f))
+* add Historique module with unified card component and mutualized structure ([a950254](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a95025441989237f468d67de784c5d98de221716))
+* Add reporting module with unified card components ([95d2a11](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/95d2a110e9dd6766742734f24aea7a83b143655a))
+* add Synthèse EIA module with unified card components and mutualized structure ([11435a3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/11435a334d4145d2b8fc18d036a79aeafcb964d8))
+* **initialization:** create full module structure with standalone components, routing, and unified UI ([5cb3f43](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5cb3f432e3464554c489ac6de4bdbff900331c29))
+
+
+### Bug Fixes
+
+* **menu-vch:** update icons for Initialisation and Extractions menu items ([a9596cc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a9596cc620cab245561e9578581323c54ea02c44))
+
 ### [0.0.76](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.75...dev.0.0.76) (2025-07-01)
 
 
