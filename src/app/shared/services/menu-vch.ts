@@ -21,7 +21,7 @@ export const MENUVCH: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/initialization/campaign', title: 'Campagne', type: 'link' },
+      { path: '/initialization/exercises', title: 'Exercices', type: 'link' },
       { path: '/initialization/job-skills', title: 'Compétences emplois', type: 'link' },
       { path: '/initialization/agent-objectives', title: 'Objectifs agents', type: 'link' },
       { path: '/initialization/agents', title: 'Agents', type: 'link' },

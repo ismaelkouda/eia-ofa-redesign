@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { CampaignComponent } from './campaign/campaign.component';
+import { ExercisesComponent } from './exercises/exercises.component';
 import { JobSkillsComponent } from './job-skills/job-skills.component';
 import { AgentObjectivesComponent } from './agent-objectives/agent-objectives.component';
 import { AgentsComponent } from './agents/agents.component';
@@ -9,8 +9,8 @@ import { HierarchyAssignmentComponent } from './hierarchy-assignment/hierarchy-a
 import { TransferredAgentsComponent } from './transferred-agents/transferred-agents.component';
 import { InterviewPlannerComponent } from './interview-planner/interview-planner.component';
 
-export const INITIALIZATION_ROUTES: Routes = [
-  { path: 'campaign', component: CampaignComponent },
+export const pages: Routes = [
+  { path: 'exercises', component: ExercisesComponent },
   { path: 'job-skills', component: JobSkillsComponent },
   { path: 'agent-objectives', component: AgentObjectivesComponent },
   { path: 'agents', component: AgentsComponent },

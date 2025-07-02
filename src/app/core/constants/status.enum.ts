@@ -11,6 +11,11 @@ export enum Status {
   ACCEPTE_OBJECTIF = 'accepted',
   VALIDE = 'validated',
   APPROUVE = 'approved',
+
+  // Statuts pour les campagnes d'exercices
+  PENDING = 'pending',
+  ACTIVE = 'active',
+  CLOSED = 'closed',
 }
 
 export const StatusInfo: Record<Status, { color: string; label: string }> = {
@@ -26,4 +31,9 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.ACCEPTE_OBJECTIF]: { color: '#048C04', label: 'Accepté' },
   [Status.VALIDE]: { color: '#00936e', label: 'Validé' },
   [Status.APPROUVE]: { color: '#673ab7', label: 'Approuvé' },
+
+  // Statuts pour les campagnes d'exercices
+  [Status.PENDING]: { color: '#ff9800', label: 'En attente' },
+  [Status.ACTIVE]: { color: '#4caf50', label: 'Actif' },
+  [Status.CLOSED]: { color: '#f44336', label: 'Clôturé' },
 };

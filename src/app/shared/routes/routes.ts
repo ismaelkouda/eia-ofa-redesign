@@ -107,7 +107,7 @@ export const dashData: Routes = [
       breadcrumb: 'Initialisation',
     },
     loadChildren: () =>
-      import('@presenter/pages/admin-pvch/initialization/initialization-routing').then((r) => r.pages),
+      import('@presenter/pages/admin-pvch/initialization/initialization-route').then((r) => r.pages),
   },
   {
     path: 'reporting',
