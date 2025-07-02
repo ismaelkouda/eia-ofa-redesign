@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.79](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.78...dev.0.0.79) (2025-07-02)
+
+
+### Features
+
+* replace browser confirm with custom modals and implement missing API calls ([c882e4d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c882e4d76e7382640c43431b9f1955dd929f5d21))
+
 ### [0.0.78](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.77...dev.0.0.78) (2025-07-02)
 
 
