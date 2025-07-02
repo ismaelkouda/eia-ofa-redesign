@@ -60,12 +60,11 @@ export const dashData: Routes = [
   {
     path: 'history',
     data: {
-      title:
-        "Historique - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      title: 'Historique - HrValue centralise l\'historique des agents',
       breadcrumb: 'Historique',
     },
     loadChildren: () =>
-      import('@presenter/pages/admin/agent/history/history.routes').then((r) => r.pages),
+      import('@presenter/pages/admin-pvch/history/history-routing').then((r) => r.pages),
   },
   {
     path: 'fixation-campaign',
