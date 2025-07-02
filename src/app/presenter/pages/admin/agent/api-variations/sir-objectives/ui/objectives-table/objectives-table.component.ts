@@ -17,6 +17,7 @@ import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/a
 import { StorageService } from '@core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
 import { NotificationService } from '@core/services/notification.service';
+import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.component';
 
 export interface Objectif {
   id: number;
@@ -36,7 +37,8 @@ export interface Objectif {
     SearchComponent, 
     TableComponent, 
     TranslateModule, 
-    DialogModule
+    DialogModule,
+    ModalConfirmComponent
   ],
   providers: [
     ApiVariationsUseCases,
@@ -80,6 +82,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   connectedAgent: any = null;
 
   isExportingPdf = false;
+
+  // Propriétés pour les modals de confirmation
+  showConfirmAccept = false;
+  showConfirmValidate = false;
+  showConfirmApprove = false;
+  showConfirmValidateReview = false;
+  showConfirmValidateReviewBulk = false;
+  selectedObjectiveForAction: any = null;
 
   constructor(
     private exportService: ExportService,
@@ -447,21 +457,18 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   onAcceptObjective(objective: any): void {
-    if (confirm('Êtes-vous sûr de vouloir accepter cet objectif ?')) {
-      console.log('Acceptation de l\'objectif:', objective.objectiveCode);
-    }
+    this.selectedObjectiveForAction = objective;
+    this.showConfirmAccept = true;
   }
 
   onValidateObjective(objective: any): void {
-    if (confirm('Êtes-vous sûr de vouloir valider cet objectif ?')) {
-      console.log('Validation de l\'objectif:', objective.objectiveCode);
-    }
+    this.selectedObjectiveForAction = objective;
+    this.showConfirmValidate = true;
   }
 
   onApproveObjective(objective: any): void {
-    if (confirm('Êtes-vous sûr de vouloir approuver cet objectif ?')) {
-      console.log('Approbation de l\'objectif:', objective.objectiveCode);
-    }
+    this.selectedObjectiveForAction = objective;
+    this.showConfirmApprove = true;
   }
 
   // Ajout : Acceptation avec commentaire (agent)
@@ -520,6 +527,152 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         });
       }
     }).catch(() => {});
+  }
+
+  // Ajout : Validation de la revue (N+1) - objectif individuel
+  onValidateReviewObjective(objective: any): void {
+    this.selectedObjectiveForAction = objective;
+    this.showConfirmValidateReview = true;
+  }
+
+  // Ajout : Validation de la revue en masse (N+1)
+  onValidateReviewObjectives(): void {
+    this.showConfirmValidateReviewBulk = true;
+  }
+
+  // Ajout : Fixer tous les objectifs (N+1)
+  onFixAllObjectives(): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: true,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'fix-all';
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+    
+    modalRef.result.then((result: any) => {
+      if (result && result.success) {
+        this.notificationService.success('Tous les objectifs ont été fixés avec succès');
+        this.loadObjectivesByTab();
+      }
+    }).catch(() => {
+      // Modal fermé sans action
+    });
+  }
+
+  // Méthodes de confirmation pour les actions individuelles
+  onConfirmAccept(): void {
+    if (this.selectedObjectiveForAction) {
+      const payload = {
+        apiNumber: this.selectedObjectiveForAction.objectiveCode,
+        employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+        year: this.selectedObjectiveForAction.year
+      };
+      
+      this.apiVariations.acceptObjective(this.selectedObjectiveForAction.objectiveCode, payload).subscribe({
+        next: () => {
+          this.notificationService.success('Objectif accepté avec succès');
+          this.loadObjectivesByTab();
+        },
+        error: (error: any) => {
+          console.error('Erreur lors de l\'acceptation:', error);
+          this.notificationService.error('Erreur lors de l\'acceptation');
+        }
+      });
+    }
+    this.showConfirmAccept = false;
+    this.selectedObjectiveForAction = null;
+  }
+
+  onConfirmValidate(): void {
+    if (this.selectedObjectiveForAction) {
+      const payload = {
+        apiNumber: this.selectedObjectiveForAction.objectiveCode,
+        employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+        year: this.selectedObjectiveForAction.year
+      };
+      
+      this.apiVariations.validateObjective(this.selectedObjectiveForAction.objectiveCode, payload).subscribe({
+        next: () => {
+          this.notificationService.success('Objectif validé avec succès');
+          this.loadObjectivesByTab();
+        },
+        error: (error: any) => {
+          console.error('Erreur lors de la validation:', error);
+          this.notificationService.error('Erreur lors de la validation');
+        }
+      });
+    }
+    this.showConfirmValidate = false;
+    this.selectedObjectiveForAction = null;
+  }
+
+  onConfirmApprove(): void {
+    if (this.selectedObjectiveForAction) {
+      const payload = {
+        apiNumber: this.selectedObjectiveForAction.objectiveCode,
+        employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+        year: this.selectedObjectiveForAction.year
+      };
+      
+      this.apiVariations.approveObjective(this.selectedObjectiveForAction.objectiveCode, payload).subscribe({
+        next: () => {
+          this.notificationService.success('Objectif approuvé avec succès');
+          this.loadObjectivesByTab();
+        },
+        error: (error: any) => {
+          console.error('Erreur lors de l\'approbation:', error);
+          this.notificationService.error('Erreur lors de l\'approbation');
+        }
+      });
+    }
+    this.showConfirmApprove = false;
+    this.selectedObjectiveForAction = null;
+  }
+
+  onConfirmValidateReview(): void {
+    if (this.selectedObjectiveForAction) {
+      const payload = {
+        apiNumber: this.selectedObjectiveForAction.objectiveCode,
+        employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+        year: this.selectedObjectiveForAction.year
+      };
+      
+      this.apiVariations.validateObjective(this.selectedObjectiveForAction.objectiveCode, payload).subscribe({
+        next: () => {
+          this.notificationService.success('Revue de l\'objectif validée avec succès');
+          this.loadObjectivesByTab();
+        },
+        error: (error: any) => {
+          console.error('Erreur lors de la validation de la revue:', error);
+          this.notificationService.error('Erreur lors de la validation de la revue');
+        }
+      });
+    }
+    this.showConfirmValidateReview = false;
+    this.selectedObjectiveForAction = null;
+  }
+
+  onConfirmValidateReviewBulk(): void {
+    const first = this.objectives[0];
+    const payload = {
+      apiNumber: first?.objectiveCode,
+      employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+      year: first?.year
+    };
+    
+    this.apiVariations.bulkValidateObjectives(payload).subscribe({
+      next: () => {
+        this.notificationService.success('Revue de tous les objectifs validée avec succès');
+        this.loadObjectivesByTab();
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la validation de la revue en masse:', error);
+        this.notificationService.error('Erreur lors de la validation de la revue en masse');
+      }
+    });
+    this.showConfirmValidateReviewBulk = false;
   }
 
   // Ajout : Acceptation en masse avec commentaire (agent)
