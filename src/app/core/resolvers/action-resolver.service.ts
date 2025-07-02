@@ -217,8 +217,8 @@ export class ActionResolverService {
       // Pour N+1 et N+2 : utiliser le status de l'objectif individuel
       const employeeStatus = context?.employeeStatus || context?.employee?.status || objectives[0]?.status;
       
-      // N+1 : Fixer tout (en masse) même si pas d'objectifs, si statut INITIALISE
-      if (userRole === 'n1' && (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE')) {
+      // N+1 : Fixer tout (en masse) même si pas d'objectifs, si statut INITIALISE ou FIXE
+      if (userRole === 'n1' && (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE' || employeeStatus === Status.FIXE || employeeStatus === 'FIXE')) {
         actions.push({
           label: 'Fixer tous les objectifs',
           icon: 'pi pi-plus',

@@ -591,6 +591,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     const path = window.location.pathname;
     const isN1 = path.includes('/employee/n1');
     const isInitialized = this.employee?.status === Status.INITIALISE;
+    const isFix = this.employee?.status === Status.FIXE;
     const isApiTab = this.tab === 'api';
     const buttons = [
       {
@@ -598,7 +599,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         icon: 'pi pi-plus',
         styleClass: 'btn btn-success text-white',
         action: 'create-objective',
-        show: isN1 && isInitialized && isApiTab,
+        show: isN1 && isInitialized && isFix && isApiTab,
       },
       {
         label: 'Rafraîchir',

@@ -10,7 +10,7 @@
         [legendColor]="card.legendColor"
         [countColor]="card.countColor"
         [showSlash]="true"
-        [hidePercent]="false"
+        [hidePercent]="card.hideTaux || false"
       ></app-employee-statistics>
     </div>
   }

@@ -10,6 +10,7 @@ export interface EmployeeStatisticsCard {
   cardBorderColor: string;
   legendColor: string;
   countColor: string;
+  hideTaux?: boolean;
 }
 
 @Component({

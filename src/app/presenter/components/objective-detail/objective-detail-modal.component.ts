@@ -260,7 +260,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       formData.append('supportingDocument', supportingDocument);
     }
     const code = this.objective?.objectiveCode;
-    this.apiVariationsUseCases.updateObjective(code, formData)
+    this.apiVariationsUseCases.create(formData)
       .subscribe({
         next: () => {
           this.isSaving = false;

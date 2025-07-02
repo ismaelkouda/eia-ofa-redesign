@@ -27,7 +27,7 @@ export class NavmenuService {
   public closeSidebar: boolean = false;
   public menuItems: Menu[] = [];
   // Observable pour les éléments du menu
-  item = new BehaviorSubject<Menu[]>(MENUVCH);
+  item = new BehaviorSubject<Menu[]>(MENUAGENT);
 
   // Nouvel observable pour l'état de chargement du menu
   private _isLoading = new BehaviorSubject<boolean>(true);
