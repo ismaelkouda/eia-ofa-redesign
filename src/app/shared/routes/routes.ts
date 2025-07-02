@@ -128,4 +128,13 @@ export const dashData: Routes = [
     loadChildren: () =>
       import('@presenter/pages/admin-pvch/extractions/extractions-routing').then((r) => r.pages),
   },
+  {
+    path: 'synthesis-eia',
+    data: {
+      title: 'Synthèse EIA - HrValue centralise la synthèse des évaluations individuelles annuelles',
+      breadcrumb: 'Synthèse EIA',
+    },
+    loadChildren: () =>
+      import('@presenter/pages/admin-pvch/synthesis-eia/synthesis-eia-routing').then((r) => r.pages),
+  },
 ];
