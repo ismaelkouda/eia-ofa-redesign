@@ -80,17 +80,6 @@
 
 <!-- Modals de confirmation -->
 <app-modal-confirm
-  [visible]="showConfirmAccept"
-  title="Confirmation d'acceptation"
-  message="Êtes-vous sûr de vouloir accepter cet objectif ?"
-  confirmText="Oui, accepter"
-  cancelText="Annuler"
-  icon="pi pi-thumbs-up"
-  (confirm)="onConfirmAccept()"
-  (cancel)="showConfirmAccept = false"
-></app-modal-confirm>
-
-<app-modal-confirm
   [visible]="showConfirmValidate"
   title="Confirmation de validation"
   message="Êtes-vous sûr de vouloir valider cet objectif ?"
@@ -99,17 +88,6 @@
   icon="pi pi-check"
   (confirm)="onConfirmValidate()"
   (cancel)="showConfirmValidate = false"
-></app-modal-confirm>
-
-<app-modal-confirm
-  [visible]="showConfirmApprove"
-  title="Confirmation d'approbation"
-  message="Êtes-vous sûr de vouloir approuver cet objectif ?"
-  confirmText="Oui, approuver"
-  cancelText="Annuler"
-  icon="pi pi-check-circle"
-  (confirm)="onConfirmApprove()"
-  (cancel)="showConfirmApprove = false"
 ></app-modal-confirm>
 
 <app-modal-confirm

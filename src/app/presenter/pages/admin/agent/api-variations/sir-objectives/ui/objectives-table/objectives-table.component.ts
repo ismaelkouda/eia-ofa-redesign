@@ -84,9 +84,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   isExportingPdf = false;
 
   // Propriétés pour les modals de confirmation
-  showConfirmAccept = false;
   showConfirmValidate = false;
-  showConfirmApprove = false;
   showConfirmValidateReview = false;
   showConfirmValidateReviewBulk = false;
   selectedObjectiveForAction: any = null;
@@ -457,8 +455,35 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   onAcceptObjective(objective: any): void {
-    this.selectedObjectiveForAction = objective;
-    this.showConfirmAccept = true;
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: false,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'comment';
+    modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+    modalRef.result.then((result: any) => {
+      if (result && result.comment) {
+        const payload = {
+          apiNumber: objective.objectiveCode,
+          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+          year: objective.year,
+          acceptedComment: result.comment
+        };
+        this.apiVariations.acceptObjective(objective.objectiveCode, payload).subscribe({
+          next: () => {
+            this.notificationService.success('Objectif accepté avec succès');
+            this.loadObjectivesByTab();
+          },
+          error: (error: any) => {
+            console.error('Erreur lors de l\'acceptation:', error);
+            this.notificationService.error('Erreur lors de l\'acceptation');
+          }
+        });
+      }
+    }).catch(() => {});
   }
 
   onValidateObjective(objective: any): void {
@@ -467,8 +492,35 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   onApproveObjective(objective: any): void {
-    this.selectedObjectiveForAction = objective;
-    this.showConfirmApprove = true;
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: false,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'comment';
+    modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.category = this.selectedCategory;
+    modalRef.componentInstance.employee = this.employee;
+    modalRef.result.then((result: any) => {
+      if (result && result.comment) {
+        const payload = {
+          apiNumber: objective.objectiveCode,
+          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+          year: objective.year,
+          approvedComment: result.comment
+        };
+        this.apiVariations.approveObjective(objective.objectiveCode, payload).subscribe({
+          next: () => {
+            this.notificationService.success('Objectif approuvé avec succès');
+            this.loadObjectivesByTab();
+          },
+          error: (error: any) => {
+            console.error('Erreur lors de l\'approbation:', error);
+            this.notificationService.error('Erreur lors de l\'approbation');
+          }
+        });
+      }
+    }).catch(() => {});
   }
 
   // Ajout : Acceptation avec commentaire (agent)
@@ -562,29 +614,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   // Méthodes de confirmation pour les actions individuelles
-  onConfirmAccept(): void {
-    if (this.selectedObjectiveForAction) {
-      const payload = {
-        apiNumber: this.selectedObjectiveForAction.objectiveCode,
-        employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-        year: this.selectedObjectiveForAction.year
-      };
-      
-      this.apiVariations.acceptObjective(this.selectedObjectiveForAction.objectiveCode, payload).subscribe({
-        next: () => {
-          this.notificationService.success('Objectif accepté avec succès');
-          this.loadObjectivesByTab();
-        },
-        error: (error: any) => {
-          console.error('Erreur lors de l\'acceptation:', error);
-          this.notificationService.error('Erreur lors de l\'acceptation');
-        }
-      });
-    }
-    this.showConfirmAccept = false;
-    this.selectedObjectiveForAction = null;
-  }
-
   onConfirmValidate(): void {
     if (this.selectedObjectiveForAction) {
       const payload = {
@@ -605,29 +634,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       });
     }
     this.showConfirmValidate = false;
-    this.selectedObjectiveForAction = null;
-  }
-
-  onConfirmApprove(): void {
-    if (this.selectedObjectiveForAction) {
-      const payload = {
-        apiNumber: this.selectedObjectiveForAction.objectiveCode,
-        employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-        year: this.selectedObjectiveForAction.year
-      };
-      
-      this.apiVariations.approveObjective(this.selectedObjectiveForAction.objectiveCode, payload).subscribe({
-        next: () => {
-          this.notificationService.success('Objectif approuvé avec succès');
-          this.loadObjectivesByTab();
-        },
-        error: (error: any) => {
-          console.error('Erreur lors de l\'approbation:', error);
-          this.notificationService.error('Erreur lors de l\'approbation');
-        }
-      });
-    }
-    this.showConfirmApprove = false;
     this.selectedObjectiveForAction = null;
   }
 
