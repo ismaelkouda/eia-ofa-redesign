@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.78](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.77...dev.0.0.78) (2025-07-02)
+
+
+### Features
+
+* improve statistics cards display and N+1 actions - Add ability to hide rate for specific cards (e.g. Total) - Extend 'Fix all objectives' button display to include FIXE status - Improve EmployeeStatisticsCard interface with optional hideTaux property - Allow N+1 to fix objectives even when status is already FIXE Changes: - src/app/core/resolvers/action-resolver.service.ts: extend condition for FIXE status - src/app/presenter/components/statistics-cards/statistics-cards.component.ts: add hideTaux to interface - src/app/presenter/components/statistics-cards/statistics-cards.component.html: use hideTaux to hide rate ([915eaba](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/915eabae421004d494532bad7d908a500b977ec2))
+
 ### [0.0.77](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.76...dev.0.0.77) (2025-07-02)
 
 
