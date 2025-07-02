@@ -110,4 +110,13 @@ export const dashData: Routes = [
     loadChildren: () =>
       import('@presenter/pages/admin-pvch/initialization/initialization-routing').then((r) => r.pages),
   },
+  {
+    path: 'reporting',
+    data: {
+      title: 'Reporting - HrValue centralise les rapports et analyses RH',
+      breadcrumb: 'Reporting',
+    },
+    loadChildren: () =>
+      import('@presenter/pages/admin-pvch/reporting/reporting-routing').then((r) => r.pages),
+  },
 ];
