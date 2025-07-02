@@ -5,19 +5,19 @@ export const MENUVCH: Menu[] = [
     id: 1,
     level: 1,
     title: "Tableau de bord",
-    icon: "fas fa-home",
+    icon: "home",
     path: '/statistics',
     type: "link",
     active: true,
   },
   {
-    headTitle1: "GESTION",
+    headTitle1: "GESTION DES CAMPAGNES",
   },
   {
     id: 2,
     level: 1,
     title: "Initialisation",
-    icon: "fas fa-cog",
+    icon: "widget",
     type: "sub",
     active: false,
     children: [
@@ -36,7 +36,7 @@ export const MENUVCH: Menu[] = [
     id: 3,
     level: 1,
     title: "Reporting",
-    icon: "fas fa-chart-bar",
+    icon: "charts",
     type: "sub",
     active: false,
     children: [
@@ -58,7 +58,7 @@ export const MENUVCH: Menu[] = [
     id: 4,
     level: 1,
     title: "Extractions",
-    icon: "fas fa-download",
+    icon: "to-do",
     type: "sub",
     active: false,
     children: [
@@ -71,7 +71,7 @@ export const MENUVCH: Menu[] = [
     id: 5,
     level: 1,
     title: "Synthèse EIA",
-    icon: "fas fa-file-alt",
+    icon: "file",
     type: "sub",
     active: false,
     children: [
@@ -86,7 +86,7 @@ export const MENUVCH: Menu[] = [
     id: 6,
     level: 1,
     title: "Historique",
-    icon: "fas fa-history",
+    icon: "calendar",
     type: "sub",
     active: false,
     children: [

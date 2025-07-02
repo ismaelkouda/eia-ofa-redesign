@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { StorageService } from '@core/services/storage.service';
 import { MENUAGENT } from './menu-agent';
+import { MENUVCH } from './menu-vch';
 
 export interface Menu {
   headTitle1?: string;
@@ -26,7 +27,7 @@ export class NavmenuService {
   public closeSidebar: boolean = false;
   public menuItems: Menu[] = [];
   // Observable pour les éléments du menu
-  item = new BehaviorSubject<Menu[]>(MENUAGENT);
+  item = new BehaviorSubject<Menu[]>(MENUVCH);
 
   // Nouvel observable pour l'état de chargement du menu
   private _isLoading = new BehaviorSubject<boolean>(true);
