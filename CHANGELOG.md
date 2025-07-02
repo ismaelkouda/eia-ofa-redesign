@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.80](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.79...dev.0.0.80) (2025-07-02)
+
+
+### Features
+
+* add comment requirement for individual accept/approve actions ([6aa3f16](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6aa3f169dc71128bccf2cadc036a43fb5ae835d2))
+
 ### [0.0.79](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.78...dev.0.0.79) (2025-07-02)
 
 
