@@ -48,62 +48,6 @@ export const dashData: Routes = [
       ),
   },
   {
-    path: 'organizational-structure',
-    data: {
-      title:
-        "Structure organisationnelle - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'Structure organisationnelle',
-    },
-    loadChildren: () =>
-      import(
-        '@presenter/pages/admin/organizational-structure/organizational-structure.routes'
-      ).then((r) => r.pages),
-  },
-  {
-    path: 'skills-referential',
-    data: {
-      title:
-        "Réferentiel de compétences - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'Réferentiel de compétences',
-    },
-    loadChildren: () =>
-      import('@presenter/pages/admin/skills-referential/skills-referential.routes').then(
-        (r) => r.pages,
-      ),
-  },
-  {
-    path: 'assessment-referential',
-    data: {
-      title:
-        "Réferentiel d'évaluations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: "Réferentiel d'évaluations",
-    },
-    loadChildren: () =>
-      import('@presenter/pages/admin/assessment-referential/assessment-referential.routes').then(
-        (r) => r.pages,
-      ),
-  },
-  {
-    path: 'human-capital',
-    data: {
-      title:
-        "Capital Humain - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'Capital Humain',
-    },
-    loadChildren: () =>
-      import('@presenter/pages/admin/human-capital/human-capital.routes').then((r) => r.pages),
-  },
-  {
-    path: 'human-capital',
-    data: {
-      title:
-        "Capital Humain - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'Capital Humain',
-    },
-    loadChildren: () =>
-      import('@presenter/pages/admin/human-capital/human-capital.routes').then((r) => r.pages),
-  },
-  {
     path: 'databook',
     data: {
       title:
@@ -122,16 +66,6 @@ export const dashData: Routes = [
     },
     loadChildren: () =>
       import('@presenter/pages/admin/agent/history/history.routes').then((r) => r.pages),
-  },
-  {
-    path: 'ofa-proposal',
-    data: {
-      title:
-        "Propositions OFA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'Propositions OFA',
-    },
-    loadChildren: () =>
-      import('@presenter/pages/admin/ofa-proposal/ofa-proposal.routes').then((r) => r.pages),
   },
   {
     path: 'fixation-campaign',
@@ -168,24 +102,12 @@ export const dashData: Routes = [
       import('@presenter/pages/admin/evaluation/evaluation.routes').then((r) => r.pages),
   },
   {
-    path: 'ofa',
+    path: 'initialization',
     data: {
-      title:
-        "OFA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'OFA',
-    },
-    loadChildren: () => import('@presenter/pages/admin/ofa/ofa.routes').then((r) => r.pages),
-  },
-  {
-    path: 'settings-security',
-    data: {
-      title:
-        "Paramètres - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'Paramètres',
+      title: 'Initialisation - HrValue centralise l\'initialisation des référentiels RH',
+      breadcrumb: 'Initialisation',
     },
     loadChildren: () =>
-      import('@presenter/pages/admin/settings-security/settings-security.routes').then(
-        (r) => r.pages,
-      ),
+      import('@presenter/pages/admin-pvch/initialization/initialization-routing').then((r) => r.pages),
   },
 ];
