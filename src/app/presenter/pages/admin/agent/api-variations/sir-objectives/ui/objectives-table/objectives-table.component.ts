@@ -164,7 +164,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       { field: 'target', header: 'Cibles' },
       { field: 'deadline', header: 'Délais' },
       { field: 'indicator', header: 'Indicateurs de mesure' },
-      { field: 'updated_at', header: 'Date MAJ', centerAlign: true, width: '180' },
+      { field: 'updatedAt', header: 'Date MAJ', centerAlign: true, width: '180' },
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
     ];
   }

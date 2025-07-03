@@ -1,0 +1,51 @@
+<div class="container-fluid">
+  <div class="card hrv-card">
+    <div class="card-header">
+      <div class="header-row">
+        <h2>
+          Compétences <span class="poste-label">DIRECTEUR GENERAL</span>
+          <span class="poste-code">[{{ code }}]</span>
+        </h2>
+        <button class="btn btn-danger btn-sm" (click)="goBack()">
+          <i class="pi pi-times"></i> Fermer
+        </button>      
+      </div>
+      <div class="tabs-row">
+        <button class="tab-btn" [class.active]="activeTab === 'details'" (click)="activeTab = 'details'">DETAILS</button>
+        <button class="tab-btn" [class.active]="activeTab === 'history'" (click)="activeTab = 'history'">HISTORIQUE</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="tab-content">
+        <ng-container>
+          <div class="actions-row">
+            <button class="btn btn-dark"><i class="fa fa-plus"></i> Ajouter compétence</button>
+            <button class="btn btn-danger"><i class="fa fa-trash"></i> Retirer</button>
+            <button class="btn btn-success"><i class="fa fa-upload"></i> Exporter</button>
+            <div class="search-box">
+              <i class="fa fa-search"></i>
+              <input type="text" placeholder="Recherche" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <!-- Tableau des compétences -->
+            <table class="skills-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" /></th>
+                  <th>Code</th>
+                  <th>Libellé compétence</th>
+                  <th>Niveau requis</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div> 

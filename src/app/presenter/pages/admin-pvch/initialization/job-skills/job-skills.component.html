@@ -2,11 +2,96 @@
   <div class="card hrv-card">
     <div class="card-header">
       <div class="header-content">
-        <h2 class="module-title">Compétences emplois</h2>
+        <h2 class="module-title">
+          Gestion des compétences des emplois
+        </h2>
       </div>
     </div>
-
     <div class="card-body">
+      <div class="job-skills-container">
+        <div class="job-skills-toolbar">
+          <div class="job-skills-filter">
+            <label>Code Poste</label>
+            <p-dropdown 
+              [options]="postes" 
+              optionLabel="label" 
+              optionValue="code"
+              [(ngModel)]="selectedPoste"
+              placeholder="Sélectionnez un poste"
+              styleClass="w-100">
+            </p-dropdown>
+          </div>
+          <div class="job-skills-actions">
+            <button class="btn btn-dark" (click)="onFilter()"><i class="fa fa-filter"></i></button>
+            <button class="btn btn-dark" (click)="onReset()"><i class="fa fa-refresh"></i></button>
+          </div>
+        </div>
+        <hr>
+        <div class="job-skills-header-row">
+          <h2>Liste des compétences de postes</h2>
+          <div class="job-skills-header-actions">
+            <button class="btn btn-orange" (click)="onDownloadModel()"><i class="fa fa-download"></i> Télécharger le modèle</button>
+            <button class="btn btn-light" (click)="onBulkAdd()"><i class="fa fa-upload"></i> Ajouter en masse</button>
+            <button class="btn btn-green" (click)="onExport()"><i class="fa fa-upload"></i> Exporter</button>
+            <div class="job-skills-search">
+              <i class="fa fa-search"></i>
+              <input type="text" placeholder="Recherche" [(ngModel)]="searchTerm" />
+            </div>
+          </div>
+        </div>
+        <div class="job-skills-table-wrapper">
+          <table class="job-skills-table">
+            <thead>
+              <tr>
+                <th>Code poste</th>
+                <th>Libellé poste</th>
+                <th>#Compétences</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (filteredRows().length > 0) {
+                @for (row of filteredRows(); track row.code) {
+                  <tr>
+                    <td>{{ row.code }}</td>
+                    <td>{{ row.label }}</td>
+                    <td><span class="badge">{{ row.competences }}</span></td>
+                    <td><button class="btn btn-dark" (click)="onVoir(row)">Voir</button></td>
+                  </tr>
+                }
+              } @else {
+                <tr>
+                  <td colspan="4" style="text-align:center;">Aucune donnée</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div> 
     </div>
   </div>
-</div> 
+</div>
+
+<!-- Modal custom pour ajout en masse -->
+<div class="custom-modal-overlay" *ngIf="showBulkAddModal">
+  <div class="custom-modal">
+    <div class="custom-modal-header">
+      <span>Ajouter compétences en masse</span>
+      <button class="close-btn" (click)="closeBulkAddModal()">&times;</button>
+    </div>
+    <div class="custom-modal-body">
+      <label>Fichier compétences <span style="color:red">*</span>
+        <a href="#" style="margin-left:8px; color:#007bff; font-weight:600; text-decoration:underline;">Télécharger le modèle</a>
+      </label>
+      <input type="file" class="form-control" style="margin:12px 0;" (change)="onBulkFileChange($event)" [disabled]="uploading" />
+      <div *ngIf="uploadError" style="color:red; margin-bottom:8px;">{{ uploadError }}</div>
+    </div>
+    <div class="custom-modal-footer">
+      <button class="btn btn-light" (click)="closeBulkAddModal()" [disabled]="uploading">Fermer</button>
+      <button class="btn btn-orange" (click)="onBulkUpload()" [disabled]="!bulkFile || uploading">
+        <span *ngIf="uploading" class="spinner-border spinner-border-sm" style="margin-right:6px;"></span>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
