@@ -515,3 +515,9 @@ input:disabled {
   opacity: 1 !important;
   cursor: not-allowed;
 }
+
+/* Fix Bootstrap modal scrollbar shift */
+body.modal-open {
+  padding-right: 0 !important;
+  overflow-y: scroll !important;
+}

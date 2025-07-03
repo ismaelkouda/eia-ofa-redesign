@@ -63,18 +63,6 @@
       <!-- Affichage dynamique selon la catégorie -->
       @if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
         <app-synthese-globale [evaluation]="evaluation"></app-synthese-globale>
-        @if (showConfirmDialog && confirmDialogType === 'synthese') {
-          <app-modal-confirm
-            [visible]="showConfirmDialog"
-            [title]="confirmDialogConfig[confirmDialogType].title"
-            [message]="confirmDialogConfig[confirmDialogType].message"
-            [confirmText]="confirmDialogConfig[confirmDialogType].confirmText"
-            [cancelText]="confirmDialogConfig[confirmDialogType].cancelText"
-            [icon]="confirmDialogConfig[confirmDialogType].icon"
-            (confirm)="onConfirmSave()"
-            (cancel)="onCancelSave()"
-          ></app-modal-confirm>
-        }
       } @else if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {
         <!-- Affichage spécifique pour l'onglet Formations si besoin -->
       } @else {
@@ -130,18 +118,6 @@
               <button class="recalculate-button" (click)="calculateSyntheseGlobale()">
                 <i class="pi pi-calculator"></i> Recalculer
               </button>
-              @if (showConfirmDialog && confirmDialogType === 'synthese') {
-                <app-modal-confirm
-                  [visible]="showConfirmDialog"
-                  [title]="confirmDialogConfig[confirmDialogType].title"
-                  [message]="confirmDialogConfig[confirmDialogType].message"
-                  [confirmText]="confirmDialogConfig[confirmDialogType].confirmText"
-                  [cancelText]="confirmDialogConfig[confirmDialogType].cancelText"
-                  [icon]="confirmDialogConfig[confirmDialogType].icon"
-                  (confirm)="onConfirmSave()"
-                  (cancel)="onCancelSave()"
-                ></app-modal-confirm>
-              }
             </div>
           } @else if (evaluation?.categories[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')) {
             <div class="results">
@@ -218,19 +194,6 @@
     </div>
   </div>
 </div>
-
-@if (showConfirmDialog) {
-  <app-modal-confirm
-    [visible]="showConfirmDialog"
-    [title]="confirmDialogConfig[confirmDialogType].title"
-    [message]="confirmDialogConfig[confirmDialogType].message"
-    [confirmText]="confirmDialogConfig[confirmDialogType].confirmText"
-    [cancelText]="confirmDialogConfig[confirmDialogType].cancelText"
-    [icon]="confirmDialogConfig[confirmDialogType].icon"
-    (confirm)="onConfirmSave()"
-    (cancel)="onCancelSave()"
-  ></app-modal-confirm>
-}
 
 @if (isExportingPdf) {
   <div class="pdf-loader-overlay">

@@ -1,12 +1,13 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild, Output, EventEmitter } from '@angular/core';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ObjectiveDetailComponent } from '@components/objective-detail/objective-detail.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { CommonModule } from '@angular/common';
-import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.component';
+import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { Title } from '@angular/platform-browser';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-objective-detail-modal',
@@ -38,16 +39,6 @@ import { Title } from '@angular/platform-browser';
         [category]="category"
       ></app-objective-detail>
     </div>
-
-    <app-modal-confirm
-      [visible]="showConfirmFixAll"
-      title="Confirmation"
-      message="Voulez-vous vraiment fixer tous les objectifs ?"
-      confirmText="Oui, fixer"
-      cancelText="Annuler"
-      icon="pi pi-exclamation-triangle"
-      (cancel)="showConfirmFixAll = false"
-    ></app-modal-confirm>
 
     @if (showActionButtons) {
       <div class="modal-footer d-flex flex-column align-items-end gap-2">
@@ -87,7 +78,7 @@ import { Title } from '@angular/platform-browser';
             *ngIf="mode === 'fixAll'" 
             type="button" 
             class="btn btn-warning" 
-            (click)="showConfirmFixAll = true"
+            (click)="openConfirmFixAll()"
             [disabled]="isFixingAll"
           >
             <span *ngIf="isFixingAll" class="spinner-border spinner-border-sm me-1"></span>
@@ -176,14 +167,13 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   isSaving = false;
   isUpdating = false;
   isFixingAll = false;
-  showConfirmFixAll = false;
 
   @Output() refreshList = new EventEmitter<void>();
 
   constructor(
     public activeModal: NgbActiveModal,
-    private apiVariationsUseCases: ApiVariationsUseCases,
-    private titleService: Title
+    private apiVariationsUseCases: ApiVariationsUseCases, private notificationService: NotificationService,
+    private modalService: NgbModal
   ) {}
 
   ngOnInit(): void {
@@ -207,6 +197,20 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   get modalTitle(): string {
     if (this.actionTitle) return this.actionTitle;
+    if (this.mode === 'comment' && this.objective) {
+      // Déterminer l'action selon le contexte
+      let action = 'Ajouter un commentaire';
+      if (this.objective.status === 'reviewed' || this.objective.status === 'REVU') {
+        action = 'Accepter';
+      } else if (this.objective.status === 'validated' || this.objective.status === 'VALIDE') {
+        action = 'Approuver';
+      } else if (this.objective.status === 'fixed' || this.objective.status === 'FIXE') {
+        action = 'Valider';
+      }
+      const code = this.objective.objectiveCode || this.objective.reference || '';
+      const desc = this.objective.description || '';
+      return `${action} l'objectif ${code}`;
+    }
     switch (this.mode) {
       case 'fix':
         return "Fixer l'objectif";
@@ -264,6 +268,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       .subscribe({
         next: () => {
           this.isSaving = false;
+          this.notificationService.success('Objectif créé avec succès');
           this.activeModal.close(true);
           this.refreshList.emit();
         },
@@ -303,6 +308,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       .subscribe({
         next: () => {
           this.isUpdating = false;
+          this.notificationService.success('Objectif modifié avec succès');
           this.activeModal.close('updated');
           this.refreshList.emit();
         },
@@ -316,5 +322,42 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   onValidateComment(): void {
     this.activeModal.close({ comment: this.objectiveDetailComponent.comment });
+  }
+
+  openConfirmFixAll() {
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      backdrop: 'static',
+      centered: true,
+    });
+    modalRef.componentInstance.title = 'Confirmation';
+    modalRef.componentInstance.message = 'Voulez-vous vraiment fixer tous les objectifs ?';
+    modalRef.componentInstance.confirmText = 'Oui, fixer';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = 'pi pi-exclamation-triangle';
+
+    modalRef.result.then(() => {
+      this.onFixAllObjectives();
+    }).catch(() => {});
+  }
+
+  onFixAllObjectives(): void {
+    if (!this.category || !this.employee) return;
+    this.isFixingAll = true;
+    const payload = {
+      apiNumber: this.objective?.objectiveCode || '',
+      employeeId: this.employee.employeeId || this.employee.matricule,
+      year: this.objective?.year?.toString() || new Date().getFullYear().toString(),
+    };
+    this.apiVariationsUseCases.fixAllObjectives(payload).subscribe({
+      next: () => {
+        this.isFixingAll = false;
+        this.notificationService.success('Tous les objectifs ont été fixés avec succès');
+        this.activeModal.close({ success: true });
+        this.refreshList.emit();
+      },
+      error: () => {
+        this.isFixingAll = false;
+      }
+    });
   }
 }

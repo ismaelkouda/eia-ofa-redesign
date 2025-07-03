@@ -1,0 +1,17 @@
+<div class="modal-box">
+  <div class="modal-icon"><i [class]="icon"></i></div>
+  <h3>{{ title }}</h3>
+  <p>{{ message }}</p>
+  @if (showCommentInput) {
+    <textarea
+      class="form-control mb-3"
+      [(ngModel)]="comment"
+      placeholder="Saisir un commentaire..."
+      rows="3"
+    ></textarea>
+  }
+  <div class="modal-actions">
+    <button class="btn btn-cancel" (click)="onCancel()">{{ cancelText }}</button>
+    <button class="btn btn-confirm" (click)="onConfirm()">{{ confirmText }}</button>
+  </div>
+</div>

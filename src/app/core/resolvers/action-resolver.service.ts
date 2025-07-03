@@ -67,18 +67,6 @@ export class ActionResolverService {
           });
         }
         break;
-      case 'fixed':
-      case Status.FIXE:
-        if (currentView === 'n1') {
-          actions.push({
-            label: '',
-            icon: 'pi pi-check',
-            tooltipLabel: 'Valider la revue',
-            styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onValidateReviewObjective?.(row),
-          });
-        }
-        break;
       case 'reviewed':
       case Status.REVU:
         if (currentView === 'me') {
@@ -87,7 +75,7 @@ export class ActionResolverService {
             icon: 'pi pi-thumbs-up',
             tooltipLabel: 'Accepter',
             styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onAcceptObjectiveWithComment?.(row),
+            callback: () => context?.onAcceptObjective?.(row),
           });
         }
         break;
@@ -99,7 +87,7 @@ export class ActionResolverService {
             icon: 'pi pi-check-circle',
             tooltipLabel: 'Approuver',
             styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onApproveObjectiveWithComment?.(row),
+            callback: () => context?.onApproveObjective?.(row),
           });
         }
         break;
@@ -148,7 +136,7 @@ export class ActionResolverService {
             icon: 'pi pi-thumbs-up',
             tooltipLabel: 'Accepter',
             styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onAcceptObjectiveWithComment?.(row),
+            callback: () => context?.onAcceptObjective?.(row),
           });
           break;
       }
@@ -186,7 +174,7 @@ export class ActionResolverService {
               icon: 'pi pi-check-circle',
               tooltipLabel: 'Approuver',
               styleClass: `p-button-success ${baseClass}`,
-              callback: () => context?.onApproveObjectiveWithComment?.(row),
+              callback: () => context?.onApproveObjective?.(row),
             });
           }
           break;
@@ -207,7 +195,7 @@ export class ActionResolverService {
       if (currentStatus === Status.REVU || currentStatus === 'reviewed') {
         actions.push({
           label: 'Accepter tous',
-          icon: 'pi pi-thumbs-up',
+          icon: '',
           styleClass: 'btn btn-primary',
           action: 'accept-all-objectives-with-comment',
           callback: () => context?.onAcceptAllObjectivesWithComment?.(),
@@ -221,7 +209,7 @@ export class ActionResolverService {
       if (userRole === 'n1' && (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE' || employeeStatus === Status.FIXE || employeeStatus === 'FIXE')) {
         actions.push({
           label: 'Fixer tous les objectifs',
-          icon: 'pi pi-plus',
+          icon: '',
           styleClass: 'btn btn-primary',
           action: 'fix-all-objectives',
           callback: () => context?.onFixAllObjectives?.(),
@@ -231,7 +219,7 @@ export class ActionResolverService {
       if (userRole === 'n1' && employeeStatus === Status.FIXE) {
         actions.push({
           label: 'Valider la revue en masse',
-          icon: 'pi pi-check-circle',
+          icon: '',
           styleClass: 'btn btn-primary',
           action: 'validate-review-bulk',
           callback: () => context?.onValidateReviewObjectives?.(),
@@ -241,7 +229,7 @@ export class ActionResolverService {
       if (userRole === 'n2' && employeeStatus === Status.VALIDE) {
         actions.push({
           label: 'Approuver tous',
-          icon: 'pi pi-check-circle',
+          icon: '',
           styleClass: 'btn btn-primary',
           action: 'approve-all-objectives-with-comment',
           callback: () => context?.onApproveAllObjectivesWithComment?.(),

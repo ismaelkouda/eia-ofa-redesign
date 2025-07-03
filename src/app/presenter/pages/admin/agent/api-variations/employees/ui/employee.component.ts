@@ -8,9 +8,9 @@ import { EvaluationStepperComponent } from '@pages/admin/agent/api-variations/em
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
-import { ObjectiveDetailModalComponent } from '@components/objective-detail/objective-detail-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
+import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 
 @Component({
   selector: 'app-employee',
@@ -34,7 +34,7 @@ export class EmployeeComponent implements OnInit {
   public sectionTitle: string;
   currentStep: string = '';
   currentStatus: string = '';
-
+  apiNumber: string = '';
   constructor(
     private route: ActivatedRoute,
     private apiVariations: ApiVariationsUseCases,
@@ -57,35 +57,34 @@ export class EmployeeComponent implements OnInit {
     this.apiVariations.getMyApiStatus().subscribe({
       next: (res) => {
         this.currentStatus = res?.data?.status || '';
+        this.apiNumber = res?.data?.apiNumber || '';
         this.currentStep = this.currentStatus;
       }
     });
   }
 
   onAcceptAllObjectives(): void {
-    // Ouvrir le modal de commentaire pour accepter tous les objectifs
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
       backdrop: 'static',
-      fullscreen: false,
-      scrollable: true,
+      centered: true,
     });
-    modalRef.componentInstance.mode = 'comment';
-    modalRef.componentInstance.objective = null;
-    modalRef.componentInstance.category = null;
-    modalRef.componentInstance.employee = null;
-    modalRef.result.then((result: any) => {
-      if (result && result.comment) {
-        // Appeler l'API pour accepter tous les objectifs
+    modalRef.componentInstance.title = 'Accepter tous les objectifs';
+    modalRef.componentInstance.message = 'Merci de saisir un commentaire pour l\'acceptation en masse :';
+    modalRef.componentInstance.confirmText = 'Valider';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.showCommentInput = true;
+
+    modalRef.result.then((comment: string) => {
+      if (comment) {
         const payload = {
-          apiNumber: '', // Sera rempli par l'API
-          employeeId: '', // Sera rempli par l'API
+          apiNumber: this.apiNumber,
+          employeeId: '',
           year: new Date().getFullYear().toString(),
-          acceptedComment: result.comment
+          acceptedComment: comment
         };
         this.apiVariations.bulkAcceptObjectives(payload).subscribe({
           next: () => {
             this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
-            // Rafraîchir le status
             this.getCurrentStatus();
           },
         });

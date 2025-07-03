@@ -10,7 +10,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
   styleUrls: ['./key-results.component.scss'],
 })
 export class KeyResultsComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' = 'view';
   @Input() okr: any[] = [];
   keyResults: { value: string; uniqId?: string; name?: string }[] = [];
   maxKeyResults = 5;

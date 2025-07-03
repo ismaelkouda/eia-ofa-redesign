@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
 import { EiaCompetencesComponent } from './competences/eia-competences.component';
 import { EiaCareerComponent } from './career/eia-career.component';
-import { ModalConfirmComponent } from '@presenter/components/confirm-dialog/modal-confirm.component';
 import { SyntheseGlobaleComponent } from './synthese-globale/synthese-globale.component';
 import { Router } from '@angular/router';
 import { StorageService } from 'src/app/core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
 import { NotificationService } from 'src/app/core/services/notification.service';
 import { HttpClient } from '@angular/common/http';
+import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 interface GState {
   opacity: number;
@@ -83,7 +84,14 @@ export class MyEiaComponent implements OnInit {
   isAutoEvaluation = false;
   isExportingPdf = false;
 
-  constructor(private router: Router, private storageService: StorageService, private pdfFicheService: PdfFicheService, private notificationService: NotificationService, private http: HttpClient) {}
+  constructor(
+    private router: Router,
+    private storageService: StorageService,
+    private pdfFicheService: PdfFicheService,
+    private notificationService: NotificationService,
+    private http: HttpClient,
+    private modalService: NgbModal
+  ) {}
 
   async ngOnInit() {
     if (!this.careerData) {
@@ -275,8 +283,22 @@ export class MyEiaComponent implements OnInit {
   }
 
   openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'career' | 'synthese' = 'save') {
-    this.confirmDialogType = type;
-    this.showConfirmDialog = true;
+    const config = this.confirmDialogConfig[type];
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      backdrop: 'static',
+      centered: true,
+    });
+    modalRef.componentInstance.title = config.title;
+    modalRef.componentInstance.message = config.message;
+    modalRef.componentInstance.confirmText = config.confirmText;
+    modalRef.componentInstance.cancelText = config.cancelText;
+    modalRef.componentInstance.icon = config.icon;
+
+    modalRef.result.then(() => {
+      this.onConfirmSave();
+    }).catch(() => {
+      this.onCancelSave();
+    });
   }
 
   onConfirmSave() {

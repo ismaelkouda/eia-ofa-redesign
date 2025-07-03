@@ -9,7 +9,8 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
 import { StorageService } from '@core/services/storage.service';
 import { ActionResolverService } from 'src/app/core/resolvers/action-resolver.service';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
-import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.component';
+import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-employee-details',
@@ -75,6 +76,7 @@ export class EmployeeDetailsComponent implements OnInit {
     private apiVariations: ApiVariationsUseCases,
     private storageService: StorageService,
     private actionResolver: ActionResolverService,
+    private modalService: NgbModal
   ) {
     const navigation = this.router.getCurrentNavigation();
     this.employee = navigation?.extras?.state?.['employee'] || (localStorage.getItem('employee') && JSON.parse(localStorage.getItem('employee')!));
@@ -167,16 +169,55 @@ export class EmployeeDetailsComponent implements OnInit {
   }
 
   onBulkAction(action: string) {
-    if (action === 'fix-all-objectives') {
-      this.bulkStates.fix.show = true;
-    } else if (action === 'validate-review-bulk') {
-      this.bulkStates.review.show = true;
-    } else if (action === 'accept-all-objectives') {
-      this.bulkStates.accept.show = true;
-    } else if (action === 'validate-all-objectives') {
-      this.bulkStates.validate.show = true;
-    } else if (action === 'approve-all-objectives') {
-      this.bulkStates.approve.show = true;
+    let title = 'Confirmation';
+    let message = '';
+    let confirmText = 'Valider';
+    let icon = 'pi pi-exclamation-triangle';
+
+    switch (action) {
+      case 'fix-all-objectives':
+        message = 'Voulez-vous vraiment fixer tous les objectifs ?';
+        confirmText = 'Oui, fixer';
+        break;
+      case 'validate-review-bulk':
+        message = 'Voulez-vous vraiment valider la revue en masse ?';
+        break;
+      case 'accept-all-objectives':
+        message = 'Voulez-vous vraiment accepter tous les objectifs ?';
+        confirmText = 'Oui, accepter';
+        break;
+      case 'validate-all-objectives':
+        message = 'Voulez-vous vraiment valider tous les objectifs ?';
+        break;
+      case 'approve-all-objectives':
+        message = 'Voulez-vous vraiment approuver tous les objectifs ?';
+        confirmText = 'Oui, approuver';
+        break;
+    }
+
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      backdrop: 'static',
+      centered: true,
+    });
+    modalRef.componentInstance.title = title;
+    modalRef.componentInstance.message = message;
+    modalRef.componentInstance.confirmText = confirmText;
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = icon;
+
+    modalRef.result.then(() => {
+      this.confirmBulkAction(this.getBulkTypeFromAction(action));
+    }).catch(() => {});
+  }
+
+  getBulkTypeFromAction(action: string): 'fix' | 'review' | 'accept' | 'validate' | 'approve' {
+    switch (action) {
+      case 'fix-all-objectives': return 'fix';
+      case 'validate-review-bulk': return 'review';
+      case 'accept-all-objectives': return 'accept';
+      case 'validate-all-objectives': return 'validate';
+      case 'approve-all-objectives': return 'approve';
+      default: return 'fix';
     }
   }
 

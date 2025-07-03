@@ -1,0 +1,10 @@
+[UX/Flow] Unify individual and bulk action modals for objectives
+
+- Add non-resizable comment field with custom focus style for individual actions
+- Dynamic modal titles based on action (Accept, Approve, Validate) and objective code
+- Always show user confirmation modal before any critical action (accept, approve, validate, both bulk and individual)
+- Main modal only closes on successful API response; stays open on error
+- Remove local error notifications (error handling is now global via interceptor)
+- All accordions (SMART, OKR, Evaluation Criteria) always visible; open/close state managed by mode
+- Show comment field at the bottom of the detail modal for individual actions
+- Refactor and clean up modal flows for consistent UX across all actions 

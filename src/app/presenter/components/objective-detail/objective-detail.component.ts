@@ -101,7 +101,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         this.accordionState = {
           accordion1: false,
           accordion2: false,
-          accordion3: true,
+          accordion3: false,
         };
         break;
     }

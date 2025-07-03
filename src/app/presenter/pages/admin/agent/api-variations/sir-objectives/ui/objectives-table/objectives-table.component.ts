@@ -17,7 +17,7 @@ import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/a
 import { StorageService } from '@core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
 import { NotificationService } from '@core/services/notification.service';
-import { ModalConfirmComponent } from '@components/confirm-dialog/modal-confirm.component';
+import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 
 export interface Objectif {
   id: number;
@@ -77,16 +77,10 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   isLoadingCategories = false;
   initialCategorySet = false;
 
-  
-  // Agent connecté
   connectedAgent: any = null;
 
   isExportingPdf = false;
 
-  // Propriétés pour les modals de confirmation
-  showConfirmValidate = false;
-  showConfirmValidateReview = false;
-  showConfirmValidateReviewBulk = false;
   selectedObjectiveForAction: any = null;
 
   constructor(
@@ -264,7 +258,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   // Generate PDF directly
   async togglePdfGenerator() {
-    console.info(this.employee);
     this.isExportingPdf = true;
     let agentSource = null;
     if (this.employee) {
@@ -455,141 +448,122 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   onAcceptObjective(objective: any): void {
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
-      backdrop: 'static',
-      fullscreen: false,
-      scrollable: true,
-    });
-    modalRef.componentInstance.mode = 'comment';
-    modalRef.componentInstance.objective = objective;
-    modalRef.componentInstance.category = this.selectedCategory;
-    modalRef.componentInstance.employee = this.employee;
-    modalRef.result.then((result: any) => {
-      if (result && result.comment) {
-        const payload = {
-          apiNumber: objective.objectiveCode,
-          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-          year: objective.year,
-          acceptedComment: result.comment
-        };
-        this.apiVariations.acceptObjective(objective.objectiveCode, payload).subscribe({
-          next: () => {
-            this.notificationService.success('Objectif accepté avec succès');
-            this.loadObjectivesByTab();
-          },
-          error: (error: any) => {
-            console.error('Erreur lors de l\'acceptation:', error);
-            this.notificationService.error('Erreur lors de l\'acceptation');
-          }
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: false,
+          scrollable: true,
         });
+        modalRef.componentInstance.mode = 'comment';
+        modalRef.componentInstance.objective = response['data'];
+        modalRef.componentInstance.category = this.selectedCategory;
+        modalRef.componentInstance.employee = this.employee;
+        modalRef.result.then((result: any) => {
+          if (result && result.comment) {
+            // Confirmation avant API
+            const confirmRef = this.modalService.open(ModalConfirmComponent, {
+              backdrop: 'static',
+              centered: true,
+            });
+            confirmRef.componentInstance.title = 'Confirmation';
+            confirmRef.componentInstance.message = 'Êtes-vous sûr de vouloir accepter cet objectif ?';
+            confirmRef.componentInstance.confirmText = 'Oui, accepter';
+            confirmRef.componentInstance.cancelText = 'Annuler';
+            confirmRef.componentInstance.icon = 'pi pi-check';
+            confirmRef.result.then(() => {
+              const payload = {
+                apiNumber: objective.objectiveCode,
+                employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+                year: objective.year,
+                acceptedComment: result.comment
+              };
+              this.apiVariations.acceptObjective(objective.objectiveCode, payload).subscribe({
+                next: () => {
+                  this.notificationService.success('Objectif accepté avec succès');
+                  modalRef.close(); // Fermer le modal principal uniquement en succès
+                  this.loadObjectivesByTab();
+                },
+                error: (error: any) => {
+                  console.error('Erreur lors de l\'acceptation:', error);
+                  // this.notificationService.error('Erreur lors de l\'acceptation');
+                  // NE PAS fermer le modal principal
+                }
+              });
+            }).catch(() => {});
+          }
+        }).catch(() => {});
       }
-    }).catch(() => {});
+    });
   }
 
   onValidateObjective(objective: any): void {
-    this.selectedObjectiveForAction = objective;
-    this.showConfirmValidate = true;
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        this.selectedObjectiveForAction = response['data'];
+        // Ici, si tu veux ouvrir un modal, tu peux le faire comme pour les autres actions
+      }
+    });
   }
 
   onApproveObjective(objective: any): void {
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
-      backdrop: 'static',
-      fullscreen: false,
-      scrollable: true,
-    });
-    modalRef.componentInstance.mode = 'comment';
-    modalRef.componentInstance.objective = objective;
-    modalRef.componentInstance.category = this.selectedCategory;
-    modalRef.componentInstance.employee = this.employee;
-    modalRef.result.then((result: any) => {
-      if (result && result.comment) {
-        const payload = {
-          apiNumber: objective.objectiveCode,
-          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-          year: objective.year,
-          approvedComment: result.comment
-        };
-        this.apiVariations.approveObjective(objective.objectiveCode, payload).subscribe({
-          next: () => {
-            this.notificationService.success('Objectif approuvé avec succès');
-            this.loadObjectivesByTab();
-          },
-          error: (error: any) => {
-            console.error('Erreur lors de l\'approbation:', error);
-            this.notificationService.error('Erreur lors de l\'approbation');
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: false,
+          scrollable: true,
+        });
+        modalRef.componentInstance.mode = 'comment';
+        modalRef.componentInstance.objective = response['data'];
+        modalRef.componentInstance.category = this.selectedCategory;
+        modalRef.componentInstance.employee = this.employee;
+        modalRef.result.then((result: any) => {
+          if (result && result.comment) {
+            // Confirmation avant API
+            const confirmRef = this.modalService.open(ModalConfirmComponent, {
+              backdrop: 'static',
+              centered: true,
+            });
+            confirmRef.componentInstance.title = 'Confirmation';
+            confirmRef.componentInstance.message = 'Êtes-vous sûr de vouloir approuver cet objectif ?';
+            confirmRef.componentInstance.confirmText = 'Oui, approuver';
+            confirmRef.componentInstance.cancelText = 'Annuler';
+            confirmRef.componentInstance.icon = 'pi pi-check-circle';
+            confirmRef.result.then(() => {
+              const payload = {
+                apiNumber: objective.objectiveCode,
+                employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+                year: objective.year,
+                approvedComment: result.comment
+              };
+              this.apiVariations.approveObjective(objective.objectiveCode, payload).subscribe({
+                next: () => {
+                  this.notificationService.success('Objectif approuvé avec succès');
+                  modalRef.close(); // Fermer le modal principal uniquement en succès
+                  this.loadObjectivesByTab();
+                },
+                error: (error: any) => {
+                  console.error('Erreur lors de l\'approbation:', error);
+                  // this.notificationService.error('Erreur lors de l\'approbation');
+                  // NE PAS fermer le modal principal
+                }
+              });
+            }).catch(() => {});
           }
-        });
+        }).catch(() => {});
       }
-    }).catch(() => {});
+    });
   }
 
-  // Ajout : Acceptation avec commentaire (agent)
-  onAcceptObjectiveWithComment(objective: any): void {
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
-      backdrop: 'static',
-      fullscreen: false,
-      scrollable: true,
-    });
-    modalRef.componentInstance.mode = 'comment';
-    modalRef.componentInstance.objective = objective;
-    modalRef.componentInstance.category = this.selectedCategory;
-    modalRef.componentInstance.employee = this.employee;
-    modalRef.result.then((result: any) => {
-      if (result && result.comment) {
-        const payload = {
-          apiNumber: objective.objectiveCode,
-          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-          year: objective.year,
-          acceptedComment: result.comment
-        };
-        this.apiVariations.acceptObjective(objective.objectiveCode, payload).subscribe({
-          next: () => {
-            this.notificationService.success('Objectif accepté avec succès');
-            this.loadObjectivesByTab();
-          },
-        });
-      }
-    }).catch(() => {});
-  }
-
-  // Ajout : Approbation avec commentaire (N+2)
-  onApproveObjectiveWithComment(objective: any): void {
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
-      backdrop: 'static',
-      fullscreen: false,
-      scrollable: true,
-    });
-    modalRef.componentInstance.mode = 'comment';
-    modalRef.componentInstance.objective = objective;
-    modalRef.componentInstance.category = this.selectedCategory;
-    modalRef.componentInstance.employee = this.employee;
-    modalRef.result.then((result: any) => {
-      if (result && result.comment) {
-        const payload = {
-          apiNumber: objective.objectiveCode,
-          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-          year: objective.year,
-          approvedComment: result.comment
-        };
-        this.apiVariations.approveObjective(objective.objectiveCode, payload).subscribe({
-          next: () => {
-            this.notificationService.success('Objectif approuvé avec succès');
-            this.loadObjectivesByTab();
-          },
-        });
-      }
-    }).catch(() => {});
-  }
 
   // Ajout : Validation de la revue (N+1) - objectif individuel
   onValidateReviewObjective(objective: any): void {
     this.selectedObjectiveForAction = objective;
-    this.showConfirmValidateReview = true;
   }
 
   // Ajout : Validation de la revue en masse (N+1)
   onValidateReviewObjectives(): void {
-    this.showConfirmValidateReviewBulk = true;
   }
 
   // Ajout : Fixer tous les objectifs (N+1)
@@ -629,11 +603,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         },
         error: (error: any) => {
           console.error('Erreur lors de la validation:', error);
-          this.notificationService.error('Erreur lors de la validation');
         }
       });
     }
-    this.showConfirmValidate = false;
     this.selectedObjectiveForAction = null;
   }
 
@@ -652,61 +624,42 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         },
         error: (error: any) => {
           console.error('Erreur lors de la validation de la revue:', error);
-          this.notificationService.error('Erreur lors de la validation de la revue');
         }
       });
     }
-    this.showConfirmValidateReview = false;
     this.selectedObjectiveForAction = null;
   }
 
+  // Ajout : Validation de la revue en masse (N+1) avec commentaire
   onConfirmValidateReviewBulk(): void {
-    const first = this.objectives[0];
-    const payload = {
-      apiNumber: first?.objectiveCode,
-      employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-      year: first?.year
-    };
-    
-    this.apiVariations.bulkValidateObjectives(payload).subscribe({
-      next: () => {
-        this.notificationService.success('Revue de tous les objectifs validée avec succès');
-        this.loadObjectivesByTab();
-      },
-      error: (error: any) => {
-        console.error('Erreur lors de la validation de la revue en masse:', error);
-        this.notificationService.error('Erreur lors de la validation de la revue en masse');
-      }
-    });
-    this.showConfirmValidateReviewBulk = false;
-  }
-
-  // Ajout : Acceptation en masse avec commentaire (agent)
-  onAcceptAllObjectivesWithComment(): void {
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
       backdrop: 'static',
-      fullscreen: false,
-      scrollable: true,
+      centered: true,
     });
-    modalRef.componentInstance.mode = 'comment';
-    modalRef.componentInstance.objective = null;
-    modalRef.componentInstance.category = this.selectedCategory;
-    modalRef.componentInstance.employee = this.employee;
-    modalRef.result.then((result: any) => {
-      if (result && result.comment) {
-        // Pour l'exemple, on prend le premier objectif pour les infos nécessaires
+    modalRef.componentInstance.title = 'Validation de la revue en masse';
+    modalRef.componentInstance.message = 'Merci de saisir un commentaire pour la validation en masse :';
+    modalRef.componentInstance.confirmText = 'Valider';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = 'pi pi-check-circle';
+    modalRef.componentInstance.showCommentInput = true;
+
+    modalRef.result.then((comment: string) => {
+      if (comment) {
         const first = this.objectives[0];
         const payload = {
           apiNumber: first?.objectiveCode,
           employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
           year: first?.year,
-          acceptedComment: result.comment
+          validatedComment: comment
         };
-        this.apiVariations.bulkAcceptObjectives(payload).subscribe({
+        this.apiVariations.bulkValidateObjectives(payload).subscribe({
           next: () => {
-            this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
+            this.notificationService.success('Revue de tous les objectifs validée avec succès');
             this.loadObjectivesByTab();
           },
+          error: (error: any) => {
+            console.error('Erreur lors de la validation de la revue en masse:', error);
+          }
         });
       }
     }).catch(() => {});
@@ -714,30 +667,53 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   // Ajout : Approbation en masse avec commentaire (N+2)
   onApproveAllObjectivesWithComment(): void {
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
       backdrop: 'static',
       fullscreen: false,
       scrollable: true,
     });
+    modalRef.componentInstance.title = 'Approbation en masse';
+    modalRef.componentInstance.message = 'Merci de saisir un commentaire pour l\'approbation en masse :';
+    modalRef.componentInstance.confirmText = 'Approuver';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = 'pi pi-check-circle';
+    modalRef.componentInstance.showCommentInput = true;
     modalRef.componentInstance.mode = 'comment';
     modalRef.componentInstance.objective = null;
     modalRef.componentInstance.category = this.selectedCategory;
     modalRef.componentInstance.employee = this.employee;
-    modalRef.result.then((result: any) => {
-      if (result && result.comment) {
-        const first = this.objectives[0];
-        const payload = {
-          apiNumber: first?.objectiveCode,
-          employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-          year: first?.year,
-          approvedComment: result.comment
-        };
-        this.apiVariations.bulkApproveObjectives(payload).subscribe({
-          next: () => {
-            this.notificationService.success('Tous les objectifs ont été approuvés avec succès');
-            this.loadObjectivesByTab();
-          },
+    modalRef.result.then((comment: string) => {
+      if (comment) {
+        // Confirmation avant API
+        const confirmRef = this.modalService.open(ModalConfirmComponent, {
+          backdrop: 'static',
+          centered: true,
         });
+        confirmRef.componentInstance.title = 'Confirmation';
+        confirmRef.componentInstance.message = 'Êtes-vous sûr de vouloir approuver tous les objectifs ?';
+        confirmRef.componentInstance.confirmText = 'Oui, approuver';
+        confirmRef.componentInstance.cancelText = 'Annuler';
+        confirmRef.componentInstance.icon = 'pi pi-check-circle';
+        confirmRef.result.then(() => {
+          const first = this.objectives[0];
+          const payload = {
+            apiNumber: first?.objectiveCode,
+            employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
+            year: first?.year,
+            approvedComment: comment
+          };
+          this.apiVariations.bulkApproveObjectives(payload).subscribe({
+            next: () => {
+              this.notificationService.success('Tous les objectifs ont été approuvés avec succès');
+              modalRef.close(); // Fermer le modal principal uniquement en succès
+              this.loadObjectivesByTab();
+            },
+            error: (error: any) => {
+              // this.notificationService.error('Erreur lors de l\'approbation en masse');
+              // NE PAS fermer le modal principal
+            }
+          });
+        }).catch(() => {});
       }
     }).catch(() => {});
   }
@@ -749,16 +725,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   get mainActionButtons() {
     const path = window.location.pathname;
     const isN1 = path.includes('/employee/n1');
-    const isInitialized = this.employee?.status === Status.INITIALISE;
-    const isFix = this.employee?.status === Status.FIXE;
     const isApiTab = this.tab === 'api';
+    const isInitialized = this.employee?.status === Status.INITIALISE;
+    const isFixed = this.employee?.status === Status.FIXE;
     const buttons = [
       {
         label: 'Ajouter un objectif',
         icon: 'pi pi-plus',
         styleClass: 'btn btn-success text-white',
         action: 'create-objective',
-        show: isN1 && isInitialized && isFix && isApiTab,
+        show: isN1 && isApiTab && (isInitialized || isFixed),
       },
       {
         label: 'Rafraîchir',
@@ -776,5 +752,50 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       }
     ];
     return buttons.filter(btn => btn.show);
+  }
+
+  openConfirmValidate() {
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      backdrop: 'static',
+      centered: true,
+    });
+    modalRef.componentInstance.title = 'Confirmation de validation';
+    modalRef.componentInstance.message = 'Êtes-vous sûr de vouloir valider cet objectif ?';
+    modalRef.componentInstance.confirmText = 'Oui, valider';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = 'pi pi-check';
+    modalRef.result.then(() => {
+      this.onConfirmValidate();
+    }).catch(() => {});
+  }
+
+  openConfirmValidateReview() {
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      backdrop: 'static',
+      centered: true,
+    });
+    modalRef.componentInstance.title = 'Confirmation de validation de revue';
+    modalRef.componentInstance.message = 'Êtes-vous sûr de vouloir valider la revue de cet objectif ?';
+    modalRef.componentInstance.confirmText = 'Oui, valider';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = 'pi pi-check';
+    modalRef.result.then(() => {
+      this.onConfirmValidateReview();
+    }).catch(() => {});
+  }
+
+  openConfirmValidateReviewBulk() {
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      backdrop: 'static',
+      centered: true,
+    });
+    modalRef.componentInstance.title = 'Confirmation de validation de revue en masse';
+    modalRef.componentInstance.message = 'Êtes-vous sûr de vouloir valider la revue de tous les objectifs ?';
+    modalRef.componentInstance.confirmText = 'Oui, valider';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = 'pi pi-check-circle';
+    modalRef.result.then(() => {
+      this.onConfirmValidateReviewBulk();
+    }).catch(() => {});
   }
 }

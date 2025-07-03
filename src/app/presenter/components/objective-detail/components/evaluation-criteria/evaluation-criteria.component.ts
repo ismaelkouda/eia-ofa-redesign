@@ -12,7 +12,7 @@ import { HeadingEvaluationUseCases } from '@application/use-cases/heading-evalua
   styleUrls: ['./evaluation-criteria.component.scss'],
 })
 export class EvaluationCriteriaComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' = 'view';
   @Input() levelsOfAchievement: any[] = [];
   
   criteriaRefValues: any[] = [];
@@ -35,13 +35,12 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue) {
-      // Les données sont déjà disponibles via criteriaRefValues
     }
   }
 
   // Méthode pour obtenir le payload des critères d'évaluation
   getCriteriaPayload(): any[] {
-    return this.criteriaRefValues
+    return this.displayedCriteria
       .filter(crit => crit.level && crit.level.trim() !== '')
       .map(crit => ({
         name: crit.level.trim(),
@@ -49,14 +48,35 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       }));
   }
 
-  getNoteColor(percent: string): string {
-    const value = parseInt(percent.replace('%', ''), 10);
-    if (value >= 80) return 'note-green';
-    if (value >= 60) return 'note-orange';
+  getNoteColor(value: string | number): string {
+    const val = typeof value === 'string' ? parseFloat(value) : value;
+    if (val >= 100) return 'note-green';
+    if (val >= 60) return 'note-orange';
     return 'note-red';
   }
+  
 
   get isViewMode(): boolean {
     return this.mode === 'view';
   }
+
+  get displayedCriteria(): any[] {
+    // Mappe chaque critère de référence
+    return this.criteriaRefValues.map((item) => {
+      // Si un niveau d'atteinte existe déjà pour ce critère, on le récupère
+      const existing = this.levelsOfAchievement.find(
+        (la) => la.headingEvaluation?.id === item.id
+      );
+  
+      return {
+        id: item.id,
+        name: item.name,
+        value: item.value,
+        level: existing?.name || item.level || ''
+      };
+    });
+  }
+  
+  
+  
 }

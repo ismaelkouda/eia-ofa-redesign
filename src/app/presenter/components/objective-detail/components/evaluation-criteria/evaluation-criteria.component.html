@@ -34,31 +34,42 @@
     </div>
   </div>
 
-  <div *ngFor="let crit of criteriaRefValues; let i = index" class="evaluation-criterion">
-    <div class="row align-items-center no-gutters">
-      <div class="col-md-5">
-        <div class="cell">
-          <input
-            type="text"
-            [disabled]="isViewMode"
-            class="form-control level-input"
-            [(ngModel)]="crit.level"
-            placeholder="Saisir niveau de réalisation"
-          />
+  @for (crit of displayedCriteria; track crit.id) {
+    <div class="evaluation-criterion">
+      <div class="row align-items-center no-gutters">
+        
+        <div class="col-md-5">
+          <div class="cell">
+            <input
+              type="text"
+              class="form-control level-input"
+              [(ngModel)]="crit.level"
+              [disabled]="isViewMode"
+              placeholder="Saisir niveau de réalisation"
+            />
+          </div>
         </div>
-      </div>
-      <div class="col-md-5">
-        <div class="cell">
-          <input class="form-control bg-light" disabled [value]="crit.name" />
+  
+        <div class="col-md-5">
+          <div class="cell">
+            <input
+              class="form-control bg-light"
+              disabled
+              [value]="crit.name"
+            />
+          </div>
         </div>
-      </div>
-      <div class="col-md-2 text-end">
-        <div class="cell">
-          <span class="badge note-badge" [ngClass]="getNoteColor(crit.value + '%')">
-            {{ crit.value }}%
-          </span>
+  
+        <div class="col-md-2 text-end">
+          <div class="cell">
+            <span class="badge note-badge" [ngClass]="getNoteColor(crit.value)">
+              {{ crit.value }}%
+            </span>
+          </div>
         </div>
+  
       </div>
     </div>
-  </div>
+  }
+  
 </ng-container>

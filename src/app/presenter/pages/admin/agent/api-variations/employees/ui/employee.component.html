@@ -7,7 +7,7 @@
         @if (type === 'me') {
           <div class="d-flex align-items-center gap-3">
             <app-evaluation-stepper [activeStep]="currentStep" />
-            @if (currentStatus === 'revu') {
+            @if (currentStatus === 'reviewed') {
               <button 
                 class="btn btn-success"
                 (click)="onAcceptAllObjectives()">

@@ -36,83 +36,81 @@
       <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
     </div>
 
-    @if (!isCommentMode) {
-      <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create' || mode === 'fix'">
-        <span class="badge-strategic-axis">{{ category?.name }}</span>
+    <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create' || mode === 'fix'">
+      <span class="badge-strategic-axis">{{ category?.name }}</span>
 
-        <p-dropdown
-          [options]="parentObjectives"
-          [(ngModel)]="selectedParentObjective"
-          optionLabel="value"
-          placeholder="Choisir un objectif parent"
-          [showClear]="true"
-          [filter]="true"
-          styleClass="dropdown-objective"
-          [style]="{ width: '350px' }"
-        ></p-dropdown>
+      <p-dropdown
+        [options]="parentObjectives"
+        [(ngModel)]="selectedParentObjective"
+        optionLabel="value"
+        placeholder="Choisir un objectif parent"
+        [showClear]="true"
+        [filter]="true"
+        styleClass="dropdown-objective"
+        [style]="{ width: '350px' }"
+      ></p-dropdown>
 
-        <div class="parent-objective-container"
-             [class.invisible]="!selectedParentObjective"
-             [attr.aria-hidden]="!selectedParentObjective">
-          <span class="parent-objective-badge">
-            <i class="pi pi-sitemap"></i> Objectif parent
-          </span>
-          <span class="parent-objective-label">
-            {{ selectedParentObjective?.label || '' }}
-          </span>
-        </div>
-      </div>
-
-      <div
-        class="parent-objective-container"
-        *ngIf="mode === 'view' && objective?.parentObjective"
-      >
+      <div class="parent-objective-container"
+           [class.invisible]="!selectedParentObjective"
+           [attr.aria-hidden]="!selectedParentObjective">
         <span class="parent-objective-badge">
           <i class="pi pi-sitemap"></i> Objectif parent
         </span>
         <span class="parent-objective-label">
-          {{ objective.parentObjective.description }}
+          {{ selectedParentObjective?.label || '' }}
         </span>
       </div>
+    </div>
 
-      <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">
-        <div class="accordion-header" (click)="toggleAccordion('accordion1')">
-          <div class="header-left">
-            <span>Définition de l'objectif SMART</span>
-            <span class="accordion-badge" *ngIf="mode === 'view'">{{
-              objective?.objectiveCode || '—'
-            }}</span>
-          </div>
-          <span class="accordion-icon">&#9660;</span>
+    <div
+      class="parent-objective-container"
+      *ngIf="mode === 'view' && objective?.parentObjective"
+    >
+      <span class="parent-objective-badge">
+        <i class="pi pi-sitemap"></i> Objectif parent
+      </span>
+      <span class="parent-objective-label">
+        {{ objective.parentObjective.description }}
+      </span>
+    </div>
+
+    <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">
+      <div class="accordion-header" (click)="toggleAccordion('accordion1')">
+        <div class="header-left">
+          <span>Définition de l'objectif SMART</span>
+          <span class="accordion-badge" *ngIf="mode === 'view'">{{
+            objective?.objectiveCode || '—'
+          }}</span>
         </div>
-        <div class="accordion-content">
-          <div class="accordion-body">
-            <app-objective-definition
-              [mode]="getChildMode()"
-              [(smartDefinition)]="smartDefinition"
-              [objective]="objective"
-            ></app-objective-definition>
-          </div>
+        <span class="accordion-icon">&#9660;</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          <app-objective-definition
+            [mode]="getChildMode()"
+            [(smartDefinition)]="smartDefinition"
+            [objective]="objective"
+          ></app-objective-definition>
         </div>
       </div>
+    </div>
 
-      <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2">
-        <div class="accordion-header" (click)="toggleAccordion('accordion2')">
-          <div class="header-left">
-            <span>Détermination des Résultats Clés OKR</span>
-          </div>
-          <span class="accordion-icon">&#9660;</span>
+    <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2">
+      <div class="accordion-header" (click)="toggleAccordion('accordion2')">
+        <div class="header-left">
+          <span>Détermination des Résultats Clés OKR</span>
         </div>
-        <div class="accordion-content">
-          <div class="accordion-body">
-            <app-key-results 
-              [mode]="getChildMode()"
-              [okr]="objective?.okr || []"
-            ></app-key-results>
-          </div>
+        <span class="accordion-icon">&#9660;</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          <app-key-results 
+            [mode]="getChildMode()"
+            [okr]="objective?.okr || []"
+          ></app-key-results>
         </div>
       </div>
-    }
+    </div>
 
     <div class="accordion" [class.active]="accordionState['accordion3']" id="accordion3">
       <div class="accordion-header" (click)="toggleAccordion('accordion3')">
@@ -129,6 +127,18 @@
           ></app-evaluation-criteria>
         </div>
       </div>
+    </div>
+
+    <!-- Champ commentaire pour les actions individuelles -->
+    <div *ngIf="isCommentMode" class="comment-section mt-4">
+      <label for="comment"><strong>Commentaire :</strong></label>
+      <textarea
+        id="comment"
+        class="form-control comment-textarea"
+        [(ngModel)]="comment"
+        placeholder="Saisir un commentaire..."
+        rows="3"
+      ></textarea>
     </div>
   </div>
 </div>
