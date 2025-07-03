@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.81](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.80...dev.0.0.81) (2025-07-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **exercises:** navigation and exercise identification now use uuid instead of numeric id
+
+### Features
+
+* **exercises:** complete EIA exercises management with UUID, persistent navigation, and associated campaigns ([a372b25](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a372b25ff182b1feb07e68a3248abccaf6a81c4d))
+* **ui:** perfect alignment and vertical separators for evaluation criteria (header and rows) ([b473a8f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/b473a8f7c8e449804844d629013f1b3a270e84a3))
+
 ### [0.0.80](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.79...dev.0.0.80) (2025-07-02)
 
 
