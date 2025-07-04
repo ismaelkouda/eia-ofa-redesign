@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild, Output, EventEmitter } from '@angular/core';
 import { ObjectiveDefinitionComponent } from '@components/objective-detail/components/objective-definition/objective-definition.component';
 import { KeyResultsComponent } from '@components/objective-detail/components/key-results/key-results.component';
 import { EvaluationCriteriaComponent } from '@components/objective-detail/components/evaluation-criteria/evaluation-criteria.component';
@@ -22,7 +22,7 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -38,6 +38,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   parentObjectives = [];
   selectedParentObjective: any = null;
   accordionState: { [key: string]: boolean } = {};
+  @Output() commentChange = new EventEmitter<string>();
   comment: string = '';
 
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
@@ -98,6 +99,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         };
         break;
       case 'comment':
+      case 'accept':
+      case 'approve':
+      case 'validateReview':
+      case 'validate':
         this.accordionState = {
           accordion1: false,
           accordion2: false,
@@ -175,7 +180,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   get isCommentMode(): boolean {
-    return this.mode === 'comment';
+    return this.mode === 'comment' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate';
   }
 
   get isViewMode(): boolean {
@@ -194,6 +199,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'fix':
         return 'create';
       case 'comment':
+      case 'accept':
+      case 'approve':
+      case 'validateReview':
+      case 'validate':
         return 'view';
       default:
         return 'view';
@@ -244,5 +253,50 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         this.parentObjectives = [];
       }
     });
+  }
+
+  setComment(value: string) {
+    this.comment = value;
+    this.commentChange.emit(this.comment);
+  }
+
+  // Méthode pour vérifier si le commentaire de l'agent existe
+  get hasAgentComment(): boolean {
+    return !!(this.objective?.acceptedComment && this.objective.acceptedComment.trim() !== '');
+  }
+
+  // Méthode pour récupérer les commentaires à afficher selon le mode
+  get commentsToDisplay(): { label: string; content: string }[] {
+    if (!this.objective) return [];
+
+    const comments: { label: string; content: string }[] = [];
+
+    switch (this.mode) {
+      case 'validate':
+        // Pour la validation, afficher le commentaire de l'agent
+        if (this.hasAgentComment) {
+          comments.push({
+            label: 'Commentaire de l\'agent :',
+            content: this.objective.acceptedComment
+          });
+        }
+        break;
+      case 'approve':
+        // Pour l'approbation, afficher le commentaire de l'agent ET le commentaire de validation (N+1)
+        if (this.hasAgentComment) {
+          comments.push({
+            label: 'Commentaire de l\'agent :',
+            content: this.objective.acceptedComment
+          });
+        }
+        if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de validation (N+1) :',
+            content: this.objective.validatedComment
+          });
+        }
+        break;
+    }
+    return comments;
   }
 }

@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
   styleUrl: './objective-definition.component.scss',
 })
 export class ObjectiveDefinitionComponent {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' = 'view';
   @Input() smartDefinition: any = {};
   @Input() objective: any = null;
   @Output() smartDefinitionChange = new EventEmitter<any>();

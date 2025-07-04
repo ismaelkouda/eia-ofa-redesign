@@ -41,6 +41,24 @@ export class ActionResolverService {
       case Status.INITIALISE:
         if (currentView === 'n1') {
           actions.length = 0;
+          // Remettre l'action de visualisation
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Visualiser',
+            styleClass: `p-button-dark mr-10 ${baseClass}`,
+            callback: () => {
+              if (row) {
+                localStorage.setItem('employee', JSON.stringify(row));
+              }
+              if (context?.route) {
+                this.router.navigate(
+                  ['details', row.employeeId],
+                  { relativeTo: context.route, state: { employee: row } }
+                );
+              }
+            },
+          });
           actions.push({
             label: '',
             icon: 'emoji-fix-icon',
@@ -58,6 +76,58 @@ export class ActionResolverService {
               }
             },
           });
+        }
+        break;
+      case 'fixed':
+      case Status.FIXE:
+        if (currentView === 'n1') {
+          actions.length = 0;
+          // Remettre l'action de visualisation
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Visualiser',
+            styleClass: `p-button-dark mr-10 ${baseClass}`,
+            callback: () => {
+              if (row) {
+                localStorage.setItem('employee', JSON.stringify(row));
+              }
+              if (context?.route) {
+                this.router.navigate(
+                  ['details', row.employeeId],
+                  { relativeTo: context.route, state: { employee: row } }
+                );
+              }
+            },
+          });
+          const isPlanned = row.isPlanned;
+          const planForDate = row.planForDate;
+          const now = new Date();
+          let planDateReached = false;
+          if (planForDate) {
+            const planDate = new Date(planForDate.replace(' ', 'T'));
+            planDateReached = planDate <= now;
+          }
+          if (isPlanned && planDateReached) {
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Faire la revue',
+              styleClass: `p-button-success ${baseClass}`,
+              callback: () => {
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                  this.router.navigate(
+                    ['details', row.employeeId],
+                    { relativeTo: context.route, state: { employee: row } }
+                  );
+                }
+              },
+            });
+          }
+          // Toujours afficher le bouton Planifier
           actions.push({
             label: '',
             icon: 'pi pi-calendar',
@@ -76,6 +146,28 @@ export class ActionResolverService {
             tooltipLabel: 'Accepter',
             styleClass: `p-button-success ${baseClass}`,
             callback: () => context?.onAcceptObjective?.(row),
+          });
+        }
+        break;
+      case 'accepted':
+      case Status.ACCEPTE_OBJECTIF:
+        if (currentView === 'n1') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Valider',
+            styleClass: `p-button-success ${baseClass}`,
+            callback: () => {
+              if (row) {
+                localStorage.setItem('employee', JSON.stringify(row));
+              }
+              if (context?.route) {
+                this.router.navigate(
+                  ['details', row.employeeId],
+                  { relativeTo: context.route, state: { employee: row } }
+                );
+              }
+            },
           });
         }
         break;
@@ -157,6 +249,28 @@ export class ActionResolverService {
           break;
         case Status.FIXE:
           if (userRole === 'n1') {
+            // Vérifier si la planification est atteinte pour afficher "Faire la revue"
+            const isPlannedRaw = context?.employee?.isPlanned;
+            const isPlanned = isPlannedRaw === true || isPlannedRaw === 'true' || isPlannedRaw === 1;
+            const planForDate = context?.employee?.planForDate;
+            let planDateReached = false;
+            if (isPlanned && planForDate) {
+              const planDate = new Date(planForDate.replace(' ', 'T'));
+              const now = new Date();
+              planDateReached = planDate <= now;
+            }
+            
+            if (isPlanned && planDateReached) {
+              actions.push({
+                label: '',
+                icon: 'pi pi-check',
+                tooltipLabel: 'Faire la revue',
+                styleClass: `p-button-success ${baseClass}`,
+                callback: () => context?.onValidateReviewObjective?.(row),
+              });
+            }
+            
+            // Toujours afficher le bouton Modifier
             actions.push({
               label: '',
               icon: 'pi pi-pencil',
@@ -175,6 +289,18 @@ export class ActionResolverService {
               tooltipLabel: 'Approuver',
               styleClass: `p-button-success ${baseClass}`,
               callback: () => context?.onApproveObjective?.(row),
+            });
+          }
+          break;
+        case Status.ACCEPTE_OBJECTIF:
+          if (userRole === 'n1') {
+            // N+1 peut valider (par objectif) avec commentaire
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Valider',
+              styleClass: `p-button-success ${baseClass}`,
+              callback: () => context?.onValidateObjective?.(row),
             });
           }
           break;
@@ -204,26 +330,53 @@ export class ActionResolverService {
     } else {
       // Pour N+1 et N+2 : utiliser le status de l'objectif individuel
       const employeeStatus = context?.employeeStatus || context?.employee?.status || objectives[0]?.status;
-      
-      // N+1 : Fixer tout (en masse) même si pas d'objectifs, si statut INITIALISE ou FIXE
-      if (userRole === 'n1' && (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE' || employeeStatus === Status.FIXE || employeeStatus === 'FIXE')) {
-        actions.push({
-          label: 'Fixer tous les objectifs',
-          icon: '',
-          styleClass: 'btn btn-primary',
-          action: 'fix-all-objectives',
-          callback: () => context?.onFixAllObjectives?.(),
-        });
-      }
-      // N+1 : Valider la revue en masse
-      if (userRole === 'n1' && employeeStatus === Status.FIXE) {
-        actions.push({
-          label: 'Valider la revue en masse',
-          icon: '',
-          styleClass: 'btn btn-primary',
-          action: 'validate-review-bulk',
-          callback: () => context?.onValidateReviewObjectives?.(),
-        });
+      if (userRole === 'n1') {
+        if (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE') {
+          actions.push({
+            label: 'Fixer tous les objectifs',
+            icon: '',
+            styleClass: 'btn btn-primary',
+            action: 'fix-all-objectives',
+            callback: () => context?.onFixAllObjectives?.(),
+          });
+        } else if (employeeStatus === Status.FIXE || employeeStatus === 'FIXE') {
+          const isPlannedRaw = context?.employee?.isPlanned;
+          const isPlanned = isPlannedRaw === true || isPlannedRaw === 'true' || isPlannedRaw === 1;
+          const planForDate = context?.employee?.planForDate;
+          let planDateReached = false;
+          let planDate = null;
+          const now = new Date();
+          if (isPlanned && planForDate) {
+            planDate = new Date(planForDate.replace(' ', 'T'));
+            planDateReached = planDate <= now;
+          }
+          if (isPlanned && planDateReached) {
+            actions.push({
+              label: 'Valider la revue en masse',
+              icon: '',
+              styleClass: 'btn btn-primary',
+              action: 'validate-review-bulk',
+              callback: () => context?.onValidateReviewObjectives?.(),
+            });
+          } else {
+            actions.push({
+              label: 'Fixer tous les objectifs',
+              icon: '',
+              styleClass: 'btn btn-primary',
+              action: 'fix-all-objectives',
+              callback: () => context?.onFixAllObjectives?.(),
+            });
+          }
+        } else if (employeeStatus === Status.ACCEPTE_OBJECTIF || employeeStatus === 'accepted') {
+          // N+1 peut valider tous les objectifs acceptés (en masse) avec commentaire
+          actions.push({
+            label: 'Valider tous les objectifs',
+            icon: '',
+            styleClass: 'btn btn-primary',
+            action: 'validate-all-objectives',
+            callback: () => context?.onValidateAllObjectivesWithComment?.(),
+          });
+        }
       }
       // N+2 : Approuver tous (en masse) avec commentaire
       if (userRole === 'n2' && employeeStatus === Status.VALIDE) {
@@ -231,7 +384,7 @@ export class ActionResolverService {
           label: 'Approuver tous',
           icon: '',
           styleClass: 'btn btn-primary',
-          action: 'approve-all-objectives-with-comment',
+          action: 'approve-all-objectives',
           callback: () => context?.onApproveAllObjectivesWithComment?.(),
         });
       }

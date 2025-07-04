@@ -131,11 +131,23 @@
 
     <!-- Champ commentaire pour les actions individuelles -->
     <div *ngIf="isCommentMode" class="comment-section mt-4">
-      <label for="comment"><strong>Commentaire :</strong></label>
+      <!-- Affichage des commentaires existants selon le mode -->
+      <div *ngIf="commentsToDisplay.length > 0" class="existing-comments-section mb-3">
+        <h5 class="mb-3"><strong>Commentaires précédents :</strong></h5>
+        <div *ngFor="let commentItem of commentsToDisplay" class="existing-comment-display mb-2">
+          <label class="form-label"><strong>{{ commentItem.label }}</strong></label>
+          <div class="p-3 bg-light border rounded">
+            {{ commentItem.content }}
+          </div>
+        </div>
+      </div>
+      
+      <label for="comment"><strong>Votre commentaire :</strong></label>
       <textarea
         id="comment"
         class="form-control comment-textarea"
         [(ngModel)]="comment"
+        (ngModelChange)="setComment($event)"
         placeholder="Saisir un commentaire..."
         rows="3"
       ></textarea>

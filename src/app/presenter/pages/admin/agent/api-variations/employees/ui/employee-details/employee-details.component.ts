@@ -164,7 +164,10 @@ export class EmployeeDetailsComponent implements OnInit {
   }
 
   updateBulkActions(objectives: any[]) {
-    const actions = this.actionResolver.getObjectiveBulkActions(objectives || [], { employeeStatus: this.employee?.status });
+    const actions = this.actionResolver.getObjectiveBulkActions(objectives || [], { 
+      employee: this.employee,
+      employeeStatus: this.employee?.status 
+    });
     this.bulkActionButton = actions.length > 0 ? actions[0] : null;
   }
 
@@ -173,6 +176,7 @@ export class EmployeeDetailsComponent implements OnInit {
     let message = '';
     let confirmText = 'Valider';
     let icon = 'pi pi-exclamation-triangle';
+    let showCommentInput = false;
 
     switch (action) {
       case 'fix-all-objectives':
@@ -182,16 +186,14 @@ export class EmployeeDetailsComponent implements OnInit {
       case 'validate-review-bulk':
         message = 'Voulez-vous vraiment valider la revue en masse ?';
         break;
-      case 'accept-all-objectives':
-        message = 'Voulez-vous vraiment accepter tous les objectifs ?';
-        confirmText = 'Oui, accepter';
-        break;
       case 'validate-all-objectives':
-        message = 'Voulez-vous vraiment valider tous les objectifs ?';
+        message = 'Merci de saisir un commentaire pour la validation en masse :';
+        showCommentInput = true;
         break;
       case 'approve-all-objectives':
-        message = 'Voulez-vous vraiment approuver tous les objectifs ?';
+        message = 'Merci de saisir un commentaire pour l\'approbation en masse :';
         confirmText = 'Oui, approuver';
+        showCommentInput = true;
         break;
     }
 
@@ -204,39 +206,58 @@ export class EmployeeDetailsComponent implements OnInit {
     modalRef.componentInstance.confirmText = confirmText;
     modalRef.componentInstance.cancelText = 'Annuler';
     modalRef.componentInstance.icon = icon;
+    modalRef.componentInstance.showCommentInput = showCommentInput;
 
-    modalRef.result.then(() => {
-      this.confirmBulkAction(this.getBulkTypeFromAction(action));
-    }).catch(() => {});
+    // Écouter l'événement de confirmation
+    modalRef.componentInstance.confirmAction.subscribe((comment: string) => {
+      this.confirmBulkAction(this.getBulkTypeFromAction(action), comment, modalRef);
+    });
   }
 
   getBulkTypeFromAction(action: string): 'fix' | 'review' | 'accept' | 'validate' | 'approve' {
     switch (action) {
       case 'fix-all-objectives': return 'fix';
       case 'validate-review-bulk': return 'review';
-      case 'accept-all-objectives': return 'accept';
       case 'validate-all-objectives': return 'validate';
       case 'approve-all-objectives': return 'approve';
       default: return 'fix';
     }
   }
 
-  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve') {
-    this.bulkStates[type].loading = true;
-    const payload = {
+  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve', comment: string = '', modalRef?: any) {
+    // Activer le loading sur le modal
+    if (modalRef) {
+      modalRef.componentInstance.isLoading = true;
+    }
+
+    const payload: any = {
       apiNumber: this.employee?.apiNumber,
       employeeId: this.employee?.employeeId,
       year: this.employee?.year
     };
+
+    // Ajouter le commentaire au payload selon le type d'action
+    if (type === 'validate' && comment) {
+      payload.validatedComment = comment;
+    } else if (type === 'approve' && comment) {
+      payload.approvedComment = comment;
+    } else if (type === 'review' && comment) {
+      payload.validatedComment = comment;
+    }
+
     this.bulkActionMap[type](payload).subscribe({
       next: () => {
-        this.bulkStates[type].loading = false;
-        this.bulkStates[type].show = false;
+        // Fermer le modal et naviguer seulement après succès de l'API
+        if (modalRef) {
+          modalRef.close();
+        }
         this.router.navigate(['/api-variations/employee/n1']);
       },
       error: () => {
-        this.bulkStates[type].loading = false;
-        this.bulkStates[type].show = false;
+        // Désactiver le loading en cas d'erreur et garder le modal ouvert
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+        }
       }
     });
   }

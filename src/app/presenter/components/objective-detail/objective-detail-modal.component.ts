@@ -6,8 +6,8 @@ import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/a
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { CommonModule } from '@angular/common';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
-import { Title } from '@angular/platform-browser';
 import { NotificationService } from '@core/services/notification.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-objective-detail-modal',
@@ -50,7 +50,7 @@ import { NotificationService } from '@core/services/notification.service';
             type="button" 
             class="btn btn-outline-secondary" 
             (click)="onCancel()"
-            [disabled]="isSaving || isUpdating || isFixingAll"
+            [disabled]="isSaving || isUpdating || isFixingAll || isAccepting || isApproving || isValidatingReview"
           >
             <i class="pi pi-times me-1"></i> Fermer
           </button>
@@ -90,6 +90,56 @@ import { NotificationService } from '@core/services/notification.service';
             class="btn btn-success"
             (click)="onValidateComment()"
           >
+            <i class="pi pi-check me-1"></i> Valider
+          </button>
+          <button
+            *ngIf="mode === 'accept'"
+            type="button"
+            class="btn btn-success"
+            (click)="onAcceptObjective()"
+            [disabled]="!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '' || isAccepting"
+          >
+            <span *ngIf="isAccepting" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="pi pi-thumbs-up me-1"></i> Accepter
+          </button>
+          <button
+            *ngIf="mode === 'approve'"
+            type="button"
+            class="btn btn-success"
+            (click)="onApproveObjective()"
+            [disabled]="!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '' || isApproving"
+          >
+            <span *ngIf="isApproving" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="pi pi-check-circle me-1"></i> Approuver
+          </button>
+          <button
+            *ngIf="mode === 'validateReview'"
+            type="button"
+            class="btn btn-success"
+            (click)="onValidateReview()"
+            [disabled]="!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '' || isValidatingReview"
+          >
+            <span *ngIf="isValidatingReview" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="pi pi-check me-1"></i> Valider la revue
+          </button>
+          <button
+            *ngIf="mode === 'validate'"
+            type="button"
+            class="btn btn-success"
+            (click)="onValidateObjective()"
+            [disabled]="!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '' || isValidating"
+          >
+            <span *ngIf="isValidating" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="pi pi-check me-1"></i> Valider
+          </button>
+          <button
+            *ngIf="isBulkAction"
+            type="button"
+            class="btn btn-success"
+            (click)="onBulkValidate()"
+            [disabled]="!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '' || isBulkLoading"
+          >
+            <span *ngIf="isBulkLoading" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-check me-1"></i> Valider
           </button>
         </div>
@@ -155,11 +205,14 @@ import { NotificationService } from '@core/services/notification.service';
   ],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
   @Input() actionTitle?: string;
+  @Input() isBulkAction: boolean = false;
+  @Input() isBulkLoading: boolean = false;
+  @Output() bulkActionConfirmed = new EventEmitter<string>();
   public annee: string = '2025';
   
   @ViewChild(ObjectiveDetailComponent) objectiveDetailComponent!: ObjectiveDetailComponent;
@@ -167,6 +220,12 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   isSaving = false;
   isUpdating = false;
   isFixingAll = false;
+  isAccepting = false;
+  isApproving = false;
+  isValidatingReview = false;
+  isValidating = false;
+  showConfirm = false;
+  comment: string = '';
 
   @Output() refreshList = new EventEmitter<void>();
 
@@ -197,6 +256,10 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   get modalTitle(): string {
     if (this.actionTitle) return this.actionTitle;
+    
+    const code = this.objective?.objectiveCode || this.objective?.reference || '';
+    const codeDisplay = code ? ` ${code}` : '';
+    
     if (this.mode === 'comment' && this.objective) {
       // Déterminer l'action selon le contexte
       let action = 'Ajouter un commentaire';
@@ -207,28 +270,35 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       } else if (this.objective.status === 'fixed' || this.objective.status === 'FIXE') {
         action = 'Valider';
       }
-      const code = this.objective.objectiveCode || this.objective.reference || '';
-      const desc = this.objective.description || '';
-      return `${action} l'objectif ${code}`;
+      return `${action} l'objectif${codeDisplay}`;
     }
+    
     switch (this.mode) {
       case 'fix':
-        return "Fixer l'objectif";
+        return `Fixer l'objectif${codeDisplay}`;
       case 'edit':
-        return "Modification de l'objectif";
+        return `Modification de l'objectif${codeDisplay}`;
       case 'create':
         return "Création d'un objectif";
       case 'view':
-        return "Détails de l'objectif";
+        return `Détails de l'objectif${codeDisplay}`;
       case 'comment':
-        return 'Ajouter un commentaire';
+        return `Ajouter un commentaire${codeDisplay}`;
+      case 'accept':
+        return `Accepter l'objectif${codeDisplay}`;
+      case 'approve':
+        return `Approuver l'objectif${codeDisplay}`;
+      case 'validateReview':
+        return `Valider la revue de l'objectif${codeDisplay}`;
+      case 'validate':
+        return `Valider l'objectif${codeDisplay}`;
       default:
         return '';
     }
   }
 
   get showActionButtons(): boolean {
-    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix';
+    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate';
   }
 
   get isParentObjectiveSelected(): boolean {
@@ -264,16 +334,32 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       formData.append('supportingDocument', supportingDocument);
     }
     const code = this.objective?.objectiveCode;
-    this.apiVariationsUseCases.create(formData)
-      .subscribe({
-        next: () => {
-          this.isSaving = false;
-          this.notificationService.success('Objectif créé avec succès');
-          this.activeModal.close(true);
-          this.refreshList.emit();
-        },
-        error: () => { this.isSaving = false; }
-      });
+    
+    if (this.mode === 'fix') {
+      // Utiliser l'API fixObjective pour la fixation
+      this.apiVariationsUseCases.fixObjective(code, formData)
+        .subscribe({
+          next: () => {
+            this.isSaving = false;
+            this.notificationService.success('Objectif fixé avec succès');
+            this.activeModal.close(true);
+            this.refreshList.emit();
+          },
+          error: () => { this.isSaving = false; }
+        });
+    } else {
+      // Utiliser l'API create pour la création
+      this.apiVariationsUseCases.create(formData)
+        .subscribe({
+          next: () => {
+            this.isSaving = false;
+            this.notificationService.success('Objectif créé avec succès');
+            this.activeModal.close(true);
+            this.refreshList.emit();
+          },
+          error: () => { this.isSaving = false; }
+        });
+    }
   }
 
   onUpdate(): void {
@@ -321,23 +407,201 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   onValidateComment(): void {
-    this.activeModal.close({ comment: this.objectiveDetailComponent.comment });
+    this.showConfirm = true;
+  }
+
+  onCancelConfirm(): void {
+    this.showConfirm = false;
+  }
+
+  onConfirmValidate(): void {
+    this.activeModal.close({ comment: this.comment });
+  }
+
+  onAcceptObjective(): void {
+    const comment = this.objectiveDetailComponent?.comment;
+    if (!comment || comment.trim() === '') {
+      return;
+    }
+
+    if (this.isBulkAction) {
+      // Action en masse : fermer le modal avec le commentaire
+      this.activeModal.close({ 
+        action: 'accept', 
+        comment: comment,
+        objectiveCode: this.objective?.objectiveCode 
+      });
+    } else {
+      // Action individuelle : confirmation avec SweetAlert2 et appel API direct
+      Swal.fire({
+        title: 'Confirmation',
+        text: 'Êtes-vous sûr de vouloir accepter cet objectif ?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Oui, accepter',
+        cancelButtonText: 'Annuler',
+        reverseButtons: true,
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+          const payload = {
+            apiNumber: this.objective?.objectiveCode,
+            employeeId: this.employee?.employeeId || this.employee?.matricule,
+            year: this.objective?.year,
+            acceptedComment: comment
+          };
+          
+          return this.apiVariationsUseCases.acceptObjective(this.objective?.objectiveCode, payload).toPromise()
+            .then(() => {
+              return { success: true };
+            })
+            .catch((error) => {
+              Swal.showValidationMessage(`Erreur: ${error.message || 'Erreur lors de l\'acceptation'}`);
+              throw error;
+            });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+      }).then((result) => {
+        if (result.isConfirmed && result.value?.success) {
+          this.notificationService.success('Objectif accepté avec succès');
+          this.activeModal.close({ success: true });
+          this.refreshList.emit();
+        }
+      }).catch(() => {
+        // Erreur gérée dans preConfirm
+      });
+    }
+  }
+
+  onApproveObjective(): void {
+    const comment = this.objectiveDetailComponent?.comment;
+    if (!comment || comment.trim() === '') {
+      return;
+    }
+
+    if (this.isBulkAction) {
+      // Action en masse : fermer le modal avec le commentaire
+      this.activeModal.close({ 
+        action: 'approve', 
+        comment: comment,
+        objectiveCode: this.objective?.objectiveCode 
+      });
+    } else {
+      // Action individuelle : confirmation avec SweetAlert2 et appel API direct
+      Swal.fire({
+        title: 'Confirmation',
+        text: 'Êtes-vous sûr de vouloir approuver cet objectif ?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Oui, approuver',
+        cancelButtonText: 'Annuler',
+        reverseButtons: true,
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+          const payload = {
+            apiNumber: this.objective?.objectiveCode,
+            employeeId: this.employee?.employeeId || this.employee?.matricule,
+            year: this.objective?.year,
+            approvedComment: comment
+          };
+          
+          return this.apiVariationsUseCases.approveObjective(this.objective?.objectiveCode, payload).toPromise()
+            .then(() => {
+              return { success: true };
+            })
+            .catch((error) => {
+              Swal.showValidationMessage(`Erreur: ${error.message || 'Erreur lors de l\'approbation'}`);
+              throw error;
+            });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+      }).then((result) => {
+        if (result.isConfirmed && result.value?.success) {
+          this.notificationService.success('Objectif approuvé avec succès');
+          this.activeModal.close({ success: true });
+          this.refreshList.emit();
+        }
+      }).catch(() => {
+        // Erreur gérée dans preConfirm
+      });
+    }
+  }
+
+  onValidateReview(): void {
+    const comment = this.objectiveDetailComponent?.comment;
+    if (!comment || comment.trim() === '') {
+      return;
+    }
+
+    if (this.isBulkAction) {
+      // Action en masse : fermer le modal avec le commentaire
+      this.activeModal.close({ 
+        action: 'validateReview', 
+        comment: comment,
+        objectiveCode: this.objective?.objectiveCode 
+      });
+    } else {
+      // Action individuelle : confirmation avec SweetAlert2 et appel API direct
+      Swal.fire({
+        title: 'Confirmation',
+        text: 'Êtes-vous sûr de vouloir valider la revue de cet objectif ?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Oui, valider',
+        cancelButtonText: 'Annuler',
+        reverseButtons: true,
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+          const payload = {
+            apiNumber: this.objective?.objectiveCode,
+            employeeId: this.employee?.employeeId || this.employee?.matricule,
+            year: this.objective?.year,
+            validatedComment: comment
+          };
+          
+          return this.apiVariationsUseCases.validateObjective(this.objective?.objectiveCode, payload).toPromise()
+            .then(() => {
+              return { success: true };
+            })
+            .catch((error) => {
+              Swal.showValidationMessage(`Erreur: ${error.message || 'Erreur lors de la validation'}`);
+              throw error;
+            });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+      }).then((result) => {
+        if (result.isConfirmed && result.value?.success) {
+          this.notificationService.success('Revue de l\'objectif validée avec succès');
+          this.activeModal.close({ success: true });
+          this.refreshList.emit();
+        }
+      }).catch(() => {
+        // Erreur gérée dans preConfirm
+      });
+    }
   }
 
   openConfirmFixAll() {
-    const modalRef = this.modalService.open(ModalConfirmComponent, {
-      backdrop: 'static',
-      centered: true,
+    Swal.fire({
+      title: 'Confirmation',
+      text: 'Voulez-vous vraiment fixer tous les objectifs ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ffc107',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Oui, fixer',
+      cancelButtonText: 'Annuler',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.onFixAllObjectives();
+      }
     });
-    modalRef.componentInstance.title = 'Confirmation';
-    modalRef.componentInstance.message = 'Voulez-vous vraiment fixer tous les objectifs ?';
-    modalRef.componentInstance.confirmText = 'Oui, fixer';
-    modalRef.componentInstance.cancelText = 'Annuler';
-    modalRef.componentInstance.icon = 'pi pi-exclamation-triangle';
-
-    modalRef.result.then(() => {
-      this.onFixAllObjectives();
-    }).catch(() => {});
   }
 
   onFixAllObjectives(): void {
@@ -359,5 +623,83 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         this.isFixingAll = false;
       }
     });
+  }
+
+  onBulkValidate(): void {
+    const comment = this.objectiveDetailComponent?.comment;
+    if (!comment || comment.trim() === '' || this.isBulkLoading) {
+      return;
+    }
+    Swal.fire({
+      title: 'Confirmation',
+      text: 'Êtes-vous sûr de vouloir valider cette action en masse ?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#28a745',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Oui, valider',
+      cancelButtonText: 'Annuler',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.bulkActionConfirmed.emit(comment);
+      }
+    });
+  }
+
+  onValidateObjective(): void {
+    const comment = this.objectiveDetailComponent?.comment;
+    if (!comment || comment.trim() === '') {
+      return;
+    }
+
+    if (this.isBulkAction) {
+      // Action en masse : fermer le modal avec le commentaire
+      this.activeModal.close({ 
+        action: 'validate', 
+        comment: comment,
+        objectiveCode: this.objective?.objectiveCode 
+      });
+    } else {
+      // Action individuelle : confirmation avec SweetAlert2 et appel API direct
+      Swal.fire({
+        title: 'Confirmation',
+        text: 'Êtes-vous sûr de vouloir valider cet objectif ?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Oui, valider',
+        cancelButtonText: 'Annuler',
+        reverseButtons: true,
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+          const payload = {
+            apiNumber: this.objective?.objectiveCode,
+            employeeId: this.employee?.employeeId || this.employee?.matricule,
+            year: this.objective?.year,
+            validatedComment: comment
+          };
+          
+          return this.apiVariationsUseCases.validateObjective(this.objective?.objectiveCode, payload).toPromise()
+            .then(() => {
+              return { success: true };
+            })
+            .catch((error) => {
+              Swal.showValidationMessage(`Erreur: ${error.message || 'Erreur lors de la validation'}`);
+              throw error;
+            });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+      }).then((result) => {
+        if (result.isConfirmed && result.value?.success) {
+          this.notificationService.success('Objectif validé avec succès');
+          this.activeModal.close({ success: true });
+          this.refreshList.emit();
+        }
+      }).catch(() => {
+        // Erreur gérée dans preConfirm
+      });
+    }
   }
 }

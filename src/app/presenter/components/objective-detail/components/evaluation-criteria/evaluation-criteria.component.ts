@@ -12,7 +12,7 @@ import { HeadingEvaluationUseCases } from '@application/use-cases/heading-evalua
   styleUrls: ['./evaluation-criteria.component.scss'],
 })
 export class EvaluationCriteriaComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' = 'view';
   @Input() levelsOfAchievement: any[] = [];
   
   criteriaRefValues: any[] = [];
