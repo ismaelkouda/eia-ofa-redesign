@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.83](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.82...dev.0.0.83) (2025-07-04)
+
+
+### Bug Fixes
+
+* corriger la gestion des modals et des actions dans les objectifs ([24f2896](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/24f28968cc4d947bbbfaf0d6b25670d785b3c135))
+
 ### [0.0.82](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.81...dev.0.0.82) (2025-07-03)
 
 ### [0.0.81](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.80...dev.0.0.81) (2025-07-03)
