@@ -35,6 +35,7 @@ export class EmployeeComponent implements OnInit {
   currentStep: string = '';
   currentStatus: string = '';
   apiNumber: string = '';
+  isAcceptingAll: boolean = false;
   constructor(
     private route: ActivatedRoute,
     private apiVariations: ApiVariationsUseCases,
@@ -64,6 +65,7 @@ export class EmployeeComponent implements OnInit {
   }
 
   onAcceptAllObjectives(): void {
+    this.isAcceptingAll = true;
     const modalRef = this.modalService.open(ModalConfirmComponent, {
       backdrop: 'static',
       centered: true,
@@ -74,7 +76,8 @@ export class EmployeeComponent implements OnInit {
     modalRef.componentInstance.cancelText = 'Annuler';
     modalRef.componentInstance.showCommentInput = true;
 
-    modalRef.result.then((comment: string) => {
+    // Écouter l'événement de confirmation
+    modalRef.componentInstance.confirmAction.subscribe((comment: string) => {
       if (comment) {
         const payload = {
           apiNumber: this.apiNumber,
@@ -84,12 +87,19 @@ export class EmployeeComponent implements OnInit {
         };
         this.apiVariations.bulkAcceptObjectives(payload).subscribe({
           next: () => {
+            this.isAcceptingAll = false;
             this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
+            modalRef.close();
             this.getCurrentStatus();
           },
+          error: () => {
+            this.isAcceptingAll = false;
+            // Désactiver le loading en cas d'erreur et garder le modal ouvert
+            modalRef.componentInstance.isLoading = false;
+          }
         });
       }
-    }).catch(() => {});
+    });
   }
 
   private mapTitle(type: string): string {

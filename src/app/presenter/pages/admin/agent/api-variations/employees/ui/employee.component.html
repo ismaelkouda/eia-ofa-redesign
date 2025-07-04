@@ -10,7 +10,9 @@
             @if (currentStatus === 'reviewed') {
               <button 
                 class="btn btn-success"
-                (click)="onAcceptAllObjectives()">
+                (click)="onAcceptAllObjectives()"
+                [disabled]="isAcceptingAll">
+                <span *ngIf="isAcceptingAll" class="spinner-border spinner-border-sm me-1"></span>
                 <i class="pi pi-thumbs-up me-2"></i>
                 Accepter tous
               </button>
