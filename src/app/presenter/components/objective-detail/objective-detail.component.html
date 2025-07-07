@@ -124,6 +124,7 @@
           <app-evaluation-criteria 
             [mode]="getChildMode()"
             [levelsOfAchievement]="objective?.levelsOfAchievement || []"
+            (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>
       </div>

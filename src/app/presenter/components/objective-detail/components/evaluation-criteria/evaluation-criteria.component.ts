@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -14,6 +14,7 @@ import { HeadingEvaluationUseCases } from '@application/use-cases/heading-evalua
 export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' = 'view';
   @Input() levelsOfAchievement: any[] = [];
+  @Output() levelsChange = new EventEmitter<any[]>();
   
   criteriaRefValues: any[] = [];
   isLoading = true;
@@ -23,8 +24,16 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.headingEvaluationUseCases.getHeadingEvaluationsForIPA().subscribe({
       next: (res) => {
-        this.criteriaRefValues = res?.data || [];
+        // S'assurer que la structure respecte l'API et ajouter la propriété level
+        this.criteriaRefValues = (res?.data || []).map((item: any) => ({
+          id: item.id,
+          name: item.name,
+          value: item.value,
+          level: ''
+        }));
         this.isLoading = false;
+        // Appliquer les niveaux d'atteinte existants après le chargement
+        this.applyExistingLevels();
       },
       error: () => {
         this.criteriaRefValues = [];
@@ -34,18 +43,42 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue) {
+    if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue && !this.isLoading) {
+      console.log('levelsOfAchievement changed:', this.levelsOfAchievement);
+      this.applyExistingLevels();
     }
+  }
+
+  private applyExistingLevels(): void {
+    if (!this.levelsOfAchievement || this.levelsOfAchievement.length === 0) return;
+    
+    this.criteriaRefValues.forEach(criteria => {
+      const existing = this.levelsOfAchievement.find(
+        (la) => la.headingEvaluation?.id === criteria.id
+      );
+      if (existing) {
+        criteria.level = existing.name || '';
+        console.log(`Applied existing level for ${criteria.name}: ${criteria.level}`);
+      }
+    });
+  }
+
+  onLevelChange(criteria: any): void {
+    console.log(`Level changed for ${criteria.name}: ${criteria.level}`);
+    // Émettre les changements pour notifier le parent
+    this.levelsChange.emit(this.getCriteriaPayload());
   }
 
   // Méthode pour obtenir le payload des critères d'évaluation
   getCriteriaPayload(): any[] {
-    return this.displayedCriteria
+    const criteriaWithLevels = this.criteriaRefValues
       .filter(crit => crit.level && crit.level.trim() !== '')
       .map(crit => ({
         name: crit.level.trim(),
         headingEvaluationId: crit.id
       }));
+        
+    return criteriaWithLevels;
   }
 
   getNoteColor(value: string | number): string {
@@ -61,22 +94,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   get displayedCriteria(): any[] {
-    // Mappe chaque critère de référence
-    return this.criteriaRefValues.map((item) => {
-      // Si un niveau d'atteinte existe déjà pour ce critère, on le récupère
-      const existing = this.levelsOfAchievement.find(
-        (la) => la.headingEvaluation?.id === item.id
-      );
-  
-      return {
-        id: item.id,
-        name: item.name,
-        value: item.value,
-        level: existing?.name || item.level || ''
-      };
-    });
+    // Retourner directement criteriaRefValues pour que les modifications soient persistées
+    return this.criteriaRefValues;
   }
-  
-  
-  
 }

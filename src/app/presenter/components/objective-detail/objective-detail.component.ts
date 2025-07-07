@@ -218,12 +218,44 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     const hasSmartFields = !!smart.description && !!smart.cible && !!smart.delai && !!smart.indicateurs;
     const hasAtLeastOneOKR = this.okrArray.length > 0 && this.okrArray.every(val => !!val && val.trim() !== '');
     const hasCriteria = this.evaluationCriteriaComponent?.criteriaRefValues?.length > 0;
-    return hasSmartFields && hasAtLeastOneOKR && hasCriteria;
+    const hasAtLeastOneLevel = this.levelsOfAchievementArray.length > 0;
+    
+    // Log pour déboguer
+    console.log('Form validation:', {
+      hasSmartFields,
+      hasAtLeastOneOKR,
+      hasCriteria,
+      hasAtLeastOneLevel,
+      levelsOfAchievementArray: this.levelsOfAchievementArray,
+      mode: this.mode
+    });
+    
+    // Pour le mode "edit", ne pas exiger les niveaux d'atteinte
+    if (this.mode === 'edit') {
+      return hasSmartFields && hasAtLeastOneOKR && hasCriteria;
+    }
+    
+    // Pour les autres modes, exiger tous les champs
+    return hasSmartFields && hasAtLeastOneOKR && hasCriteria && hasAtLeastOneLevel;
   }
 
   get levelsOfAchievementArray(): any[] {
     // Retourne le payload formaté avec name et headingEvaluationId
-    return this.evaluationCriteriaComponent?.getCriteriaPayload() || [];
+    // Vérifier que le composant est initialisé et que les critères sont chargés
+    if (!this.evaluationCriteriaComponent || this.evaluationCriteriaComponent.isLoading) {
+      console.log('EvaluationCriteriaComponent not ready or still loading');
+      return [];
+    }
+    
+    const payload = this.evaluationCriteriaComponent.getCriteriaPayload();
+    const displayedCriteria = this.evaluationCriteriaComponent.displayedCriteria;
+    
+    console.log('levelsOfAchievementArray payload:', payload);
+    console.log('displayedCriteria:', displayedCriteria);
+    console.log('Criteria with levels:', displayedCriteria.filter(crit => crit.level && crit.level.trim() !== ''));
+    console.log('Criteria without levels:', displayedCriteria.filter(crit => !crit.level || crit.level.trim() === ''));
+    
+    return payload || [];
   }
 
   get supportingDocument(): File | null {
@@ -258,6 +290,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   setComment(value: string) {
     this.comment = value;
     this.commentChange.emit(this.comment);
+  }
+
+  onLevelsChange(levels: any[]): void {
+    console.log('Levels changed in parent:', levels);
+    // Les niveaux sont maintenant mis à jour dans le composant enfant
+    // Cette méthode peut être utilisée pour des actions supplémentaires si nécessaire
   }
 
   // Méthode pour vérifier si le commentaire de l'agent existe

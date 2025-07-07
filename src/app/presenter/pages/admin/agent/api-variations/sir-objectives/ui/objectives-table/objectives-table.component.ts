@@ -339,9 +339,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     
     // Gérer le résultat du modal
     modalRef.result.then((result: any) => {
-      if (result && result.success) {
-        // Afficher le message de succès
-        this.notificationService.success('Objectif créé avec succès');
+      if (result) {
         // Rafraîchir le tableau
         this.loadObjectivesByTab();
       }

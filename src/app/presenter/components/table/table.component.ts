@@ -7,6 +7,7 @@ import {
   OnChanges, OnInit,
   Output,
   SimpleChanges,
+  ViewChild,
 } from '@angular/core';
 import { BadgeComponent } from '@components/badge/badge.component';
 import { ButtonModule } from 'primeng/button';
@@ -21,6 +22,8 @@ import { DropdownModule } from 'primeng/dropdown';
 import { Router } from '@angular/router';
 import { MobileCardTableComponent } from '@components/mobile-card-table/mobile-card-table.component';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
 
 interface TableActionButton {
   label: string;
@@ -42,6 +45,7 @@ interface TableActionButton {
     BadgeComponent,
     PaginationComponent,
     NgbTooltipModule,
+    OverlayPanelModule,
     EmptyDataComponent,
     PlanificationDialogComponent,
     MobileCardTableComponent,
@@ -76,6 +80,9 @@ export class TableComponent implements OnChanges, OnInit {
   @Input() selectedDate = '';
   @Input() isMobile = false;
   @Input() hidePlannedLegend: boolean = false;
+  @ViewChild('actionOverlay') actionOverlay!: OverlayPanel;
+  selectedRow: any = null;
+  selectedRowActions: any[] = [];
   constructor(
     private cdr: ChangeDetectorRef,
     private router: Router, private breakpointObserver: BreakpointObserver
@@ -188,5 +195,16 @@ export class TableComponent implements OnChanges, OnInit {
 
   get plannedAgents(): any[] {
     return this.data.filter(agent => agent.isPlanned);
+  }
+
+  isNearBottom(index: number): boolean {
+    // Affiche dropup pour les 3 dernières lignes
+    return index >= this.filteredData.length - 3;
+  }
+
+  showActions(event: Event, row: any) {
+    this.selectedRow = row;
+    this.selectedRowActions = row.actions || [];
+    this.actionOverlay.toggle(event);
   }
 }

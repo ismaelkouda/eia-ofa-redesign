@@ -121,21 +121,12 @@
       </td>
 
       <td *ngIf="row.actions?.length > 0" class="text-center">
-        <div class="dropdown dropup">
-          <button class="btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Choisir
-          </button>
-          <ul class="dropdown-menu">
-            <li *ngFor="let action of row.actions">
-              <button 
-                class="dropdown-item d-flex align-items-center"
-                [disabled]="action.disabled"
-                (click)="onButtonClick($event, action, row)">
-                <i [ngClass]="action.icon" class="me-2"></i> {{ action.tooltipLabel }}
-              </button>
-            </li>
-          </ul>
-        </div>
+        <button
+          class="btn btn-dark"
+          type="button"
+          (click)="showActions($event, row)">
+          Choisir
+        </button>
       </td>
       <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }">
         <p-tableCheckbox [value]="row" />
@@ -187,3 +178,18 @@
     (close)="onCloseDialog()"
   />
 }
+
+<!-- Global OverlayPanel for actions -->
+<p-overlayPanel #actionOverlay>
+  <ul class="list-unstyled mb-0">
+    <li *ngFor="let action of selectedRowActions; let last = last" class="action-item">
+      <button
+        class="dropdown-item d-flex align-items-center"
+        [disabled]="action.disabled"
+        (click)="onButtonClick($event, action, selectedRow); actionOverlay.hide()">
+        <i [ngClass]="action.icon" class="me-2"></i> {{ action.tooltipLabel }}
+      </button>
+      <hr *ngIf="!last" class="my-1 action-separator" />
+    </li>
+  </ul>
+</p-overlayPanel>

@@ -44,6 +44,7 @@
               type="text"
               class="form-control level-input"
               [(ngModel)]="crit.level"
+              (ngModelChange)="onLevelChange(crit)"
               [disabled]="isViewMode"
               placeholder="Saisir niveau de réalisation"
             />
