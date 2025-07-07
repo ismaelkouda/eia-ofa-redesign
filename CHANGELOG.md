@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.84](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.83...dev.0.0.84) (2025-07-07)
+
+
+### Bug Fixes
+
+* fix "Accept All" button and add loader ([ad502e9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/ad502e965ec86f08e0d5473ef818aa82a5f2a0dc))
+
 ### [0.0.83](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.82...dev.0.0.83) (2025-07-04)
 
 
