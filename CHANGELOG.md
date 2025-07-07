@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.85](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.84...dev.0.0.85) (2025-07-07)
+
+
+### Features
+
+* **objective-journal:** improve journal modal UX and actions ([dfbcfe3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/dfbcfe369256428ecfdd91022d1ad73fcf3dea6c))
+
 ### [0.0.84](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.83...dev.0.0.84) (2025-07-07)
 
 
