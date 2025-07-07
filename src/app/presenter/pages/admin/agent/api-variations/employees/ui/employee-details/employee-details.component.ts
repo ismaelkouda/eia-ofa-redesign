@@ -11,6 +11,8 @@ import { ActionResolverService } from 'src/app/core/resolvers/action-resolver.se
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporting/reporting.usecases';
+import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 
 @Component({
   selector: 'app-employee-details',
@@ -22,7 +24,9 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
   ],
   providers: [
     ApiVariationsUseCases,
+    ReportingUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    ...REPORTING_PROVIDERS
   ],
   templateUrl: './employee-details.component.html',
   styleUrl: './employee-details.component.scss',

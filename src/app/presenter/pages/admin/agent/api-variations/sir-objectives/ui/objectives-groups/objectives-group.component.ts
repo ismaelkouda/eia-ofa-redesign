@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
+import { ReportingRepository } from 'src/app/domain/services/reporting/reporting.service';
+import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/reporting/reporting.repository.impl';
 
 @Component({
   selector: 'app-objectives-group',
@@ -12,6 +14,9 @@ import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-
     FormsModule, 
     ObjectivesTableComponent, 
     TranslateModule
+  ],
+  providers: [
+    { provide: ReportingRepository, useClass: ReportingRepositoryImpl }
   ],
   templateUrl: './objectives-group.component.html',
 })

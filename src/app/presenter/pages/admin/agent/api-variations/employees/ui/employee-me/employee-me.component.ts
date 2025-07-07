@@ -1,11 +1,17 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
+import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
 
 @Component({
   selector: 'app-employee-me',
   standalone: true,
   imports: [ObjectivesTableComponent],
+  providers: [
+    ReportingUseCases,
+    ...REPORTING_PROVIDERS
+  ],
   templateUrl: './employee-me.component.html',
   styleUrl: './employee-me.component.scss'
 })
@@ -29,7 +35,6 @@ export class EmployeeMeComponent implements OnInit {
   }
 
   ngOnInit() {
-    // API call moved to parent component
   }
 
   selectMainTab(key: string): void {

@@ -48,4 +48,5 @@ export const API_ENDPOINTS = {
   HISTORY: 'historiques',
   FILE_FORMATION: 'dossier-formations',
   NOTIFICATION: 'traitement-besoins/centre-notifications',
+  REPORTING_OBJECTIVE_JOURNAL: 'reporting/v1.0/objectives/{objectiveCode}',
 };

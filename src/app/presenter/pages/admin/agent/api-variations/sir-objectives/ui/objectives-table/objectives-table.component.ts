@@ -18,6 +18,10 @@ import { StorageService } from '@core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
 import { NotificationService } from '@core/services/notification.service';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
+import { ObjectiveJournalModalComponent } from './objective-journal-modal.component';
+import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporting/reporting.usecases';
+import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/reporting/reporting.repository.impl';
+import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
 
 export interface Objectif {
   id: number;
@@ -25,6 +29,7 @@ export interface Objectif {
   description: string;
   cible: string;
   indicateur: string;
+  objectiveCode: string;
   date: string;
   statut: Status;
 }
@@ -38,11 +43,13 @@ export interface Objectif {
     TableComponent, 
     TranslateModule, 
     DialogModule,
-    ModalConfirmComponent
+    ModalConfirmComponent,
+    ObjectiveJournalModalComponent
   ],
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl }
   ],
   templateUrl: './objectives-table.component.html',
   styleUrl: './objectives-table.component.scss',
@@ -72,6 +79,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   selectedObjective: Objectif | null = null;
   showJournalModal: boolean = false;
+  journalEntries: any[] = [];
   isLoadingObjectives = false;
   loadingObjectiveCode: string | null = null;
   loadingJournalCode: string | null = null;
@@ -88,6 +96,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   isBulkApproveLoading = false;
   isBulkValidateReviewLoading = false;
 
+  baseUrlReporting = (window as any).env?.BASE_URL_REPORTING || '';
+
   constructor(
     private exportService: ExportService,
     private modalService: NgbModal,
@@ -95,7 +105,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     private actionResolver: ActionResolverService,
     private storageService: StorageService,
     private pdfFicheService: PdfFicheService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private reportingUseCases: ReportingUseCases
   ) {
   }
 
@@ -319,12 +330,27 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   onViewJournal(row: any): void {
     this.loadingJournalCode = row.objectiveCode;
-    
-    setTimeout(() => {
-      this.selectedObjective = row;
-      this.showJournalModal = true;
-      this.loadingJournalCode = null;
-    }, 100);
+    this.journalEntries = [];
+    this.showJournalModal = false;
+    this.selectedObjective = row;
+    this.reportingUseCases.getObjectiveJournal(row.objectiveCode).subscribe({
+      next: (entries) => {
+        this.journalEntries = entries;
+        this.showJournalModal = true;
+      },
+      error: () => {
+        this.journalEntries = [];
+        this.showJournalModal = true;
+      },
+      complete: () => {
+        this.loadingJournalCode = null;
+      }
+    });
+  }
+
+  onCloseJournalModal() {
+    this.showJournalModal = false;
+    this.journalEntries = [];
   }
 
   createObjectif(objective?: Objectif): void {

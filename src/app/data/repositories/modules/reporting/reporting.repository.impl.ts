@@ -1,11 +1,24 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { ReportingRepository } from 'src/app/domain/services/reporting/reporting.service';
+import { JournalEntry } from 'src/app/domain/models/journal-entry.model';
+import { API_ENDPOINTS } from 'src/app/core/constants/api-endpoints';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class ReportingRepositoryImpl {
-  constructor() {}
+@Injectable()
+export class ReportingRepositoryImpl extends ReportingRepository {
+  constructor(
+    private http: HttpClient,
+    @Inject(API_BASE_URL) private baseUrl: string
+  ) {
+    super();
+  }
 
-  // Implémentation des repositories pour le module reporting
-  // À implémenter selon les besoins spécifiques
-} 
+  override getObjectiveJournal(objectiveCode: string): Observable<JournalEntry[]> {
+    const url = `${this.baseUrl}${API_ENDPOINTS.REPORTING_OBJECTIVE_JOURNAL.replace('{objectiveCode}', objectiveCode)}`;
+    return this.http.get<any>(url).pipe(
+      map(response => response?.data?.data || [])
+    );
+  }
+}

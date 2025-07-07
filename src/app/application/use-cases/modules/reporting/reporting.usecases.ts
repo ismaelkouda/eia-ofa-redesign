@@ -1,11 +1,18 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { JournalEntry } from 'src/app/domain/models/journal-entry.model';
+import { ReportingRepository } from 'src/app/domain/services/reporting/reporting.service';
+import { REPORTING_REPOSITORY } from 'src/app/core/tokens/reporting-base-url.token';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReportingUseCases {
-  constructor() {}
+  constructor(
+    @Inject(REPORTING_REPOSITORY) private reportingRepository: ReportingRepository
+  ) {}
 
-  // Use cases pour le module reporting
-  // À implémenter selon les besoins spécifiques
-} 
+  getObjectiveJournal(objectiveCode: string): Observable<JournalEntry[]> {
+    return this.reportingRepository.getObjectiveJournal(objectiveCode);
+  }
+}

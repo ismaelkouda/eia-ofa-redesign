@@ -1,11 +1,17 @@
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { JournalEntry } from '../../models/journal-entry.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export abstract class ReportingRepository {
+  abstract getObjectiveJournal(objectiveCode: string): Observable<JournalEntry[]>;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReportingService {
   constructor() {}
-
-  // Services pour le module reporting
-  // À implémenter selon les besoins spécifiques
 } 

@@ -77,3 +77,10 @@
     </div>
   </div>
 }
+
+<app-objective-journal-modal
+  [visible]="showJournalModal"
+  [journal]="journalEntries"
+  [objectiveCode]="selectedObjective?.objectiveCode || ''"
+  (closed)="onCloseJournalModal()"
+/>

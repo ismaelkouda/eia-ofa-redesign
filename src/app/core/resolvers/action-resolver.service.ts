@@ -17,7 +17,6 @@ export class ActionResolverService {
     const actions: TableActionButton[] = [];
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
 
-    // Action de visualisation toujours disponible
     actions.push({
       label: '',
       icon: 'pi pi-eye',
@@ -36,12 +35,20 @@ export class ActionResolverService {
       },
     });
 
+    // Ajouter le bouton Voir le journal
+    actions.push({
+      label: '',
+      icon: 'pi pi-book',
+      tooltipLabel: 'Voir le journal',
+      styleClass: `p-button-secondary mr-10 ${baseClass}`,
+      callback: () => context?.onViewJournal?.(row),
+    });
+
     switch (statut) {
       case 'initialized':
       case Status.INITIALISE:
         if (currentView === 'n1') {
           actions.length = 0;
-          // Remettre l'action de visualisation
           actions.push({
             label: '',
             icon: 'pi pi-eye',
@@ -82,7 +89,6 @@ export class ActionResolverService {
       case Status.FIXE:
         if (currentView === 'n1') {
           actions.length = 0;
-          // Remettre l'action de visualisation
           actions.push({
             label: '',
             icon: 'pi pi-eye',
@@ -127,7 +133,6 @@ export class ActionResolverService {
               },
             });
           }
-          // Toujours afficher le bouton Planifier
           actions.push({
             label: '',
             icon: 'pi pi-calendar',
