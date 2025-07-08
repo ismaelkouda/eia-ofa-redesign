@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.86](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.85...dev.0.0.86) (2025-07-08)
+
+
+### Bug Fixes
+
+* resolve SIR objectives component structure and dependencies ([da454f2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/da454f235a777719c324a01bf59b364759964981))
+
 ### [0.0.85](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.84...dev.0.0.85) (2025-07-07)
 
 
