@@ -36,6 +36,31 @@
           box-shadow: none;
           border-color: #ced4da;
         }
+
+        // Styles pour les placeholders
+        &::placeholder {
+          color: #9ca3af !important;
+          font-weight: 400 !important;
+          opacity: 0.8 !important;
+        }
+
+        &::-webkit-input-placeholder {
+          color: #9ca3af !important;
+          font-weight: 400 !important;
+          opacity: 0.8 !important;
+        }
+
+        &::-moz-placeholder {
+          color: #9ca3af !important;
+          font-weight: 400 !important;
+          opacity: 0.8 !important;
+        }
+
+        &:-ms-input-placeholder {
+          color: #9ca3af !important;
+          font-weight: 400 !important;
+          opacity: 0.8 !important;
+        }
       }
 
       .level-input {

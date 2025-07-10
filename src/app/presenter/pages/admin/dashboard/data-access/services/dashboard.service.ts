@@ -13,97 +13,123 @@ export interface Application {
   settings?: any; // Paramètres spécifiques à l'application
 }
 
-export type UserProfile = 'agent' | 'vch';
+type UserProfile = 'agent' | 'vch';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApplicationService {
-  // Liste des applications disponibles avec descriptions en français
+  // Liste des applications disponibles organisées par catégories
   private applications: Application[] = [
-    // Modules pour les agents
+    // === EXERCICE ===
     { 
-      id: 'databook', 
-      name: 'DataBook', 
+      id: 'api-declinaison', 
+      name: 'API Déclinaison', 
+      icon: 'assets/icons/api.svg',
+      description: 'Gérez les déclinaisons API',
+      category: 'Exercice',
+      profiles: ['agent', 'vch'],
+    },
+    { 
+      id: 'eia-mi-parcours', 
+      name: 'EIA Mi-Parcours', 
+      icon: 'assets/icons/eia.svg',
+      description: 'Entretiens individuels annuels mi-parcours',
+      category: 'Exercice',
+      profiles: ['agent', 'vch']
+    },
+    { 
+      id: 'api-eval-mi-parcours', 
+      name: 'API Evaluation Mi-Parcours', 
+      icon: 'assets/icons/api-eval.svg',
+      description: 'Évaluations API mi-parcours',
+      category: 'Exercice',
+      profiles: ['agent', 'vch']
+    },
+    { 
+      id: 'eia-annuelle', 
+      name: 'EIA Annuelle', 
+      icon: 'assets/icons/eia.svg',
+      description: 'Entretiens individuels annuels',
+      category: 'Exercice',
+      profiles: ['agent', 'vch']
+    },
+    { 
+      id: 'api-eval-annuelle', 
+      name: 'API Evaluation Annuelle', 
+      icon: 'assets/icons/api-eval.svg',
+      description: 'Évaluations API annuelles',
+      category: 'Exercice',
+      profiles: ['agent', 'vch']
+    },
+    
+    // === HISTORIQUE ===
+    { 
+      id: 'mon-databook', 
+      name: 'Mon DataBook', 
       icon: 'assets/icons/databook.svg',
       description: 'Consultez vos données personnelles et professionnelles',
-      category: 'Personnel',
-      profiles: ['agent'],
+      category: 'Historique',
+      profiles: ['agent', 'vch']
     },
     { 
-      id: 'historique-eia', 
-      name: 'Historique EIA', 
-      icon: 'assets/icons/history.png',
-      description: 'Consultez l\'historique de vos entretiens individuels annuels',
-      category: 'Évaluations',
-      profiles: ['agent']
+      id: 'mes-eia', 
+      name: 'Mes EIA', 
+      icon: 'assets/icons/eia-history.svg',
+      description: 'Historique de vos entretiens individuels annuels',
+      category: 'Historique',
+      profiles: ['agent', 'vch']
     },
     { 
-      id: 'historique-api', 
-      name: 'Historique API', 
-      icon: 'assets/icons/history.png',
-      description: 'Consultez l\'historique de vos appréciations intermédiaires',
-      category: 'Évaluations',
-      profiles: ['agent']
+      id: 'mes-api', 
+      name: 'Mes API', 
+      icon: 'assets/icons/api-history.svg',
+      description: 'Historique de vos appréciations intermédiaires',
+      category: 'Historique',
+      profiles: ['agent', 'vch']
     },
     { 
-      id: 'historique-ofa', 
-      name: 'Historique OFA', 
-      icon: 'assets/icons/history.png',
-      description: 'Consultez l\'historique de vos offres de formation et actions',
-      category: 'Formation',
-      profiles: ['agent']
+      id: 'mes-formations', 
+      name: 'Mes Formations', 
+      icon: 'assets/icons/formations.svg',
+      description: 'Historique de vos formations',
+      category: 'Historique',
+      profiles: ['agent', 'vch']
+    },
+    { 
+      id: 'mes-feedback', 
+      name: 'Mes Feedback', 
+      icon: 'assets/icons/feedback.svg',
+      description: 'Historique de vos feedbacks',
+      category: 'Historique',
+      profiles: ['agent', 'vch']
+    },
+    
+    // === ADMINISTRATION ===
+    { 
+      id: 'structure-organisationnelle', 
+      name: 'Structure organisationnelle', 
+      icon: 'assets/icons/organization.svg',
+      description: 'Gérez la structure organisationnelle de l\'entreprise',
+      category: 'Administration',
+      profiles: ['vch']
     },
     { 
       id: 'campagnes', 
       name: 'Campagnes', 
       icon: 'assets/icons/campaign.svg',
-      description: 'Participez aux campagnes d\'évaluation en cours',
-      category: 'Évaluations',
-      profiles: ['agent']
+      description: 'Gérez les campagnes d\'évaluation',
+      category: 'Administration',
+      profiles: ['vch']
     },
     { 
-      id: 'contrat-eia-agent', 
-      name: 'Contrat EIA', 
-      icon: 'assets/icons/contract.svg',
-      description: 'Gérez vos contrats d\'entretien individuel annuel',
-      category: 'Contrats',
-      profiles: ['agent']
+      id: 'reporting', 
+      name: 'Reporting', 
+      icon: 'assets/icons/reporting.svg',
+      description: 'Générez et consultez les rapports',
+      category: 'Administration',
+      profiles: ['vch']
     },
-    { 
-      id: 'contrat-api-agent', 
-      name: 'Contrat API', 
-      icon: 'assets/icons/contract.svg',
-      description: 'Gérez vos contrats d\'appréciation intermédiaire',
-      category: 'Contrats',
-      profiles: ['agent']
-    },
-    { 
-      id: 'evaluation-eia-agent', 
-      name: 'Évaluation EIA', 
-      icon: 'assets/icons/evaluation.svg',
-      description: 'Participez à vos évaluations d\'entretien individuel annuel',
-      category: 'Évaluations',
-      profiles: ['agent']
-    },
-    { 
-      id: 'evaluation-api-agent', 
-      name: 'Évaluation API', 
-      icon: 'assets/icons/evaluation.svg',
-      description: 'Participez à vos évaluations d\'appréciation intermédiaire',
-      category: 'Évaluations',
-      profiles: ['agent']
-    },
-    { 
-      id: 'proposition-ofa-agent', 
-      name: 'Proposition OFA', 
-      icon: 'assets/icons/proposal.svg',
-      description: 'Proposez des offres de formation et actions',
-      category: 'Formation',
-      profiles: ['agent']
-    },
-    
-    // Modules pour VCH
     { 
       id: 'parametrage', 
       name: 'Paramétrage', 
@@ -113,99 +139,17 @@ export class ApplicationService {
       profiles: ['vch']
     },
     { 
-      id: 'structure-organisationnelle', 
-      name: 'Structure organisationnelle', 
-      icon: 'assets/icons/organization.svg',
-      description: 'Gérez la structure organisationnelle de l\'entreprise',
-      category: 'Organisation',
-      profiles: ['vch']
-    },
-    { 
-      id: 'referentiel-competences', 
-      name: 'Référentiel de compétences', 
-      icon: 'assets/icons/skills.svg',
-      description: 'Gérez le référentiel de compétences de l\'entreprise',
-      category: 'Compétences',
-      profiles: ['vch']
-    },
-    { 
-      id: 'referentiel-evaluations', 
-      name: 'Référentiel d\'évaluations', 
-      icon: 'assets/icons/evaluation.svg',
-      description: 'Gérez le référentiel d\'évaluations',
-      category: 'Évaluations',
-      profiles: ['vch']
-    },
-    { 
-      id: 'capital-humain', 
-      name: 'Capital Humain', 
-      icon: 'assets/icons/users.svg',
-      description: 'Gérez le capital humain de l\'entreprise',
-      category: 'RH',
-      profiles: ['vch']
-    },
-    { 
-      id: 'gestion-campagnes', 
-      name: 'Gestion des Campagnes', 
-      icon: 'assets/icons/campaign.svg',
-      description: 'Créez et gérez les campagnes d\'évaluation',
-      category: 'Évaluations',
-      profiles: ['vch']
-    },
-    { 
-      id: 'contrat-eia-vch', 
-      name: 'Contrat EIA', 
-      icon: 'assets/icons/contract.svg',
-      description: 'Gérez les contrats d\'entretien individuel annuel',
-      category: 'Contrats',
-      profiles: ['vch']
-    },
-    { 
-      id: 'contrat-api-vch', 
-      name: 'Contrat API', 
-      icon: 'assets/icons/contract.svg',
-      description: 'Gérez les contrats d\'appréciation intermédiaire',
-      category: 'Contrats',
-      profiles: ['vch']
-    },
-    { 
-      id: 'proposition-ofa-vch', 
-      name: 'Proposition OFA', 
-      icon: 'assets/icons/proposal.svg',
-      description: 'Gérez les propositions d\'offres de formation et actions',
-      category: 'Formation',
-      profiles: ['vch']
-    },
-    { 
-      id: 'evaluation-eia-vch', 
-      name: 'Évaluation EIA', 
-      icon: 'assets/icons/evaluation.svg',
-      description: 'Gérez les évaluations d\'entretien individuel annuel',
-      category: 'Évaluations',
-      profiles: ['vch']
-    },
-    { 
-      id: 'evaluation-api-vch', 
-      name: 'Évaluation API', 
-      icon: 'assets/icons/evaluation.svg',
-      description: 'Gérez les évaluations d\'appréciation intermédiaire',
-      category: 'Évaluations',
-      profiles: ['vch']
-    },
-    { 
-      id: 'analyse-ofa', 
-      name: 'Analyse OFA', 
-      icon: 'assets/icons/analysis.svg',
-      description: 'Analysez les offres de formation et actions',
-      category: 'Formation',
+      id: 'referentiel-agents', 
+      name: 'Référentiel agents', 
+      icon: 'assets/icons/agents.svg',
+      description: 'Gérez le référentiel des agents',
+      category: 'Administration',
       profiles: ['vch']
     }
   ];
   
   constructor() {}
   
-
-
   // Récupérer toutes les applications pour un profil spécifique
   getApplicationsForProfile(profile: UserProfile): Observable<Application[]> {
     const filteredApps = this.applications.filter(app => 
@@ -214,4 +158,22 @@ export class ApplicationService {
     return of(filteredApps);
   }
 
+  // Récupérer les applications groupées par catégorie
+  getApplicationsByCategory(profile: UserProfile): Observable<{[key: string]: Application[]}> {
+    const filteredApps = this.applications.filter(app => 
+      app.profiles.includes(profile)
+    );
+    
+    const groupedApps = filteredApps.reduce((acc, app) => {
+      let category = app.category || 'Autre';
+      if (category === 'Exercice') category = 'Exercice en cours';
+      if (category === 'Historique') category = 'Historiques';
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(app);
+      return acc;
+    }, {} as {[key: string]: Application[]});
+    return of(groupedApps);
+  }
 }

@@ -3,22 +3,23 @@
   <nav class="navbar">
     <div class="nav-left">
       <div class="logo">
-        <img src="assets/images/logo/logo.png" alt="HrValue Logo" width="250">
+        <img src="assets/images/logo/logo.png" alt="HrValue Logo" width="180">
       </div>
     </div>
 
     <div class="nav-center">
-      <h1 class="app-title">SYstème de GEstion de la Performance</h1>
+      <h1 class="app-title">Système de Gestion de la Performance</h1>
     </div>
 
     <div class="nav-right">
       <div class="notifications">
         <i class="fas fa-bell"></i>
-        <span class="badge" *ngIf="getUnreadNotificationsCount() > 0">{{getUnreadNotificationsCount()}}</span>
-      </div>
+        <span class="badge" *ngIf="unreadNotificationsCount > 0">{{unreadNotificationsCount}}</span>
+      </div> 
       <div class="user-menu" (click)="toggleUserMenu()">
         <div class="user-info">
           <span class="profile-badge">
+            {{ userDisplayName }}
           </span>
           <i class="fas fa-chevron-down"></i>
         </div>
@@ -31,12 +32,8 @@
                 <i class="fas fa-user-circle"></i>
               </div>
               <div class="profile-info">
-                <div class="profile-name"></div>
-                <div class="profile-email"></div>
-                <div class="profile-type">
-                  <span class="profile-badge">
-                  </span>
-                </div>
+                <div class="profile-name">{{ userDisplayName }}</div>
+                <div class="profile-email">{{ userEmail }}</div>
               </div>
             </div>
           </div>
@@ -52,13 +49,45 @@
 
   <!-- Main dashboard content -->
   <div class="dashboard-content">
-    <!-- App grid -->
-    <div class="app-grid">
-      <div class="app-item" *ngFor="let app of applications" (click)="openApplication(app)">
-        <div class="app-icon">
-          <img [src]="app.icon" [alt]="app.name" onerror="this.src='assets/icons/default.png'">
+    <!-- App categories -->
+    <div class="app-categories">
+      <!-- Exercice Category -->
+      <div class="category-section" *ngIf="applicationsByCategory[exerciseSectionTitle]">
+        <h3 class="category-title">{{ exerciseSectionTitle }} {{ currentExercise }}</h3>
+        <div class="app-grid">
+          <div class="app-item" *ngFor="let app of applicationsByCategory[exerciseSectionTitle]" (click)="openApplication(app)">
+            <div class="app-icon">
+              <img [src]="app.icon || 'assets/icons/default.png'" [alt]="app.name">
+            </div>
+            <div class="app-name">{{app.name}}</div>
+          </div>
         </div>
-        <div class="app-name">{{app.name}}</div>
+      </div>
+
+      <!-- Historiques Category -->
+      <div class="category-section" *ngIf="applicationsByCategory[historySectionTitle]">
+        <h3 class="category-title">{{ historySectionTitle }}</h3>
+        <div class="app-grid">
+          <div class="app-item" *ngFor="let app of applicationsByCategory[historySectionTitle]" (click)="openApplication(app)">
+            <div class="app-icon">
+              <img [src]="app.icon || 'assets/icons/default.png'" [alt]="app.name">
+            </div>
+            <div class="app-name">{{app.name}}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Administration Category -->
+      <div class="category-section" *ngIf="applicationsByCategory['Administration']">
+        <h3 class="category-title">Administration</h3>
+        <div class="app-grid">
+          <div class="app-item" *ngFor="let app of applicationsByCategory['Administration']" (click)="openApplication(app)">
+            <div class="app-icon">
+              <img [src]="app.icon || 'assets/icons/default.png'" [alt]="app.name">
+            </div>
+            <div class="app-name">{{app.name}}</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -72,7 +101,7 @@
         <!-- Window header -->
         <div class="window-header" (mousedown)="startDrag($event, i)">
           <div class="window-title">
-            <img [src]="window.app.icon" class="window-icon" [alt]="window.app.name" onerror="this.src='assets/icons/default.png'">
+            <img [src]="window.app.icon || 'assets/icons/default.png'" class="window-icon" [alt]="window.app.name">
             <span>{{window.app.name}}</span>
           </div>
           <div class="window-controls">
@@ -90,33 +119,62 @@
         
         <!-- Window content -->
         <div class="window-content">
-          <ng-container [ngSwitch]="window.app.id">
-            <!-- Modules d'Agent -->
-            <ng-container *ngSwitchCase="'databook'">
-              <app-databook></app-databook>
-            </ng-container>
-            <ng-container *ngSwitchCase="'historique-eia'">
-              <app-eia-history></app-eia-history>
-            </ng-container>
-            <!-- Vous pouvez ajouter d'autres cas pour les autres modules -->
-            
-            <!-- Modules de VCH -->
-            <!-- Vous pouvez ajouter d'autres cas pour les autres modules -->
-            
-            <!-- Module par défaut si le composant n'existe pas encore -->
-            <div *ngSwitchDefault class="default-content">
-              <div class="module-header">
-                <h3>{{window.app.name}}</h3>
-                <div class="module-description">{{window.app.description}}</div>
-              </div>
-              <div class="module-content">
-                <div class="module-placeholder">
-                  <i class="fas fa-cogs"></i>
-                  <p>Ce module est en cours de développement</p>
+          <ng-container *ngIf="window.subMenus && window.subMenus.length > 0; else noSidebar">
+            <div class="window-with-sidebar">
+              <!-- Sidebar -->
+              <aside class="window-sidebar">
+                <ul class="sidebar-menu">
+                  <li *ngFor="let sub of window.subMenus; let si = index"
+                      [class.active]="window.selectedSubMenuIndex === si"
+                      (click)="window.selectedSubMenuIndex = si">
+                    <i *ngIf="sub.icon" [class]="sub.icon"></i>
+                    <span>{{ sub.title }}</span>
+                  </li>
+                </ul>
+              </aside>
+              <!-- Main content -->
+              <main class="window-main-content">
+                <h2 class="sub-menu-title">{{ window.subMenus[window.selectedSubMenuIndex || 0]?.title }}</h2>
+                <div class="sub-menu-content">
+                  <ng-container *ngIf="window.subMenus && window.subMenus.length > 0">
+                    <ng-container *ngIf="getSubMenuConfig(window.subMenus[window.selectedSubMenuIndex || 0]?.path) as config">
+                      <ng-container *ngIf="config.params; else simpleComponent">
+                        <ng-container *ngComponentOutlet="config.component; injector: createSubMenuInjector(config.params)"></ng-container>
+                      </ng-container>
+                      <ng-template #simpleComponent>
+                        <ng-container *ngComponentOutlet="config.component"></ng-container>
+                      </ng-template>
+                    </ng-container>
+                  </ng-container>
                 </div>
-              </div>
+              </main>
             </div>
           </ng-container>
+          <ng-template #noSidebar>
+            <ng-container [ngSwitch]="window.app.id">
+              <!-- Modules d'Agent -->
+              <ng-container *ngSwitchCase="'mon-databook'">
+                <app-databook></app-databook>
+              </ng-container>
+              <ng-container *ngSwitchCase="'mes-eia'">
+                <app-eia-history></app-eia-history>
+              </ng-container>
+              <!-- Vous pouvez ajouter d'autres cas pour les autres modules -->
+              <!-- Module par défaut si le composant n'existe pas encore -->
+              <div *ngSwitchDefault class="default-content">
+                <div class="module-header">
+                  <h3>{{window.app.name}}</h3>
+                  <div class="module-description">{{window.app.description}}</div>
+                </div>
+                <div class="module-content">
+                  <div class="module-placeholder">
+                    <i class="fas fa-cogs"></i>
+                    <p>Ce module est en cours de développement</p>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </ng-template>
         </div>
       </div>
     </div>
@@ -128,8 +186,7 @@
     <div class="taskbar-item" *ngFor="let window of openWindows; let i = index" 
          [ngClass]="{'active': window.isActive, 'minimized': window.isMinimized}">
       <div class="taskbar-content" (click)="toggleMinimizeAndActivate(window, i)">
-        <img [src]="window.app.icon" class="taskbar-icon" [alt]="window.app.name" 
-             onerror="this.src='assets/images/close-icon.svg'">
+        <img [src]="window.app.icon || 'assets/icons/default.png'" class="taskbar-icon" [alt]="window.app.name">
         <span class="taskbar-name">{{window.app.name}}</span>
       </div>
       <button class="taskbar-close" (click)="closeWindow(i)" title="Fermer">

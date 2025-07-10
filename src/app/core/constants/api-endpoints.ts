@@ -49,4 +49,5 @@ export const API_ENDPOINTS = {
   FILE_FORMATION: 'dossier-formations',
   NOTIFICATION: 'traitement-besoins/centre-notifications',
   REPORTING_OBJECTIVE_JOURNAL: 'reporting/v1.0/objectives/{objectiveCode}',
+  REPORTING_EMPLOYEE_JOURNAL: 'reporting/v1.0/individual-perfs-agree/{apiNumber}',
 };

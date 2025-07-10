@@ -15,4 +15,8 @@ export class ReportingUseCases {
   getObjectiveJournal(objectiveCode: string): Observable<JournalEntry[]> {
     return this.reportingRepository.getObjectiveJournal(objectiveCode);
   }
+
+  getEmployeeJournal(apiNumber: string): Observable<JournalEntry[]> {
+    return this.reportingRepository.getEmployeeJournal(apiNumber);
+  }
 }

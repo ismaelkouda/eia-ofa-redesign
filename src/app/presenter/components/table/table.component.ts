@@ -156,7 +156,8 @@ export class TableComponent implements OnChanges, OnInit {
         ),
       );
     } else {
-      this.filteredData = [...this.data];
+      // Préserver toutes les propriétés des objets, y compris les actions
+      this.filteredData = this.data.map(item => ({ ...item }));
     }
     this.totalRecords = this.filteredData.length;
 

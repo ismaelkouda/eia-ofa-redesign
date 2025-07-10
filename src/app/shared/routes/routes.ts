@@ -3,13 +3,20 @@ import { Routes } from '@angular/router';
 export const dashData: Routes = [
   {
     path: '',
+    redirectTo: '/dashboard',
+    pathMatch: 'full',
+  },
+  {
+    path: 'statistics',
     data: {
       title:
-        "Tableau de bord - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-      breadcrumb: 'Tableau de bord',
+        "Statistics - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      breadcrumb: 'Statistics',
     },
     loadChildren: () =>
-      import('@presenter/pages/admin/statistics/statistics.routes').then((r) => r.pages),
+      import('@presenter/pages/admin/statistics/statistics.routes').then(
+        (r) => r.pages,
+      ),
   },
   {
     path: 'api-variations',

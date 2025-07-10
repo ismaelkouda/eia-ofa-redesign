@@ -4,7 +4,6 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { DashboardRepository } from '@domain/services/dashboard.repository';
 import { DashboardRepositoryImpl } from '@data/repositories/dashboard.repository.impl';
-import { DashboardComponent } from '../../dashboard/ui/dashboard.component';
 
 type StatCard = {
   name: string;
@@ -19,7 +18,7 @@ type StatCard = {
 @Component({
   selector: 'app-statistics',
   standalone: true,
-  imports: [CommonModule, RouterModule, DatePipe, DashboardComponent],
+  imports: [CommonModule, RouterModule, DatePipe],
   providers: [{ provide: DashboardRepository, useClass: DashboardRepositoryImpl }],
   templateUrl: './statistics.component.html',
   styleUrls: ['./statistics.component.scss'],

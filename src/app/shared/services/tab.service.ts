@@ -29,7 +29,7 @@ export class TabService {
     // Ajouter l'onglet du tableau de bord par défaut sans icône
     setTimeout(() => {
       // Utiliser null explicitement pour indiquer qu'aucune icône ne doit être affichée
-      this.addTab('Tableau de bord', '/statistics', false);
+      this.addTab('Tableau de bord', '/dashboard', false);
     }, 10);
   }
 
@@ -137,7 +137,7 @@ export class TabService {
    */
   closeAllTabsExceptDashboard(): void {
     // Trouver l'ID de l'onglet Tableau de bord
-    const dashboardTabId = this.generateId('/statistics');
+    const dashboardTabId = this.generateId('/dashboard');
 
     // Filtrer tous les onglets sauf le tableau de bord
     const tabsToClose = this.tabs.filter(tab => tab.id !== dashboardTabId && tab.closable);
@@ -152,7 +152,7 @@ export class TabService {
     if (newTabs.length > 0) {
       newTabs[0].active = true;
       this.tabs = newTabs;
-      this.router.navigate(['/statistics']);
+      this.router.navigate(['/dashboard']);
 
       // Nettoyer les composants des onglets fermés
       if (this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {

@@ -28,10 +28,11 @@
     border-color: $form-input-border-color;
 
     &::-webkit-input-placeholder {
-      color: $dark-gray;
+      color: #9ca3af;
       font-size: $form-placeholder-font-size;
       letter-spacing: $form-placeholder-letter-spacing;
-      font-weight: $form-placeholder-font-weight;
+      font-weight: 400;
+      opacity: 0.8;
     }
   }
 
@@ -52,8 +53,9 @@
   textarea,
   select {
     &::placeholder{ 
-      color: $form-placeholder-color; 
-      font-weight: 500;
+      color: #9ca3af; 
+      font-weight: 400;
+      opacity: 0.8;
     }
     border-color: $gray-60;
     background-color: $form-input-bg-color;
@@ -64,17 +66,20 @@
     box-shadow: none;
     
     &::-webkit-input-placeholder {
-      color:  $light-txt-color;
+      color: #9ca3af;
       font-size: $form-placeholder-font-size;
       letter-spacing: $form-placeholder-letter-spacing;
-      font-weight: $form-placeholder-font-weight;
+      font-weight: 400;
+      opacity: 0.8;
     }
   }
   
   input[type=text]{
     &::placeholder{ 
-      color: $light-txt-color;
+      color: #9ca3af;
       font-size: 14px; 
+      font-weight: 400;
+      opacity: 0.8;
     }
   }
 

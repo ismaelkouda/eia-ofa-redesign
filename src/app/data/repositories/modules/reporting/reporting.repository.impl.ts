@@ -21,4 +21,11 @@ export class ReportingRepositoryImpl extends ReportingRepository {
       map(response => response?.data?.data || [])
     );
   }
+
+  override getEmployeeJournal(apiNumber: string): Observable<JournalEntry[]> {
+    const url = `${this.baseUrl}${API_ENDPOINTS.REPORTING_EMPLOYEE_JOURNAL.replace('{apiNumber}', apiNumber)}`;
+    return this.http.get<any>(url).pipe(
+      map(response => response?.data?.data || [])
+    );
+  }
 }

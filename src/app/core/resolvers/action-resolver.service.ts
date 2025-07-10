@@ -48,24 +48,11 @@ export class ActionResolverService {
       case 'initialized':
       case Status.INITIALISE:
         if (currentView === 'n1') {
+          // Garder seulement les actions de base (Visualiser et Voir le journal)
+          const baseActions = actions.slice(0, 2);
           actions.length = 0;
-          actions.push({
-            label: '',
-            icon: 'pi pi-eye',
-            tooltipLabel: 'Visualiser',
-            styleClass: `p-button-dark mr-10 ${baseClass}`,
-            callback: () => {
-              if (row) {
-                localStorage.setItem('employee', JSON.stringify(row));
-              }
-              if (context?.route) {
-                this.router.navigate(
-                  ['details', row.employeeId],
-                  { relativeTo: context.route, state: { employee: row } }
-                );
-              }
-            },
-          });
+          actions.push(...baseActions);
+          
           actions.push({
             label: '',
             icon: 'emoji-fix-icon',
@@ -88,24 +75,11 @@ export class ActionResolverService {
       case 'fixed':
       case Status.FIXE:
         if (currentView === 'n1') {
+          // Garder seulement les actions de base (Visualiser et Voir le journal)
+          const baseActions = actions.slice(0, 2);
           actions.length = 0;
-          actions.push({
-            label: '',
-            icon: 'pi pi-eye',
-            tooltipLabel: 'Visualiser',
-            styleClass: `p-button-dark mr-10 ${baseClass}`,
-            callback: () => {
-              if (row) {
-                localStorage.setItem('employee', JSON.stringify(row));
-              }
-              if (context?.route) {
-                this.router.navigate(
-                  ['details', row.employeeId],
-                  { relativeTo: context.route, state: { employee: row } }
-                );
-              }
-            },
-          });
+          actions.push(...baseActions);
+          
           const isPlanned = row.isPlanned;
           const planForDate = row.planForDate;
           const now = new Date();
@@ -397,11 +371,12 @@ export class ActionResolverService {
     return actions;
   }
 
-  private getUserRole(): 'n1' | 'n2' | 'me' | 'all-my-collaborators' {
+  private getUserRole(): 'n1' | 'n2' | 'me' | 'all-my-collaborators' | 'sir' {
     const path = window.location.pathname;
     if (path.includes('/employee/me')) return 'me';
     if (path.includes('/employee/n1')) return 'n1';
     if (path.includes('/employee/n2')) return 'n2';
+    if (path.includes('/api-variations/sir-objectives')) return 'sir';
     if (path.includes('/employee/all-my-collaborators')) return 'all-my-collaborators';
     return 'n1'; // fallback
   }

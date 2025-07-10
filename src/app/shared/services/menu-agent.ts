@@ -109,7 +109,7 @@ export const MENUAGENT: Menu[] = [
     ],
   },
   {
-    headTitle1: '	HISTORIQUE EIA & API',
+    headTitle1: '	HISTORIQUES',
   },
   {
     id: 1,

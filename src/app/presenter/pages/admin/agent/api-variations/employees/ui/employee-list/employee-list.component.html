@@ -65,3 +65,10 @@
   (error)="handlePlanError($event)"
 />
 <app-calendar-modal [visible]="showCalendarModal" [interviews]="getPlannedInterviews()" (close)="closeCalendarModal()" />
+
+<app-objective-journal-modal
+  [visible]="showJournalModal"
+  [journal]="journalEntries"
+  [objectiveCode]="getEmployeeApiNumber(selectedEmployee) || ''"
+  (closed)="onCloseJournalModal()"
+/>

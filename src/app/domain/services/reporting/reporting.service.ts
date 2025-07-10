@@ -7,6 +7,7 @@ import { JournalEntry } from '../../models/journal-entry.model';
 })
 export abstract class ReportingRepository {
   abstract getObjectiveJournal(objectiveCode: string): Observable<JournalEntry[]>;
+  abstract getEmployeeJournal(apiNumber: string): Observable<JournalEntry[]>;
 }
 
 @Injectable({

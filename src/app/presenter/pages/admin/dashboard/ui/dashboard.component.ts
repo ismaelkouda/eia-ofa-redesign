@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy, ChangeDetectorRef, Type, Input, Injector, Inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription, interval } from 'rxjs';
 import { format } from 'date-fns';
@@ -8,6 +8,42 @@ import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { DatabookComponent } from '../features/databook/databook.component';
 import { EiaHistoryComponent } from '../features/eia-history/eia-history.component';
+import { StorageService } from '@core/services/storage.service';
+import { MENUAGENT } from '@shared/services/menu-agent';
+import type { Menu } from '@shared/services/navmenu.service';
+import { AutoEvaluationEiaComponent } from 'src/app/presenter/pages/admin/agent/halfway-campaign/eia/auto-evaluation/ui/auto-evaluation.component';
+import { MeHalfwayEiaComponent } from 'src/app/presenter/pages/admin/agent/halfway-campaign/eia/me/ui/me-halfway.component';
+import { EmployeeHalfwayEiaComponent } from 'src/app/presenter/pages/admin/agent/halfway-campaign/eia/employee/ui/employee-halfway.component';
+
+// Wrapper dynamique pour EmployeeHalfwayEiaComponent
+@Component({
+  selector: 'app-dynamic-employee-halfway-eia',
+  standalone: true,
+  imports: [EmployeeHalfwayEiaComponent],
+  template: `<app-employee-halfway-eia [type]="type"></app-employee-halfway-eia>`
+})
+export class DynamicEmployeeHalfwayEiaComponent {
+  type: string;
+  constructor(@Inject('type') type: string) {
+    this.type = type;
+  }
+}
+
+// Mapping path -> composant ou wrapper avec paramètre
+type SubMenuComponentConfig = { component: Type<any>, params?: any };
+const SUBMENU_COMPONENTS: { [key: string]: SubMenuComponentConfig } = {
+  // Auto-Evaluation
+  '/halfway-campaign/eia/auto-evaluation': { component: AutoEvaluationEiaComponent },
+  // Moi
+  '/halfway-campaign/eia/me': { component: MeHalfwayEiaComponent },
+  // Mes N-1
+  '/halfway-campaign/eia/employee/n1': { component: DynamicEmployeeHalfwayEiaComponent, params: { type: 'n1' } },
+  // Mes N-2
+  '/halfway-campaign/eia/employee/n2': { component: DynamicEmployeeHalfwayEiaComponent, params: { type: 'n2' } },
+  // Tous mes collaborateurs
+  '/halfway-campaign/eia/employee/all-my-collaborators': { component: DynamicEmployeeHalfwayEiaComponent, params: { type: 'all-my-collaborators' } },
+  // ... autres mappings ...
+};
 
 interface WindowSize {
   width: number;
@@ -17,6 +53,12 @@ interface WindowSize {
 interface WindowPosition {
   x: number;
   y: number;
+}
+
+interface AppSubMenu {
+  path: string;
+  title: string;
+  icon?: string;
 }
 
 interface AppWindow {
@@ -29,8 +71,10 @@ interface AppWindow {
   size: WindowSize;
   previousSize?: WindowSize;
   previousPosition?: WindowPosition;
-  innerWidth?: number; // Ajoutez cette propriété
-  innerHeight?: number; // Ajoutez cette propriété
+  innerWidth?: number;
+  innerHeight?: number;
+  subMenus?: AppSubMenu[];
+  selectedSubMenuIndex?: number;
 }
 
 interface UserOption {
@@ -48,16 +92,44 @@ interface Notification {
   read: boolean;
 }
 
+interface User {
+  email?: string;
+  employeeId?: string;
+  firstName?: string;
+  lastName?: string;
+  orgEntity?: {
+    code: string;
+    name: string;
+    fullName: string;
+  };
+  permissions?: any[];
+  profile?: string;
+  status?: string;
+}
+
+@Component({
+  selector: 'app-placeholder',
+  standalone: true,
+  template: `<div style="padding: 32px; font-size: 20px; color: #888; text-align: center;">Aperçu du composant pour ce sous-menu</div>`
+})
+export class PlaceholderComponent {}
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [CommonModule, DatabookComponent, EiaHistoryComponent],
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss']
+  styleUrls: ['./dashboard.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  // Applications
-  applications: Application[] = [];
+  // Applications groupées par catégorie
+  applicationsByCategory: {[key: string]: Application[]} = {};
+  
+  // Paramètre d'exercice
+  currentExercise: string = '2025';
+  exerciseSectionTitle: string = 'Exercice en cours';
+  historySectionTitle: string = 'Historiques';
 
   // Notifications
   notifications: Notification[] = [];
@@ -82,9 +154,44 @@ export class DashboardComponent implements OnInit, OnDestroy {
   currentDate: string = '';
   
   // User info
+  user: User = {};
   lastLogin: string = '';
   passwordValidTo: string = '';
   
+  // Computed properties for template optimization
+  get userDisplayName(): string {
+    if (this.user.firstName && this.user.lastName) {
+      return `${this.user.firstName} ${this.user.lastName}`;
+    } else if (this.user.firstName) {
+      return this.user.firstName;
+    } else if (this.user.lastName) {
+      return this.user.lastName;
+    } else if (this.user.email) {
+      return this.user.email;
+    } else {
+      return 'Utilisateur';
+    }
+  }
+
+  get userEmail(): string {
+    return this.user.email || '';
+  }
+
+  get userType(): string {
+    return this.user.profile || this.user.orgEntity?.name || 'Utilisateur';
+  }
+
+  get userOrganization(): string {
+    return this.user.orgEntity?.fullName || this.user.orgEntity?.name || '';
+  }
+
+  get userEmployeeId(): string {
+    return this.user.employeeId || '';
+  }
+
+  get unreadNotificationsCount(): number {
+    return this.notifications.filter(n => !n.read).length;
+  }
 
   // Window dragging
   private draggingWindow: number | null = null;
@@ -92,18 +199,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
   
   // Time subscription
   private timeSubscription?: Subscription;
+  private applicationsSubscription?: Subscription;
 
   showLogoutConfirmation = false;
 
   constructor(
     private router: Router,
     private applicationService: ApplicationService,
-    private title: Title
+    private title: Title,
+    private storageService: StorageService,
+    private cdr: ChangeDetectorRef,
+    private injector: Injector
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.title.setTitle('Mon espace - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.')
 
+    // Load user information
+    await this.loadUserInfo();
+    
     // Load applications based on user profile
     this.loadApplications();
     
@@ -116,34 +230,68 @@ export class DashboardComponent implements OnInit, OnDestroy {
       { locale: fr }
     );
     
-    // Update time every second
+    // Update time every 30 seconds instead of every second
     this.updateDateTime();
-    this.timeSubscription = interval(1000).subscribe(() => {
+    this.timeSubscription = interval(30000).subscribe(() => {
       this.updateDateTime();
     });
   }
 
   ngOnDestroy(): void {
+    // Nettoyer toutes les subscriptions
     if (this.timeSubscription) {
       this.timeSubscription.unsubscribe();
+    }
+    if (this.applicationsSubscription) {
+      this.applicationsSubscription.unsubscribe();
+    }
+    
+    // Nettoyer les données
+    this.applicationsByCategory = {};
+    this.notifications = [];
+    this.openWindows = [];
+    
+    console.log('Dashboard component destroyed and cleaned up');
+  }
+
+  // Load user information from storage
+  async loadUserInfo(): Promise<void> {
+    try {
+      const userData = await this.storageService.getData('user');
+      if (userData) {
+        this.user = userData;
+        console.log('User info loaded:', this.user);
+        this.cdr.detectChanges();
+      } else {
+        console.warn('No user data found in storage');
+      }
+    } catch (error) {
+      console.error('Error loading user info:', error);
     }
   }
 
   // Load applications based on user profile
   loadApplications(): void {
+    // Nettoyer la subscription précédente si elle existe
+    if (this.applicationsSubscription) {
+      this.applicationsSubscription.unsubscribe();
+    }
+
     // Simuler un profil utilisateur (vous pouvez changer entre 'agent' et 'vch' pour tester)
     const userProfile: 'agent' | 'vch' = 'agent'; // Changez ici pour tester différents profils
     
     // Charger les applications depuis le service
-    this.applicationService.getApplicationsForProfile(userProfile).subscribe(
-      (apps) => {
-        this.applications = apps;
-        console.log(`Applications chargées pour le profil ${userProfile}:`, apps);
+    this.applicationsSubscription = this.applicationService.getApplicationsByCategory(userProfile).subscribe(
+      (appsByCategory) => {
+        this.applicationsByCategory = appsByCategory;
+        console.log(`Applications chargées pour le profil ${userProfile}:`, appsByCategory);
+        this.cdr.detectChanges();
       },
       (error) => {
         console.error('Erreur lors du chargement des applications:', error);
         // En cas d'erreur, charger des données factices de secours
         this.loadFallbackApplications(userProfile);
+        this.cdr.detectChanges();
       }
     );
   }
@@ -151,94 +299,224 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // Méthode de secours avec des données factices
   private loadFallbackApplications(profile: 'agent' | 'vch'): void {
     if (profile === 'agent') {
-      this.applications = [
-        {
-          id: 'databook',
-          name: 'DataBook',
-          icon: 'assets/icons/databook.svg',
-          description: 'Consultez vos données personnelles et professionnelles',
-          category: 'Personnel',
-          profiles: ['agent']
-        },
-        {
-          id: 'historique-eia',
-          name: 'Historique EIA',
-          icon: 'assets/icons/history.png',
-          description: 'Consultez l\'historique de vos entretiens individuels annuels',
-          category: 'Évaluations',
-          profiles: ['agent']
-        },
-        {
-          id: 'campagnes',
-          name: 'Campagnes',
-          icon: 'assets/icons/campaign.svg',
-          description: 'Participez aux campagnes d\'évaluation en cours',
-          category: 'Évaluations',
-          profiles: ['agent']
-        },
-        {
-          id: 'evaluation-eia-agent',
-          name: 'Évaluation EIA',
-          icon: 'assets/icons/evaluation.svg',
-          description: 'Participez à vos évaluations d\'entretien individuel annuel',
-          category: 'Évaluations',
-          profiles: ['agent']
-        },
-        {
-          id: 'proposition-ofa-agent',
-          name: 'Proposition OFA',
-          icon: 'assets/icons/proposal.svg',
-          description: 'Proposez des offres de formation et actions',
-          category: 'Formation',
-          profiles: ['agent']
-        }
-      ];
+      this.applicationsByCategory = {
+        'Exercice en cours': [
+          {
+            id: 'api-declinaison',
+            name: 'API Déclinaison',
+            icon: 'assets/icons/api.svg',
+            description: 'Gérez les déclinaisons API',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'eia-mi-parcours',
+            name: 'EIA Mi-Parcours',
+            icon: 'assets/icons/eia.svg',
+            description: 'Entretiens individuels annuels mi-parcours',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'eia-annuelle',
+            name: 'EIA Annuelle',
+            icon: 'assets/icons/eia.svg',
+            description: 'Entretiens individuels annuels',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'api-eval-mi-parcours',
+            name: 'API Evaluation Mi-Parcours',
+            icon: 'assets/icons/api-eval.svg',
+            description: 'Évaluations API mi-parcours',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'api-eval-annuelle',
+            name: 'API Evaluation Annuelle',
+            icon: 'assets/icons/api-eval.svg',
+            description: 'Évaluations API annuelles',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          }
+        ],
+        'Historiques': [
+          {
+            id: 'mon-databook',
+            name: 'Mon DataBook',
+            icon: 'assets/icons/databook.svg',
+            description: 'Consultez vos données personnelles et professionnelles',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'mes-eia',
+            name: 'Mes EIA',
+            icon: 'assets/icons/eia-history.svg',
+            description: 'Historique de vos entretiens individuels annuels',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'mes-api',
+            name: 'Mes API',
+            icon: 'assets/icons/api-history.svg',
+            description: 'Historique de vos appréciations intermédiaires',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'mes-formations',
+            name: 'Mes Formations',
+            icon: 'assets/icons/formations.svg',
+            description: 'Historique de vos formations',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'mes-feedback',
+            name: 'Mes Feedback',
+            icon: 'assets/icons/feedback.svg',
+            description: 'Historique de vos feedbacks',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          }
+        ]
+      };
     } else {
-      this.applications = [
-        {
-          id: 'parametrage',
-          name: 'Paramétrage',
-          icon: 'assets/icons/settings.svg',
-          description: 'Configurez les paramètres du système',
-          category: 'Administration',
-          profiles: ['vch']
-        },
-        {
-          id: 'structure-organisationnelle',
-          name: 'Structure organisationnelle',
-          icon: 'assets/icons/organization.svg',
-          description: 'Gérez la structure organisationnelle de l\'entreprise',
-          category: 'Organisation',
-          profiles: ['vch']
-        },
-        {
-          id: 'capital-humain',
-          name: 'Capital Humain',
-          icon: 'assets/icons/users.svg',
-          description: 'Gérez le capital humain de l\'entreprise',
-          category: 'RH',
-          profiles: ['vch']
-        },
-        {
-          id: 'gestion-campagnes',
-          name: 'Gestion des Campagnes',
-          icon: 'assets/icons/campaign.svg',
-          description: 'Créez et gérez les campagnes d\'évaluation',
-          category: 'Évaluations',
-          profiles: ['vch']
-        },
-        {
-          id: 'analyse-ofa',
-          name: 'Analyse OFA',
-          icon: 'assets/icons/analysis.svg',
-          description: 'Analysez les offres de formation et actions',
-          category: 'Formation',
-          profiles: ['vch']
-        }
-      ];
+      this.applicationsByCategory = {
+        'Exercice en cours': [
+          {
+            id: 'api-declinaison',
+            name: 'API Déclinaison',
+            icon: 'assets/icons/api.svg',
+            description: 'Gérez les déclinaisons API',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'eia-mi-parcours',
+            name: 'EIA Mi-Parcours',
+            icon: 'assets/icons/eia.svg',
+            description: 'Entretiens individuels annuels mi-parcours',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'eia-annuelle',
+            name: 'EIA Annuelle',
+            icon: 'assets/icons/eia.svg',
+            description: 'Entretiens individuels annuels',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'api-eval-mi-parcours',
+            name: 'API Evaluation Mi-Parcours',
+            icon: 'assets/icons/api-eval.svg',
+            description: 'Évaluations API mi-parcours',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'api-eval-annuelle',
+            name: 'API Evaluation Annuelle',
+            icon: 'assets/icons/api-eval.svg',
+            description: 'Évaluations API annuelles',
+            category: 'Exercice',
+            profiles: ['agent', 'vch']
+          }
+        ],
+        'Historiques': [
+          {
+            id: 'mon-databook',
+            name: 'Mon DataBook',
+            icon: 'assets/icons/databook.svg',
+            description: 'Consultez vos données personnelles et professionnelles',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'mes-eia',
+            name: 'Mes EIA',
+            icon: 'assets/icons/eia-history.svg',
+            description: 'Historique de vos entretiens individuels annuels',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'mes-api',
+            name: 'Mes API',
+            icon: 'assets/icons/api-history.svg',
+            description: 'Historique de vos appréciations intermédiaires',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'mes-formations',
+            name: 'Mes Formations',
+            icon: 'assets/icons/formations.svg',
+            description: 'Historique de vos formations',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          },
+          {
+            id: 'mes-feedback',
+            name: 'Mes Feedback',
+            icon: 'assets/icons/feedback.svg',
+            description: 'Historique de vos feedbacks',
+            category: 'Historique',
+            profiles: ['agent', 'vch']
+          }
+        ],
+        'Administration': [
+          {
+            id: 'structure-organisationnelle',
+            name: 'Structure organisationnelle',
+            icon: 'assets/icons/organization.svg',
+            description: 'Gérez la structure organisationnelle de l\'entreprise',
+            category: 'Administration',
+            profiles: ['vch']
+          },
+          {
+            id: 'campagnes',
+            name: 'Campagnes',
+            icon: 'assets/icons/campaign.svg',
+            description: 'Gérez les campagnes d\'évaluation',
+            category: 'Administration',
+            profiles: ['vch']
+          },
+          {
+            id: 'reporting',
+            name: 'Reporting',
+            icon: 'assets/icons/reporting.svg',
+            description: 'Générez et consultez les rapports',
+            category: 'Administration',
+            profiles: ['vch']
+          },
+          {
+            id: 'parametrage',
+            name: 'Paramétrage',
+            icon: 'assets/icons/settings.svg',
+            description: 'Configurez les paramètres du système',
+            category: 'Administration',
+            profiles: ['vch']
+          },
+          {
+            id: 'referentiel-agents',
+            name: 'Référentiel agents',
+            icon: 'assets/icons/agents.svg',
+            description: 'Gérez le référentiel des agents',
+            category: 'Administration',
+            profiles: ['vch']
+          }
+        ]
+      };
     }
     
-    console.log(`Données factices chargées pour le profil ${profile}:`, this.applications);
+    console.log(`Données factices chargées pour le profil ${profile}:`, this.applicationsByCategory);
   }
 
   // Generate fake notifications
@@ -268,6 +546,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const now = new Date();
     this.currentTime = format(now, 'HH:mm', { locale: fr });
     this.currentDate = format(now, 'EEEE d MMMM', { locale: fr });
+    this.cdr.detectChanges();
   }
   
   // Toggle user menu dropdown
@@ -316,6 +595,35 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return;
     }
     
+    // Special logic for Exercise category apps - only one can be open at a time
+    if (app.category === 'Exercice' || app.category === 'Exercice en cours') {
+      // Close any other open exercise apps
+      this.openWindows = this.openWindows.filter(window => {
+        if ((window.app.category === 'Exercice' || window.app.category === 'Exercice en cours') && !window.isMinimized) {
+          console.log('Closing exercise app:', {
+            appId: window.app.id,
+            appName: window.app.name,
+            timestamp: new Date().toISOString()
+          });
+          return false; // Remove from array
+        }
+        return true; // Keep in array
+      });
+    }
+
+    // Inject subMenus dynamiquement si le module correspond à un menu avec sous-menus dans MENUAGENT
+    let subMenus: AppSubMenu[] | undefined = undefined;
+    let selectedSubMenuIndex: number | undefined = undefined;
+    const menuMatch = MENUAGENT.find((menu: Menu) => menu.title && app.name && menu.title.toLowerCase().replace(/ /g, '') === app.name.toLowerCase().replace(/ /g, ''));
+    if (menuMatch && Array.isArray(menuMatch.children) && menuMatch.children.length > 0) {
+      subMenus = menuMatch.children.map((child: any) => ({
+        path: child.path,
+        title: child.title,
+        icon: child.icon || undefined
+      }));
+      selectedSubMenuIndex = 0;
+    }
+
     const newWindow: AppWindow = {
       id: Date.now(),
       app: app,
@@ -323,7 +631,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
       isMinimized: false,
       isMaximized: true,  // Changed from false to true to open in fullscreen
       position: { x: 100 + (this.openWindows.length * 20) % 100, y: 80 + (this.openWindows.length * 20) % 100 },
-      size: { width: 800, height: 600 }
+      size: { width: 800, height: 600 },
+      subMenus,
+      selectedSubMenuIndex
     };
     
     this.openWindows.forEach(window => window.isActive = false);
@@ -333,7 +643,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     console.log('App opened:', {
       appId: app.id,
       appName: app.name,
-      timestamp: new Date().toISOString()
+      category: app.category,
+      timestamp: new Date().toISOString(),
+      subMenus
     });
   }
   
@@ -489,11 +801,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
   
-  // Get unread notifications count
-  getUnreadNotificationsCount(): number {
-    return this.notifications.filter(n => !n.read).length;
-  }
-
   // Méthode pour gérer le toggling de la minimisation des fenêtres dans la barre des tâches
   toggleMinimizeAndActivate(window: AppWindow, index: number): void {
     if (window.isMinimized) {
@@ -512,5 +819,47 @@ export class DashboardComponent implements OnInit, OnDestroy {
   
   confirmLogout(): void {
     this.showLogoutConfirmation = false;
+    
+    // Clear user data from storage
+    this.storageService.clearData().then(() => {
+      console.log('User data cleared from storage');
+      
+      // Navigate to sign-in page
+      this.router.navigate(['/auth/sign-in']);
+    }).catch((error) => {
+      console.error('Error clearing user data:', error);
+      
+      // Navigate to sign-in page even if clearing fails
+      this.router.navigate(['/auth/sign-in']);
+    });
+  }
+
+  getSubMenuComponent(path: string | undefined): Type<any> {
+    if (path && SUBMENU_COMPONENTS[path]) {
+      const config = SUBMENU_COMPONENTS[path];
+      if (config.component) {
+        return config.component;
+      }
+      if (config.params) {
+        return DynamicEmployeeHalfwayEiaComponent;
+      }
+    }
+    return PlaceholderComponent;
+  }
+
+  getSubMenuConfig(path: string | undefined): SubMenuComponentConfig {
+    if (path && SUBMENU_COMPONENTS[path]) {
+      return SUBMENU_COMPONENTS[path];
+    }
+    return { component: PlaceholderComponent };
+  }
+
+  createSubMenuInjector(params: any): Injector {
+    return Injector.create({
+      providers: [
+        { provide: 'type', useValue: params.type }
+      ],
+      parent: this.injector
+    });
   }
 }

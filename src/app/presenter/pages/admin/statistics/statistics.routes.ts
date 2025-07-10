@@ -5,15 +5,10 @@ import { StatisticsTitleResolver } from '@core/resolvers/statistics-title.resolv
 export const pages: Routes = [
   {
     path: '',
-    children: [
-      {
-        path: 'statistics',
-        component: StatisticsComponent,
-        resolve: {
-          dynamicTitle: StatisticsTitleResolver,
-        },
-        runGuardsAndResolvers: 'always',
-      },
-    ],
+    component: StatisticsComponent,
+    resolve: {
+      dynamicTitle: StatisticsTitleResolver,
+    },
+    runGuardsAndResolvers: 'always',
   },
 ];

@@ -320,6 +320,26 @@ textarea.form-control {
   word-break: break-word;
 }
 
+.comment-section {
+  border-top: 2px solid #e9ecef;
+  padding-top: 1.5rem;
+  margin-top: 2rem;
+
+  .existing-comments-section {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1px solid #dee2e6;
+
+    .existing-comment-display {
+      background: white;
+      border-radius: 6px;
+      padding: 1rem;
+      border: 1px solid #e9ecef;
+      }
+}
+}
+
 .comment-textarea {
   resize: none;
   box-shadow: none !important;

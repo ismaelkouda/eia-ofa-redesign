@@ -21,6 +21,10 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
 import { NotificationService } from '@core/services/notification.service';
 import { MenuItem } from 'primeng/api';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
+import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
+import { ReportingRepositoryImpl } from '@data/repositories/modules/reporting/reporting.repository.impl';
+import { ObjectiveJournalModalComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objective-journal-modal.component';
 
 @Component({
   selector: 'app-employee-list',
@@ -34,10 +38,13 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
     PlanificationModalComponent,
     CalendarModalComponent,
     StatisticsCardsComponent,
+    ObjectiveJournalModalComponent,
   ],
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    ReportingUseCases,
+    { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
   ],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.scss',
@@ -75,6 +82,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   isLoadingObjectives = false;
   isLoadingStatistics = true;
   employee: any;
+  showJournalModal = false;
+  journalEntries: any[] = [];
+  selectedEmployee: any = null;
+  loadingJournalCode: string | null = null;
 
   constructor(
     private title: Title,
@@ -83,7 +94,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
     private notificationService: NotificationService,
-    private router: Router
+    private router: Router,
+    private reportingUseCases: ReportingUseCases,
+    private modalService: NgbModal
   ) {
     this.title.setTitle(
       "Mes N-1 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
@@ -411,6 +424,44 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       const firstEmployee = this.employees[0];
       this.router.navigate(['/api-variations/employee/n1/details', firstEmployee.employeeId], { state: { employee: firstEmployee } });
     }
+  }
+
+  onViewJournal(row: any) {
+    this.loadingJournalCode = row.employeeId;
+    this.journalEntries = [];
+    this.showJournalModal = false;
+    this.selectedEmployee = row;
+    
+    // Construire l'API number au format API-XXXX-YYYY
+    // Utiliser l'année de l'API si disponible, sinon l'année courante
+    const year = row.year || row.apiYear || new Date().getFullYear();
+    const apiNumber = `API-${row.employeeId}-${year}`;
+    
+    this.reportingUseCases.getEmployeeJournal(apiNumber).subscribe({
+      next: (entries) => {
+        this.journalEntries = entries;
+        this.showJournalModal = true;
+      },
+      error: () => {
+        this.journalEntries = [];
+        this.showJournalModal = true;
+      },
+      complete: () => {
+        this.loadingJournalCode = null;
+      }
+    });
+  }
+
+  onCloseJournalModal() {
+    this.showJournalModal = false;
+    this.journalEntries = [];
+    this.selectedEmployee = null;
+  }
+
+  getEmployeeApiNumber(employee: any): string {
+    if (!employee) return '';
+    const year = employee.year || employee.apiYear || new Date().getFullYear();
+    return `API-${employee.employeeId}-${year}`;
   }
 
   ngOnDestroy(): void {

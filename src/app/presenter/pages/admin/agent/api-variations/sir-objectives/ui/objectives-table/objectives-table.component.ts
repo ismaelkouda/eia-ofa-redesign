@@ -236,7 +236,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       const response = data;
       const stats = response?.data || {};
       const pagination = stats.data || {};
-      const objectives = pagination.data || [];
+      const objectives = stats?.data || [];
       this.objectives = objectives.map((item: any) => ({
         ...item,
         actions: this.actionResolver.getObjectiveActions(item, this),

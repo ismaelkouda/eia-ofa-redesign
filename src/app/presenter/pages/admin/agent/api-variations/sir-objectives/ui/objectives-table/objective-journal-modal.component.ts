@@ -72,6 +72,9 @@ export class ObjectiveJournalModalComponent {
   }
 
   get headerTitle() {
+    if (this.objectiveCode.startsWith('API-')) {
+      return `Journal de l'employé${this.objectiveCode ? ' [' + this.objectiveCode + ']' : ''}`;
+    }
     return `Journal de l'objectif${this.objectiveCode ? ' [' + this.objectiveCode + ']' : ''}`;
   }
 

@@ -16,6 +16,7 @@
       "@core/*": ["src/app/core/*"],
       "@data/*": ["src/app/data/*"],
       "@mock/*": ["src/app/mock/*"],
+      "@shared/*": ["src/app/shared/*"],
       "@application/*": ["src/app/application/*"],
       "@domain/*": ["src/app/domain/*"],
       "@pages/*": ["src/app/presenter/pages/*"],
