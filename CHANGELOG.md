@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.87](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.86...dev.0.0.87) (2025-07-10)
+
+
+### Features
+
+* add employee journal functionality to employee-list component ([199c448](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/199c448615521e727e4dcb1c3f8d6c0cc9a2a527))
+
 ### [0.0.86](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.85...dev.0.0.86) (2025-07-08)
 
 
