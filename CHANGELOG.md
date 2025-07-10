@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.88](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.87...dev.0.0.88) (2025-07-10)
+
+
+### Features
+
+* harmonize API campaign endpoints and components ([5895a60](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5895a60abfe018d26f788713b8705db5d034110e))
+
 ### [0.0.87](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.86...dev.0.0.87) (2025-07-10)
 
 
