@@ -1,1 +1,12 @@
-<app-my-eia [evaluation]="evaluations"></app-my-eia>
+@if (isLoading) {
+  <div class="text-center my-4">
+    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
+    <p class="mt-2">Chargement des évaluations...</p>
+  </div>
+} @else if (selectedEvaluation) {
+  <app-my-eia [evaluation]="selectedEvaluation"></app-my-eia>
+} @else {
+  <div class="text-center my-4">
+    <p class="mt-2">Aucune évaluation disponible</p>
+  </div>
+}

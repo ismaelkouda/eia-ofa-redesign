@@ -36,13 +36,11 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   selectedEvaluation: any = null;
   isLoading = false;
   columns: ColumnDefinition[] = [
-    { field: 'campaignName', header: 'Campagne' },
-    { field: 'year', header: 'Année' },
-    { field: 'startDate', header: 'Date début' },
-    { field: 'endDate', header: 'Date fin' },
-    { field: 'rdvDate', header: 'Date de RDV' },
-    { field: 'synthese', header: 'Synthèse', isButton: true },
-    { field: 'plannedDate', header: 'Date/heure planifiée' },
+    { field: 'campaignName', displayFields: ['campaign.name'], header: 'Campagne' },
+    { field: 'year', displayFields: ['campaign.year'], header: 'Année' },
+    { field: 'startDate', displayFields: ['campaign.startDate'], header: 'Date début' },
+    { field: 'endDate', displayFields: ['campaign.endDate'],  header: 'Date fin' },
+    { field: 'planForDate', header: 'Date de RDV' },
     { field: 'status', header: 'Statuts', isBadge: true },
   ];
   actionButtons: ActionButton[] = [
@@ -71,7 +69,6 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     private title: Title,
     private apiVariations: ApiVariationsUseCases,
     private notificationService: NotificationService,
-    private http: HttpClient,
     @Inject(API_BASE_URL) private apiBaseUrl: string,
     private router: Router
   ) {
@@ -148,7 +145,6 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     
     this.dataSubscription = this.apiVariations.getMyEia().subscribe({
       next: (response) => {
-        console.log('Réponse API EIA:', response);
         this.evaluations = response?.data?.map((evaluation: any) => ({
           ...evaluation,
           actions: [

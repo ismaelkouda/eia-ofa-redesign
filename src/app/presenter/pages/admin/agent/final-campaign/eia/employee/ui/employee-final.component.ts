@@ -46,6 +46,8 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   @Input() type: string;
   statisticsCards: any;
   private subscriptions = new Subscription();
+  private dataSubscription: Subscription;
+  private isDataLoading = false;
   columns: ColumnDefinition[] = [];
   globalFilterFields = [
     'employeeId',
@@ -66,18 +68,10 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   filterItems: FilterItem[] = [];
   actionButtons = [
     {
-      label: 'Refresh',
-      icon: 'pi pi-refresh',
-      styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
-      action: 'refresh',
-      callback: () => this.onActionTriggered('refresh')
-    },
-    {
-      label: 'Export',
-      icon: 'pi pi-file-excel',
-      styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
-      action: 'export-xls',
-      callback: () => this.onActionTriggered('export-xls')
+      label: 'Voir',
+      icon: 'pi pi-eye',
+      styleClass: 'btn btn-primary',
+      action: 'voir'
     }
   ];
   employees: any = [];
@@ -99,11 +93,38 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     private notificationService: NotificationService,
   ) {
     this.title.setTitle(
-      'EIA Final Evaluation - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
+      'EIA Evaluation Finale - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
     );
   }
 
   ngOnInit() {
+    // Écouter les changements de paramètres de route
+    this.subscriptions.add(
+      this.route.params.subscribe(params => {
+        const newType = params['type'];
+        if (newType !== this.type) {
+          this.type = newType;
+          this.currentView = this.type;
+          this.tableTitle = this.mapTableTitle(this.type);
+          this.setDocumentTitle(this.type);
+          this.columns = this.initColumns();
+          this.actionButtons = this.initActionButtons();
+          this.filterItems = this.initFilterItems();
+          
+          // Réinitialiser les données
+          this.data.currentPage = 1;
+          this.employees = [];
+          this.statisticsCards = [];
+          this.isLoadingStatistics = true;
+          this.isLoadingObjectives = false;
+          
+          // Charger les nouvelles données
+          this.loadObjectivesByCategory();
+        }
+      })
+    );
+    
+    // Initialisation initiale
     this.type = this.route.snapshot.params['type'];
     this.currentView = this.type;
     this.tableTitle = this.mapTableTitle(this.type);
@@ -115,6 +136,15 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   loadObjectivesByCategory(): void {
+    console.log('Loading EIA Final data for type:', this.type, 'page:', this.data.currentPage);
+    
+    // Éviter les appels multiples
+    if (this.isDataLoading) {
+      console.log('Data already loading, skipping...');
+      return;
+    }
+    
+    this.isDataLoading = true;
     this.isLoadingObjectives = true;
     let request$: Observable<any>;
 
@@ -125,20 +155,31 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         request$ = this.apiVariations.getAllN1(currentPage);
         break;
       case 'n1':
-        request$ = this.apiVariations.getAllN1(currentPage);
+        console.log('Calling EIA Final N1 API');
+        request$ = this.apiVariations.getEiaN1(currentPage);
         break;
       case 'n2':
-        request$ = this.apiVariations.getAllN2(currentPage);
+        console.log('Calling EIA Final N2 API');
+        request$ = this.apiVariations.getEiaN2(currentPage);
         break;
       case 'all-my-collaborators':
-        request$ = this.apiVariations.getAllCollaborators(currentPage);
+        console.log('Calling EIA Final All Collaborators API');
+        request$ = this.apiVariations.getEiaAllCollaborators(currentPage);
         break;
       default:
         this.isLoadingObjectives = false;
+        this.isDataLoading = false;
         return;
     }
-    request$.subscribe({
+    
+    // Annuler la souscription précédente si elle existe
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    
+    this.dataSubscription = request$.subscribe({
       next: (response) => {
+        console.log('EIA Final API response:', response);
         this.mapStatisticsToCards(response?.data);
 
         const pagination = response?.data?.data;
@@ -159,10 +200,14 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         this.data.total = pagination?.total ?? this.employees.length;
 
         this.isLoadingObjectives = false;
+        this.isDataLoading = false;
       },
-      error: () => {
+      error: (error) => {
+        console.error('EIA Final API error:', error);
+        this.notificationService.error('Erreur lors du chargement des données EIA Finale');
         this.employees = [];
         this.isLoadingObjectives = false;
+        this.isDataLoading = false;
       },
     });
   }
@@ -170,15 +215,15 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   mapTableTitle(type: string): string {
     switch (type) {
       case 'me':
-        return 'My EIA Final Evaluation';
+        return 'Mon Évaluation EIA Finale';
       case 'n1':
-        return 'My EIA N-1 Final Evaluations';
+        return 'Mes N-1';
       case 'n2':
-        return 'My EIA N-2 Final Evaluations';
+        return 'Mes N-2';
       case 'all-my-collaborators':
-        return 'All My EIA Collaborators Final Evaluations';
+        return 'Tous mes collaborateurs';
       default:
-        return 'EIA Employee Final Evaluations';
+        return 'Évaluations EIA Employés Finales';
     }
   }
 
@@ -189,19 +234,19 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
 
     switch (type) {
       case 'me':
-        prefix = 'My EIA Final Evaluation';
+        prefix = 'Mon Évaluation EIA Finale';
         break;
       case 'n1':
-        prefix = 'My EIA N-1 Final Evaluations';
+        prefix = 'Mes N-1';
         break;
       case 'n2':
-        prefix = 'My EIA N-2 Final Evaluations';
+        prefix = 'Mes N-2';
         break;
       case 'all-my-collaborators':
-        prefix = 'All My EIA Collaborators Final Evaluations';
+        prefix = 'Tous mes collaborateurs';
         break;
       default:
-        prefix = 'EIA Employee Final Evaluations';
+        prefix = 'Évaluations EIA Employés Finales';
     }
 
     this.title.setTitle(`${prefix} - ${base}`);
@@ -213,7 +258,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         col: 2,
         type: 'dropdown' as const,
         labelText: 'Structure',
-        placeholder: 'Select',
+        placeholder: 'Sélectionner',
         data: ['DRHA', 'FORM', 'PGCH'].map((value) => ({ label: value, value })),
         value: null,
         optionFilterLabel: 'label',
@@ -222,7 +267,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         col: 2,
         type: 'dropdown' as const,
         labelText: 'Classification',
-        placeholder: 'Select',
+        placeholder: 'Sélectionner',
         data: ['IC', 'AM'].map((value) => ({ label: value, value })),
         value: null,
         optionFilterLabel: 'label',
@@ -230,8 +275,8 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
       {
         col: 2,
         type: 'dropdown' as const,
-        labelText: 'Category',
-        placeholder: 'Select',
+        labelText: 'Catégorie',
+        placeholder: 'Sélectionner',
         data: ['13C', '15C', '16A'].map((value) => ({ label: value, value })),
         value: null,
         optionFilterLabel: 'label',
@@ -239,8 +284,8 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
       {
         col: 2,
         type: 'dropdown' as const,
-        labelText: 'Position',
-        placeholder: 'Select',
+        labelText: 'Poste',
+        placeholder: 'Sélectionner',
         data: ['DETACHE SMB SIEGE', 'RESPONSABLE FORMATION'].map((value) => ({
           label: value,
           value,
@@ -254,11 +299,10 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   private initColumns(): ColumnDefinition[] {
     return [
       { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
-      { field: 'fullName', header: 'Full Name' },
-      { field: 'positionString', header: 'Position', width: '300' },
+      { field: 'fullName', header: 'Nom & Prénoms' },
+      { field: 'positionString', header: 'Poste', width: '300' },
       { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Structure' },
-      { field: 'totalGoals', header: '# Goals', centerAlign: true },
-      { field: 'status', header: 'Status', isBadge: true, centerAlign: true },
+      { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
     ];
   }
 
@@ -276,28 +320,25 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   private initActionButtons() {
     const baseButtons = [
       {
-        label: 'Refresh',
+        label: 'Actualiser',
         icon: 'pi pi-refresh',
         styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
         action: 'refresh',
-        callback: () => this.onActionTriggered('refresh')
       },
       {
-        label: 'Export',
+        label: 'Exporter',
         icon: 'pi pi-file-excel',
         styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
         action: 'export-xls',
-        callback: () => this.onActionTriggered('export-xls')
       },
     ];
 
     if (this.type === 'n1') {
       baseButtons.push({
-        label: 'My Calendar',
+        label: 'Mon Calendrier',
         icon: 'pi pi-calendar',
         styleClass: 'p-button-lg p-button-rounded btn-calendar mr-10',
         action: 'my-calendar',
-        callback: () => this.onActionTriggered('my-calendar')
       });
     }
 
@@ -322,7 +363,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         this.loadObjectivesByCategory();
         break;
       case 'export-xls':
-        this.exportService.exportToExcel(this.employees, this.columns, 'EIA Final Evaluations');
+        this.exportService.exportToExcel(this.employees, this.columns, 'Évaluations EIA Finales');
         break;
       case 'my-calendar':
         this.openMyCalendar();
@@ -344,7 +385,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
 
   handlePlanSuccess(response: any) {
     console.log('Planning successful:', response);
-    this.notificationService.success('Planning completed successfully.');
+    this.notificationService.success('Planification effectuée avec succès.');
   }
 
   handlePlanError(errorMessage: string) {
@@ -360,17 +401,18 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   private mapStatisticsToCards(response: any): void {
     this.statisticsCards = [
       { legend: 'Total', count: response.total, taux: response.totalPercent, cardBgColor: '#ffffff', cardBorderColor: '#000000', legendColor: '#000000', countColor: '#000000' },
-      { legend: 'Initialized', count: response.totalInitialized, taux: response.totalInitializedPercent, cardBgColor: '#2d3436', cardBorderColor: '#9e9e9e', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Fixed', count: response.totalFixed, taux: response.totalFixedPercent, cardBgColor: '#42A5F5', cardBorderColor: '#42A5F5', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Reviewed', count: response.totalReviewed, taux: response.totalReviewedPercent, cardBgColor: '#7986cb', cardBorderColor: '#5c6bc0', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Accepted', count: response.totalAccepted, taux: response.totalAcceptedPercent, cardBgColor: '#048C04', cardBorderColor: '#048C04', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Validated', count: response.totalValidated, taux: response.totalValidatedPercent, cardBgColor: '#00936e', cardBorderColor: '#00936e', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Approved', count: response.totalApproved, taux: response.totalApprovedPercent, cardBgColor: '#673ab7', cardBorderColor: '#673ab7', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Effectuées', count: response.totalCompleted, taux: response.totalCompletedPercent, cardBgColor: '#42A5F5', cardBorderColor: '#42A5F5', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Acceptées', count: response.totalAccepted, taux: response.totalAcceptedPercent, cardBgColor: '#048C04', cardBorderColor: '#048C04', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Validées', count: response.totalValidated, taux: response.totalValidatedPercent, cardBgColor: '#00936e', cardBorderColor: '#00936e', legendColor: '#ffffff', countColor: '#ffffff' },
+      { legend: 'Approuvées', count: response.totalApproved, taux: response.totalApprovedPercent, cardBgColor: '#673ab7', cardBorderColor: '#673ab7', legendColor: '#ffffff', countColor: '#ffffff' },
     ];
     this.isLoadingStatistics = false;
   }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 } 

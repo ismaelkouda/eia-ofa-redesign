@@ -216,11 +216,11 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       case 'me':
         return 'Mon Évaluation EIA Mi-Parcours';
       case 'n1':
-        return 'Mes Évaluations EIA N-1 Mi-Parcours';
+        return 'Mes N-1';
       case 'n2':
-        return 'Mes Évaluations EIA N-2 Mi-Parcours';
+        return 'Mes N-2';
       case 'all-my-collaborators':
-        return 'Toutes Mes Évaluations EIA Collaborateurs Mi-Parcours';
+        return 'Tous mes collaborateurs';
       default:
         return 'Évaluations EIA Employés Mi-Parcours';
     }
@@ -236,13 +236,13 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         prefix = 'Mon Évaluation EIA Mi-Parcours';
         break;
       case 'n1':
-        prefix = 'Mes Évaluations EIA N-1 Mi-Parcours';
+        prefix = 'Mes N-1';
         break;
       case 'n2':
-        prefix = 'Mes Évaluations EIA N-2 Mi-Parcours';
+        prefix = 'Mes N-2';
         break;
       case 'all-my-collaborators':
-        prefix = 'Toutes Mes Évaluations EIA Collaborateurs Mi-Parcours';
+        prefix = 'Tous mes collaborateurs';
         break;
       default:
         prefix = 'Évaluations EIA Employés Mi-Parcours';
@@ -301,7 +301,6 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       { field: 'fullName', header: 'Nom & Prénoms' },
       { field: 'positionString', header: 'Poste', width: '300' },
       { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Structure' },
-      { field: 'totalGoals', header: '# Objectifs', centerAlign: true },
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
     ];
   }

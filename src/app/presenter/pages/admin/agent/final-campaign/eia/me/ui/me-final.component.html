@@ -7,16 +7,23 @@
     </div>
 
     <div class="card-body">
-      <app-table
-        [columns]="columns"
-        [data]="evaluations"
-        [totalRecords]="evaluations.length"
-        [filterTerm]="searchTerm"
-        [paginationItems]="data"
-        (currentPageChange)="onCurrentPageChanged($event)"
-        [globalFilterFields]="globalFilterFields"
-        [pagination]="true"
-      ></app-table>
+      @if (isLoading) {
+        <div class="text-center my-4">
+          <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
+          <p class="mt-2">Chargement des évaluations...</p>
+        </div>
+      } @else {
+        <app-table
+          [columns]="columns"
+          [data]="evaluations"
+          [totalRecords]="evaluations.length"
+          [filterTerm]="searchTerm"
+          [paginationItems]="data"
+          (currentPageChange)="onCurrentPageChanged($event)"
+          [globalFilterFields]="globalFilterFields"
+          [pagination]="true"
+        ></app-table>
+      }
 
       @if (selectedEvaluation) {
         <app-my-eia [evaluation]="selectedEvaluation" (close)="onCloseEia()"></app-my-eia>

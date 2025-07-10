@@ -141,7 +141,19 @@ export class ApiVariationsUseCases {
   }
 
   getMyEia(): Observable<any> {
-    console.log('UseCases getMyEia called');
     return this.apiVariationRepo.getMyEia();
+  }
+
+  // API Campaign Methods (Halfway & Final)
+  getApiN1(page: number): Observable<any> {
+    return this.apiVariationRepo.getApiN1(page);
+  }
+
+  getApiN2(page: number): Observable<any> {
+    return this.apiVariationRepo.getApiN2(page);
+  }
+
+  getApiAllCollaborators(page: number): Observable<any> {
+    return this.apiVariationRepo.getApiAllCollaborators(page);
   }
 }

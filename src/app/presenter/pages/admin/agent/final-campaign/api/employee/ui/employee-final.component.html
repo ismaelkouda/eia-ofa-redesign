@@ -3,10 +3,9 @@
   <div class="card campaign-card">
     <div class="card-header">
       <div class="header-content">
-        <h2 class="campaign-title">Evaluation Finale API</h2>
+        <h2 class="campaign-title">Campagne API Finale</h2>
       </div>
     </div>
-
     <div class="card-body">
       @if (isLoadingStatistics) {
         <div class="statistics-skeleton-container d-flex flex-wrap gap-3 mb-4">
@@ -17,10 +16,10 @@
       } @else {
         <app-statistics-cards [cards]="statisticsCards"></app-statistics-cards>
       }
-
+      
       <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
       <hr />
-
+      
       <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
         <div class="col-auto mb-2 mb-sm-0">
           <h2 class="mb-0">
@@ -36,17 +35,17 @@
             </strong>
           </h2>
         </div>
-
+      
         <div class="col d-flex flex-wrap justify-content-end gap-3">
           <app-action-buttons
             [buttons]="actionButtons"
             (actionTriggered)="onActionTriggered($event)"
           ></app-action-buttons>
-
+      
           <app-search (search)="onSearch($event)"></app-search>
         </div>
       </div>
-
+      
       @if (isLoadingObjectives) {
         <div class="text-center my-4">
           <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
@@ -64,20 +63,17 @@
           widthColumnAction="190"
         />
       }
+      
+      <app-planification-modal
+        [visible]="showPlanModal"
+        [apiNumber]="selectedRow?.apiNumber || ''"
+        [existingPlanDate]="selectedRow?.planForDate || ''"
+        (submit)="handlePlanSubmit($event)"
+        (close)="closePlanModal()"
+        (success)="handlePlanSuccess($event)"
+        (error)="handlePlanError($event)"
+      />
+      <app-calendar-modal [visible]="showCalendarModal" (close)="closeCalendarModal()" /> 
     </div>
   </div>
-</div>
-
-<!-- Planification Modal -->
-<app-planification-modal
-  [visible]="showPlanModal"
-  [apiNumber]="selectedRow?.apiNumber || ''"
-  [existingPlanDate]="selectedRow?.planForDate || ''"
-  (submit)="handlePlanSubmit($event)"
-  (close)="closePlanModal()"
-  (success)="handlePlanSuccess($event)"
-  (error)="handlePlanError($event)"
-/>
-
-<!-- Calendar Modal -->
-<app-calendar-modal [visible]="showCalendarModal" (close)="closeCalendarModal()" /> 
+</div> 

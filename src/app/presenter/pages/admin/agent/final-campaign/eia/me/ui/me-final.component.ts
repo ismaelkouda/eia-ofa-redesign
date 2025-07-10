@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
@@ -6,6 +6,14 @@ import { TableComponent } from 'src/app/presenter/components/table/table.compone
 import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { NotificationService } from '@core/services/notification.service';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { Subscription } from 'rxjs';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-me-final',
@@ -14,20 +22,23 @@ import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component
     CommonModule,
     TranslateModule, TableComponent, MyEiaComponent
   ],
+  providers: [
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+  ],
   templateUrl: './me-final.component.html',
   styleUrl: './me-final.component.scss',
 })
-export class MeFinalEiaComponent implements OnInit {
+export class MeFinalEiaComponent implements OnInit, OnDestroy {
   evaluations: any[] = [];
   selectedEvaluation: any = null;
+  isLoading = false;
   columns: ColumnDefinition[] = [
-    { field: 'campaignName', header: 'Campagne' },
-    { field: 'year', header: 'Année' },
-    { field: 'startDate', header: 'Date début' },
-    { field: 'endDate', header: 'Date fin' },
-    { field: 'rdvDate', header: 'Date de RDV' },
-    { field: 'synthese', header: 'Synthèse', isButton: true },
-    { field: 'plannedDate', header: 'Date/heure planifiée' },
+    { field: 'campaignName', displayFields: ['campaign.name'], header: 'Campagne' },
+    { field: 'year', displayFields: ['campaign.year'], header: 'Année' },
+    { field: 'startDate', displayFields: ['campaign.startDate'], header: 'Date début' },
+    { field: 'endDate', displayFields: ['campaign.endDate'],  header: 'Date fin' },
+    { field: 'planForDate', header: 'Date de RDV' },
     { field: 'status', header: 'Statuts', isBadge: true },
   ];
   actionButtons: ActionButton[] = [
@@ -48,27 +59,45 @@ export class MeFinalEiaComponent implements OnInit {
   searchTerm = '';
   globalFilterFields = ['campaignName', 'year', 'startDate', 'endDate', 'rdvDate', 'plannedDate', 'status'];
   tableTitle = 'Auto-évaluations';
+  private subscription: Subscription;
+  private dataSubscription: Subscription;
+  private isDataLoading = false;
 
-  constructor(private title: Title) {
+  constructor(
+    private title: Title,
+    private apiVariations: ApiVariationsUseCases,
+    private notificationService: NotificationService,
+    @Inject(API_BASE_URL) private apiBaseUrl: string,
+    private router: Router
+  ) {
+    console.log('MeFinalEiaComponent constructor called');
+    console.log('apiVariations service:', this.apiVariations);
+    console.log('apiBaseUrl:', this.apiBaseUrl);
     this.title.setTitle(
-      'Moi - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
+      'Mon Évaluation EIA Finale - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
     );
   }
 
   ngOnInit() {
-    this.data.total = this.evaluations.length;
-    this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;
-    this.evaluations = this.evaluations.map(evaluation => ({
-      ...evaluation,
-      actions: [
-        {
-          label: 'Voir',
-          icon: 'pi pi-eye',
-          styleClass: 'btn btn-primary',
-          callback: () => this.onVoir(evaluation)
-        }
-      ]
-    }));
+    console.log('MeFinalEiaComponent ngOnInit called');
+    this.loadData();
+    
+    // Écouter les changements de route pour recharger les données
+    this.subscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd && event.url.includes('/final-campaign/eia/me')) {
+        console.log('Navigation detected to EIA Final me page, reloading data');
+        this.loadData();
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 
   onVoir(evaluation: any) {
@@ -96,7 +125,49 @@ export class MeFinalEiaComponent implements OnInit {
   }
 
   private loadData() {
-    console.log('Rechargement des données...');
+    console.log('loadData method called for Final Campaign');
+    
+    // Éviter les appels multiples
+    if (this.isDataLoading) {
+      console.log('Data already loading, skipping...');
+      return;
+    }
+    
+    this.isDataLoading = true;
+    this.isLoading = true;
+    
+    // Annuler la souscription précédente si elle existe
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    
+    this.dataSubscription = this.apiVariations.getMyEia().subscribe({
+      next: (response) => {
+        this.evaluations = response?.data?.map((evaluation: any) => ({
+          ...evaluation,
+          actions: [
+            {
+              label: 'Voir',
+              icon: 'pi pi-eye',
+              styleClass: 'btn btn-primary',
+              callback: () => this.onVoir(evaluation)
+            }
+          ]
+        })) || [];
+        
+        this.data.total = this.evaluations.length;
+        this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;
+        this.isLoading = false;
+        this.isDataLoading = false;
+        console.log('Data loaded successfully for Final Campaign, evaluations count:', this.evaluations.length);
+      },
+      error: (error) => {
+        console.error('Erreur API EIA Finale:', error);
+        this.notificationService.error('Erreur lors du chargement des données EIA Finale');
+        this.evaluations = [];
+        this.isLoading = false;
+        this.isDataLoading = false;
+      }
+    });
   }
-
 } 

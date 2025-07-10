@@ -1,16 +1,19 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, from } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { ApiVariationsRepository } from '@domain/modules/api-variations/repositories/api-variations.repository';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { ApiVariation } from '@domain/modules/api-variations/models/api-variations.model';
 import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/api-variations.endpoints';
+import { StorageService } from '@core/services/storage.service';
 
 @Injectable()
 export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   constructor(
     private http: HttpClient,
     @Inject(API_BASE_URL) private baseUrl: string,
+    private storageService: StorageService,
   ) {}
 
   getAllStrategicAxis(): Observable<any> {
@@ -195,6 +198,27 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   getMyEia(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`);
+    return from(this.storageService.getData('user')).pipe(
+      switchMap((user) => {
+        const employeeId = user?.employeeId;
+        if (!employeeId) {
+          throw new Error('Employee ID not found in user data');
+        }
+        return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`, { employeeId });
+      })
+    );
+  }
+
+  // API Campaign Methods (Halfway & Final)
+  getApiN1(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_API_N1}?page=${page}`);
+  }
+
+  getApiN2(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_API_N2}?page=${page}`);
+  }
+
+  getApiAllCollaborators(page: number = 1): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_API_ALL_COLLABORATORS}?page=${page}`);
   }
 }

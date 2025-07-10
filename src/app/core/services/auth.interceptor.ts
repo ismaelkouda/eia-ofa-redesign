@@ -51,7 +51,7 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
         case 500:
         case 502:
         case 503:
-          router.navigate(['error/error-500']);
+          // router.navigate(['error/error-500']);
           modalService.dismissAll();
           break;
 

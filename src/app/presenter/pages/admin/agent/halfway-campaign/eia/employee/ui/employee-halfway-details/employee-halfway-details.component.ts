@@ -21,7 +21,7 @@ export class EmployeeHalfwayDetailsEiaComponent implements OnInit {
     private route: ActivatedRoute,
   ) {
     this.title.setTitle(
-      'EIA Employee Details - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
+      'Détails Employé EIA Mi-Parcours - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
     );
   }
 

@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { ActivatedRoute } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-employee-final-details-eia',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, CommonModule],
   templateUrl: './employee-final-details.component.html',
   styleUrl: './employee-final-details.component.scss',
 })
@@ -20,7 +21,7 @@ export class EmployeeFinalDetailsEiaComponent implements OnInit {
     private route: ActivatedRoute,
   ) {
     this.title.setTitle(
-      'EIA Employee Final Details - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
+      'Détails Employé EIA Finale - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
     );
   }
 
