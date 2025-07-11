@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.91](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.90...dev.0.0.91) (2025-07-11)
+
+
+### Features
+
+* display employee status in details header ([18fe484](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/18fe484c7714be33133a3644e115c5f0ca46476b))
+
 ### [0.0.90](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.89...dev.0.0.90) (2025-07-11)
 
 
