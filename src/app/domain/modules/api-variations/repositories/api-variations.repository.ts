@@ -36,6 +36,7 @@ export interface ApiVariationsRepository {
   getEiaN2(page: number): Observable<any>;
   getEiaAllCollaborators(page: number): Observable<any>;
   getMyEia(): Observable<any>;
+  getEvaluationSheet(employeeId: string, typeSheet: string): Observable<any>;
   
   // API Campaign Methods (Halfway & Final)
   getApiN1(page: number): Observable<any>;

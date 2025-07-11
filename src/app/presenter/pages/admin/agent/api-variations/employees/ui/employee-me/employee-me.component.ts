@@ -41,4 +41,12 @@ export class EmployeeMeComponent implements OnInit {
     this.selectedMainTab = key;
   }
 
+  getTabTitle(tabKey: string): string {
+    const titles: { [key: string]: string } = {
+      direction: 'Liste des objectifs direction',
+      structure: 'Liste des objectifs structure',
+      api: 'Liste de mes objectifs'
+    };
+    return titles[tabKey] || 'Liste de mes objectifs';
+  }
 }

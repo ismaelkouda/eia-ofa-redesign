@@ -209,6 +209,13 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
+  getEvaluationSheet(employeeId: string, typeSheet: string): Observable<any> {
+    const url = ApiVariationsEndpoints.GET_EVALUATION_SHEET
+      .replace('{employeeId}', employeeId)
+      .replace('{typeSheet}', typeSheet);
+    return this.http.get<any>(`${this.baseUrl}${url}`);
+  }
+
   // API Campaign Methods (Halfway & Final)
   getApiN1(page: number = 1): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_API_N1}?page=${page}`);

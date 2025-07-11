@@ -3,6 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import { StorageService } from '@core/services/storage.service';
 import { MENUAGENT } from './menu-agent';
 import { MENUVCH } from './menu-vch';
+import { DynamicMenuService } from './dynamic-menu.service';
 
 export interface Menu {
   headTitle1?: string;
@@ -32,7 +33,21 @@ export class NavmenuService {
   // Nouvel observable pour l'état de chargement du menu
   private _isLoading = new BehaviorSubject<boolean>(true);
 
-  constructor(private storageService: StorageService) {}
+  constructor(
+    private storageService: StorageService,
+    private dynamicMenuService: DynamicMenuService
+  ) {
+    // S'abonner aux changements du menu dynamique
+    this.dynamicMenuService.currentModuleMenu$.subscribe(menu => {
+      console.log('NavmenuService: Menu dynamique mis à jour', menu);
+      this.item.next(menu);
+    });
+
+    // Réinitialiser le menu quand on retourne au dashboard
+    if (this.dynamicMenuService.isOnDashboard()) {
+      this.dynamicMenuService.resetToFullMenu();
+    }
+  }
 
   private async initializeMenu(): Promise<void> {
     this._isLoading.next(true);
@@ -53,5 +68,14 @@ export class NavmenuService {
     this.menuItems = menu;
     this.item.next(menu);
     this._isLoading.next(false);
+  }
+
+  /**
+   * Force le rafraîchissement du menu en émettant à nouveau les données actuelles
+   */
+  forceRefresh(): void {
+    console.log('NavmenuService: Force refresh du menu');
+    const currentValue = this.item.value;
+    this.item.next([...currentValue]); // Émettre une nouvelle référence
   }
 }

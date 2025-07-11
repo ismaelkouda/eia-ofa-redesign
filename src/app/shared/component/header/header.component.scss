@@ -2,3 +2,38 @@
   font-weight: 900;
   font-size: 18px;
 }
+
+.module-dropdown-btn {
+  background: #2563eb !important; // Bleu foncé moderne
+  color: #fff !important;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  .module-dropdown-label {
+    color: #fff !important;
+    font-weight: 600;
+    font-size: 16px;
+  }
+}
+
+.module-dropdown-btn:hover {
+  background: #1e40af; // Encore plus foncé au hover
+}
+
+.module-dropdown-info {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  margin-left: 4px;
+  svg {
+    vertical-align: middle;
+    transition: filter 0.2s;
+  }
+  &:hover svg {
+    filter: brightness(1.2) drop-shadow(0 0 2px #2563eb);
+  }
+}

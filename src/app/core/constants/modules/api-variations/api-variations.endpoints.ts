@@ -33,6 +33,7 @@ export const ApiVariationsEndpoints = {
   GET_EIA_N2: 'evaluations/v1.0/collaborators/my-n2',
   GET_EIA_ALL_COLLABORATORS: 'evaluations/v1.0/collaborators',
   GET_MY_EIA: 'evaluations/v1.0/individual-annual-eval/my-eia',
+  GET_EVALUATION_SHEET: 'evaluations/v1.0/individual-annual-eval/evaluation-sheet/{employeeId}/{typeSheet}',
   
   // API Campaign Endpoints (Halfway & Final)
   GET_API_N1: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-n1',

@@ -19,8 +19,11 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.matricule = this.route.snapshot.params['matricule'];
-    this.type = this.route.snapshot.params['type'];
-    this.title.setTitle(`Employee Details - ${this.matricule} - EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.`);
+    this.route.params.subscribe(params => {
+      this.matricule = params['matricule'];
+      this.type = params['type'];
+      this.title.setTitle(`Employee Details - ${this.matricule} - EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.`);
+      // Ici, relancer le chargement des données si besoin
+    });
   }
 } 

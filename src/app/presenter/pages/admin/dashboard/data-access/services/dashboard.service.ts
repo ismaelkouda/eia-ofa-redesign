@@ -25,7 +25,7 @@ export class ApplicationService {
     { 
       id: 'api-declinaison', 
       name: 'API Déclinaison', 
-      icon: 'assets/icons/api.svg',
+      icon: 'assets/icons/api-declinaison.svg',
       description: 'Gérez les déclinaisons API',
       category: 'Exercice',
       profiles: ['agent', 'vch'],
@@ -33,31 +33,31 @@ export class ApplicationService {
     { 
       id: 'eia-mi-parcours', 
       name: 'EIA Mi-Parcours', 
-      icon: 'assets/icons/eia.svg',
+      icon: 'assets/icons/eia-mi-parcours.svg',
       description: 'Entretiens individuels annuels mi-parcours',
-      category: 'Exercice',
-      profiles: ['agent', 'vch']
-    },
-    { 
-      id: 'api-eval-mi-parcours', 
-      name: 'API Evaluation Mi-Parcours', 
-      icon: 'assets/icons/api-eval.svg',
-      description: 'Évaluations API mi-parcours',
       category: 'Exercice',
       profiles: ['agent', 'vch']
     },
     { 
       id: 'eia-annuelle', 
       name: 'EIA Annuelle', 
-      icon: 'assets/icons/eia.svg',
+      icon: 'assets/icons/eia-annuelle.svg',
       description: 'Entretiens individuels annuels',
+      category: 'Exercice',
+      profiles: ['agent', 'vch']
+    },
+    { 
+      id: 'api-eval-mi-parcours',
+      name: 'API Evaluation Mi-Parcours', 
+      icon: 'assets/icons/api-evaluation-mi.svg',
+      description: 'Évaluations API mi-parcours',
       category: 'Exercice',
       profiles: ['agent', 'vch']
     },
     { 
       id: 'api-eval-annuelle', 
       name: 'API Evaluation Annuelle', 
-      icon: 'assets/icons/api-eval.svg',
+      icon: 'assets/icons/api-evaluation-annuelle.svg',
       description: 'Évaluations API annuelles',
       category: 'Exercice',
       profiles: ['agent', 'vch']
@@ -67,7 +67,7 @@ export class ApplicationService {
     { 
       id: 'mon-databook', 
       name: 'Mon DataBook', 
-      icon: 'assets/icons/databook.svg',
+      icon: 'assets/icons/mon-databook.svg',
       description: 'Consultez vos données personnelles et professionnelles',
       category: 'Historique',
       profiles: ['agent', 'vch']
@@ -75,7 +75,7 @@ export class ApplicationService {
     { 
       id: 'mes-eia', 
       name: 'Mes EIA', 
-      icon: 'assets/icons/eia-history.svg',
+      icon: 'assets/icons/mes-eia.svg',
       description: 'Historique de vos entretiens individuels annuels',
       category: 'Historique',
       profiles: ['agent', 'vch']
@@ -83,7 +83,7 @@ export class ApplicationService {
     { 
       id: 'mes-api', 
       name: 'Mes API', 
-      icon: 'assets/icons/api-history.svg',
+      icon: 'assets/icons/mes-api.svg',
       description: 'Historique de vos appréciations intermédiaires',
       category: 'Historique',
       profiles: ['agent', 'vch']
@@ -91,7 +91,7 @@ export class ApplicationService {
     { 
       id: 'mes-formations', 
       name: 'Mes Formations', 
-      icon: 'assets/icons/formations.svg',
+      icon: 'assets/icons/mes-formations.svg',
       description: 'Historique de vos formations',
       category: 'Historique',
       profiles: ['agent', 'vch']
@@ -99,7 +99,7 @@ export class ApplicationService {
     { 
       id: 'mes-feedback', 
       name: 'Mes Feedback', 
-      icon: 'assets/icons/feedback.svg',
+      icon: 'assets/icons/mes-feedback.svg',
       description: 'Historique de vos feedbacks',
       category: 'Historique',
       profiles: ['agent', 'vch']

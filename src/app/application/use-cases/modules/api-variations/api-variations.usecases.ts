@@ -144,6 +144,10 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getMyEia();
   }
 
+  getEvaluationSheet(employeeId: string, typeSheet: string): Observable<any> {
+    return this.apiVariationRepo.getEvaluationSheet(employeeId, typeSheet);
+  }
+
   // API Campaign Methods (Halfway & Final)
   getApiN1(page: number): Observable<any> {
     return this.apiVariationRepo.getApiN1(page);
@@ -152,7 +156,7 @@ export class ApiVariationsUseCases {
   getApiN2(page: number): Observable<any> {
     return this.apiVariationRepo.getApiN2(page);
   }
-
+ 
   getApiAllCollaborators(page: number): Observable<any> {
     return this.apiVariationRepo.getApiAllCollaborators(page);
   }

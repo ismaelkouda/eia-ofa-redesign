@@ -12,6 +12,9 @@ import { NotificationService } from 'src/app/core/services/notification.service'
 import { HttpClient } from '@angular/common/http';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 
 interface GState {
   opacity: number;
@@ -23,6 +26,10 @@ interface GState {
   styleUrls: ['./my-eia.component.scss'],
   imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent, EiaCareerComponent, ModalConfirmComponent, SyntheseGlobaleComponent],
   standalone: true,
+  providers: [
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+  ],
 })
 export class MyEiaComponent implements OnInit {
   @Input() evaluation: any;
@@ -83,6 +90,7 @@ export class MyEiaComponent implements OnInit {
   careerData: any = null;
   isAutoEvaluation = false;
   isExportingPdf = false;
+  typeSheet = 'submitted'; // Paramétrable selon le contexte
 
   constructor(
     private router: Router,
@@ -90,7 +98,8 @@ export class MyEiaComponent implements OnInit {
     private pdfFicheService: PdfFicheService,
     private notificationService: NotificationService,
     private http: HttpClient,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private apiVariations: ApiVariationsUseCases
   ) {}
 
   async ngOnInit() {
@@ -106,21 +115,15 @@ export class MyEiaComponent implements OnInit {
         ]
       };
     }
+    
     const currentRoute = this.router.url;
     this.isAutoEvaluation = currentRoute.includes('/auto-evaluation');
-    if (currentRoute.includes('/auto-evaluation')) {
-      const user = await this.storageService.getData('user');
-      if (user) {
-        this.evaluation.agent = {
-          last_name: user.lastName || user.nom || '',
-          first_name: user.firstName || user.prenoms || '',
-          matricule: user.matricule || user.employeeId || '',
-          poste: user.poste || user.position || user.role || '',
-          structure: user.structure || user.orgEntity?.fullName || user.direction || '',
-        };
-      }
-    }
+    
+    // L'évaluation est maintenant passée directement par les composants auto-evaluation
+    // Pas besoin de charger les données ici
   }
+
+
 
   selectCategory(index: number) {
     this.selectedCategoryIndex = index;
@@ -138,8 +141,8 @@ export class MyEiaComponent implements OnInit {
   }
   
 
-  selectBlockScore(block: any, score: number): void {
-    block.selectedScore = score;
+  selectIndicatorScore(indicator: any, score: number): void {
+    indicator.selectedScore = score;
     this.calculateResults();
   }
   
@@ -158,6 +161,7 @@ export class MyEiaComponent implements OnInit {
         return 'status-card';
     }
   }
+  
   calculateResults(): void {
     let globalScored = 0;
     let globalMaxScore = 0;
@@ -167,16 +171,16 @@ export class MyEiaComponent implements OnInit {
       let categoryMaxScore = 0;
   
       category.sections.forEach((section: any) => {
-        section.blocks.forEach((block: any) => {
-          if (block.selectedScore !== null && block.selectedScore !== undefined) {
-            categoryScored += block.selectedScore;
+        section.indicators.forEach((indicator: any) => {
+          if (indicator.selectedScore !== null && indicator.selectedScore !== undefined) {
+            categoryScored += parseFloat(indicator.selectedScore);
             categoryMaxScore += 150;
           }
         });
       });
   
-      (category as any).category_result = categoryScored;
-      (category as any).category_max_score = categoryMaxScore;
+      category.category_result = categoryScored;
+      category.category_max_score = categoryMaxScore;
   
       globalScored += categoryScored;
       globalMaxScore += categoryMaxScore;

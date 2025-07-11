@@ -52,13 +52,15 @@
       </div>
 
       <!-- Onglets sections -->
-      <div class="section-tabs">
-        @for (section of evaluation?.categories?.[selectedCategoryIndex]?.sections || []; track section.title) {
-          <button (click)="selectSection($index)" [class.active]="selectedSectionIndex === $index">
-            {{ section.title }}
-          </button>
-        }
-      </div>
+      @if (evaluation?.categories?.[selectedCategoryIndex]?.sections && evaluation.categories[selectedCategoryIndex].sections.length > 0) {
+        <div class="section-tabs">
+          @for (section of evaluation?.categories?.[selectedCategoryIndex]?.sections || []; track section.title) {
+            <button (click)="selectSection($index)" [class.active]="selectedSectionIndex === $index">
+              {{ section.title }}
+            </button>
+          }
+        </div>
+      }
 
       <!-- Affichage dynamique selon la catégorie -->
       @if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
@@ -73,22 +75,25 @@
           <app-eia-career [career]="careerData" (save)="onCareerSave($event)" (fetch)="onCareerFetch()"></app-eia-career>
         </ng-container>
         <ng-container *ngIf="!evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence') && !evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('carrière')">
-          <!-- Grille d'évaluation -->
+          <!-- Grille d'évaluation avec indicateurs -->
           <div class="evaluation-grid">
-            @for (block of evaluation?.categories?.[selectedCategoryIndex]?.sections?.[selectedSectionIndex]?.blocks || []; track block.label) {
-              <h3 class="block-title">{{ block.label }}</h3>
+            @for (indicator of evaluation?.categories?.[selectedCategoryIndex]?.sections?.[selectedSectionIndex]?.indicators || []; track indicator.indicatorId) {
+              <h3 class="block-title">{{ indicator.label }}</h3>
+              @if (indicator.detail) {
+                <p class="indicator-detail">{{ indicator.detail }}</p>
+              }
               <div class="objective-table">
-                @for (objective of block.objectives; track objective.id) {
-                  <div class="objective-row" (click)="selectBlockScore(block, objective.score)">
-                    <div class="objective-text">{{ objective.title }}</div>
-                    <div class="objective-score">{{ getSelectedLabel(objective.score) }}</div>
+                @for (level of indicator.indicatorLevels; track level.id) {
+                  <div class="objective-row" (click)="selectIndicatorScore(indicator, level.score)">
+                    <div class="objective-text">{{ level.title }}</div>
+                    <div class="objective-score">{{ getSelectedLabel(level.score) }}</div>
                     <div class="objective-radio">
                       <input
                         type="radio"
-                        name="block-{{ block.label }}"
-                        [value]="objective.score"
-                        [checked]="block.selectedScore === objective.score"
-                        (click)="selectBlockScore(block, objective.score)"
+                        name="indicator-{{ indicator.indicatorId }}"
+                        [value]="level.score"
+                        [checked]="indicator.selectedScore === level.score"
+                        (click)="selectIndicatorScore(indicator, level.score)"
                       />
                     </div>
                   </div>

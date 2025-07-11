@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
+import { Router } from '@angular/router';
 import { ModalPasswordComponent } from './modal-password/modal-password.component';
 import { ModalProfilComponent } from './modal-profil/modal-profil.component';
 
@@ -19,13 +20,16 @@ import { ModalProfilComponent } from './modal-profil/modal-profil.component';
           </div>
         </div>
         <ul class="menu-options">
+          <li (click)="navigateToDashboard()">
+            <i class="fa fa-home"></i> {{ 'Espace digital' | translate }}
+          </li>
           <li (click)="showDialog('profile')">
             <i class="fa fa-user"></i> {{ 'PROFILE.MY_ACCOUNT' | translate }}
           </li>
           <li (click)="showDialog('password')">
             <i class="fa fa-lock"></i>{{ 'Mot de passe' | translate }}
           </li>
-          <li (click)="logout.emit()">
+          <li (click)="showLogoutConfirmation()">
             <i class="fa fa-sign-out-alt"></i> {{ 'PROFILE.LOGOUT' | translate }}
           </li>
         </ul>
@@ -43,6 +47,28 @@ import { ModalProfilComponent } from './modal-profil/modal-profil.component';
       (closeDialog)="visibleDialogs.password = $event"
       title="Modifier mon mot de passe"
     ></app-modal-password>
+
+    <!-- Confirmation Modal for Logout -->
+    <div class="logout-confirmation-modal" *ngIf="showLogoutConfirm">
+      <div class="modal-backdrop" (click)="cancelLogout()"></div>
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Confirmation</h5>
+            <button type="button" class="close-btn" (click)="cancelLogout()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p>Êtes-vous sûr de vouloir vous déconnecter ?</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-danger" (click)="cancelLogout()">Annuler</button>
+            <button type="button" class="btn btn-primary" (click)="confirmLogout()">Se déconnecter</button>
+          </div>
+        </div>
+      </div>
+    </div>
   `,
   styles: [
     `
@@ -135,6 +161,112 @@ import { ModalProfilComponent } from './modal-profil/modal-profil.component';
       .menu-options i {
         width: 20px;
       }
+
+      /* Logout Confirmation Modal Styles */
+      .logout-confirmation-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1101;
+      }
+
+      .logout-confirmation-modal .modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1101;
+      }
+
+      .logout-confirmation-modal .modal-dialog {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+        max-width: 400px;
+        z-index: 1102;
+      }
+
+      .logout-confirmation-modal .modal-content {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .logout-confirmation-modal .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .logout-confirmation-modal .modal-title {
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .logout-confirmation-modal .close-btn {
+        background: none;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        color: #777;
+      }
+
+      .logout-confirmation-modal .close-btn:hover {
+        color: #333;
+      }
+
+      .logout-confirmation-modal .modal-body {
+        padding: 20px;
+        text-align: center;
+      }
+
+      .logout-confirmation-modal .modal-body p {
+        margin: 0;
+        font-size: 16px;
+        color: #333;
+      }
+
+      .logout-confirmation-modal .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 15px 20px;
+        border-top: 1px solid #eee;
+      }
+
+      .logout-confirmation-modal .btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+      }
+
+      .logout-confirmation-modal .btn-secondary {
+        background-color: #e2e2e2;
+        color: #333;
+      }
+
+      .logout-confirmation-modal .btn-secondary:hover {
+        background-color: #d0d0d0;
+      }
+
+      .logout-confirmation-modal .btn-primary {
+        background-color: #e74c3c;
+        color: white;
+      }
+
+      .logout-confirmation-modal .btn-primary:hover {
+        background-color: #c0392b;
+      }
     `,
   ],
 })
@@ -150,6 +282,10 @@ export class AccountOptionsModalComponent {
     password: false,
   };
 
+  showLogoutConfirm = false;
+
+  constructor(private router: Router) {}
+
   get initials(): string {
     const parts = this.userName.trim().split(' ');
     return parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0][0];
@@ -161,5 +297,23 @@ export class AccountOptionsModalComponent {
 
   showDialog(dialog: string) {
     this.visibleDialogs[dialog] = true;
+  }
+
+  navigateToDashboard(): void {
+    this.router.navigate(['/dashboard']);
+    this.close.emit();
+  }
+
+  showLogoutConfirmation(): void {
+    this.showLogoutConfirm = true;
+  }
+
+  cancelLogout(): void {
+    this.showLogoutConfirm = false;
+  }
+
+  confirmLogout(): void {
+    this.showLogoutConfirm = false;
+    this.logout.emit();
   }
 }

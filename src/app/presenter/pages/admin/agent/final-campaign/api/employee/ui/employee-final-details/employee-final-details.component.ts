@@ -25,8 +25,10 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.employeeId = this.route.snapshot.params['id'];
-    this.loadEmployeeDetails();
+    this.route.params.subscribe(params => {
+      this.employeeId = params['id'];
+      this.loadEmployeeDetails();
+    });
   }
 
   loadEmployeeDetails() {

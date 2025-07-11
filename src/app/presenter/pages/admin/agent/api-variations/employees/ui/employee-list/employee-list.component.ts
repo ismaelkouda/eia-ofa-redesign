@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Inject, Optional } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { FilterComponent } from '@components/filter/filter.component';
@@ -25,6 +25,7 @@ import { ReportingUseCases } from '@application/use-cases/modules/reporting/repo
 import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
 import { ReportingRepositoryImpl } from '@data/repositories/modules/reporting/reporting.repository.impl';
 import { ObjectiveJournalModalComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objective-journal-modal.component';
+import { DynamicMenuService } from '@shared/services/dynamic-menu.service';
 
 @Component({
   selector: 'app-employee-list',
@@ -96,8 +97,13 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     private notificationService: NotificationService,
     private router: Router,
     private reportingUseCases: ReportingUseCases,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private dynamicMenuService: DynamicMenuService,
+    @Optional() @Inject('type') injectedType?: string
   ) {
+    if (injectedType && !this.type) {
+      this.type = injectedType;
+    }
     this.title.setTitle(
       "Mes N-1 - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     );
@@ -107,24 +113,38 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.columns = this.initColumns();
     this.initActionButtons();
     this.initFilterItems();
-    this.subscriptions.add(
-      this.route.paramMap.subscribe((params) => {
-        this.type = params.get('type') || '';
+
+    this.route.queryParams.subscribe(queryParams => {
+      const uuid = queryParams['module'];
+      if (uuid) {
+        const moduleId = localStorage.getItem('module-uuid-' + uuid);
+        if (moduleId) {
+          this.dynamicMenuService.setCurrentModuleMenu(moduleId);
+        }
+      }
+    });
+
+    this.route.params.subscribe(params => {
+      this.type = params['type'] || this.type;
+      if (!this.type) {
+        this.setDocumentTitle('n1');
+        this.tableTitle = this.mapTableTitle('n1');
+        this.initActionButtons();
+        this.currentView = 'n1';
+      } else {
         this.setDocumentTitle(this.type);
         this.tableTitle = this.mapTableTitle(this.type);
         this.initActionButtons();
-        this.loadObjectivesByCategory();
         this.currentView = this.type;
-      })
-    );
+      }
+      this.loadObjectivesByCategory();
+    });
   }
 
   loadObjectivesByCategory(): void {
     this.isLoadingObjectives = true;
     let request$: Observable<any>;
-
     const currentPage = this.data.currentPage || 1;
-
     switch (this.type) {
       case 'n1':
         request$ = this.apiVariations.getAllN1(currentPage);
@@ -142,9 +162,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     request$.subscribe({
       next: (response) => {
         this.mapStatisticsToCards(response?.data);
-
         const pagination = response?.data?.data;
-
         this.employees = response?.data?.data?.data.map((item: any, index: number) => ({
           ...item,
           index: index + 1,
@@ -155,17 +173,17 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
             this
           ),
         })) || [];
-
         this.data.currentPage = pagination?.currentPage ?? 1;
         this.data.lastPage = pagination?.lastPage ?? 1;
         this.data.total = pagination?.total ?? this.employees.length;
-
         this.isLoadingObjectives = false;
+        this.isLoadingStatistics = false;
         this.initActionButtons();
       },
       error: () => {
         this.employees = [];
         this.isLoadingObjectives = false;
+        this.isLoadingStatistics = false;
         this.initActionButtons();
       },
     });

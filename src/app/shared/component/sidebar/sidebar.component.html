@@ -26,7 +26,7 @@
         </div>
       </li>
       <ng-container
-        *ngTemplateOutlet="recursiveMenu; context: { $implicit: menuItems }"
+        *ngTemplateOutlet="recursiveMenu; context: { $implicit: menu }"
       ></ng-container>
       <ng-template #recursiveMenu let-menuItems>
         @for (item of menuItems; track item) {
@@ -48,31 +48,59 @@
               </a>
             } @else {
               @if (!item.headTitle1) {
-                <a
-                  [ngClass]="{
-                    'sidebar-link sidebar-title': item.level == 1,
-                    'submenu-title': item.level == 2,
-                    actived: item.active && item.level === 1,
-                  }"
-                  [routerLink]="item.path"
-                  (click)="toggleMenu(item)"
-                  routerLinkActive="active"
-                  [routerLinkActiveOptions]="{ exact: false }"
-                >
-                  @if (item.icon && item.level == 1) {
-                    <app-svg-icon [icon]="item.icon"></app-svg-icon>
-                  }
-                  @if (item.level == 1) {
-                    <span>{{ item.title | translate }}</span>
-                  } @else {
-                    {{ item.title | translate }}
-                  }
-                  <div class="according-menu">
-                    @if (item.children) {
-                      <i class="fa fa-angle-{{ item.active ? 'down' : 'right' }} pull-right"></i>
+                @if (!isInWindow) {
+                  <a
+                    [ngClass]="{
+                      'sidebar-link sidebar-title': item.level == 1,
+                      'submenu-title': item.level == 2,
+                      actived: item.active && item.level === 1,
+                    }"
+                    [routerLink]="item.path"
+                    (click)="toggleMenu(item)"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: false }"
+                  >
+                    @if (item.icon && item.level == 1) {
+                      <app-svg-icon [icon]="item.icon"></app-svg-icon>
                     }
-                  </div>
-                </a>
+                    @if (item.level == 1) {
+                      <span>{{ item.title | translate }}</span>
+                    } @else {
+                      {{ item.title | translate }}
+                    }
+                    <div class="according-menu">
+                      @if (item.children) {
+                        <i class="fa fa-angle-{{ item.active ? 'down' : 'right' }} pull-right"></i>
+                      }
+                    </div>
+                  </a>
+                } @else {
+                                  <app-window-nav-link
+                  [route]="item.path"
+                  [cssClasses]="{
+                    'sidebar-link': item.level == 1,
+                    'sidebar-title': item.level == 1,
+                    'submenu-title': item.level == 2,
+                    'actived': item.active && item.level === 1
+                  }"
+                  [isActive]="item.active && item.level === 1"
+                  (clicked)="onWindowNavClick($event)"
+                >
+                    @if (item.icon && item.level == 1) {
+                      <app-svg-icon [icon]="item.icon"></app-svg-icon>
+                    }
+                    @if (item.level == 1) {
+                      <span>{{ item.title | translate }}</span>
+                    } @else {
+                      {{ item.title | translate }}
+                    }
+                    <div class="according-menu">
+                      @if (item.children) {
+                        <i class="fa fa-angle-{{ item.active ? 'down' : 'right' }} pull-right"></i>
+                      }
+                    </div>
+                  </app-window-nav-link>
+                }
               }
             }
             @if (item.children) {

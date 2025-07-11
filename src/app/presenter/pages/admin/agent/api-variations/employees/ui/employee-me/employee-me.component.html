@@ -14,28 +14,11 @@
     }
   </ul>
 
-  @if (selectedMainTab === 'direction') {
-    <app-objectives-table
-      [tab]="'direction'"
-      [title]="'Liste des objectifs direction'"
-      [currentStatus]="currentStatus"
-    ></app-objectives-table>
-  }
-  
-  @if (selectedMainTab === 'structure') {
-    <app-objectives-table
-      [tab]="'structure'"
-      [title]="'Liste des objectifs structure'"
-      [currentStatus]="currentStatus"
-    ></app-objectives-table>
-  }
-  
-  @if (selectedMainTab === 'api') {
-    <app-objectives-table
-      [tab]="'api'"
-      [title]="'Liste de mes objectifs'"
-      [currentStatus]="currentStatus"
-    ></app-objectives-table>
-  }
+  <!-- Utiliser un seul composant avec des propriétés dynamiques -->
+  <app-objectives-table
+    [tab]="selectedMainTab"
+    [title]="getTabTitle(selectedMainTab)"
+    [currentStatus]="currentStatus"
+  ></app-objectives-table>
   
 </div>

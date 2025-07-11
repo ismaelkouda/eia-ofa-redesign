@@ -22,6 +22,7 @@ import { ObjectiveJournalModalComponent } from './objective-journal-modal.compon
 import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporting/reporting.usecases';
 import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/reporting/reporting.repository.impl';
 import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
+import { ComponentCacheService } from '@shared/services/component-cache.service';
 
 export interface Objectif {
   id: number;
@@ -98,6 +99,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   baseUrlReporting = (window as any).env?.BASE_URL_REPORTING || '';
 
+  // Variables pour la prévention des appels multiples
+  private isDataLoading = false;
+  private lastLoadedTab: string | null = null;
+  private lastLoadedCategory: any = null;
+
   constructor(
     private exportService: ExportService,
     private modalService: NgbModal,
@@ -106,11 +112,13 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     private storageService: StorageService,
     private pdfFicheService: PdfFicheService,
     private notificationService: NotificationService,
-    private reportingUseCases: ReportingUseCases
+    private reportingUseCases: ReportingUseCases,
+    private cacheService: ComponentCacheService
   ) {
   }
 
   async ngOnInit(): Promise<void> {
+    console.log('[ObjectivesTableComponent] ngOnInit', { tab: this.tab, selectedCategory: this.selectedCategory });
     await this.loadConnectedAgent();
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
@@ -118,14 +126,18 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    console.log('[ObjectivesTableComponent] ngOnChanges', changes);
     if (changes['tab'] && !changes['tab'].firstChange) {
-      console.debug("Changement d'onglet détecté →", this.tab);
+      // Réinitialiser les variables de suivi pour forcer le rechargement
+      this.lastLoadedTab = null;
+      this.lastLoadedCategory = null;
+      this.cacheService.clearCacheByType(`objectives-${this.tab}`);
       this.loadObjectivesByTab();
       this.updateTitle();
     }
   
     if (changes['selectedCategory'] && !changes['selectedCategory'].firstChange) {
-      console.debug('Changement de catégorie détecté →', this.selectedCategory);
+      this.cacheService.clearCacheByType(`objectives-${this.tab}`);
       this.loadObjectivesByTab();
     }
   }
@@ -198,8 +210,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         this.isLoadingCategories = false;
         if (this.categories.length > 0) {
           this.selectedCategory = this.categories[0];
-          this.updateTitle();              
-          this.loadObjectivesByTab();   
+          this.updateTitle();
+          // Ne charger les objectifs que si le tab est défini
+          if (this.tab) {
+            this.loadObjectivesByTab();   
+          }
         }      
       },
       error: () => {
@@ -211,16 +226,30 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   onCurrentPageChanged(page: number): void {
     this.data.currentPage = page;
+    // Réinitialiser le cache pour forcer le rechargement de la nouvelle page
+    this.lastLoadedTab = null;
+    this.lastLoadedCategory = null;
     this.loadObjectivesByTab();
   }
   
 
   loadObjectivesByTab(): void {
+    // Éviter les appels multiples si les données sont déjà en cours de chargement
+    if (this.isDataLoading) {
+      console.debug('loadObjectivesByTab() bloqué : données déjà en cours de chargement');
+      return;
+    }
+
     if (!this.selectedCategory || !this.tab) {
       console.warn('loadObjectivesByTab() bloqué : category ou tab non défini');
       return;
     }
+
+    this.isDataLoading = true;
     this.isLoadingObjectives = true;
+    this.lastLoadedTab = this.tab;
+    this.lastLoadedCategory = this.selectedCategory;
+
     const employeeCode = 
     this.employee?.employeeId ||
     this.connectedAgent?.matricule || null;
@@ -232,6 +261,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     this.connectedAgent?.organizationnalEntityCode ||
     null;
     const payload = { strategicAxisUniqId, organizationnalEntityCode };
+    
     const handleApiResponse = (data: any) => {
       const response = data;
       const stats = response?.data || {};
@@ -247,18 +277,41 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.convertObjectivesForPdf();
       this.updateActionButtons();
       this.isLoadingObjectives = false;
+      this.isDataLoading = false;
     };
+
+    const handleApiError = (error: any) => {
+      console.error('Erreur lors du chargement des objectifs:', error);
+      this.objectives = [];
+      this.isLoadingObjectives = false;
+      this.isDataLoading = false;
+      this.updateActionButtons();
+    };
+
     if (this.tab === 'direction') {
-      this.apiVariations.getMyDirection(payload).subscribe(handleApiResponse);
+      this.apiVariations.getMyDirection(payload).subscribe({
+        next: handleApiResponse,
+        error: handleApiError
+      });
     } else if (this.tab === 'structure') {
-      this.apiVariations.getMyStructure(payload).subscribe(handleApiResponse);
+      this.apiVariations.getMyStructure(payload).subscribe({
+        next: handleApiResponse,
+        error: handleApiError
+      });
     } else if (this.tab === 'me' || this.tab === 'api') {
-      this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode).subscribe(handleApiResponse);
+      this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode).subscribe({
+        next: handleApiResponse,
+        error: handleApiError
+      });
     }  else if (this.tab === 'sir') {
-      this.apiVariations.getAll(strategicAxisUniqId).subscribe(handleApiResponse);
+      this.apiVariations.getAll(strategicAxisUniqId).subscribe({
+        next: handleApiResponse,
+        error: handleApiError
+      });
     } else {
       console.warn('Aucune API appelée : valeur inattendue pour tab =', this.tab);
       this.isLoadingObjectives = false;
+      this.isDataLoading = false;
     }
   }
 
