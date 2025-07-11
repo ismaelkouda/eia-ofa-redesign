@@ -2,7 +2,7 @@
   "name": "hr-value",
   "description": "Centralisez et digitalisez l'évaluation des talents, mesurez le climat social et prenez des décisions stratégiques grâce à nos tableaux de bord personnalisables, adaptés aux besoins spécifiques de votre entreprise.",
   "author": "IMAKO",
-  "version": "0.0.89",
+  "version": "0.0.90",
   "scripts": {
     "start:dev": "ng serve --host 0.0.0.0 --port 5763 --configuration=development",
     "start:prod": "ng serve --host 0.0.0.0 --configuration=production",

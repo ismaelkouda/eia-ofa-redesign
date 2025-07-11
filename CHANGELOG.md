@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.90](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.89...dev.0.0.90) (2025-07-11)
+
+
+### Features
+
+* improve module switching UX, sidebar refresh, and header style ([4a81400](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4a8140007d04bc5c728d1f9e07bc6d14ba20fe7d))
+
 ### [0.0.89](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.88...dev.0.0.89) (2025-07-10)
 
 ### [0.0.88](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.87...dev.0.0.88) (2025-07-10)
