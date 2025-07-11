@@ -1,0 +1,84 @@
+.employee-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.status-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+}
+
+.employee-status .badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Styles pour les différents statuts */
+.status-card {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.status-initialized {
+  background-color: #2d3436;
+}
+
+.status-fixed {
+  background-color: #42a5f5;
+}
+
+.status-planned {
+  background-color: #00bcd4;
+}
+
+.status-reviewed {
+  background-color: #5c6bc0;
+}
+
+.status-accepted {
+  background-color: #048C04;
+}
+
+.status-validated {
+  background-color: #00936e;
+}
+
+.status-approved {
+  background-color: #673ab7;
+}
+
+.status-pending {
+  background-color: #ff9800;
+}
+
+.status-active {
+  background-color: #4caf50;
+}
+
+.status-closed {
+  background-color: #f44336;
+}
+
+.status-unknown {
+  background-color: #9e9e9e;
+}

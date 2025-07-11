@@ -13,6 +13,7 @@ import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
+import { BadgeComponent } from '@components/badge/badge.component';
 
 @Component({
   selector: 'app-employee-details',
@@ -20,7 +21,7 @@ import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provid
   imports: [
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
-    ModalConfirmComponent
+    ModalConfirmComponent, BadgeComponent
   ],
   providers: [
     ApiVariationsUseCases,
@@ -279,5 +280,42 @@ export class EmployeeDetailsComponent implements OnInit {
 
   private isMeView(): boolean {
     return this.employee?.matricule === this.connectedUser?.matricule;
+  }
+
+  getStatusClass(status: string): string {
+    switch ((status || '').toLowerCase()) {
+      case 'initialized':
+      case 'initialisé':
+        return 'status-card status-initialized';
+      case 'fixed':
+      case 'fixé':
+        return 'status-card status-fixed';
+      case 'planned':
+      case 'planifié':
+        return 'status-card status-planned';
+      case 'reviewed':
+      case 'revu':
+        return 'status-card status-reviewed';
+      case 'accepted':
+      case 'accepté':
+        return 'status-card status-accepted';
+      case 'validated':
+      case 'validé':
+        return 'status-card status-validated';
+      case 'approved':
+      case 'approuvé':
+        return 'status-card status-approved';
+      case 'pending':
+      case 'en attente':
+        return 'status-card status-pending';
+      case 'active':
+      case 'actif':
+        return 'status-card status-active';
+      case 'closed':
+      case 'clôturé':
+        return 'status-card status-closed';
+      default:
+        return 'status-card status-unknown';
+    }
   }
 }
