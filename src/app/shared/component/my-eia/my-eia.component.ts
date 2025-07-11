@@ -15,6 +15,9 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { SaveEvaluationSheetUseCase } from '@application/use-cases/evaluation/save-evaluation-sheet.usecase';
+import { EVALUATION_REPOSITORY } from '@core/tokens/evaluation-repository.token';
+import { EvaluationRepositoryImpl } from '@data/repositories/evaluation.repository.impl';
 
 interface GState {
   opacity: number;
@@ -29,6 +32,8 @@ interface GState {
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: EVALUATION_REPOSITORY, useClass: EvaluationRepositoryImpl },
+    SaveEvaluationSheetUseCase
   ],
 })
 export class MyEiaComponent implements OnInit {
@@ -99,30 +104,50 @@ export class MyEiaComponent implements OnInit {
     private notificationService: NotificationService,
     private http: HttpClient,
     private modalService: NgbModal,
-    private apiVariations: ApiVariationsUseCases
+    private apiVariations: ApiVariationsUseCases,
+    private saveEvaluationSheetUseCase: SaveEvaluationSheetUseCase
   ) {}
 
   async ngOnInit() {
-    if (!this.careerData) {
-      this.careerData = {
-        id: 'career-1',
-        agentId: 'agent-1',
-        answers: [
-          { question: 'Comment vous sentez-vous, dans votre poste actuel ?', answer: '' },
-          { question: 'Quelle est de façon réaliste, votre projection professionnelle dans 2 ans, 3 ans, 5 ans ?', answer: '' },
-          { question: 'Vous souhaitez évoluer vers quel (s) type (s) de poste ? A quel horizon ?', answer: '' },
-          { question: 'Quels sont les moyens individuels que vous comptez mettre en œuvre pour atteindre votre projection professionnelle ?', answer: '' },
-        ]
-      };
-    }
-    
+    // Détermination du typeSheet (auto-évaluation ou normal)
     const currentRoute = this.router.url;
     this.isAutoEvaluation = currentRoute.includes('/auto-evaluation');
-    
-    // L'évaluation est maintenant passée directement par les composants auto-evaluation
-    // Pas besoin de charger les données ici
+    const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
+    // Récupération de l'employeeId (depuis l'utilisateur connecté)
+    const user = await this.storageService.getData('user');
+    const employeeId = user?.employeeId || user?.id || user?.matricule;
+    if (employeeId) {
+      this.apiVariations.getEvaluationSheet(employeeId, typeSheet).subscribe(response => {
+        this.evaluation = this.mapEvaluationApiResponse(response.data);
+      });
+    }
   }
 
+  private mapEvaluationApiResponse(apiData: any): any {
+    if (!apiData) return {};
+    const categories = (apiData.workbooks || []).map((workbook: any) => ({
+      title: workbook.title,
+      category_result: workbook.workbook_result?.note,
+      category_max_score: workbook.workbook_max_score,
+      appreciation: workbook.workbook_appreciation,
+      sections: (workbook.sheets || []).map((sheet: any) => ({
+        title: sheet.title,
+        section_result: sheet.result?.note,
+        section_max_score: sheet.result?.nbre ? sheet.result?.nbre * 150 : undefined,
+        appreciation: sheet.appreciation,
+        indicators: sheet.indicators || []
+      }))
+    }));
+    return {
+      agent: apiData.agent,
+      campaign: apiData.campaign,
+      globalScored: apiData.global_result?.note,
+      globalMaxScore: apiData.global_max_score,
+      globalAppreciation: apiData.global_appreciation,
+      agent_evaluation_status: apiData.agent_evaluation_status,
+      categories
+    };
+  }
 
 
   selectCategory(index: number) {
@@ -139,9 +164,15 @@ export class MyEiaComponent implements OnInit {
     const found = this.evaluationGrid.find(option => option.score === score);
     return found ? `${found.label} (${found.score})` : '';
   }
+
+  getScoreAppreciation(score: number | string): string {
+    const numScore = typeof score === 'string' ? parseFloat(score) : score;
+    const found = this.evaluationGrid.find(option => option.score === numScore);
+    return found ? found.label : '';
+  }
   
 
-  selectIndicatorScore(indicator: any, score: number): void {
+  selectIndicatorScore(indicator: any, score: number | null): void {
     indicator.selectedScore = score;
     this.calculateResults();
   }
@@ -249,6 +280,10 @@ export class MyEiaComponent implements OnInit {
     }
   }
 
+  hasSelectedScore(indicators: any[]): boolean {
+    return Array.isArray(indicators) && indicators.some(i => i.selectedScore);
+  }
+
   isCompetenceSaveDisabled(): boolean {
     const cat = this.evaluation?.categories?.[this.selectedCategoryIndex];
     if (cat?.title?.toLowerCase().includes('compétence') && this.competencesChild) {
@@ -258,12 +293,42 @@ export class MyEiaComponent implements OnInit {
   }
 
   saveEvaluation(): void {
-    const cat = this.evaluation?.categories?.[this.selectedCategoryIndex];
-    if (cat?.title?.toLowerCase().includes('compétence') && this.competencesChild) {
-      console.log('Compétences à enregistrer :', this.competencesChild.competences);
-    } else {
-      console.log('Données à enregistrer :', this.evaluation);
-    }
+    const evaluationType = this.isAutoEvaluation ? 'submitted' : 'normal';
+    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
+    // Pour chaque section (sheet) évaluée
+    (this.evaluation?.categories || []).forEach((category: any) => {
+      (category.sections || []).forEach((section: any) => {
+        // On ne sauvegarde que si au moins un indicateur est évalué
+        const evaluatedSheets = (section.indicators || [])
+          .filter((indicator: any) => indicator.selectedScore)
+          .map((indicator: any) => {
+            const selectedLevel = (indicator.indicatorLevels || []).find((level: any) => level.score == indicator.selectedScore);
+            return selectedLevel
+              ? {
+                  indicatorId: indicator.indicatorId,
+                  indicatorLevelId: selectedLevel.id
+                }
+              : null;
+          })
+          .filter(Boolean);
+        if (evaluatedSheets.length > 0) {
+          const payload = {
+            eiaNumber,
+            sheetId: section.sheetId,
+            evaluatedSheets,
+            evaluationType
+          };
+          this.saveEvaluationSheetUseCase.execute(payload).subscribe({
+            next: () => {
+              this.notificationService.success('Section sauvegardée avec succès !');
+            },
+            error: () => {
+              this.notificationService.error('Erreur lors de la sauvegarde de la section.');
+            }
+          });
+        }
+      });
+    });
   }
 
   submitEvaluation(): void {
@@ -365,5 +430,17 @@ export class MyEiaComponent implements OnInit {
     } finally {
       this.isExportingPdf = false;
     }
+  }
+
+  getSectionSelectedScore(section: any): string | null {
+    const indicator = (section.indicators || []).find((i: any) => i.selectedScore);
+    return indicator?.selectedScore || null;
+  }
+
+  getSectionScoreAppreciation(section: any): string | null {
+    const indicator = (section.indicators || []).find((i: any) => i.selectedScore);
+    if (!indicator) return null;
+    const level = (indicator.indicatorLevels || []).find((l: any) => l.score == indicator.selectedScore);
+    return level?.scoreAppreciation || null;
   }
 }

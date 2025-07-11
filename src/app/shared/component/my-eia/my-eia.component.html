@@ -77,29 +77,42 @@
         <ng-container *ngIf="!evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence') && !evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('carrière')">
           <!-- Grille d'évaluation avec indicateurs -->
           <div class="evaluation-grid">
-            @for (indicator of evaluation?.categories?.[selectedCategoryIndex]?.sections?.[selectedSectionIndex]?.indicators || []; track indicator.indicatorId) {
-              <h3 class="block-title">{{ indicator.label }}</h3>
-              @if (indicator.detail) {
-                <p class="indicator-detail">{{ indicator.detail }}</p>
+            @let section = evaluation?.categories?.[selectedCategoryIndex]?.sections?.[selectedSectionIndex];
+            @if (section) {
+              @for (indicator of section.indicators || []; track indicator.indicatorId) {
+                <div class="indicator-block">
+                  <h4 class="indicator-title">{{ indicator.label }}</h4>
+                  @if (indicator.detail) {
+                    <p class="indicator-detail">{{ indicator.detail }}</p>
+                  }
+                  <table class="objective-table">
+                    <tbody>
+                      @for (level of indicator.indicatorLevels; let levelIdx = $index; track level.id) {
+                        <tr (click)="selectIndicatorScore(indicator, level.score)" [class.selected]="indicator.selectedScore == level.score">
+                          <td>{{ level.title }}</td>
+                          <td>{{ getScoreAppreciation(level.score) }} ({{ level.score }})</td>
+                          <td>
+                            <input
+                              type="radio"
+                              name="indicator-{{ indicator.indicatorId }}"
+                              [value]="level.score"
+                              [checked]="indicator.selectedScore == level.score"
+                              (click)="$event.stopPropagation()"
+                            />
+                          </td>
+                          @if (levelIdx === 0) {
+                            <td [attr.rowspan]="indicator.indicatorLevels.length" class="reset-td">
+                              <button type="button" class="reset-btn" (click)="selectIndicatorScore(indicator, null); $event.stopPropagation()" title="Réinitialiser">
+                                &#8634;
+                              </button>
+                            </td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               }
-              <div class="objective-table">
-                @for (level of indicator.indicatorLevels; track level.id) {
-                  <div class="objective-row" (click)="selectIndicatorScore(indicator, level.score)">
-                    <div class="objective-text">{{ level.title }}</div>
-                    <div class="objective-score">{{ getSelectedLabel(level.score) }}</div>
-                    <div class="objective-radio">
-                      <input
-                        type="radio"
-                        name="indicator-{{ indicator.indicatorId }}"
-                        [value]="level.score"
-                        [checked]="indicator.selectedScore === level.score"
-                        (click)="selectIndicatorScore(indicator, level.score)"
-                      />
-                    </div>
-                  </div>
-                }
-              </div>
-              <hr class="objective-separator" />
             }
           </div>
         </ng-container>
