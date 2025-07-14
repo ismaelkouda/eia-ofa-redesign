@@ -3,17 +3,21 @@
     <div class="evaluation-header">
       <div class="header-top">
         <div class="header-info">
-          <strong>FICHE D'ÉVALUATION</strong>
+          <strong>{{ getEvaluationTitle() | uppercase }}</strong>
           <span class="date">
-            {{ evaluation?.campaign?.start_date || 'N/A' }} <span class="text-dark">au</span> {{ evaluation?.campaign?.end_date || 'N/A' }}
-            <span class="status-badges-inline">
-              <span class="status-badge campaign-status" [ngClass]="getStatusClass(evaluation?.campaign?.status)" pTooltip="Statut campagne" tooltipPosition="top">
-                {{ evaluation?.campaign?.status || 'N/A' }}
+            @if (isCampaignArray() && getFirstCampaign()) {
+              {{ getFirstCampaign()?.startDate | dateFr }} <span class="text-dark">au</span> {{ getFirstCampaign()?.endDate | dateFr }}
+            } @else {
+              N/A <span class="text-dark">au</span> N/A
+              <span class="status-badges-inline">
+                <span class="status-badge campaign-status" pTooltip="Statut campagne" tooltipPosition="top">
+                  N/A
+                </span>
+                <span class="status-badge evaluation-status" [ngClass]="getStatusClass(evaluation?.agent_evaluation_status)" pTooltip="Statut évaluation" tooltipPosition="top">
+                  {{ evaluation?.agent_evaluation_status || 'N/A' }}
+                </span>
               </span>
-              <span class="status-badge evaluation-status" [ngClass]="getStatusClass(evaluation?.agent_evaluation_status)" pTooltip="Statut évaluation" tooltipPosition="top">
-                {{ evaluation?.agent_evaluation_status || 'N/A' }}
-              </span>
-            </span>
+            }
           </span>
         </div>
         <div class="header-status">
@@ -34,29 +38,30 @@
       </div>
     </div>
 
-    <!-- Bandeau d'information -->
-    <div class="my-eia-info-banner">
-      <i class="pi pi-info-circle"></i>
-      <b>NB: N'oubliez pas d'enregistrer avant de fermer</b>
-    </div>
-
     <div class="evaluation-body">
 
       <!-- Onglets catégories -->
-      <div class="category-tabs">
-        @for (category of evaluation?.categories || []; track category.title) {
-          <button (click)="selectCategory($index)" [class.active]="selectedCategoryIndex === $index">
-            {{ category.title }}         
-          </button>
-        }
+      <div class="category-tabs-with-reset">
+        <div class="category-tabs">
+          @for (category of evaluation?.categories || []; track category.title) {
+            <button (click)="selectCategory($index)" [class.active]="selectedCategoryIndex === $index">
+              {{ category.title }}         
+            </button>
+          }
+        </div>
       </div>
 
       <!-- Onglets sections -->
       @if (evaluation?.categories?.[selectedCategoryIndex]?.sections && evaluation.categories[selectedCategoryIndex].sections.length > 0) {
         <div class="section-tabs">
           @for (section of evaluation?.categories?.[selectedCategoryIndex]?.sections || []; track section.title) {
-            <button (click)="selectSection($index)" [class.active]="selectedSectionIndex === $index">
-              {{ section.title }}
+            <button (click)="selectSection($index)" [class.active]="selectedSectionIndex === $index" class="section-tab-btn">
+              <span class="section-title">{{ section.title }}</span>
+              @if (hasSelectedScore(section.indicators)) {
+                <i class="pi pi-refresh reset-section-icon" 
+                   (click)="resetCurrentSection(); $event.stopPropagation()" 
+                   title="Réinitialiser cette section"></i>
+              }
             </button>
           }
         </div>
@@ -67,55 +72,71 @@
         <app-synthese-globale [evaluation]="evaluation"></app-synthese-globale>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {
         <!-- Affichage spécifique pour l'onglet Formations si besoin -->
-      } @else {
-        <ng-container *ngIf="evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')">
-          <app-eia-competences [competences]="evaluation?.categories?.[selectedCategoryIndex]?.competences || []" (selectionChange)="onCompetenceSelectionChange($event)"></app-eia-competences>
-        </ng-container>
-        <ng-container *ngIf="evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('carrière')">
-          <app-eia-career [career]="careerData" (save)="onCareerSave($event)" (fetch)="onCareerFetch()"></app-eia-career>
-        </ng-container>
-        <ng-container *ngIf="!evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence') && !evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('carrière')">
-          <!-- Grille d'évaluation avec indicateurs -->
-          <div class="evaluation-grid">
-            @let section = evaluation?.categories?.[selectedCategoryIndex]?.sections?.[selectedSectionIndex];
-            @if (section) {
-              @for (indicator of section.indicators || []; track indicator.indicatorId) {
-                <div class="indicator-block">
-                  <h4 class="indicator-title">{{ indicator.label }}</h4>
-                  @if (indicator.detail) {
-                    <p class="indicator-detail">{{ indicator.detail }}</p>
-                  }
-                  <table class="objective-table">
-                    <tbody>
-                      @for (level of indicator.indicatorLevels; let levelIdx = $index; track level.id) {
-                        <tr (click)="selectIndicatorScore(indicator, level.score)" [class.selected]="indicator.selectedScore == level.score">
-                          <td>{{ level.title }}</td>
-                          <td>{{ getScoreAppreciation(level.score) }} ({{ level.score }})</td>
-                          <td>
-                            <input
-                              type="radio"
-                              name="indicator-{{ indicator.indicatorId }}"
-                              [value]="level.score"
-                              [checked]="indicator.selectedScore == level.score"
-                              (click)="$event.stopPropagation()"
-                            />
+      } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {
+        <app-eia-competences 
+          [competences]="competencesData" 
+          [showFetchButton]="!isAutoEvaluation"
+          [isLoading]="isLoadingCompetencesData"
+          (selectionChange)="onCompetenceSelectionChange($event)">
+        </app-eia-competences>
+      } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERES') {
+        <app-eia-career 
+          [career]="careerData" 
+          [showFetchButton]="!isAutoEvaluation"
+          [isLoading]="isLoadingCareerData"
+          (save)="onCareerSave($event)" 
+          (fetch)="onCareerFetch()">
+        </app-eia-career>
+      } @else if (evaluation?.categories?.[selectedCategoryIndex]?.sections && evaluation.categories[selectedCategoryIndex].sections.length > 0) {
+        <!-- Grille d'évaluation avec indicateurs -->
+        <div class="evaluation-grid">
+          @let section = evaluation?.categories?.[selectedCategoryIndex]?.sections?.[selectedSectionIndex];
+          @if (section) {
+            @for (indicator of section.indicators || []; track indicator.indicatorId) {
+              <div class="indicator-block">
+                <h4 class="indicator-title">{{ indicator.label }}</h4>
+                @if (indicator.detail) {
+                  <p class="indicator-detail">{{ indicator.detail }}</p>
+                }
+                <table class="objective-table">
+                  <tbody>
+                    @for (level of indicator.indicatorLevels; let levelIdx = $index; track level.id) {
+                      <tr (click)="selectIndicatorScore(indicator, level.score)" [class.selected]="indicator.selectedScore == level.score">
+                        <td>{{ level.title }}</td>
+                        <td>{{ getScoreAppreciation(level.score) }} ({{ level.score | number:'1.0-0' }})</td>
+                        <td>
+                          <input
+                            type="radio"
+                            name="indicator-{{ indicator.indicatorId }}"
+                            [value]="level.score"
+                            [checked]="indicator.selectedScore == level.score"
+                            (click)="$event.stopPropagation()"
+                          />
+                        </td>
+                        @if (levelIdx === 0) {
+                          <td [attr.rowspan]="indicator.indicatorLevels.length">
+                            <button class="p-button-rounded p-button-dark" type="button" (click)="selectIndicatorScore(indicator, null); $event.stopPropagation()" title="Réinitialiser">
+                              &#8634;
+                            </button>
                           </td>
-                          @if (levelIdx === 0) {
-                            <td [attr.rowspan]="indicator.indicatorLevels.length" class="reset-td">
-                              <button type="button" class="reset-btn" (click)="selectIndicatorScore(indicator, null); $event.stopPropagation()" title="Réinitialiser">
-                                &#8634;
-                              </button>
-                            </td>
-                          }
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             }
+          }
+        </div>
+      } @else {
+        <!-- Catégorie sans sections -->
+        <div class="no-sections-message-modern">
+          <i class="pi pi-info-circle"></i>
+          <div>
+            <p>Aucune section disponible pour cette catégorie.</p>
+            <span>Veuillez sélectionner une autre catégorie ou contacter l'administrateur si besoin.</span>
           </div>
-        </ng-container>
+        </div>
       }
 
       <!-- Footer général -->
@@ -137,27 +158,27 @@
                 <i class="pi pi-calculator"></i> Recalculer
               </button>
             </div>
-          } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('compétence')) {
+          } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {
             <div class="results">
-              <div class="competences-footer-title">Évaluation des compétences</div>
+              <div class="competences-footer-title">COMPETENCES REQUISES</div>
             </div>
             <div class="footer-actions">
               @if (!competencesAllSelected) {
-                <div class="alert-info">
+                <div class="competences-alert-info-inline">
                   <i class="pi pi-info-circle"></i>
-                  Veuillez évaluer toutes les compétences avant d'enregistrer.
+                  <span>Vous devez renseigner un niveau pour chaque compétence avant de pouvoir enregistrer.</span>
                 </div>
               }
-              <button class="save-button" (click)="openConfirmDialog('save')" [disabled]="!competencesAllSelected">
+              <button class="save-button" (click)="openConfirmDialog('competences')" [disabled]="!competencesAllSelected">
                 Enregistrer
               </button>
             </div>
-          } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('carrière')) {
+          } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERES') {
             <div class="results">
-              <div class="competences-footer-title">EVOLUTION DE CARRIÈRE</div>
+              <div class="competences-footer-title">CARRIERE</div>
             </div>
             <div class="footer-actions">
-              <button class="save-button" (click)="openConfirmDialog('career')" [disabled]="!careerAllFilled">
+              <button class="save-button" (click)="openConfirmDialog('career')">
                 Enregistrer
               </button>
             </div>

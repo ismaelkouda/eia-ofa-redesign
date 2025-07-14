@@ -1,65 +1,98 @@
 import { Component, Input, OnInit, Output, EventEmitter, DoCheck } from '@angular/core';
-import { CompetenceUsecase } from '@application/use-cases/competences/competence.usecase';
+import { CompetenceEvaluationUseCase } from '@application/use-cases/competences/competence-evaluation.usecase';
 import { FormsModule } from '@angular/forms';
 import { EmptyDataComponent } from '@presenter/components/empty-data/empty-data.component';
+import { SkillLevel, EvaluationSkill } from '@domain/models/competence.model';
 
 @Component({
   selector: 'app-eia-competences',
-  template: `
+    template: `
     <div class="competences-header">
       <div class="competences-title">EVALUATION DES COMPETENCES REQUISES DU POSTE</div>
-      <button class="competences-fetch-btn" (click)="fetchCompetences()">
-        <i class="pi pi-refresh me-2"></i>Récupérer les données
-      </button>
+      @if (showFetchButton) {
+        <button class="competences-fetch-btn" (click)="fetchCompetences()">
+          <i class="pi pi-refresh me-2"></i>Récupérer les données
+        </button>
+      }
     </div>
-    <table class="competences-table">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Code</th>
-          <th>Intitulé</th>
-          <th>Niveau maîtrise requis</th>
-          <th>Niveau réel maîtrise</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (!competences || competences.length === 0) {
-          <tr>
-            <td colspan="5" class="text-center"><app-empty-data></app-empty-data></td>
-          </tr>
-        } @else {
-          @for (comp of competences; track comp.code) {
+    @if (isLoading) {
+      <div class="skeleton-loader">
+        <table class="competences-table">
+          <thead>
             <tr>
-              <td class="readonly">{{ competences.indexOf(comp) + 1 }}</td>
-              <td class="readonly">{{ comp.code }}</td>
-              <td class="readonly">{{ comp.intitule }}</td>
-              <td class="readonly">{{ comp.niveauRequis }}</td>
-              <td>
-                @if (competenceLevels.length > 0) {
-                  <select class="competence-select" [(ngModel)]="comp.niveauReel">
-                    @for (level of competenceLevels; track level) {
-                      <option [value]="level">{{ level }}</option>
-                    }
-                  </select>
-                }
-              </td>
+              <th>#</th>
+              <th>Code</th>
+              <th>Intitulé</th>
+              <th>Niveau maîtrise requis</th>
+              <th>Niveau réel maîtrise</th>
             </tr>
+          </thead>
+          <tbody>
+            @for (item of [1,2,3,4,5]; track item) {
+              <tr>
+                <td><div class="skeleton-item skeleton-number"></div></td>
+                <td><div class="skeleton-item skeleton-code"></div></td>
+                <td><div class="skeleton-item skeleton-text"></div></td>
+                <td><div class="skeleton-item skeleton-level"></div></td>
+                <td><div class="skeleton-item skeleton-select"></div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <table class="competences-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Code</th>
+            <th>Intitulé</th>
+            <th>Niveau maîtrise requis</th>
+            <th>Niveau réel maîtrise</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (!competences || competences.length === 0) {
+            <tr>
+              <td colspan="5" class="text-center"><app-empty-data></app-empty-data></td>
+            </tr>
+          } @else {
+            @for (comp of competences; track comp.requiredLevel.requiredLevelId) {
+              <tr>
+                <td class="readonly">{{ competences.indexOf(comp) + 1 }}</td>
+                <td class="readonly">{{ comp.requiredLevel.skillCode }}</td>
+                <td class="readonly">{{ comp.requiredLevel.skillLabel }}</td>
+                <td class="readonly">{{ comp.requiredLevel.requiredLevelLabel }}</td>
+                <td>
+                  @if (competenceLevels.length > 0) {
+                    <select class="competence-select" [(ngModel)]="comp.realLevelCode">
+                      <option value="" disabled>Sélectionner un niveau</option>
+                      @for (level of competenceLevels; track level.id) {
+                        <option [value]="level.code">{{ level.name }}</option>
+                      }
+                    </select>
+                  }
+                </td>
+              </tr>
+            }
           }
-        }
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    }
   `,
   styleUrls: ['./eia-competences.component.scss'],
   standalone: true,
   imports: [FormsModule, EmptyDataComponent]
 })
 export class EiaCompetencesComponent implements OnInit, DoCheck {
-  @Input() competences: any[] = [];
-  competenceLevels: string[] = [];
+  @Input() competences: EvaluationSkill[] = [];
+  @Input() showFetchButton: boolean = true;
+  @Input() isLoading: boolean = false;
+  competenceLevels: SkillLevel[] = [];
   @Output() selectionChange = new EventEmitter<boolean>();
 
   constructor(
-    private competenceUsecase: CompetenceUsecase
+    private competenceEvaluationUseCase: CompetenceEvaluationUseCase
   ) {}
 
   ngOnInit() {
@@ -72,19 +105,18 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
   }
 
   fetchCompetenceLevels() {
-    this.competenceUsecase.getCompetenceLevels().subscribe((levels: string[]) => {
+    this.competenceEvaluationUseCase.getSkillLevels().subscribe((levels: SkillLevel[]) => {
       this.competenceLevels = levels;
     });
   }
 
   fetchCompetences() {
-    this.competenceUsecase.getCompetences().subscribe((comps: any[]) => {
-      this.competences = comps;
-    });
+    // Cette méthode sera appelée depuis le composant parent
+    // avec les données déjà chargées
   }
 
   allSelected(): boolean {
-    return this.competences.length > 0 && this.competences.every(c => !!c.niveauReel);
+    return this.competences.length > 0 && this.competences.every(c => c.realLevelCode && c.realLevelCode.trim() !== '');
   }
 
   saveCompetences() {

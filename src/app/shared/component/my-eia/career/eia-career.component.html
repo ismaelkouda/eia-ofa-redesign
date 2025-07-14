@@ -1,16 +1,48 @@
 <div class="career-container">
   <div class="career-header">
     <div class="career-title">EVOLUTION DE CARRIÈRE</div>
-    <button class="fetch-btn" (click)="onFetch()">
-      <i class="pi pi-refresh"></i> Récuperer les données
-    </button>
+    @if (showFetchButton) {
+      <button class="fetch-btn" (click)="onFetch()">
+        <i class="pi pi-refresh"></i> Récuperer les données
+      </button>
+    }
   </div>
   <form class="career-form">
-    @for (item of career?.answers; track item.question) {
-      <div class="career-question-block">
-        <label class="career-question"><b>{{ item.question }}</b></label>
-        <textarea [(ngModel)]="item.answer" name="{{item.question}}" rows="2"></textarea>
+    @if (isLoading) {
+      <div class="career-skeleton-loader">
+        @for (item of [1,2,3]; track item) {
+          <div class="career-skeleton-block">
+            <div class="career-skeleton-question"></div>
+            <div class="career-skeleton-textarea"></div>
+          </div>
+        }
       </div>
+    } @else if (hasQuestions()) {
+      @for (question of getQuestions(); track question.questionId) {
+        <div class="career-question-block">
+          <label class="career-question"><b>{{ question.question }}</b></label>
+          <textarea 
+            [value]="getAnswerValue(question.questionId)" 
+            (input)="onInputChange(question.questionId, $event)"
+            name="{{question.questionId}}" 
+            rows="2">
+          </textarea>
+        </div>
+      }
+    } @else if (hasAnswers()) {
+      @for (item of getAnswers(); track item.questionId) {
+        <div class="career-question-block">
+          <label class="career-question"><b>{{ getQuestionText(item.questionId) }}</b></label>
+          <textarea 
+            [value]="item.response" 
+            (input)="onInputChange(item.questionId, $event)"
+            name="{{item.questionId}}" 
+            rows="2">
+          </textarea>
+        </div>
+      }
+    } @else {
+      <app-empty-data></app-empty-data>
     }
   </form>
 </div> 

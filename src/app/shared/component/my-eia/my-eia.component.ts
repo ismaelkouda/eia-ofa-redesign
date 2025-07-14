@@ -18,6 +18,15 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
 import { SaveEvaluationSheetUseCase } from '@application/use-cases/evaluation/save-evaluation-sheet.usecase';
 import { EVALUATION_REPOSITORY } from '@core/tokens/evaluation-repository.token';
 import { EvaluationRepositoryImpl } from '@data/repositories/evaluation.repository.impl';
+import { CareerEvaluationUseCase } from '@application/use-cases/career/career-evaluation.usecase';
+import { Career, CareerEvaluationPayload } from '@domain/models/career.model';
+import { CAREER_REPOSITORY } from '@core/tokens/modules/career/career-repository.token';
+import { CareerRepositoryImpl } from '@data/repositories/modules/career/career.repository.impl';
+import { CompetenceEvaluationUseCase } from '@application/use-cases/competences/competence-evaluation.usecase';
+import { EvaluationSkill, CompetenceEvaluationPayload } from '@domain/models/competence.model';
+import { COMPETENCES_REPOSITORY } from '@core/tokens/modules/competences/competences-repository.token';
+import { CompetencesRepositoryImpl } from '@data/repositories/modules/competences/competences.repository.impl';
+import { DateFrPipe } from 'src/app/shared/pipes/date-fr.pipe';
 
 interface GState {
   opacity: number;
@@ -27,13 +36,17 @@ interface GState {
   selector: 'app-my-eia',
   templateUrl: './my-eia.component.html',
   styleUrls: ['./my-eia.component.scss'],
-  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent, EiaCareerComponent, ModalConfirmComponent, SyntheseGlobaleComponent],
+  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent, EiaCareerComponent, ModalConfirmComponent, SyntheseGlobaleComponent, DateFrPipe],
   standalone: true,
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
     { provide: EVALUATION_REPOSITORY, useClass: EvaluationRepositoryImpl },
-    SaveEvaluationSheetUseCase
+    { provide: CAREER_REPOSITORY, useClass: CareerRepositoryImpl },
+    { provide: COMPETENCES_REPOSITORY, useClass: CompetencesRepositoryImpl },
+    SaveEvaluationSheetUseCase,
+    CareerEvaluationUseCase,
+    CompetenceEvaluationUseCase
   ],
 })
 export class MyEiaComponent implements OnInit {
@@ -53,7 +66,7 @@ export class MyEiaComponent implements OnInit {
   selectedSectionIndex = 0;
   competencesAllSelected = false;
   showConfirmDialog = false;
-  confirmDialogType: 'save' | 'submit' | 'validate' | 'career' | 'synthese' = 'save';
+  confirmDialogType: 'save' | 'submit' | 'validate' | 'career' | 'synthese' | 'competences' = 'save';
   confirmDialogConfig = {
     save: {
       title: 'Confirmation',
@@ -89,13 +102,25 @@ export class MyEiaComponent implements OnInit {
       confirmText: 'Oui, enregistrer',
       cancelText: 'Annuler',
       icon: 'pi pi-save'
+    },
+    competences: {
+      title: 'Confirmation',
+      message: 'Êtes-vous sûr de vouloir enregistrer les compétences requises ?',
+      confirmText: 'Oui, enregistrer',
+      cancelText: 'Annuler',
+      icon: 'pi pi-save'
     }
   };
   careerAllFilled = false;
   careerData: any = null;
+  competencesData: EvaluationSkill[] = [];
   isAutoEvaluation = false;
   isExportingPdf = false;
+  isLoadingCareerData = false;
+  isLoadingCompetencesData = false;
   typeSheet = 'submitted'; // Paramétrable selon le contexte
+  isSavingCompetences = false;
+  isSavingCareer = false;
 
   constructor(
     private router: Router,
@@ -105,7 +130,9 @@ export class MyEiaComponent implements OnInit {
     private http: HttpClient,
     private modalService: NgbModal,
     private apiVariations: ApiVariationsUseCases,
-    private saveEvaluationSheetUseCase: SaveEvaluationSheetUseCase
+    private saveEvaluationSheetUseCase: SaveEvaluationSheetUseCase,
+    private careerEvaluationUseCase: CareerEvaluationUseCase,
+    private competenceEvaluationUseCase: CompetenceEvaluationUseCase
   ) {}
 
   async ngOnInit() {
@@ -131,11 +158,15 @@ export class MyEiaComponent implements OnInit {
       category_max_score: workbook.workbook_max_score,
       appreciation: workbook.workbook_appreciation,
       sections: (workbook.sheets || []).map((sheet: any) => ({
+        sheetId: sheet.sheetId,
         title: sheet.title,
         section_result: sheet.result?.note,
         section_max_score: sheet.result?.nbre ? sheet.result?.nbre * 150 : undefined,
         appreciation: sheet.appreciation,
-        indicators: sheet.indicators || []
+        indicators: (sheet.indicators || []).map((indicator: any) => ({
+          ...indicator,
+          selectedScore: indicator.selectedScore ? parseFloat(indicator.selectedScore) : null
+        }))
       }))
     }));
     return {
@@ -153,6 +184,22 @@ export class MyEiaComponent implements OnInit {
   selectCategory(index: number) {
     this.selectedCategoryIndex = index;
     this.selectedSectionIndex = 0;
+    
+    // Réinitialiser l'index de section si la nouvelle catégorie n'a pas de sections
+    const category = this.evaluation?.categories?.[index];
+    if (!category?.sections || category.sections.length === 0) {
+      this.selectedSectionIndex = 0;
+    }
+
+    // Charger automatiquement les données de carrière si on sélectionne la catégorie CARRIERES
+    if (category?.title === 'CARRIERES') {
+      this.loadCareerData();
+    }
+    
+    // Charger automatiquement les données de compétences si on sélectionne la catégorie COMPETENCES REQUISES
+    if (category?.title === 'COMPETENCES REQUISES') {
+      this.loadCompetencesData();
+    }
   }
 
   selectSection(index: number) {
@@ -351,7 +398,9 @@ export class MyEiaComponent implements OnInit {
     this.competencesAllSelected = allSelected;
   }
 
-  openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'career' | 'synthese' = 'save') {
+  openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'career' | 'synthese' | 'competences' = 'save') {
+    console.warn('[DEBUG] openConfirmDialog type:', type);
+    this.confirmDialogType = type;
     const config = this.confirmDialogConfig[type];
     const modalRef = this.modalService.open(ModalConfirmComponent, {
       backdrop: 'static',
@@ -362,15 +411,24 @@ export class MyEiaComponent implements OnInit {
     modalRef.componentInstance.confirmText = config.confirmText;
     modalRef.componentInstance.cancelText = config.cancelText;
     modalRef.componentInstance.icon = config.icon;
-
-    modalRef.result.then(() => {
-      this.onConfirmSave();
-    }).catch(() => {
+    if (type === 'competences') {
+      modalRef.componentInstance.isLoading = this.isSavingCompetences;
+    }
+    if (type === 'career') {
+      modalRef.componentInstance.isLoading = this.isSavingCareer;
+    }
+    // Nouveau : écoute l'événement confirmAction
+    modalRef.componentInstance.confirmAction.subscribe(() => {
+      this.onConfirmSave(modalRef);
+    });
+    // Annulation : garde le dismiss
+    modalRef.result.catch(() => {
       this.onCancelSave();
     });
   }
 
-  onConfirmSave() {
+  async onConfirmSave(modalRef?: any) {
+    console.warn('[DEBUG] onConfirmSave type:', this.confirmDialogType);
     this.showConfirmDialog = false;
     switch (this.confirmDialogType) {
       case 'save':
@@ -383,10 +441,17 @@ export class MyEiaComponent implements OnInit {
         this.validateEvaluation();
         break;
       case 'career':
-        this.saveCareer();
+        this.isSavingCareer = true;
+        if (modalRef) modalRef.componentInstance.isLoading = true;
+        this.saveCareer(modalRef);
         break;
       case 'synthese':
         this.saveSyntheseGlobale();
+        break;
+      case 'competences':
+        this.isSavingCompetences = true;
+        if (modalRef) modalRef.componentInstance.isLoading = true;
+        this.saveCompetences(modalRef);
         break;
     }
   }
@@ -402,16 +467,137 @@ export class MyEiaComponent implements OnInit {
   }
 
   onCareerFetch() {
-    // TODO: Appeler le usecase pour récupérer les données carrière
+    this.loadCareerData();
   }
 
-  saveCareer() {
-    console.log('Carrière enregistrée :', this.careerData);
+    private loadCareerData() {
+    const employeeId = this.evaluation?.agent?.employeeId || this.evaluation?.agent?.id || this.evaluation?.agent?.matricule || '';
+    const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
+        
+    if (employeeId) {
+      this.isLoadingCareerData = true;
+      this.careerEvaluationUseCase.getCareerEvaluation(employeeId, typeSheet).subscribe({
+        next: (response) => {
+          const apiResponse = response as any;
+          if (Array.isArray(apiResponse?.data)) {
+            this.careerData = {
+              questions: apiResponse.data.map((item: any) => ({
+                questionId: item.id,
+                question: item.label
+              })),
+              answers: apiResponse.data.map((item: any) => ({
+                questionId: item.id,
+                response: item.response ?? ''
+              }))
+            };
+          } else {
+            this.careerData = response;
+          }
+          this.isLoadingCareerData = false;
+        },
+        error: (error) => {
+          console.error('Erreur lors de la récupération des données de carrière:', error);
+          this.isLoadingCareerData = false;
+        }
+      });
+    }
+  }
+
+  private loadCompetencesData() {
+    const employeeId = this.evaluation?.agent?.employeeId || this.evaluation?.agent?.id || this.evaluation?.agent?.matricule || '';
+    const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
+    
+    if (employeeId) {
+      this.isLoadingCompetencesData = true;
+      this.competenceEvaluationUseCase.getEvaluationSkills(employeeId, typeSheet).subscribe({
+        next: (response) => {
+          this.competencesData = response;
+          this.isLoadingCompetencesData = false;
+          // Pas de notification de succès pour le chargement automatique
+        },
+        error: (error) => {
+          console.error('Erreur lors de la récupération des données de compétences:', error);
+          this.isLoadingCompetencesData = false;
+          // Pas de notification d'erreur pour le chargement automatique
+        }
+      });
+    }
+  }
+
+  saveCareer(modalRef?: any) {
+    if (!this.careerData || !this.careerData.answers) {
+      this.notificationService.error('Aucune donnée de carrière à sauvegarder.');
+      this.isSavingCareer = false;
+      if (modalRef) modalRef.componentInstance.isLoading = false;
+      return;
+    }
+
+    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
+    const evaluationType = this.isAutoEvaluation ? 'submitted' : 'normal';
+    
+    const payload: CareerEvaluationPayload = {
+      eiaNumber,
+      evaluationType,
+      responses: this.careerData.answers.map((answer: any) => ({
+        questionId: answer.questionId || answer.id || '',
+        response: answer.response || answer.answer || ''
+      }))
+    };
+
+    this.careerEvaluationUseCase.saveCareerEvaluation(payload).subscribe({
+      next: (response) => {
+        this.notificationService.success('Évaluation de carrière sauvegardée avec succès !');
+        this.isSavingCareer = false;
+        if (modalRef) modalRef.close();
+      },
+      error: (error) => {
+        console.error('Erreur lors de la sauvegarde de l\'évaluation de carrière:', error);
+        this.isSavingCareer = false;
+        if (modalRef) modalRef.componentInstance.isLoading = false;
+      }
+    });
   }
 
   saveSyntheseGlobale() {
     // Logique de sauvegarde synthèse globale (à compléter selon besoin)
     console.log('Synthèse globale enregistrée');
+  }
+
+  saveCompetences(modalRef?: any) {
+    if (!this.competencesData || this.competencesData.length === 0) {
+      this.notificationService.error('Aucune donnée de compétences à sauvegarder.');
+      this.isSavingCompetences = false;
+      if (modalRef) modalRef.componentInstance.isLoading = false;
+      return;
+    }
+
+    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
+    const evaluationType = this.isAutoEvaluation ? 'submitted' : 'normal';
+    
+    const payload: CompetenceEvaluationPayload = {
+      eiaNumber,
+      evaluationType,
+      evaluationCompetence: this.competencesData
+        .filter(comp => comp.realLevelCode)
+        .map(comp => ({
+          requiredLevelId: comp.requiredLevel.requiredLevelId,
+          referenceSkillRequiredLevelCode: comp.requiredLevel.requiredLevelCode,
+          referenceSkillLevelRealCode: comp.realLevelCode || ''
+        }))
+    };
+
+    this.competenceEvaluationUseCase.saveEvaluationSkills(payload).subscribe({
+      next: (response) => {
+        this.notificationService.success('Évaluation des compétences sauvegardée avec succès !');
+        this.isSavingCompetences = false;
+        if (modalRef) modalRef.close();
+      },
+      error: (error) => {
+        console.error('Erreur lors de la sauvegarde de l\'évaluation des compétences:', error);
+        this.isSavingCompetences = false;
+        if (modalRef) modalRef.componentInstance.isLoading = false;
+      }
+    });
   }
 
   calculateSyntheseGlobale() {
@@ -442,5 +628,66 @@ export class MyEiaComponent implements OnInit {
     if (!indicator) return null;
     const level = (indicator.indicatorLevels || []).find((l: any) => l.score == indicator.selectedScore);
     return level?.scoreAppreciation || null;
+  }
+
+  isCampaignArray(): boolean {
+    return Array.isArray(this.evaluation?.campaign);
+  }
+
+  getFirstCampaign(): any {
+    return this.evaluation?.campaign && Array.isArray(this.evaluation.campaign) && this.evaluation.campaign.length > 0 
+      ? this.evaluation.campaign[0] 
+      : null;
+  }
+
+  getEvaluationTitle(): string {
+    const url = this.router.url;
+    const isHalfway = url.includes('/halfway-campaign/');
+    const isFinal = url.includes('/final-campaign/');
+    const isAuto = url.includes('/auto-evaluation');
+    if (isHalfway) {
+      return isAuto
+        ? "Fiche d'auto-évaluation EIA Mi-Parcours"
+        : "Fiche d'évaluation EIA Mi-Parcours";
+    }
+    if (isFinal) {
+      return isAuto
+        ? "Fiche d'auto-évaluation EIA Annuelle"
+        : "Fiche d'évaluation EIA Annuelle";
+    }
+    return "FICHE D'ÉVALUATION";
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return 'N/A';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return 'N/A';
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+  }
+
+  resetAllSections() {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    if (!category?.sections) return;
+    for (const section of category.sections) {
+      if (section.indicators) {
+        for (const indicator of section.indicators) {
+          indicator.selectedScore = null;
+        }
+      }
+    }
+    this.calculateResults();
+  }
+
+  resetCurrentSection() {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    if (!section?.indicators) return;
+    for (const indicator of section.indicators) {
+      indicator.selectedScore = null;
+    }
+    this.calculateResults();
   }
 }

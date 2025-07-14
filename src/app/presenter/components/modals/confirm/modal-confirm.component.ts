@@ -29,8 +29,9 @@ export class ModalConfirmComponent {
 
   onConfirm() {
     if (this.isConfirmDisabled) return;
-    // Émettre l'événement de confirmation sans fermer le modal
+    console.warn('[DEBUG] Modal: Oui, enregistrer cliqué');
     this.confirmAction.emit(this.comment);
+    // Suppression de this.activeModal.close()
   }
 
   onCancel() {
