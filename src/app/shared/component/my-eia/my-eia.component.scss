@@ -939,6 +939,24 @@ hr.objective-separator {
   margin: 0 4px;
 }
 
+.objective-table .p-button-rounded {
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+}
+
+.objective-table .p-button-rounded i,
+.objective-table .p-button-rounded svg {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.objective-table .p-button-rounded .reset-icon {
+  font-size: 1.7rem;
+  line-height: 1;
+  display: block;
+}
+
 .indicator-title {
   font-size: 1.45rem;
 }

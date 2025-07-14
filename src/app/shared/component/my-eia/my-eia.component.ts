@@ -121,6 +121,7 @@ export class MyEiaComponent implements OnInit {
   typeSheet = 'submitted'; // Paramétrable selon le contexte
   isSavingCompetences = false;
   isSavingCareer = false;
+  isSavingSection = false;
 
   constructor(
     private router: Router,
@@ -340,42 +341,8 @@ export class MyEiaComponent implements OnInit {
   }
 
   saveEvaluation(): void {
-    const evaluationType = this.isAutoEvaluation ? 'submitted' : 'normal';
-    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
-    // Pour chaque section (sheet) évaluée
-    (this.evaluation?.categories || []).forEach((category: any) => {
-      (category.sections || []).forEach((section: any) => {
-        // On ne sauvegarde que si au moins un indicateur est évalué
-        const evaluatedSheets = (section.indicators || [])
-          .filter((indicator: any) => indicator.selectedScore)
-          .map((indicator: any) => {
-            const selectedLevel = (indicator.indicatorLevels || []).find((level: any) => level.score == indicator.selectedScore);
-            return selectedLevel
-              ? {
-                  indicatorId: indicator.indicatorId,
-                  indicatorLevelId: selectedLevel.id
-                }
-              : null;
-          })
-          .filter(Boolean);
-        if (evaluatedSheets.length > 0) {
-          const payload = {
-            eiaNumber,
-            sheetId: section.sheetId,
-            evaluatedSheets,
-            evaluationType
-          };
-          this.saveEvaluationSheetUseCase.execute(payload).subscribe({
-            next: () => {
-              this.notificationService.success('Section sauvegardée avec succès !');
-            },
-            error: () => {
-              this.notificationService.error('Erreur lors de la sauvegarde de la section.');
-            }
-          });
-        }
-      });
-    });
+    // Sauvegarder uniquement la section active (courante)
+    this.saveCurrentSection();
   }
 
   submitEvaluation(): void {
@@ -417,6 +384,9 @@ export class MyEiaComponent implements OnInit {
     if (type === 'career') {
       modalRef.componentInstance.isLoading = this.isSavingCareer;
     }
+    if (type === 'save') {
+      modalRef.componentInstance.isLoading = this.isSavingSection;
+    }
     // Nouveau : écoute l'événement confirmAction
     modalRef.componentInstance.confirmAction.subscribe(() => {
       this.onConfirmSave(modalRef);
@@ -432,7 +402,9 @@ export class MyEiaComponent implements OnInit {
     this.showConfirmDialog = false;
     switch (this.confirmDialogType) {
       case 'save':
-        this.saveEvaluation();
+        this.isSavingSection = true;
+        if (modalRef) modalRef.componentInstance.isLoading = true;
+        this.saveCurrentSection(modalRef);
         break;
       case 'submit':
         this.submitEvaluation();
@@ -689,5 +661,50 @@ export class MyEiaComponent implements OnInit {
       indicator.selectedScore = null;
     }
     this.calculateResults();
+  }
+
+  saveCurrentSection(modalRef?: any): void {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    if (!section) {
+      this.notificationService.error('Aucune section sélectionnée à sauvegarder.');
+      return;
+    }
+    const evaluatedSheets = (section.indicators || [])
+      .filter((indicator: any) => indicator.selectedScore)
+      .map((indicator: any) => {
+        const selectedLevel = (indicator.indicatorLevels || []).find((level: any) => level.score == indicator.selectedScore);
+        return selectedLevel
+          ? {
+              indicatorId: indicator.indicatorId,
+              indicatorLevelId: selectedLevel.id
+            }
+          : null;
+      })
+      .filter(Boolean);
+    if (evaluatedSheets.length === 0) {
+      this.notificationService.error('Aucun indicateur évalué dans cette section.');
+      return;
+    }
+    const evaluationType = this.isAutoEvaluation ? 'submitted' : 'normal';
+    const payload = {
+      eiaNumber: this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '',
+      sheetId: section.sheetId,
+      evaluatedSheets,
+      evaluationType
+    };
+    this.isSavingSection = true;
+    if (modalRef) modalRef.componentInstance.isLoading = true;
+    this.saveEvaluationSheetUseCase.execute(payload).subscribe({
+      next: () => {
+        this.notificationService.success('Section sauvegardée avec succès !');
+        this.isSavingSection = false;
+        if (modalRef) modalRef.close();
+      },
+      error: () => {
+        this.isSavingSection = false;
+        if (modalRef) modalRef.componentInstance.isLoading = false;
+      }
+    });
   }
 }

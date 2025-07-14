@@ -148,6 +148,10 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getEvaluationSheet(employeeId, typeSheet);
   }
 
+  getGlobalSynthese(employeeId: string, typeSheet: string): Observable<any> {
+    return this.apiVariationRepo.getGlobalSynthese(employeeId, typeSheet);
+  }
+
   // API Campaign Methods (Halfway & Final)
   getApiN1(page: number): Observable<any> {
     return this.apiVariationRepo.getApiN1(page);

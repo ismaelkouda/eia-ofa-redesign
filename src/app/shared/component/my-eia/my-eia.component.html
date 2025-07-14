@@ -116,7 +116,7 @@
                         @if (levelIdx === 0) {
                           <td [attr.rowspan]="indicator.indicatorLevels.length">
                             <button class="p-button-rounded p-button-dark" type="button" (click)="selectIndicatorScore(indicator, null); $event.stopPropagation()" title="Réinitialiser">
-                              &#8634;
+                              <span class="reset-icon">&#8634;</span>
                             </button>
                           </td>
                         }
@@ -223,7 +223,10 @@
               </div>
             </div>
             <div class="footer-actions">
-              <button class="save-button" (click)="openConfirmDialog('save')">Enregistrer</button>
+              <button class="save-button" (click)="openConfirmDialog('save')" [disabled]="isSavingSection">
+                <i class="pi" [ngClass]="isSavingSection ? 'pi-spin pi-spinner' : 'pi-save'"></i>
+                {{ isSavingSection ? 'Sauvegarde...' : 'Enregistrer' }}
+              </button>
               <button class="recalculate-button" (click)="calculateResults()">Recalculer</button>
             </div>
           }

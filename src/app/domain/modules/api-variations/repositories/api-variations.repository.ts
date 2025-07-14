@@ -42,4 +42,5 @@ export interface ApiVariationsRepository {
   getApiN1(page: number): Observable<any>;
   getApiN2(page: number): Observable<any>;
   getApiAllCollaborators(page: number): Observable<any>;
+  getGlobalSynthese(employeeId: string, typeSheet: string): Observable<any>;
 }
