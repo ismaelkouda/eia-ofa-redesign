@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.92](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.91...dev.0.0.92) (2025-07-14)
+
+
+### Features
+
+* Enhance EIA evaluation grid UI/UX with improved styling and functionality ([8a5355f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8a5355ff467badc054a1129121b795bfa87c8602))
+
 ### [0.0.91](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.90...dev.0.0.91) (2025-07-11)
 
 
