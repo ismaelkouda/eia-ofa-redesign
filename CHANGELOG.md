@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.93](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.92...dev.0.0.93) (2025-07-14)
+
+
+### Bug Fixes
+
+* Compact agent info card, green bold values, and prevent line break for position ([a869ff4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a869ff4be94ab7457b4d7bffc30ddefbfc772465)), closes [#28a745](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/issues/28a745)
+
 ### [0.0.92](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.91...dev.0.0.92) (2025-07-14)
 
 
