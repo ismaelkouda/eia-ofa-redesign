@@ -14,25 +14,22 @@
         </div>
       </div>
 
-      <div class="row row-cols-1 row-cols-md-3 gy-3 mb-4 border p-3 rounded bg-dark">
-        <div><strong>Nom :</strong> <span class="text-primary"> {{ evaluation?.agent?.last_name }}</span></div>
-        <div><strong>Prénoms :</strong> <span class="text-primary"> {{ evaluation?.agent?.first_name }}</span></div>
-        <div><strong>Matricule :</strong> <span class="text-primary"> {{ evaluation?.agent?.matricule }}</span></div>
-        <div><strong>Structure :</strong> <span class="text-primary"> {{ evaluation?.agent?.structure || '—' }}</span></div>
-        <div><strong>Poste :</strong> <span class="text-primary"> {{ evaluation?.agent?.poste }}</span></div>
-        <div><strong>Ancienneté Poste :</strong> <span class="text-primary"> 2 ans</span></div>
-        <div><strong>Catégorie :</strong> <span class="text-primary"> B3</span></div>
-        <div><strong>Ancienneté Catégorie :</strong> <span class="text-primary"> 1 an</span></div>
-        <div><strong>Au :</strong> <span class="text-primary"> 01/01/2025</span></div>
+      <div class="agent-info-compact mb-4">
+        <div><strong>Nom :</strong> <span class="info-value">{{ evaluation?.agent?.last_name || '—' }}</span></div>
+        <div><strong>Prénoms :</strong> <span class="info-value">{{ evaluation?.agent?.first_name || '—' }}</span></div>
+        <div><strong>Matricule :</strong> <span class="info-value">{{ evaluation?.agent?.matricule || '—' }}</span></div>
+        <div><strong>Structure :</strong> <span class="info-value">{{ evaluation?.agent?.structure || '—' }}</span></div>
+        <div><strong>Poste :</strong> <span class="info-value">{{ evaluation?.agent?.poste || '—' }}</span></div>
+        <div><strong>Ancienneté Poste :</strong> <span class="info-value">2 ans</span></div>
+        <div><strong>Catégorie :</strong> <span class="info-value">B3</span></div>
+        <div><strong>Ancienneté Catégorie :</strong> <span class="info-value">1 an</span></div>
+        <div><strong>Au :</strong> <span class="info-value">01/01/2025</span></div>
       </div>
 
       <div class="mb-4">
         <h4 class="fw-bold mb-2 text-uppercase">NOTE SYNTHESE COMPETENCES / NBRE RUBRIQUES :
           <span class="text-primary">Note</span>
         </h4>
-        <h3 class="fw-bold mb-2 text-uppercase">NOTE SYNTHESE PERFORMANCES / NBRE RUBRIQUES :
-          <span class="text-primary">Note</span>
-        </h3>
         <h2 class="fw-bold mb-2 text-uppercase">Synthèse des réalisations annuelles / appréciation globale :
           <span class="text-primary">Note</span>
         </h2>
