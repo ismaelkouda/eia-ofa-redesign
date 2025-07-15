@@ -55,8 +55,16 @@ export class EiaViewComponent implements OnInit, OnDestroy {
   }
 
   onClose() {
-    // Retourner à la page me
-    this.router.navigate(['/halfway-campaign/eia/me']);
+    // Détecter le contexte pour retourner vers la bonne page
+    const currentUrl = this.router.url;
+    
+    if (currentUrl.includes('/halfway-campaign/eia/me/view/')) {
+      // Retourner à la page me
+      this.router.navigate(['/halfway-campaign/eia/me']);
+    } else {
+      // Retourner à la page par défaut (pour la compatibilité)
+      this.router.navigate(['/halfway-campaign/eia/me']);
+    }
   }
 
   private loadEvaluationData() {

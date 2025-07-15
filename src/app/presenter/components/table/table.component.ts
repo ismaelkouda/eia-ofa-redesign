@@ -141,7 +141,16 @@ export class TableComponent implements OnChanges, OnInit {
 
   onButtonClick(event: MouseEvent, button: any, row: any): void {
     event.stopPropagation();
-    button.callback?.(row);
+    
+    // Fermer l'overlay immédiatement
+    if (this.actionOverlay) {
+      this.actionOverlay.hide();
+    }
+    
+    // Exécuter le callback après un court délai pour s'assurer que l'overlay est fermé
+    setTimeout(() => {
+      button.callback?.(row);
+    }, 100);
   }
 
   onSelect(event: any) {
@@ -203,7 +212,19 @@ export class TableComponent implements OnChanges, OnInit {
     return index >= this.filteredData.length - 3;
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    // Fermer l'overlay si on clique en dehors
+    if (this.actionOverlay) {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.p-overlaypanel') && !target.closest('.btn-dark')) {
+        this.actionOverlay.hide();
+      }
+    }
+  }
+
   showActions(event: Event, row: any) {
+    event.stopPropagation();
     this.selectedRow = row;
     this.selectedRowActions = row.actions || [];
     this.actionOverlay.toggle(event);

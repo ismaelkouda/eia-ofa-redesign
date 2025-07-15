@@ -109,7 +109,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     const eiaNumber = evaluation?.eiaNumber || evaluation?.campaign?.eiaNumber || '';
     
     if (eiaNumber) {
-      this.router.navigate(['/halfway-campaign/eia/view', eiaNumber]);
+      this.router.navigate(['/halfway-campaign/eia/me/view', eiaNumber]);
     } else {
       this.notificationService.error('Numéro EIA non trouvé');
     }

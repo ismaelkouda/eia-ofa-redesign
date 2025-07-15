@@ -61,22 +61,22 @@
               <tr>
                 <td class="w-75">Vont très largement au-delà des objectifs fixés et des missions confiées.</td>
                 <td><strong>Exceptionnelle</strong></td>
-                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" /></td>
+                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" [disabled]="isFieldDisabled()" /></td>
               </tr>
               <tr>
                 <td>Vont au-delà des objectifs fixés et des missions confiées.</td>
                 <td><strong>Significative</strong></td>
-                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" /></td>
+                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" [disabled]="isFieldDisabled()" /></td>
               </tr>
               <tr>
                 <td>Répondent pleinement à tous les objectifs fixés et aux missions confiées.</td>
                 <td><strong>Normale / Conforme</strong></td>
-                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" /></td>
+                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" [disabled]="isFieldDisabled()" /></td>
               </tr>
               <tr>
                 <td>Répondent partiellement aux objectifs fixés et aux missions confiées.</td>
                 <td><strong>Insuffisante</strong></td>
-                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" /></td>
+                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" [disabled]="isFieldDisabled()" /></td>
               </tr>
             </tbody>
           </table>
@@ -127,7 +127,7 @@
               <span>Commentaire Agent - {{ syntheseData?.data?.agent?.firstName }} {{ syntheseData?.data?.agent?.lastName }}</span>
             </div>
             <div class="accordion-body" *ngIf="activeAccordion === 'agent'">
-              <textarea rows="3" class="custom-textarea mb-2" [value]="syntheseData?.data?.comment || ''"></textarea>
+              <textarea rows="3" class="custom-textarea mb-2" [value]="syntheseData?.data?.comment || ''" [disabled]="isFieldDisabled()"></textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>

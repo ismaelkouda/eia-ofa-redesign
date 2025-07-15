@@ -186,7 +186,7 @@
       <button
         class="dropdown-item d-flex align-items-center"
         [disabled]="action.disabled"
-        (click)="onButtonClick($event, action, selectedRow); actionOverlay.hide()">
+        (click)="onButtonClick($event, action, selectedRow)">
         <i [ngClass]="action.icon" class="me-2"></i> {{ action.tooltipLabel }}
       </button>
       <hr *ngIf="!last" class="my-1 action-separator" />

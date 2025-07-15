@@ -108,8 +108,8 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     const eiaNumber = evaluation?.eiaNumber || evaluation?.campaign?.eiaNumber || '';
     
     if (eiaNumber) {
-      // Rediriger vers la route de visualisation dédiée (sans le préfixe admin/agent)
-      this.router.navigate(['/final-campaign/eia/view', eiaNumber]);
+      // Rediriger vers la route de visualisation dédiée avec le contexte "me"
+      this.router.navigate(['/final-campaign/eia/me/view', eiaNumber]);
     } else {
       this.notificationService.error('Numéro EIA non trouvé');
     }

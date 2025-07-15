@@ -159,23 +159,45 @@ export class SidebarComponent implements OnInit, OnDestroy {
       return true;
     }
     
-    // Correspondance pour les routes de visualisation
-    // Si le menuPath est /halfway-campaign/eia/me et l'URL est /halfway-campaign/eia/view/xxx
+    // Correspondance pour les routes de visualisation EIA avec contexte "me"
+    if (menuPath.includes('/halfway-campaign/eia/me') && currentUrl.includes('/halfway-campaign/eia/me/view/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/eia/me') && currentUrl.includes('/final-campaign/eia/me/view/')) {
+      return true;
+    }
+    
+    // Correspondance pour les routes de visualisation API avec contexte "me"
+    if (menuPath.includes('/halfway-campaign/api/me') && currentUrl.includes('/halfway-campaign/api/me/view/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/api/me') && currentUrl.includes('/final-campaign/api/me/view/')) {
+      return true;
+    }
+    
+    // Correspondance pour les routes de visualisation API Déclinaison avec contexte "me"
+    if (menuPath.includes('/api-variations/employee/me') && currentUrl.includes('/api-variations/employee/me/view/')) {
+      return true;
+    }
+    
+    // Correspondance pour les routes de visualisation SIR Objectives avec contexte "me"
+    if (menuPath.includes('/api-variations/sir-objectives') && currentUrl.includes('/api-variations/sir-objectives/view/')) {
+      return true;
+    }
+    
+    // Correspondance pour les anciennes routes (compatibilité)
     if (menuPath.includes('/halfway-campaign/eia/me') && currentUrl.includes('/halfway-campaign/eia/view/')) {
       return true;
     }
     
-    // Si le menuPath est /final-campaign/eia/me et l'URL est /final-campaign/eia/view/xxx
     if (menuPath.includes('/final-campaign/eia/me') && currentUrl.includes('/final-campaign/eia/view/')) {
       return true;
     }
     
-    // Correspondance pour les autres routes de visualisation similaires
-    if (menuPath.includes('/halfway-campaign/api/me') && currentUrl.includes('/halfway-campaign/api/view/')) {
-      return true;
-    }
-    
-    if (menuPath.includes('/final-campaign/api/me') && currentUrl.includes('/final-campaign/api/view/')) {
+    // Correspondance partielle pour les routes parent
+    if (menuPath.endsWith('/me') && currentUrl.startsWith(menuPath.replace('/me', '/me/view/'))) {
       return true;
     }
     
@@ -191,41 +213,40 @@ export class SidebarComponent implements OnInit, OnDestroy {
     
     console.log('Sidebar: Activation de l\'élément', item.title);
     
-    this.menuItems.filter((menuItem) => {
-      if (menuItem !== item) {
-        menuItem.active = false;
-      }
-      if (menuItem.children && menuItem.children.includes(item)) {
-        menuItem.active = true;
-      }
+    // Réinitialiser tous les états actifs
+    this.menuItems.forEach((menuItem) => {
+      menuItem.active = false;
       if (menuItem.children) {
-        menuItem.children.filter((submenuItems) => {
-          if (submenuItems.children && submenuItems.children.includes(item)) {
-            menuItem.active = true;
-            submenuItems.active = true;
-          } else {
-            submenuItems.active = false;
+        menuItem.children.forEach((subItem) => {
+          subItem.active = false;
+          if (subItem.children) {
+            subItem.children.forEach((subSubItem) => {
+              subSubItem.active = false;
+            });
           }
         });
       }
     });
     
+    // Activer l'élément spécifique et ses parents
+    this.activateItemAndParents(item);
+    
     // Logique spéciale pour les routes de visualisation
-    // Si on est sur une route de visualisation, maintenir l'état actif du menu "me" correspondant
     const currentUrl = this.router.url;
-    if (currentUrl.includes('/halfway-campaign/eia/view/') || currentUrl.includes('/final-campaign/eia/view/')) {
+    if (currentUrl.includes('/halfway-campaign/eia/me/view/') || currentUrl.includes('/final-campaign/eia/me/view/') ||
+        currentUrl.includes('/halfway-campaign/eia/view/') || currentUrl.includes('/final-campaign/eia/view/')) {
       this.menuItems.forEach((menuItem) => {
         if (menuItem.children) {
           menuItem.children.forEach((subItem) => {
             // Activer le menu parent et l'élément "me" correspondant
-            if (currentUrl.includes('/halfway-campaign/eia/view/') && subItem.path?.includes('/halfway-campaign/eia/me')) {
+            if ((currentUrl.includes('/halfway-campaign/eia/me/view/') || currentUrl.includes('/halfway-campaign/eia/view/')) && 
+                subItem.path?.includes('/halfway-campaign/eia/me')) {
               menuItem.active = true;
               subItem.active = true;
-            } else if (currentUrl.includes('/final-campaign/eia/view/') && subItem.path?.includes('/final-campaign/eia/me')) {
+            } else if ((currentUrl.includes('/final-campaign/eia/me/view/') || currentUrl.includes('/final-campaign/eia/view/')) && 
+                       subItem.path?.includes('/final-campaign/eia/me')) {
               menuItem.active = true;
               subItem.active = true;
-            } else {
-              subItem.active = false;
             }
           });
         }
@@ -235,6 +256,27 @@ export class SidebarComponent implements OnInit, OnDestroy {
     // Utiliser ngZone.run pour la détection de changement
     this.ngZone.run(() => {
       this.cdr.markForCheck();
+    });
+  }
+
+  private activateItemAndParents(item: Menu): void {
+    if (!this.menuItems) return;
+    
+    // Activer l'élément lui-même
+    item.active = true;
+    
+    // Trouver et activer les parents
+    this.menuItems.forEach((menuItem) => {
+      if (menuItem.children && menuItem.children.includes(item)) {
+        menuItem.active = true;
+      } else if (menuItem.children) {
+        menuItem.children.forEach((subItem) => {
+          if (subItem.children && subItem.children.includes(item)) {
+            menuItem.active = true;
+            subItem.active = true;
+          }
+        });
+      }
     });
   }
 

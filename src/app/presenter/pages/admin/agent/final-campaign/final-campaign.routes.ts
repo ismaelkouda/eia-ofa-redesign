@@ -40,6 +40,18 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
       ),
   },
   {
+    path: 'eia/me/view/:eiaNumber',
+    loadComponent: () =>
+      import('./eia/view/ui/eia-view.component').then(
+        (m) => m.EiaViewFinalComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Visualisation Fiche EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  // Garder l'ancienne route pour la compatibilité (depuis les pages employee)
+  {
     path: 'eia/view/:eiaNumber',
     loadComponent: () =>
       import('./eia/view/ui/eia-view.component').then(
