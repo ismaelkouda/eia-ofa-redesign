@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.99](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.98...dev.0.0.99) (2025-07-15)
+
+
+### Features
+
+* implement dynamic evaluation results and improve user experience ([c34d6cc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c34d6cc91d4876fde00fb54ad4b7262cb2ca44a2))
+
 ### [0.0.98](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.97...dev.0.0.98) (2025-07-15)
 
 
