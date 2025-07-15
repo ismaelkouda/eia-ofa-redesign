@@ -54,6 +54,7 @@ export class MyEiaComponent implements OnInit {
   @ViewChild(EiaCompetencesComponent) competencesChild?: EiaCompetencesComponent;
   @ViewChild(EiaCareerComponent) careerChild?: EiaCareerComponent;
   @ViewChild(ModalConfirmComponent) confirmDialogChild?: ModalConfirmComponent;
+  @ViewChild(SyntheseGlobaleComponent) syntheseGlobaleChild?: SyntheseGlobaleComponent;
   evaluationGrid = [
     { label: 'Insuffisant', score: 50 },
     { label: 'Point à améliorer', score: 75 },
@@ -385,7 +386,6 @@ export class MyEiaComponent implements OnInit {
     if (type === 'save') {
       modalRef.componentInstance.isLoading = this.isSavingSection;
     }
-    // Nouveau : écoute l'événement confirmAction
     modalRef.componentInstance.confirmAction.subscribe(() => {
       this.onConfirmSave(modalRef);
     });
@@ -570,8 +570,10 @@ export class MyEiaComponent implements OnInit {
   }
 
   calculateSyntheseGlobale() {
-    // Logique de recalcul synthèse globale (à compléter selon besoin)
-    console.log('Recalcul synthèse globale');
+    // Appeler la méthode de recalcul du composant enfant
+    if (this.syntheseGlobaleChild) {
+      this.syntheseGlobaleChild.loadGlobalSynthese();
+    }
   }
 
   async exportSynthesePdf() {

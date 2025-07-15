@@ -32,9 +32,10 @@ export class SyntheseGlobaleComponent implements OnInit {
     this.loadGlobalSynthese();
   }
 
-  loadGlobalSynthese() {
+  async loadGlobalSynthese() {
     this.isLoadingSynthese = true;
-    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber;
+    const user = await this.storageService.getData('user');
+    const eiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
     const typeSheet = 'submitted';
     if (eiaNumber) {
       this.apiVariationsUseCases.getGlobalSynthese(eiaNumber, typeSheet).subscribe({

@@ -5,7 +5,6 @@
   <div class="skeleton skeleton-block" style="height:20px;width:70%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
 </div>
 <div *ngIf="!isLoadingSynthese">
-  <!-- Affichage normal de la synthèse globale avec syntheseData -->
   <div id="fiche-synthese-pdf" class="fiche-synthese-wrapper container-fluid">
     <div class="card shadow-sm rounded-3">
       <div class="card-body p-4">
@@ -13,8 +12,7 @@
         <!-- Header -->
         <div class="fiche-header d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3">
           <div class="logo-bloc">
-            <img src="assets/images/logo/logo.png" alt="Logo" width="120" />
-            <div class="mt-2 text-dark">DRHA/GRH/PVCH</div>
+            <img src="assets/images/logo/logo.png" alt="Logo" width="220" />
           </div>
           <div class="text-center flex-grow-1">
             <h2 class="mb-1 text-uppercase fs-4">Entretien individuel annuel 2025</h2>
@@ -23,23 +21,22 @@
         </div>
 
         <div class="agent-info-compact mb-4">
-          <div><strong>Nom :</strong> <span class="info-value">{{ evaluation?.agent?.last_name || '—' }}</span></div>
-          <div><strong>Prénoms :</strong> <span class="info-value">{{ evaluation?.agent?.first_name || '—' }}</span></div>
-          <div><strong>Matricule :</strong> <span class="info-value">{{ evaluation?.agent?.matricule || '—' }}</span></div>
-          <div><strong>Structure :</strong> <span class="info-value">{{ evaluation?.agent?.structure || '—' }}</span></div>
-          <div><strong>Poste :</strong> <span class="info-value">{{ evaluation?.agent?.poste || '—' }}</span></div>
-          <div><strong>Ancienneté Poste :</strong> <span class="info-value">2 ans</span></div>
-          <div><strong>Catégorie :</strong> <span class="info-value">B3</span></div>
-          <div><strong>Ancienneté Catégorie :</strong> <span class="info-value">1 an</span></div>
-          <div><strong>Au :</strong> <span class="info-value">01/01/2025</span></div>
+          <div><strong>Nom :</strong> <span class="info-value">{{ syntheseData?.data?.agent?.last_name || '—' }}</span></div>
+          <div><strong>Prénoms :</strong> <span class="info-value">{{ syntheseData?.data?.agent?.first_name || '—' }}</span></div>
+          <div><strong>Matricule :</strong> <span class="info-value">{{ syntheseData?.data?.agent?.matricule || '—' }}</span></div>
+          <div><strong>Structure :</strong> <span class="info-value">{{ syntheseData?.data?.organizationalEntityCode || '—' }}</span></div>
+          <div><strong>Poste :</strong> <span class="info-value">{{ syntheseData?.data?.agent?.poste || '—' }}</span></div>
+          <div><strong>Ancienneté Poste :</strong> <span class="info-value">{{ syntheseData?.data?.seniorityInPosition || '—' }}</span></div>
+          <div><strong>Catégorie :</strong> <span class="info-value">{{ syntheseData?.data?.categoryCode || '—' }}</span></div>
+          <div><strong>Ancienneté Catégorie :</strong> <span class="info-value">{{ syntheseData?.data?.seniorityInCategory || '—' }}</span></div>
         </div>
 
         <div class="mb-4">
           <h4 class="fw-bold mb-2 text-uppercase">NOTE SYNTHESE COMPETENCES / NBRE RUBRIQUES :
-            <span class="text-primary">Note</span>
+            <span class="text-primary">{{ syntheseData?.data?.normalResult?.note || '0' }} / {{ syntheseData?.data?.normalResult?.nbre || '0' }}</span>
           </h4>
           <h2 class="fw-bold mb-2 text-uppercase">Synthèse des réalisations annuelles / appréciation globale :
-            <span class="text-primary">Note</span>
+            <span class="text-primary">{{ syntheseData?.data?.normalScore || 'Non évalué' }}</span>
           </h2>
           <p class="text-muted small">
             Cette partie du document ne doit être complétée qu'après avoir renseigné les pages suivantes.
@@ -82,17 +79,17 @@
           <div class="d-flex justify-content-between align-items-center mb-3 mobility-row">
             <div class="fw-bold">Proposition pour une mobilité :</div>
             <div class="d-flex gap-3 align-items-center">
-              <label><input type="radio" class="custom-radio" name="mobilite" /> Oui</label>
-              <label><input type="radio" class="custom-radio" name="mobilite" /> Non</label>
+              <label><input type="radio" class="custom-radio" name="mobilite" [checked]="syntheseData?.data?.mobilityProposal === true" [disabled]="isFieldDisabled()" /> Oui</label>
+              <label><input type="radio" class="custom-radio" name="mobilite" [checked]="syntheseData?.data?.mobilityProposal === false" [disabled]="isFieldDisabled()" /> Non</label>
             </div>
           </div>
           <div class="mb-3">
             <label>Commentaire :</label>
-            <textarea rows="3" class="custom-textarea"></textarea>
+            <textarea rows="3" class="custom-textarea" [value]="syntheseData?.data?.mobilityComment || ''" [disabled]="isFieldDisabled()"></textarea>
           </div>
           <div>
             <label>Indicateur ou commentaire lié à la contribution exceptionnelle ou insuffisante :</label>
-            <textarea rows="3" class="custom-textarea"></textarea>
+            <textarea rows="3" class="custom-textarea" [value]="syntheseData?.data?.evaluationComment || ''" [disabled]="isFieldDisabled()"></textarea>
           </div>
         </div>
 
@@ -100,18 +97,18 @@
           <div class="accordion-panel" [class.open]="activeAccordion === 'n1'">
             <div class="accordion-header" (click)="openAccordion('n1')">
               <i class="pi" [ngClass]="activeAccordion === 'n1' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
-              <span>Commentaire Hiérarchie (N+1)</span>
+              <span>Commentaire Hiérarchie (N+1) - {{ syntheseData?.data?.nPlusOne?.firstName }} {{ syntheseData?.data?.nPlusOne?.lastName }}</span>
             </div>
             <div class="accordion-body" *ngIf="activeAccordion === 'n1'">
-              <textarea rows="3" class="custom-textarea mb-2" [disabled]="isTextareaDisabled('n1')"></textarea>
+              <textarea rows="3" class="custom-textarea mb-2" [value]="syntheseData?.data?.supervisorComment || ''" [disabled]="isTextareaDisabled('n1')"></textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>
-                  <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.submittedAt || ''" [disabled]="isFieldDisabled()" />
                 </div>
                 <div class="col-md-6">
                   <label>Nom & Signature :</label>
-                  <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusOne?.firstName + ' ' + syntheseData?.data?.nPlusOne?.lastName" [disabled]="isFieldDisabled()" />
                 </div>
               </div>
             </div>
@@ -120,18 +117,18 @@
           <div class="accordion-panel" [class.open]="activeAccordion === 'agent'">
             <div class="accordion-header" (click)="openAccordion('agent')">
               <i class="pi" [ngClass]="activeAccordion === 'agent' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
-              <span>Commentaire Agent</span>
+              <span>Commentaire Agent - {{ syntheseData?.data?.agent?.first_name }} {{ syntheseData?.data?.agent?.last_name }}</span>
             </div>
             <div class="accordion-body" *ngIf="activeAccordion === 'agent'">
-              <textarea rows="3" class="custom-textarea mb-2"></textarea>
+              <textarea rows="3" class="custom-textarea mb-2" [value]="syntheseData?.data?.agentComment || ''"></textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>
-                  <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.submittedAt || ''" [disabled]="isFieldDisabled()" />
                 </div>
                 <div class="col-md-6">
                   <label>Nom & Signature :</label>
-                  <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.agent?.first_name + ' ' + syntheseData?.data?.agent?.last_name" [disabled]="isFieldDisabled()" />
                 </div>
               </div>
             </div>
@@ -140,18 +137,18 @@
           <div class="accordion-panel" [class.open]="activeAccordion === 'n2'">
             <div class="accordion-header" (click)="openAccordion('n2')">
               <i class="pi" [ngClass]="activeAccordion === 'n2' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
-              <span>Commentaire Hiérarchie (N+2)</span>
+              <span>Commentaire Hiérarchie (N+2) - {{ syntheseData?.data?.nPlusTwo?.firstName }} {{ syntheseData?.data?.nPlusTwo?.lastName }}</span>
             </div>
             <div class="accordion-body" *ngIf="activeAccordion === 'n2'">
-              <textarea rows="3" class="custom-textarea mb-2" [disabled]="isTextareaDisabled('n2')"></textarea>
+              <textarea rows="3" class="custom-textarea mb-2" [value]="syntheseData?.data?.managerComment || ''" [disabled]="isTextareaDisabled('n2')"></textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>
-                  <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.validatedAt || ''" [disabled]="isFieldDisabled()" />
                 </div>
                 <div class="col-md-6">
                   <label>Nom & Signature :</label>
-                  <input type="text" class="form-control" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusTwo?.firstName + ' ' + syntheseData?.data?.nPlusTwo?.lastName" [disabled]="isFieldDisabled()" />
                 </div>
               </div>
             </div>
