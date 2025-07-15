@@ -1,55 +1,14 @@
-feat: Enhance EIA evaluation grid UI/UX with improved styling and functionality
+feat(dashboard): add logout button to navbar header
 
-## UI/UX Improvements
-- Increase first table column width from 400px to 800px for better title readability
-- Enlarge radio button size from 18px to 24px with hover and selection animations
-- Add smooth transitions and visual feedback for better user interaction
-- Implement hover effects with scale transformations on radio buttons
+- Add logout button to the right side of the dashboard navbar
+- Implement SignOutUseCase integration for proper logout flow
+- Add confirmation modal before logout action
+- Update logout method to use use case instead of direct storage clearing
+- Add proper styling for logout button with hover effects
+- Include FontAwesome icon for better UX
+- Handle success and error cases in logout process
+- Clean up user session data (token and user) on successful logout
+- Redirect to sign-in page after logout
 
-## Section Reset Functionality
-- Move section reset button from bottom of grid to section tabs for better UX
-- Add reset icon that only appears when section has selected data
-- Implement click event prevention to avoid tab switching when clicking reset
-- Add tooltip for better accessibility ("Réinitialiser cette section")
-
-## Visual Enhancements
-- Improve section tabs layout with flexbox and proper spacing
-- Add visual indicators for sections with selected data
-- Enhance button styling with proper hover states and transitions
-- Implement responsive design improvements for better mobile experience
-
-## Code Structure
-- Refactor HTML structure for better semantic organization
-- Add CSS classes for better maintainability and styling control
-- Improve component structure with proper event handling
-- Remove redundant section header elements
-
-## Technical Details
-- Add section-tab-btn class for better styling control
-- Implement reset-section-icon with proper hover effects
-- Add transition animations for smooth user interactions
-- Improve accessibility with proper ARIA labels and tooltips
-
-## Previous Improvements (from earlier sessions)
-- Implement competences API integration with repository/use case pattern
-- Add skeleton loaders for competences and career sections
-- Implement modal confirmation with API call integration
-- Add dynamic evaluation sheet titles based on URL parameters
-- Create generic dateFr pipe for DD-MM-YYYY date formatting
-- Implement career section data mapping from flat array to questions/answers structure
-- Add debug logs for data flow verification
-- Implement TypeScript error resolution with type assertions
-- Add "Réinitialiser la section" button functionality
-- Improve objective table UI with better font sizes, weights, and radio button styling
-- Implement conditional display of "Récupérer les données" button based on auto-evaluation mode
-- Add spinner states for modal confirm buttons during API calls
-- Implement proper error handling and success notifications
-
-## Files Modified
-- src/app/shared/component/my-eia/my-eia.component.html
-- src/app/shared/component/my-eia/my-eia.component.scss
-- src/app/shared/component/my-eia/my-eia.component.ts
-- src/app/shared/pipes/date-fr.pipe.ts (created)
-- Various repository, use case, and model files for competences and career integration
-
-This commit significantly improves the user experience of the EIA evaluation grid by making it more intuitive, visually appealing, and easier to use while maintaining all existing functionality. It also includes comprehensive API integration for competences and career sections with proper error handling and loading states. 
+The logout button now follows the same pattern as the profile component
+and uses the proper authentication use case for consistency. 

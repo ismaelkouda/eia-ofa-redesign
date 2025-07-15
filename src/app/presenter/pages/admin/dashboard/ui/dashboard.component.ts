@@ -11,6 +11,9 @@ import { EiaHistoryComponent } from '../features/eia-history/eia-history.compone
 import { StorageService } from '@core/services/storage.service';
 import { DynamicMenuService } from '@shared/services/dynamic-menu.service';
 import { NavmenuService } from '@shared/services/navmenu.service';
+import { SignOutUseCase } from '@application/use-cases/auth';
+import { AUTH_REPOSITORY } from '@domain/services/auth.token';
+import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
 // Suppression de WindowComponent et WindowNavigationService
 
 function generateUUID() {
@@ -26,7 +29,8 @@ function generateUUID() {
   imports: [CommonModule, DatabookComponent, EiaHistoryComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl }, SignOutUseCase]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   applicationsByCategory: {[key: string]: Application[]} = {};
@@ -87,7 +91,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private storageService: StorageService,
     private cdr: ChangeDetectorRef,
     private dynamicMenuService: DynamicMenuService,
-    private navmenu: NavmenuService // Ajout injection NavmenuService
+    private navmenu: NavmenuService, // Ajout injection NavmenuService
+    private signOutUseCase: SignOutUseCase // Ajout injection SignOutUseCase
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -410,10 +415,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
   confirmLogout(): void {
     this.showLogoutConfirmation = false;
-    this.storageService.clearData().then(() => {
-      this.router.navigate(['/auth/sign-in']);
-    }).catch(() => {
-      this.router.navigate(['/auth/sign-in']);
+    this.signOutUseCase.execute().subscribe({
+      next: async () => {
+        await this.storageService.deleteData('token');
+        await this.storageService.deleteData('user');
+        this.router.navigate(['/auth/sign-in']);
+      },
+      error: () => {
+        this.showLogoutConfirmation = false;
+      },
     });
   }
 }
