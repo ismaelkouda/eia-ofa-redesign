@@ -222,7 +222,8 @@ export class MyEiaComponent implements OnInit {
 
   selectIndicatorScore(indicator: any, score: number | null): void {
     indicator.selectedScore = score;
-    this.calculateResults();
+    // Ne pas calculer automatiquement les résultats - dissociation
+    // Les résultats ne seront calculés qu'à l'enregistrement
   }
   
 
@@ -282,49 +283,329 @@ export class MyEiaComponent implements OnInit {
     }
   
     const totalSelected = category.sections
-      .flatMap((section: any) => section.blocks)
-      .filter((block: any) => block.selectedScore !== null);
+      .flatMap((section: any) => section.indicators)
+      .filter((indicator: any) => indicator.selectedScore !== null);
   
-    const scored = totalSelected.reduce((sum: number, block: any) => sum + (block.selectedScore || 0), 0);
+    const scored = totalSelected.reduce((sum: number, indicator: any) => sum + (indicator.selectedScore || 0), 0);
     const maxScore = totalSelected.length * 150;
   
     return `${scored} / ${maxScore || 150}`;
+  }
+
+  // Méthode pour obtenir le score de la catégorie basé sur les données API
+  getCategoryScoreFromApi(category: any): string {
+    if (category?.category_result && category?.category_max_score) {
+      return `${category.category_result} / ${category.category_max_score}`;
+    }
+    return this.getCategoryScoreDisplay(category);
+  }
+
+  // Méthode pour obtenir le score avec le nombre de rubriques évaluées
+  getCategoryScoreWithRubriques(category: any): string {
+    const evaluatedCount = this.getEvaluatedIndicatorsCount(category);
+    
+    if (category?.category_result && category?.category_max_score) {
+      // Si on a les données API, utiliser note / nbre
+      return `${category.category_result} / ${evaluatedCount}`;
+    }
+    
+    // Sinon calculer localement
+    const scored = this.getCategoryScored(category);
+    return `${scored} / ${evaluatedCount}`;
+  }
+
+  // Méthode pour calculer le score total de la catégorie
+  getCategoryScored(category: any): number {
+    if (!category?.sections || !Array.isArray(category.sections)) {
+      return 0;
+    }
+    
+    return category.sections.reduce((total: number, section: any) => {
+      return total + (section.indicators || []).reduce((sectionTotal: number, indicator: any) => {
+        // S'assurer que selectedScore est un nombre
+        const score = indicator.selectedScore;
+        if (score === null || score === undefined) {
+          return sectionTotal;
+        }
+        return sectionTotal + parseFloat(score.toString());
+      }, 0);
+    }, 0);
+  }
+
+  // Méthode pour calculer le score maximum de la catégorie
+  getCategoryMaxScore(category: any): number {
+    if (!category?.sections || !Array.isArray(category.sections)) {
+      return 0;
+    }
+    
+    return category.sections.reduce((total: number, section: any) => {
+      return total + (section.indicators || []).reduce((sectionTotal: number, indicator: any) => {
+        return sectionTotal + 150; // Score maximum par indicateur
+      }, 0);
+    }, 0);
+  }
+
+  // Méthode pour calculer le score global total
+  getGlobalScored(): number {
+    if (!this.evaluation?.categories || !Array.isArray(this.evaluation.categories)) {
+      return 0;
+    }
+    
+    return this.evaluation.categories.reduce((total: number, category: any) => {
+      return total + this.getCategoryScored(category);
+    }, 0);
+  }
+
+  // Méthode pour calculer le score global maximum
+  getGlobalMaxScore(): number {
+    if (!this.evaluation?.categories || !Array.isArray(this.evaluation.categories)) {
+      return 0;
+    }
+    
+    return this.evaluation.categories.reduce((total: number, category: any) => {
+      return total + this.getCategoryMaxScore(category);
+    }, 0);
+  }
+
+  // Méthode pour calculer le nombre total de rubriques évaluées
+  getTotalEvaluatedIndicatorsCount(): number {
+    if (!this.evaluation?.categories || !Array.isArray(this.evaluation.categories)) {
+      return 0;
+    }
+    
+    return this.evaluation.categories.reduce((total: number, category: any) => {
+      return total + this.getEvaluatedIndicatorsCount(category);
+    }, 0);
+  }
+
+  // Méthode pour calculer le score de la section actuelle
+  getCurrentSectionScored(): number {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    
+    if (!section?.indicators || !Array.isArray(section.indicators)) {
+      return 0;
+    }
+    
+    return section.indicators.reduce((total: number, indicator: any) => {
+      const score = indicator.selectedScore;
+      if (score === null || score === undefined) {
+        return total;
+      }
+      return total + parseFloat(score.toString());
+    }, 0);
+  }
+
+  // Méthode pour calculer le score maximum de la section actuelle
+  getCurrentSectionMaxScore(): number {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    
+    if (!section?.indicators || !Array.isArray(section.indicators)) {
+      return 0;
+    }
+    
+    return section.indicators.length * 150; // 150 points par indicateur
+  }
+
+  // Méthode pour obtenir le nombre d'indicateurs évalués dans la section actuelle
+  getCurrentSectionEvaluatedCount(): number {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    
+    if (!section?.indicators || !Array.isArray(section.indicators)) {
+      return 0;
+    }
+    
+    return section.indicators.filter((indicator: any) => 
+      indicator.selectedScore !== null && indicator.selectedScore !== undefined
+    ).length;
+  }
+
+  // Méthode pour obtenir le score de la section actuelle avec le nombre de rubriques évaluées
+  getCurrentSectionScoreWithRubriques(): string {
+    const evaluatedCount = this.getCurrentSectionEvaluatedCount();
+    
+    // Si on a les données API pour cette section, les utiliser
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    
+    if (section?.result?.note) {
+      return `${section.result.note} / ${evaluatedCount}`;
+    }
+    
+    // Sinon calculer localement
+    const scored = this.getCurrentSectionScored();
+    return `${scored} / ${evaluatedCount}`;
+  }
+
+  // Méthode pour obtenir l'appréciation de la section actuelle
+  getCurrentSectionAppreciation(): string {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    
+    // Si on a une appréciation de l'API, l'utiliser (après enregistrement)
+    if (section?.appreciation) {
+      return section.appreciation;
+    }
+    
+    // Sinon afficher "Pas évalué" (avant enregistrement)
+    return 'Pas évalué';
+  }
+
+  // Méthode pour obtenir le titre raccourci de la section actuelle
+  getCurrentSectionShortTitle(): string {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    
+    if (!section?.title) {
+      return 'N/A';
+    }
+    
+    // Raccourcir les titres longs
+    switch (section.title.toUpperCase()) {
+      case 'QUALITE, SECURITE, SIES ET ENVIRONNEMENT':
+        return 'QSSE';
+      case 'MAITRISE DU POSTE':
+        return 'MAITRISE DU POSTE';
+      case 'COMPETITIVITE':
+        return 'COMPETITIVITE';
+      default:
+        return section.title;
+    }
+  }
+
+  // Méthode pour obtenir l'appréciation de la catégorie basée sur les données API
+  getCategoryAppreciationFromApi(category: any): string {
+    // Si on a une appréciation de l'API, l'utiliser (après enregistrement)
+    if (category?.appreciation) {
+      return category.appreciation;
+    }
+    // Sinon afficher "Pas évalué" (avant enregistrement)
+    return 'Pas évalué';
+  }
+
+  // Méthode pour obtenir le score global basé sur les données API
+  getGlobalScoreFromApi(): string {
+    if (this.evaluation?.globalScored && this.evaluation?.globalMaxScore) {
+      return `${this.evaluation.globalScored} / ${this.evaluation.globalMaxScore}`;
+    }
+    return `${this.evaluation?.globalScored || 0} / ${this.evaluation?.globalMaxScore || 0}`;
+  }
+
+  // Méthode pour obtenir le score global avec le nombre total de rubriques évaluées
+  getGlobalScoreWithRubriques(): string {
+    const totalEvaluated = this.evaluation?.categories?.reduce((total: number, category: any) => {
+      return total + this.getEvaluatedIndicatorsCount(category);
+    }, 0) || 0;
+    
+    if (this.evaluation?.globalScored) {
+      return `${this.evaluation.globalScored} / ${totalEvaluated}`;
+    }
+    
+    // Sinon calculer localement
+    const globalScored = this.getGlobalScored();
+    return `${globalScored} / ${totalEvaluated}`;
+  }
+
+  // Méthode pour obtenir l'appréciation globale basée sur les données API
+  getGlobalAppreciationFromApi(): string {
+    // Si on a une appréciation globale de l'API, l'utiliser (après enregistrement)
+    if (this.evaluation?.globalAppreciation) {
+      return this.evaluation.globalAppreciation;
+    }
+    // Sinon afficher "Pas évalué" (avant enregistrement)
+    return 'Pas évalué';
+  }
+
+  // Méthode pour calculer le nombre de rubriques évaluées
+  getEvaluatedIndicatorsCount(category: any): number {
+    if (!category?.sections || !Array.isArray(category.sections)) {
+      return 0;
+    }
+    
+    return category.sections.reduce((total: number, section: any) => {
+      return total + (section.indicators || []).filter((indicator: any) => 
+        indicator.selectedScore !== null && indicator.selectedScore !== undefined
+      ).length;
+    }, 0);
+  }
+
+  // Méthode pour calculer le nombre total de rubriques
+  getTotalIndicatorsCount(category: any): number {
+    if (!category?.sections || !Array.isArray(category.sections)) {
+      return 0;
+    }
+    
+    return category.sections.reduce((total: number, section: any) => {
+      return total + (section.indicators || []).length;
+    }, 0);
   }
   
 
   getAppreciation(result: number | null, max: number | null): string {
     if (result === null || max === null || max === 0) {
-      return 'Non évalué';
+      return 'Pas évalué';
     }
     
-    const pourcentage = (result / max) * 100;
-  
-    if (pourcentage >= 85) {
+    // Calculer la moyenne (score par rubrique évaluée)
+    const moyenne = result / max;
+    
+    // Logique du backend selon les plages de scores
+    if (moyenne >= 125.00 && moyenne <= 151.00) {
       return 'Exceptionnelle';
-    } else if (pourcentage >= 70) {
+    } else if (moyenne >= 110.00 && moyenne <= 125.00) {
       return 'Significative';
-    } else if (pourcentage >= 50) {
-      return 'Normale / Conforme';
-    } else {
+    } else if (moyenne >= 95.00 && moyenne <= 110.00) {
+      return 'Normale';
+    } else if (moyenne >= 0.00 && moyenne <= 95.00) {
       return 'Insuffisante';
+    } else {
+      return 'Pas évalué';
     }
   }
   
 
-  getAppreciationBadgeClass(result: number, max: number): string {
+  getAppreciationBadgeClass(result: number, max: number, appreciation?: string): string {
+    // Si l'appréciation est "Pas évalué", utiliser une classe spéciale
+    if (appreciation === 'Pas évalué') {
+      return 'badge-non-evaluee';
+    }
+    
+    // Si on a une appréciation spécifique, déterminer la classe selon l'appréciation
+    if (appreciation) {
+      switch (appreciation.toLowerCase()) {
+        case 'exceptionnelle':
+          return 'badge-exceptionnelle';
+        case 'significative':
+          return 'badge-significative';
+        case 'normale':
+        case 'normale / conforme':
+          return 'badge-normale';
+        case 'insuffisante':
+          return 'badge-insuffisante';
+        default:
+          break;
+      }
+    }
+    
+    // Sinon calculer selon la logique du backend
     if (result === null || max === null || max === 0) {
       return 'badge-insuffisante';
     }
-    const percentage = (result / max) * 100;
-  
-    if (percentage >= 85) {
+    
+    const moyenne = result / max;
+    
+    if (moyenne >= 125.00 && moyenne <= 151.00) {
       return 'badge-exceptionnelle';
-    } else if (percentage >= 70) {
+    } else if (moyenne >= 110.00 && moyenne <= 125.00) {
       return 'badge-significative';
-    } else if (percentage >= 50) {
+    } else if (moyenne >= 95.00 && moyenne <= 110.00) {
       return 'badge-normale';
-    } else {
+    } else if (moyenne >= 0.00 && moyenne <= 95.00) {
       return 'badge-insuffisante';
+    } else {
+      return 'badge-non-evaluee';
     }
   }
 
@@ -515,7 +796,7 @@ export class MyEiaComponent implements OnInit {
       return;
     }
 
-    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
+    const eiaNumber = this.userEiaNumber;
     const evaluationType = this.isAutoEvaluation ? 'submitted' : 'normal';
     
     const payload: CareerEvaluationPayload = {
@@ -550,7 +831,7 @@ export class MyEiaComponent implements OnInit {
       return;
     }
 
-    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
+    const eiaNumber = this.userEiaNumber;
     const evaluationType = this.isAutoEvaluation ? 'submitted' : 'normal';
     
     const payload: CompetenceEvaluationPayload = {
@@ -719,11 +1000,23 @@ export class MyEiaComponent implements OnInit {
         this.notificationService.success('Section sauvegardée avec succès !');
         this.isSavingSection = false;
         if (modalRef) modalRef.close();
+        // Rafraîchir les données après sauvegarde
+        this.refreshEvaluationData();
       },
       error: () => {
         this.isSavingSection = false;
         if (modalRef) modalRef.componentInstance.isLoading = false;
       }
     });
+  }
+
+  // Méthode pour rafraîchir les données d'évaluation après sauvegarde
+  private refreshEvaluationData(): void {
+    const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
+    if (this.userEiaNumber) {
+      this.apiVariations.getEvaluationSheet(this.userEiaNumber, typeSheet).subscribe(response => {
+        this.evaluation = this.mapEvaluationApiResponse(response.data);
+      });
+    }
   }
 }

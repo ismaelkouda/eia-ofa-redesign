@@ -102,10 +102,8 @@ export class AutoEvaluationEiaFinalComponent implements OnInit, OnDestroy {
         
         this.isLoading = false;
         this.isDataLoading = false;
-        console.log('Data loaded successfully for Final Campaign auto-evaluation, evaluations count:', this.evaluations.length);
       },
       error: (error) => {
-        console.error('Erreur API EIA Finale auto-evaluation:', error);
         this.notificationService.error('Erreur lors du chargement des données EIA Finale auto-evaluation');
         this.evaluations = [];
         this.selectedEvaluation = null;

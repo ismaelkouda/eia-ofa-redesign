@@ -170,6 +170,14 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
+.indicators-count {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
 .badge-exceptionnelle {
   background-color: #3b82f6;
 }
@@ -184,6 +192,11 @@
 
 .badge-insuffisante {
   background-color: #ef4444;
+}
+
+.badge-non-evaluee {
+  background-color: #6b7280;
+  color: #ffffff;
 }
 
 @keyframes popIn {

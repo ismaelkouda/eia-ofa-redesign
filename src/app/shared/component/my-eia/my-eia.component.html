@@ -109,7 +109,7 @@
                             name="indicator-{{ indicator.indicatorId }}"
                             [value]="level.score"
                             [checked]="indicator.selectedScore == level.score"
-                            (click)="$event.stopPropagation()"
+                            (click)="selectIndicatorScore(indicator, level.score); $event.stopPropagation()"
                           />
                         </td>
                         @if (levelIdx === 0) {
@@ -173,40 +173,38 @@
           } @else {
             <div class="results">
               <div>
-                Résultat de {{ evaluation?.categories?.[selectedCategoryIndex]?.title || 'N/A' }} :
+                Résultat de {{ getCurrentSectionShortTitle() }} :
                 <strong>
-                  {{ evaluation?.categories?.[selectedCategoryIndex]?.category_result || 0 }}/
-                  {{ evaluation?.categories?.[selectedCategoryIndex]?.category_max_score || 0 }}
+                  {{ getCurrentSectionScoreWithRubriques() }}
                 </strong>
                 <span
                   class="appreciation-badge"
                   [ngClass]="getAppreciationBadgeClass(
-                    evaluation?.categories?.[selectedCategoryIndex]?.category_result || 0,
-                    evaluation?.categories?.[selectedCategoryIndex]?.category_max_score || 0
+                    getCurrentSectionScored(),
+                    getCurrentSectionEvaluatedCount(),
+                    getCurrentSectionAppreciation()
                   )"
                 >
-                  {{ getAppreciation(
-                    evaluation?.categories?.[selectedCategoryIndex]?.category_result || 0,
-                    evaluation?.categories?.[selectedCategoryIndex]?.category_max_score || 0
-                  ) }}
+                  {{ getCurrentSectionAppreciation() }}
+                </span>
+                <span class="indicators-count">
+                  ({{ getCurrentSectionEvaluatedCount() }}/{{ evaluation?.categories?.[selectedCategoryIndex]?.sections?.[selectedSectionIndex]?.indicators?.length || 0 }} rubriques)
                 </span>
               </div>
               <div>
                 Résultat Global :
                 <strong>
-                  {{ evaluation?.globalScored || 0 }}/{{ evaluation?.globalMaxScore || 0 }}
+                  {{ getGlobalScoreWithRubriques() }}
                 </strong>
                 <span
                   class="appreciation-badge"
                   [ngClass]="getAppreciationBadgeClass(
-                    evaluation?.globalScored || 0,
-                    evaluation?.globalMaxScore || 0
+                    getGlobalScored(),
+                    getTotalEvaluatedIndicatorsCount(),
+                    getGlobalAppreciationFromApi()
                   )"
                 >
-                  {{ getAppreciation(
-                    evaluation?.globalScored || 0,
-                    evaluation?.globalMaxScore || 0
-                  ) }}
+                  {{ getGlobalAppreciationFromApi() }}
                 </span>
               </div>
             </div>
@@ -215,7 +213,6 @@
                 <i class="pi" [ngClass]="isSavingSection ? 'pi-spin pi-spinner' : 'pi-save'"></i>
                 {{ isSavingSection ? 'Sauvegarde...' : 'Enregistrer' }}
               </button>
-              <button class="recalculate-button" (click)="calculateResults()">Recalculer</button>
             </div>
           }
         </div>

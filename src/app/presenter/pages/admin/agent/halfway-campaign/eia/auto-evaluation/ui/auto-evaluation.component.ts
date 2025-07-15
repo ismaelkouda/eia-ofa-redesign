@@ -74,9 +74,7 @@ export class AutoEvaluationEiaComponent implements OnInit, OnDestroy {
     this.selectedEvaluation = null;
   }
 
-  private loadData() {
-    console.log('loadData method called for Halfway Campaign auto-evaluation');
-    
+  private loadData() {    
     // Éviter les appels multiples
     if (this.isDataLoading) {
       console.log('Data already loading, skipping...');

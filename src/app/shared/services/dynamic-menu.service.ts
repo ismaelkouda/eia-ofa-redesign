@@ -63,20 +63,17 @@ export class DynamicMenuService {
       
       // Garder le module correspondant
       if (item.title === mapping.menuTitle) {
-        console.log('DynamicMenuService: Garde le module:', item.title);
         return true;
       }
       
       // Garder le tableau de bord pour la navigation
       if (item.title === 'Tableau de bord') {
-        console.log('DynamicMenuService: Garde le tableau de bord');
         return true;
       }
       
       return false;
     });
 
-    console.log('DynamicMenuService: Menu filtré:', filteredMenu);
     this.currentModuleMenu.next(filteredMenu);
   }
 
