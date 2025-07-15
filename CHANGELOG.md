@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.98](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.97...dev.0.0.98) (2025-07-15)
+
+
+### Bug Fixes
+
+* align PDF export data mapping with HTML template and improve agent info layout ([41a20d1](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/41a20d17717bb754ff0fff75803fc7fe5751d66b))
+
 ### [0.0.97](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.96...dev.0.0.97) (2025-07-15)
 
 
