@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.95](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.94...dev.0.0.95) (2025-07-15)
+
+
+### Features
+
+* **dashboard:** add logout button to navbar header ([25dd686](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/25dd686aab87e47d828ab0b0ad4d0a615488a4f7))
+* implement dynamic filtering system across all campaign views ([b1710a7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/b1710a792d325ed7ba43c660f62bd6072e5604ac))
+
 ### [0.0.94](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.93...dev.0.0.94) (2025-07-14)
 
 
