@@ -15,3 +15,40 @@ input {
     height: 50px;
     margin: 0;
 }
+
+// Styles pour le dropdown - respecter la grille Bootstrap
+::ng-deep .p-dropdown {
+    width: 100% !important;
+    
+    .p-dropdown-label {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+}
+
+::ng-deep .p-dropdown-panel {
+    min-width: 300px !important;
+    max-width: 500px !important;
+    
+    .p-dropdown-items {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .p-dropdown-item {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 8px 12px;
+    }
+}
+
+// Style pour le texte tronqué
+.text-truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}

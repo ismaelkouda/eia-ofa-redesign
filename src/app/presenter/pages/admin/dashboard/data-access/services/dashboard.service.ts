@@ -39,6 +39,14 @@ export class ApplicationService {
       profiles: ['agent', 'vch']
     },
     { 
+      id: 'api-eval-mi-parcours',
+      name: 'API Mi-Parcours', 
+      icon: 'assets/icons/api-evaluation-mi.svg',
+      description: 'Évaluations API mi-parcours',
+      category: 'Exercice',
+      profiles: ['agent', 'vch']
+    },
+    { 
       id: 'eia-annuelle', 
       name: 'EIA Annuelle', 
       icon: 'assets/icons/eia-annuelle.svg',
@@ -47,16 +55,8 @@ export class ApplicationService {
       profiles: ['agent', 'vch']
     },
     { 
-      id: 'api-eval-mi-parcours',
-      name: 'API Evaluation Mi-Parcours', 
-      icon: 'assets/icons/api-evaluation-mi.svg',
-      description: 'Évaluations API mi-parcours',
-      category: 'Exercice',
-      profiles: ['agent', 'vch']
-    },
-    { 
       id: 'api-eval-annuelle', 
-      name: 'API Evaluation Annuelle', 
+      name: 'API Annuelle', 
       icon: 'assets/icons/api-evaluation-annuelle.svg',
       description: 'Évaluations API annuelles',
       category: 'Exercice',

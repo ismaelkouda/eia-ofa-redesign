@@ -3,6 +3,6 @@ import { SkillLevel, EvaluationSkill, CompetenceEvaluationPayload } from '@domai
 
 export interface CompetencesRepository {
   getSkillLevels(): Observable<SkillLevel[]>;
-  getEvaluationSkills(employeeId: string, typeSheet: string): Observable<EvaluationSkill[]>;
+  getEvaluationSkills(eiaNumber: string, typeSheet: string): Observable<EvaluationSkill[]>;
   saveEvaluationSkills(payload: CompetenceEvaluationPayload): Observable<any>;
 } 

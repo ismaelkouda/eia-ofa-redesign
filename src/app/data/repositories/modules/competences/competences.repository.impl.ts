@@ -20,9 +20,9 @@ export class CompetencesRepositoryImpl implements CompetencesRepository {
     );
   }
 
-  getEvaluationSkills(employeeId: string, typeSheet: string): Observable<EvaluationSkill[]> {
+  getEvaluationSkills(eiaNumber: string, typeSheet: string): Observable<EvaluationSkill[]> {
     const url = `${this.baseUrl}${CompetencesEndpoints.GET_EVALUATION_SKILLS
-      .replace('{employeeId}', employeeId)
+      .replace('{employeeId}', eiaNumber)
       .replace('{typeSheet}', typeSheet)}`;
     return this.http.get<any>(url).pipe(
       map(response => response?.data || [])

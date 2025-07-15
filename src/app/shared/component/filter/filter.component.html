@@ -1,0 +1,102 @@
+<div class="filter-container">
+  <div class="filter-header">
+    <h5 class="filter-title">
+      <i class="pi pi-filter"></i>
+      Filtres
+    </h5>
+    <button 
+      *ngIf="hasActiveFilters()"
+      pButton 
+      type="button" 
+      label="Effacer" 
+      icon="pi pi-times" 
+      class="p-button-text p-button-sm"
+      (click)="clearFilters()">
+    </button>
+  </div>
+
+  <div class="filter-content" [class.loading]="isLoading">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label for="classification">Classification</label>
+        <p-dropdown
+          id="classification"
+          [options]="classificationOptions"
+          [(ngModel)]="selectedClassification"
+          placeholder="Sélectionner une classification"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          (onChange)="onClassificationChange()">
+        </p-dropdown>
+      </div>
+
+      <div class="filter-group">
+        <label for="category">Catégorie</label>
+        <p-dropdown
+          id="category"
+          [options]="categoryOptions"
+          [(ngModel)]="selectedCategory"
+          placeholder="Sélectionner une catégorie"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          [disabled]="!selectedClassification"
+          (onChange)="onCategoryChange()">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-group">
+        <label for="position">Poste</label>
+        <p-dropdown
+          id="position"
+          [options]="positionOptions"
+          [(ngModel)]="selectedPosition"
+          placeholder="Sélectionner un poste"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          (onChange)="onPositionChange()">
+        </p-dropdown>
+      </div>
+
+      <div class="filter-group">
+        <label for="structure">Structure</label>
+        <p-dropdown
+          id="structure"
+          [options]="structureOptions"
+          [(ngModel)]="selectedStructure"
+          placeholder="Sélectionner une structure"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          (onChange)="onStructureChange()">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-group full-width">
+        <label for="search">Recherche</label>
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input
+            id="search"
+            pInputText
+            type="text"
+            [(ngModel)]="searchTerm"
+            placeholder="Rechercher..."
+            (input)="onSearchChange()">
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <i class="pi pi-spin pi-spinner"></i>
+    <span>Chargement des filtres...</span>
+  </div>
+</div> 

@@ -179,7 +179,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           },
           {
             id: 'api-eval-mi-parcours',
-            name: 'API Evaluation Mi-Parcours',
+            name: 'API Mi-Parcours',
             icon: 'assets/icons/api-evaluation-mi.svg',
             description: 'Évaluations API mi-parcours',
             category: 'Exercice',
@@ -187,7 +187,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           },
           {
             id: 'api-eval-annuelle',
-            name: 'API Evaluation Annuelle',
+            name: 'API Annuelle',
             icon: 'assets/icons/api-evaluation-annuelle.svg',
             description: 'Évaluations API annuelles',
             category: 'Exercice',

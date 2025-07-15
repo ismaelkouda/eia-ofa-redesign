@@ -34,10 +34,10 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   loadGlobalSynthese() {
     this.isLoadingSynthese = true;
-    const employeeId = this.evaluation?.agent?.employeeId || this.evaluation?.agent?.id || this.evaluation?.agent?.matricule;
-    const typeSheet = 'submitted'; // ou 'normal' selon le contexte
-    if (employeeId) {
-      this.apiVariationsUseCases.getGlobalSynthese(employeeId, typeSheet).subscribe({
+    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber;
+    const typeSheet = 'submitted';
+    if (eiaNumber) {
+      this.apiVariationsUseCases.getGlobalSynthese(eiaNumber, typeSheet).subscribe({
         next: (data) => {
           this.syntheseData = data;
           this.isLoadingSynthese = false;

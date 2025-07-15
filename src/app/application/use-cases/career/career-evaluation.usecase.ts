@@ -10,8 +10,8 @@ export class CareerEvaluationUseCase {
     @Inject(CAREER_REPOSITORY) private careerRepository: CareerRepository
   ) {}
 
-  getCareerEvaluation(employeeId: string, typeSheet: string): Observable<Career> {
-    return this.careerRepository.getCareerEvaluation(employeeId, typeSheet);
+  getCareerEvaluation(eiaNumber: string, typeSheet: string): Observable<Career> {
+    return this.careerRepository.getCareerEvaluation(eiaNumber, typeSheet);
   }
 
   saveCareerEvaluation(payload: CareerEvaluationPayload): Observable<any> {

@@ -20,6 +20,10 @@ import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/a
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
 import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
+import { FilterDataService } from '@shared/services/filter-data.service';
+import { CampaignSettingsUseCases } from '@application/use-cases/modules/campaign-settings/campaign-settings.usecases';
+import { CAMPAIGN_SETTINGS_REPOSITORY } from '@core/tokens/modules/campaign-settings/campaign-settings-repository.token';
+import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campaign-settings/campaign-settings.repository.impl';
 
 @Component({
   selector: 'app-employee-halfway-eia',
@@ -38,6 +42,9 @@ import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    CampaignSettingsUseCases,
+    { provide: CAMPAIGN_SETTINGS_REPOSITORY, useClass: CampaignSettingsRepositoryImpl },
+    FilterDataService,
   ],
   templateUrl: './employee-halfway.component.html',
   styleUrl: './employee-halfway.component.scss',
@@ -82,6 +89,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   showCalendarModal = false;
   isLoadingObjectives = false;
   isLoadingStatistics = true;
+  isLoadingFilters = true;
   selectedEvaluation: any = null;
 
   constructor(
@@ -91,6 +99,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
     private notificationService: NotificationService,
+    private filterDataService: FilterDataService,
   ) {
     this.title.setTitle(
       'EIA Mi-Parcours - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
@@ -117,6 +126,10 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
           this.statisticsCards = [];
           this.isLoadingStatistics = true;
           this.isLoadingObjectives = false;
+          this.isLoadingFilters = true;
+          
+          // Recharger les données de filtres dynamiques
+          this.loadDynamicFilterData();
           
           // Charger les nouvelles données
           this.loadObjectivesByCategory();
@@ -132,7 +145,55 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.filterItems = this.initFilterItems();
+    
+    // Charger les données de filtres dynamiques
+    this.loadDynamicFilterData();
+    
     this.loadObjectivesByCategory();
+  }
+
+  private loadDynamicFilterData(): void {
+    console.log('Chargement des données de filtres dynamiques...');
+    this.isLoadingFilters = true;
+    
+    this.filterDataService.initFilterItems().subscribe({
+      next: (filterData) => {
+        console.log('Données de filtres chargées:', filterData);
+        // Mettre à jour les données de filtres avec les données dynamiques
+        this.updateFilterData();
+        this.isLoadingFilters = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des données de filtres:', error);
+        this.isLoadingFilters = false;
+      }
+    });
+  }
+
+  private updateFilterData(): void {
+    // Mettre à jour les données de structure
+    this.filterDataService.getStructureOptions().subscribe(structures => {
+      const structureFilter = this.filterItems.find(item => item.labelText === 'Structure');
+      if (structureFilter) {
+        structureFilter.data = structures;
+      }
+    });
+
+    // Mettre à jour les données de classification
+    this.filterDataService.getClassificationOptions().subscribe(classifications => {
+      const classificationFilter = this.filterItems.find(item => item.labelText === 'Classification');
+      if (classificationFilter) {
+        classificationFilter.data = classifications;
+      }
+    });
+
+    // Mettre à jour les données de poste
+    this.filterDataService.getPositionOptions().subscribe(positions => {
+      const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
+      if (positionFilter) {
+        positionFilter.data = positions;
+      }
+    });
   }
 
   loadObjectivesByCategory(): void {
@@ -150,21 +211,67 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
 
     const currentPage = this.data.currentPage || 1;
 
+    // Récupérer les valeurs des filtres
+    const structureFilter = this.filterItems.find(item => item.labelText === 'Structure');
+    const classificationFilter = this.filterItems.find(item => item.labelText === 'Classification');
+    const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
+    const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
+
+    console.log('Filtres trouvés:', {
+      structureFilter,
+      classificationFilter,
+      categoryFilter,
+      positionFilter
+    });
+
+    // Extraire les codes des filtres
+    const organizationalEntityCode = this.extractFilterValue(structureFilter?.value);
+    const classificationCode = this.extractFilterValue(classificationFilter?.value);
+    const categoryCode = this.extractFilterValue(categoryFilter?.value);
+    const positionCode = this.extractFilterValue(positionFilter?.value);
+
+    console.log('Paramètres de filtres extraits:', {
+      organizationalEntityCode,
+      classificationCode,
+      categoryCode,
+      positionCode
+    });
+
     switch (this.type) {
       case 'me':
-        request$ = this.apiVariations.getAllN1(currentPage);
+        request$ = this.apiVariations.getAllN1(currentPage, {
+          classificationCode,
+          categoryCode,
+          positionCode,
+          organizationalEntityCode
+        });
         break;
       case 'n1':
         console.log('Calling EIA N1 API');
-        request$ = this.apiVariations.getEiaN1(currentPage);
+        request$ = this.apiVariations.getEiaN1(currentPage, {
+          classificationCode,
+          categoryCode,
+          positionCode,
+          organizationalEntityCode
+        });
         break;
       case 'n2':
         console.log('Calling EIA N2 API');
-        request$ = this.apiVariations.getEiaN2(currentPage);
+        request$ = this.apiVariations.getEiaN2(currentPage, {
+          classificationCode,
+          categoryCode,
+          positionCode,
+          organizationalEntityCode
+        });
         break;
       case 'all-my-collaborators':
         console.log('Calling EIA All Collaborators API');
-        request$ = this.apiVariations.getEiaAllCollaborators(currentPage);
+        request$ = this.apiVariations.getEiaAllCollaborators(currentPage, {
+          classificationCode,
+          categoryCode,
+          positionCode,
+          organizationalEntityCode
+        });
         break;
       default:
         this.isLoadingObjectives = false;
@@ -258,7 +365,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         type: 'dropdown' as const,
         labelText: 'Structure',
         placeholder: 'Sélectionner',
-        data: ['DRHA', 'FORM', 'PGCH'].map((value) => ({ label: value, value })),
+        data: [],
         value: null,
         optionFilterLabel: 'label',
       },
@@ -267,16 +374,17 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         type: 'dropdown' as const,
         labelText: 'Classification',
         placeholder: 'Sélectionner',
-        data: ['IC', 'AM'].map((value) => ({ label: value, value })),
+        data: [],
         value: null,
         optionFilterLabel: 'label',
+        callbackFunction: (value: any) => this.onClassificationChange(value),
       },
       {
         col: 2,
         type: 'dropdown' as const,
         labelText: 'Catégorie',
         placeholder: 'Sélectionner',
-        data: ['13C', '15C', '16A'].map((value) => ({ label: value, value })),
+        data: [],
         value: null,
         optionFilterLabel: 'label',
       },
@@ -285,10 +393,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         type: 'dropdown' as const,
         labelText: 'Poste',
         placeholder: 'Sélectionner',
-        data: ['DETACHE SMB SIEGE', 'RESPONSABLE FORMATION'].map((value) => ({
-          label: value,
-          value,
-        })),
+        data: [],
         value: null,
         optionFilterLabel: 'label',
       },
@@ -309,11 +414,76 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     this.searchTerm = term;
   }
 
-  onFilter() {}
+  onFilter() {
+    console.log('Filtres appliqués, rechargement des données...');
+    this.data.currentPage = 1; // Retour à la première page
+    this.loadObjectivesByCategory();
+  }
+
+  onClassificationChange(classificationValue: any): void {
+    console.log('Classification sélectionnée:', classificationValue);
+    
+    // Extraire le code de classification (peut être un objet ou une chaîne)
+    let classificationCode: string;
+    if (typeof classificationValue === 'object' && classificationValue !== null) {
+      classificationCode = classificationValue.value;
+    } else {
+      classificationCode = classificationValue;
+    }
+    
+    console.log('Code de classification extrait:', classificationCode);
+    
+    const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
+    if (!categoryFilter) return;
+    
+    if (!classificationCode) {
+      // Si aucune classification n'est sélectionnée, vider les catégories
+      categoryFilter.data = [];
+      categoryFilter.value = null;
+      return;
+    }
+    
+    console.log('Appel API pour les catégories de:', classificationCode);
+    // Mettre à jour les catégories selon la classification sélectionnée
+    this.filterDataService.getCategoryOptions(classificationCode).subscribe({
+      next: (categories) => {
+        console.log('Catégories reçues de l\'API:', categories);
+        if (categoryFilter) {
+          categoryFilter.data = categories;
+          categoryFilter.value = null; // Réinitialiser la sélection
+          console.log('Category filter après mise à jour:', categoryFilter);
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des catégories:', error);
+      }
+    });
+  }
 
   onCurrentPageChanged(page: number): void {
     this.data.currentPage = page;
     this.loadObjectivesByCategory();
+  }
+
+  private extractFilterValue(value: any): string {
+    if (!value) return '';
+    
+    // Si c'est un objet avec une propriété 'value'
+    if (typeof value === 'object' && value.value !== undefined) {
+      return value.value;
+    }
+    
+    // Si c'est une chaîne directement
+    if (typeof value === 'string') {
+      return value;
+    }
+    
+    // Si c'est un objet avec une propriété 'code'
+    if (typeof value === 'object' && value.code !== undefined) {
+      return value.code;
+    }
+    
+    return '';
   }
 
   private initActionButtons() {

@@ -22,7 +22,9 @@ import { filter } from 'rxjs/operators';
   standalone: true,
   imports: [
     CommonModule,
-    TranslateModule, TableComponent, MyEiaComponent
+    TranslateModule, 
+    TableComponent, 
+    MyEiaComponent
   ],
   providers: [
     ApiVariationsUseCases,
@@ -82,6 +84,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     console.log('MeHalfwayEiaComponent ngOnInit called');
+    
     this.loadData();
     
     // Écouter les changements de route pour recharger les données

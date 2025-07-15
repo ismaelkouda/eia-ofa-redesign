@@ -13,9 +13,9 @@ export class CareerRepositoryImpl implements CareerRepository {
     @Inject(API_BASE_URL) private baseUrl: string
   ) {}
 
-  getCareerEvaluation(employeeId: string, typeSheet: string): Observable<Career> {
+  getCareerEvaluation(eiaNumber: string, typeSheet: string): Observable<Career> {
     const url = `${this.baseUrl}${CareerEndpoints.GET_CAREER_EVALUATION
-      .replace('{employeeId}', employeeId)
+      .replace('{employeeId}', eiaNumber)
       .replace('{typeSheet}', typeSheet)}`;
     return this.http.get<Career>(url);
   }

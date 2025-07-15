@@ -19,8 +19,8 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getAll(data);
   }
 
-  getAllN1(page: number): Observable<any> {
-    return this.apiVariationRepo.getAllN1(page);
+  getAllN1(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getAllN1(page, filters);
   }
 
   getAllN2(page: number): Observable<any> {
@@ -128,40 +128,40 @@ export class ApiVariationsUseCases {
   }
 
   // EIA Methods
-  getEiaN1(page: number): Observable<any> {
-    return this.apiVariationRepo.getEiaN1(page);
+  getEiaN1(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getEiaN1(page, filters);
   }
 
-  getEiaN2(page: number): Observable<any> {
-    return this.apiVariationRepo.getEiaN2(page);
+  getEiaN2(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getEiaN2(page, filters);
   }
 
-  getEiaAllCollaborators(page: number): Observable<any> {
-    return this.apiVariationRepo.getEiaAllCollaborators(page);
+  getEiaAllCollaborators(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getEiaAllCollaborators(page, filters);
   }
 
   getMyEia(): Observable<any> {
     return this.apiVariationRepo.getMyEia();
   }
 
-  getEvaluationSheet(employeeId: string, typeSheet: string): Observable<any> {
-    return this.apiVariationRepo.getEvaluationSheet(employeeId, typeSheet);
+  getEvaluationSheet(eiaNumber: string, typeSheet: string): Observable<any> {
+    return this.apiVariationRepo.getEvaluationSheet(eiaNumber, typeSheet);
   }
 
-  getGlobalSynthese(employeeId: string, typeSheet: string): Observable<any> {
-    return this.apiVariationRepo.getGlobalSynthese(employeeId, typeSheet);
+  getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any> {
+    return this.apiVariationRepo.getGlobalSynthese(eiaNumber, typeSheet);
   }
 
   // API Campaign Methods (Halfway & Final)
-  getApiN1(page: number): Observable<any> {
-    return this.apiVariationRepo.getApiN1(page);
+  getApiN1(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getApiN1(page, filters);
   }
 
-  getApiN2(page: number): Observable<any> {
-    return this.apiVariationRepo.getApiN2(page);
+  getApiN2(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getApiN2(page, filters);
   }
- 
-  getApiAllCollaborators(page: number): Observable<any> {
-    return this.apiVariationRepo.getApiAllCollaborators(page);
+
+  getApiAllCollaborators(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getApiAllCollaborators(page, filters);
   }
 }

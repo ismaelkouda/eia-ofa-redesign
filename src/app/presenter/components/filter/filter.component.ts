@@ -19,10 +19,16 @@ import { InputTypeComponent } from './input-type/input-type.component';
 })
 export class FilterComponent implements OnInit {
   @Input() items: any[] = [];
+  @Input() isLoading: boolean = false;
   @Output() actionTriggered = new EventEmitter<void>();
+  @Output() classificationChange = new EventEmitter<any>();
 
   onAction() {
     this.actionTriggered.emit();
+  }
+
+  onClassificationChange(value: any) {
+    this.classificationChange.emit(value);
   }
 
   constructor() { }

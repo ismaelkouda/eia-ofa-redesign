@@ -26,8 +26,19 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     });
   }
 
-  getAllN1(page: number = 1): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_N1}?page=${page}`);
+  getAllN1(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_N1}?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get<any>(url);
   }
 
   getAllN2(page: number = 1): Observable<any> {
@@ -185,16 +196,49 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   // EIA Methods
-  getEiaN1(page: number = 1): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_N1}?page=${page}`);
+  getEiaN1(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_N1}?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get<any>(url);
   }
 
-  getEiaN2(page: number = 1): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_N2}?page=${page}`);
+  getEiaN2(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_N2}?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get<any>(url);
   }
 
-  getEiaAllCollaborators(page: number = 1): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_ALL_COLLABORATORS}?page=${page}`);
+  getEiaAllCollaborators(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_ALL_COLLABORATORS}?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get<any>(url);
   }
 
   getMyEia(): Observable<any> {
@@ -209,30 +253,63 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
-  getEvaluationSheet(employeeId: string, typeSheet: string): Observable<any> {
+  getEvaluationSheet(eiaNumber: string, typeSheet: string): Observable<any> {
     const url = ApiVariationsEndpoints.GET_EVALUATION_SHEET
-      .replace('{employeeId}', employeeId)
+      .replace('{employeeId}', eiaNumber)
       .replace('{typeSheet}', typeSheet);
     return this.http.get<any>(`${this.baseUrl}${url}`);
   }
 
-  getGlobalSynthese(employeeId: string, typeSheet: string): Observable<any> {
+  getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GLOBAL_SYNTHESE
-      .replace('{employeeId}', employeeId)
+      .replace('{employeeId}', eiaNumber)
       .replace('{typeSheet}', typeSheet)}`;
     return this.http.get<any>(url);
   }
 
   // API Campaign Methods (Halfway & Final)
-  getApiN1(page: number = 1): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_API_N1}?page=${page}`);
+  getApiN1(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_API_N1}?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get<any>(url);
   }
 
-  getApiN2(page: number = 1): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_API_N2}?page=${page}`);
+  getApiN2(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_API_N2}?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get<any>(url);
   }
 
-  getApiAllCollaborators(page: number = 1): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_API_ALL_COLLABORATORS}?page=${page}`);
+  getApiAllCollaborators(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_API_ALL_COLLABORATORS}?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get<any>(url);
   }
 }

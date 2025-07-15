@@ -3,7 +3,7 @@ import { ApiVariation } from '@domain/modules/api-variations/models/api-variatio
 
 export interface ApiVariationsRepository {
   getAllStrategicAxis(): Observable<any>;
-  getAllN1(page: number): Observable<any>;
+  getAllN1(page: number, filters?: any): Observable<any>;
   getAllN2(page: number): Observable<any>;
   getAllCollaborators(page: number): Observable<any>;
   getAll(data: any): Observable<ApiVariation[]>;
@@ -32,15 +32,15 @@ export interface ApiVariationsRepository {
   getMyApiStatus(): Observable<any>;
   
   // EIA Methods
-  getEiaN1(page: number): Observable<any>;
-  getEiaN2(page: number): Observable<any>;
-  getEiaAllCollaborators(page: number): Observable<any>;
+  getEiaN1(page: number, filters?: any): Observable<any>;
+  getEiaN2(page: number, filters?: any): Observable<any>;
+  getEiaAllCollaborators(page: number, filters?: any): Observable<any>;
   getMyEia(): Observable<any>;
-  getEvaluationSheet(employeeId: string, typeSheet: string): Observable<any>;
+  getEvaluationSheet(eiaNumber: string, typeSheet: string): Observable<any>;
   
   // API Campaign Methods (Halfway & Final)
-  getApiN1(page: number): Observable<any>;
-  getApiN2(page: number): Observable<any>;
-  getApiAllCollaborators(page: number): Observable<any>;
-  getGlobalSynthese(employeeId: string, typeSheet: string): Observable<any>;
+  getApiN1(page: number, filters?: any): Observable<any>;
+  getApiN2(page: number, filters?: any): Observable<any>;
+  getApiAllCollaborators(page: number, filters?: any): Observable<any>;
+  getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any>;
 }

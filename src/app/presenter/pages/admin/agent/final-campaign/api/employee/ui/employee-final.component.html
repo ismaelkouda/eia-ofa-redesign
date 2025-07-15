@@ -17,7 +17,19 @@
         <app-statistics-cards [cards]="statisticsCards"></app-statistics-cards>
       }
       
-      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+      @if (isLoadingFilters) {
+        <div class="filter-skeleton-container d-flex flex-wrap gap-3 mb-4">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="skeleton-filter-placeholder rounded"></div>
+          }
+        </div>
+      } @else {
+        <app-filter 
+          [items]="filterItems" 
+          (actionTriggered)="onFilter()"
+          (classificationChange)="onClassificationChange($event)"
+        ></app-filter>
+      }
       <hr />
       
       <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">

@@ -14,8 +14,8 @@ export class CompetenceEvaluationUseCase {
     return this.competencesRepository.getSkillLevels();
   }
 
-  getEvaluationSkills(employeeId: string, typeSheet: string): Observable<EvaluationSkill[]> {
-    return this.competencesRepository.getEvaluationSkills(employeeId, typeSheet);
+  getEvaluationSkills(eiaNumber: string, typeSheet: string): Observable<EvaluationSkill[]> {
+    return this.competencesRepository.getEvaluationSkills(eiaNumber, typeSheet);
   }
 
   saveEvaluationSkills(payload: CompetenceEvaluationPayload): Observable<any> {

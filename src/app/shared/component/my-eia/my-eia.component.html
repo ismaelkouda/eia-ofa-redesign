@@ -67,11 +67,9 @@
         </div>
       }
 
-      <!-- Affichage dynamique selon la catégorie -->
       @if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
         <app-synthese-globale [evaluation]="evaluation"></app-synthese-globale>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {
-        <!-- Affichage spécifique pour l'onglet Formations si besoin -->
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {
         <app-eia-competences 
           [competences]="competencesData" 
@@ -88,7 +86,6 @@
           (fetch)="onCareerFetch()">
         </app-eia-career>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.sections && evaluation.categories[selectedCategoryIndex].sections.length > 0) {
-        <!-- Grille d'évaluation avec indicateurs -->
         <div class="evaluation-grid">
           @let section = evaluation?.categories?.[selectedCategoryIndex]?.sections?.[selectedSectionIndex];
           @if (section) {
@@ -129,7 +126,6 @@
           }
         </div>
       } @else {
-        <!-- Catégorie sans sections -->
         <div class="no-sections-message-modern">
           <i class="pi pi-info-circle"></i>
           <div>

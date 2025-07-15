@@ -141,11 +141,10 @@ export class MyEiaComponent implements OnInit {
     const currentRoute = this.router.url;
     this.isAutoEvaluation = currentRoute.includes('/auto-evaluation');
     const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
-    // Récupération de l'employeeId (depuis l'utilisateur connecté)
     const user = await this.storageService.getData('user');
-    const employeeId = user?.employeeId || user?.id || user?.matricule;
-    if (employeeId) {
-      this.apiVariations.getEvaluationSheet(employeeId, typeSheet).subscribe(response => {
+    const eiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber;
+    if (eiaNumber) {
+      this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe(response => {
         this.evaluation = this.mapEvaluationApiResponse(response.data);
       });
     }
@@ -443,12 +442,12 @@ export class MyEiaComponent implements OnInit {
   }
 
     private loadCareerData() {
-    const employeeId = this.evaluation?.agent?.employeeId || this.evaluation?.agent?.id || this.evaluation?.agent?.matricule || '';
+    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
     const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
         
-    if (employeeId) {
+    if (eiaNumber) {
       this.isLoadingCareerData = true;
-      this.careerEvaluationUseCase.getCareerEvaluation(employeeId, typeSheet).subscribe({
+      this.careerEvaluationUseCase.getCareerEvaluation(eiaNumber, typeSheet).subscribe({
         next: (response) => {
           const apiResponse = response as any;
           if (Array.isArray(apiResponse?.data)) {
@@ -476,12 +475,12 @@ export class MyEiaComponent implements OnInit {
   }
 
   private loadCompetencesData() {
-    const employeeId = this.evaluation?.agent?.employeeId || this.evaluation?.agent?.id || this.evaluation?.agent?.matricule || '';
+    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
     const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
     
-    if (employeeId) {
+    if (eiaNumber) {
       this.isLoadingCompetencesData = true;
-      this.competenceEvaluationUseCase.getEvaluationSkills(employeeId, typeSheet).subscribe({
+      this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
         next: (response) => {
           this.competencesData = response;
           this.isLoadingCompetencesData = false;
