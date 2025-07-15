@@ -439,6 +439,27 @@ export class MyEiaComponent implements OnInit {
     return `${scored} / ${evaluatedCount}`;
   }
 
+  // Méthode pour traduire les appréciations en français
+  private translateAppreciation(appreciation: string): string {
+    if (!appreciation) return 'Pas évalué';
+    
+    switch (appreciation.toLowerCase()) {
+      case 'not-evaluated':
+        return 'Pas évalué';
+      case 'exceptionnelle':
+        return 'Exceptionnelle';
+      case 'significative':
+        return 'Significative';
+      case 'normale':
+      case 'normale / conforme':
+        return 'Normale';
+      case 'insuffisante':
+        return 'Insuffisante';
+      default:
+        return appreciation; // Retourner la valeur originale si pas de traduction
+    }
+  }
+
   // Méthode pour obtenir l'appréciation de la section actuelle
   getCurrentSectionAppreciation(): string {
     const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
@@ -446,7 +467,7 @@ export class MyEiaComponent implements OnInit {
     
     // Si on a une appréciation de l'API, l'utiliser (après enregistrement)
     if (section?.appreciation) {
-      return section.appreciation;
+      return this.translateAppreciation(section.appreciation);
     }
     
     // Sinon afficher "Pas évalué" (avant enregistrement)
@@ -479,7 +500,7 @@ export class MyEiaComponent implements OnInit {
   getCategoryAppreciationFromApi(category: any): string {
     // Si on a une appréciation de l'API, l'utiliser (après enregistrement)
     if (category?.appreciation) {
-      return category.appreciation;
+      return this.translateAppreciation(category.appreciation);
     }
     // Sinon afficher "Pas évalué" (avant enregistrement)
     return 'Pas évalué';
@@ -512,7 +533,7 @@ export class MyEiaComponent implements OnInit {
   getGlobalAppreciationFromApi(): string {
     // Si on a une appréciation globale de l'API, l'utiliser (après enregistrement)
     if (this.evaluation?.globalAppreciation) {
-      return this.evaluation.globalAppreciation;
+      return this.translateAppreciation(this.evaluation.globalAppreciation);
     }
     // Sinon afficher "Pas évalué" (avant enregistrement)
     return 'Pas évalué';
@@ -584,6 +605,8 @@ export class MyEiaComponent implements OnInit {
           return 'badge-normale';
         case 'insuffisante':
           return 'badge-insuffisante';
+        case 'not-evaluated':
+          return 'badge-non-evaluee';
         default:
           break;
       }
