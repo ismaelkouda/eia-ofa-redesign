@@ -94,9 +94,7 @@ export class AutoEvaluationEiaComponent implements OnInit, OnDestroy {
     this.dataSubscription = this.apiVariations.getMyEia().subscribe({
       next: (response) => {
         this.evaluations = response?.data || [];
-        
-        // Si nous avons des évaluations, sélectionner la première par défaut
-        if (this.evaluations.length > 0) {
+                if (this.evaluations.length > 0) {
           this.selectedEvaluation = this.evaluations[0];
         }
         

@@ -1,42 +1,42 @@
 <div class="container-fluid">
   <div class="card evaluation-wrapper">
     <div class="evaluation-header">
-      <div class="header-top">
-        <div class="header-info">
-          <strong>{{ getEvaluationTitle() | uppercase }}</strong>
-          <span class="date">
-            @if (isCampaignArray() && getFirstCampaign()) {
-              {{ getFirstCampaign()?.startDate | dateFr }} <span class="text-dark">au</span> {{ getFirstCampaign()?.endDate | dateFr }}
-            } @else {
-              N/A <span class="text-dark">au</span> N/A
-              <span class="status-badges-inline">
-                <span class="status-badge campaign-status" pTooltip="Statut campagne" tooltipPosition="top">
-                  N/A
+        <div class="header-top">
+          <div class="header-info">
+            <strong>{{ getEvaluationTitle() | uppercase }}</strong>
+            <span class="date">
+              @if (isCampaignArray() && getFirstCampaign()) {
+                {{ getFirstCampaign()?.startDate | dateFr }} <span class="text-dark">au</span> {{ getFirstCampaign()?.endDate | dateFr }}
+              } @else {
+                N/A <span class="text-dark">au</span> N/A
+                <span class="status-badges-inline">
+                  <span class="status-badge campaign-status" pTooltip="Statut campagne" tooltipPosition="top">
+                    N/A
+                  </span>
+                  <span class="status-badge evaluation-status" [ngClass]="getStatusClass(evaluation?.agent_evaluation_status)" pTooltip="Statut évaluation" tooltipPosition="top">
+                    {{ evaluation?.agent_evaluation_status || 'N/A' }}
+                  </span>
                 </span>
-                <span class="status-badge evaluation-status" [ngClass]="getStatusClass(evaluation?.agent_evaluation_status)" pTooltip="Statut évaluation" tooltipPosition="top">
-                  {{ evaluation?.agent_evaluation_status || 'N/A' }}
-                </span>
-              </span>
-            }
-          </span>
-        </div>
-        <div class="header-status">
-          <button class="action-button submit-button" (click)="openConfirmDialog('submit')">
-            Soumettre la fiche
-          </button>
-          @if (!isAutoEvaluation) {
-            <button class="action-button validate-button" (click)="openConfirmDialog('validate')">
-              Valider
+              }
+            </span>
+          </div>
+          <div class="header-status">
+            <button class="action-button submit-button" (click)="openConfirmDialog('submit')">
+              Soumettre la fiche
             </button>
-          }
+            @if (!isAutoEvaluation) {
+              <button class="action-button validate-button" (click)="openConfirmDialog('validate')">
+                Valider
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="header-bottom">
+          <strong>{{ evaluation?.agent?.last_name || 'N/A' }} {{ evaluation?.agent?.first_name || 'N/A' }}</strong>
+          | <strong>{{ evaluation?.agent?.poste || 'N/A' }}</strong> | Matricule : <strong>{{ evaluation?.agent?.matricule || 'N/A' }}</strong>
         </div>
       </div>
-
-      <div class="header-bottom">
-        <strong>{{ evaluation?.agent?.last_name || 'N/A' }} {{ evaluation?.agent?.first_name || 'N/A' }}</strong>
-        | <strong>{{ evaluation?.agent?.poste || 'N/A' }}</strong> | Matricule : <strong>{{ evaluation?.agent?.matricule || 'N/A' }}</strong>
-      </div>
-    </div>
 
     <div class="evaluation-body">
 
@@ -75,6 +75,8 @@
           [competences]="competencesData" 
           [showFetchButton]="!isAutoEvaluation"
           [isLoading]="isLoadingCompetencesData"
+          [eiaNumber]="evaluation?.eiaNumber || evaluation?.campaign?.eiaNumber || ''"
+          [typeSheet]="isAutoEvaluation ? 'submitted' : 'normal'"
           (selectionChange)="onCompetenceSelectionChange($event)">
         </app-eia-competences>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERES') {
@@ -126,13 +128,6 @@
           }
         </div>
       } @else {
-        <div class="no-sections-message-modern">
-          <i class="pi pi-info-circle"></i>
-          <div>
-            <p>Aucune section disponible pour cette catégorie.</p>
-            <span>Veuillez sélectionner une autre catégorie ou contacter l'administrateur si besoin.</span>
-          </div>
-        </div>
       }
 
       <!-- Footer général -->

@@ -118,10 +118,11 @@ export class MyEiaComponent implements OnInit {
   isExportingPdf = false;
   isLoadingCareerData = false;
   isLoadingCompetencesData = false;
-  typeSheet = 'submitted'; // Paramétrable selon le contexte
+  typeSheet = 'submitted';
   isSavingCompetences = false;
   isSavingCareer = false;
   isSavingSection = false;
+  userEiaNumber: string = '';
 
   constructor(
     private router: Router,
@@ -137,14 +138,13 @@ export class MyEiaComponent implements OnInit {
   ) {}
 
   async ngOnInit() {
-    // Détermination du typeSheet (auto-évaluation ou normal)
     const currentRoute = this.router.url;
     this.isAutoEvaluation = currentRoute.includes('/auto-evaluation');
     const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
     const user = await this.storageService.getData('user');
-    const eiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber;
-    if (eiaNumber) {
-      this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe(response => {
+    this.userEiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
+    if (this.userEiaNumber) {
+      this.apiVariations.getEvaluationSheet(this.userEiaNumber, typeSheet).subscribe(response => {
         this.evaluation = this.mapEvaluationApiResponse(response.data);
       });
     }
@@ -195,7 +195,6 @@ export class MyEiaComponent implements OnInit {
     if (category?.title === 'CARRIERES') {
       this.loadCareerData();
     }
-    
     // Charger automatiquement les données de compétences si on sélectionne la catégorie COMPETENCES REQUISES
     if (category?.title === 'COMPETENCES REQUISES') {
       this.loadCompetencesData();
@@ -442,7 +441,7 @@ export class MyEiaComponent implements OnInit {
   }
 
     private loadCareerData() {
-    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
+    const eiaNumber = this.userEiaNumber;
     const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
         
     if (eiaNumber) {
@@ -474,22 +473,21 @@ export class MyEiaComponent implements OnInit {
     }
   }
 
-  private loadCompetencesData() {
-    const eiaNumber = this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '';
+  public loadCompetencesData() {
+    const eiaNumber = this.userEiaNumber;
     const typeSheet = this.isAutoEvaluation ? 'submitted' : 'normal';
     
+    console.info(this.evaluation);
     if (eiaNumber) {
       this.isLoadingCompetencesData = true;
       this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
         next: (response) => {
           this.competencesData = response;
           this.isLoadingCompetencesData = false;
-          // Pas de notification de succès pour le chargement automatique
         },
         error: (error) => {
           console.error('Erreur lors de la récupération des données de compétences:', error);
           this.isLoadingCompetencesData = false;
-          // Pas de notification d'erreur pour le chargement automatique
         }
       });
     }

@@ -88,6 +88,8 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
   @Input() competences: EvaluationSkill[] = [];
   @Input() showFetchButton: boolean = true;
   @Input() isLoading: boolean = false;
+  @Input() eiaNumber: string = '';
+  @Input() typeSheet: string = 'normal';
   competenceLevels: SkillLevel[] = [];
   @Output() selectionChange = new EventEmitter<boolean>();
 
@@ -97,7 +99,6 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
 
   ngOnInit() {
     this.fetchCompetenceLevels();
-    this.fetchCompetences();
   }
 
   ngDoCheck() {
@@ -111,8 +112,16 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
   }
 
   fetchCompetences() {
-    // Cette méthode sera appelée depuis le composant parent
-    // avec les données déjà chargées
+    if (!this.eiaNumber) {
+      return;
+    }
+    this.competenceEvaluationUseCase.getEvaluationSkills(this.eiaNumber, this.typeSheet).subscribe({
+      next: (response) => {
+        this.competences = response;
+      },
+      error: (error) => {
+      }
+    });
   }
 
   allSelected(): boolean {
