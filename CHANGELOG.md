@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.97](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.96...dev.0.0.97) (2025-07-15)
+
+
+### Features
+
+* update synthese globale component with correct API data mapping ([07e11e1](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/07e11e18e58b79d6933fb5b808148d38b836b5af))
+
 ### [0.0.96](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.95...dev.0.0.96) (2025-07-15)
 
 
