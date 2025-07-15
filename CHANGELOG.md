@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.100](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.99...dev.0.0.100) (2025-07-15)
+
+
+### Features
+
+* **eia:** implement dedicated view routes for evaluation sheets ([a07bfc5](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a07bfc5c64635e2e443a25fd34f9f32fb74fa975))
+* **eia:** translate "Not-evaluated" appreciation to French ([7d86036](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7d860368d29bdc90852f9fbc6922a9d9554c5fd8))
+
 ### [0.0.99](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.98...dev.0.0.99) (2025-07-15)
 
 
