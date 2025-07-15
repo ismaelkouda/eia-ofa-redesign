@@ -267,6 +267,10 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(url);
   }
 
+  submitEvaluation(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.SUBMIT_EVALUATION}`, payload);
+  }
+
   // API Campaign Methods (Halfway & Final)
   getApiN1(page: number = 1, filters?: any): Observable<any> {
     let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_API_N1}?page=${page}`;

@@ -148,6 +148,10 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getEvaluationSheet(eiaNumber, typeSheet);
   }
 
+  submitEvaluation(payload: any): Observable<any> {
+    return this.apiVariationRepo.submitEvaluation(payload);
+  }
+
   getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any> {
     return this.apiVariationRepo.getGlobalSynthese(eiaNumber, typeSheet);
   }

@@ -123,6 +123,7 @@ export class MyEiaComponent implements OnInit {
   isSavingCompetences = false;
   isSavingCareer = false;
   isSavingSection = false;
+  isSubmittingEvaluation = false;
   userEiaNumber: string = '';
 
   constructor(
@@ -340,16 +341,27 @@ export class MyEiaComponent implements OnInit {
   }
 
   saveEvaluation(): void {
-    // Sauvegarder uniquement la section active (courante)
     this.saveCurrentSection();
   }
 
-  submitEvaluation(): void {
-    console.log('Soumission de la fiche d\'évaluation');
-    // TODO: Implémenter la logique de soumission
-    // - Validation des données
-    // - Appel API pour soumettre
-    // - Gestion des erreurs
+  submitEvaluation(modalRef?: any): void {
+    const payload = {
+      eiaNumber: this.userEiaNumber,
+      submittedJustificationCommentEvaluation: this.syntheseGlobaleChild?.syntheseData?.data?.submittedJustificationCommentEvaluation || ''
+    };
+
+    this.apiVariations.submitEvaluation(payload).subscribe({
+      next: (response: any) => {
+        this.notificationService.success('Fiche d\'évaluation soumise avec succès !');
+        this.isSubmittingEvaluation = false;
+        if (modalRef) modalRef.close();
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la soumission de la fiche d\'évaluation:', error);
+        this.isSubmittingEvaluation = false;
+        if (modalRef) modalRef.componentInstance.isLoading = false;
+      }
+    });
   }
 
   validateEvaluation(): void {
@@ -386,6 +398,9 @@ export class MyEiaComponent implements OnInit {
     if (type === 'save') {
       modalRef.componentInstance.isLoading = this.isSavingSection;
     }
+    if (type === 'submit') {
+      modalRef.componentInstance.isLoading = this.isSubmittingEvaluation;
+    }
     modalRef.componentInstance.confirmAction.subscribe(() => {
       this.onConfirmSave(modalRef);
     });
@@ -405,7 +420,9 @@ export class MyEiaComponent implements OnInit {
         this.saveCurrentSection(modalRef);
         break;
       case 'submit':
-        this.submitEvaluation();
+        this.isSubmittingEvaluation = true;
+        if (modalRef) modalRef.componentInstance.isLoading = true;
+        this.submitEvaluation(modalRef);
         break;
       case 'validate':
         this.validateEvaluation();
@@ -414,9 +431,6 @@ export class MyEiaComponent implements OnInit {
         this.isSavingCareer = true;
         if (modalRef) modalRef.componentInstance.isLoading = true;
         this.saveCareer(modalRef);
-        break;
-      case 'synthese':
-        this.saveSyntheseGlobale();
         break;
       case 'competences':
         this.isSavingCompetences = true;
@@ -527,10 +541,6 @@ export class MyEiaComponent implements OnInit {
     });
   }
 
-  saveSyntheseGlobale() {
-    // Logique de sauvegarde synthèse globale (à compléter selon besoin)
-    console.log('Synthèse globale enregistrée');
-  }
 
   saveCompetences(modalRef?: any) {
     if (!this.competencesData || this.competencesData.length === 0) {
@@ -570,7 +580,6 @@ export class MyEiaComponent implements OnInit {
   }
 
   calculateSyntheseGlobale() {
-    // Appeler la méthode de recalcul du composant enfant
     if (this.syntheseGlobaleChild) {
       this.syntheseGlobaleChild.loadGlobalSynthese();
     }
@@ -579,7 +588,14 @@ export class MyEiaComponent implements OnInit {
   async exportSynthesePdf() {
     this.isExportingPdf = true;
     try {
-      await this.pdfFicheService.generateSynthesePdf(this.evaluation);
+      // Utiliser les données de synthèse globale au lieu des données d'évaluation
+      const syntheseData = this.syntheseGlobaleChild?.syntheseData?.data;
+      if (!syntheseData) {
+        this.notificationService.error('Aucune donnée de synthèse disponible pour l\'export.');
+        return;
+      }
+      
+      await this.pdfFicheService.generateSynthesePdf(syntheseData);
       this.notificationService.success('PDF généré avec succès !');
     } catch (error) {
       console.error('Erreur lors de la génération du PDF:', error);
@@ -667,6 +683,8 @@ export class MyEiaComponent implements OnInit {
     const section = category?.sections?.[this.selectedSectionIndex];
     if (!section) {
       this.notificationService.error('Aucune section sélectionnée à sauvegarder.');
+      this.isSavingSection = false;
+      if (modalRef) modalRef.componentInstance.isLoading = false;
       return;
     }
     const evaluatedSheets = (section.indicators || [])
@@ -683,11 +701,13 @@ export class MyEiaComponent implements OnInit {
       .filter(Boolean);
     if (evaluatedSheets.length === 0) {
       this.notificationService.error('Aucun indicateur évalué dans cette section.');
+      this.isSavingSection = false;
+      if (modalRef) modalRef.componentInstance.isLoading = false;
       return;
     }
     const evaluationType = this.isAutoEvaluation ? 'submitted' : 'normal';
     const payload = {
-      eiaNumber: this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || '',
+      eiaNumber: this.userEiaNumber,
       sheetId: section.sheetId,
       evaluatedSheets,
       evaluationType

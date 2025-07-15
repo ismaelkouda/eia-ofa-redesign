@@ -155,8 +155,8 @@ label {
   
   div {
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
     
     strong {
@@ -169,14 +169,14 @@ label {
     }
     
     .info-value {
-      font-size: 0.75rem;
+      font-size: 0.9rem;
       font-weight: 600;
       color: #28a745;
       flex: 1;
       min-width: 0;
       word-wrap: break-word;
       overflow-wrap: break-word;
-      line-height: 1.2;
+      line-height: 1.3;
     }
   }
 }

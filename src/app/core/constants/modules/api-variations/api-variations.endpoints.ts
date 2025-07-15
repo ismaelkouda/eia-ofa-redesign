@@ -35,6 +35,7 @@ export const ApiVariationsEndpoints = {
   GET_MY_EIA: 'evaluations/v1.0/individual-annual-eval/my-eia',
   GET_EVALUATION_SHEET: 'evaluations/v1.0/individual-annual-eval/evaluation-sheet/{employeeId}/{typeSheet}',
   SAVE_EVALUATION_SHEET: 'evaluations/v1.0/individual-annual-eval/evaluation-sheet/save',
+  SUBMIT_EVALUATION: 'evaluations/v1.0/individual-annual-eval/submit',
   GLOBAL_SYNTHESE: 'evaluations/v1.0/individual-annual-eval/{employeeId}/{typeSheet}/global-synthese',
   
   // API Campaign Endpoints (Halfway & Final)

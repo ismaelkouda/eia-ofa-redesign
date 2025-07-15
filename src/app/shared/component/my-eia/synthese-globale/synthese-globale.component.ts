@@ -66,4 +66,52 @@ export class SyntheseGlobaleComponent implements OnInit {
   isFieldDisabled(): boolean {
     return this.mode === 'agent-only';
   }
+
+  getNormalResultNote(): string {
+    try {
+      const resultData = this.syntheseData?.data?.normalResult;
+      
+      if (resultData) {
+        const parsed = typeof resultData === 'string' 
+          ? JSON.parse(resultData) 
+          : resultData;
+        return parsed.note?.toString() || '0';
+      }
+      return '0';
+    } catch (error) {
+      console.error('Erreur lors du parsing de normalResult:', error);
+      return '0';
+    }
+  }
+
+  getNormalResultNbre(): string {
+    try {
+      const resultData = this.syntheseData?.data?.normalResult;
+      
+      if (resultData) {
+        const parsed = typeof resultData === 'string' 
+          ? JSON.parse(resultData) 
+          : resultData;
+        return parsed.nbre?.toString() || '0';
+      }
+      return '0';
+    } catch (error) {
+      console.error('Erreur lors du parsing de normalResult:', error);
+      return '0';
+    }
+  }
+
+  // Méthode pour vérifier si les données sont complètes
+  hasCompleteData(): boolean {
+    const resultData = this.syntheseData?.data?.normalResult;
+    const score = this.syntheseData?.data?.normalScore;
+    
+    return !!(resultData && 
+              score !== '0' && 
+              score !== null);
+  }
+
+  getAppreciation(): string {
+    return this.syntheseData?.data?.normalScore || 'Non évalué';
+  }
 }
