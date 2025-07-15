@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.96](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.95...dev.0.0.96) (2025-07-15)
+
+
+### Bug Fixes
+
+* Remove skeleton loader and fix EIA data fetching issues ([6f6623f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6f6623f323d89f14a10fe0b9ef3095320bde4347))
+
 ### [0.0.95](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.94...dev.0.0.95) (2025-07-15)
 
 
