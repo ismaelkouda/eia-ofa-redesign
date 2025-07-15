@@ -13,6 +13,7 @@ import { StorageService } from 'src/app/core/services/storage.service';
 })
 export class SyntheseGlobaleComponent implements OnInit {
   @Input() evaluation: any;
+  @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
   mode: 'agent-only' | 'all' = 'all';
   activeAccordion: string = 'n1';
   isLoadingSynthese = false;
@@ -57,6 +58,11 @@ export class SyntheseGlobaleComponent implements OnInit {
   }
   
   isTextareaDisabled(section: string): boolean {
+    // En mode visualisation, tout est désactivé
+    if (this.isViewOnly) {
+      return true;
+    }
+    
     if (this.mode === 'agent-only' && (section === 'n1' || section === 'n2')) {
       return true;
     }
@@ -64,6 +70,11 @@ export class SyntheseGlobaleComponent implements OnInit {
   }
 
   isFieldDisabled(): boolean {
+    // En mode visualisation, tout est désactivé
+    if (this.isViewOnly) {
+      return true;
+    }
+    
     return this.mode === 'agent-only';
   }
 

@@ -154,3 +154,10 @@ textarea:focus {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 } 
+
+// Styles pour le mode visualisation
+textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #f8f9fa;
+} 

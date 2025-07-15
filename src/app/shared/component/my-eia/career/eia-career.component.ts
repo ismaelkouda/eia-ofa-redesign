@@ -15,17 +15,26 @@ export class EiaCareerComponent {
   @Input() career: Career | null = null;
   @Input() showFetchButton: boolean = true;
   @Input() isLoading: boolean = false;
+  @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
   @Output() save = new EventEmitter<Career>();
   @Output() fetch = new EventEmitter<void>();
 
 
   onSave() {
+    // Désactiver la sauvegarde en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     if (this.career) {
       this.save.emit(this.career);
     }
   }
 
   onFetch() {
+    // Désactiver la récupération en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     this.fetch.emit();
   }
 
@@ -66,6 +75,10 @@ export class EiaCareerComponent {
   }
 
   onInputChange(questionId: string, event: Event): void {
+    // Désactiver les modifications en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     const target = event.target as HTMLTextAreaElement;
     if (target) {
       const value = target.value;

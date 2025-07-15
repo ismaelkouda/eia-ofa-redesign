@@ -47,10 +47,10 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   ];
   actionButtons: ActionButton[] = [
     {
-      label: 'Rafraîchir',
-      icon: 'pi pi-refresh',
-      styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
-      action: 'refresh'
+      label: 'Visualiser',
+      icon: 'pi pi-eye',
+      action: 'voir',
+      styleClass: 'btn-primary'
     }
   ];
   data: Pagination = {
@@ -106,11 +106,48 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   onVoir(evaluation: any) {
-    this.selectedEvaluation = evaluation;
+    const eiaNumber = evaluation?.eiaNumber || evaluation?.campaign?.eiaNumber || '';
+    
+    if (eiaNumber) {
+      this.router.navigate(['/halfway-campaign/eia/view', eiaNumber]);
+    } else {
+      this.notificationService.error('Numéro EIA non trouvé');
+    }
+  }
+
+  // Méthode pour mapper la réponse API (copiée depuis MyEiaComponent)
+  private mapEvaluationApiResponse(apiData: any): any {
+    if (!apiData) return {};
+    const categories = (apiData.workbooks || []).map((workbook: any) => ({
+      title: workbook.title,
+      category_result: workbook.workbook_result?.note,
+      category_max_score: workbook.workbook_max_score,
+      appreciation: workbook.workbook_appreciation,
+      sections: (workbook.sheets || []).map((sheet: any) => ({
+        sheetId: sheet.sheetId,
+        title: sheet.title,
+        section_result: sheet.result?.note,
+        section_max_score: sheet.result?.nbre ? sheet.result?.nbre * 150 : undefined,
+        appreciation: sheet.appreciation,
+        indicators: (sheet.indicators || []).map((indicator: any) => ({
+          ...indicator,
+          selectedScore: indicator.selectedScore ? parseFloat(indicator.selectedScore) : null
+        }))
+      }))
+    }));
+    return {
+      agent: apiData.agent,
+      campaign: apiData.campaign,
+      globalScored: apiData.global_result?.note,
+      globalMaxScore: apiData.global_max_score,
+      globalAppreciation: apiData.global_appreciation,
+      agent_evaluation_status: apiData.agent_evaluation_status,
+      categories
+    };
   }
 
   onCloseEia() {
-    this.selectedEvaluation = null;
+    // This method is no longer needed as the modal is removed
   }
 
   onSearch(term: string) {
@@ -152,7 +189,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
           ...evaluation,
           actions: [
             {
-              label: 'Voir',
+              tooltipLabel: 'Visualiser',
               icon: 'pi pi-eye',
               styleClass: 'btn btn-primary',
               callback: () => this.onVoir(evaluation)

@@ -1,7 +1,7 @@
 <div class="career-container">
   <div class="career-header">
     <div class="career-title">EVOLUTION DE CARRIÈRE</div>
-    @if (showFetchButton) {
+    @if (showFetchButton && !isViewOnly) {
       <button class="fetch-btn" (click)="onFetch()">
         <i class="pi pi-refresh"></i> Récuperer les données
       </button>
@@ -24,6 +24,7 @@
           <textarea 
             [value]="getAnswerValue(question.questionId)" 
             (input)="onInputChange(question.questionId, $event)"
+            [disabled]="isViewOnly"
             name="{{question.questionId}}" 
             rows="2">
           </textarea>
@@ -36,6 +37,7 @@
           <textarea 
             [value]="item.response" 
             (input)="onInputChange(item.questionId, $event)"
+            [disabled]="isViewOnly"
             name="{{item.questionId}}" 
             rows="2">
           </textarea>

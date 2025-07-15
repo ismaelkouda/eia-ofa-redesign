@@ -1,5 +1,5 @@
 import { CommonModule, NgFor } from '@angular/common';
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
 import { EiaCompetencesComponent } from './competences/eia-competences.component';
@@ -51,6 +51,8 @@ interface GState {
 })
 export class MyEiaComponent implements OnInit {
   @Input() evaluation: any;
+  @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
+  @Output() close = new EventEmitter<void>(); // Output pour fermer la fiche
   @ViewChild(EiaCompetencesComponent) competencesChild?: EiaCompetencesComponent;
   @ViewChild(EiaCareerComponent) careerChild?: EiaCareerComponent;
   @ViewChild(ModalConfirmComponent) confirmDialogChild?: ModalConfirmComponent;
@@ -221,6 +223,10 @@ export class MyEiaComponent implements OnInit {
   
 
   selectIndicatorScore(indicator: any, score: number | null): void {
+    // Désactiver la sélection en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     indicator.selectedScore = score;
     // Ne pas calculer automatiquement les résultats - dissociation
     // Les résultats ne seront calculés qu'à l'enregistrement
@@ -645,10 +651,18 @@ export class MyEiaComponent implements OnInit {
   }
 
   saveEvaluation(): void {
+    // Désactiver la sauvegarde en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     this.saveCurrentSection();
   }
 
   submitEvaluation(modalRef?: any): void {
+    // Désactiver la soumission en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     const payload = {
       eiaNumber: this.userEiaNumber,
       submittedJustificationCommentEvaluation: this.syntheseGlobaleChild?.syntheseData?.data?.submittedJustificationCommentEvaluation || ''
@@ -669,6 +683,10 @@ export class MyEiaComponent implements OnInit {
   }
 
   validateEvaluation(): void {
+    // Désactiver la validation en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     console.log('Validation de la fiche d\'évaluation');
     // TODO: Implémenter la logique de validation
     // - Vérification des scores
@@ -681,6 +699,10 @@ export class MyEiaComponent implements OnInit {
   }
 
   openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'career' | 'synthese' | 'competences' = 'save') {
+    // Désactiver les dialogues de confirmation en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     console.warn('[DEBUG] openConfirmDialog type:', type);
     this.confirmDialogType = type;
     const config = this.confirmDialogConfig[type];
@@ -812,6 +834,10 @@ export class MyEiaComponent implements OnInit {
   }
 
   saveCareer(modalRef?: any) {
+    // Désactiver la sauvegarde en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     if (!this.careerData || !this.careerData.answers) {
       this.notificationService.error('Aucune donnée de carrière à sauvegarder.');
       this.isSavingCareer = false;
@@ -847,6 +873,10 @@ export class MyEiaComponent implements OnInit {
 
 
   saveCompetences(modalRef?: any) {
+    // Désactiver la sauvegarde en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     if (!this.competencesData || this.competencesData.length === 0) {
       this.notificationService.error('Aucune donnée de compétences à sauvegarder.');
       this.isSavingCompetences = false;
@@ -983,6 +1013,10 @@ export class MyEiaComponent implements OnInit {
   }
 
   saveCurrentSection(modalRef?: any): void {
+    // Désactiver la sauvegarde en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
     const section = category?.sections?.[this.selectedSectionIndex];
     if (!section) {
@@ -1041,5 +1075,10 @@ export class MyEiaComponent implements OnInit {
         this.evaluation = this.mapEvaluationApiResponse(response.data);
       });
     }
+  }
+
+  // Méthode pour fermer la fiche
+  onClose(): void {
+    this.close.emit();
   }
 }

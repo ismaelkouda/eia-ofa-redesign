@@ -150,4 +150,11 @@
 
 .competence-select option:not([disabled]) {
   color: #374151;
+}
+
+// Styles pour le mode visualisation
+.competence-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #f8f9fa;
 } 

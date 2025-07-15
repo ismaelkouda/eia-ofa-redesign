@@ -9,7 +9,7 @@ import { SkillLevel, EvaluationSkill } from '@domain/models/competence.model';
     template: `
     <div class="competences-header">
       <div class="competences-title">EVALUATION DES COMPETENCES REQUISES DU POSTE</div>
-      @if (showFetchButton) {
+      @if (showFetchButton && !isViewOnly) {
         <button class="competences-fetch-btn" (click)="fetchCompetences()">
           <i class="pi pi-refresh me-2"></i>Récupérer les données
         </button>
@@ -65,7 +65,9 @@ import { SkillLevel, EvaluationSkill } from '@domain/models/competence.model';
                 <td class="readonly">{{ comp.requiredLevel.requiredLevelLabel }}</td>
                 <td>
                   @if (competenceLevels.length > 0) {
-                    <select class="competence-select" [(ngModel)]="comp.realLevelCode">
+                    <select class="competence-select" 
+                            [(ngModel)]="comp.realLevelCode"
+                            [disabled]="isViewOnly">
                       <option value="" disabled>Sélectionner un niveau</option>
                       @for (level of competenceLevels; track level.id) {
                         <option [value]="level.code">{{ level.name }}</option>
@@ -90,6 +92,7 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
   @Input() isLoading: boolean = false;
   @Input() eiaNumber: string = '';
   @Input() typeSheet: string = 'normal';
+  @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
   competenceLevels: SkillLevel[] = [];
   @Output() selectionChange = new EventEmitter<boolean>();
 
@@ -112,6 +115,10 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
   }
 
   fetchCompetences() {
+    // Désactiver la récupération en mode visualisation
+    if (this.isViewOnly) {
+      return;
+    }
     if (!this.eiaNumber) {
       return;
     }

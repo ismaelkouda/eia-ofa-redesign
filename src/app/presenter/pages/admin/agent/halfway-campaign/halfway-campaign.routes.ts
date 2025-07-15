@@ -60,6 +60,17 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
     }
   },
   {
+    path: 'eia/view/:eiaNumber',
+    loadComponent: () =>
+      import('./eia/view/ui/eia-view.component').then(
+        (m) => m.EiaViewComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Visualisation Fiche EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
     path: 'eia/employee/:type',
     loadComponent: () =>
       import('./eia/employee/ui/employee-halfway.component').then(

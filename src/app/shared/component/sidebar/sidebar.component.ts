@@ -120,21 +120,21 @@ export class SidebarComponent implements OnInit, OnDestroy {
     ).subscribe((event) => {
       console.log('Sidebar: Navigation détectée', event.url);
       menuItems.filter((items) => {
-        if (items.path === event.url) {
+        if (this.isUrlMatching(items.path, event.url)) {
           this.setNavActive(items);
         }
         if (!items.children) {
           return false;
         }
         items.children.filter((subItems: Menu) => {
-          if (subItems.path === event.url) {
+          if (this.isUrlMatching(subItems.path, event.url)) {
             this.setNavActive(subItems);
           }
           if (!subItems.children) {
             return false;
           }
           subItems.children.filter((subSubItems) => {
-            if (subSubItems.path === event.url) {
+            if (this.isUrlMatching(subSubItems.path, event.url)) {
               this.setNavActive(subSubItems);
             }
           });
@@ -148,6 +148,38 @@ export class SidebarComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       });
     });
+  }
+
+  // Nouvelle méthode pour vérifier si une URL correspond à un chemin de menu
+  private isUrlMatching(menuPath: string | undefined, currentUrl: string): boolean {
+    if (!menuPath) return false;
+    
+    // Correspondance exacte
+    if (menuPath === currentUrl) {
+      return true;
+    }
+    
+    // Correspondance pour les routes de visualisation
+    // Si le menuPath est /halfway-campaign/eia/me et l'URL est /halfway-campaign/eia/view/xxx
+    if (menuPath.includes('/halfway-campaign/eia/me') && currentUrl.includes('/halfway-campaign/eia/view/')) {
+      return true;
+    }
+    
+    // Si le menuPath est /final-campaign/eia/me et l'URL est /final-campaign/eia/view/xxx
+    if (menuPath.includes('/final-campaign/eia/me') && currentUrl.includes('/final-campaign/eia/view/')) {
+      return true;
+    }
+    
+    // Correspondance pour les autres routes de visualisation similaires
+    if (menuPath.includes('/halfway-campaign/api/me') && currentUrl.includes('/halfway-campaign/api/view/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/api/me') && currentUrl.includes('/final-campaign/api/view/')) {
+      return true;
+    }
+    
+    return false;
   }
 
   private isMobile(): boolean {
@@ -177,6 +209,28 @@ export class SidebarComponent implements OnInit, OnDestroy {
         });
       }
     });
+    
+    // Logique spéciale pour les routes de visualisation
+    // Si on est sur une route de visualisation, maintenir l'état actif du menu "me" correspondant
+    const currentUrl = this.router.url;
+    if (currentUrl.includes('/halfway-campaign/eia/view/') || currentUrl.includes('/final-campaign/eia/view/')) {
+      this.menuItems.forEach((menuItem) => {
+        if (menuItem.children) {
+          menuItem.children.forEach((subItem) => {
+            // Activer le menu parent et l'élément "me" correspondant
+            if (currentUrl.includes('/halfway-campaign/eia/view/') && subItem.path?.includes('/halfway-campaign/eia/me')) {
+              menuItem.active = true;
+              subItem.active = true;
+            } else if (currentUrl.includes('/final-campaign/eia/view/') && subItem.path?.includes('/final-campaign/eia/me')) {
+              menuItem.active = true;
+              subItem.active = true;
+            } else {
+              subItem.active = false;
+            }
+          });
+        }
+      });
+    }
     
     // Utiliser ngZone.run pour la détection de changement
     this.ngZone.run(() => {

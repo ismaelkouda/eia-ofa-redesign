@@ -1068,3 +1068,61 @@ hr.objective-separator {
   background: #444;
   color: #ffd600;
 }
+
+// Styles pour le mode visualisation
+.view-only-mode {
+  .evaluation-wrapper {
+    opacity: 0.9;
+  }
+  
+  .view-only-badge {
+    background: #6c757d;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 10px;
+    text-transform: uppercase;
+  }
+  
+  .view-only-row {
+    cursor: default !important;
+    
+    &:hover {
+      background-color: transparent !important;
+    }
+  }
+  
+  input[type="radio"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .objective-table tr {
+    cursor: default !important;
+    
+    &:hover {
+      background-color: transparent !important;
+    }
+  }
+  
+  .section-tab-btn {
+    cursor: default !important;
+  }
+  
+  .category-tabs button {
+    cursor: default !important;
+  }
+}
+
+// Style pour le bouton de fermeture
+.close-button {
+  background-color: #dc3545 !important;
+  color: white !important;
+  border: none !important;
+  
+  &:hover {
+    background-color: #c82333 !important;
+  }
+}
