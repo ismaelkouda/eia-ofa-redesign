@@ -156,30 +156,35 @@ export class MyEiaComponent implements OnInit {
 
   private mapEvaluationApiResponse(apiData: any): any {
     if (!apiData) return {};
-    const categories = (apiData.workbooks || []).map((workbook: any) => ({
-      title: workbook.title,
-      category_result: workbook.workbook_result?.note,
-      category_max_score: workbook.workbook_max_score,
-      appreciation: workbook.workbook_appreciation,
-      sections: (workbook.sheets || []).map((sheet: any) => ({
-        sheetId: sheet.sheetId,
-        title: sheet.title,
-        section_result: sheet.result?.note,
-        section_max_score: sheet.result?.nbre ? sheet.result?.nbre * 150 : undefined,
-        appreciation: sheet.appreciation,
-        indicators: (sheet.indicators || []).map((indicator: any) => ({
-          ...indicator,
-          selectedScore: indicator.selectedScore ? parseFloat(indicator.selectedScore) : null
+    console.log('API Data received:', apiData);
+    const categories = (apiData.workbooks || []).map((workbook: any) => {
+      console.log('Processing workbook:', workbook.title, workbook);
+      return {
+        title: workbook.title,
+        category_result: workbook.workbookResult?.note,
+        category_max_score: workbook.workbookMaxScore,
+        appreciation: workbook.workbookResult?.appreciation || workbook.workbookAppreciation,
+        sections: (workbook.sheets || []).map((sheet: any) => ({
+          sheetId: sheet.sheetId,
+          title: sheet.title,
+          section_result: sheet.result?.note,
+          section_max_score: sheet.result?.nbre ? sheet.result?.nbre * 150 : undefined,
+          appreciation: sheet.appreciation,
+          indicators: (sheet.indicators || []).map((indicator: any) => ({
+            ...indicator,
+            selectedScore: indicator.selectedScore ? parseFloat(indicator.selectedScore) : null
+          }))
         }))
-      }))
-    }));
+      };
+    });
+    console.log('Mapped categories:', categories);
     return {
       agent: apiData.agent,
       campaign: apiData.campaign,
-      globalScored: apiData.global_result?.note,
-      globalMaxScore: apiData.global_max_score,
-      globalAppreciation: apiData.global_appreciation,
-      agent_evaluation_status: apiData.agent_evaluation_status,
+      globalScored: apiData.globalResult?.note,
+      globalMaxScore: apiData.globalMaxScore,
+      globalAppreciation: apiData.globalAppreciation,
+      agent_evaluation_status: apiData.agentEvaluationStatus,
       categories
     };
   }
@@ -447,6 +452,7 @@ export class MyEiaComponent implements OnInit {
 
   // Méthode pour traduire les appréciations en français
   private translateAppreciation(appreciation: string): string {
+    console.info(appreciation);
     if (!appreciation) return 'Pas évalué';
     
     switch (appreciation.toLowerCase()) {
@@ -512,7 +518,47 @@ export class MyEiaComponent implements OnInit {
     return 'Pas évalué';
   }
 
-  // Méthode pour obtenir le score global basé sur les données API
+  // Méthode pour obtenir le score de la catégorie actuelle basé sur les données API
+  getCurrentCategoryScoreFromApi(): string {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    if (category?.category_result && category?.category_max_score) {
+      return `${category.category_result} / ${category.category_max_score}`;
+    }
+    return `${category?.category_result || 0} / ${category?.category_max_score || 0}`;
+  }
+
+  // Méthode pour obtenir le score de la catégorie actuelle avec le nombre de rubriques évaluées
+  getCurrentCategoryScoreWithRubriques(): string {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const evaluatedCount = this.getEvaluatedIndicatorsCount(category);
+    
+    if (category?.category_result) {
+      return `${category.category_result} / ${evaluatedCount}`;
+    }
+    
+    // Sinon calculer localement
+    const categoryScored = this.getCategoryScored(category);
+    return `${categoryScored} / ${evaluatedCount}`;
+  }
+
+  // Méthode pour obtenir l'appréciation de la catégorie actuelle basée sur les données API
+  getCurrentCategoryAppreciationFromApi(): string {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    console.log('Category appreciation debug:', {
+      categoryTitle: category?.title,
+      categoryAppreciation: category?.appreciation,
+      categoryResult: category?.category_result,
+      selectedIndex: this.selectedCategoryIndex
+    });
+    // Si on a une appréciation de la catégorie de l'API, l'utiliser (après enregistrement)
+    if (category?.appreciation) {
+      return this.translateAppreciation(category.appreciation);
+    }
+    // Sinon afficher "Pas évalué" (avant enregistrement)
+    return 'Pas évalué';
+  }
+
+  // Méthode pour obtenir le score global basé sur les données API (pour l'évaluation complète)
   getGlobalScoreFromApi(): string {
     if (this.evaluation?.globalScored && this.evaluation?.globalMaxScore) {
       return `${this.evaluation.globalScored} / ${this.evaluation.globalMaxScore}`;

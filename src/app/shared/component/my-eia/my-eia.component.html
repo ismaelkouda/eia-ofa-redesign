@@ -211,17 +211,17 @@
               <div>
                 Résultat Global :
                 <strong>
-                  {{ getGlobalScoreWithRubriques() }}
+                  {{ getCurrentCategoryScoreWithRubriques() }}
                 </strong>
                 <span
                   class="appreciation-badge"
                   [ngClass]="getAppreciationBadgeClass(
-                    getGlobalScored(),
-                    getTotalEvaluatedIndicatorsCount(),
-                    getGlobalAppreciationFromApi()
+                    getCategoryScored(evaluation?.categories?.[selectedCategoryIndex]),
+                    getEvaluatedIndicatorsCount(evaluation?.categories?.[selectedCategoryIndex]),
+                    getCurrentCategoryAppreciationFromApi()
                   )"
                 >
-                  {{ getGlobalAppreciationFromApi() }}
+                  {{ getCurrentCategoryAppreciationFromApi() }}
                 </span>
               </div>
             </div>
