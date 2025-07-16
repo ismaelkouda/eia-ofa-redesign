@@ -34,8 +34,6 @@ import { BadgeComponent } from '@components/badge/badge.component';
 })
 export class EmployeeDetailsComponent implements OnInit {
   mainTabs = [
-    { key: 'direction', label: 'Objectifs direction' },
-    { key: 'structure', label: 'Objectifs structure' },
     { key: 'api', label: 'API' },
   ];
   selectedMainTab = 'api';
@@ -280,6 +278,43 @@ export class EmployeeDetailsComponent implements OnInit {
 
   private isMeView(): boolean {
     return this.employee?.matricule === this.connectedUser?.matricule;
+  }
+
+  getApiStatusText(status: string): string {
+    switch ((status || '').toLowerCase()) {
+      case 'initialized':
+      case 'initialisé':
+        return 'Initialisé';
+      case 'fixed':
+      case 'fixé':
+        return 'Fixé';
+      case 'planned':
+      case 'planifié':
+        return 'Planifié';
+      case 'reviewed':
+      case 'revu':
+        return 'Revu';
+      case 'accepted':
+      case 'accepté':
+        return 'Accepté';
+      case 'validated':
+      case 'validé':
+        return 'Validé';
+      case 'approved':
+      case 'approuvé':
+        return 'Approuvé';
+      case 'pending':
+      case 'en attente':
+        return 'En attente';
+      case 'active':
+      case 'actif':
+        return 'Actif';
+      case 'closed':
+      case 'clôturé':
+        return 'Clôturé';
+      default:
+        return 'Non défini';
+    }
   }
 
   getStatusClass(status: string): string {

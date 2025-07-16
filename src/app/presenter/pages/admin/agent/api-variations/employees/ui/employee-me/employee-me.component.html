@@ -1,24 +1,72 @@
-<div class="employee-me-tabs">
-  <ul class="nav nav-tabs main-tabs mb-4">
-    @for (tab of mainTabs; track tab.key) {
-      <li class="nav-item">
-        <a
-          class="nav-link"
-          [class.active]="selectedMainTab === tab.key"
-          (click)="selectMainTab(tab.key)"
-          href="javascript:void(0);"
-        >
-          {{ tab.label }}
-        </a>
-      </li>
-    }
-  </ul>
+<div class="employee-me-container">
+  <!-- Section Informations utilisateur compacte -->
+  <div class="user-info-section mb-3">
+    <div class="user-info-card">
+      @if (isLoadingUser) {
+        <div class="loading-info">
+          <i class="pi pi-spin pi-spinner"></i>
+          <span>Chargement...</span>
+        </div>
+      } @else {
+        <div class="user-info-content">
+          <div class="user-avatar">
+            <i class="pi pi-user"></i>
+          </div>
+          <div class="user-details">
+            <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+            <div class="user-meta">
+              <span class="meta-item">
+                <i class="pi pi-id-card"></i>
+                {{ user.matricule || user.employeeId || 'N/A' }}
+              </span>
+              <span class="meta-item">
+                <i class="pi pi-briefcase"></i>
+                {{ user.poste || user.position || user.role || 'N/A' }}
+              </span>
+              <span class="meta-item">
+                <i class="pi pi-building"></i>
+                {{ user.orgEntity?.name || user.orgEntity?.fullName || user.structure || 'N/A' }}
+              </span>
+              <span class="meta-item">
+                <i class="pi pi-envelope"></i>
+                {{ user.email || 'N/A' }}
+              </span>
+              <span class="meta-item status-badge" [class]="'status-' + (user.status || 'inconnu')">
+                <i class="pi pi-circle-fill"></i>
+                {{ user.status || 'N/A' }}
+              </span>
+              <span class="meta-item">
+                <i class="pi pi-user"></i>
+                {{ user.profile || 'N/A' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
 
-  <!-- Utiliser un seul composant avec des propriétés dynamiques -->
-  <app-objectives-table
-    [tab]="selectedMainTab"
-    [title]="getTabTitle(selectedMainTab)"
-    [currentStatus]="currentStatus"
-  ></app-objectives-table>
-  
+  <!-- Section Onglets -->
+  <div class="employee-me-tabs">
+    <ul class="nav nav-tabs main-tabs mb-4">
+      @for (tab of mainTabs; track tab.key) {
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            [class.active]="selectedMainTab === tab.key"
+            (click)="selectMainTab(tab.key)"
+            href="javascript:void(0);"
+          >
+            {{ tab.label }}
+          </a>
+        </li>
+      }
+    </ul>
+
+    <app-objectives-table
+      [tab]="selectedMainTab"
+      [title]="getTabTitle(selectedMainTab)"
+      [currentStatus]="currentStatus"
+    ></app-objectives-table>
+  </div>
 </div>

@@ -37,3 +37,20 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.ACTIVE]: { color: '#4caf50', label: 'Actif' },
   [Status.CLOSED]: { color: '#f44336', label: 'Clôturé' },
 };
+
+// === Statuts pour les formations ===
+export enum CourseStatus {
+  EFFECTUE = 'effectué',
+  EN_COURS = 'en_cours',
+  PLANIFIE = 'planifié',
+  ANNULE = 'annulé',
+  EVALUE = 'évalué',
+}
+
+export const CourseStatusInfo: Record<CourseStatus, { color: string; label: string }> = {
+  [CourseStatus.EFFECTUE]: { color: '#00936e', label: 'Effectué' },
+  [CourseStatus.EN_COURS]: { color: '#42a5f5', label: 'En cours' },
+  [CourseStatus.PLANIFIE]: { color: '#00bcd4', label: 'Planifié' },
+  [CourseStatus.ANNULE]: { color: '#f44336', label: 'Annulé' },
+  [CourseStatus.EVALUE]: { color: '#673ab7', label: 'Évalué' },
+};

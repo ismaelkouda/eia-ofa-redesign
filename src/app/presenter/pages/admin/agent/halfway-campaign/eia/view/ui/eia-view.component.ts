@@ -12,7 +12,7 @@ import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-eia-view',
+  selector: 'app-eia-view-halfway',
   standalone: true,
   imports: [
     CommonModule,
@@ -26,7 +26,7 @@ import { Router, ActivatedRoute } from '@angular/router';
   templateUrl: './eia-view.component.html',
   styleUrl: './eia-view.component.scss',
 })
-export class EiaViewComponent implements OnInit, OnDestroy {
+export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
   evaluation: any = null;
   isLoading = false;
   private subscription: Subscription;
@@ -39,12 +39,14 @@ export class EiaViewComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute
   ) {
+    console.log('EiaViewHalfwayComponent: Constructor called');
     this.title.setTitle(
-      'Visualisation Fiche EIA - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
+      'Visualisation Fiche EIA Mi-Parcours - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
     );
   }
 
   ngOnInit() {
+    console.log('EiaViewHalfwayComponent: ngOnInit called');
     this.loadEvaluationData();
   }
 
@@ -55,36 +57,33 @@ export class EiaViewComponent implements OnInit, OnDestroy {
   }
 
   onClose() {
-    // Détecter le contexte pour retourner vers la bonne page
-    const currentUrl = this.router.url;
-    
-    if (currentUrl.includes('/halfway-campaign/eia/me/view/')) {
-      // Retourner à la page me
-      this.router.navigate(['/halfway-campaign/eia/me']);
-    } else {
-      // Retourner à la page par défaut (pour la compatibilité)
-      this.router.navigate(['/halfway-campaign/eia/me']);
-    }
+    console.log('EiaViewHalfwayComponent: Close button clicked - redirecting to halfway campaign');
+    this.router.navigate(['/halfway-campaign/eia/me']);
   }
 
   private loadEvaluationData() {
-    // Récupérer les paramètres de la route
     const eiaNumber = this.route.snapshot.params['eiaNumber'];
-    const typeSheet = 'normal'; // Mode visualisation uniquement
+    const typeSheet = 'normal';
+    
+    console.log('EiaViewHalfwayComponent: Loading evaluation data for HALFWAY campaign');
+    console.log('EiaViewHalfwayComponent: eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
     
     if (eiaNumber) {
       this.isLoading = true;
+      console.log('EiaViewHalfwayComponent: Calling getEvaluationSheet API for HALFWAY campaign');
+      
       this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
         next: (response) => {
-          // Mapper la réponse API et ajouter le flag de visualisation
+          console.log('EiaViewHalfwayComponent: API response received for HALFWAY campaign:', response);
           const mappedEvaluation = this.mapEvaluationApiResponse(response.data);
-          mappedEvaluation.isViewOnly = true; // Flag pour mode visualisation
+          mappedEvaluation.isViewOnly = true;
           this.evaluation = mappedEvaluation;
           this.isLoading = false;
+          console.log('EiaViewHalfwayComponent: Evaluation loaded successfully for HALFWAY campaign');
         },
         error: (error) => {
-          console.error('Erreur lors de la récupération de la fiche d\'évaluation:', error);
-          this.notificationService.error('Erreur lors de la récupération de la fiche d\'évaluation');
+          console.error('EiaViewHalfwayComponent: Error loading evaluation for HALFWAY campaign:', error);
+          this.notificationService.error('Erreur lors de la récupération de la fiche d\'évaluation Mi-Parcours');
           this.isLoading = false;
         }
       });
@@ -93,7 +92,6 @@ export class EiaViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Méthode pour mapper la réponse API (copiée depuis MyEiaComponent)
   private mapEvaluationApiResponse(apiData: any): any {
     if (!apiData) return {};
     const categories = (apiData.workbooks || []).map((workbook: any) => ({

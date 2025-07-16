@@ -140,8 +140,8 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getEiaAllCollaborators(page, filters);
   }
 
-  getMyEia(): Observable<any> {
-    return this.apiVariationRepo.getMyEia();
+  getMyEia(campaignType?: 'halfway' | 'final'): Observable<any> {
+    return this.apiVariationRepo.getMyEia(campaignType);
   }
 
   getEvaluationSheet(eiaNumber: string, typeSheet: string): Observable<any> {

@@ -14,6 +14,9 @@ import { NavmenuService } from '@shared/services/navmenu.service';
 import { SignOutUseCase } from '@application/use-cases/auth';
 import { AUTH_REPOSITORY } from '@domain/services/auth.token';
 import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
+import { RouteReuseStrategy } from '@angular/router';
+import { CustomRouteReuseStrategy } from '@shared/utils/custom-route-reuse-strategy';
+import { ModuleChangeService } from '@shared/services/module-change.service';
 // Suppression de WindowComponent et WindowNavigationService
 
 function generateUUID() {
@@ -52,6 +55,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   lastLogin: string = '';
   passwordValidTo: string = '';
   showLogoutConfirmation = false;
+  userProfile: 'agent' | 'vch' = 'agent';
   private timeSubscription?: Subscription;
   private applicationsSubscription?: Subscription;
   
@@ -85,14 +89,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private router: Router,
     private applicationService: ApplicationService,
+    private dynamicMenuService: DynamicMenuService,
+    private navmenu: NavmenuService,
+    private router: Router,
+    private signOutUseCase: SignOutUseCase,
+    private routeReuseStrategy: RouteReuseStrategy,
     private title: Title,
     private storageService: StorageService,
     private cdr: ChangeDetectorRef,
-    private dynamicMenuService: DynamicMenuService,
-    private navmenu: NavmenuService, // Ajout injection NavmenuService
-    private signOutUseCase: SignOutUseCase // Ajout injection SignOutUseCase
+    private moduleChangeService: ModuleChangeService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -139,15 +145,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (this.applicationsSubscription) {
       this.applicationsSubscription.unsubscribe();
     }
-    const userProfile: 'agent' | 'vch' = 'agent'; // À adapter selon l'utilisateur connecté
-    this.applicationsSubscription = this.applicationService.getApplicationsByCategory(userProfile).subscribe(
+    
+    this.userProfile = this.user?.profile === 'vch' ? 'vch' : 'agent';
+    console.log('Dashboard: Profil détecté:', this.userProfile, 'pour utilisateur:', this.user?.profile);
+    
+    this.applicationsSubscription = this.applicationService.getApplicationsByCategory(this.userProfile).subscribe(
       (appsByCategory) => {
         this.applicationsByCategory = appsByCategory;
         this.cdr.detectChanges();
       },
       (error) => {
         console.error('Erreur lors du chargement des applications:', error);
-        this.loadFallbackApplications(userProfile);
+        this.loadFallbackApplications(this.userProfile);
         this.cdr.detectChanges();
       }
     );
@@ -339,14 +348,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     console.log('Dashboard: openApplication appelé pour:', app.name, 'avec id:', app.id);
     
     let targetModuleId = app.id;
-    let targetPath = this.dynamicMenuService.getFirstSubMenuPath(app.id) || this.getDefaultPathForModule(app.id);
     
-    console.log('Dashboard: targetModuleId:', targetModuleId, 'targetPath:', targetPath);
+    console.log('Dashboard: targetModuleId:', targetModuleId);
     
     // Cas particulier : Mes formations
     if (app.id === 'mes-formations') {
       targetModuleId = 'mon-databook';
-      targetPath = '/databook/my-courses';
       localStorage.setItem('active-submenu-path', '/databook/my-courses');
     } else if (app.id === 'mon-databook') {
       localStorage.setItem('active-submenu-path', '/databook/my-information');
@@ -354,19 +361,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       localStorage.removeItem('active-submenu-path');
     }
     
-    localStorage.setItem('current-module-id', targetModuleId);
+    // Utiliser le service centralisé pour changer de module
+    // Cela va rediriger vers /statistics et forcer la reconstruction des composants
+    this.moduleChangeService.changeModule({ ...app, id: targetModuleId });
     
-    console.log('Dashboard: Mise à jour du menu dynamique pour moduleId:', targetModuleId);
-    this.dynamicMenuService.setCurrentModuleMenu(targetModuleId);
-    
-    // Forcer le rafraîchissement après un court délai pour s'assurer que les changements sont appliqués
-    setTimeout(() => {
-      console.log('Dashboard: Force refresh du menu');
-      this.navmenu.forceRefresh();
-    }, 100);
-    
-    console.log('Dashboard: Navigation vers:', targetPath);
-    this.router.navigate([targetPath]);
+    console.log('Dashboard: Module changé, redirection vers /statistics pour forcer la reconstruction');
   }
 
   getDefaultPathForModule(moduleId: string): string {

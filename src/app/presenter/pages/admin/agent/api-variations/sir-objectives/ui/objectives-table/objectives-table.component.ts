@@ -146,9 +146,10 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   private updateTitle(): void {
     const titles: Record<string, string> = {
       direction: 'Objectifs de la Direction',
-      structure: 'Objectifs de la Structure',
+      structure: 'Objectifs de l\'entité',
       me: 'Mes Objectifs',
       api: 'Objectifs API',
+      sir: 'Liste des objectifs SIR 2025',
     };
     this.title = titles[this.tab] || 'Liste de mes objectifs';
   }

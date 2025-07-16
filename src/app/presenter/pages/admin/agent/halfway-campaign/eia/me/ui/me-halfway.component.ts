@@ -91,6 +91,8 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url.includes('/halfway-campaign/eia/me')) {
         console.log('Navigation detected to EIA me page, reloading data');
+        // Forcer le rechargement en réinitialisant le flag
+        this.isDataLoading = false;
         this.loadData();
       }
     });
@@ -167,11 +169,11 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   private loadData() {
-    console.log('loadData method called');
+    console.log('=== HALFWAY CAMPAIGN: Loading data ===');
     
     // Éviter les appels multiples
     if (this.isDataLoading) {
-      console.log('Data already loading, skipping...');
+      console.log('HALFWAY: Data already loading, skipping...');
       return;
     }
     
@@ -183,8 +185,13 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     
-    this.dataSubscription = this.apiVariations.getMyEia().subscribe({
+    // Vider les données précédentes pour forcer le rechargement
+    this.evaluations = [];
+    
+    console.log('HALFWAY: Calling API with campaignType: halfway');
+    this.dataSubscription = this.apiVariations.getMyEia('halfway').subscribe({
       next: (response) => {
+        console.log('HALFWAY: API response received:', response);
         this.evaluations = response?.data?.map((evaluation: any) => ({
           ...evaluation,
           actions: [
@@ -201,11 +208,11 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
         this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;
         this.isLoading = false;
         this.isDataLoading = false;
-        console.log('Data loaded successfully, evaluations count:', this.evaluations.length);
+        console.log('HALFWAY: Data loaded successfully, evaluations count:', this.evaluations.length);
       },
       error: (error) => {
-        console.error('Erreur API EIA:', error);
-        this.notificationService.error('Erreur lors du chargement des données EIA');
+        console.error('HALFWAY: API Error:', error);
+        this.notificationService.error('Erreur lors du chargement des données EIA Mi-Parcours');
         this.evaluations = [];
         this.isLoading = false;
         this.isDataLoading = false;

@@ -1,29 +1,235 @@
-.employee-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+.header-content {
+  .header-title-section {
+    .module-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #495057;
+      
+      .api-status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-left: 8px;
+        
+        &.status-initialized,
+        &.status-initialisé {
+          background-color: #2d3436;
+        }
+        
+        &.status-fixed,
+        &.status-fixé {
+          background-color: #42a5f5;
+        }
+        
+        &.status-planned,
+        &.status-planifié {
+          background-color: #00bcd4;
+        }
+        
+        &.status-reviewed,
+        &.status-revu {
+          background-color: #5c6bc0;
+        }
+        
+        &.status-accepted,
+        &.status-accepté {
+          background-color: #048C04;
+        }
+        
+        &.status-validated,
+        &.status-validé {
+          background-color: #00936e;
+        }
+        
+        &.status-approved,
+        &.status-approuvé {
+          background-color: #673ab7;
+        }
+        
+        &.status-pending,
+        &.status-en-attente {
+          background-color: #ff9800;
+        }
+        
+        &.status-active,
+        &.status-actif {
+          background-color: #4caf50;
+        }
+        
+        &.status-closed,
+        &.status-clôturé {
+          background-color: #f44336;
+        }
+        
+        &.status-inconnu {
+          background-color: #9e9e9e;
+        }
+      }
+    }
+  }
+
+  .employee-info-section {
+    .employee-info-card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      
+      .employee-info-content {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        
+        .employee-avatar {
+          width: 48px;
+          height: 48px;
+          background: linear-gradient(135deg, #009432 0%, #007a28 100%);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          
+          i {
+            color: white;
+            font-size: 1.5rem;
+          }
+        }
+        
+        .employee-details {
+          flex: 1;
+          min-width: 0;
+          
+          .employee-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 6px;
+            line-height: 1.2;
+          }
+          
+          .employee-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 4px;
+            
+            .meta-item {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              font-size: 0.85rem;
+              color: #6c757d;
+              background: rgba(255, 255, 255, 0.7);
+              padding: 4px 8px;
+              border-radius: 6px;
+              white-space: nowrap;
+              
+              i {
+                color: #009432;
+                font-size: 0.8rem;
+              }
+              
+              &.status-badge {
+                font-weight: 500;
+                
+                &.status-actif {
+                  background: rgba(40, 167, 69, 0.1);
+                  color: #28a745;
+                  
+                  i {
+                    color: #28a745;
+                  }
+                }
+                
+                &.status-inactif {
+                  background: rgba(220, 53, 69, 0.1);
+                  color: #dc3545;
+                  
+                  i {
+                    color: #dc3545;
+                  }
+                }
+                
+                &.status-inconnu {
+                  background: rgba(108, 117, 125, 0.1);
+                  color: #6c757d;
+                  
+                  i {
+                    color: #6c757d;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
-.status-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-  margin: 0;
-}
-
-.employee-status .badge {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+// Responsive
+@media (max-width: 768px) {
+  .header-content {
+    .header-title-section {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      
+      .module-title {
+        font-size: 1.3rem;
+        
+        .api-status-badge {
+          font-size: 0.8rem;
+          padding: 4px 8px;
+          margin-left: 6px;
+        }
+      }
+    }
+    
+    .employee-info-section {
+      .employee-info-card {
+        padding: 12px;
+        
+        .employee-info-content {
+          gap: 12px;
+          
+          .employee-avatar {
+            width: 40px;
+            height: 40px;
+            
+            i {
+              font-size: 1.2rem;
+            }
+          }
+          
+          .employee-details {
+            .employee-name {
+              font-size: 1rem;
+              margin-bottom: 4px;
+            }
+            
+            .employee-meta {
+              gap: 8px;
+              
+              .meta-item {
+                font-size: 0.8rem;
+                padding: 3px 6px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 /* Styles pour les différents statuts */

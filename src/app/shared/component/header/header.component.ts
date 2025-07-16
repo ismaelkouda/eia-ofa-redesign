@@ -8,10 +8,12 @@ import { SvgIconComponent } from '../svg-icon/svg-icon.component';
 import { Menu, NavmenuService } from '../../services/navmenu.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { MENUAGENT } from '../../services/menu-agent';
-import { Router } from '@angular/router';
+import { Router, RouteReuseStrategy } from '@angular/router';
 import { ApplicationService, Application } from 'src/app/presenter/pages/admin/dashboard/data-access/services/dashboard.service';
 import { DynamicMenuService } from '../../services/dynamic-menu.service';
 import { TooltipModule } from 'primeng/tooltip';
+import { CustomRouteReuseStrategy } from '../../utils/custom-route-reuse-strategy';
+import { ModuleChangeService } from '../../services/module-change.service';
 
 @Component({
   selector: 'app-header',
@@ -38,7 +40,9 @@ export class HeaderComponent {
     public navmenu: NavmenuService,
     private router: Router,
     private applicationService: ApplicationService,
-    private dynamicMenuService: DynamicMenuService
+    private dynamicMenuService: DynamicMenuService,
+    private routeReuseStrategy: RouteReuseStrategy,
+    private moduleChangeService: ModuleChangeService
   ) {
     this.navmenu.item.subscribe((menuItems: Menu[]) =>
       this.item = menuItems
@@ -62,6 +66,11 @@ export class HeaderComponent {
           console.log('Header: Définition du module par défaut:', this.currentModule.id);
           this.dynamicMenuService.setCurrentModuleMenu(this.currentModule.id);
         }
+      }
+      
+      // Initialiser le module dans le RouteReuseStrategy
+      if (this.currentModule && this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
+        this.moduleChangeService.initializeCurrentModule(this.currentModule.id);
       }
     });
   }
@@ -88,39 +97,11 @@ export class HeaderComponent {
     event.stopPropagation();
     this.currentModule = module;
     this.showModuleDropdown = false;
-    localStorage.setItem('current-module-id', module.id);
-    
-    // Utiliser la même logique que le dashboard
-    let targetModuleId = module.id;
-    let targetPath = this.dynamicMenuService.getFirstSubMenuPath(module.id) || this.getDefaultPathForModule(module.id);
     
     console.log('Header: switchModule pour:', module.name, 'avec id:', module.id);
-    console.log('Header: targetModuleId:', targetModuleId, 'targetPath:', targetPath);
     
-    // Cas particulier : Mes formations
-    if (module.id === 'mes-formations') {
-      targetModuleId = 'mon-databook';
-      targetPath = '/databook/my-courses';
-      localStorage.setItem('active-submenu-path', '/databook/my-courses');
-    } else if (module.id === 'mon-databook') {
-      localStorage.setItem('active-submenu-path', '/databook/my-information');
-    } else {
-      localStorage.removeItem('active-submenu-path');
-    }
-    
-    // Update sidebar menu for the selected module
-    console.log('Header: Mise à jour du menu dynamique pour moduleId:', targetModuleId);
-    this.dynamicMenuService.setCurrentModuleMenu(targetModuleId);
-    
-    // Forcer le rafraîchissement après un court délai
-    setTimeout(() => {
-      console.log('Header: Force refresh du menu');
-      this.navmenu.forceRefresh();
-    }, 100);
-    
-    // Navigate to the target path
-    console.log('Header: Navigation vers:', targetPath);
-    this.router.navigate([targetPath]);
+    // Utiliser le service centralisé pour changer de module
+    this.moduleChangeService.changeModule(module);
   }
 
   searchTerm(term: any) {

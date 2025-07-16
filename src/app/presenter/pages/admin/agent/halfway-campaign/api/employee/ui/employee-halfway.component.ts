@@ -486,10 +486,10 @@ export class EmployeeHalfwayComponent implements OnInit, OnDestroy {
   private initActionButtons() {
     const baseButtons = [
       {
-        label: 'Actualiser',
+        label: 'Rafraîchir',
         icon: 'pi pi-refresh',
-        styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
         action: 'refresh',
+        styleClass: 'btn-secondary'
       },
       {
         label: 'Exporter',

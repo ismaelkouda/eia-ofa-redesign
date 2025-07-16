@@ -89,6 +89,8 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url.includes('/final-campaign/eia/me')) {
         console.log('Navigation detected to EIA Final me page, reloading data');
+        // Forcer le rechargement en réinitialisant le flag
+        this.isDataLoading = false;
         this.loadData();
       }
     });
@@ -104,13 +106,20 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   onVoir(evaluation: any) {
+    console.log('FINAL: onVoir called with evaluation:', evaluation);
+    
     // Récupérer l'eiaNumber depuis l'évaluation ou l'utilisateur
     const eiaNumber = evaluation?.eiaNumber || evaluation?.campaign?.eiaNumber || '';
+    console.log('FINAL: eiaNumber extracted:', eiaNumber);
     
     if (eiaNumber) {
+      const targetRoute = ['/final-campaign/eia/me/view', eiaNumber];
+      console.log('FINAL: Navigating to route:', targetRoute);
+      
       // Rediriger vers la route de visualisation dédiée avec le contexte "me"
-      this.router.navigate(['/final-campaign/eia/me/view', eiaNumber]);
+      this.router.navigate(targetRoute);
     } else {
+      console.error('FINAL: No eiaNumber found in evaluation');
       this.notificationService.error('Numéro EIA non trouvé');
     }
   }
@@ -167,11 +176,11 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   private loadData() {
-    console.log('loadData method called for Final Campaign');
+    console.log('=== FINAL CAMPAIGN: Loading data ===');
     
     // Éviter les appels multiples
     if (this.isDataLoading) {
-      console.log('Data already loading, skipping...');
+      console.log('FINAL: Data already loading, skipping...');
       return;
     }
     
@@ -183,13 +192,18 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     
-    this.dataSubscription = this.apiVariations.getMyEia().subscribe({
+    // Vider les données précédentes pour forcer le rechargement
+    this.evaluations = [];
+    
+    console.log('FINAL: Calling API with campaignType: final');
+    this.dataSubscription = this.apiVariations.getMyEia('final').subscribe({
       next: (response) => {
+        console.log('FINAL: API response received:', response);
         this.evaluations = response?.data?.map((evaluation: any) => ({
           ...evaluation,
           actions: [
             {
-              label: 'Visualiser',
+              tooltipLabel: 'Visualiser',
               icon: 'pi pi-eye',
               styleClass: 'btn btn-primary',
               callback: () => this.onVoir(evaluation)
@@ -201,10 +215,10 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
         this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;
         this.isLoading = false;
         this.isDataLoading = false;
-        console.log('Data loaded successfully for Final Campaign, evaluations count:', this.evaluations.length);
+        console.log('FINAL: Data loaded successfully, evaluations count:', this.evaluations.length);
       },
       error: (error) => {
-        console.error('Erreur API EIA Finale:', error);
+        console.error('FINAL: API Error:', error);
         this.notificationService.error('Erreur lors du chargement des données EIA Finale');
         this.evaluations = [];
         this.isLoading = false;

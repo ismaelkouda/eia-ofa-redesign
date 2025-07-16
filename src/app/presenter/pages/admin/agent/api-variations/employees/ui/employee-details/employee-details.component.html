@@ -1,54 +1,65 @@
 <div class="container-fluid">
   <div class="card employee-card">
     <div class="card-header">
-      <div class="header-content d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center gap-3">
-          <h3 class="module-title">
-            API <span class="text-success">{{ employee?.fullName }}</span> [{{
-              employee?.employeeId
-            }}] - {{ employee?.positionString }}
-          </h3>
+      <div class="header-content">
+                  <div class="header-title-section d-flex justify-content-between align-items-center mb-3">
+            <h3 class="module-title">
+              API - <span class="api-status-badge" [class]="'status-' + (employee?.status || 'inconnu')">
+                {{ getApiStatusText(employee?.status) }}
+              </span>
+            </h3>
           
-          <!-- Affichage du statut de l'employé -->
-          @if (employee?.status) {
-            <div class="employee-status">
-              <span class="status-label">Statut:</span>
-              <app-badge [status]="employee.status"></app-badge>
-            </div>
-          }
+          <div class="d-flex gap-2 align-items-center">
+            <ng-container *ngIf="bulkActionButton">
+              <button [ngClass]="bulkActionButton.styleClass" (click)="onBulkAction(bulkActionButton.action)">
+                <i [class]="bulkActionButton.icon"></i> {{ bulkActionButton.label }}
+              </button>
+            </ng-container>
+            <button class="btn btn-danger btn-sm" (click)="goBack()">
+              <i class="pi pi-times"></i> Fermer
+            </button>
+          </div>
         </div>
 
-        <div class="d-flex gap-2 align-items-center">
-          <ng-container *ngIf="bulkActionButton">
-            <button [ngClass]="bulkActionButton.styleClass" (click)="onBulkAction(bulkActionButton.action)">
-              <i [class]="bulkActionButton.icon"></i> {{ bulkActionButton.label }}
-            </button>
-          </ng-container>
-          <button class="btn btn-danger btn-sm" (click)="goBack()">
-            <i class="pi pi-times"></i> Fermer
-          </button>
+        <div class="employee-info-section">
+          <div class="employee-info-card">
+            <div class="employee-info-content">
+              <div class="employee-avatar">
+                <i class="pi pi-user"></i>
+              </div>
+              <div class="employee-details">
+                <div class="employee-name">{{ employee?.fullName || employee?.firstName + ' ' + employee?.lastName }}</div>
+                <div class="employee-meta">
+                  <span class="meta-item">
+                    <i class="pi pi-id-card"></i>
+                    {{ employee?.employeeId || employee?.matricule || 'N/A' }}
+                  </span>
+                  <span class="meta-item">
+                    <i class="pi pi-briefcase"></i>
+                    {{ employee?.positionString || employee?.poste || employee?.position || employee?.role || 'N/A' }}
+                  </span>
+                  <span class="meta-item">
+                    <i class="pi pi-building"></i>
+                    {{ employee?.orgEntity?.name || employee?.orgEntity?.fullName || employee?.structure || 'N/A' }}
+                  </span>
+                  <span class="meta-item">
+                    <i class="pi pi-envelope"></i>
+                    {{ employee?.email || 'N/A' }}
+                  </span>
+                  <span class="meta-item status-badge" [class]="'status-' + (employee?.status || 'inconnu')">
+                    <i class="pi pi-circle-fill"></i>
+                    {{ employee?.status || 'N/A' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="card-body">
         <div class="employee-me-tabs">
-          <!-- Onglets principaux -->
-          <ul class="nav nav-tabs main-tabs mb-4">
-            @for (tab of mainTabs; track tab.key) {
-              <li class="nav-item">
-                <a
-                  class="nav-link"
-                  [class.active]="selectedMainTab === tab.key"
-                  (click)="selectMainTab(tab.key)"
-                  href="javascript:void(0);"
-                >
-                  {{ tab.label }}
-                </a>
-              </li>
-            }
-          </ul>
 
-          <!-- Objectifs DIRECTION -->
           @if (selectedMainTab === 'direction') {
             <app-objectives-table
               [employee]="employee"
@@ -60,7 +71,6 @@
             </app-objectives-table>
           }
 
-          <!-- Objectifs Structure -->
           @if (selectedMainTab === 'structure') {
             <app-objectives-table
               [employee]="employee"
@@ -72,7 +82,6 @@
             </app-objectives-table>
           }
 
-          <!-- Objectifs actuels -->
           @if (selectedMainTab === 'api') {
             <app-objectives-table
               [employee]="employee"

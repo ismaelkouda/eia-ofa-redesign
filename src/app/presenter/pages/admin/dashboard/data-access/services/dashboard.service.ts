@@ -19,9 +19,7 @@ type UserProfile = 'agent' | 'vch';
   providedIn: 'root'
 })
 export class ApplicationService {
-  // Liste des applications disponibles organisées par catégories
   private applications: Application[] = [
-    // === EXERCICE ===
     { 
       id: 'api-declinaison', 
       name: 'API Déclinaison', 
@@ -109,7 +107,7 @@ export class ApplicationService {
     { 
       id: 'structure-organisationnelle', 
       name: 'Structure organisationnelle', 
-      icon: 'assets/icons/organization.svg',
+      icon: 'assets/icons/structure-organisationnelle.svg',
       description: 'Gérez la structure organisationnelle de l\'entreprise',
       category: 'Administration',
       profiles: ['vch']
@@ -117,7 +115,7 @@ export class ApplicationService {
     { 
       id: 'campagnes', 
       name: 'Campagnes', 
-      icon: 'assets/icons/campaign.svg',
+      icon: 'assets/icons/campagnes.svg',
       description: 'Gérez les campagnes d\'évaluation',
       category: 'Administration',
       profiles: ['vch']
@@ -133,7 +131,7 @@ export class ApplicationService {
     { 
       id: 'parametrage', 
       name: 'Paramétrage', 
-      icon: 'assets/icons/settings.svg',
+      icon: 'assets/icons/parametrage.svg',
       description: 'Configurez les paramètres du système',
       category: 'Administration',
       profiles: ['vch']
@@ -141,7 +139,7 @@ export class ApplicationService {
     { 
       id: 'referentiel-agents', 
       name: 'Référentiel agents', 
-      icon: 'assets/icons/agents.svg',
+      icon: 'assets/icons/referentiel-agents.svg',
       description: 'Gérez le référentiel des agents',
       category: 'Administration',
       profiles: ['vch']

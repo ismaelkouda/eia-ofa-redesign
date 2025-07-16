@@ -9,24 +9,28 @@
     <div class="card-body">
       <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
       <hr />
-      <app-action-buttons
-        [buttons]="actionButtons"
-        (actionTriggered)="onActionTriggered($event)"
-      ></app-action-buttons>
-      <div class="row mb-4 px-1">
-        <div class="col d-flex justify-content-between align-items-center">
-          <h2>
+      <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+        <div class="col-auto mb-2 mb-sm-0">
+          <h2 class="mb-0">
             <strong>
-              Liste de mes formations
+              Liste de mes formations :
               <span class="text-success">{{ courses.length }}</span>
               [<span>
                 {{ 'GENERAL.PAGE' | translate }}
-                <span class="text-success">{{ data.currentPage }}</span>
-                {{ 'GENERAL.OF_TOTAL' | translate }}
-                {{ data.lastPage }} </span
-              >]
+              <span class="text-success">{{ data.currentPage }}</span>
+              {{ 'GENERAL.OF_TOTAL' | translate }}
+              {{ data.lastPage }}
+              </span>]
             </strong>
           </h2>
+        </div>
+      
+        <div class="col d-flex flex-wrap justify-content-end gap-3">
+          <app-action-buttons
+            [buttons]="actionButtons"
+            (actionTriggered)="onActionTriggered($event)"
+          ></app-action-buttons>
+      
           <app-search (search)="onSearch($event)"></app-search>
         </div>
       </div>

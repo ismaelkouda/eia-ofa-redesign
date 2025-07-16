@@ -39,12 +39,14 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute
   ) {
+    console.log('EiaViewFinalComponent: Constructor called');
     this.title.setTitle(
       'Visualisation Fiche EIA Finale - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
     );
   }
 
   ngOnInit() {
+    console.log('EiaViewFinalComponent: ngOnInit called');
     this.loadEvaluationData();
   }
 
@@ -55,36 +57,33 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
   }
 
   onClose() {
-    // Détecter le contexte pour retourner vers la bonne page
-    const currentUrl = this.router.url;
-    
-    if (currentUrl.includes('/final-campaign/eia/me/view/')) {
-      // Retourner à la page me
-      this.router.navigate(['/final-campaign/eia/me']);
-    } else {
-      // Retourner à la page par défaut (pour la compatibilité)
-      this.router.navigate(['/final-campaign/eia/me']);
-    }
+    console.log('EiaViewFinalComponent: Close button clicked - redirecting to final campaign');
+    this.router.navigate(['/final-campaign/eia/me']);
   }
 
   private loadEvaluationData() {
-    // Récupérer les paramètres de la route
     const eiaNumber = this.route.snapshot.params['eiaNumber'];
-    const typeSheet = 'normal'; // Mode visualisation uniquement
+    const typeSheet = 'normal';
+    
+    console.log('EiaViewFinalComponent: Loading evaluation data for FINAL campaign');
+    console.log('EiaViewFinalComponent: eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
     
     if (eiaNumber) {
       this.isLoading = true;
+      console.log('EiaViewFinalComponent: Calling getEvaluationSheet API for FINAL campaign');
+      
       this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
         next: (response) => {
-          // Mapper la réponse API et ajouter le flag de visualisation
+          console.log('EiaViewFinalComponent: API response received for FINAL campaign:', response);
           const mappedEvaluation = this.mapEvaluationApiResponse(response.data);
-          mappedEvaluation.isViewOnly = true; // Flag pour mode visualisation
+          mappedEvaluation.isViewOnly = true;
           this.evaluation = mappedEvaluation;
           this.isLoading = false;
+          console.log('EiaViewFinalComponent: Evaluation loaded successfully for FINAL campaign');
         },
         error: (error) => {
-          console.error('Erreur lors de la récupération de la fiche d\'évaluation:', error);
-          this.notificationService.error('Erreur lors de la récupération de la fiche d\'évaluation');
+          console.error('EiaViewFinalComponent: Error loading evaluation for FINAL campaign:', error);
+          this.notificationService.error('Erreur lors de la récupération de la fiche d\'évaluation Finale');
           this.isLoading = false;
         }
       });
@@ -93,7 +92,6 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Méthode pour mapper la réponse API (copiée depuis MyEiaComponent)
   private mapEvaluationApiResponse(apiData: any): any {
     if (!apiData) return {};
     const categories = (apiData.workbooks || []).map((workbook: any) => ({

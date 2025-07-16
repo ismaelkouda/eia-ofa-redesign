@@ -3,6 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
+import { StorageService } from '@core/services/storage.service';
 
 @Component({
   selector: 'app-employee-me',
@@ -19,22 +20,38 @@ export class EmployeeMeComponent implements OnInit {
   @Input() currentStatus: string = '';
   
   mainTabs = [
-    { key: 'direction', label: 'Objectifs direction' },
-    { key: 'structure', label: 'Objectifs structure' },
+    { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API' },
   ];
   selectedMainTab = 'api';
   objectifs: any[] = [];
+  user: any = {};
+  isLoadingUser = true;
 
   constructor(
-    private title: Title
+    private title: Title,
+    private storageService: StorageService
   ) {
     this.title.setTitle(
       "Moi - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     );
   }
 
-  ngOnInit() {
+  async ngOnInit() {
+    await this.loadUserInfo();
+  }
+
+  private async loadUserInfo(): Promise<void> {
+    try {
+      const userData = await this.storageService.getData('user');
+      if (userData) {
+        this.user = userData;
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement des informations utilisateur:', error);
+    } finally {
+      this.isLoadingUser = false;
+    }
   }
 
   selectMainTab(key: string): void {
@@ -44,7 +61,7 @@ export class EmployeeMeComponent implements OnInit {
   getTabTitle(tabKey: string): string {
     const titles: { [key: string]: string } = {
       direction: 'Liste des objectifs direction',
-      structure: 'Liste des objectifs structure',
+      structure: 'Liste des objectifs de l\'entité',
       api: 'Liste de mes objectifs'
     };
     return titles[tabKey] || 'Liste de mes objectifs';

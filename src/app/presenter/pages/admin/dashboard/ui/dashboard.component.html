@@ -24,8 +24,8 @@
   <div class="dashboard-content">
     <!-- App categories -->
     <div class="app-categories">
-      <!-- Exercice Category -->
-      <div class="category-section" *ngIf="applicationsByCategory[exerciseSectionTitle]">
+      <!-- Exercice Category - Visible uniquement pour les agents -->
+      <div class="category-section" *ngIf="applicationsByCategory[exerciseSectionTitle] && userProfile === 'agent'">
         <h3 class="category-title">{{ exerciseSectionTitle }} {{ currentExercise }}</h3>
         <div class="app-grid">
           <div class="app-item" *ngFor="let app of applicationsByCategory[exerciseSectionTitle]" (click)="openApplication(app, $event)">
@@ -37,8 +37,8 @@
         </div>
       </div>
 
-      <!-- Historiques Category -->
-      <div class="category-section" *ngIf="applicationsByCategory[historySectionTitle]">
+      <!-- Historiques Category - Visible uniquement pour les agents -->
+      <div class="category-section" *ngIf="applicationsByCategory[historySectionTitle] && userProfile === 'agent'">
         <h3 class="category-title">{{ historySectionTitle }}</h3>
         <div class="app-grid">
           <div class="app-item" *ngFor="let app of applicationsByCategory[historySectionTitle]" (click)="openApplication(app, $event)">
@@ -50,8 +50,8 @@
         </div>
       </div>
 
-      <!-- Administration Category -->
-      <div class="category-section" *ngIf="applicationsByCategory['Administration']">
+      <!-- Administration Category - Visible uniquement pour les vch -->
+      <div class="category-section" *ngIf="applicationsByCategory['Administration'] && userProfile === 'vch'">
         <h3 class="category-title">Administration</h3>
         <div class="app-grid">
           <div class="app-item" *ngFor="let app of applicationsByCategory['Administration']" (click)="openApplication(app, $event)">

@@ -23,7 +23,7 @@ import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/repor
 export class ObjectivesGroupComponent {
   tabs = [
     { key: 'sir', label: 'OBJECTIFS SIR 2025' },
-    { key: 'structure', label: 'OBJECTIFS STRUCTURE' },
+    { key: 'direction', label: 'OBJECTIFS DIRECTION' },
   ];
   selectedTab = 'sir';
 

@@ -10,6 +10,7 @@ import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { FilterComponent } from '@components/filter/filter.component';
 import { FilterItem } from '@core/interfaces/filter';
+import { CourseStatus, CourseStatusInfo } from '@core/constants/status.enum';
 
 interface Course {
   id: number;
@@ -19,7 +20,7 @@ interface Course {
   location?: string; // LIEU FORMATION
   startDate: string; // DATE DEBUT
   endDate: string; // DATE FIN
-  status: 'effectué' | 'En cours' | 'Planifié' | 'Annulé'; // Statut de la formation
+  status: CourseStatus; // Statut de la formation
 }
 
 @Component({
@@ -125,7 +126,7 @@ export class MyCoursesComponent implements OnInit {
         location: '2D CONSULTING',
         startDate: '2023-11-06',
         endDate: '2023-11-07',
-        status: 'effectué',
+        status: CourseStatus.EFFECTUE,
       },
       {
         id: 2,
@@ -135,7 +136,7 @@ export class MyCoursesComponent implements OnInit {
         location: '2D CONSULTING',
         startDate: '2023-11-06',
         endDate: '2023-11-07',
-        status: 'effectué',
+        status: CourseStatus.EVALUE,
       },
       {
         id: 3,
@@ -145,7 +146,7 @@ export class MyCoursesComponent implements OnInit {
         location: '',
         startDate: '2023-05-23',
         endDate: '2023-06-15',
-        status: 'effectué',
+        status: CourseStatus.EN_COURS,
       },
       {
         id: 4,
@@ -155,7 +156,7 @@ export class MyCoursesComponent implements OnInit {
         location: 'CIAGE',
         startDate: '2022-09-27',
         endDate: '2022-09-30',
-        status: 'effectué',
+        status: CourseStatus.EFFECTUE,
       },
       {
         id: 5,
@@ -165,7 +166,7 @@ export class MyCoursesComponent implements OnInit {
         location: 'EXPERT INTERNATIONAL',
         startDate: '2022-09-07',
         endDate: '2022-09-07',
-        status: 'effectué',
+        status: CourseStatus.EFFECTUE,
       },
       {
         id: 6,
@@ -175,7 +176,7 @@ export class MyCoursesComponent implements OnInit {
         location: 'CONSEILS PLUS',
         startDate: '2022-03-09',
         endDate: '2022-03-09',
-        status: 'effectué',
+        status: CourseStatus.PLANIFIE,
       },
       {
         id: 7,
@@ -185,7 +186,7 @@ export class MyCoursesComponent implements OnInit {
         location: 'INSTITUT DE MANAGEMENT',
         startDate: '2024-05-15',
         endDate: '2024-06-30',
-        status: 'Annulé',
+        status: CourseStatus.ANNULE,
       },
       {
         id: 8,
@@ -195,7 +196,7 @@ export class MyCoursesComponent implements OnInit {
         location: 'DIGITAL ACADEMY',
         startDate: '2024-03-01',
         endDate: '2024-04-15',
-        status: 'Annulé',
+        status: CourseStatus.ANNULE,
       },
     ];
   }
@@ -217,4 +218,7 @@ export class MyCoursesComponent implements OnInit {
         break;
     }
   }
+
+  // Adapter l'affichage du badge dans le tableau (dans la colonne status)
+  // Si besoin, ajouter une méthode getCourseStatusInfo(status: CourseStatus) { return CourseStatusInfo[status]; }
 }

@@ -89,7 +89,7 @@ export class AutoEvaluationEiaComponent implements OnInit, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     
-    this.dataSubscription = this.apiVariations.getMyEia().subscribe({
+    this.dataSubscription = this.apiVariations.getMyEia('halfway').subscribe({
       next: (response) => {
         this.evaluations = response?.data || [];
                 if (this.evaluations.length > 0) {

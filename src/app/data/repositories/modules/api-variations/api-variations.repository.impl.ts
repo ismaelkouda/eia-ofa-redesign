@@ -241,14 +241,20 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(url);
   }
 
-  getMyEia(): Observable<any> {
+  getMyEia(campaignType?: 'halfway' | 'final'): Observable<any> {
     return from(this.storageService.getData('user')).pipe(
       switchMap((user) => {
         const employeeId = user?.employeeId;
         if (!employeeId) {
           throw new Error('Employee ID not found in user data');
         }
-        return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`, { employeeId });
+        const payload = { 
+          employeeId,
+          campaignType: campaignType || 'halfway', // Par défaut mi-parcours pour la compatibilité
+          timestamp: Date.now() // Ajouter un timestamp pour éviter le cache
+        };
+        console.log(`Repository [${campaignType?.toUpperCase() || 'HALFWAY'}]: Calling getMyEia with payload:`, payload);
+        return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`, payload);
       })
     );
   }
@@ -257,6 +263,11 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = ApiVariationsEndpoints.GET_EVALUATION_SHEET
       .replace('{employeeId}', eiaNumber)
       .replace('{typeSheet}', typeSheet);
+    
+    // Détecter le type de campagne basé sur l'eiaNumber
+    const campaignType = eiaNumber.includes('FINALE') ? 'FINAL' : 'HALFWAY';
+    console.log(`Repository [${campaignType}]: Calling getEvaluationSheet with URL:`, `${this.baseUrl}${url}`);
+    
     return this.http.get<any>(`${this.baseUrl}${url}`);
   }
 
