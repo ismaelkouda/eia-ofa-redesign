@@ -36,6 +36,7 @@
       <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
     </div>
 
+
     <div class="d-flex align-items-center gap-3 mb-3 flex-wrap" *ngIf="mode === 'create' || mode === 'fix'">
       <span class="badge-strategic-axis">{{ category?.name }}</span>
 
@@ -130,27 +131,48 @@
       </div>
     </div>
 
-    <!-- Champ commentaire pour les actions individuelles -->
-    <div *ngIf="isCommentMode" class="comment-section mt-4">
-      <!-- Affichage des commentaires existants selon le mode -->
-      <div *ngIf="commentsToDisplay.length > 0" class="existing-comments-section mb-3">
-        <h5 class="mb-3"><strong>Commentaires précédents :</strong></h5>
-        <div *ngFor="let commentItem of commentsToDisplay" class="existing-comment-display mb-2">
-          <label class="form-label"><strong>{{ commentItem.label }}</strong></label>
-          <div class="p-3 bg-light border rounded">
-            {{ commentItem.content }}
+    <!-- Nouvel accordéon pour les commentaires -->
+    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="(isCommentMode || mode === 'view') && commentsToDisplay.length > 0">
+      <div class="accordion-header" (click)="toggleAccordion('accordion4')">
+        <div class="header-left">
+          <span>Commentaires</span>
+          <span class="comment-count-badge">{{ commentsToDisplay.length }}</span>
+        </div>
+        <span class="accordion-icon">&#9660;</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          <div class="comments-container">
+            <div *ngFor="let commentItem of commentsToDisplay" class="comment-item mb-3">
+              <div class="comment-header">
+                <i class="pi pi-comment me-2"></i>
+                <strong>{{ commentItem.label }}</strong>
+              </div>
+              <div class="comment-content">
+                {{ commentItem.content }}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      
-      <label for="comment"><strong>Votre commentaire :</strong></label>
-      <textarea
-        id="comment"
-        class="form-control comment-textarea"
-        [(ngModel)]="comment"
-        placeholder="Saisir un commentaire..."
-        rows="3"
-      ></textarea>
+    </div>
+
+    <div *ngIf="isCommentMode" class="comment-section">
+      <div class="comment-input-container">
+        <div class="comment-header">
+          <i class="pi pi-comment me-2"></i>
+          <strong>Votre commentaire :</strong>
+        </div>
+        <div class="comment-input-content">
+          <textarea
+            id="comment"
+            class="form-control comment-textarea"
+            [(ngModel)]="comment"
+            placeholder="Saisir un commentaire..."
+            rows="3"
+          ></textarea>
+        </div>
+      </div>
     </div>
   </div>
 </div>

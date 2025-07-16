@@ -14,6 +14,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { BadgeComponent } from '@components/badge/badge.component';
+import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 
 @Component({
   selector: 'app-employee-details',
@@ -21,7 +22,7 @@ import { BadgeComponent } from '@components/badge/badge.component';
   imports: [
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
-    ModalConfirmComponent, BadgeComponent
+    ModalConfirmComponent, BadgeComponent, UserInfoCardComponent
   ],
   providers: [
     ApiVariationsUseCases,
@@ -187,7 +188,8 @@ export class EmployeeDetailsComponent implements OnInit {
         confirmText = 'Oui, fixer';
         break;
       case 'validate-review-bulk':
-        message = 'Voulez-vous vraiment valider la revue en masse ?';
+        message = 'Merci de saisir un commentaire pour la validation de la revue en masse :';
+        showCommentInput = true;
         break;
       case 'validate-all-objectives':
         message = 'Merci de saisir un commentaire pour la validation en masse :';
@@ -245,7 +247,7 @@ export class EmployeeDetailsComponent implements OnInit {
     } else if (type === 'approve' && comment) {
       payload.approvedComment = comment;
     } else if (type === 'review' && comment) {
-      payload.validatedComment = comment;
+      payload.reviewedComment = comment;
     }
 
     this.bulkActionMap[type](payload).subscribe({
@@ -254,7 +256,9 @@ export class EmployeeDetailsComponent implements OnInit {
         if (modalRef) {
           modalRef.close();
         }
-        this.router.navigate(['/api-variations/employee/n1']);
+        // Détecter le type d'utilisateur actuel pour la redirection
+        const currentType = this.getCurrentUserType();
+        this.router.navigate([`/api-variations/employee/${currentType}`]);
       },
       error: () => {
         // Désactiver le loading en cas d'erreur et garder le modal ouvert
@@ -263,6 +267,21 @@ export class EmployeeDetailsComponent implements OnInit {
         }
       }
     });
+  }
+
+  private getCurrentUserType(): string {
+    const url = this.router.url;
+    if (url.includes('/api-variations/employee/n2/')) {
+      return 'n2';
+    } else if (url.includes('/api-variations/employee/n1/')) {
+      return 'n1';
+    } else if (url.includes('/api-variations/employee/me/')) {
+      return 'me';
+    } else if (url.includes('/api-variations/employee/all-my-collaborators/')) {
+      return 'all-my-collaborators';
+    }
+    // Fallback par défaut
+    return 'n1';
   }
 
   onClose() {

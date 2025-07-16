@@ -1,0 +1,37 @@
+<div class="user-info-section mb-3">
+  <div class="user-info-card">
+    @if (isLoading) {
+      <div class="loading-info">
+        <i class="pi pi-spin pi-spinner"></i>
+        <span>Chargement...</span>
+      </div>
+    } @else {
+      <div class="user-info-content">
+        <div class="user-avatar">
+          <i class="pi pi-user"></i>
+        </div>
+        <div class="user-details">
+          <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+          <div class="user-meta">
+            <span class="meta-item">
+              <i class="pi pi-id-card"></i>
+              {{ user.matricule || user.employeeId || 'N/A' }}
+            </span>
+            <span class="meta-item">
+              <i class="pi pi-briefcase"></i>
+              {{ user.poste || user.position || user.role || user.positionString || 'N/A' }}
+            </span>
+            <span class="meta-item">
+              <i class="pi pi-building"></i>
+              {{ user.orgEntity?.name || user.orgEntity?.fullName || user.structure || 'N/A' }}
+            </span>
+            <span class="meta-item">
+              <i class="pi pi-envelope"></i>
+              {{ user.email || 'N/A' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div> 

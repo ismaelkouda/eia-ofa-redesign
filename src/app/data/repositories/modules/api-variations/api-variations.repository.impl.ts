@@ -213,6 +213,13 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
+  reviewObjective(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.REVIEW_OBJECTIVE.replace('{code}', code)}`,
+      payload
+    );
+  }
+
   getMyApiStatus(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.MY_API_STATUS}`);
   }

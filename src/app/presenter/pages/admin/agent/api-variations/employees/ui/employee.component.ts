@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
@@ -36,6 +36,8 @@ export class EmployeeComponent implements OnInit {
   currentStatus: string = '';
   apiNumber: string = '';
   isAcceptingAll: boolean = false;
+  
+  @ViewChild(EmployeeMeComponent) employeeMeComponent!: EmployeeMeComponent;
   constructor(
     private route: ActivatedRoute,
     private apiVariations: ApiVariationsUseCases,
@@ -91,6 +93,8 @@ export class EmployeeComponent implements OnInit {
             this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
             modalRef.close();
             this.getCurrentStatus();
+            // Déclencher le rafraîchissement du tableau
+            this.refreshObjectivesTable();
           },
           error: () => {
             this.isAcceptingAll = false;
@@ -99,6 +103,16 @@ export class EmployeeComponent implements OnInit {
           }
         });
       }
+    });
+
+    // Écouter l'événement de fermeture du modal (annulation)
+    modalRef.closed.subscribe(() => {
+      this.isAcceptingAll = false;
+    });
+
+    // Écouter l'événement de dismiss du modal (annulation)
+    modalRef.dismissed.subscribe(() => {
+      this.isAcceptingAll = false;
     });
   }
 
@@ -115,5 +129,15 @@ export class EmployeeComponent implements OnInit {
       default:
         return 'Employés';
     }
+  }
+
+  private refreshObjectivesTable(): void {
+    // Attendre un peu pour que les changements soient propagés
+    setTimeout(() => {
+      if (this.employeeMeComponent) {
+        // Déclencher le rafraîchissement via le composant enfant
+        this.employeeMeComponent.refreshTable();
+      }
+    }, 500);
   }
 }

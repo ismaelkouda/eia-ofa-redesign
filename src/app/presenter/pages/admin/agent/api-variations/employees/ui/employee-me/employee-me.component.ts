@@ -1,14 +1,15 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
 import { StorageService } from '@core/services/storage.service';
+import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 
 @Component({
   selector: 'app-employee-me',
   standalone: true,
-  imports: [ObjectivesTableComponent],
+  imports: [ObjectivesTableComponent, UserInfoCardComponent],
   providers: [
     ReportingUseCases,
     ...REPORTING_PROVIDERS
@@ -18,6 +19,8 @@ import { StorageService } from '@core/services/storage.service';
 })
 export class EmployeeMeComponent implements OnInit {
   @Input() currentStatus: string = '';
+  
+  @ViewChild(ObjectivesTableComponent) objectivesTableComponent!: ObjectivesTableComponent;
   
   mainTabs = [
     { key: 'structure', label: 'Objectifs entité' },
@@ -65,5 +68,11 @@ export class EmployeeMeComponent implements OnInit {
       api: 'Liste de mes objectifs'
     };
     return titles[tabKey] || 'Liste de mes objectifs';
+  }
+
+  refreshTable(): void {
+    if (this.objectivesTableComponent) {
+      this.objectivesTableComponent.loadObjectivesByTab();
+    }
   }
 }

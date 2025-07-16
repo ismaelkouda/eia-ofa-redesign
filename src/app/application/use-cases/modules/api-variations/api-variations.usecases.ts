@@ -123,6 +123,10 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.approveObjective(code, payload);
   }
 
+  reviewObjective(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.reviewObjective(code, payload);
+  }
+
   getMyApiStatus(): Observable<any> {
     return this.apiVariationRepo.getMyApiStatus();
   }

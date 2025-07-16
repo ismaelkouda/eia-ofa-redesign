@@ -80,49 +80,53 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   getNormalResultNote(): string {
     try {
-      const resultData = this.syntheseData?.data?.normalResult;
+      const resultData = this.syntheseData?.data?.result;
       
       if (resultData) {
-        const parsed = typeof resultData === 'string' 
-          ? JSON.parse(resultData) 
-          : resultData;
-        return parsed.note?.toString() || '0';
+        return resultData.note?.toString() || '0';
       }
       return '0';
     } catch (error) {
-      console.error('Erreur lors du parsing de normalResult:', error);
+      console.error('Erreur lors de la récupération de result.note:', error);
       return '0';
     }
   }
 
   getNormalResultNbre(): string {
     try {
-      const resultData = this.syntheseData?.data?.normalResult;
+      const resultData = this.syntheseData?.data?.result;
       
       if (resultData) {
-        const parsed = typeof resultData === 'string' 
-          ? JSON.parse(resultData) 
-          : resultData;
-        return parsed.nbre?.toString() || '0';
+        return resultData.nbre?.toString() || '0';
       }
       return '0';
     } catch (error) {
-      console.error('Erreur lors du parsing de normalResult:', error);
+      console.error('Erreur lors de la récupération de result.nbre:', error);
       return '0';
     }
   }
 
   // Méthode pour vérifier si les données sont complètes
   hasCompleteData(): boolean {
-    const resultData = this.syntheseData?.data?.normalResult;
-    const score = this.syntheseData?.data?.normalScore;
+    const resultData = this.syntheseData?.data?.result;
     
     return !!(resultData && 
-              score !== '0' && 
-              score !== null);
+              resultData.note && 
+              resultData.nbre && 
+              resultData.appreciation);
   }
 
   getAppreciation(): string {
-    return this.syntheseData?.data?.normalScore || 'Non évalué';
+    try {
+      const resultData = this.syntheseData?.data?.result;
+      
+      if (resultData && resultData.appreciation) {
+        return resultData.appreciation;
+      }
+      return 'Non évalué';
+    } catch (error) {
+      console.error('Erreur lors de la récupération de result.appreciation:', error);
+      return 'Non évalué';
+    }
   }
 }

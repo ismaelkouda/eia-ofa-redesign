@@ -21,40 +21,10 @@
           </div>
         </div>
 
-        <div class="employee-info-section">
-          <div class="employee-info-card">
-            <div class="employee-info-content">
-              <div class="employee-avatar">
-                <i class="pi pi-user"></i>
-              </div>
-              <div class="employee-details">
-                <div class="employee-name">{{ employee?.fullName || employee?.firstName + ' ' + employee?.lastName }}</div>
-                <div class="employee-meta">
-                  <span class="meta-item">
-                    <i class="pi pi-id-card"></i>
-                    {{ employee?.employeeId || employee?.matricule || 'N/A' }}
-                  </span>
-                  <span class="meta-item">
-                    <i class="pi pi-briefcase"></i>
-                    {{ employee?.positionString || employee?.poste || employee?.position || employee?.role || 'N/A' }}
-                  </span>
-                  <span class="meta-item">
-                    <i class="pi pi-building"></i>
-                    {{ employee?.orgEntity?.name || employee?.orgEntity?.fullName || employee?.structure || 'N/A' }}
-                  </span>
-                  <span class="meta-item">
-                    <i class="pi pi-envelope"></i>
-                    {{ employee?.email || 'N/A' }}
-                  </span>
-                  <span class="meta-item status-badge" [class]="'status-' + (employee?.status || 'inconnu')">
-                    <i class="pi pi-circle-fill"></i>
-                    {{ employee?.status || 'N/A' }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <app-user-info-card 
+          [user]="employee" 
+          [isLoading]="false">
+        </app-user-info-card>
       </div>
 
       <div class="card-body">

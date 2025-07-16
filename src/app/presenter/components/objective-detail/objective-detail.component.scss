@@ -320,24 +320,52 @@ textarea.form-control {
   word-break: break-word;
 }
 
+.bolder {
+  font-weight: 800;
+}
+
 .comment-section {
   border-top: 2px solid #e9ecef;
-  padding-top: 1.5rem;
-  margin-top: 2rem;
+  padding-top: 1rem;
+  margin-top: 1rem;
 
   .existing-comments-section {
     background: #f8f9fa;
     border-radius: 8px;
-    padding: 1rem;
+    padding: 1.5rem;
     border: 1px solid #dee2e6;
+    margin-bottom: 1.5rem;
+
+    h5 {
+      color: #495057;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
 
     .existing-comment-display {
       background: white;
       border-radius: 6px;
       padding: 1rem;
       border: 1px solid #e9ecef;
+      margin-bottom: 1rem;
+
+      .form-label {
+        color: #495057;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
       }
-}
+
+      .p-3.bg-light.border.rounded {
+        background: #f8f9fa !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 6px !important;
+        padding: 1rem !important;
+        color: #000 !important;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+    }
+  }
 }
 
 .comment-textarea {
@@ -349,4 +377,92 @@ textarea.form-control {
   border-color: #19915a !important;
   outline: none !important;
   box-shadow: none !important;
+}
+
+// Style pour la zone de saisie de commentaire
+.comment-section {
+  .comment-input-container {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1rem;
+    background: #f8f9fa;
+    margin-top: 1rem;
+
+    .comment-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      color: #495057;
+      font-size: 0.9rem;
+
+      i {
+        color: #fd7e14;
+        font-size: 1rem;
+      }
+    }
+
+    .comment-input-content {
+      .comment-textarea {
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 0.75rem;
+        font-weight: 500;
+        resize: vertical;
+        min-height: 80px;
+        
+        &:focus {
+          border-color: #fd7e14 !important;
+          box-shadow: 0 0 0 0.2rem rgba(253, 126, 20, 0.25) !important;
+        }
+      }
+    }
+  }
+}
+
+// Styles pour l'accordéon commentaires
+.comment-count-badge {
+  background-color: #fd7e14;
+  color: white;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-left: 0.5rem;
+  font-weight: 600;
+}
+
+.comments-container {
+  .comment-item {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1rem;
+    background: #f8f9fa;
+    margin-bottom: 1rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .comment-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      color: #495057;
+      font-size: 0.9rem;
+
+      i {
+        color: #fd7e14;
+        font-size: 1rem;
+      }
+    }
+
+    .comment-content {
+      color: #212529;
+      font-weight: 700;
+      line-height: 1.5;
+      padding: 0.5rem;
+      background: white;
+      border-radius: 4px;
+      border-left: 3px solid #fd7e14;
+    }
+  }
 }

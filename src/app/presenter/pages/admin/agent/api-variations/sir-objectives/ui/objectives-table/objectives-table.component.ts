@@ -606,10 +606,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           fullscreen: false,
           scrollable: true,
         });
-        modalRef.componentInstance.mode = 'validateReview';
+        modalRef.componentInstance.mode = 'edit';
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
         modalRef.componentInstance.employee = this.employee;
+        modalRef.componentInstance.actionTitle = 'Valider la revue de l\'objectif';
         
         modalRef.result.then((result: any) => {
           if (result && result.success) {
@@ -675,10 +676,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       const payload = {
         apiNumber: this.selectedObjectiveForAction.objectiveCode,
         employeeId: this.employee?.employeeId || this.connectedAgent?.matricule,
-        year: this.selectedObjectiveForAction.year
+        year: this.selectedObjectiveForAction.year,
+        reviewedComment: this.selectedObjectiveForAction.comment || ''
       };
       
-      this.apiVariations.validateObjective(this.selectedObjectiveForAction.objectiveCode, payload).subscribe({
+      this.apiVariations.reviewObjective(this.selectedObjectiveForAction.objectiveCode, payload).subscribe({
         next: () => {
           this.notificationService.success('Revue de l\'objectif validée avec succès');
           this.loadObjectivesByTab();

@@ -196,20 +196,18 @@ export class ActionResolverService {
 
     // Logique différente selon le rôle
     if (userRole === 'me') {
-      // Pour l'agent (me) : utiliser le status global de l'API
-      const currentStatus = context?.currentStatus;
-      switch (currentStatus) {
-        case 'reviewed':
-        case Status.REVU:
-          // Agent peut accepter (par objectif) avec commentaire
-          actions.push({
-            label: '',
-            icon: 'pi pi-thumbs-up',
-            tooltipLabel: 'Accepter',
-            styleClass: `p-button-success ${baseClass}`,
-            callback: () => context?.onAcceptObjective?.(row),
-          });
-          break;
+      // Pour l'agent (me) : utiliser le status de l'objectif individuel pour les actions
+      const status = row.status;
+      
+      // Agent peut accepter si l'objectif est revu
+      if (status === Status.REVU) {
+        actions.push({
+          label: '',
+          icon: 'pi pi-thumbs-up',
+          tooltipLabel: 'Accepter',
+          styleClass: `p-button-success ${baseClass}`,
+          callback: () => context?.onAcceptObjective?.(row),
+        });
       }
     } else {
       // Pour N+1 et autres : utiliser le status de l'objectif individuel
@@ -249,7 +247,19 @@ export class ActionResolverService {
               });
             }
             
-            // Toujours afficher le bouton Modifier
+            // N+1 peut modifier tant que l'objectif n'est pas accepté
+            actions.push({
+              label: '',
+              icon: 'pi pi-pencil',
+              tooltipLabel: 'Modifier',
+              styleClass: `p-button-info ${baseClass}`,
+              callback: () => context?.onEditObjective?.(row),
+            });
+          }
+          break;
+        case Status.REVU:
+          if (userRole === 'n1') {
+            // N+1 peut modifier tant que l'objectif n'est pas accepté
             actions.push({
               label: '',
               icon: 'pi pi-pencil',

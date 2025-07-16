@@ -75,6 +75,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           accordion1: true,
           accordion2: true,
           accordion3: false,
+          accordion4: true, // Ouvrir l'accordéon commentaires par défaut en mode view
         };
         break;
       case 'create':
@@ -82,6 +83,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           accordion1: true,
           accordion2: true,
           accordion3: false,
+          accordion4: false,
         };
         break;
       case 'edit':
@@ -89,6 +91,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           accordion1: true,
           accordion2: true,
           accordion3: true,
+          accordion4: true, // Ouvrir l'accordéon commentaires par défaut en mode edit
         };
         break;
       case 'fix':
@@ -96,6 +99,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           accordion1: true,
           accordion2: true,
           accordion3: false,
+          accordion4: false,
         };
         break;
       case 'comment':
@@ -104,9 +108,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'validateReview':
       case 'validate':
         this.accordionState = {
-          accordion1: false,
+          accordion1: true, // Ouvrir le premier accordéon pour voir les détails de l'objectif
           accordion2: false,
           accordion3: false,
+          accordion4: true, // Ouvrir l'accordéon commentaires par défaut pour les actions
         };
         break;
     }
@@ -134,6 +139,48 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
       // Mettre à jour le compteur de KR
       this.krCount = this.objective.okr ? this.objective.okr.length : 0;
+
+      // Initialiser le commentaire selon le mode
+      this.initializeComment();
+    }
+  }
+
+  private initializeComment(): void {
+    // Réinitialiser le commentaire
+    this.comment = '';
+    
+    // Charger le commentaire existant selon le mode
+    switch (this.mode) {
+      case 'edit':
+        // Pour le mode edit (validation de revue), charger le reviewedComment s'il existe
+        if (this.objective?.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+          this.comment = this.objective.reviewedComment;
+        }
+        break;
+      case 'accept':
+        // Pour l'acceptation, charger le acceptedComment s'il existe
+        if (this.objective?.acceptedComment && this.objective.acceptedComment.trim() !== '') {
+          this.comment = this.objective.acceptedComment;
+        }
+        break;
+      case 'approve':
+        // Pour l'approbation, charger le approvedComment s'il existe
+        if (this.objective?.approvedComment && this.objective.approvedComment.trim() !== '') {
+          this.comment = this.objective.approvedComment;
+        }
+        break;
+      case 'validate':
+        // Pour la validation, charger le validatedComment s'il existe
+        if (this.objective?.validatedComment && this.objective.validatedComment.trim() !== '') {
+          this.comment = this.objective.validatedComment;
+        }
+        break;
+      case 'validateReview':
+        // Pour la validation de revue, charger le reviewedComment s'il existe
+        if (this.objective?.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+          this.comment = this.objective.reviewedComment;
+        }
+        break;
     }
   }
 
@@ -180,7 +227,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   get isCommentMode(): boolean {
-    return this.mode === 'comment' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate';
+    return this.mode === 'comment' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'edit';
   }
 
   get isViewMode(): boolean {
@@ -310,6 +357,57 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     const comments: { label: string; content: string }[] = [];
 
     switch (this.mode) {
+      case 'view':
+        // Pour la visualisation, afficher tous les commentaires disponibles
+        if (this.objective.fixedComment && this.objective.fixedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de fixation (N+1) :',
+            content: this.objective.fixedComment
+          });
+        }
+        if (this.hasAgentComment) {
+          comments.push({
+            label: 'Commentaire de l\'agent :',
+            content: this.objective.acceptedComment
+          });
+        }
+        if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de validation (N+1) :',
+            content: this.objective.validatedComment
+          });
+        }
+        if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de revue (N+1) :',
+            content: this.objective.reviewedComment
+          });
+        }
+        if (this.objective.approvedComment && this.objective.approvedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire d\'approbation (N+2) :',
+            content: this.objective.approvedComment
+          });
+        }
+        break;
+      case 'accept':
+        // Pour l'acceptation, afficher le commentaire de fixation (N+1)
+        if (this.objective.fixedComment && this.objective.fixedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de fixation (N+1) :',
+            content: this.objective.fixedComment
+          });
+        }
+        break;
+      case 'validateReview':
+        // Pour la validation de revue, afficher le commentaire d'acceptation (agent)
+        if (this.hasAgentComment) {
+          comments.push({
+            label: 'Commentaire de l\'agent :',
+            content: this.objective.acceptedComment
+          });
+        }
+        break;
       case 'validate':
         // Pour la validation, afficher le commentaire de l'agent
         if (this.hasAgentComment) {
@@ -334,7 +432,39 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           });
         }
         break;
+      case 'edit':
+        // Pour le mode edit (validation de revue), afficher le commentaire d'acceptation (agent)
+        if (this.hasAgentComment) {
+          comments.push({
+            label: 'Commentaire de l\'agent :',
+            content: this.objective.acceptedComment
+          });
+        }
+        break;
+      case 'comment':
+        // Pour les commentaires génériques, afficher tous les commentaires disponibles
+        if (this.objective.fixedComment && this.objective.fixedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de fixation (N+1) :',
+            content: this.objective.fixedComment
+          });
+        }
+        if (this.hasAgentComment) {
+          comments.push({
+            label: 'Commentaire de l\'agent :',
+            content: this.objective.acceptedComment
+          });
+        }
+        if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de validation (N+1) :',
+            content: this.objective.validatedComment
+          });
+        }
+        break;
     }
+    
+    console.log('Comments to display for mode', this.mode, ':', comments);
     return comments;
   }
 }

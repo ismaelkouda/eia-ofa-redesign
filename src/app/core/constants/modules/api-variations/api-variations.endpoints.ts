@@ -26,6 +26,7 @@ export const ApiVariationsEndpoints = {
   ACCEPT_OBJECTIVE: 'goal-setting/v1.0/objectives/accept/{code}',
   VALIDATE_OBJECTIVE: 'goal-setting/v1.0/objectives/validate/{code}',
   APPROVE_OBJECTIVE: 'goal-setting/v1.0/objectives/approve/{code}',
+  REVIEW_OBJECTIVE: 'goal-setting/v1.0/objectives/review/{code}',
   MY_API_STATUS: 'goal-setting/v1.0/individual-perfs-agree/my-api-status',
   
   // EIA Endpoints
