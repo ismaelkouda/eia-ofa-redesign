@@ -26,6 +26,10 @@ import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
 import { ReportingRepositoryImpl } from '@data/repositories/modules/reporting/reporting.repository.impl';
 import { ObjectiveJournalModalComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objective-journal-modal.component';
 import { DynamicMenuService } from '@shared/services/dynamic-menu.service';
+import { FilterDataService } from '@shared/services/filter-data.service';
+import { CampaignSettingsUseCases } from '@application/use-cases/modules/campaign-settings/campaign-settings.usecases';
+import { CAMPAIGN_SETTINGS_REPOSITORY } from '@core/tokens/modules/campaign-settings/campaign-settings-repository.token';
+import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campaign-settings/campaign-settings.repository.impl';
 
 @Component({
   selector: 'app-employee-list',
@@ -46,6 +50,9 @@ import { DynamicMenuService } from '@shared/services/dynamic-menu.service';
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
     ReportingUseCases,
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
+    CampaignSettingsUseCases,
+    { provide: CAMPAIGN_SETTINGS_REPOSITORY, useClass: CampaignSettingsRepositoryImpl },
+    FilterDataService,
   ],
   templateUrl: './employee-list.component.html',
   styleUrl: './employee-list.component.scss',
@@ -82,6 +89,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   showCalendarModal = false;
   isLoadingObjectives = false;
   isLoadingStatistics = true;
+  isLoadingFilters = true;
   employee: any;
   showJournalModal = false;
   journalEntries: any[] = [];
@@ -99,6 +107,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     private reportingUseCases: ReportingUseCases,
     private modalService: NgbModal,
     private dynamicMenuService: DynamicMenuService,
+    private filterDataService: FilterDataService,
     @Optional() @Inject('type') injectedType?: string
   ) {
     if (injectedType && !this.type) {
@@ -114,6 +123,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.initActionButtons();
     this.initFilterItems();
 
+    // Charger les données de filtres dynamiques
+    this.loadDynamicFilterData();
+
     this.route.queryParams.subscribe(queryParams => {
       const uuid = queryParams['module'];
       if (uuid) {
@@ -125,7 +137,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     });
 
     this.route.params.subscribe(params => {
-      this.type = params['type'] || this.type;
+      const newType = params['type'] || this.type;
+      
+      // Si le type a changé, réinitialiser les filtres
+      if (newType !== this.type) {
+        this.resetFilters();
+      }
+      
+      this.type = newType;
       if (!this.type) {
         this.setDocumentTitle('n1');
         this.tableTitle = this.mapTableTitle('n1');
@@ -142,25 +161,74 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   loadObjectivesByCategory(): void {
+    console.log('Loading API data for type:', this.type, 'page:', this.data.currentPage);
+    
     this.isLoadingObjectives = true;
     let request$: Observable<any>;
     const currentPage = this.data.currentPage || 1;
+
+    // Récupérer les valeurs des filtres
+    const structureFilter = this.filterItems.find(item => item.labelText === 'Structure');
+    const classificationFilter = this.filterItems.find(item => item.labelText === 'Classification');
+    const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
+    const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
+
+    console.log('Filtres trouvés:', {
+      structureFilter,
+      classificationFilter,
+      categoryFilter,
+      positionFilter
+    });
+
+    // Extraire les codes des filtres
+    const organizationalEntityCode = this.extractFilterValue(structureFilter?.value);
+    const classificationCode = this.extractFilterValue(classificationFilter?.value);
+    const categoryCode = this.extractFilterValue(categoryFilter?.value);
+    const positionCode = this.extractFilterValue(positionFilter?.value);
+
+    console.log('Paramètres de filtres extraits:', {
+      organizationalEntityCode,
+      classificationCode,
+      categoryCode,
+      positionCode
+    });
+
     switch (this.type) {
       case 'n1':
-        request$ = this.apiVariations.getAllN1(currentPage);
+        // getAllN1 accepte un paramètre filters optionnel
+        request$ = this.apiVariations.getAllN1(currentPage, {
+          classificationCode,
+          categoryCode,
+          positionCode,
+          organizationalEntityCode
+        });
         break;
       case 'n2':
-        request$ = this.apiVariations.getAllN2(currentPage);
+        // getAllN2 accepte maintenant les paramètres de filtres
+        request$ = this.apiVariations.getAllN2(currentPage, {
+          classificationCode,
+          categoryCode,
+          positionCode,
+          organizationalEntityCode
+        });
         break;
       case 'all-my-collaborators':
-        request$ = this.apiVariations.getAllCollaborators(currentPage);
+        // getAllCollaborators accepte maintenant les paramètres de filtres
+        request$ = this.apiVariations.getAllCollaborators(currentPage, {
+          classificationCode,
+          categoryCode,
+          positionCode,
+          organizationalEntityCode
+        });
         break;
       default:
         this.isLoadingObjectives = false;
         return;
     }
+    
     request$.subscribe({
       next: (response) => {
+        console.log('API response:', response);
         this.mapStatisticsToCards(response?.data);
         const pagination = response?.data?.data;
         this.employees = response?.data?.data?.data.map((item: any, index: number) => ({
@@ -180,7 +248,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.isLoadingStatistics = false;
         this.initActionButtons();
       },
-      error: () => {
+      error: (error) => {
+        console.error('API error:', error);
         this.employees = [];
         this.isLoadingObjectives = false;
         this.isLoadingStatistics = false;
@@ -224,44 +293,111 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.title.setTitle(`${prefix} - ${base}`);
   }
 
+  private loadDynamicFilterData(): void {
+    console.log('Chargement des données de filtres dynamiques...');
+    this.isLoadingFilters = true;
+    
+    this.filterDataService.initFilterItems().subscribe({
+      next: (filterData) => {
+        console.log('Données de filtres chargées:', filterData);
+        // Mettre à jour les données de filtres avec les données dynamiques
+        this.updateFilterData();
+        this.isLoadingFilters = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des données de filtres:', error);
+        this.isLoadingFilters = false;
+      }
+    });
+  }
+
+  private updateFilterData(): void {
+    // Mettre à jour les données de structure
+    this.filterDataService.getStructureOptions().subscribe(structures => {
+      const structureFilter = this.filterItems.find(item => item.labelText === 'Structure');
+      if (structureFilter) {
+        structureFilter.data = structures;
+      }
+    });
+
+    // Mettre à jour les données de classification
+    this.filterDataService.getClassificationOptions().subscribe({
+      next: (classifications) => {
+        console.log('Classifications chargées dans updateFilterData:', classifications);
+        const classificationFilter = this.filterItems.find(item => item.labelText === 'Classification');
+        if (classificationFilter) {
+          classificationFilter.data = classifications;
+          console.log('Classification filter mis à jour:', classificationFilter);
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des classifications:', error);
+      }
+    });
+
+    // Mettre à jour les données de poste
+    this.filterDataService.getPositionOptions().subscribe(positions => {
+      const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
+      if (positionFilter) {
+        positionFilter.data = positions;
+      }
+    });
+  }
+
+  private resetFilters(): void {
+    console.log('Réinitialisation des filtres pour le nouveau type:', this.type);
+    
+    // Réinitialiser toutes les valeurs des filtres
+    this.filterItems.forEach(filter => {
+      filter.value = null;
+    });
+    
+    // Réinitialiser la pagination
+    this.data.currentPage = 1;
+    
+    // Réinitialiser le terme de recherche
+    this.searchTerm = '';
+    
+    // Recharger les données de filtres depuis l'API
+    this.loadDynamicFilterData();
+  }
+
   private initFilterItems() {
     this.filterItems = [
       {
         col: 2,
-        type: 'dropdown',
+        type: 'dropdown' as const,
         labelText: 'Structure',
         placeholder: 'Sélectionner',
-        data: ['DRHA', 'FORM', 'PGCH'].map((value) => ({ label: value, value })),
+        data: [],
         value: null,
         optionFilterLabel: 'label',
       },
       {
         col: 2,
-        type: 'dropdown',
+        type: 'dropdown' as const,
         labelText: 'Classification',
         placeholder: 'Sélectionner',
-        data: ['IC', 'AM'].map((value) => ({ label: value, value })),
+        data: [],
         value: null,
         optionFilterLabel: 'label',
+        callbackFunction: (value: any) => this.onClassificationChange(value),
       },
       {
         col: 2,
-        type: 'dropdown',
+        type: 'dropdown' as const,
         labelText: 'Catégorie',
         placeholder: 'Sélectionner',
-        data: ['13C', '15C', '16A'].map((value) => ({ label: value, value })),
+        data: [],
         value: null,
         optionFilterLabel: 'label',
       },
       {
         col: 2,
-        type: 'dropdown',
+        type: 'dropdown' as const,
         labelText: 'Poste',
         placeholder: 'Sélectionner',
-        data: ['DETACHE SMB SIEGE', 'RESPONSABLE FORMATION'].map((value) => ({
-          label: value,
-          value,
-        })),
+        data: [],
         value: null,
         optionFilterLabel: 'label',
       },
@@ -283,11 +419,76 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.searchTerm = term;
   }
 
-  onFilter() {}
+  onFilter() {
+    console.log('Filtres appliqués, rechargement des données...');
+    this.data.currentPage = 1; // Retour à la première page
+    this.loadObjectivesByCategory();
+  }
+
+  onClassificationChange(classificationValue: any): void {
+    console.log('Classification sélectionnée:', classificationValue);
+    
+    // Extraire le code de classification (peut être un objet ou une chaîne)
+    let classificationCode: string;
+    if (typeof classificationValue === 'object' && classificationValue !== null) {
+      classificationCode = classificationValue.value;
+    } else {
+      classificationCode = classificationValue;
+    }
+    
+    console.log('Code de classification extrait:', classificationCode);
+    
+    const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
+    if (!categoryFilter) return;
+    
+    if (!classificationCode) {
+      // Si aucune classification n'est sélectionnée, vider les catégories
+      categoryFilter.data = [];
+      categoryFilter.value = null;
+      return;
+    }
+    
+    console.log('Appel API pour les catégories de:', classificationCode);
+    // Mettre à jour les catégories selon la classification sélectionnée
+    this.filterDataService.getCategoryOptions(classificationCode).subscribe({
+      next: (categories) => {
+        console.log('Catégories reçues de l\'API:', categories);
+        if (categoryFilter) {
+          categoryFilter.data = categories;
+          categoryFilter.value = null; // Réinitialiser la sélection
+          console.log('Category filter après mise à jour:', categoryFilter);
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des catégories:', error);
+      }
+    });
+  }
 
   onCurrentPageChanged(page: number): void {
     this.data.currentPage = page;
     this.loadObjectivesByCategory();
+  }
+
+  private extractFilterValue(value: any): string {
+    if (!value) return '';
+    
+    // Si c'est un objet avec une propriété 'value'
+    if (typeof value === 'object' && value.value !== undefined) {
+      return value.value;
+    }
+    
+    // Si c'est une chaîne directement
+    if (typeof value === 'string') {
+      return value;
+    }
+    
+    // Si c'est un objet avec une propriété 'code'
+    if (typeof value === 'object' && value.code !== undefined) {
+      return value.code;
+    }
+    
+    return '';
   }
 
   private initActionButtons() {

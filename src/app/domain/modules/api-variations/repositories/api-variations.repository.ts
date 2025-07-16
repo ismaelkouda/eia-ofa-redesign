@@ -4,8 +4,8 @@ import { ApiVariation } from '@domain/modules/api-variations/models/api-variatio
 export interface ApiVariationsRepository {
   getAllStrategicAxis(): Observable<any>;
   getAllN1(page: number, filters?: any): Observable<any>;
-  getAllN2(page: number): Observable<any>;
-  getAllCollaborators(page: number): Observable<any>;
+  getAllN2(page: number, filters?: any): Observable<any>;
+  getAllCollaborators(page: number, filters?: any): Observable<any>;
   getAll(data: any): Observable<ApiVariation[]>;
   getMyDirection(data: any): Observable<ApiVariation[]>;
   getMyStructure(data: any): Observable<ApiVariation[]>;

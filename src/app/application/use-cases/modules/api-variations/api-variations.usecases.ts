@@ -23,12 +23,12 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getAllN1(page, filters);
   }
 
-  getAllN2(page: number): Observable<any> {
-    return this.apiVariationRepo.getAllN2(page);
+  getAllN2(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getAllN2(page, filters);
   }
 
-  getAllCollaborators(page: number): Observable<any> {
-    return this.apiVariationRepo.getAllCollaborators(page);
+  getAllCollaborators(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getAllCollaborators(page, filters);
   }
 
   planApi(page: number): Observable<any> {
