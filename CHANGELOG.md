@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.102](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.101...dev.0.0.102) (2025-07-16)
+
+
+### Bug Fixes
+
+* Display category result instead of global result in evaluation footer ([e27eb12](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e27eb12c8443350191c674ad489b0b05fdb5cf68))
+
 ### [0.0.101](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.100...dev.0.0.101) (2025-07-16)
 
 
