@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.101](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.100...dev.0.0.101) (2025-07-16)
+
+
+### Features
+
+* enhance user profile display and API status visualization ([bb3068c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bb3068cdd0031ff1ca8731d85dc2e8e4c77f8405))
+
+
+### Bug Fixes
+
+* Fix persistent dropdown and improve route structure ([833f497](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/833f497fe613cd2918f7ed03a27c82198440bb7b))
+
 ### [0.0.100](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.99...dev.0.0.100) (2025-07-15)
 
 
