@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.103](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.102...dev.0.0.103) (2025-07-16)
+
+
+### Features
+
+* Add filter support and skeleton loading to employee-list component ([8d2042a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8d2042a6cb55bd3ac62928314b439757ba23866e))
+
 ### [0.0.102](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.101...dev.0.0.102) (2025-07-16)
 
 
