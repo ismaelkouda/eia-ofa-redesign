@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.104](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.103...dev.0.0.104) (2025-07-16)
+
+
+### Features
+
+* enhance objective detail modal with improved comment display and bulk action UX ([297ce8b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/297ce8b7dee2744e1246c7c084622e228aab4329))
+* implement comprehensive validation system for EIA submission with contextual guidance ([18343bf](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/18343bfa97f28f0834275376099da67dd36a91d7))
+
 ### [0.0.103](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.102...dev.0.0.103) (2025-07-16)
 
 
