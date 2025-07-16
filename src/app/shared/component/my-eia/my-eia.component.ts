@@ -1127,4 +1127,306 @@ export class MyEiaComponent implements OnInit {
   onClose(): void {
     this.close.emit();
   }
+
+  // Méthode pour vérifier si la zone de commentaire de justification doit être désactivée
+  isJustificationCommentDisabled(): boolean {
+    // Si pas d'appréciation extrême, désactiver la zone
+    return !this.isExtremeAppreciation();
+  }
+
+  // Méthode pour vérifier si l'appréciation est extrême
+  isExtremeAppreciation(): boolean {
+    // Récupérer l'appréciation globale depuis les données de synthèse
+    const syntheseData = this.syntheseGlobaleChild?.syntheseData;
+    const appreciation = syntheseData?.data?.result?.appreciation;
+    
+    if (appreciation) {
+      return appreciation === 'Insuffisante' || appreciation === 'Exceptionnelle';
+    }
+    
+    // Fallback : vérifier l'appréciation globale de l'évaluation
+    const globalAppreciation = this.evaluation?.globalAppreciation;
+    if (globalAppreciation) {
+      return globalAppreciation === 'Insuffisante' || globalAppreciation === 'Exceptionnelle';
+    }
+    
+    return false;
+  }
+
+  // Méthode pour vérifier si le commentaire de justification est renseigné
+  isJustificationCommentFilled(): boolean {
+    const syntheseData = this.syntheseGlobaleChild?.syntheseData;
+    const comment = syntheseData?.data?.submittedJustificationCommentEvaluation;
+    return comment && comment.trim().length > 0;
+  }
+
+  // Nouvelle méthode pour vérifier si la section "Maitrise du poste" est complètement évaluée
+  isMaitriseDuPosteComplete(): boolean {
+    const maitriseDuPosteSection = this.findSectionByTitle('Maitrise du poste');
+    if (!maitriseDuPosteSection) {
+      return true; // Si la section n'existe pas, considérer comme complète
+    }
+    
+    const totalIndicators = maitriseDuPosteSection.indicators?.length || 0;
+    const evaluatedIndicators = maitriseDuPosteSection.indicators?.filter((indicator: any) => 
+      indicator.selectedScore !== null && indicator.selectedScore !== undefined
+    ).length || 0;
+    
+    return totalIndicators > 0 && evaluatedIndicators === totalIndicators;
+  }
+
+  // Nouvelle méthode pour vérifier si la section "Les Valeurs" est complètement évaluée
+  isLesValeursComplete(): boolean {
+    const lesValeursSection = this.findSectionByTitle('Les Valeurs');
+    if (!lesValeursSection) {
+      return true; // Si la section n'existe pas, considérer comme complète
+    }
+    
+    const totalIndicators = lesValeursSection.indicators?.length || 0;
+    const evaluatedIndicators = lesValeursSection.indicators?.filter((indicator: any) => 
+      indicator.selectedScore !== null && indicator.selectedScore !== undefined
+    ).length || 0;
+    
+    return totalIndicators > 0 && evaluatedIndicators === totalIndicators;
+  }
+
+  // Nouvelle méthode pour vérifier si les autres sections ont au moins une rubrique évaluée
+  areOtherSectionsMinimallyEvaluated(): boolean {
+    if (!this.evaluation?.categories) {
+      return true;
+    }
+
+    for (const category of this.evaluation.categories) {
+      if (!category.sections) continue;
+      
+      for (const section of category.sections) {
+        // Ignorer les sections "Maitrise du poste" et "Les Valeurs" (déjà vérifiées)
+        if (section.title?.toLowerCase().includes('maitrise du poste') || 
+            section.title?.toLowerCase().includes('les valeurs')) {
+          continue;
+        }
+        
+        // Ignorer les sections spéciales (Synthese Globale, Formations, etc.)
+        if (section.title?.toLowerCase().includes('synthese globale') ||
+            section.title?.toLowerCase().includes('formations') ||
+            section.title?.toLowerCase().includes('carriere')) {
+          continue;
+        }
+        
+        const evaluatedCount = section.indicators?.filter((indicator: any) => 
+          indicator.selectedScore !== null && indicator.selectedScore !== undefined
+        ).length || 0;
+        
+        // Si la section a des indicateurs mais aucun n'est évalué, retourner false
+        if (section.indicators && section.indicators.length > 0 && evaluatedCount === 0) {
+          return false;
+        }
+      }
+    }
+    
+    return true;
+  }
+
+  // Méthode utilitaire pour trouver une section par son titre
+  private findSectionByTitle(sectionTitle: string): any {
+    if (!this.evaluation?.categories) {
+      return null;
+    }
+
+    for (const category of this.evaluation.categories) {
+      if (!category.sections) continue;
+      
+      const section = category.sections.find((s: any) => 
+        s.title?.toLowerCase().includes(sectionTitle.toLowerCase())
+      );
+      
+      if (section) {
+        return section;
+      }
+    }
+    
+    return null;
+  }
+
+  // Méthode principale pour vérifier si le bouton soumettre doit être désactivé
+  isSubmitButtonDisabled(): boolean {
+    // Condition existante : commentaire de justification pour appréciations extrêmes
+    if (this.isExtremeAppreciation() && !this.isJustificationCommentFilled()) {
+      return true;
+    }
+    
+    // Nouvelle condition : section "Maitrise du poste" complètement évaluée
+    if (!this.isMaitriseDuPosteComplete()) {
+      return true;
+    }
+    
+    // Nouvelle condition : section "Les Valeurs" complètement évaluée
+    if (!this.isLesValeursComplete()) {
+      return true;
+    }
+    
+    // Nouvelle condition : autres sections avec au moins une rubrique évaluée
+    if (!this.areOtherSectionsMinimallyEvaluated()) {
+      return true;
+    }
+    
+    return false;
+  }
+
+  // Méthode pour obtenir le message d'erreur spécifique
+  getSubmitButtonErrorMessage(): string {
+    if (this.isExtremeAppreciation() && !this.isJustificationCommentFilled()) {
+      return "Le commentaire de justification est obligatoire pour les appréciations extrêmes";
+    }
+    
+    if (!this.isMaitriseDuPosteComplete()) {
+      return "Toutes les rubriques de la section 'Maitrise du poste' doivent être évaluées";
+    }
+    
+    if (!this.isLesValeursComplete()) {
+      return "Toutes les rubriques de la section 'Les Valeurs' doivent être évaluées";
+    }
+    
+    if (!this.areOtherSectionsMinimallyEvaluated()) {
+      return "Au moins une rubrique doit être évaluée dans chaque section";
+    }
+    
+    return "";
+  }
+
+  // Méthode pour générer le guide contextuel détaillé
+  getDetailedValidationGuide(): string {
+    const issues: string[] = [];
+    
+    // Vérifier le commentaire de justification
+    if (this.isExtremeAppreciation() && !this.isJustificationCommentFilled()) {
+      issues.push("📝 Commentaire de justification requis (appréciation extrême)");
+    }
+    
+    // Vérifier la section "Maitrise du poste"
+    const maitriseSection = this.findSectionByTitle('Maitrise du poste');
+    if (maitriseSection) {
+      const total = maitriseSection.indicators?.length || 0;
+      const evaluated = maitriseSection.indicators?.filter((i: any) => 
+        i.selectedScore !== null && i.selectedScore !== undefined
+      ).length || 0;
+      
+      if (evaluated < total) {
+        issues.push(`🎯 Maîtrise du poste : ${evaluated}/${total} rubriques évaluées (toutes requises)`);
+      }
+    }
+    
+    // Vérifier la section "Les Valeurs"
+    const valeursSection = this.findSectionByTitle('Les Valeurs');
+    if (valeursSection) {
+      const total = valeursSection.indicators?.length || 0;
+      const evaluated = valeursSection.indicators?.filter((i: any) => 
+        i.selectedScore !== null && i.selectedScore !== undefined
+      ).length || 0;
+      
+      if (evaluated < total) {
+        issues.push(`💎 Les Valeurs : ${evaluated}/${total} rubriques évaluées (toutes requises)`);
+      }
+    }
+    
+    // Vérifier les autres sections
+    const incompleteSections = this.getIncompleteSections();
+    if (incompleteSections.length > 0) {
+      const sectionDetails = incompleteSections.map(section => 
+        `${section.title} : ${section.evaluated}/${section.total} rubriques`
+      ).join(', ');
+      issues.push(`📋 Sections incomplètes : ${sectionDetails}`);
+    }
+    
+    if (issues.length === 0) {
+      return "✅ Toutes les validations sont passées ! Vous pouvez soumettre la fiche.";
+    }
+    
+    return `Pour activer le bouton "Soumettre la fiche", il faut :\n\n${issues.join('\n')}`;
+  }
+
+  // Méthode pour obtenir les sections incomplètes
+  private getIncompleteSections(): Array<{title: string, evaluated: number, total: number}> {
+    const incompleteSections: Array<{title: string, evaluated: number, total: number}> = [];
+    
+    if (!this.evaluation?.categories) {
+      return incompleteSections;
+    }
+
+    for (const category of this.evaluation.categories) {
+      if (!category.sections) continue;
+      
+      for (const section of category.sections) {
+        // Ignorer les sections spéciales
+        if (section.title?.toLowerCase().includes('synthese globale') ||
+            section.title?.toLowerCase().includes('formations') ||
+            section.title?.toLowerCase().includes('carriere')) {
+          continue;
+        }
+        
+        // Ignorer les sections déjà vérifiées individuellement
+        if (section.title?.toLowerCase().includes('maitrise du poste') || 
+            section.title?.toLowerCase().includes('les valeurs')) {
+          continue;
+        }
+        
+        const total = section.indicators?.length || 0;
+        const evaluated = section.indicators?.filter((indicator: any) => 
+          indicator.selectedScore !== null && indicator.selectedScore !== undefined
+        ).length || 0;
+        
+        // Si la section a des indicateurs mais aucun n'est évalué
+        if (total > 0 && evaluated === 0) {
+          incompleteSections.push({
+            title: section.title,
+            evaluated,
+            total
+          });
+        }
+      }
+    }
+    
+    return incompleteSections;
+  }
+
+  // Méthode pour vérifier s'il y a des validations en attente
+  hasValidationIssues(): boolean {
+    return this.isSubmitButtonDisabled();
+  }
+
+  // Méthode pour obtenir le nombre total d'issues
+  getValidationIssuesCount(): number {
+    let count = 0;
+    
+    if (this.isExtremeAppreciation() && !this.isJustificationCommentFilled()) {
+      count++;
+    }
+    
+    if (!this.isMaitriseDuPosteComplete()) {
+      count++;
+    }
+    
+    if (!this.isLesValeursComplete()) {
+      count++;
+    }
+    
+    const incompleteSections = this.getIncompleteSections();
+    count += incompleteSections.length;
+    
+    return count;
+  }
+
+  // Méthode pour formater le guide de validation avec des balises HTML
+  getFormattedValidationGuide(): string {
+    const guide = this.getDetailedValidationGuide();
+    return guide.replace(/\n/g, '<br>');
+  }
+
+  // Méthode pour écouter les changements d'état du composant SyntheseGlobale
+  onSyntheseGlobaleStateChange(isDisabled: boolean): void {
+    // Cette méthode sera appelée par le composant SyntheseGlobale
+    // quand l'état du bouton soumettre change
+    // Pour l'instant, on peut l'utiliser pour déclencher la détection de changements
+    this.calculateResults();
+  }
 }

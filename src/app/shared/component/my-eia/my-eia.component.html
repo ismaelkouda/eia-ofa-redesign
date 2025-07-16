@@ -29,9 +29,34 @@
                 <i class="pi pi-times"></i> Fermer
               </button>
             } @else {
-              <button class="action-button submit-button" (click)="openConfirmDialog('submit')">
-                Soumettre la fiche
-              </button>
+              <div class="submit-button-container">
+                <button 
+                  class="action-button submit-button" 
+                  [disabled]="isSubmitButtonDisabled()"
+                  [title]="getDetailedValidationGuide()"
+                  (click)="openConfirmDialog('submit')">
+                  Soumettre la fiche
+                </button>
+                
+                <!-- Indicateur de validation flottant -->
+                <div *ngIf="hasValidationIssues()" class="validation-indicator">
+                  <div class="validation-badge" [title]="getDetailedValidationGuide()">
+                    <i class="pi pi-exclamation-triangle"></i>
+                    <span class="validation-count">{{ getValidationIssuesCount() }}</span>
+                  </div>
+                  
+                  <!-- Guide contextuel détaillé -->
+                  <div class="validation-guide">
+                    <div class="guide-header">
+                      <i class="pi pi-info-circle"></i>
+                      <span>Éléments à compléter</span>
+                    </div>
+                    <div class="guide-content">
+                      <div [innerHTML]="getFormattedValidationGuide()"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
               @if (!isAutoEvaluation) {
                 <button class="action-button validate-button" (click)="openConfirmDialog('validate')">
                   Valider
@@ -79,7 +104,8 @@
       @if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
         <app-synthese-globale 
           [evaluation]="evaluation"
-          [isViewOnly]="isViewOnly">
+          [isViewOnly]="isViewOnly"
+          (submitButtonStateChange)="onSyntheseGlobaleStateChange($event)">
         </app-synthese-globale>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {

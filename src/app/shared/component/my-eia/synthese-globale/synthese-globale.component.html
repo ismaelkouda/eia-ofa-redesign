@@ -96,11 +96,11 @@
           </div>
           <div>
             <label>Indicateur ou commentaire lié à la contribution exceptionnelle ou insuffisante :</label>
-            <textarea rows="3" class="custom-textarea" [value]="syntheseData?.data?.submittedJustificationCommentEvaluation || ''" [disabled]="isFieldDisabled()"></textarea>
+            <textarea rows="3" class="custom-textarea" [value]="syntheseData?.data?.submittedJustificationCommentEvaluation || ''" [disabled]="isJustificationCommentDisabled()"></textarea>
           </div>
         </div>
 
-        <div class="accordion-group">
+        <div class="accordion-group" *ngIf="shouldShowAccordionGroup()">
           <div class="accordion-panel" [class.open]="activeAccordion === 'n1'">
             <div class="accordion-header" (click)="openAccordion('n1')">
               <i class="pi" [ngClass]="activeAccordion === 'n1' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
