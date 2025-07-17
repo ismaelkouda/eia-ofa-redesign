@@ -244,7 +244,7 @@ $form-input-bg-color: $white;
 $tour-color: var(--theme-deafult);
 
 //sidabr main settings
-$sidebar-width: 255px;
+$sidebar-width: 200px;
 $sidebar-position: fixed;
 $sidebar-background-color: $white;
 $sidebar-shadow: 0 0 11px rgba(69, 110, 243, 0.13);
@@ -289,7 +289,7 @@ $sidebar-open-icon: '\f107';
 $sidebar-close-icon: '\f105';
 $sidebar-icon-font-family: $font-awesome;
 $sidebar-height: calc(100vh - 115px);
-$sidebar-compact-width: 300px;
+$sidebar-compact-width: 240px;
 
 //Header settings
 $main-header-position: fixed;

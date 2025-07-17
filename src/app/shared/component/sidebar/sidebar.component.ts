@@ -8,9 +8,11 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { SvgIconComponent } from '../svg-icon/svg-icon.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { filter, Subscription } from 'rxjs';
+import { filter, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import { WindowNavLinkComponent } from '../window/window-nav-link.component';
 import { WindowNavigationService } from '../../services/window-navigation.service';
+import { MENUAGENT } from '../../services/menu-agent';
+import { ModuleChangeService } from '../../services/module-change.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -40,9 +42,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
   public screenHeight!: number;
   public pined: boolean = false;
   public pinedItem: number[] = [];
+  public currentModule: any = null; // Pour stocker le module actif
+  private lastModuleId: string | null = null; // Pour éviter les appels redondants
   
   private menuSubscription?: Subscription;
   private routerSubscription?: Subscription;
+  private moduleChangeSubscription?: Subscription;
   
   get isInWindow(): boolean {
     return this.windowNavigationService.getActiveWindow() !== null;
@@ -59,21 +64,44 @@ export class SidebarComponent implements OnInit, OnDestroy {
     public layout: LayoutService,
     private windowNavigationService: WindowNavigationService,
     private cdr: ChangeDetectorRef,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private moduleChangeService: ModuleChangeService
   ) {
     if (window.innerWidth < 1185) {
       this.navServices.closeSidebar = true;
     }
     this.menu = this.navServices.menuItems;
 
-    // Toujours utiliser le menu dynamique du service
-    this.menuSubscription = this.navServices.item.subscribe((menuItems: Menu[]) => {
+    // Toujours utiliser le menu dynamique du service avec debounce
+    this.menuSubscription = this.navServices.item.pipe(
+      debounceTime(100), // Attendre 100ms avant de traiter
+      distinctUntilChanged() // Ne traiter que si les données ont changé
+    ).subscribe((menuItems: Menu[]) => {
       console.log('Sidebar: Menu mis à jour', menuItems);
       this.menuItems = menuItems;
-      this.menu = menuItems; // Mettre à jour aussi la propriété menu
+      this.menu = menuItems;
       this.setupNavigationListener(menuItems);
       
-      // Utiliser ngZone.run pour s'assurer que la détection de changement se fait dans le bon contexte
+      this.ngZone.run(() => {
+        this.cdr.markForCheck();
+      });
+    });
+
+    // Ajouter un listener pour les changements de route avec debounce
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      debounceTime(50), // Attendre 50ms avant de traiter
+      distinctUntilChanged((prev, curr) => prev.url === curr.url) // Ne traiter que si l'URL a changé
+    ).subscribe(() => {
+      console.log('Sidebar: Route changed, triggering change detection');
+      
+      // Vider le cache quand on change de route
+      const newModuleId = localStorage.getItem('current-module-id');
+      if (newModuleId !== this.lastModuleId) {
+        this.clearSubMenusCache();
+        this.lastModuleId = newModuleId;
+      }
+      
       this.ngZone.run(() => {
         this.cdr.markForCheck();
       });
@@ -90,7 +118,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     if (this.menuSubscription) {
       this.menuSubscription.unsubscribe();
     }
@@ -356,5 +384,148 @@ export class SidebarComponent implements OnInit, OnDestroy {
     } else {
       this.pined = true;
     }
+  }
+
+  // Cache pour les sous-menus
+  private subMenusCache: { [key: string]: any[] } = {};
+
+  // Nouvelle méthode pour récupérer les sous-menus du module actif
+  getCurrentModuleSubMenus(): any[] {
+    const currentPath = this.router.url;
+    const currentModuleId = localStorage.getItem('current-module-id');
+    
+    // Vérifier si on a déjà calculé les sous-menus pour ce module
+    if (currentModuleId && this.subMenusCache[currentModuleId]) {
+      return this.subMenusCache[currentModuleId];
+    }
+    
+    console.log('Sidebar: Current path:', currentPath, 'Current module ID:', currentModuleId);
+    
+    // Si on est sur le dashboard et qu'aucun module n'est sélectionné, ne pas afficher de sous-menus
+    if ((currentPath === '/dashboard' || currentPath === '/statistics') && !currentModuleId) {
+      console.log('Sidebar: On dashboard, no submenus');
+      return [];
+    }
+    
+    // Si un module est sélectionné, trouver ses sous-menus
+    if (currentModuleId) {
+      // Mapping des IDs de module vers les titres dans MENUAGENT
+      const moduleMapping: { [key: string]: string } = {
+        'api-declinaison': 'Déclinaison API',
+        'eia-mi-parcours': 'EIA Mi-Parcours',
+        'eia-annuelle': 'Evaluation EIA',
+        'api-eval-mi-parcours': 'API Mi-Parcours',
+        'api-eval-annuelle': 'Evaluation API',
+        'mon-databook': 'Mon Databook'
+      };
+      
+      const moduleTitle = moduleMapping[currentModuleId];
+      console.log('Sidebar: Looking for module with title:', moduleTitle);
+      
+      if (moduleTitle) {
+        const module = MENUAGENT.find(m => m.title === moduleTitle);
+        if (module && module.children) {
+          console.log('Sidebar: Found module:', module.title, 'with children:', module.children);
+          const subMenus = module.children.map(child => ({
+            ...child,
+            isNew: child.path ? this.isNewMenuItem(child.path) : false
+          }));
+          
+          // Mettre en cache les sous-menus
+          this.subMenusCache[currentModuleId] = subMenus;
+          return subMenus;
+        }
+      }
+    }
+    
+    // Fallback: essayer de trouver par le chemin actuel
+    const module = MENUAGENT.find(m => {
+      if (m.children) {
+        return m.children.some(child => {
+          if (!child.path) return false;
+          return currentPath === child.path || currentPath.startsWith(child.path);
+        });
+      }
+      return false;
+    });
+    
+    if (module && module.children) {
+      console.log('Sidebar: Found module by path:', module.title);
+      const subMenus = module.children.map(child => ({
+        ...child,
+        isNew: child.path ? this.isNewMenuItem(child.path) : false
+      }));
+      
+      // Mettre en cache les sous-menus
+      if (currentModuleId) {
+        this.subMenusCache[currentModuleId] = subMenus;
+      }
+      return subMenus;
+    }
+    
+    console.log('Sidebar: No module found, returning empty array');
+    return [];
+  }
+
+  private clearSubMenusCache(): void {
+    this.subMenusCache = {};
+  }
+
+  private isNewMenuItem(path: string): boolean {
+    const newMenus = [
+      '/api-variations/sir-objectives',
+      '/halfway-campaign/eia/auto-evaluation'
+    ];
+    return newMenus.includes(path);
+  }
+
+  getIconForPath(path: string | undefined): string {
+    if (!path) return 'fas fa-circle';
+    
+    const iconMap: { [key: string]: string } = {
+      // API Déclinaison
+      '/api-variations/sir-objectives': 'fas fa-bullseye text-white',
+      '/api-variations/employee/me': 'fas fa-user',
+      '/api-variations/employee/n1': 'fas fa-users',
+      '/api-variations/employee/n2': 'fas fa-users',
+      '/api-variations/employee/all-my-collaborators': 'fas fa-network-wired',
+      
+      // EIA Mi-Parcours
+      '/halfway-campaign/eia/auto-evaluation': 'fas fa-clipboard-check',
+      '/halfway-campaign/eia/me': 'fas fa-user',
+      '/halfway-campaign/eia/employee/n1': 'fas fa-users',
+      '/halfway-campaign/eia/employee/n2': 'fas fa-users',
+      '/halfway-campaign/eia/employee/all-my-collaborators': 'fas fa-network-wired',
+      
+      // API Mi-Parcours
+      '/halfway-campaign/api/auto-evaluation': 'fas fa-clipboard-check',
+      '/halfway-campaign/api/employee/me': 'fas fa-user',
+      '/halfway-campaign/api/employee/n1': 'fas fa-users',
+      '/halfway-campaign/api/employee/n2': 'fas fa-users',
+      '/halfway-campaign/api/employee/all-my-collaborators': 'fas fa-network-wired',
+      
+      // EIA Finale
+      '/final-campaign/eia/auto-evaluation': 'fas fa-clipboard-check',
+      '/final-campaign/eia/me': 'fas fa-user',
+      '/final-campaign/eia/employee/n1': 'fas fa-users',
+      '/final-campaign/eia/employee/n2': 'fas fa-users',
+      '/final-campaign/eia/employee/all-my-collaborators': 'fas fa-network-wired',
+      
+      // API Finale
+      '/final-campaign/api/auto-evaluation': 'fas fa-clipboard-check',
+      '/final-campaign/api/employee/me': 'fas fa-user',
+      '/final-campaign/api/employee/n1': 'fas fa-users',
+      '/final-campaign/api/employee/n2': 'fas fa-users',
+      '/final-campaign/api/employee/all-my-collaborators': 'fas fa-network-wired',
+      
+      // Historiques
+      '/databook/my-information': 'fas fa-info-circle',
+      '/databook/my-career': 'fas fa-briefcase',
+      '/databook/my-courses': 'fas fa-graduation-cap',
+      '/history/eia': 'fas fa-history',
+      '/history/api': 'fas fa-history',
+    };
+    
+    return iconMap[path] || 'fas fa-circle';
   }
 }
