@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.108](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.107...dev.0.0.108) (2025-07-17)
+
+
+### Features
+
+* add progress spinner with percentage next to submit button ([803f952](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/803f9520420c740d14acd70244be36dc47d86a24))
+
 ### [0.0.107](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.106...dev.0.0.107) (2025-07-17)
 
 
