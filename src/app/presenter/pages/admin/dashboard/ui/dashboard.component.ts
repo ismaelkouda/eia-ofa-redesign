@@ -15,9 +15,7 @@ import { SignOutUseCase } from '@application/use-cases/auth';
 import { AUTH_REPOSITORY } from '@domain/services/auth.token';
 import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
 import { RouteReuseStrategy } from '@angular/router';
-import { CustomRouteReuseStrategy } from '@shared/utils/custom-route-reuse-strategy';
 import { ModuleChangeService } from '@shared/services/module-change.service';
-// Suppression de WindowComponent et WindowNavigationService
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -156,150 +154,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
       (error) => {
         console.error('Erreur lors du chargement des applications:', error);
-        this.loadFallbackApplications(this.userProfile);
+        // En cas d'erreur, on initialise avec un objet vide
+        this.applicationsByCategory = {};
         this.cdr.detectChanges();
       }
     );
-  }
-
-  private loadFallbackApplications(profile: 'agent' | 'vch'): void {
-    if (profile === 'agent') {
-      // Profil agent : Exercice en cours + Historiques avec icônes adaptées
-      this.applicationsByCategory = {
-        'Exercice en cours': [
-          {
-            id: 'api-declinaison',
-            name: 'API Déclinaison',
-            icon: 'assets/icons/api-declinaison.svg',
-            description: 'Gérez les déclinaisons API',
-            category: 'Exercice',
-            profiles: ['agent']
-          },
-          {
-            id: 'eia-mi-parcours',
-            name: 'EIA Mi-Parcours',
-            icon: 'assets/icons/eia-mi-parcours.svg',
-            description: 'Entretiens individuels annuels mi-parcours',
-            category: 'Exercice',
-            profiles: ['agent']
-          },
-          {
-            id: 'eia-annuelle',
-            name: 'EIA Annuelle',
-            icon: 'assets/icons/eia-annuelle.svg',
-            description: 'Entretiens individuels annuels',
-            category: 'Exercice',
-            profiles: ['agent']
-          },
-          {
-            id: 'api-eval-mi-parcours',
-            name: 'API Mi-Parcours',
-            icon: 'assets/icons/api-evaluation-mi.svg',
-            description: 'Évaluations API mi-parcours',
-            category: 'Exercice',
-            profiles: ['agent']
-          },
-          {
-            id: 'api-eval-annuelle',
-            name: 'API Annuelle',
-            icon: 'assets/icons/api-evaluation-annuelle.svg',
-            description: 'Évaluations API annuelles',
-            category: 'Exercice',
-            profiles: ['agent']
-          }
-        ],
-        'Historiques': [
-          {
-            id: 'mon-databook',
-            name: 'Mon DataBook',
-            icon: 'assets/icons/mon-databook.svg',
-            description: 'Consultez vos données personnelles et professionnelles',
-            category: 'Historique',
-            profiles: ['agent']
-          },
-          {
-            id: 'mes-eia',
-            name: 'Mes EIA',
-            icon: 'assets/icons/mes-eia.svg',
-            description: 'Historique de vos entretiens individuels annuels',
-            category: 'Historique',
-            profiles: ['agent']
-          },
-          {
-            id: 'mes-api',
-            name: 'Mes API',
-            icon: 'assets/icons/mes-api.svg',
-            description: 'Historique de vos appréciations intermédiaires',
-            category: 'Historique',
-            profiles: ['agent']
-          },
-          {
-            id: 'mes-formations',
-            name: 'Mes Formations',
-            icon: 'assets/icons/mes-formations.svg',
-            description: 'Historique de vos formations',
-            category: 'Historique',
-            profiles: ['agent']
-          },
-          {
-            id: 'mes-feedback',
-            name: 'Mes Feedback',
-            icon: 'assets/icons/mes-feedback.svg',
-            description: 'Historique de vos feedbacks',
-            category: 'Historique',
-            profiles: ['agent']
-          }
-        ]
-      };
-    } else {
-      // Profil vch : Administration uniquement (inchangé)
-      this.applicationsByCategory = {
-        'Administration': [
-          {
-            id: 'structure-organisationnelle',
-            name: 'Structure organisationnelle',
-            icon: 'assets/icons/organization.svg',
-            description: 'Gérez la structure organisationnelle de l\'entreprise',
-            category: 'Administration',
-            profiles: ['vch']
-          },
-          {
-            id: 'campagnes',
-            name: 'Campagnes',
-            icon: 'assets/icons/campaign.svg',
-            description: 'Gérez les campagnes d\'évaluation',
-            category: 'Administration',
-            profiles: ['vch']
-          },
-          {
-            id: 'reporting',
-            name: 'Reporting',
-            icon: 'assets/icons/reporting.svg',
-            description: 'Générez et consultez les rapports',
-            category: 'Administration',
-            profiles: ['vch']
-          },
-          {
-            id: 'parametrage',
-            name: 'Paramétrage',
-            icon: 'assets/icons/settings.svg',
-            description: 'Configurez les paramètres du système',
-            category: 'Administration',
-            profiles: ['vch']
-          },
-          {
-            id: 'referentiel-agents',
-            name: 'Référentiel agents',
-            icon: 'assets/icons/agents.svg',
-            description: 'Gérez le référentiel des agents',
-            category: 'Administration',
-            profiles: ['vch']
-          }
-        ]
-      };
-    }
-    
-    console.log(`Données factices chargées pour le profil ${profile}:`, this.applicationsByCategory);
   }
 
   generateFakeNotifications(): void {

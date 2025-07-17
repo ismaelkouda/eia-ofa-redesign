@@ -20,13 +20,14 @@ type UserProfile = 'agent' | 'vch';
 })
 export class ApplicationService {
   private applications: Application[] = [
+    // === EXERCICE ===
     { 
       id: 'api-declinaison', 
       name: 'API Déclinaison', 
       icon: 'assets/icons/api-declinaison.svg',
       description: 'Gérez les déclinaisons API',
       category: 'Exercice',
-      profiles: ['agent', 'vch'],
+      profiles: ['agent']
     },
     { 
       id: 'eia-mi-parcours', 
@@ -34,7 +35,7 @@ export class ApplicationService {
       icon: 'assets/icons/eia-mi-parcours.svg',
       description: 'Entretiens individuels annuels mi-parcours',
       category: 'Exercice',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     { 
       id: 'api-eval-mi-parcours',
@@ -42,7 +43,7 @@ export class ApplicationService {
       icon: 'assets/icons/api-evaluation-mi.svg',
       description: 'Évaluations API mi-parcours',
       category: 'Exercice',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     { 
       id: 'eia-annuelle', 
@@ -50,7 +51,7 @@ export class ApplicationService {
       icon: 'assets/icons/eia-annuelle.svg',
       description: 'Entretiens individuels annuels',
       category: 'Exercice',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     { 
       id: 'api-eval-annuelle', 
@@ -58,7 +59,7 @@ export class ApplicationService {
       icon: 'assets/icons/api-evaluation-annuelle.svg',
       description: 'Évaluations API annuelles',
       category: 'Exercice',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     
     // === HISTORIQUE ===
@@ -68,7 +69,7 @@ export class ApplicationService {
       icon: 'assets/icons/mon-databook.svg',
       description: 'Consultez vos données personnelles et professionnelles',
       category: 'Historique',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     { 
       id: 'mes-eia', 
@@ -76,7 +77,7 @@ export class ApplicationService {
       icon: 'assets/icons/mes-eia.svg',
       description: 'Historique de vos entretiens individuels annuels',
       category: 'Historique',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     { 
       id: 'mes-api', 
@@ -84,7 +85,7 @@ export class ApplicationService {
       icon: 'assets/icons/mes-api.svg',
       description: 'Historique de vos appréciations intermédiaires',
       category: 'Historique',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     { 
       id: 'mes-formations', 
@@ -92,7 +93,7 @@ export class ApplicationService {
       icon: 'assets/icons/mes-formations.svg',
       description: 'Historique de vos formations',
       category: 'Historique',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     { 
       id: 'mes-feedback', 
@@ -100,7 +101,7 @@ export class ApplicationService {
       icon: 'assets/icons/mes-feedback.svg',
       description: 'Historique de vos feedbacks',
       category: 'Historique',
-      profiles: ['agent', 'vch']
+      profiles: ['agent']
     },
     
     // === ADMINISTRATION ===

@@ -227,7 +227,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   get isCommentMode(): boolean {
-    return this.mode === 'comment' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'edit';
+    // Pour le mode 'edit', vérifier si le statut n'est pas 'fixé'
+    if (this.mode === 'edit') {
+      return this.objective?.status !== 'FIXE' && this.objective?.status !== 'fixed';
+    }
+    
+    return this.mode === 'comment' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate';
   }
 
   get isViewMode(): boolean {
@@ -433,12 +438,15 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }
         break;
       case 'edit':
-        // Pour le mode edit (validation de revue), afficher le commentaire d'acceptation (agent)
-        if (this.hasAgentComment) {
-          comments.push({
-            label: 'Commentaire de l\'agent :',
-            content: this.objective.acceptedComment
-          });
+        // Pour le mode edit, afficher le commentaire seulement si le statut n'est pas 'fixé'
+        if (this.objective?.status !== 'FIXE' && this.objective?.status !== 'fixed') {
+          // Pour le mode edit (validation de revue), afficher le commentaire d'acceptation (agent)
+          if (this.hasAgentComment) {
+            comments.push({
+              label: 'Commentaire de l\'agent :',
+              content: this.objective.acceptedComment
+            });
+          }
         }
         break;
       case 'comment':
