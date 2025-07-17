@@ -38,14 +38,21 @@
                   Soumettre la fiche
                 </button>
                 
-                <!-- Indicateur de validation flottant -->
+                <div class="progress-spinner-container">
+                  <div class="progress-spinner" [ngClass]="getProgressSpinnerClass()">
+                    <div class="spinner-circle">
+                      <div class="spinner-fill" [style.transform]="'rotate(' + getProgressPercentage() + 'deg)'"></div>
+                    </div>
+                    <div class="progress-text text-white">{{ getProgressPercentage() | number:'1.0-0' }}%</div>
+                  </div>
+                </div>
+                
                 <div *ngIf="hasValidationIssues()" class="validation-indicator">
-                  <div class="validation-badge" [title]="getDetailedValidationGuide()">
+                  <div class="validation-badge">
                     <i class="pi pi-exclamation-triangle"></i>
                     <span class="validation-count">{{ getValidationIssuesCount() }}</span>
                   </div>
                   
-                  <!-- Guide contextuel détaillé -->
                   <div class="validation-guide">
                     <div class="guide-header">
                       <i class="pi pi-info-circle"></i>

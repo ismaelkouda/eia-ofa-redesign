@@ -1424,9 +1424,63 @@ export class MyEiaComponent implements OnInit {
 
   // Méthode pour écouter les changements d'état du composant SyntheseGlobale
   onSyntheseGlobaleStateChange(isDisabled: boolean): void {
-    // Cette méthode sera appelée par le composant SyntheseGlobale
-    // quand l'état du bouton soumettre change
-    // Pour l'instant, on peut l'utiliser pour déclencher la détection de changements
-    this.calculateResults();
+    // Cette méthode peut être utilisée pour gérer les changements d'état de la synthèse globale
+  }
+
+  // Méthodes pour le spinner de progression
+  getProgressPercentage(): number {
+    if (this.isSubmitButtonDisabled()) {
+      // Calculer le pourcentage basé sur les sections complétées
+      const totalSections = this.getTotalSectionsCount();
+      const completedSections = this.getCompletedSectionsCount();
+      
+      if (totalSections === 0) return 0;
+      return Math.round((completedSections / totalSections) * 100);
+    }
+    return 100; // 100% si le bouton n'est pas désactivé
+  }
+
+  getProgressSpinnerClass(): string {
+    const percentage = this.getProgressPercentage();
+    
+    if (percentage === 100) return 'complete';
+    if (percentage >= 70) return 'high';
+    if (percentage >= 30) return 'medium';
+    return 'low';
+  }
+
+  private getTotalSectionsCount(): number {
+    if (!this.evaluation?.categories) return 0;
+    
+    let total = 0;
+    this.evaluation.categories.forEach((category: any) => {
+      if (category.sections && category.sections.length > 0) {
+        total += category.sections.length;
+      }
+    });
+    return total;
+  }
+
+  private getCompletedSectionsCount(): number {
+    if (!this.evaluation?.categories) return 0;
+    
+    let completed = 0;
+    this.evaluation.categories.forEach((category: any) => {
+      if (category.sections && category.sections.length > 0) {
+        category.sections.forEach((section: any) => {
+          if (this.isSectionComplete(section)) {
+            completed++;
+          }
+        });
+      }
+    });
+    return completed;
+  }
+
+  private isSectionComplete(section: any): boolean {
+    if (!section.indicators || section.indicators.length === 0) return false;
+    
+    // Une section est complète si au moins un indicateur a un score sélectionné
+    return section.indicators.some((indicator: any) => indicator.selectedScore !== null);
   }
 }
