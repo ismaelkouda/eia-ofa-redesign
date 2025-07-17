@@ -606,7 +606,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           fullscreen: false,
           scrollable: true,
         });
-        modalRef.componentInstance.mode = 'edit';
+        modalRef.componentInstance.mode = 'validateReview';
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
         modalRef.componentInstance.employee = this.employee;
