@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.109](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.108...dev.0.0.109) (2025-07-17)
+
+
+### Features
+
+* Add EIA context support for calendar modal and table highlighting ([2d196cc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2d196cc01f768c54d53653b9a4b663f03f5c962a))
+
 ### [0.0.108](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.107...dev.0.0.108) (2025-07-17)
 
 
