@@ -82,14 +82,20 @@
       
       <app-planification-modal
         [visible]="showPlanModal"
-        [apiNumber]="selectedRow?.apiNumber || ''"
+        [eiaNumber]="selectedRow?.eiaNumber || selectedRow?.employeeId || ''"
         [existingPlanDate]="selectedRow?.planForDate || ''"
+        [context]="'eia'"
         (submit)="handlePlanSubmit($event)"
         (close)="closePlanModal()"
         (success)="handlePlanSuccess($event)"
         (error)="handlePlanError($event)"
       />
-      <app-calendar-modal [visible]="showCalendarModal" (close)="closeCalendarModal()" /> 
+      <app-calendar-modal 
+        [visible]="showCalendarModal" 
+        [context]="'eia'"
+        [interviews]="getPlannedInterviews()"
+        (close)="closeCalendarModal()" 
+      /> 
 
     </div>
   </div>

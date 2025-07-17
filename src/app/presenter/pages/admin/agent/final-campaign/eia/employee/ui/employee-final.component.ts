@@ -559,6 +559,26 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     this.isLoadingStatistics = false;
   }
 
+  getPlannedInterviews(): any[] {
+    return this.employees
+      .filter((emp: any) => emp.isPlanned && emp.planForDate)
+      .map((emp: any, idx: number) => ({
+        id: emp.employeeId || emp.eiaNumber || String(idx),
+        date: new Date(emp.planForDate),
+        time: emp.planForDate ? new Date(emp.planForDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+        employee: {
+          matricule: emp.employeeId || emp.eiaNumber,
+          fullName: emp.fullName,
+          poste: emp.positionString,
+          structure: emp.orgEntity?.fullName || '',
+        },
+        type: 'evaluation_finale',
+        status: 'planifie',
+        location: emp.location || '',
+        notes: emp.notes || '',
+      }));
+  }
+
   private extractFilterValue(value: any): string {
     if (!value) return '';
     

@@ -18,7 +18,7 @@ import { InterviewEvent, MOCK_CALENDAR_INTERVIEWS } from '@mock/calendar-intervi
       [closable]="false"
       [draggable]="false"
       [resizable]="false"
-      header="Mon Calendrier"
+      [header]="context === 'eia' ? 'Mon Calendrier EIA' : 'Mon Calendrier'"
       styleClass="calendar-modal"
       [style]="{ width: '80vw', maxWidth: '1000px' }"
     >
@@ -48,7 +48,7 @@ import { InterviewEvent, MOCK_CALENDAR_INTERVIEWS } from '@mock/calendar-intervi
             <div class="legend-items-inline">
               <div class="legend-item-inline">
                 <div class="legend-color-inline has-interview"></div>
-                <span>Entretien planifié</span>
+                <span>{{ context === 'eia' ? 'Entretien EIA planifié' : 'Entretien planifié' }}</span>
               </div>
               <div class="legend-item-inline">
                 <div class="legend-color-inline multiple"></div>
@@ -61,12 +61,12 @@ import { InterviewEvent, MOCK_CALENDAR_INTERVIEWS } from '@mock/calendar-intervi
         <div class="interviews-section">
           <h2>
             @if (selectedDate) {
-              Entretiens du {{ selectedDate | date: 'dd/MM/yyyy' }}
+              {{ context === 'eia' ? 'Entretiens EIA' : 'Entretiens' }} du {{ selectedDate | date: 'dd/MM/yyyy' }}
               @if (getFilteredInterviews().length > 1) {
                 <span class="interview-count-badge">[{{ getFilteredInterviews().length }}]</span>
               }
             } @else {
-              Tous les entretiens planifiés
+              {{ context === 'eia' ? 'Tous les entretiens EIA planifiés' : 'Tous les entretiens planifiés' }}
               <span class="interview-count-badge">{{ interviews.length }}</span>
             }
           </h2>
@@ -78,7 +78,7 @@ import { InterviewEvent, MOCK_CALENDAR_INTERVIEWS } from '@mock/calendar-intervi
                     <i class="pi pi-clock"></i>
                     {{ interview.time }}
                   </div>
-                  <p-chip label="Planifié" styleClass="p-chip-warning" />
+                  <p-chip [label]="context === 'eia' ? 'EIA Planifié' : 'Planifié'" styleClass="p-chip-warning" />
                 </div>
 
                 <div class="interview-content">
@@ -94,7 +94,7 @@ import { InterviewEvent, MOCK_CALENDAR_INTERVIEWS } from '@mock/calendar-intervi
             } @empty {
               <div class="no-interviews">
                 <i class="pi pi-calendar-times"></i>
-                <p>Aucun entretien planifié pour cette date</p>
+                <p>{{ context === 'eia' ? 'Aucun entretien EIA planifié pour cette date' : 'Aucun entretien planifié pour cette date' }}</p>
               </div>
             }
           </div>
@@ -118,6 +118,7 @@ export class CalendarModalComponent {
   @Input() visible = false;
   @Output() close = new EventEmitter<void>();
   @Input() interviews: InterviewEvent[] = [];
+  @Input() context: 'api' | 'eia' = 'api'; // Nouveau paramètre pour distinguer le contexte
   selectedDate: Date | null = null;
 
   onClose() {
@@ -158,6 +159,7 @@ export class CalendarModalComponent {
       entretien_annuel: 'Entretien Annuel',
       suivi_objectifs: 'Suivi des Objectifs',
       evaluation_mi_parcours: 'Évaluation Mi-Parcours',
+      evaluation_finale: 'Évaluation Finale',
     };
     return labels[type] || type;
   }

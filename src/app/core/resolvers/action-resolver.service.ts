@@ -16,6 +16,7 @@ export class ActionResolverService {
     const statut = row.status;
     const actions: TableActionButton[] = [];
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
+    const isEIA = this.isEIAContext();
 
     actions.push({
       label: '',
@@ -44,6 +45,12 @@ export class ActionResolverService {
       callback: () => context?.onViewJournal?.(row),
     });
 
+    // Si c'est un contexte EIA, utiliser la logique EIA
+    if (isEIA) {
+      return this.getEIAActions(row, currentView, context, actions, baseClass);
+    }
+
+    // Sinon, utiliser la logique API existante
     switch (statut) {
       case 'initialized':
       case Status.INITIALISE:
@@ -160,6 +167,423 @@ export class ActionResolverService {
             styleClass: `p-button-success ${baseClass}`,
             callback: () => context?.onApproveObjective?.(row),
           });
+        }
+        break;
+    }
+    return actions;
+  }
+
+  private getEIAActions(
+    row: any,
+    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'me',
+    context?: any,
+    baseActions?: TableActionButton[],
+    baseClass?: string
+  ): TableActionButton[] {
+    const statut = row.status;
+    const actions: TableActionButton[] = baseActions || [];
+    const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
+
+    switch (statut) {
+      case 'initialized':
+      case Status.INITIALISE:
+        if (currentView === 'me') {
+          // Agent : Visualiser la fiche
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'n1') {
+          // N+1 : Planifier l'évaluation
+          actions.push({
+            label: '',
+            icon: 'pi pi-calendar',
+            tooltipLabel: 'Planifier',
+            styleClass: `p-button-warning ${baseClassValue}`,
+            callback: () => context?.openPlanification?.(row),
+          });
+        } else if (currentView === 'all-my-collaborators') {
+          // Vue all-my-collaborators : Aucune action pour initialized
+        }
+        // N+2 : Aucune action pour initialized
+        break;
+      case 'planned':
+      case Status.PLANIFIE:
+        if (currentView === 'me') {
+          // Agent : Vérifier la date de planification
+          const isPlanned = row.isPlanned;
+          const planForDate = row.planForDate;
+          const now = new Date();
+          let planDateReached = false;
+          if (isPlanned && planForDate) {
+            const planDate = new Date(planForDate.replace(' ', 'T'));
+            planDateReached = planDate <= now;
+          }
+          
+          if (isPlanned && planDateReached) {
+            // Date atteinte : Voir la fiche et simuler
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Voir',
+              styleClass: `p-button-info ${baseClassValue}`,
+              callback: () => context?.onViewEIA?.(row),
+            });
+            actions.push({
+              label: '',
+              icon: 'pi pi-play',
+              tooltipLabel: 'Simuler',
+              styleClass: `p-button-warning ${baseClassValue}`,
+              callback: () => context?.onSimulateEvaluation?.(row),
+            });
+          }
+        } else if (currentView === 'n1') {
+          // N+1 : Vérifier la date de planification
+          const isPlanned = row.isPlanned;
+          const planForDate = row.planForDate;
+          const now = new Date();
+          let planDateReached = false;
+          if (isPlanned && planForDate) {
+            const planDate = new Date(planForDate.replace(' ', 'T'));
+            planDateReached = planDate <= now;
+          }
+          
+          if (isPlanned && !planDateReached) {
+            // Date pas encore atteinte : Simuler
+            actions.push({
+              label: '',
+              icon: 'pi pi-play',
+              tooltipLabel: 'Simuler',
+              styleClass: `p-button-warning ${baseClassValue}`,
+              callback: () => context?.onSimulateEvaluation?.(row),
+            });
+          } else if (isPlanned && planDateReached) {
+            // Date atteinte : Évaluer
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Évaluer',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onEvaluateAgent?.(row),
+            });
+          }
+          
+          // Toujours possible de replanifier
+          actions.push({
+            label: '',
+            icon: 'pi pi-calendar',
+            tooltipLabel: 'Planifier',
+            styleClass: `p-button-warning ${baseClassValue}`,
+            callback: () => context?.openPlanification?.(row),
+          });
+        } else if (currentView === 'all-my-collaborators') {
+          // Vue all-my-collaborators : Aucune action pour planned
+        }
+        // N+2 : Aucune action pour planned
+        break;
+      case 'submitted':
+      case Status.SOUMIS:
+        if (currentView === 'me') {
+          // Agent : Vérifier la date de planification
+          const isPlanned = row.isPlanned;
+          const planForDate = row.planForDate;
+          const now = new Date();
+          let planDateReached = false;
+          if (isPlanned && planForDate) {
+            const planDate = new Date(planForDate.replace(' ', 'T'));
+            planDateReached = planDate <= now;
+          }
+          
+          if (isPlanned && planDateReached) {
+            // Date atteinte : Voir la fiche
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Voir',
+              styleClass: `p-button-info ${baseClassValue}`,
+              callback: () => context?.onViewEIA?.(row),
+            });
+          }
+          
+          // Toujours possible de planifier une nouvelle date
+          actions.push({
+            label: '',
+            icon: 'pi pi-calendar',
+            tooltipLabel: 'Planifier',
+            styleClass: `p-button-warning ${baseClassValue}`,
+            callback: () => context?.openPlanification?.(row),
+          });
+        } else if (currentView === 'n1') {
+          // N+1 : Vérifier la date de planification
+          const isPlanned = row.isPlanned;
+          const planForDate = row.planForDate;
+          const now = new Date();
+          let planDateReached = false;
+          if (isPlanned && planForDate) {
+            const planDate = new Date(planForDate.replace(' ', 'T'));
+            planDateReached = planDate <= now;
+          }
+          
+          // Toujours possible de planifier
+          actions.push({
+            label: '',
+            icon: 'pi pi-calendar',
+            tooltipLabel: 'Planifier',
+            styleClass: `p-button-warning ${baseClassValue}`,
+            callback: () => context?.openPlanification?.(row),
+          });
+          
+          if (!planDateReached || !planForDate) {
+            // Date pas encore atteinte ou null : Simuler
+            actions.push({
+              label: '',
+              icon: 'pi pi-play',
+              tooltipLabel: 'Simuler',
+              styleClass: `p-button-warning ${baseClassValue}`,
+              callback: () => context?.onSimulateEvaluation?.(row),
+            });
+          } else if (planDateReached) {
+            // Date atteinte : Évaluer
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Évaluer',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onEvaluateAgent?.(row),
+            });
+          }
+        } else if (currentView === 'all-my-collaborators') {
+          // Vue all-my-collaborators : Si isSubmitted = true
+          if (row.isSubmitted === true) {
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Visualiser Auto',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewSelfEvaluation?.(row),
+            });
+          }
+        }
+        // N+2 : Aucune action pour submitted
+        break;
+      case 'completed':
+      case Status.TERMINE:
+        if (currentView === 'me') {
+          // Agent : Consulter et commenter
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+          actions.push({
+            label: '',
+            icon: 'pi pi-comment',
+            tooltipLabel: 'Commenter',
+            styleClass: `p-button-secondary ${baseClassValue}`,
+            callback: () => context?.onCommentSynthesis?.(row),
+          });
+        } else if (currentView === 'n1') {
+          // N+1 : Consultation uniquement
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'n2') {
+          // N+2 : Droit de lecture
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'all-my-collaborators') {
+          // Vue all-my-collaborators : Si isCompleted = true
+          if (row.isCompleted === true) {
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Visualiser Évaluation',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewEvaluation?.(row),
+            });
+            actions.push({
+              label: '',
+              icon: 'pi pi-file',
+              tooltipLabel: 'Visualiser Synthèse',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewSynthesis?.(row),
+            });
+          }
+        }
+        break;
+      case 'accepted':
+      case Status.ACCEPTE_OBJECTIF:
+        if (currentView === 'me') {
+          // Agent : Consulter et valider
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Valider',
+            styleClass: `p-button-success ${baseClassValue}`,
+            callback: () => context?.onValidateEIA?.(row),
+          });
+        } else if (currentView === 'n1') {
+          // N+1 : Consultation uniquement
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'n2') {
+          // N+2 : Droit de lecture
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'all-my-collaborators') {
+          // Vue all-my-collaborators : Si isCompleted = true
+          if (row.isCompleted === true) {
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Visualiser Évaluation',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewEvaluation?.(row),
+            });
+            actions.push({
+              label: '',
+              icon: 'pi pi-file',
+              tooltipLabel: 'Visualiser Synthèse',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewSynthesis?.(row),
+            });
+          }
+        }
+        break;
+      case 'validated':
+      case Status.VALIDE:
+        if (currentView === 'me') {
+          // Agent : Consultation uniquement
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'n1') {
+          // N+1 : Consultation uniquement
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'n2') {
+          // N+2 : Modifier et commenter
+          actions.push({
+            label: '',
+            icon: 'pi pi-pencil',
+            tooltipLabel: 'Modifier',
+            styleClass: `p-button-warning ${baseClassValue}`,
+            callback: () => context?.onModifyEvaluation?.(row),
+          });
+          actions.push({
+            label: '',
+            icon: 'pi pi-comment',
+            tooltipLabel: 'Commenter',
+            styleClass: `p-button-secondary ${baseClassValue}`,
+            callback: () => context?.onCommentSynthesis?.(row),
+          });
+        } else if (currentView === 'all-my-collaborators') {
+          // Vue all-my-collaborators : Si isCompleted = true
+          if (row.isCompleted === true) {
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Visualiser Évaluation',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewEvaluation?.(row),
+            });
+            actions.push({
+              label: '',
+              icon: 'pi pi-file',
+              tooltipLabel: 'Visualiser Synthèse',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewSynthesis?.(row),
+            });
+          }
+        }
+        break;
+      case 'approved':
+      case Status.APPROUVE:
+        if (currentView === 'me') {
+          // Agent : Consultation uniquement
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'n1') {
+          // N+1 : Consultation uniquement
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'n2') {
+          // N+2 : Accès en lecture uniquement
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
+          });
+        } else if (currentView === 'all-my-collaborators') {
+          // Vue all-my-collaborators : Si isCompleted = true
+          if (row.isCompleted === true) {
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Visualiser Évaluation',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewEvaluation?.(row),
+            });
+            actions.push({
+              label: '',
+              icon: 'pi pi-file',
+              tooltipLabel: 'Visualiser Synthèse',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => context?.onViewSynthesis?.(row),
+            });
+          }
         }
         break;
     }
@@ -389,5 +813,10 @@ export class ActionResolverService {
     if (path.includes('/api-variations/sir-objectives')) return 'sir';
     if (path.includes('/employee/all-my-collaborators')) return 'all-my-collaborators';
     return 'n1'; // fallback
+  }
+
+  private isEIAContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/halfway-campaign/eia/') || path.includes('/final-campaign/eia/');
   }
 }

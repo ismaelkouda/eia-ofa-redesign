@@ -5,9 +5,17 @@
         <i class="pi pi-calendar-plus text-success fs-4 me-2"></i>
         <h4 class="mb-0 fw-bold">
           @if (isRescheduling) {
-            Réplanifier un entretien
+            @if (context === 'eia') {
+              Réplanifier un entretien EIA
+            } @else {
+              Réplanifier un entretien API
+            }
           } @else {
-            Planifier un entretien
+            @if (context === 'eia') {
+              Planifier un entretien EIA
+            } @else {
+              Planifier un entretien API
+            }
           }
         </h4>
       </div>

@@ -160,6 +160,10 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getGlobalSynthese(eiaNumber, typeSheet);
   }
 
+  scheduleEIA(eiaNumber: string, planForDate: string): Observable<any> {
+    return this.apiVariationRepo.scheduleEIA(eiaNumber, planForDate);
+  }
+
   // API Campaign Methods (Halfway & Final)
   getApiN1(page: number, filters?: any): Observable<any> {
     return this.apiVariationRepo.getApiN1(page, filters);

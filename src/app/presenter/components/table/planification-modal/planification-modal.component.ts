@@ -19,7 +19,9 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
 export class PlanificationModalComponent {
   @Input() visible = false;
   @Input() apiNumber: string = '';
+  @Input() eiaNumber: string = ''; // Nouveau paramètre pour EIA
   @Input() existingPlanDate: string = '';
+  @Input() context: 'api' | 'eia' = 'api'; // Nouveau paramètre pour distinguer le contexte
   @Output() close = new EventEmitter<void>();
   @Output() submit = new EventEmitter<string>();
   @Output() success = new EventEmitter<any>();
@@ -115,8 +117,10 @@ export class PlanificationModalComponent {
   }
 
   onSubmit() {
-    if (!this.planForDate || !this.apiNumber) {
-      this.error.emit('Veuillez sélectionner une date et un API Number');
+    const identifier = this.context === 'eia' ? this.eiaNumber : this.apiNumber;
+    
+    if (!this.planForDate || !identifier) {
+      this.error.emit('Veuillez sélectionner une date et un numéro d\'identification');
       return;
     }
 
@@ -130,19 +134,40 @@ export class PlanificationModalComponent {
 
     const formattedDate = this.formatDateForAPI(this.planForDate);
 
-    this.apiVariations.scheduleAPI(this.apiNumber, formattedDate).subscribe({
-      next: (response) => {
-        this.isLoading = false;
-        this.success.emit(response);
-        this.submit.emit(this.planForDate);
-        this.resetForm();
-      },
-      error: (err) => {
-        this.isLoading = false;
-        const errorMessage = err?.error?.message || 'Erreur lors de la planification';
-        console.error(errorMessage);
-      }
-    });
+    // Utiliser le service approprié selon le contexte
+    if (this.context === 'eia') {
+      // Pour EIA, utiliser le service EIA avec eiaNumber
+      this.apiVariations.scheduleEIA(identifier, formattedDate).subscribe({
+        next: (response) => {
+          this.isLoading = false;
+          this.success.emit(response);
+          this.submit.emit(this.planForDate);
+          this.resetForm();
+        },
+        error: (err) => {
+          this.isLoading = false;
+          const errorMessage = err?.error?.message || 'Erreur lors de la planification EIA';
+          this.error.emit(errorMessage);
+          console.error(errorMessage);
+        }
+      });
+    } else {
+      // Pour API, utiliser le service existant avec apiNumber
+      this.apiVariations.scheduleAPI(identifier, formattedDate).subscribe({
+        next: (response) => {
+          this.isLoading = false;
+          this.success.emit(response);
+          this.submit.emit(this.planForDate);
+          this.resetForm();
+        },
+        error: (err) => {
+          this.isLoading = false;
+          const errorMessage = err?.error?.message || 'Erreur lors de la planification';
+          this.error.emit(errorMessage);
+          console.error(errorMessage);
+        }
+      });
+    }
   }
 
   onClose() {

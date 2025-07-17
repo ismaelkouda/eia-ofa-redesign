@@ -311,6 +311,13 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.SUBMIT_EVALUATION}`, payload);
   }
 
+  scheduleEIA(eiaNumber: string, planForDate: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.SCHEDULE_EIA}`, {
+      eiaNumber,
+      planForDate
+    });
+  }
+
   // API Campaign Methods (Halfway & Final)
   getApiN1(page: number = 1, filters?: any): Observable<any> {
     let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_API_N1}?page=${page}`;

@@ -187,7 +187,9 @@ export class TableComponent implements OnChanges, OnInit {
   }
 
   get isEmployeeN1Route(): boolean {
-    return this.router.url.includes('api-variations/employee/n1');
+    return this.router.url.includes('api-variations/employee/n1') || 
+           this.router.url.includes('halfway-campaign/eia/employee/n1') || 
+           this.router.url.includes('final-campaign/eia/employee/n1');
   }
 
   onRowClick(row: any): void {
