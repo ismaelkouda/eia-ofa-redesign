@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.106](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.105...dev.0.0.106) (2025-07-17)
+
+
+### Features
+
+* redesign sidebar with improved navigation and styling ([3f8a166](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3f8a166a2b4ae23d711354631b6297f48e09d0d2))
+
 ### [0.0.105](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.104...dev.0.0.105) (2025-07-17)
 
 
