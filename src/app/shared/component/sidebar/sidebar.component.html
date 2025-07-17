@@ -22,7 +22,6 @@
         </div>
       </li>
       
-      <!-- Nouveau design avec icônes au-dessus du texte -->
       <li class="sidebar-list">
         <a class="sidebar-link sidebar-title" 
            [routerLink]="['/statistics']" 
@@ -37,7 +36,6 @@
         </a>
       </li>
 
-      <!-- Sous-menus du module actif -->
       <ng-container *ngFor="let item of getCurrentModuleSubMenus()">
         <li class="sidebar-list">
           <a class="sidebar-link sidebar-title" 

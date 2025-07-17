@@ -7,13 +7,13 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SvgIconComponent } from '../svg-icon/svg-icon.component';
 import { Menu, NavmenuService } from '../../services/navmenu.service';
 import { TranslateModule } from '@ngx-translate/core';
-import { MENUAGENT } from '../../services/menu-agent';
 import { Router, RouteReuseStrategy } from '@angular/router';
 import { ApplicationService, Application } from 'src/app/presenter/pages/admin/dashboard/data-access/services/dashboard.service';
 import { DynamicMenuService } from '../../services/dynamic-menu.service';
 import { TooltipModule } from 'primeng/tooltip';
 import { CustomRouteReuseStrategy } from '../../utils/custom-route-reuse-strategy';
 import { ModuleChangeService } from '../../services/module-change.service';
+import { HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-header',
@@ -34,7 +34,7 @@ export class HeaderComponent {
   public moduleList: Application[] = [];
   public showModuleDropdown = false;
   public currentModule: Application | null = null;
-  private userProfile: 'agent' | 'vch' = 'agent'; // TODO: Dynamically get user profile if needed
+  private userProfile: 'agent' | 'vch' = 'agent';
 
   constructor(
     public navmenu: NavmenuService,
@@ -47,28 +47,22 @@ export class HeaderComponent {
     this.navmenu.item.subscribe((menuItems: Menu[]) =>
       this.item = menuItems
     );
-    // Load modules from ApplicationService
     this.applicationService.getApplicationsForProfile(this.userProfile).subscribe(apps => {
       this.moduleList = apps;
-      // Set current module based on route or localStorage
       const currentPath = window.location.pathname;
       this.currentModule = this.moduleList.find(m => currentPath.includes(m.id)) || this.moduleList[0];
       
-      // Ne pas changer le menu automatiquement si un module est déjà défini dans le localStorage
       const currentModuleId = localStorage.getItem('current-module-id');
       if (currentModuleId && this.moduleList.find(m => m.id === currentModuleId)) {
-        // Si un module est déjà défini et qu'il existe dans la liste, ne rien faire
         console.log('Header: Module déjà défini dans localStorage:', currentModuleId);
         this.currentModule = this.moduleList.find(m => m.id === currentModuleId) || this.currentModule;
       } else {
-        // Seulement définir le menu si aucun module n'est défini
         if (this.currentModule) {
           console.log('Header: Définition du module par défaut:', this.currentModule.id);
           this.dynamicMenuService.setCurrentModuleMenu(this.currentModule.id);
         }
       }
       
-      // Initialiser le module dans le RouteReuseStrategy
       if (this.currentModule && this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
         this.moduleChangeService.initializeCurrentModule(this.currentModule.id);
       }
@@ -97,10 +91,7 @@ export class HeaderComponent {
     event.stopPropagation();
     this.currentModule = module;
     this.showModuleDropdown = false;
-    
-    console.log('Header: switchModule pour:', module.name, 'avec id:', module.id);
-    
-    // Utiliser le service centralisé pour changer de module
+ 
     this.moduleChangeService.changeModule(module);
   }
 
@@ -154,6 +145,21 @@ export class HeaderComponent {
     this.open = false
     this.searchResult = false;
     this.searchResultEmpty = false;
+    this.showModuleDropdown = false;
+  }
+
+  closeModuleDropdown(): void {
+    this.showModuleDropdown = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const moduleSwitcher = document.querySelector('.module-switcher');
+    
+    if (this.showModuleDropdown && moduleSwitcher && !moduleSwitcher.contains(target)) {
+      this.showModuleDropdown = false;
+    }
   }
 
   getDefaultPathForModule(moduleId: string): string {
