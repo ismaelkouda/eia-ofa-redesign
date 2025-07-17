@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.105](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.104...dev.0.0.105) (2025-07-17)
+
+
+### Bug Fixes
+
+* hide comment section when editing objectives in 'fixed' status ([1aa0212](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1aa0212332b44336bd8995bde6b19b88db106953))
+
 ### [0.0.104](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.103...dev.0.0.104) (2025-07-16)
 
 
