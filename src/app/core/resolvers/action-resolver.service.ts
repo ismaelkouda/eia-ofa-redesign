@@ -18,33 +18,6 @@ export class ActionResolverService {
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
     const isEIA = this.isEIAContext();
 
-    actions.push({
-      label: '',
-      icon: 'pi pi-eye',
-      tooltipLabel: 'Visualiser',
-      styleClass: `p-button-dark mr-10 ${baseClass}`,
-      callback: () => {
-        if (row) {
-          localStorage.setItem('employee', JSON.stringify(row));
-        }
-        if (context?.route) {
-          this.router.navigate(
-            ['details', row.employeeId],
-            { relativeTo: context.route, state: { employee: row } }
-          );
-        }
-      },
-    });
-
-    // Ajouter le bouton Voir le journal
-    actions.push({
-      label: '',
-      icon: 'pi pi-book',
-      tooltipLabel: 'Voir le journal',
-      styleClass: `p-button-secondary mr-10 ${baseClass}`,
-      callback: () => context?.onViewJournal?.(row),
-    });
-
     // Si c'est un contexte EIA, utiliser la logique EIA
     if (isEIA) {
       return this.getEIAActions(row, currentView, context, actions, baseClass);
@@ -55,11 +28,6 @@ export class ActionResolverService {
       case 'initialized':
       case Status.INITIALISE:
         if (currentView === 'n1') {
-          // Garder seulement les actions de base (Visualiser et Voir le journal)
-          const baseActions = actions.slice(0, 2);
-          actions.length = 0;
-          actions.push(...baseActions);
-          
           actions.push({
             label: '',
             icon: 'emoji-fix-icon',
@@ -82,10 +50,6 @@ export class ActionResolverService {
       case 'fixed':
       case Status.FIXE:
         if (currentView === 'n1') {
-          // Garder seulement les actions de base (Visualiser et Voir le journal)
-          const baseActions = actions.slice(0, 2);
-          actions.length = 0;
-          actions.push(...baseActions);
           
           const isPlanned = row.isPlanned;
           const planForDate = row.planForDate;
@@ -188,32 +152,7 @@ export class ActionResolverService {
       case 'initialized':
       case Status.INITIALISE:
         if (currentView === 'me') {
-          // Agent : Visualiser la fiche
-          actions.push({
-            label: '',
-            icon: 'pi pi-eye',
-            tooltipLabel: 'Voir',
-            styleClass: `p-button-info ${baseClassValue}`,
-            callback: () => context?.onViewEIA?.(row),
-          });
-        } else if (currentView === 'n1') {
-          // N+1 : Planifier l'évaluation
-          actions.push({
-            label: '',
-            icon: 'pi pi-calendar',
-            tooltipLabel: 'Planifier',
-            styleClass: `p-button-warning ${baseClassValue}`,
-            callback: () => context?.openPlanification?.(row),
-          });
-        } else if (currentView === 'all-my-collaborators') {
-          // Vue all-my-collaborators : Aucune action pour initialized
-        }
-        // N+2 : Aucune action pour initialized
-        break;
-      case 'planned':
-      case Status.PLANIFIE:
-        if (currentView === 'me') {
-          // Agent : Vérifier la date de planification
+          // Agent : Vérifier si planifié
           const isPlanned = row.isPlanned;
           const planForDate = row.planForDate;
           const now = new Date();
@@ -241,7 +180,7 @@ export class ActionResolverService {
             });
           }
         } else if (currentView === 'n1') {
-          // N+1 : Vérifier la date de planification
+          // N+1 : Vérifier si planifié
           const isPlanned = row.isPlanned;
           const planForDate = row.planForDate;
           const now = new Date();
@@ -271,7 +210,7 @@ export class ActionResolverService {
             });
           }
           
-          // Toujours possible de replanifier
+          // Toujours possible de planifier/replanifier
           actions.push({
             label: '',
             icon: 'pi pi-calendar',
@@ -280,10 +219,11 @@ export class ActionResolverService {
             callback: () => context?.openPlanification?.(row),
           });
         } else if (currentView === 'all-my-collaborators') {
-          // Vue all-my-collaborators : Aucune action pour planned
+          // Vue all-my-collaborators : Aucune action pour initialized
         }
-        // N+2 : Aucune action pour planned
+        // N+2 : Aucune action pour initialized
         break;
+
       case 'submitted':
       case Status.SOUMIS:
         if (currentView === 'me') {
