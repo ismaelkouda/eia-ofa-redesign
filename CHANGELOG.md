@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.107](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.106...dev.0.0.107) (2025-07-17)
+
+
+### Bug Fixes
+
+* add click outside functionality to module switcher dropdown ([0e703ea](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0e703ea97075e3824bc07125677a25c5d2c7c951))
+* disable resizing for comment textareas and set fixed height ([a9c6625](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a9c6625672e2d8afce6e48400651f5e27ef6b5b9))
+
 ### [0.0.106](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.105...dev.0.0.106) (2025-07-17)
 
 
