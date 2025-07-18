@@ -92,11 +92,21 @@
           </div>
           <div class="mb-3">
             <label>Commentaire :</label>
-            <textarea rows="3" class="custom-textarea" [value]="syntheseData?.data?.mobilityComment || ''" [disabled]="isFieldDisabled()"></textarea>
+            <textarea 
+              rows="3" 
+              class="custom-textarea" 
+              [(ngModel)]="syntheseData.data.mobilityComment" 
+              [disabled]="isFieldDisabled()">
+            </textarea>
           </div>
           <div>
             <label>Indicateur ou commentaire lié à la contribution exceptionnelle ou insuffisante :</label>
-            <textarea rows="3" class="custom-textarea" [value]="syntheseData?.data?.submittedJustificationCommentEvaluation || ''" [disabled]="isJustificationCommentDisabled()"></textarea>
+            <textarea 
+              rows="3" 
+              class="custom-textarea" 
+              [(ngModel)]="syntheseData.data.submittedJustificationCommentEvaluation" 
+              [disabled]="isJustificationCommentDisabled()">
+            </textarea>
           </div>
         </div>
 
@@ -110,18 +120,18 @@
               <textarea 
                 rows="3" 
                 class="custom-textarea mb-2" 
-                [value]="syntheseData?.data?.nPlusOne?.comment || ''" 
+                [(ngModel)]="syntheseData.data.nPlusOne.comment" 
                 [disabled]="!isCommentZoneEnabled('n1')"
                 [placeholder]="getCommentPlaceholder('n1')">
               </textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>
-                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusOne?.completedAt || ''" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusOne?.completedAt || ''" [disabled]="isDateSignatureFieldDisabled()" />
                 </div>
                 <div class="col-md-6">
                   <label>Nom & Signature :</label>
-                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusOne?.firstName + ' ' + syntheseData?.data?.nPlusOne?.lastName" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusOne?.firstName + ' ' + syntheseData?.data?.nPlusOne?.lastName" [disabled]="isDateSignatureFieldDisabled()" />
                 </div>
               </div>
             </div>
@@ -136,18 +146,18 @@
               <textarea 
                 rows="3" 
                 class="custom-textarea mb-2" 
-                [value]="syntheseData?.data?.comment || ''" 
+                [(ngModel)]="syntheseData.data.agent.comment" 
                 [disabled]="!isCommentZoneEnabled('agent')"
                 [placeholder]="getCommentPlaceholder('agent')">
               </textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>
-                  <input type="text" class="form-control" [value]="syntheseData?.data?.acceptedAt || ''" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.agent?.acceptedAt || ''" [disabled]="isDateSignatureFieldDisabled()" />
                 </div>
                 <div class="col-md-6">
                   <label>Nom & Signature :</label>
-                  <input type="text" class="form-control" [value]="syntheseData?.data?.agent?.firstName + ' ' + syntheseData?.data?.agent?.lastName" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.agent?.firstName + ' ' + syntheseData?.data?.agent?.lastName" [disabled]="isDateSignatureFieldDisabled()" />
                 </div>
               </div>
             </div>
@@ -162,18 +172,18 @@
               <textarea 
                 rows="3" 
                 class="custom-textarea mb-2" 
-                [value]="syntheseData?.data?.comment || ''" 
+                [(ngModel)]="syntheseData.data.nPlusTwo.comment" 
                 [disabled]="!isCommentZoneEnabled('n2')"
                 [placeholder]="getCommentPlaceholder('n2')">
               </textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>
-                  <input type="text" class="form-control" [value]="syntheseData?.data?.approvedAt || ''" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusTwo?.approvedAt || ''" [disabled]="isDateSignatureFieldDisabled()" />
                 </div>
                 <div class="col-md-6">
                   <label>Nom & Signature :</label>
-                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusTwo?.firstName + ' ' + syntheseData?.data?.nPlusTwo?.lastName" [disabled]="isFieldDisabled()" />
+                  <input type="text" class="form-control" [value]="syntheseData?.data?.nPlusTwo?.firstName + ' ' + syntheseData?.data?.nPlusTwo?.lastName" [disabled]="isDateSignatureFieldDisabled()" />
                 </div>
               </div>
             </div>

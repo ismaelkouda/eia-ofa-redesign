@@ -900,8 +900,10 @@ export class MyEiaComponent implements OnInit {
       normalJustificationCommentEvaluation: this.syntheseGlobaleChild?.syntheseData?.data?.normalJustificationCommentEvaluation || '',
       mobilityProposal: this.syntheseGlobaleChild?.syntheseData?.data?.mobilityProposal || false,
       mobilityComment: this.syntheseGlobaleChild?.syntheseData?.data?.mobilityComment || '',
-      managerComment: this.syntheseGlobaleChild?.syntheseData?.data?.managerComment || ''
+      managerComment: this.syntheseGlobaleChild?.syntheseData?.data?.nPlusOne?.comment || ''
     };
+
+    console.info(payload)
 
     this.apiVariations.completeEvaluation(payload).subscribe({
       next: (response: any) => {
@@ -958,7 +960,7 @@ export class MyEiaComponent implements OnInit {
 
     const payload = {
       eiaNumber: this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || this.userEiaNumber,
-      approvedComment: this.syntheseGlobaleChild?.syntheseData?.data?.approvedComment || ''
+      approvedComment: this.syntheseGlobaleChild?.syntheseData?.data?.nPlusTwo?.comment || ''
     };
 
     this.apiVariations.approveEvaluation(payload).subscribe({
@@ -1705,11 +1707,48 @@ export class MyEiaComponent implements OnInit {
       issues.push(`📋 Sections incomplètes : ${sectionDetails}`);
     }
     
+    // Déterminer le texte du bouton selon le contexte
+    const buttonText = this.getButtonText();
+    
     if (issues.length === 0) {
-      return "✅ Toutes les validations sont passées ! Vous pouvez soumettre la fiche.";
+      return `✅ Toutes les validations sont passées ! Vous pouvez ${buttonText.toLowerCase()}.`;
     }
     
-    return `Pour activer le bouton "Soumettre la fiche", il faut :\n\n${issues.join('\n')}`;
+    return `Pour activer le bouton "${buttonText}", il faut :\n\n${issues.join('\n')}`;
+  }
+
+  // Méthode pour déterminer le texte du bouton selon le contexte
+  private getButtonText(): string {
+    const userRole = this.getUserRole();
+    const typeSheet = this.typeSheet;
+    
+    // Pour l'auto-évaluation (typeSheet submitted)
+    if (typeSheet === 'submitted') {
+      return 'Soumettre la fiche';
+    }
+    
+    // Pour l'évaluation normale par N+1
+    if (typeSheet === 'normal' && userRole === 'n1') {
+      return 'Valider';
+    }
+    
+    // Pour l'acceptation par l'agent
+    if (userRole === 'me' && this.evaluation?.agent_evaluation_status === 'completed') {
+      return 'Accepter';
+    }
+    
+    // Pour la validation par N+1 (statut accepted)
+    if (userRole === 'n1' && this.evaluation?.agent_evaluation_status === 'accepted') {
+      return 'Valider';
+    }
+    
+    // Pour l'approbation par N+2
+    if (userRole === 'n2' && this.evaluation?.agent_evaluation_status === 'validated') {
+      return 'Approuver';
+    }
+    
+    // Par défaut
+    return 'Valider';
   }
 
   // Méthode pour obtenir les sections incomplètes

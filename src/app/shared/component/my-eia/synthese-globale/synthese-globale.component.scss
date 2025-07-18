@@ -59,7 +59,7 @@
       background-color: #ffffff;
 
       textarea {
-        resize: vertical;
+        resize: none;
         min-height: 90px;
         font-size: 0.95rem;
 
@@ -104,10 +104,10 @@
   background: #f8fafc;
   color: #222;
   transition: border-color 0.2s;
-  resize: vertical;
+  resize: none;
 }
 .custom-textarea:focus {
-  border-color: #1976d2;
+  border-color: #bfc9d1;
   outline: none;
   background: #fff;
 }

@@ -1,5 +1,6 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { StorageService } from 'src/app/core/services/storage.service';
@@ -7,7 +8,7 @@ import { StorageService } from 'src/app/core/services/storage.service';
 @Component({
   selector: 'app-synthese-globale',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './synthese-globale.component.html',
   styleUrls: ['./synthese-globale.component.scss'],
 })
@@ -65,8 +66,8 @@ export class SyntheseGlobaleComponent implements OnInit {
         return userRole === 'me' && (status === 'completed' || status === 'accepted');
       
       case 'n1':
-        // N+1 peut commenter si statut "accepted" ou "validated"
-        return userRole === 'n1' && (status === 'accepted' || status === 'validated');
+        // N+1 peut commenter en mode normal ou si statut "accepted" ou "validated"
+        return userRole === 'n1' && (this.typeSheet === 'normal' || status === 'accepted' || status === 'validated');
       
       case 'n2':
         // N+2 peut commenter si statut "validated" ou "approved"
@@ -92,7 +93,9 @@ export class SyntheseGlobaleComponent implements OnInit {
         break;
       
       case 'n1':
-        if (status === 'accepted') {
+        if (this.typeSheet === 'normal') {
+          return 'Commentaire de validation de l\'évaluation...';
+        } else if (status === 'accepted') {
           return 'Commentaire de validation de l\'évaluation...';
         } else if (status === 'validated') {
           return 'Commentaire de consultation...';
@@ -135,6 +138,8 @@ export class SyntheseGlobaleComponent implements OnInit {
       this.apiVariationsUseCases.getGlobalSynthese(eiaNumber, typeSheet).subscribe({
         next: (data) => {
           this.syntheseData = data;
+          // Initialiser les objets de commentaires s'ils n'existent pas
+          this.initializeCommentObjects();
           this.isLoadingSynthese = false;
           // Émettre l'état du bouton soumettre
           this.submitButtonStateChange.emit(this.isSubmitButtonDisabled());
@@ -154,6 +159,34 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   openAccordion(section: string) {
     this.activeAccordion = this.activeAccordion === section ? '' : section;
+  }
+
+  // Méthode pour initialiser les objets de commentaires s'ils n'existent pas
+  private initializeCommentObjects() {
+    if (!this.syntheseData?.data) {
+      this.syntheseData = { data: {} };
+    }
+    
+    if (!this.syntheseData.data.nPlusOne) {
+      this.syntheseData.data.nPlusOne = { comment: '' };
+    }
+    
+    if (!this.syntheseData.data.agent) {
+      this.syntheseData.data.agent = { comment: '' };
+    }
+    
+    if (!this.syntheseData.data.nPlusTwo) {
+      this.syntheseData.data.nPlusTwo = { comment: '' };
+    }
+    
+    // Initialiser les propriétés pour ngModel
+    if (!this.syntheseData.data.mobilityComment) {
+      this.syntheseData.data.mobilityComment = '';
+    }
+    
+    if (!this.syntheseData.data.submittedJustificationCommentEvaluation) {
+      this.syntheseData.data.submittedJustificationCommentEvaluation = '';
+    }
   }
   
   isTextareaDisabled(section: string): boolean {
@@ -185,6 +218,12 @@ export class SyntheseGlobaleComponent implements OnInit {
     }
     
     return this.mode === 'agent-only';
+  }
+
+  // Nouvelle méthode pour les champs Date et Nom & Signature qui doivent toujours être désactivés
+  isDateSignatureFieldDisabled(): boolean {
+    // Ces champs doivent toujours être désactivés, peu importe le statut
+    return true;
   }
 
   getNormalResultNote(): string {
