@@ -30,7 +30,7 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.FIXE]: { color: '#42a5f5', label: 'Fixé' },
   [Status.PLANIFIE]: { color: '#00bcd4', label: 'Planifié' },
   [Status.SOUMIS]: { color: '#ff9800', label: 'Soumis' },
-  [Status.TERMINE]: { color: '#4caf50', label: 'Terminé' },
+  [Status.TERMINE]: { color: '#4caf50', label: 'Effectué' },
   [Status.REVU]: { color: '#5c6bc0', label: 'Revu' },
   [Status.ACCEPTE_OBJECTIF]: { color: '#048C04', label: 'Accepté' },
   [Status.VALIDE]: { color: '#00936e', label: 'Validé' },

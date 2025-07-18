@@ -208,8 +208,17 @@ export class MyEiaComponent implements OnInit {
             this.evaluation.eiaNumber = this.evaluation.eiaNumber || eiaNumber;
             this.evaluation.campaign = this.evaluation.campaign || {};
             this.evaluation.campaign.eiaNumber = this.evaluation.campaign.eiaNumber || eiaNumber;
-            // Nettoyer les données stockées
-            localStorage.removeItem('selectedEiaRow');
+            
+                          // Récupérer les propriétés isSimulated et isSubmitted depuis les données stockées
+              this.evaluation.isSimulated = rowData.isSimulated || false;
+              this.evaluation.isSubmitted = rowData.isSubmitted || false;
+              console.log('MyEiaComponent: Propriétés récupérées - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
+              
+              // Sauvegarder ces propriétés dans le storage pour la persistance
+              this.saveTypeSheetProperties();
+              
+              // Nettoyer les données stockées
+              localStorage.removeItem('selectedEiaRow');
             return;
           }
           
@@ -218,6 +227,15 @@ export class MyEiaComponent implements OnInit {
             next: (response: any) => {
               console.log('MyEiaComponent: Données chargées depuis ActionResolver:', response);
               this.evaluation = this.mapEvaluationApiResponse(response.data);
+              
+              // Récupérer les propriétés isSimulated et isSubmitted depuis les données stockées
+              this.evaluation.isSimulated = rowData.isSimulated || false;
+              this.evaluation.isSubmitted = rowData.isSubmitted || false;
+              console.log('MyEiaComponent: Propriétés récupérées - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
+              
+              // Sauvegarder ces propriétés dans le storage pour la persistance
+              this.saveTypeSheetProperties();
+              
               // Nettoyer les données stockées
               localStorage.removeItem('selectedEiaRow');
             },
@@ -251,10 +269,122 @@ export class MyEiaComponent implements OnInit {
     const user = await this.storageService.getData('user');
     this.userEiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
     if (this.userEiaNumber) {
-      this.apiVariations.getEvaluationSheet(this.userEiaNumber, typeSheet).subscribe(response => {
-        this.evaluation = this.mapEvaluationApiResponse(response.data);
+      this.apiVariations.getEvaluationSheet(this.userEiaNumber, typeSheet).subscribe({
+        next: (response: any) => {
+          this.evaluation = this.mapEvaluationApiResponse(response.data);
+          // Déterminer les propriétés isSimulated et isSubmitted basées sur l'URL et le typeSheet
+          this.determineTypeSheetProperties();
+        },
+        error: (error: any) => {
+          console.error('MyEiaComponent: Erreur lors du chargement automatique:', error);
+        }
       });
     }
+  }
+
+  // Méthode pour déterminer les propriétés isSimulated et isSubmitted basées sur l'URL et le typeSheet
+  private determineTypeSheetProperties(): void {
+    if (!this.evaluation) return;
+    
+    // Récupérer le typeSheet depuis l'URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const typeSheetFromUrl = urlParams.get('typeSheet');
+    
+    // Récupérer le typeSheet actuel
+    const currentTypeSheet = this.currentTypeSheet || this.typeSheet;
+    
+    console.log('MyEiaComponent: determineTypeSheetProperties - typeSheetFromUrl:', typeSheetFromUrl, 'currentTypeSheet:', currentTypeSheet);
+    
+    // Essayer d'abord de récupérer depuis le storage
+    const storageKey = `eia_properties_${this.userEiaNumber}`;
+    const storedProperties = localStorage.getItem(storageKey);
+    
+    if (storedProperties) {
+      try {
+        const properties = JSON.parse(storedProperties);
+        this.evaluation.isSimulated = properties.isSimulated || false;
+        this.evaluation.isSubmitted = properties.isSubmitted || false;
+        console.log('MyEiaComponent: Propriétés récupérées depuis storage - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
+        return;
+      } catch (error) {
+        console.error('Erreur lors du parsing des propriétés stockées:', error);
+      }
+    }
+    
+    // Si pas de données en storage, déterminer basées sur le typeSheet
+    if (currentTypeSheet === 'simulated' || typeSheetFromUrl === 'simulated') {
+      this.evaluation.isSimulated = true;
+      this.evaluation.isSubmitted = false;
+    } else if (currentTypeSheet === 'submitted' || typeSheetFromUrl === 'submitted') {
+      this.evaluation.isSimulated = false;
+      this.evaluation.isSubmitted = true;
+    } else {
+      // Pour le typeSheet 'normal', vérifier si on peut avoir accès aux autres types
+      this.evaluation.isSimulated = false;
+      this.evaluation.isSubmitted = false;
+      
+      // Si on a des données de localStorage persistantes, les utiliser
+      const selectedEiaRow = localStorage.getItem('selectedEiaRow');
+      if (selectedEiaRow) {
+        try {
+          const rowData = JSON.parse(selectedEiaRow);
+          this.evaluation.isSimulated = rowData.isSimulated || false;
+          this.evaluation.isSubmitted = rowData.isSubmitted || false;
+        } catch (error) {
+          console.error('Erreur lors du parsing des données persistantes:', error);
+        }
+      }
+    }
+    
+    // Sauvegarder les propriétés déterminées dans le storage
+    this.saveTypeSheetProperties();
+    
+    console.log('MyEiaComponent: Propriétés déterminées - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
+  }
+
+  // Méthode pour sauvegarder les propriétés isSimulated et isSubmitted dans le storage
+  private saveTypeSheetProperties(): void {
+    if (!this.evaluation || !this.userEiaNumber) return;
+    
+    const storageKey = `eia_properties_${this.userEiaNumber}`;
+    const properties = {
+      isSimulated: this.evaluation.isSimulated || false,
+      isSubmitted: this.evaluation.isSubmitted || false,
+      timestamp: new Date().toISOString()
+    };
+    
+    localStorage.setItem(storageKey, JSON.stringify(properties));
+    console.log('MyEiaComponent: Propriétés sauvegardées dans storage:', properties);
+  }
+
+  // Méthode pour mettre à jour les propriétés isSimulated et isSubmitted lors du changement de typeSheet
+  private updateTypeSheetProperties(newTypeSheet: string): void {
+    if (!this.evaluation) return;
+    
+    console.log('MyEiaComponent: updateTypeSheetProperties - newTypeSheet:', newTypeSheet);
+    
+    // Mettre à jour les propriétés selon le nouveau typeSheet
+    if (newTypeSheet === 'simulated') {
+      this.evaluation.isSimulated = true;
+      this.evaluation.isSubmitted = false;
+    } else if (newTypeSheet === 'submitted') {
+      this.evaluation.isSimulated = false;
+      this.evaluation.isSubmitted = true;
+    } else {
+      // Pour le typeSheet 'normal', garder les propriétés existantes si disponibles
+      // sinon les définir à false
+      if (this.evaluation.isSimulated === undefined) {
+        this.evaluation.isSimulated = false;
+      }
+      if (this.evaluation.isSubmitted === undefined) {
+        this.evaluation.isSubmitted = false;
+      }
+    }
+    
+    // Sauvegarder les propriétés mises à jour dans le storage
+    this.saveTypeSheetProperties();
+    
+    console.log('MyEiaComponent: Propriétés mises à jour - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
   }
 
   // Méthode pour switcher entre les typeSheet
@@ -298,6 +428,9 @@ export class MyEiaComponent implements OnInit {
             this.evaluation = this.mapEvaluationApiResponse(response.data);
             this.selectedCategoryIndex = 0;
             this.selectedSectionIndex = 0;
+            
+            // Mettre à jour les propriétés isSimulated et isSubmitted selon le nouveau typeSheet
+            this.updateTypeSheetProperties(newTypeSheet);
             
             // Recharger les données de compétences et carrière pour le nouveau typeSheet
             this.loadCompetencesData();
@@ -346,15 +479,20 @@ export class MyEiaComponent implements OnInit {
       };
     });
     console.log('Mapped categories:', categories);
-    return {
+    const mappedData = {
       agent: apiData.agent,
       campaign: apiData.campaign,
       globalScored: apiData.globalResult?.note,
       globalMaxScore: apiData.globalMaxScore,
       globalAppreciation: apiData.globalAppreciation,
       agent_evaluation_status: apiData.agentEvaluationStatus,
+      // Récupérer les propriétés isSimulated et isSubmitted depuis l'API
+      isSimulated: apiData.isSimulated || false,
+      isSubmitted: apiData.isSubmitted || false,
       categories
     };
+    console.log('Mapped evaluation data with isSimulated:', mappedData.isSimulated, 'isSubmitted:', mappedData.isSubmitted);
+    return mappedData;
   }
 
 
