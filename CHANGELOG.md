@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.110](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.109...dev.0.0.110) (2025-07-18)
+
+
+### Features
+
+* **EIA:** enhance evaluation workflow and user interface improvements ([695c322](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/695c3226394c2352340dc8aa37efcc4977737d45))
+* **EIA:** implement complete EIA evaluation workflow with role-based actions ([766adc8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/766adc80f731d176480e23f3c232ce1921341ace))
+* improve EIA global synthesis and validation guide ([24f6dba](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/24f6dbac3a2c1c14fd96bf364dd299335343abe0))
+
 ### [0.0.109](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.108...dev.0.0.109) (2025-07-17)
 
 
