@@ -1,6 +1,6 @@
 <div class="container-fluid">
   <div class="card evaluation-wrapper" [class.view-only-mode]="isViewOnly">
-    @if (!isViewOnly && typeSheet === 'normal' && !isAutoEvaluation) {
+    @if (!isViewOnly && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
       <div class="typesheet-tabs">
         <button 
           (click)="switchTypeSheet('normal')" 
@@ -10,22 +10,26 @@
           <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'normal' ? 'pi-spin pi-spinner' : 'pi-file'"></i>
           Feuille vierge
         </button>
-        <button 
-          (click)="switchTypeSheet('simulated')" 
-          [class.active]="currentTypeSheet === 'simulated'"
-          [disabled]="isLoadingCompetencesData || isLoadingCareerData"
-          class="typesheet-tab">
-          <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'simulated' ? 'pi-spin pi-spinner' : 'pi-play'"></i>
-          Feuille de simulation
-        </button>
-        <button 
-          (click)="switchTypeSheet('submitted')" 
-          [class.active]="currentTypeSheet === 'submitted'"
-          [disabled]="isLoadingCompetencesData || isLoadingCareerData"
-          class="typesheet-tab">
-          <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'submitted' ? 'pi-spin pi-spinner' : 'pi-user'"></i>
-          Feuille d'auto-évaluation
-        </button>
+        @if (evaluation?.isSimulated) {
+          <button 
+            (click)="switchTypeSheet('simulated')" 
+            [class.active]="currentTypeSheet === 'simulated'"
+            [disabled]="isLoadingCompetencesData || isLoadingCareerData"
+            class="typesheet-tab">
+            <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'simulated' ? 'pi-spin pi-spinner' : 'pi-play'"></i>
+            Feuille de simulation
+          </button>
+        }
+        @if (evaluation?.isSubmitted) {
+          <button 
+            (click)="switchTypeSheet('submitted')" 
+            [class.active]="currentTypeSheet === 'submitted'"
+            [disabled]="isLoadingCompetencesData || isLoadingCareerData"
+            class="typesheet-tab">
+            <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'submitted' ? 'pi-spin pi-spinner' : 'pi-user'"></i>
+            Feuille d'auto-évaluation
+          </button>
+        }
       </div>
     }
 
@@ -58,16 +62,19 @@
                 <i class="pi pi-times"></i> Fermer
               </button>
             } @else {
-              <!-- Bouton "Soumettre la fiche" uniquement pour typeSheet submitted -->
-              @if (typeSheet === 'submitted') {
+              <!-- Progress-spinner et validation issues pour les modes normal et submitted (pas simulation) -->
+              @if (!isViewOnly && typeSheet !== 'simulated') {
                 <div class="submit-button-container">
-                  <button 
-                    class="action-button submit-button" 
-                    [disabled]="isSubmitButtonDisabled()"
-                    [title]="getDetailedValidationGuide()"
-                    (click)="openConfirmDialog('submit')">
-                    Soumettre la fiche
-                  </button>
+                  <!-- Bouton "Soumettre la fiche" uniquement pour typeSheet submitted -->
+                  @if (typeSheet === 'submitted') {
+                    <button 
+                      class="action-button submit-button" 
+                      [disabled]="isSubmitButtonDisabled()"
+                      [title]="getDetailedValidationGuide()"
+                      (click)="openConfirmDialog('submit')">
+                      Soumettre la fiche
+                    </button>
+                  }
                   
                   <div class="progress-spinner-container">
                     <div class="progress-spinner" [ngClass]="getProgressSpinnerClass()">

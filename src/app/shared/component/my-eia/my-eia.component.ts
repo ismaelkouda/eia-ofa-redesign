@@ -130,6 +130,7 @@ export class MyEiaComponent implements OnInit {
   isSavingCareer = false;
   isSavingSection = false;
   isSubmittingEvaluation = false;
+  isValidatingEvaluation = false;
   userEiaNumber: string = '';
 
   constructor(
@@ -888,7 +889,7 @@ export class MyEiaComponent implements OnInit {
     });
   }
 
-  validateEvaluation(): void {
+  validateEvaluation(modalRef?: any): void {
     // Désactiver la validation en mode visualisation
     if (this.isViewOnly) {
       return;
@@ -905,12 +906,14 @@ export class MyEiaComponent implements OnInit {
     this.apiVariations.completeEvaluation(payload).subscribe({
       next: (response: any) => {
         this.notificationService.success('Fiche d\'évaluation validée avec succès !');
-        this.isSubmittingEvaluation = false;
+        this.isValidatingEvaluation = false;
+        if (modalRef) modalRef.close();
         this.onClose();
       },
       error: (error: any) => {
         console.error('Erreur lors de la validation de la fiche d\'évaluation:', error);
-        this.isSubmittingEvaluation = false;
+        this.isValidatingEvaluation = false;
+        if (modalRef) modalRef.componentInstance.isLoading = false;
       }
     });
   }
@@ -1121,6 +1124,9 @@ export class MyEiaComponent implements OnInit {
     if (type === 'submit') {
       modalRef.componentInstance.isLoading = this.isSubmittingEvaluation;
     }
+    if (type === 'validate') {
+      modalRef.componentInstance.isLoading = this.isValidatingEvaluation;
+    }
     modalRef.componentInstance.confirmAction.subscribe(() => {
       this.onConfirmSave(modalRef);
     });
@@ -1144,7 +1150,9 @@ export class MyEiaComponent implements OnInit {
         this.submitEvaluation(modalRef);
         break;
       case 'validate':
-        this.validateEvaluation();
+        this.isValidatingEvaluation = true;
+        if (modalRef) modalRef.componentInstance.isLoading = true;
+        this.validateEvaluation(modalRef);
         break;
       case 'career':
         this.isSavingCareer = true;
@@ -1361,17 +1369,27 @@ export class MyEiaComponent implements OnInit {
     const isHalfway = url.includes('/halfway-campaign/');
     const isFinal = url.includes('/final-campaign/');
     const isAuto = url.includes('/auto-evaluation');
+    
+    // Titre de base selon la campagne
+    let baseTitle = '';
     if (isHalfway) {
-      return isAuto
-        ? "Fiche d'auto-évaluation EIA Mi-Parcours"
-        : "Fiche d'évaluation EIA Mi-Parcours";
+      baseTitle = "EIA Mi-Parcours";
+    } else if (isFinal) {
+      baseTitle = "EIA Annuelle";
+    } else {
+      baseTitle = "EIA";
     }
-    if (isFinal) {
-      return isAuto
-        ? "Fiche d'auto-évaluation EIA Annuelle"
-        : "Fiche d'évaluation EIA Annuelle";
+    
+    // Ajouter le type de fiche selon l'onglet actuel
+    if (this.currentTypeSheet === 'simulated') {
+      return `FICHE DE SIMULATION - ${baseTitle}`;
+    } else if (this.currentTypeSheet === 'submitted') {
+      return `FICHE D'AUTO-ÉVALUATION - ${baseTitle}`;
+    } else if (isAuto) {
+      return `FICHE D'AUTO-ÉVALUATION - ${baseTitle}`;
+    } else {
+      return `FICHE D'ÉVALUATION - ${baseTitle}`;
     }
-    return "FICHE D'ÉVALUATION";
   }
 
   formatDate(dateStr: string): string {

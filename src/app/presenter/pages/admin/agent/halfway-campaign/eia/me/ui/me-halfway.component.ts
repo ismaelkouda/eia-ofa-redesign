@@ -6,10 +6,12 @@ import { TableComponent } from 'src/app/presenter/components/table/table.compone
 import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
+import { UserInfoCardComponent } from 'src/app/shared/component/user-info-card/user-info-card.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
+import { StorageService } from '@core/services/storage.service';
 import { HttpClient } from '@angular/common/http';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/api-variations.endpoints';
@@ -24,7 +26,8 @@ import { filter } from 'rxjs/operators';
     CommonModule,
     TranslateModule, 
     TableComponent, 
-    MyEiaComponent
+    MyEiaComponent,
+    UserInfoCardComponent
   ],
   providers: [
     ApiVariationsUseCases,
@@ -37,6 +40,8 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   evaluations: any[] = [];
   selectedEvaluation: any = null;
   isLoading = false;
+  userInfo: any = {};
+  isLoadingUserInfo = false;
   columns: ColumnDefinition[] = [
     { field: 'campaignName', displayFields: ['campaign.name'], header: 'Campagne' },
     { field: 'year', displayFields: ['campaign.year'], header: 'Année' },
@@ -71,6 +76,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     private title: Title,
     private apiVariations: ApiVariationsUseCases,
     private notificationService: NotificationService,
+    private storageService: StorageService,
     @Inject(API_BASE_URL) private apiBaseUrl: string,
     private router: Router
   ) {
@@ -85,6 +91,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   ngOnInit() {
     console.log('MeHalfwayEiaComponent ngOnInit called');
     
+    this.loadUserInfo();
     this.loadData();
     
     // Écouter les changements de route pour recharger les données
@@ -165,6 +172,55 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
       this.onVoir(event.row);
     } else if (event.action === 'refresh') {
       this.loadData();
+    }
+  }
+
+  private async loadUserInfo() {
+    this.isLoadingUserInfo = true;
+    
+    try {
+      // Récupérer les informations utilisateur depuis le storage
+      const user = await this.storageService.getData('user');
+      
+      if (user) {
+        console.log('User info loaded from storage:', user);
+        this.userInfo = {
+          firstName: user.firstName || user.first_name || '',
+          lastName: user.lastName || user.last_name || '',
+          employeeId: user.employeeId || user.employee_id || user.matricule || '',
+          position: user.position || user.positionString || user.poste || '',
+          email: user.email || '',
+          orgEntity: {
+            name: user.organizationalEntityName || user.orgEntity?.name || user.structure || ''
+          }
+        };
+      } else {
+        console.warn('No user data found in storage');
+        this.userInfo = {
+          firstName: 'Utilisateur',
+          lastName: 'Non connecté',
+          employeeId: 'N/A',
+          position: 'N/A',
+          email: 'N/A',
+          orgEntity: {
+            name: 'N/A'
+          }
+        };
+      }
+    } catch (error) {
+      console.error('Error loading user info:', error);
+      this.userInfo = {
+        firstName: 'Erreur',
+        lastName: 'Chargement',
+        employeeId: 'N/A',
+        position: 'N/A',
+        email: 'N/A',
+        orgEntity: {
+          name: 'N/A'
+        }
+      };
+    } finally {
+      this.isLoadingUserInfo = false;
     }
   }
 
