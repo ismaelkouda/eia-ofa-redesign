@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.111](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.110...dev.0.0.111) (2025-07-18)
+
+
+### Features
+
+* implement typeSheet properties persistence to prevent tab loss after page refresh ([cb5479a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cb5479a64af1e3e6dc22113955dd01b698dafa91))
+
 ### [0.0.110](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.109...dev.0.0.110) (2025-07-18)
 
 
