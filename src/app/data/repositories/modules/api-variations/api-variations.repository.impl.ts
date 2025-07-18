@@ -300,6 +300,18 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(`${this.baseUrl}${url}`);
   }
 
+  getEvaluationSheetByType(eiaNumber: string, typeSheet: string): Observable<any> {
+    const url = ApiVariationsEndpoints.GET_EVALUATION_SHEET_BY_TYPE
+      .replace('{employeeId}', eiaNumber)
+      .replace('{typeSheet}', typeSheet);
+    
+    // Détecter le type de campagne basé sur l'eiaNumber
+    const campaignType = eiaNumber.includes('FINALE') ? 'FINAL' : 'HALFWAY';
+    console.log(`Repository [${campaignType}]: Calling getEvaluationSheetByType with URL:`, `${this.baseUrl}${url}`);
+    
+    return this.http.get<any>(`${this.baseUrl}${url}`);
+  }
+
   getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GLOBAL_SYNTHESE
       .replace('{employeeId}', eiaNumber)
@@ -309,6 +321,22 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
 
   submitEvaluation(payload: any): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.SUBMIT_EVALUATION}`, payload);
+  }
+
+  completeEvaluation(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.COMPLETE_EVALUATION}`, payload);
+  }
+
+  acceptEvaluation(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.ACCEPT_EVALUATION}`, payload);
+  }
+
+  validateEvaluation(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.VALIDATE_EVALUATION}`, payload);
+  }
+
+  approveEvaluation(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.APPROVE_EVALUATION}`, payload);
   }
 
   scheduleEIA(eiaNumber: string, planForDate: string): Observable<any> {

@@ -1,0 +1,89 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    <i class="pi pi-star-fill text-warning"></i>
+    Évaluation de l'entretien EIA
+  </h4>
+  <button type="button" class="btn-close" (click)="close()" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+  <div class="evaluation-info">
+    <div class="employee-info">
+      <strong>Employé :</strong> {{ employeeName }}
+    </div>
+    <div class="eia-info">
+      <strong>EIA :</strong> {{ eiaNumber }}
+    </div>
+  </div>
+
+  <div class="rating-section">
+    <h5>Évaluation de l'agent</h5>
+    <div class="stars-container">
+      <div class="stars">
+        @for (star of [1, 2, 3, 4, 5]; track star) {
+          <i 
+            class="pi pi-star-fill" 
+            [class]="getStarClass(star, agentRating)"
+            (click)="setAgentRating(star)"
+            title="{{ getRatingText(star) }}">
+          </i>
+        }
+      </div>
+      <div class="rating-text">
+        {{ getRatingText(agentRating) }}
+      </div>
+    </div>
+  </div>
+
+  <div class="rating-section">
+    <h5>Évaluation du manager</h5>
+    <div class="stars-container">
+      <div class="stars">
+        @for (star of [1, 2, 3, 4, 5]; track star) {
+          <i 
+            class="pi pi-star-fill" 
+            [class]="getStarClass(star, managerRating)"
+            (click)="setManagerRating(star)"
+            title="{{ getRatingText(star) }}">
+          </i>
+        }
+      </div>
+      <div class="rating-text">
+        {{ getRatingText(managerRating) }}
+      </div>
+    </div>
+  </div>
+
+  <div class="comment-section">
+    <h5>Commentaire (optionnel)</h5>
+    <textarea 
+      class="form-control" 
+      rows="4" 
+      placeholder="Ajoutez un commentaire sur l'entretien..."
+      [(ngModel)]="comment">
+    </textarea>
+  </div>
+
+  <div class="validation-message" *ngIf="agentRating === 0 || managerRating === 0">
+    <i class="pi pi-exclamation-triangle text-warning"></i>
+    Veuillez évaluer l'agent et le manager avant de continuer.
+  </div>
+</div>
+
+<div class="modal-footer">
+  <button 
+    type="button" 
+    class="btn btn-secondary" 
+    (click)="close()"
+    [disabled]="isLoading">
+    Annuler
+  </button>
+  <button 
+    type="button" 
+    class="btn btn-success" 
+    (click)="submitEvaluation()"
+    [disabled]="agentRating === 0 || managerRating === 0 || isLoading">
+    <i class="pi" [ngClass]="isLoading ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+    {{ isLoading ? 'Traitement...' : 'Accepter l\'évaluation' }}
+  </button>
+</div> 

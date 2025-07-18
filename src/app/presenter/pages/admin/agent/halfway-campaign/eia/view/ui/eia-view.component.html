@@ -6,7 +6,7 @@
       <p class="mt-2">Chargement de la fiche d'évaluation Mi-Parcours...</p>
     </div>
   } @else if (evaluation) {
-    <app-my-eia [evaluation]="evaluation" [isViewOnly]="true" (close)="onClose()"></app-my-eia>
+    <app-my-eia [evaluation]="evaluation" [isViewOnly]="evaluation.isViewOnly" [typeSheet]="evaluation.typeSheet" (close)="onClose()"></app-my-eia>
   } @else {
     <div class="text-center my-4">
       <i class="pi pi-exclamation-triangle" style="font-size: 2rem; color: #dc3545;"></i>

@@ -63,6 +63,51 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
     }
   },
   {
+    path: 'eia/evaluation/:eiaNumber',
+    loadComponent: () =>
+      import('./eia/view/ui/eia-view.component').then(
+        (m) => m.EiaViewFinalComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Évaluation Fiche EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  // Nouvelles routes avec contexte pour l'évaluation
+  {
+    path: 'eia/employee/n1/evaluation/:eiaNumber',
+    loadComponent: () =>
+      import('./eia/view/ui/eia-view.component').then(
+        (m) => m.EiaViewFinalComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Évaluation Fiche EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'eia/employee/n2/evaluation/:eiaNumber',
+    loadComponent: () =>
+      import('./eia/view/ui/eia-view.component').then(
+        (m) => m.EiaViewFinalComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Évaluation Fiche EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'eia/employee/all-my-collaborators/evaluation/:eiaNumber',
+    loadComponent: () =>
+      import('./eia/view/ui/eia-view.component').then(
+        (m) => m.EiaViewFinalComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Évaluation Fiche EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
     path: 'eia/employee/:type',
     loadComponent: () =>
       import('./eia/employee/ui/employee-final.component').then(

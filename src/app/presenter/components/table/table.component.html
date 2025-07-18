@@ -49,7 +49,6 @@
     <tr
       [ngClass]="{ 'planified-row': isEmployeeN1Route && row['isPlanned'] }"
       [style.cursor]="isEmployeeN1Route ? 'pointer' : 'default'"
-      (click)="onRowClick(row)"
     >
       <td *ngIf="showEmptyMessage" class="empty-message" [attr.colspan]="columns.length + 1">
         AUCUNE DONNEE

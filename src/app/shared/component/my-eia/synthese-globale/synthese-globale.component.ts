@@ -14,6 +14,7 @@ import { StorageService } from 'src/app/core/services/storage.service';
 export class SyntheseGlobaleComponent implements OnInit {
   @Input() evaluation: any;
   @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
+  @Input() typeSheet: string = 'normal'; // Propriété pour déterminer le type de fiche
   @Output() submitButtonStateChange = new EventEmitter<boolean>();
   mode: 'agent-only' | 'all' = 'all';
   activeAccordion: string = 'n1';
@@ -31,14 +32,105 @@ export class SyntheseGlobaleComponent implements OnInit {
       this.mode = 'agent-only';
       this.activeAccordion = 'agent';
     }
+    
+    // Détecter le mode auto-évaluation et ajuster le typeSheet si nécessaire
+    if (isAgentOnly && !this.typeSheet) {
+      this.typeSheet = 'submitted';
+    }
+    
     this.loadGlobalSynthese();
+  }
+
+  // Méthode pour déterminer le rôle de l'utilisateur
+  getUserRole(): 'n1' | 'n2' | 'me' | 'all-my-collaborators' | 'sir' {
+    const path = window.location.pathname;
+    if (path.includes('/employee/me')) return 'me';
+    if (path.includes('/employee/n1')) return 'n1';
+    if (path.includes('/employee/n2')) return 'n2';
+    if (path.includes('/api-variations/sir-objectives')) return 'sir';
+    if (path.includes('/employee/all-my-collaborators')) return 'all-my-collaborators';
+    return 'n1'; // fallback
+  }
+
+  // Méthode pour vérifier si une zone de commentaire doit être activée selon le rôle et statut
+  isCommentZoneEnabled(zone: 'agent' | 'n1' | 'n2'): boolean {
+    if (this.isViewOnly) return false;
+    
+    const userRole = this.getUserRole();
+    const status = this.evaluation?.agent_evaluation_status;
+    
+    switch (zone) {
+      case 'agent':
+        // Agent peut commenter si statut "completed" ou "accepted"
+        return userRole === 'me' && (status === 'completed' || status === 'accepted');
+      
+      case 'n1':
+        // N+1 peut commenter si statut "accepted" ou "validated"
+        return userRole === 'n1' && (status === 'accepted' || status === 'validated');
+      
+      case 'n2':
+        // N+2 peut commenter si statut "validated" ou "approved"
+        return userRole === 'n2' && (status === 'validated' || status === 'approved');
+      
+      default:
+        return false;
+    }
+  }
+
+  // Méthode pour obtenir le placeholder selon le rôle et statut
+  getCommentPlaceholder(zone: 'agent' | 'n1' | 'n2'): string {
+    const userRole = this.getUserRole();
+    const status = this.evaluation?.agent_evaluation_status;
+    
+    switch (zone) {
+      case 'agent':
+        if (status === 'completed') {
+          return 'Commentaire d\'acceptation de l\'évaluation...';
+        } else if (status === 'accepted') {
+          return 'Commentaire de consultation...';
+        }
+        break;
+      
+      case 'n1':
+        if (status === 'accepted') {
+          return 'Commentaire de validation de l\'évaluation...';
+        } else if (status === 'validated') {
+          return 'Commentaire de consultation...';
+        }
+        break;
+      
+      case 'n2':
+        if (status === 'validated') {
+          return 'Commentaire d\'approbation de l\'évaluation...';
+        } else if (status === 'approved') {
+          return 'Commentaire de consultation...';
+        }
+        break;
+    }
+    
+    return 'Commentaire...';
   }
 
   async loadGlobalSynthese() {
     this.isLoadingSynthese = true;
-    const user = await this.storageService.getData('user');
-    const eiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
-    const typeSheet = 'submitted';
+    
+    let eiaNumber = '';
+    
+    // En mode auto-évaluation, récupérer depuis l'utilisateur connecté
+    if (this.mode === 'agent-only') {
+      console.log('SyntheseGlobale - loadGlobalSynthese - Mode auto-évaluation, récupération depuis utilisateur connecté');
+      const user = await this.storageService.getData('user');
+      eiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
+      console.log('SyntheseGlobale - loadGlobalSynthese - eiaNumber depuis utilisateur connecté:', eiaNumber);
+    } else {
+      // Utiliser la méthode robuste pour récupérer l'eiaNumber
+      eiaNumber = this.getEiaNumber();
+    }
+    
+    console.log('SyntheseGlobale - loadGlobalSynthese - eiaNumber:', eiaNumber, 'evaluation:', this.evaluation);
+    
+    // Utiliser le typeSheet passé en input ou 'submitted' par défaut
+    const typeSheet = this.typeSheet || 'submitted';
     if (eiaNumber) {
       this.apiVariationsUseCases.getGlobalSynthese(eiaNumber, typeSheet).subscribe({
         next: (data) => {
@@ -70,6 +162,11 @@ export class SyntheseGlobaleComponent implements OnInit {
       return true;
     }
     
+    // En mode simulated, tout est désactivé
+    if (this.typeSheet === 'simulated') {
+      return true;
+    }
+    
     if (this.mode === 'agent-only' && (section === 'n1' || section === 'n2')) {
       return true;
     }
@@ -79,6 +176,11 @@ export class SyntheseGlobaleComponent implements OnInit {
   isFieldDisabled(): boolean {
     // En mode visualisation, tout est désactivé
     if (this.isViewOnly) {
+      return true;
+    }
+    
+    // En mode simulated, tout est désactivé
+    if (this.typeSheet === 'simulated') {
       return true;
     }
     
@@ -174,7 +276,55 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   // Nouvelle méthode pour vérifier si la zone de commentaire de justification doit être désactivée
   isJustificationCommentDisabled(): boolean {
+    // En mode simulated, tout est désactivé
+    if (this.typeSheet === 'simulated') {
+      return true;
+    }
+    
     // Si pas d'appréciation extrême, désactiver la zone
     return !this.isExtremeAppreciation();
   }
+
+  // Méthode pour récupérer l'eiaNumber de manière robuste
+  private getEiaNumber(): string {
+    // En mode auto-évaluation, récupérer depuis l'utilisateur connecté
+    if (this.mode === 'agent-only') {
+      console.log('SyntheseGlobale - getEiaNumber() - Mode auto-évaluation, récupération depuis utilisateur connecté');
+      // Pour l'instant, retourner une chaîne vide et laisser loadGlobalSynthese gérer l'async
+      return '';
+    }
+    
+    // Essayer d'abord depuis l'évaluation actuelle
+    let eiaNumber = this.evaluation?.eiaNumber || 
+                   this.evaluation?.campaign?.eiaNumber || 
+                   this.evaluation?.agent?.eiaNumber;
+    
+    // Si pas trouvé, essayer depuis localStorage
+    if (!eiaNumber) {
+      const selectedEiaRow = localStorage.getItem('selectedEiaRow');
+      if (selectedEiaRow) {
+        try {
+          const rowData = JSON.parse(selectedEiaRow);
+          eiaNumber = rowData.eiaNumber || rowData.campaign?.eiaNumber || rowData.agent?.eiaNumber;
+        } catch (error) {
+          console.error('Erreur lors du parsing des données stockées:', error);
+        }
+      }
+    }
+    
+    // Si toujours pas trouvé, essayer depuis l'URL
+    if (!eiaNumber) {
+      const urlParts = this.router.url.split('/');
+      const eiaNumberIndex = urlParts.findIndex(part => part.includes('EIA-'));
+      if (eiaNumberIndex !== -1) {
+        eiaNumber = urlParts[eiaNumberIndex];
+        console.log('SyntheseGlobale - getEiaNumber() - Récupéré depuis l\'URL:', eiaNumber);
+      }
+    }
+    
+    console.log('SyntheseGlobale - getEiaNumber() returned:', eiaNumber);
+    return eiaNumber || '';
+  }
+  
+
 }

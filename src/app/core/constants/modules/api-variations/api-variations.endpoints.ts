@@ -35,8 +35,13 @@ export const ApiVariationsEndpoints = {
   GET_EIA_ALL_COLLABORATORS: 'evaluations/v1.0/collaborators',
   GET_MY_EIA: 'evaluations/v1.0/individual-annual-eval/my-eia',
   GET_EVALUATION_SHEET: 'evaluations/v1.0/individual-annual-eval/evaluation-sheet/{employeeId}/{typeSheet}',
+  GET_EVALUATION_SHEET_BY_TYPE: 'evaluations/v1.0/individual-annual-eval/evaluation-sheet/{employeeId}/{typeSheet}/get-evaluation-sheet-by-type',
   SAVE_EVALUATION_SHEET: 'evaluations/v1.0/individual-annual-eval/evaluation-sheet/save',
   SUBMIT_EVALUATION: 'evaluations/v1.0/individual-annual-eval/submit',
+  COMPLETE_EVALUATION: 'evaluations/v1.0/individual-annual-eval/complete',
+  ACCEPT_EVALUATION: 'evaluations/v1.0/individual-annual-eval/accept',
+  VALIDATE_EVALUATION: 'evaluations/v1.0/individual-annual-eval/validate',
+  APPROVE_EVALUATION: 'evaluations/v1.0/individual-annual-eval/approve',
   GLOBAL_SYNTHESE: 'evaluations/v1.0/individual-annual-eval/{employeeId}/{typeSheet}/global-synthese',
   SCHEDULE_EIA: 'evaluations/v1.0/individual-annual-eval/plan',
   

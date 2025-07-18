@@ -152,8 +152,28 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getEvaluationSheet(eiaNumber, typeSheet);
   }
 
+  getEvaluationSheetByType(eiaNumber: string, typeSheet: string): Observable<any> {
+    return this.apiVariationRepo.getEvaluationSheetByType(eiaNumber, typeSheet);
+  }
+
   submitEvaluation(payload: any): Observable<any> {
     return this.apiVariationRepo.submitEvaluation(payload);
+  }
+
+  completeEvaluation(payload: any): Observable<any> {
+    return this.apiVariationRepo.completeEvaluation(payload);
+  }
+
+  acceptEvaluation(payload: any): Observable<any> {
+    return this.apiVariationRepo.acceptEvaluation(payload);
+  }
+
+  validateEvaluation(payload: any): Observable<any> {
+    return this.apiVariationRepo.validateEvaluation(payload);
+  }
+
+  approveEvaluation(payload: any): Observable<any> {
+    return this.apiVariationRepo.approveEvaluation(payload);
   }
 
   getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any> {

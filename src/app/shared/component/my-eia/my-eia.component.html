@@ -1,5 +1,34 @@
 <div class="container-fluid">
   <div class="card evaluation-wrapper" [class.view-only-mode]="isViewOnly">
+    @if (!isViewOnly && typeSheet === 'normal' && !isAutoEvaluation) {
+      <div class="typesheet-tabs">
+        <button 
+          (click)="switchTypeSheet('normal')" 
+          [class.active]="currentTypeSheet === 'normal'"
+          [disabled]="isLoadingCompetencesData || isLoadingCareerData"
+          class="typesheet-tab">
+          <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'normal' ? 'pi-spin pi-spinner' : 'pi-file'"></i>
+          Feuille vierge
+        </button>
+        <button 
+          (click)="switchTypeSheet('simulated')" 
+          [class.active]="currentTypeSheet === 'simulated'"
+          [disabled]="isLoadingCompetencesData || isLoadingCareerData"
+          class="typesheet-tab">
+          <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'simulated' ? 'pi-spin pi-spinner' : 'pi-play'"></i>
+          Feuille de simulation
+        </button>
+        <button 
+          (click)="switchTypeSheet('submitted')" 
+          [class.active]="currentTypeSheet === 'submitted'"
+          [disabled]="isLoadingCompetencesData || isLoadingCareerData"
+          class="typesheet-tab">
+          <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'submitted' ? 'pi-spin pi-spinner' : 'pi-user'"></i>
+          Feuille d'auto-évaluation
+        </button>
+      </div>
+    }
+
     <div class="evaluation-header">
         <div class="header-top">
           <div class="header-info">
@@ -29,44 +58,82 @@
                 <i class="pi pi-times"></i> Fermer
               </button>
             } @else {
-              <div class="submit-button-container">
-                <button 
-                  class="action-button submit-button" 
-                  [disabled]="isSubmitButtonDisabled()"
-                  [title]="getDetailedValidationGuide()"
-                  (click)="openConfirmDialog('submit')">
-                  Soumettre la fiche
-                </button>
-                
-                <div class="progress-spinner-container">
-                  <div class="progress-spinner" [ngClass]="getProgressSpinnerClass()">
-                    <div class="spinner-circle">
-                      <div class="spinner-fill" [style.transform]="'rotate(' + getProgressPercentage() + 'deg)'"></div>
+              <!-- Bouton "Soumettre la fiche" uniquement pour typeSheet submitted -->
+              @if (typeSheet === 'submitted') {
+                <div class="submit-button-container">
+                  <button 
+                    class="action-button submit-button" 
+                    [disabled]="isSubmitButtonDisabled()"
+                    [title]="getDetailedValidationGuide()"
+                    (click)="openConfirmDialog('submit')">
+                    Soumettre la fiche
+                  </button>
+                  
+                  <div class="progress-spinner-container">
+                    <div class="progress-spinner" [ngClass]="getProgressSpinnerClass()">
+                      <div class="spinner-circle">
+                        <div class="spinner-fill" [style.transform]="'rotate(' + getProgressPercentage() + 'deg)'"></div>
+                      </div>
+                      <div class="progress-text text-white">{{ getProgressPercentage() | number:'1.0-0' }}%</div>
                     </div>
-                    <div class="progress-text text-white">{{ getProgressPercentage() | number:'1.0-0' }}%</div>
-                  </div>
-                </div>
-                
-                <div *ngIf="hasValidationIssues()" class="validation-indicator">
-                  <div class="validation-badge">
-                    <i class="pi pi-exclamation-triangle"></i>
-                    <span class="validation-count">{{ getValidationIssuesCount() }}</span>
                   </div>
                   
-                  <div class="validation-guide">
-                    <div class="guide-header">
-                      <i class="pi pi-info-circle"></i>
-                      <span>Éléments à compléter</span>
+                  <div *ngIf="hasValidationIssues()" class="validation-indicator">
+                    <div class="validation-badge">
+                      <i class="pi pi-exclamation-triangle"></i>
+                      <span class="validation-count">{{ getValidationIssuesCount() }}</span>
                     </div>
-                    <div class="guide-content">
-                      <div [innerHTML]="getFormattedValidationGuide()"></div>
+                    
+                    <div class="validation-guide">
+                      <div class="guide-header">
+                        <i class="pi pi-info-circle"></i>
+                        <span>Éléments à compléter</span>
+                      </div>
+                      <div class="guide-content">
+                        <div [innerHTML]="getFormattedValidationGuide()"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              @if (!isAutoEvaluation) {
+              }
+              
+              <!-- Boutons selon le statut et le rôle -->
+              @if (evaluation?.agent_evaluation_status === 'completed' && getUserRole() === 'me') {
+                <!-- Agent : Bouton Accepter -->
+                <button class="action-button accept-button" (click)="acceptEvaluation()">
+                  <i class="pi pi-check"></i> Accepter
+                </button>
+                <button class="action-button close-button" (click)="onClose()">
+                  <i class="pi pi-times"></i> Fermer
+                </button>
+              } @else if (evaluation?.agent_evaluation_status === 'accepted' && getUserRole() === 'n1') {
+                <!-- N+1 : Bouton Valider -->
+                <button class="action-button validate-n1-button" (click)="validateByN1()">
+                  <i class="pi pi-check"></i> Valider
+                </button>
+                <button class="action-button close-button" (click)="onClose()">
+                  <i class="pi pi-times"></i> Fermer
+                </button>
+              } @else if (evaluation?.agent_evaluation_status === 'validated' && getUserRole() === 'n2') {
+                <!-- N+2 : Bouton Approuver -->
+                <button class="action-button approve-n2-button" (click)="approveByN2()">
+                  <i class="pi pi-check"></i> Approuver
+                </button>
+                <button class="action-button close-button" (click)="onClose()">
+                  <i class="pi pi-times"></i> Fermer
+                </button>
+              } @else if (typeSheet === 'normal' && getUserRole() === 'n1') {
+                <!-- N+1 : Bouton Valider (évaluation initiale) -->
                 <button class="action-button validate-button" (click)="openConfirmDialog('validate')">
-                  Valider
+                  <i class="pi pi-check"></i> Valider
+                </button>
+                <button class="action-button close-button" (click)="onClose()">
+                  <i class="pi pi-times"></i> Fermer
+                </button>
+              } @else if (!isViewOnly) {
+                <!-- Bouton Fermer par défaut -->
+                <button class="action-button close-button" (click)="onClose()">
+                  <i class="pi pi-times"></i> Fermer
                 </button>
               }
             }
@@ -79,7 +146,16 @@
         </div>
       </div>
 
-    <div class="evaluation-body">
+    <div class="evaluation-body" [class.loading]="isLoadingCompetencesData || isLoadingCareerData">
+      <!-- Indicateur de chargement global -->
+      @if (isLoadingCompetencesData || isLoadingCareerData) {
+        <div class="loading-overlay">
+          <div class="loading-spinner">
+            <i class="pi pi-spin pi-spinner"></i>
+            <p>Chargement de la fiche...</p>
+          </div>
+        </div>
+      }
 
       <!-- Onglets catégories -->
       <div class="category-tabs-with-reset">
@@ -112,6 +188,7 @@
         <app-synthese-globale 
           [evaluation]="evaluation"
           [isViewOnly]="isViewOnly"
+          [typeSheet]="typeSheet"
           (submitButtonStateChange)="onSyntheseGlobaleStateChange($event)">
         </app-synthese-globale>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {

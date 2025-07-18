@@ -40,9 +40,7 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute
   ) {
     console.log('EiaViewHalfwayComponent: Constructor called');
-    this.title.setTitle(
-      'Visualisation Fiche EIA Mi-Parcours - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
-    );
+    // Le titre sera mis à jour dans loadEvaluationData selon le mode
   }
 
   ngOnInit() {
@@ -57,13 +55,14 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
   }
 
   onClose() {
-    console.log('EiaViewHalfwayComponent: Close button clicked - redirecting to halfway campaign');
-    this.router.navigate(['/halfway-campaign/eia/me']);
+    console.log('EiaViewHalfwayComponent: Close button clicked - going back');
+    // Utiliser l'historique de navigation pour revenir à la page précédente
+    window.history.back();
   }
 
   private loadEvaluationData() {
     const eiaNumber = this.route.snapshot.params['eiaNumber'];
-    const typeSheet = 'normal';
+    const typeSheet = this.route.snapshot.queryParams['typeSheet'] || 'normal';
     
     console.log('EiaViewHalfwayComponent: Loading evaluation data for HALFWAY campaign');
     console.log('EiaViewHalfwayComponent: eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
@@ -76,10 +75,27 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
         next: (response) => {
           console.log('EiaViewHalfwayComponent: API response received for HALFWAY campaign:', response);
           const mappedEvaluation = this.mapEvaluationApiResponse(response.data);
-          mappedEvaluation.isViewOnly = true;
+          // Déterminer le mode selon le typeSheet
+          // Si typeSheet est 'normal' ou 'simulated', c'est un mode évaluation (pas en visualisation)
+          const isViewOnly = !this.isEvaluationMode();
+          mappedEvaluation.isViewOnly = isViewOnly;
+          mappedEvaluation.typeSheet = typeSheet;
+          // S'assurer que l'eiaNumber de l'URL est bien inclus
+          mappedEvaluation.eiaNumber = mappedEvaluation.eiaNumber || eiaNumber;
+          if (mappedEvaluation.campaign) {
+            mappedEvaluation.campaign.eiaNumber = mappedEvaluation.campaign.eiaNumber || eiaNumber;
+          }
           this.evaluation = mappedEvaluation;
+          
+          // Mettre à jour le titre selon le mode
+          const isEvaluationMode = this.isEvaluationMode();
+          const modeText = isEvaluationMode ? 'Évaluation' : 'Visualisation';
+          this.title.setTitle(
+            `${modeText} Fiche EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.`
+          );
+          
           this.isLoading = false;
-          console.log('EiaViewHalfwayComponent: Evaluation loaded successfully for HALFWAY campaign');
+          console.log('EiaViewHalfwayComponent: Evaluation loaded successfully for HALFWAY campaign, isViewOnly:', isViewOnly);
         },
         error: (error) => {
           console.error('EiaViewHalfwayComponent: Error loading evaluation for HALFWAY campaign:', error);
@@ -90,6 +106,26 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
     } else {
       this.notificationService.error('Numéro EIA non trouvé');
     }
+  }
+
+  private isEvaluationMode(): boolean {
+    // Vérifier si on est sur une route d'évaluation
+    const currentPath = window.location.pathname;
+    const isEvaluationRoute = currentPath.includes('/evaluation/');
+    
+    // Si on a un typeSheet 'normal' ou 'simulated' dans les query params, c'est un mode évaluation
+    const typeSheet = this.route.snapshot.queryParams['typeSheet'];
+    const hasEvaluationTypeSheet = typeSheet === 'normal' || typeSheet === 'simulated';
+    
+    console.log('EiaViewHalfwayComponent: isEvaluationMode debug:', {
+      currentPath,
+      isEvaluationRoute,
+      typeSheet,
+      hasEvaluationTypeSheet,
+      result: isEvaluationRoute || hasEvaluationTypeSheet
+    });
+    
+    return isEvaluationRoute || hasEvaluationTypeSheet;
   }
 
   private mapEvaluationApiResponse(apiData: any): any {
@@ -112,6 +148,7 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
       }))
     }));
     return {
+      eiaNumber: apiData.eiaNumber || apiData.campaign?.eiaNumber || apiData.agent?.eiaNumber,
       agent: apiData.agent,
       campaign: apiData.campaign,
       globalScored: apiData.global_result?.note,

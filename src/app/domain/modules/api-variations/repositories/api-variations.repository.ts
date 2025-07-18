@@ -38,7 +38,12 @@ export interface ApiVariationsRepository {
   getEiaAllCollaborators(page: number, filters?: any): Observable<any>;
   getMyEia(campaignType?: 'halfway' | 'final'): Observable<any>;
   getEvaluationSheet(eiaNumber: string, typeSheet: string): Observable<any>;
+  getEvaluationSheetByType(eiaNumber: string, typeSheet: string): Observable<any>;
   submitEvaluation(payload: any): Observable<any>;
+  completeEvaluation(payload: any): Observable<any>;
+  acceptEvaluation(payload: any): Observable<any>;
+  validateEvaluation(payload: any): Observable<any>;
+  approveEvaluation(payload: any): Observable<any>;
   scheduleEIA(eiaNumber: string, planForDate: string): Observable<any>;
   
   // API Campaign Methods (Halfway & Final)

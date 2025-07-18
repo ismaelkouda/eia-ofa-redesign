@@ -107,7 +107,13 @@
               <span>Commentaire Hiérarchie (N+1) - {{ syntheseData?.data?.nPlusOne?.firstName }} {{ syntheseData?.data?.nPlusOne?.lastName }}</span>
             </div>
             <div class="accordion-body" *ngIf="activeAccordion === 'n1'">
-              <textarea rows="3" class="custom-textarea mb-2" [value]="syntheseData?.data?.nPlusOne?.comment || ''" [disabled]="isTextareaDisabled('n1')"></textarea>
+              <textarea 
+                rows="3" 
+                class="custom-textarea mb-2" 
+                [value]="syntheseData?.data?.nPlusOne?.comment || ''" 
+                [disabled]="!isCommentZoneEnabled('n1')"
+                [placeholder]="getCommentPlaceholder('n1')">
+              </textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>
@@ -127,7 +133,13 @@
               <span>Commentaire Agent - {{ syntheseData?.data?.agent?.firstName }} {{ syntheseData?.data?.agent?.lastName }}</span>
             </div>
             <div class="accordion-body" *ngIf="activeAccordion === 'agent'">
-              <textarea rows="3" class="custom-textarea mb-2" [value]="syntheseData?.data?.comment || ''" [disabled]="isFieldDisabled()"></textarea>
+              <textarea 
+                rows="3" 
+                class="custom-textarea mb-2" 
+                [value]="syntheseData?.data?.comment || ''" 
+                [disabled]="!isCommentZoneEnabled('agent')"
+                [placeholder]="getCommentPlaceholder('agent')">
+              </textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>
@@ -147,7 +159,13 @@
               <span>Commentaire Hiérarchie (N+2) - {{ syntheseData?.data?.nPlusTwo?.firstName }} {{ syntheseData?.data?.nPlusTwo?.lastName }}</span>
             </div>
             <div class="accordion-body" *ngIf="activeAccordion === 'n2'">
-              <textarea rows="3" class="custom-textarea mb-2" [value]="syntheseData?.data?.comment || ''" [disabled]="isTextareaDisabled('n2')"></textarea>
+              <textarea 
+                rows="3" 
+                class="custom-textarea mb-2" 
+                [value]="syntheseData?.data?.comment || ''" 
+                [disabled]="!isCommentZoneEnabled('n2')"
+                [placeholder]="getCommentPlaceholder('n2')">
+              </textarea>
               <div class="row">
                 <div class="col-md-6">
                   <label>Date :</label>

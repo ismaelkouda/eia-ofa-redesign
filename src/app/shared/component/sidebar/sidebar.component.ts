@@ -224,6 +224,62 @@ export class SidebarComponent implements OnInit, OnDestroy {
       return true;
     }
     
+    // Correspondance pour les routes d'évaluation EIA avec query params
+    if (menuPath.includes('/halfway-campaign/eia/me') && 
+        (currentUrl.includes('/halfway-campaign/eia/view/') && 
+         (currentUrl.includes('typeSheet=normal') || currentUrl.includes('typeSheet=simulated')))) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/eia/me') && 
+        (currentUrl.includes('/final-campaign/eia/view/') && 
+         (currentUrl.includes('typeSheet=normal') || currentUrl.includes('typeSheet=simulated')))) {
+      return true;
+    }
+    
+    // Correspondance pour les nouvelles routes d'évaluation EIA
+    if (menuPath.includes('/halfway-campaign/eia/me') && currentUrl.includes('/halfway-campaign/eia/evaluation/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/eia/me') && currentUrl.includes('/final-campaign/eia/evaluation/')) {
+      return true;
+    }
+    
+    // Correspondance pour activer le menu "Mes N-1" sur les routes d'évaluation EIA
+    if (menuPath.includes('/halfway-campaign/eia/employee/n1') && currentUrl.includes('/halfway-campaign/eia/evaluation/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/eia/employee/n1') && currentUrl.includes('/final-campaign/eia/evaluation/')) {
+      return true;
+    }
+    
+    // Correspondance pour les nouvelles routes avec contexte
+    if (menuPath.includes('/halfway-campaign/eia/employee/n1') && currentUrl.includes('/halfway-campaign/eia/employee/n1/evaluation/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/eia/employee/n1') && currentUrl.includes('/final-campaign/eia/employee/n1/evaluation/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/halfway-campaign/eia/employee/n2') && currentUrl.includes('/halfway-campaign/eia/employee/n2/evaluation/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/eia/employee/n2') && currentUrl.includes('/final-campaign/eia/employee/n2/evaluation/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/halfway-campaign/eia/employee/all-my-collaborators') && currentUrl.includes('/halfway-campaign/eia/employee/all-my-collaborators/evaluation/')) {
+      return true;
+    }
+    
+    if (menuPath.includes('/final-campaign/eia/employee/all-my-collaborators') && currentUrl.includes('/final-campaign/eia/employee/all-my-collaborators/evaluation/')) {
+      return true;
+    }
+    
     // Correspondance partielle pour les routes parent
     if (menuPath.endsWith('/me') && currentUrl.startsWith(menuPath.replace('/me', '/me/view/'))) {
       return true;
@@ -259,19 +315,22 @@ export class SidebarComponent implements OnInit, OnDestroy {
     // Activer l'élément spécifique et ses parents
     this.activateItemAndParents(item);
     
-    // Logique spéciale pour les routes de visualisation
+    // Logique spéciale pour les routes de visualisation et d'évaluation
     const currentUrl = this.router.url;
     if (currentUrl.includes('/halfway-campaign/eia/me/view/') || currentUrl.includes('/final-campaign/eia/me/view/') ||
-        currentUrl.includes('/halfway-campaign/eia/view/') || currentUrl.includes('/final-campaign/eia/view/')) {
+        currentUrl.includes('/halfway-campaign/eia/view/') || currentUrl.includes('/final-campaign/eia/view/') ||
+        currentUrl.includes('/halfway-campaign/eia/evaluation/') || currentUrl.includes('/final-campaign/eia/evaluation/')) {
       this.menuItems.forEach((menuItem) => {
         if (menuItem.children) {
           menuItem.children.forEach((subItem) => {
             // Activer le menu parent et l'élément "me" correspondant
-            if ((currentUrl.includes('/halfway-campaign/eia/me/view/') || currentUrl.includes('/halfway-campaign/eia/view/')) && 
+            if ((currentUrl.includes('/halfway-campaign/eia/me/view/') || currentUrl.includes('/halfway-campaign/eia/view/') || 
+                 currentUrl.includes('/halfway-campaign/eia/evaluation/')) && 
                 subItem.path?.includes('/halfway-campaign/eia/me')) {
               menuItem.active = true;
               subItem.active = true;
-            } else if ((currentUrl.includes('/final-campaign/eia/me/view/') || currentUrl.includes('/final-campaign/eia/view/')) && 
+            } else if ((currentUrl.includes('/final-campaign/eia/me/view/') || currentUrl.includes('/final-campaign/eia/view/') || 
+                       currentUrl.includes('/final-campaign/eia/evaluation/')) && 
                        subItem.path?.includes('/final-campaign/eia/me')) {
               menuItem.active = true;
               subItem.active = true;
