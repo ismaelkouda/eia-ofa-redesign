@@ -4,8 +4,8 @@ import { CommonModule, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 export interface EvaluationRating {
-  agentRating: number;
-  managerRating: number;
+  evaluationRatingByAgent: number;
+  platformEvaluationRatingByAgent: number;
   comment: string;
 }
 
@@ -21,34 +21,34 @@ export class EvaluationAcceptanceModalComponent {
   @Input() eiaNumber: string = '';
   @Output() evaluationSubmit = new EventEmitter<EvaluationRating>();
 
-  agentRating: number = 0;
-  managerRating: number = 0;
+  evaluationRatingByAgent: number = 0;
+  platformEvaluationRatingByAgent: number = 0;
   comment: string = '';
   isLoading: boolean = false;
 
   constructor(public activeModal: NgbActiveModal) {}
 
-  // Méthode pour définir la note de l'agent
-  setAgentRating(rating: number): void {
-    this.agentRating = rating;
+  // Méthode pour définir la note d'évaluation du déroulement de l'entretien
+  setEvaluationRating(rating: number): void {
+    this.evaluationRatingByAgent = rating;
   }
 
-  // Méthode pour définir la note du manager
-  setManagerRating(rating: number): void {
-    this.managerRating = rating;
+  // Méthode pour définir la note d'évaluation de la plateforme digitale
+  setPlatformEvaluationRating(rating: number): void {
+    this.platformEvaluationRatingByAgent = rating;
   }
 
   // Méthode pour soumettre l'évaluation
   submitEvaluation(): void {
-    if (this.agentRating === 0 || this.managerRating === 0) {
+    if (this.evaluationRatingByAgent === 0 || this.platformEvaluationRatingByAgent === 0) {
       return; // Empêcher la soumission si les notes ne sont pas définies
     }
 
     this.isLoading = true;
     
     const evaluationData: EvaluationRating = {
-      agentRating: this.agentRating,
-      managerRating: this.managerRating,
+      evaluationRatingByAgent: this.evaluationRatingByAgent,
+      platformEvaluationRatingByAgent: this.platformEvaluationRatingByAgent,
       comment: this.comment
     };
 

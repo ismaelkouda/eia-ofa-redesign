@@ -56,11 +56,45 @@
               }
             </span>
           </div>
-          <div class="header-status">
+          <div class="header-status">            
             @if (isViewOnly) {
-              <button class="action-button close-button" (click)="onClose()">
-                <i class="pi pi-times"></i> Fermer
-              </button>
+              <!-- En mode view-only, afficher les boutons selon le statut et le rôle -->
+              @if (shouldShowAcceptButtonInViewOnly()) {
+                <button 
+                  class="action-button accept-button" 
+                  [disabled]="isAcceptButtonDisabled()"
+                  [title]="getAcceptButtonTooltip()"
+                  (click)="acceptEvaluation()">
+                  <i class="pi pi-check"></i> Accepter
+                </button>
+              } @else if (shouldShowValidateN1Button()) {
+                <!-- N+1 : Bouton Valider -->
+                <button class="action-button validate-n1-button" (click)="validateByN1()">
+                  <i class="pi pi-check"></i> Valider
+                </button>
+              } @else if (evaluation?.agent_evaluation_status === 'validated' && getUserRole() === 'n2') {
+                <!-- N+2 : Bouton Approuver -->
+                <button class="action-button approve-n2-button" (click)="approveByN2()" [disabled]="!isN2CommentFilled()">
+                  <i class="pi pi-check"></i> Approuver
+                </button>
+              } @else if (evaluation?.agent_evaluation_status === 'approved') {
+                <!-- Pour le statut "approved", aucun bouton d'action sauf Fermer (pas pour l'auto-évaluation) -->
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
+              } @else {
+                <!-- Pour les autres cas en mode view-only, afficher un bouton Visualiser -->
+                <button class="action-button view-button" (click)="onClose()">
+                  <i class="pi pi-eye"></i> Visualiser
+                </button>
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
+              }
             } @else {
               <!-- Progress-spinner et validation issues pour les modes normal et submitted (pas simulation) -->
               @if (!isViewOnly && typeSheet !== 'simulated') {
@@ -105,40 +139,55 @@
               }
               
               <!-- Boutons selon le statut et le rôle -->
-              @if (evaluation?.agent_evaluation_status === 'completed' && getUserRole() === 'me') {
-                <!-- Agent : Bouton Accepter -->
-                <button class="action-button accept-button" (click)="acceptEvaluation()">
+              @if (shouldShowAcceptButton()) {
+                <!-- Mode acceptation : Bouton Accepter -->
+                <button 
+                  class="action-button accept-button" 
+                  [disabled]="isAcceptButtonDisabled()"
+                  [title]="getAcceptButtonTooltip()"
+                  (click)="acceptEvaluation()">
                   <i class="pi pi-check"></i> Accepter
                 </button>
-                <button class="action-button close-button" (click)="onClose()">
-                  <i class="pi pi-times"></i> Fermer
-                </button>
-              } @else if (evaluation?.agent_evaluation_status === 'accepted' && getUserRole() === 'n1') {
+                
+                
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
+              } @else if (shouldShowValidateN1Button()) {
                 <!-- N+1 : Bouton Valider -->
+
                 <button class="action-button validate-n1-button" (click)="validateByN1()">
                   <i class="pi pi-check"></i> Valider
                 </button>
-                <button class="action-button close-button" (click)="onClose()">
-                  <i class="pi pi-times"></i> Fermer
-                </button>
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
               } @else if (evaluation?.agent_evaluation_status === 'validated' && getUserRole() === 'n2') {
                 <!-- N+2 : Bouton Approuver -->
                 <button class="action-button approve-n2-button" (click)="approveByN2()">
                   <i class="pi pi-check"></i> Approuver
                 </button>
-                <button class="action-button close-button" (click)="onClose()">
-                  <i class="pi pi-times"></i> Fermer
-                </button>
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
               } @else if (typeSheet === 'normal' && getUserRole() === 'n1') {
                 <!-- N+1 : Bouton Valider (évaluation initiale) -->
                 <button class="action-button validate-button" (click)="openConfirmDialog('validate')">
                   <i class="pi pi-check"></i> Valider
                 </button>
-                <button class="action-button close-button" (click)="onClose()">
-                  <i class="pi pi-times"></i> Fermer
-                </button>
-              } @else if (!isViewOnly) {
-                <!-- Bouton Fermer par défaut -->
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
+              } @else if (!isViewOnly && !isAutoEvaluation) {
+                <!-- Bouton Fermer par défaut (pas pour l'auto-évaluation) -->
                 <button class="action-button close-button" (click)="onClose()">
                   <i class="pi pi-times"></i> Fermer
                 </button>
@@ -196,7 +245,9 @@
           [evaluation]="evaluation"
           [isViewOnly]="isViewOnly"
           [typeSheet]="typeSheet"
-          (submitButtonStateChange)="onSyntheseGlobaleStateChange($event)">
+          [isAcceptanceMode]="isAcceptanceMode"
+          (submitButtonStateChange)="onSyntheseGlobaleStateChange($event)"
+          (agentCommentChange)="onAgentCommentChange($event)">
         </app-synthese-globale>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {

@@ -1,5 +1,5 @@
 import { CommonModule, NgFor } from '@angular/common';
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
 import { EiaCompetencesComponent } from './competences/eia-competences.component';
@@ -50,10 +50,12 @@ interface GState {
     CompetenceEvaluationUseCase
   ],
 })
-export class MyEiaComponent implements OnInit {
+export class MyEiaComponent implements OnInit, OnChanges {
   @Input() evaluation: any;
   @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
   @Input() typeSheet: string = 'normal'; // Propriété pour déterminer le type de fiche
+  @Input() eiaNumber: string = ''; // Nouvelle propriété pour recevoir l'eiaNumber en input
+  @Input() isAcceptanceMode: boolean = false; // Nouvelle propriété pour le mode acceptation
   @Output() close = new EventEmitter<void>(); // Output pour fermer la fiche
   
   // Propriété pour gérer le typeSheet actuel (pour les onglets)
@@ -74,7 +76,7 @@ export class MyEiaComponent implements OnInit {
   selectedSectionIndex = 0;
   competencesAllSelected = false;
   showConfirmDialog = false;
-  confirmDialogType: 'save' | 'submit' | 'validate' | 'career' | 'synthese' | 'competences' = 'save';
+  confirmDialogType: 'save' | 'submit' | 'validate' | 'validateN1' | 'approveN2' | 'career' | 'synthese' | 'competences' = 'save';
   confirmDialogConfig = {
     save: {
       title: 'Confirmation',
@@ -111,12 +113,26 @@ export class MyEiaComponent implements OnInit {
       cancelText: 'Annuler',
       icon: 'pi pi-save'
     },
+    validateN1: {
+      title: 'Confirmation de validation EIA',
+      message: 'Le statut de la fiche passera à "validé" lorsque vous allez faire la validation. Êtes-vous sûr de vouloir valider cette fiche d\'évaluation ? Cette action ne peut pas être annulée.',
+      confirmText: 'Oui, valider',
+      cancelText: 'Annuler',
+      icon: 'pi pi-check-circle'
+    },
     competences: {
       title: 'Confirmation',
       message: 'Êtes-vous sûr de vouloir enregistrer les compétences requises ?',
       confirmText: 'Oui, enregistrer',
       cancelText: 'Annuler',
       icon: 'pi pi-save'
+    },
+    approveN2: {
+      title: 'Confirmation d\'approbation',
+      message: 'Êtes-vous sûr de vouloir approuver cette évaluation ? Le statut passera à "approuvé".',
+      confirmText: 'Approuver',
+      cancelText: 'Annuler',
+      icon: 'pi pi-check-circle'
     }
   };
   careerAllFilled = false;
@@ -131,6 +147,8 @@ export class MyEiaComponent implements OnInit {
   isSavingSection = false;
   isSubmittingEvaluation = false;
   isValidatingEvaluation = false;
+  isValidatingByN1 = false;
+  isApprovingByN2 = false;
   userEiaNumber: string = '';
 
   constructor(
@@ -144,33 +162,164 @@ export class MyEiaComponent implements OnInit {
     private apiVariations: ApiVariationsUseCases,
     private saveEvaluationSheetUseCase: SaveEvaluationSheetUseCase,
     private careerEvaluationUseCase: CareerEvaluationUseCase,
-    private competenceEvaluationUseCase: CompetenceEvaluationUseCase
+    private competenceEvaluationUseCase: CompetenceEvaluationUseCase,
+    private cdr: ChangeDetectorRef
   ) {}
 
+  ngOnChanges(changes: SimpleChanges) {
+    console.log('MyEiaComponent: ngOnChanges called', changes);
+    if (changes['evaluation'] || changes['isAcceptanceMode']) {
+      console.log('MyEiaComponent: Evaluation or isAcceptanceMode changed');
+      
+      // Récupérer le statut depuis l'URL si l'évaluation change
+      if (changes['evaluation'] && this.evaluation) {
+        const statusParams = new URLSearchParams(window.location.search);
+        const statusFromUrl = statusParams.get('status');
+        if (statusFromUrl) {
+          this.evaluation.agent_evaluation_status = statusFromUrl;
+          console.log('MyEiaComponent: Statut défini depuis l\'URL (ngOnChanges):', statusFromUrl);
+          
+          // Si N+1 arrive avec un statut "accepted", rediriger vers la synthèse globale et mettre en mode visualisation
+          if (statusFromUrl === 'accepted' && this.getUserRole() === 'n1') {
+            this.isViewOnly = true;
+            console.log('MyEiaComponent: N+1 avec statut accepted - Mode visualisation activé (ngOnChanges)');
+            
+            // Rediriger vers la synthèse globale après un délai
+            setTimeout(() => {
+              this.navigateToSyntheseGlobale();
+            }, 100);
+          }
+          
+          // Si N+1 arrive avec un statut "validated", mettre en mode visualisation complet (pas de redirection)
+          if (statusFromUrl === 'validated' && this.getUserRole() === 'n1') {
+            this.isViewOnly = true;
+            console.log('MyEiaComponent: N+1 avec statut validated - Mode visualisation complet activé (ngOnChanges)');
+          }
+          
+          // Si N+2 arrive avec un statut "validated", mettre en mode visualisation pour permettre l'approbation
+          if (statusFromUrl === 'validated' && this.getUserRole() === 'n2') {
+            this.isViewOnly = true;
+            console.log('MyEiaComponent: N+2 avec statut validated - Mode visualisation activé pour approbation (ngOnChanges)');
+          }
+          
+          // Si le statut est "approved", mettre en mode visualisation complet pour tous les rôles
+          if (statusFromUrl === 'approved') {
+            this.isViewOnly = true;
+            console.log('MyEiaComponent: Statut approved - Mode visualisation complet activé pour tous les rôles (ngOnChanges)');
+          }
+        }
+      }
+      
+          // Désactiver le mode acceptation si le statut est déjà "accepted" ou "approved"
+    if (this.evaluation?.agent_evaluation_status === 'accepted' || this.evaluation?.agent_evaluation_status === 'approved') {
+      this.isAcceptanceMode = false;
+      console.log('MyEiaComponent: Mode acceptation désactivé car statut déjà accepted ou approved (ngOnChanges)');
+    }
+      
+      this.cdr.detectChanges();
+    }
+  }
+
   async ngOnInit() {
+    console.log('=== MyEiaComponent ngOnInit START ===');
+    console.log('evaluation input:', this.evaluation);
+    console.log('typeSheet input:', this.typeSheet);
+    console.log('isViewOnly input:', this.isViewOnly);
+    console.log('eiaNumber input:', this.eiaNumber);
+    console.log('isAcceptanceMode input:', this.isAcceptanceMode);
+    
     // Initialiser le typeSheet actuel
     this.currentTypeSheet = this.typeSheet;
+    
+    // Récupérer le statut directement depuis l'URL
+    const statusParams = new URLSearchParams(window.location.search);
+    const statusFromUrl = statusParams.get('status');
+    console.log('MyEiaComponent: Status from URL:', statusFromUrl);
+    console.log('MyEiaComponent: Current evaluation:', this.evaluation);
+    
+    if (statusFromUrl && this.evaluation) {
+      this.evaluation.agent_evaluation_status = statusFromUrl;
+      console.log('MyEiaComponent: Statut défini depuis l\'URL:', statusFromUrl);
+      
+      // Si N+1 arrive avec un statut "accepted", rediriger vers la synthèse globale et mettre en mode visualisation
+      if (statusFromUrl === 'accepted' && this.getUserRole() === 'n1') {
+        this.isViewOnly = true;
+        console.log('MyEiaComponent: N+1 avec statut accepted - Mode visualisation activé');
+        
+        // Rediriger vers la synthèse globale après un délai
+        setTimeout(() => {
+          this.navigateToSyntheseGlobale();
+        }, 100);
+      }
+      
+      // Si N+1 arrive avec un statut "validated", mettre en mode visualisation complet (pas de redirection)
+      if (statusFromUrl === 'validated' && this.getUserRole() === 'n1') {
+        this.isViewOnly = true;
+        console.log('MyEiaComponent: N+1 avec statut validated - Mode visualisation complet activé');
+      }
+      
+      // Si N+2 arrive avec un statut "validated", mettre en mode visualisation pour permettre l'approbation
+      if (statusFromUrl === 'validated' && this.getUserRole() === 'n2') {
+        this.isViewOnly = true;
+        console.log('MyEiaComponent: N+2 avec statut validated - Mode visualisation activé pour approbation');
+      }
+      
+      // Si le statut est "approved", mettre en mode visualisation complet pour tous les rôles
+      if (statusFromUrl === 'approved') {
+        this.isViewOnly = true;
+        console.log('MyEiaComponent: Statut approved - Mode visualisation complet activé pour tous les rôles');
+      }
+    } else if (statusFromUrl && !this.evaluation) {
+      console.log('MyEiaComponent: Status from URL but no evaluation yet:', statusFromUrl);
+    }
+    
     
     // Détecter le mode auto-évaluation en premier
     const currentRoute = this.router.url;
     this.isAutoEvaluation = currentRoute.includes('/auto-evaluation');
     
+    // Détecter le mode acceptation (quand on vient de l'action "Accepter")
+    const urlParams = new URLSearchParams(window.location.search);
+    const typeSheetFromUrl = urlParams.get('typeSheet');
+    
+    // Prioriser la valeur passée en input, sinon la calculer
+    if (this.isAcceptanceMode === false) { // Si pas explicitement défini
+      this.isAcceptanceMode = typeSheetFromUrl === 'normal' && this.getUserRole() === 'me';
+    }
+    
+    // Désactiver le mode acceptation si le statut est déjà "accepted" ou "approved"
+    if (this.evaluation?.agent_evaluation_status === 'accepted' || this.evaluation?.agent_evaluation_status === 'approved') {
+      this.isAcceptanceMode = false;
+      console.log('MyEiaComponent: Mode acceptation désactivé car statut déjà accepted ou approved');
+    }
+    
+    
+    // En mode acceptation, forcer le mode visualisation sauf pour la synthèse globale
+    if (this.isAcceptanceMode) {
+      this.isViewOnly = true;      
+      // Forcer la détection de changement après un délai
+      setTimeout(() => {
+        this.cdr.detectChanges();
+      }, 100);
+    }
+    
+    // Utiliser l'eiaNumber reçu en input si disponible
+    if (this.eiaNumber) {
+      this.userEiaNumber = this.eiaNumber;
+    }
+    
     // En mode auto-évaluation, récupérer l'eiaNumber depuis l'utilisateur connecté
     if (this.isAutoEvaluation) {
-      console.log('MyEiaComponent: Mode auto-évaluation détecté');
       const user = await this.storageService.getData('user');
       this.userEiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
-      console.log('MyEiaComponent: eiaNumber récupéré depuis utilisateur connecté:', this.userEiaNumber);
       
       // En mode auto-évaluation, forcer le typeSheet à 'submitted'
       this.typeSheet = 'submitted';
       this.currentTypeSheet = 'submitted';
       
-              if (this.userEiaNumber) {
-          console.log('MyEiaComponent: Appel API getEvaluationSheet pour auto-évaluation avec eiaNumber:', this.userEiaNumber, 'typeSheet:', this.typeSheet);
-          this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
+      if (this.userEiaNumber) {
+        this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
           next: (response: any) => {
-            console.log('MyEiaComponent: Données auto-évaluation chargées via getEvaluationSheet:', response);
             this.evaluation = this.mapEvaluationApiResponse(response.data);
             
             // Charger les données de compétences et carrière après avoir reçu l'évaluation
@@ -189,97 +338,128 @@ export class MyEiaComponent implements OnInit {
     
     // Mode normal (pas auto-évaluation) : vérifier s'il y a des données stockées depuis ActionResolver
     const selectedEiaRow = localStorage.getItem('selectedEiaRow');
-    console.log('MyEiaComponent: selectedEiaRow:', selectedEiaRow);
     if (selectedEiaRow) {
       try {
         const rowData = JSON.parse(selectedEiaRow);
-        console.log('MyEiaComponent: Récupération des données stockées:', rowData);
         
         // Récupérer l'eiaNumber depuis les données stockées
         const eiaNumber = rowData.eiaNumber || rowData.campaign?.eiaNumber || rowData.agent?.eiaNumber;
         if (eiaNumber) {
           this.userEiaNumber = eiaNumber;
-          console.log('MyEiaComponent: eiaNumber récupéré depuis localStorage:', eiaNumber);
           
-          // Si on a reçu une évaluation en input, l'utiliser mais s'assurer que l'eiaNumber est correct
-          if (this.evaluation) {
-            console.log('MyEiaComponent: Using provided evaluation data, isViewOnly:', this.isViewOnly);
-            // S'assurer que l'eiaNumber est disponible pour les opérations futures
-            this.evaluation.eiaNumber = this.evaluation.eiaNumber || eiaNumber;
-            this.evaluation.campaign = this.evaluation.campaign || {};
-            this.evaluation.campaign.eiaNumber = this.evaluation.campaign.eiaNumber || eiaNumber;
-            
-                          // Récupérer les propriétés isSimulated et isSubmitted depuis les données stockées
-              this.evaluation.isSimulated = rowData.isSimulated || false;
-              this.evaluation.isSubmitted = rowData.isSubmitted || false;
-              console.log('MyEiaComponent: Propriétés récupérées - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
-              
-              // Sauvegarder ces propriétés dans le storage pour la persistance
-              this.saveTypeSheetProperties();
-              
-              // Nettoyer les données stockées
-              localStorage.removeItem('selectedEiaRow');
-            return;
+          // Si on est en mode acceptation, naviguer directement vers l'onglet Synthèse globale
+          if (this.isAcceptanceMode) {
+            // Trouver l'index de l'onglet Synthèse globale
+            setTimeout(() => {
+              this.navigateToSyntheseGlobale();
+            }, 100);
           }
           
-          // Sinon, charger les données avec le typeSheet actuel
-          this.apiVariations.getEvaluationSheet(eiaNumber, this.currentTypeSheet).subscribe({
-            next: (response: any) => {
-              console.log('MyEiaComponent: Données chargées depuis ActionResolver:', response);
-              this.evaluation = this.mapEvaluationApiResponse(response.data);
-              
-              // Récupérer les propriétés isSimulated et isSubmitted depuis les données stockées
-              this.evaluation.isSimulated = rowData.isSimulated || false;
-              this.evaluation.isSubmitted = rowData.isSubmitted || false;
-              console.log('MyEiaComponent: Propriétés récupérées - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
-              
-              // Sauvegarder ces propriétés dans le storage pour la persistance
-              this.saveTypeSheetProperties();
-              
-              // Nettoyer les données stockées
-              localStorage.removeItem('selectedEiaRow');
-            },
-            error: (error: any) => {
-              console.error('MyEiaComponent: Erreur lors du chargement depuis ActionResolver:', error);
-              localStorage.removeItem('selectedEiaRow');
+          // Récupérer les propriétés isSimulated et isSubmitted depuis les données stockées
+          if (this.evaluation) {
+            this.evaluation.isSimulated = rowData.isSimulated || false;
+            this.evaluation.isSubmitted = rowData.isSubmitted || false;
+            
+            // Le statut est maintenant géré dans mapEvaluationApiResponse
+            console.log('MyEiaComponent: Statut géré dans mapEvaluationApiResponse');
+            
+            this.saveTypeSheetProperties();
+            
+            // Vérifier si on doit naviguer vers la synthèse globale
+            if (this.evaluation.shouldNavigateToSynthese) {
+              setTimeout(() => {
+                this.navigateToSyntheseGlobale();
+              }, 100);
             }
-          });
-          return;
+          } else {
+            // Si pas d'évaluation fournie, la charger via API
+            this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
+              next: (response: any) => {
+                console.log('MyEiaComponent: Données chargées via getEvaluationSheet:', response);
+                this.evaluation = this.mapEvaluationApiResponse(response.data);
+                this.evaluation.isSimulated = rowData.isSimulated || false;
+                this.evaluation.isSubmitted = rowData.isSubmitted || false;
+                
+                // Le statut est maintenant géré dans mapEvaluationApiResponse
+                console.log('MyEiaComponent: Statut géré dans mapEvaluationApiResponse');
+                
+                this.saveTypeSheetProperties();
+                
+                // Debug: Afficher les valeurs de l'évaluation
+                console.log('MyEiaComponent: DEBUG - evaluation.agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
+                console.log('MyEiaComponent: DEBUG - isAcceptanceMode:', this.isAcceptanceMode);
+                console.log('MyEiaComponent: DEBUG - isViewOnly:', this.isViewOnly);
+                
+                // Vérifier si on doit naviguer vers la synthèse globale
+                if (this.evaluation.shouldNavigateToSynthese || this.isAcceptanceMode) {
+                  setTimeout(() => {
+                    this.navigateToSyntheseGlobale();
+                  }, 100);
+                }
+                
+                // Forcer la détection de changement pour mettre à jour le template
+                this.cdr.detectChanges();
+                
+                // Charger les données de compétences et carrière
+                this.loadCompetencesData();
+                this.loadCareerData();
+              },
+              error: (error: any) => {
+                console.error('MyEiaComponent: Erreur lors du chargement:', error);
+              }
+            });
+          }
+        } else {
+          console.error('MyEiaComponent: Aucun eiaNumber trouvé dans les données stockées');
         }
       } catch (error) {
         console.error('MyEiaComponent: Erreur lors du parsing des données stockées:', error);
-        localStorage.removeItem('selectedEiaRow');
+      }
+    } else {
+      // Pas de données stockées : chargement automatique
+      console.log('MyEiaComponent: Aucune donnée stockée, chargement automatique');
+      const eiaNumber = this.getEiaNumber();
+      if (eiaNumber) {
+        this.userEiaNumber = eiaNumber;
+        this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
+          next: (response: any) => {
+            console.log('MyEiaComponent: Données chargées automatiquement:', response);
+            this.evaluation = this.mapEvaluationApiResponse(response.data);
+            this.determineTypeSheetProperties();
+            
+            // Debug: Afficher les valeurs de l'évaluation
+            console.log('MyEiaComponent: DEBUG - evaluation.agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
+            console.log('MyEiaComponent: DEBUG - isAcceptanceMode:', this.isAcceptanceMode);
+            console.log('MyEiaComponent: DEBUG - isViewOnly:', this.isViewOnly);
+            
+            // Vérifier si on doit naviguer vers la synthèse globale
+            if (this.evaluation.shouldNavigateToSynthese || this.isAcceptanceMode) {
+              setTimeout(() => {
+                this.navigateToSyntheseGlobale();
+              }, 100);
+            }
+            
+            // Forcer la détection de changement pour mettre à jour le template
+            this.cdr.detectChanges();
+            
+            // Charger les données de compétences et carrière
+            this.loadCompetencesData();
+            this.loadCareerData();
+          },
+          error: (error: any) => {
+            console.error('MyEiaComponent: Erreur lors du chargement automatique:', error);
+          }
+        });
       }
     }
     
-    // Si on a reçu une évaluation en input (mode normal), l'utiliser
-    if (this.evaluation) {
-      console.log('MyEiaComponent: Using provided evaluation data, isViewOnly:', this.isViewOnly);
-      // Récupérer l'eiaNumber depuis l'évaluation fournie
-      this.userEiaNumber = this.evaluation.eiaNumber || 
-                          this.evaluation.campaign?.eiaNumber || 
-                          this.evaluation.agent?.eiaNumber || '';
-      return;
-    }
-    
-    // Sinon, charger les données automatiquement (mode autonome normal)
-    const typeSheet = this.typeSheet || 'normal';
-    this.currentTypeSheet = typeSheet;
-    
-    const user = await this.storageService.getData('user');
-    this.userEiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
-    if (this.userEiaNumber) {
-      this.apiVariations.getEvaluationSheet(this.userEiaNumber, typeSheet).subscribe({
-        next: (response: any) => {
-          this.evaluation = this.mapEvaluationApiResponse(response.data);
-          // Déterminer les propriétés isSimulated et isSubmitted basées sur l'URL et le typeSheet
-          this.determineTypeSheetProperties();
-        },
-        error: (error: any) => {
-          console.error('MyEiaComponent: Erreur lors du chargement automatique:', error);
-        }
-      });
-    }
+    console.log('=== MyEiaComponent ngOnInit END ===');
+    console.log('Final state - evaluation:', this.evaluation);
+    console.log('Final state - agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
+    console.log('Final state - isViewOnly:', this.isViewOnly);
+    console.log('Final state - getUserRole():', this.getUserRole());
+    console.log('Final state - shouldShowValidateN1Button():', this.shouldShowValidateN1Button());
+    console.log('Final state - shouldShowAcceptButton():', this.shouldShowAcceptButton());
   }
 
   // Méthode pour déterminer les propriétés isSimulated et isSubmitted basées sur l'URL et le typeSheet
@@ -479,19 +659,23 @@ export class MyEiaComponent implements OnInit {
       };
     });
     console.log('Mapped categories:', categories);
+    
+    // Le statut sera défini directement depuis l'URL dans ngOnInit/ngOnChanges
+    const finalStatus = 'completed'; // Valeur par défaut
+    
     const mappedData = {
       agent: apiData.agent,
       campaign: apiData.campaign,
       globalScored: apiData.globalResult?.note,
       globalMaxScore: apiData.globalMaxScore,
       globalAppreciation: apiData.globalAppreciation,
-      agent_evaluation_status: apiData.agentEvaluationStatus,
+      agent_evaluation_status: finalStatus,
       // Récupérer les propriétés isSimulated et isSubmitted depuis l'API
       isSimulated: apiData.isSimulated || false,
       isSubmitted: apiData.isSubmitted || false,
       categories
     };
-    console.log('Mapped evaluation data with isSimulated:', mappedData.isSimulated, 'isSubmitted:', mappedData.isSubmitted);
+    console.log('Mapped evaluation data with isSimulated:', mappedData.isSimulated, 'isSubmitted:', mappedData.isSubmitted, 'agent_evaluation_status:', mappedData.agent_evaluation_status);
     return mappedData;
   }
 
@@ -1060,7 +1244,8 @@ export class MyEiaComponent implements OnInit {
 
   // Méthode pour l'acceptation par l'agent (statut "completed")
   acceptEvaluation(): void {
-    if (this.isViewOnly) {
+    // En mode acceptation, permettre l'acceptation même si isViewOnly est true
+    if (this.isViewOnly && !this.isAcceptanceMode) {
       return;
     }
 
@@ -1070,45 +1255,96 @@ export class MyEiaComponent implements OnInit {
 
   // Méthode pour la validation par N+1 (statut "accepted")
   validateByN1(): void {
-    if (this.isViewOnly) {
+    console.log('validateByN1() appelé - début');
+    // Ouvrir le popup de confirmation
+    this.openConfirmDialog('validateN1');
+    console.log('validateByN1() appelé - fin');
+  }
+
+  // Méthode pour exécuter la validation N+1 après confirmation
+  executeValidationByN1(modalRef?: any): void {
+    const eiaNumber = this.getEiaNumber();
+    if (!eiaNumber) {
+      this.notificationService.error('EIA Number non trouvé');
       return;
     }
 
+    this.isValidatingByN1 = true;
+    
     const payload = {
-      eiaNumber: this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || this.userEiaNumber
+      eiaNumber: eiaNumber,
+      evaluationType: this.getEvaluationType()
     };
 
     this.apiVariations.validateEvaluation(payload).subscribe({
       next: (response: any) => {
         this.notificationService.success('Fiche d\'évaluation validée par N+1 avec succès !');
+        this.isValidatingByN1 = false;
+        if (modalRef) {
+          modalRef.close();
+        }
         this.onClose();
       },
       error: (error: any) => {
         console.error('Erreur lors de la validation par N+1:', error);
         this.notificationService.error('Erreur lors de la validation par N+1');
+        this.isValidatingByN1 = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+        }
       }
     });
   }
 
   // Méthode pour l'approbation par N+2 (statut "validated")
   approveByN2(): void {
-    if (this.isViewOnly) {
-      return;
-    }
+    console.log('approveByN2() appelé - début');
+    // Ouvrir le popup de confirmation
+    this.openConfirmDialog('approveN2');
+    console.log('approveByN2() appelé - fin');
+  }
 
+  // Méthode pour exécuter l'approbation N+2 après confirmation
+  executeApprovalByN2(modalRef?: any): void {
+    console.log('MyEiaComponent: executeApprovalByN2 - Début de l\'approbation N+2');
+    
+    // Récupérer le commentaire N+2 depuis la synthèse globale
+    const n2Comment = this.syntheseGlobaleChild?.syntheseData?.data?.nPlusTwo?.comment || '';
+    console.log('MyEiaComponent: executeApprovalByN2 - Commentaire N+2:', n2Comment);
+    
+    // Préparer le payload pour l'approbation N+2
     const payload = {
-      eiaNumber: this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || this.userEiaNumber,
-      approvedComment: this.syntheseGlobaleChild?.syntheseData?.data?.nPlusTwo?.comment || ''
+      eiaNumber: this.getEiaNumber(),
+      evaluationType: this.getEvaluationType(),
+      n2Comment: n2Comment
     };
-
+    
+    console.log('MyEiaComponent: executeApprovalByN2 - Payload:', payload);
+    
     this.apiVariations.approveEvaluation(payload).subscribe({
       next: (response: any) => {
-        this.notificationService.success('Fiche d\'évaluation approuvée par N+2 avec succès !');
+        console.log('MyEiaComponent: executeApprovalByN2 - Succès:', response);
+        this.isApprovingByN2 = false;
+        if (modalRef) modalRef.componentInstance.isLoading = false;
+        
+        // Afficher une notification de succès
+        this.notificationService.success('Évaluation approuvée avec succès par N+2');
+        
+        // Fermer le modal
+        if (modalRef) {
+          modalRef.close();
+        }
+        
+        // Rediriger vers la liste ou fermer la fiche
         this.onClose();
       },
       error: (error: any) => {
-        console.error('Erreur lors de l\'approbation par N+2:', error);
-        this.notificationService.error('Erreur lors de l\'approbation par N+2');
+        console.error('MyEiaComponent: executeApprovalByN2 - Erreur:', error);
+        this.isApprovingByN2 = false;
+        if (modalRef) modalRef.componentInstance.isLoading = false;
+        
+        // Afficher une notification d'erreur
+        this.notificationService.error('Erreur lors de l\'approbation de l\'évaluation');
       }
     });
   }
@@ -1129,11 +1365,14 @@ export class MyEiaComponent implements OnInit {
 
     // Écouter la soumission de l'évaluation
     modalRef.componentInstance.evaluationSubmit.subscribe((evaluationData: EvaluationRating) => {
+      // Récupérer le commentaire de l'agent depuis la synthèse globale
+      const agentComment = this.syntheseGlobaleChild?.syntheseData?.data?.agent?.comment || '';
+      
       const payload = {
         eiaNumber: eiaNumber,
-        acceptedComment: evaluationData.comment,
-        evaluationRatingByAgent: evaluationData.agentRating,
-        evaluationRatingByManager: evaluationData.managerRating
+        acceptedComment: agentComment, // Utiliser le commentaire de la synthèse globale
+        evaluationRatingByAgent: evaluationData.evaluationRatingByAgent,
+        platformEvaluationRatingByAgent: evaluationData.platformEvaluationRatingByAgent
       };
 
       this.apiVariations.acceptEvaluation(payload).subscribe({
@@ -1159,12 +1398,99 @@ export class MyEiaComponent implements OnInit {
   // Méthode pour déterminer le rôle de l'utilisateur
   getUserRole(): 'n1' | 'n2' | 'me' | 'all-my-collaborators' | 'sir' {
     const path = window.location.pathname;
-    if (path.includes('/employee/me')) return 'me';
-    if (path.includes('/employee/n1')) return 'n1';
-    if (path.includes('/employee/n2')) return 'n2';
+    if (path.includes('/employee/me') || path.includes('/eia/me')) return 'me';
+    if (path.includes('/employee/n1') || path.includes('/eia/n1')) return 'n1';
+    if (path.includes('/employee/n2') || path.includes('/eia/n2')) return 'n2';
     if (path.includes('/api-variations/sir-objectives')) return 'sir';
     if (path.includes('/employee/all-my-collaborators')) return 'all-my-collaborators';
     return 'n1'; // fallback
+  }
+
+  // Méthode pour vérifier si le bouton Accepter doit être affiché
+  shouldShowAcceptButton(): boolean {
+    console.log('shouldShowAcceptButton - isAcceptanceMode:', this.isAcceptanceMode);
+    console.log('shouldShowAcceptButton - agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
+    console.log('shouldShowAcceptButton - getUserRole():', this.getUserRole());
+    console.log('shouldShowAcceptButton - isViewOnly:', this.isViewOnly);
+    
+    // Ne pas afficher le bouton Accepter si le statut est déjà "accepted" ou "approved"
+    if (this.evaluation?.agent_evaluation_status === 'accepted' || this.evaluation?.agent_evaluation_status === 'approved') {
+      console.log('shouldShowAcceptButton - Statut accepted ou approved, bouton masqué');
+      return false;
+    }
+    
+    // Ne pas afficher le bouton Accepter en mode view-only sauf si c'est le mode acceptation
+    if (this.isViewOnly && !this.isAcceptanceMode) {
+      console.log('shouldShowAcceptButton - Mode view-only sans acceptation, bouton masqué');
+      return false;
+    }
+    
+    const shouldShow = this.isAcceptanceMode || (this.evaluation?.agent_evaluation_status === 'completed' && this.getUserRole() === 'me');
+    console.log('shouldShowAcceptButton - result:', shouldShow);
+    return shouldShow;
+  }
+
+  // Méthode pour vérifier si le bouton Accepter doit être affiché en mode view-only
+  shouldShowAcceptButtonInViewOnly(): boolean {
+    // En mode view-only, ne jamais afficher le bouton Accepter pour le statut "approved"
+    if (this.evaluation?.agent_evaluation_status === 'approved') {
+      return false;
+    }
+    
+    // En mode view-only, afficher le bouton Accepter seulement si c'est le mode acceptation
+    return this.isAcceptanceMode;
+  }
+
+  // Méthode pour vérifier si le bouton Valider N+1 doit être affiché
+  shouldShowValidateN1Button(): boolean {
+    return this.evaluation?.agent_evaluation_status === 'accepted' && this.getUserRole() === 'n1';
+  }
+
+  // Méthode pour vérifier si le commentaire N+2 est rempli
+  isN2CommentFilled(): boolean {
+    if (this.getUserRole() !== 'n2') {
+      return true; // Si ce n'est pas N+2, on considère que c'est rempli
+    }
+    
+    // Vérifier si le commentaire N+2 existe dans la synthèse globale
+    if (this.syntheseGlobaleChild) {
+      return this.syntheseGlobaleChild.isN2CommentFilled();
+    }
+    
+    return false;
+  }
+
+  // Méthode pour vérifier si le bouton Accepter doit être désactivé
+  isAcceptButtonDisabled(): boolean {
+    // Le bouton est désactivé si on n'est pas en mode acceptation
+    if (!this.isAcceptanceMode) {
+      return false; // Pas de désactivation pour les autres modes
+    }
+    
+    // En mode acceptation, vérifier si le commentaire de l'agent est renseigné
+    const agentComment = this.syntheseGlobaleChild?.syntheseData?.data?.agent?.comment;
+    const isCommentEmpty = !agentComment || agentComment.trim() === '';
+    
+    console.log('isAcceptButtonDisabled - agentComment:', agentComment);
+    console.log('isAcceptButtonDisabled - isCommentEmpty:', isCommentEmpty);
+    
+    return isCommentEmpty;
+  }
+
+  // Méthode pour obtenir le tooltip du bouton Accepter
+  getAcceptButtonTooltip(): string {
+    if (!this.isAcceptanceMode) {
+      return '';
+    }
+    
+    const agentComment = this.syntheseGlobaleChild?.syntheseData?.data?.agent?.comment;
+    const isCommentEmpty = !agentComment || agentComment.trim() === '';
+    
+    if (isCommentEmpty) {
+      return 'Vous devez renseigner votre commentaire dans la synthèse globale avant de pouvoir accepter l\'évaluation.';
+    }
+    
+    return 'Accepter l\'évaluation';
   }
 
   // Méthode pour récupérer l'eiaNumber de manière robuste
@@ -1237,8 +1563,9 @@ export class MyEiaComponent implements OnInit {
     this.competencesAllSelected = allSelected;
   }
 
-  openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'career' | 'synthese' | 'competences' = 'save') {
-    if (this.isViewOnly) {
+  openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'validateN1' | 'approveN2' | 'career' | 'synthese' | 'competences' = 'save') {
+          // Permettre l'ouverture du modal pour validateN1 et approveN2 même en mode isViewOnly
+      if (this.isViewOnly && type !== 'validateN1' && type !== 'approveN2') {
       return;
     }
     this.confirmDialogType = type;
@@ -1267,6 +1594,9 @@ export class MyEiaComponent implements OnInit {
     if (type === 'validate') {
       modalRef.componentInstance.isLoading = this.isValidatingEvaluation;
     }
+    if (type === 'validateN1') {
+      modalRef.componentInstance.isLoading = this.isValidatingByN1;
+    }
     modalRef.componentInstance.confirmAction.subscribe(() => {
       this.onConfirmSave(modalRef);
     });
@@ -1293,6 +1623,16 @@ export class MyEiaComponent implements OnInit {
         this.isValidatingEvaluation = true;
         if (modalRef) modalRef.componentInstance.isLoading = true;
         this.validateEvaluation(modalRef);
+        break;
+      case 'validateN1':
+        this.isValidatingByN1 = true;
+        if (modalRef) modalRef.componentInstance.isLoading = true;
+        this.executeValidationByN1(modalRef);
+        break;
+      case 'approveN2':
+        this.isApprovingByN2 = true;
+        if (modalRef) modalRef.componentInstance.isLoading = true;
+        this.executeApprovalByN2(modalRef);
         break;
       case 'career':
         this.isSavingCareer = true;
@@ -1624,8 +1964,30 @@ export class MyEiaComponent implements OnInit {
     const typeSheet = this.currentTypeSheet || 'normal';
     const eiaNumber = this.getEiaNumber();
     if (eiaNumber) {
-      this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe(response => {
-        this.evaluation = this.mapEvaluationApiResponse(response.data);
+      console.log('MyEiaComponent: Rafraîchissement des données d\'évaluation pour récupérer le statut actuel');
+      this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
+        next: (response) => {
+          const newEvaluation = this.mapEvaluationApiResponse(response.data);
+          // Conserver les propriétés existantes mais mettre à jour le statut
+          this.evaluation = {
+            ...this.evaluation,
+            agent_evaluation_status: newEvaluation.agent_evaluation_status,
+            isSimulated: newEvaluation.isSimulated,
+            isSubmitted: newEvaluation.isSubmitted
+          };
+          console.log('MyEiaComponent: Données rafraîchies, nouveau statut:', this.evaluation.agent_evaluation_status);
+          
+          // Désactiver le mode acceptation si le statut est déjà "accepted"
+          if (this.evaluation.agent_evaluation_status === 'accepted') {
+            this.isAcceptanceMode = false;
+            console.log('MyEiaComponent: Mode acceptation désactivé après rafraîchissement');
+          }
+          
+          this.cdr.detectChanges();
+        },
+        error: (error) => {
+          console.error('MyEiaComponent: Erreur lors du rafraîchissement des données:', error);
+        }
       });
     }
   }
@@ -1971,6 +2333,13 @@ export class MyEiaComponent implements OnInit {
     // Cette méthode peut être utilisée pour gérer les changements d'état de la synthèse globale
   }
 
+  // Méthode pour écouter les changements de commentaire de l'agent
+  onAgentCommentChange(comment: string): void {
+    console.log('MyEiaComponent: Commentaire agent changé:', comment);
+    // Forcer la détection de changement pour mettre à jour l'état du bouton Accepter
+    this.cdr.detectChanges();
+  }
+
   // Méthodes pour le spinner de progression
   getProgressPercentage(): number {
     if (this.isSubmitButtonDisabled()) {
@@ -2026,5 +2395,23 @@ export class MyEiaComponent implements OnInit {
     
     // Une section est complète si au moins un indicateur a un score sélectionné
     return section.indicators.some((indicator: any) => indicator.selectedScore !== null);
+  }
+
+  // Méthode pour naviguer vers l'onglet Synthèse globale
+  private navigateToSyntheseGlobale(): void {
+    if (!this.evaluation?.categories) return;
+    
+    // Trouver l'index de l'onglet Synthèse globale
+    const syntheseIndex = this.evaluation.categories.findIndex((category: any) => 
+      category.title?.toLowerCase().includes('synthese globale')
+    );
+    
+    if (syntheseIndex !== -1) {
+      console.log('MyEiaComponent: Navigation vers Synthèse globale, index:', syntheseIndex);
+      this.selectedCategoryIndex = syntheseIndex;
+      this.selectedSectionIndex = 0; // Première section de la synthèse globale
+    } else {
+      console.warn('MyEiaComponent: Onglet Synthèse globale non trouvé');
+    }
   }
 }

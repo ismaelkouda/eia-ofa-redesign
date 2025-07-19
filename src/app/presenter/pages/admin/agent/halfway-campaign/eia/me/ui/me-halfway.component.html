@@ -1,36 +1,47 @@
 <div class="container-fluid">
-  <div class="card campaign-card">
-    <div class="card-header">
-      <div class="header-content">
-        <h2 class="campaign-title">Moi</h2>
+  @if (showEiaComponent) {
+    <!-- Mode acceptation : Afficher le composant MyEiaComponent -->
+    <app-my-eia 
+      [eiaNumber]="currentEiaNumber"
+      [typeSheet]="currentTypeSheet"
+      [isAcceptanceMode]="true"
+      (close)="onCloseEiaComponent()">
+    </app-my-eia>
+  } @else {
+    <!-- Mode normal : Afficher la table des évaluations -->
+    <div class="card campaign-card">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="campaign-title">Moi</h2>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- User Info Card -->
+        <app-user-info-card 
+          [user]="userInfo" 
+          [isLoading]="isLoadingUserInfo"
+          title="Informations utilisateur">
+        </app-user-info-card>
+
+        @if (isLoading) {
+          <div class="text-center my-4">
+            <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
+            <p class="mt-2">Chargement des évaluations...</p>
+          </div>
+        } @else {
+          <app-table
+            [columns]="columns"
+            [data]="evaluations"
+            [totalRecords]="evaluations.length"
+            [filterTerm]="searchTerm"
+            [paginationItems]="data"
+            (currentPageChange)="onCurrentPageChanged($event)"
+            [globalFilterFields]="globalFilterFields"
+            [pagination]="true"
+          ></app-table>
+        }
       </div>
     </div>
-
-    <div class="card-body">
-      <!-- User Info Card -->
-      <app-user-info-card 
-        [user]="userInfo" 
-        [isLoading]="isLoadingUserInfo"
-        title="Informations utilisateur">
-      </app-user-info-card>
-
-      @if (isLoading) {
-        <div class="text-center my-4">
-          <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
-          <p class="mt-2">Chargement des évaluations...</p>
-        </div>
-      } @else {
-        <app-table
-          [columns]="columns"
-          [data]="evaluations"
-          [totalRecords]="evaluations.length"
-          [filterTerm]="searchTerm"
-          [paginationItems]="data"
-          (currentPageChange)="onCurrentPageChanged($event)"
-          [globalFilterFields]="globalFilterFields"
-          [pagination]="true"
-        ></app-table>
-      }
-    </div>
-  </div>
+  }
 </div>

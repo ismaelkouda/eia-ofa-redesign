@@ -18,6 +18,7 @@ import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/a
 import { Subscription } from 'rxjs';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 
 @Component({
   selector: 'app-me-halfway',
@@ -42,6 +43,9 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   isLoading = false;
   userInfo: any = {};
   isLoadingUserInfo = false;
+  showEiaComponent = false; // Nouvelle propriété pour afficher MyEiaComponent
+  currentEiaNumber = ''; // eiaNumber pour MyEiaComponent
+  currentTypeSheet = 'normal'; // typeSheet pour MyEiaComponent
   columns: ColumnDefinition[] = [
     { field: 'campaignName', displayFields: ['campaign.name'], header: 'Campagne' },
     { field: 'year', displayFields: ['campaign.year'], header: 'Année' },
@@ -78,7 +82,8 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     private notificationService: NotificationService,
     private storageService: StorageService,
     @Inject(API_BASE_URL) private apiBaseUrl: string,
-    private router: Router
+    private router: Router,
+    private actionResolver: ActionResolverService
   ) {
     console.log('MeHalfwayEiaComponent constructor called');
     console.log('apiVariations service:', this.apiVariations);
@@ -91,6 +96,34 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   ngOnInit() {
     console.log('MeHalfwayEiaComponent ngOnInit called');
     
+    // Vérifier si on est en mode acceptation (URL contient /view/ et typeSheet=normal)
+    const urlParams = new URLSearchParams(window.location.search);
+    const typeSheetFromUrl = urlParams.get('typeSheet');
+    const currentUrl = this.router.url;
+    
+    console.log('MeHalfwayEiaComponent: currentUrl:', currentUrl);
+    console.log('MeHalfwayEiaComponent: typeSheetFromUrl:', typeSheetFromUrl);
+    console.log('MeHalfwayEiaComponent: currentUrl.includes("/view/"):', currentUrl.includes('/view/'));
+    console.log('MeHalfwayEiaComponent: typeSheetFromUrl === "normal":', typeSheetFromUrl === 'normal');
+    
+    if (currentUrl.includes('/view/') && typeSheetFromUrl === 'normal') {
+      // Mode acceptation : extraire l'eiaNumber de l'URL et afficher MyEiaComponent
+      const urlParts = currentUrl.split('/');
+      console.log('MeHalfwayEiaComponent: urlParts:', urlParts);
+      const eiaNumberIndex = urlParts.findIndex(part => part.includes('EIA-'));
+      console.log('MeHalfwayEiaComponent: eiaNumberIndex:', eiaNumberIndex);
+      
+      if (eiaNumberIndex !== -1) {
+        this.currentEiaNumber = urlParts[eiaNumberIndex];
+        this.currentTypeSheet = typeSheetFromUrl || 'normal';
+        this.showEiaComponent = true;
+        console.log('MeHalfwayEiaComponent: Mode acceptation détecté, eiaNumber:', this.currentEiaNumber);
+        console.log('MeHalfwayEiaComponent: showEiaComponent:', this.showEiaComponent);
+        return;
+      }
+    }
+    
+    console.log('MeHalfwayEiaComponent: Mode normal, affichage de la table');
     this.loadUserInfo();
     this.loadData();
     
@@ -157,6 +190,15 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
 
   onCloseEia() {
     // This method is no longer needed as the modal is removed
+  }
+
+  // Méthode pour fermer le composant MyEiaComponent et revenir à la table
+  onCloseEiaComponent(): void {
+    this.showEiaComponent = false;
+    this.currentEiaNumber = '';
+    this.currentTypeSheet = 'normal';
+    // Naviguer vers la route de base
+    this.router.navigate(['/halfway-campaign/eia/me']);
   }
 
   onSearch(term: string) {
@@ -248,17 +290,26 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     this.dataSubscription = this.apiVariations.getMyEia('halfway').subscribe({
       next: (response) => {
         console.log('HALFWAY: API response received:', response);
-        this.evaluations = response?.data?.map((evaluation: any) => ({
-          ...evaluation,
-          actions: [
+        this.evaluations = response?.data?.map((evaluation: any) => {
+          // Utiliser ActionResolverService pour déterminer les actions selon le statut
+          const actions = this.actionResolver.getActionsByStatutAndView(
+            evaluation, 
+            'me', 
+            'eia',
             {
-              tooltipLabel: 'Visualiser',
-              icon: 'pi pi-eye',
-              styleClass: 'btn btn-primary',
-              callback: () => this.onVoir(evaluation)
+              onViewEIA: (row: any) => this.onVoir(row),
+              onViewSelfEvaluation: (row: any) => this.onVoir(row),
+              onViewEvaluation: (row: any) => this.onVoir(row),
+              onViewSynthesis: (row: any) => this.onVoir(row),
+              openPlanification: (row: any) => this.onVoir(row)
             }
-          ]
-        })) || [];
+          );
+          
+          return {
+            ...evaluation,
+            actions: actions
+          };
+        }) || [];
         
         this.data.total = this.evaluations.length;
         this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;

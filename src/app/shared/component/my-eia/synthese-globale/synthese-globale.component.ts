@@ -16,7 +16,9 @@ export class SyntheseGlobaleComponent implements OnInit {
   @Input() evaluation: any;
   @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
   @Input() typeSheet: string = 'normal'; // Propriété pour déterminer le type de fiche
+  @Input() isAcceptanceMode: boolean = false; // Nouvelle propriété pour le mode acceptation
   @Output() submitButtonStateChange = new EventEmitter<boolean>();
+  @Output() agentCommentChange = new EventEmitter<string>();
   mode: 'agent-only' | 'all' = 'all';
   activeAccordion: string = 'n1';
   isLoadingSynthese = false;
@@ -32,6 +34,26 @@ export class SyntheseGlobaleComponent implements OnInit {
     if (isAgentOnly) {
       this.mode = 'agent-only';
       this.activeAccordion = 'agent';
+    }
+    
+    // En mode acceptation, ouvrir automatiquement l'accordion agent
+    if (this.isAcceptanceMode) {
+      this.activeAccordion = 'agent';
+      console.log('SyntheseGlobale: Mode acceptation détecté, ouverture de l\'accordion agent');
+    }
+    
+    // Pour N+2 avec statut "validated", ouvrir automatiquement l'accordion N+2
+    const userRole = this.getUserRole();
+    const status = this.evaluation?.agent_evaluation_status;
+    if (userRole === 'n2' && status === 'validated') {
+      this.activeAccordion = 'n2';
+      console.log('SyntheseGlobale: N+2 avec statut validated détecté, ouverture de l\'accordion n2');
+    }
+    
+    // Pour le statut "approved", ne pas ouvrir automatiquement d'accordion (mode consultation)
+    if (status === 'approved') {
+      this.activeAccordion = '';
+      console.log('SyntheseGlobale: Statut approved détecté, aucun accordion ouvert automatiquement');
     }
     
     // Détecter le mode auto-évaluation et ajuster le typeSheet si nécessaire
@@ -55,23 +77,31 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   // Méthode pour vérifier si une zone de commentaire doit être activée selon le rôle et statut
   isCommentZoneEnabled(zone: 'agent' | 'n1' | 'n2'): boolean {
-    if (this.isViewOnly) return false;
+    // En mode acceptation, seul le commentaire agent est activé
+    if (this.isAcceptanceMode) {
+      return zone === 'agent';
+    }
     
     const userRole = this.getUserRole();
     const status = this.evaluation?.agent_evaluation_status;
     
+    // Si le statut est "approved", aucune zone de commentaire n'est activée
+    if (status === 'approved') {
+      return false;
+    }
+    
     switch (zone) {
       case 'agent':
-        // Agent peut commenter si statut "completed" ou "accepted"
-        return userRole === 'me' && (status === 'completed' || status === 'accepted');
+        // Agent peut commenter seulement si statut "completed" (pas "accepted")
+        return userRole === 'me' && status === 'completed' && !this.isViewOnly;
       
       case 'n1':
         // N+1 peut commenter en mode normal ou si statut "accepted" ou "validated"
-        return userRole === 'n1' && (this.typeSheet === 'normal' || status === 'accepted' || status === 'validated');
+        return userRole === 'n1' && (this.typeSheet === 'normal' || status === 'accepted' || status === 'validated') && !this.isViewOnly;
       
       case 'n2':
-        // N+2 peut commenter si statut "validated" ou "approved"
-        return userRole === 'n2' && (status === 'validated' || status === 'approved');
+        // N+2 peut commenter si statut "validated" même en mode view-only
+        return userRole === 'n2' && status === 'validated';
       
       default:
         return false;
@@ -89,6 +119,8 @@ export class SyntheseGlobaleComponent implements OnInit {
           return 'Commentaire d\'acceptation de l\'évaluation...';
         } else if (status === 'accepted') {
           return 'Commentaire de consultation...';
+        } else if (status === 'approved') {
+          return 'Commentaire de consultation (lecture seule)...';
         }
         break;
       
@@ -99,6 +131,8 @@ export class SyntheseGlobaleComponent implements OnInit {
           return 'Commentaire de validation de l\'évaluation...';
         } else if (status === 'validated') {
           return 'Commentaire de consultation...';
+        } else if (status === 'approved') {
+          return 'Commentaire de consultation (lecture seule)...';
         }
         break;
       
@@ -106,7 +140,7 @@ export class SyntheseGlobaleComponent implements OnInit {
         if (status === 'validated') {
           return 'Commentaire d\'approbation de l\'évaluation...';
         } else if (status === 'approved') {
-          return 'Commentaire de consultation...';
+          return 'Commentaire de consultation (lecture seule)...';
         }
         break;
     }
@@ -188,15 +222,38 @@ export class SyntheseGlobaleComponent implements OnInit {
       this.syntheseData.data.submittedJustificationCommentEvaluation = '';
     }
   }
+
+  // Méthode pour notifier le changement de commentaire de l'agent
+  onAgentCommentChange() {
+    const agentComment = this.syntheseData?.data?.agent?.comment || '';
+    this.agentCommentChange.emit(agentComment);
+  }
   
   isTextareaDisabled(section: string): boolean {
-    // En mode visualisation, tout est désactivé
-    if (this.isViewOnly) {
-      return true;
+    // En mode acceptation, seul le commentaire agent est activé
+    if (this.isAcceptanceMode) {
+      return section !== 'agent';
     }
     
     // En mode simulated, tout est désactivé
     if (this.typeSheet === 'simulated') {
+      return true;
+    }
+    
+    // Si le statut est "approved", tout est désactivé
+    const status = this.evaluation?.agent_evaluation_status;
+    if (status === 'approved') {
+      return true;
+    }
+    
+    // Pour N+2 avec statut "validated", permettre la saisie même en mode view-only
+    const userRole = this.getUserRole();
+    if (userRole === 'n2' && status === 'validated' && section === 'n2') {
+      return false;
+    }
+    
+    // En mode visualisation, tout est désactivé sauf pour N+2 validé
+    if (this.isViewOnly) {
       return true;
     }
     
@@ -214,6 +271,12 @@ export class SyntheseGlobaleComponent implements OnInit {
     
     // En mode simulated, tout est désactivé
     if (this.typeSheet === 'simulated') {
+      return true;
+    }
+    
+    // Si le statut est "approved", tout est désactivé
+    const status = this.evaluation?.agent_evaluation_status;
+    if (status === 'approved') {
       return true;
     }
     
@@ -320,8 +383,25 @@ export class SyntheseGlobaleComponent implements OnInit {
       return true;
     }
     
+    // Si le statut est "approved", tout est désactivé
+    const status = this.evaluation?.agent_evaluation_status;
+    if (status === 'approved') {
+      return true;
+    }
+    
     // Si pas d'appréciation extrême, désactiver la zone
     return !this.isExtremeAppreciation();
+  }
+
+  // Méthode pour vérifier si le commentaire N+2 est rempli
+  isN2CommentFilled(): boolean {
+    if (this.getUserRole() !== 'n2') {
+      return true; // Si ce n'est pas N+2, on considère que c'est rempli
+    }
+    
+    // Vérifier si le commentaire N+2 existe et n'est pas vide
+    const n2Comment = this.syntheseData?.data?.nPlusTwo?.comment;
+    return n2Comment && n2Comment.trim().length > 0;
   }
 
   // Méthode pour récupérer l'eiaNumber de manière robuste

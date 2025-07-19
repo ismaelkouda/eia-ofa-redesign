@@ -29,6 +29,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
   evaluation: any = null;
   isLoading = false;
+  isAcceptanceMode = false; // Nouvelle propriété pour le mode acceptation
   private subscription: Subscription;
 
   constructor(
@@ -64,8 +65,12 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
     const eiaNumber = this.route.snapshot.params['eiaNumber'];
     const typeSheet = this.route.snapshot.queryParams['typeSheet'] || 'normal';
     
+    // Détecter le mode acceptation
+    this.isAcceptanceMode = typeSheet === 'normal' && this.getUserRole() === 'me';
+    
     console.log('EiaViewHalfwayComponent: Loading evaluation data for HALFWAY campaign');
     console.log('EiaViewHalfwayComponent: eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
+    console.log('EiaViewHalfwayComponent: isAcceptanceMode:', this.isAcceptanceMode);
     
     if (eiaNumber) {
       this.isLoading = true;
@@ -75,10 +80,18 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
         next: (response) => {
           console.log('EiaViewHalfwayComponent: API response received for HALFWAY campaign:', response);
           const mappedEvaluation = this.mapEvaluationApiResponse(response.data);
-          // Déterminer le mode selon le typeSheet
-          // Si typeSheet est 'normal' ou 'simulated', c'est un mode évaluation (pas en visualisation)
-          const isViewOnly = !this.isEvaluationMode();
-          mappedEvaluation.isViewOnly = isViewOnly;
+          
+          // En mode acceptation, forcer le mode visualisation
+          if (this.isAcceptanceMode) {
+            mappedEvaluation.isViewOnly = true;
+            console.log('EiaViewHalfwayComponent: Mode acceptation détecté, forçage du mode visualisation');
+          } else {
+            // Déterminer le mode selon le typeSheet
+            // Si typeSheet est 'normal' ou 'simulated', c'est un mode évaluation (pas en visualisation)
+            const isViewOnly = !this.isEvaluationMode();
+            mappedEvaluation.isViewOnly = isViewOnly;
+          }
+          
           mappedEvaluation.typeSheet = typeSheet;
           // S'assurer que l'eiaNumber de l'URL est bien inclus
           mappedEvaluation.eiaNumber = mappedEvaluation.eiaNumber || eiaNumber;
@@ -86,6 +99,13 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
             mappedEvaluation.campaign.eiaNumber = mappedEvaluation.campaign.eiaNumber || eiaNumber;
           }
           this.evaluation = mappedEvaluation;
+          
+          // En mode acceptation, ajouter un flag pour indiquer au composant MyEiaComponent
+          // qu'il doit naviguer vers la synthèse globale
+          if (this.isAcceptanceMode) {
+            mappedEvaluation.shouldNavigateToSynthese = true;
+            console.log('EiaViewHalfwayComponent: Flag shouldNavigateToSynthese ajouté');
+          }
           
           // Mettre à jour le titre selon le mode
           const isEvaluationMode = this.isEvaluationMode();
@@ -95,7 +115,7 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
           );
           
           this.isLoading = false;
-          console.log('EiaViewHalfwayComponent: Evaluation loaded successfully for HALFWAY campaign, isViewOnly:', isViewOnly);
+          console.log('EiaViewHalfwayComponent: Evaluation loaded successfully for HALFWAY campaign, isViewOnly:', mappedEvaluation.isViewOnly);
         },
         error: (error) => {
           console.error('EiaViewHalfwayComponent: Error loading evaluation for HALFWAY campaign:', error);
@@ -158,4 +178,18 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
       categories
     };
   }
+
+  // Méthode pour déterminer le rôle de l'utilisateur
+  private getUserRole(): 'n1' | 'n2' | 'me' | 'all-my-collaborators' | 'sir' {
+    const path = window.location.pathname;
+    if (path.includes('/employee/me')) return 'me';
+    if (path.includes('/employee/n1')) return 'n1';
+    if (path.includes('/employee/n2')) return 'n2';
+    if (path.includes('/api-variations/sir-objectives')) return 'sir';
+    if (path.includes('/employee/all-my-collaborators')) return 'all-my-collaborators';
+    if (path.includes('/eia/me')) return 'me';
+    return 'n1'; // fallback
+  }
+
+
 } 

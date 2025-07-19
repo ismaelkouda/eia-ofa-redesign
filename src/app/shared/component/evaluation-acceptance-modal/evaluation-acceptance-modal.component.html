@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h4 class="modal-title">
+  <h4 class="modal-title text-white">
     <i class="pi pi-star-fill text-warning"></i>
     Évaluation de l'entretien EIA
   </h4>
@@ -9,7 +9,7 @@
 <div class="modal-body">
   <div class="evaluation-info">
     <div class="employee-info">
-      <strong>Employé :</strong> {{ employeeName }}
+      <strong>Agent :</strong> {{ employeeName }}
     </div>
     <div class="eia-info">
       <strong>EIA :</strong> {{ eiaNumber }}
@@ -17,56 +17,46 @@
   </div>
 
   <div class="rating-section">
-    <h5>Évaluation de l'agent</h5>
+    <h5>Évaluation du déroulement de l'entretien</h5>
     <div class="stars-container">
       <div class="stars">
         @for (star of [1, 2, 3, 4, 5]; track star) {
           <i 
             class="pi pi-star-fill" 
-            [class]="getStarClass(star, agentRating)"
-            (click)="setAgentRating(star)"
+            [class]="getStarClass(star, evaluationRatingByAgent)"
+            (click)="setEvaluationRating(star)"
             title="{{ getRatingText(star) }}">
           </i>
         }
       </div>
       <div class="rating-text">
-        {{ getRatingText(agentRating) }}
+        {{ getRatingText(evaluationRatingByAgent) }}
       </div>
     </div>
   </div>
 
   <div class="rating-section">
-    <h5>Évaluation du manager</h5>
+    <h5>Évaluation de la plateforme digitale des EIA</h5>
     <div class="stars-container">
       <div class="stars">
         @for (star of [1, 2, 3, 4, 5]; track star) {
           <i 
             class="pi pi-star-fill" 
-            [class]="getStarClass(star, managerRating)"
-            (click)="setManagerRating(star)"
+            [class]="getStarClass(star, platformEvaluationRatingByAgent)"
+            (click)="setPlatformEvaluationRating(star)"
             title="{{ getRatingText(star) }}">
           </i>
         }
       </div>
       <div class="rating-text">
-        {{ getRatingText(managerRating) }}
+        {{ getRatingText(platformEvaluationRatingByAgent) }}
       </div>
     </div>
   </div>
 
-  <div class="comment-section">
-    <h5>Commentaire (optionnel)</h5>
-    <textarea 
-      class="form-control" 
-      rows="4" 
-      placeholder="Ajoutez un commentaire sur l'entretien..."
-      [(ngModel)]="comment">
-    </textarea>
-  </div>
-
-  <div class="validation-message" *ngIf="agentRating === 0 || managerRating === 0">
+  <div class="validation-message" *ngIf="evaluationRatingByAgent === 0 || platformEvaluationRatingByAgent === 0">
     <i class="pi pi-exclamation-triangle text-warning"></i>
-    Veuillez évaluer l'agent et le manager avant de continuer.
+    Veuillez évaluer le déroulement de l'entretien et la plateforme digitale avant de continuer.
   </div>
 </div>
 
@@ -82,7 +72,7 @@
     type="button" 
     class="btn btn-success" 
     (click)="submitEvaluation()"
-    [disabled]="agentRating === 0 || managerRating === 0 || isLoading">
+    [disabled]="evaluationRatingByAgent === 0 || platformEvaluationRatingByAgent === 0 || isLoading">
     <i class="pi" [ngClass]="isLoading ? 'pi-spin pi-spinner' : 'pi-check'"></i>
     {{ isLoading ? 'Traitement...' : 'Accepter l\'évaluation' }}
   </button>

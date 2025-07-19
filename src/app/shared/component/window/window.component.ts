@@ -20,6 +20,7 @@ import { ComponentWrapperComponent } from './component-wrapper.component';
 import { MyInformationComponent } from '@pages/admin/databook/my-information/my-information.component';
 import { MyCareerComponent } from '@pages/admin/databook/my-career/my-career.component';
 import { MyCoursesComponent } from '@pages/admin/databook/my-courses/my-courses.component';
+import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
 
 export interface WindowConfig {
   id: string;
@@ -290,6 +291,7 @@ export class WindowComponent implements OnInit, OnDestroy {
     // EIA Mi-Parcours
     '/halfway-campaign/eia/auto-evaluation': AutoEvaluationEiaComponent,
     '/halfway-campaign/eia/me': MeHalfwayEiaComponent,
+    '/halfway-campaign/eia/me/view': MyEiaComponent, // Ajout de la route manquante
     '/halfway-campaign/eia/employee/n1': EmployeeHalfwayEiaComponent,
     '/halfway-campaign/eia/employee/n2': EmployeeHalfwayEiaComponent,
     '/halfway-campaign/eia/employee/all-my-collaborators': EmployeeHalfwayEiaComponent,
@@ -304,6 +306,7 @@ export class WindowComponent implements OnInit, OnDestroy {
     // EIA Finale
     '/final-campaign/eia/auto-evaluation': AutoEvaluationEiaFinalComponent,
     '/final-campaign/eia/me': MeFinalEiaComponent,
+    '/final-campaign/eia/me/view': MyEiaComponent, // Ajout de la route manquante
     '/final-campaign/eia/employee/n1': EmployeeFinalEiaComponent,
     '/final-campaign/eia/employee/n2': EmployeeFinalEiaComponent,
     '/final-campaign/eia/employee/all-my-collaborators': EmployeeFinalEiaComponent,
@@ -353,6 +356,7 @@ export class WindowComponent implements OnInit, OnDestroy {
       // EIA Mi-Parcours
       '/halfway-campaign/eia/auto-evaluation': 'fas fa-clipboard-check',
       '/halfway-campaign/eia/me': 'fas fa-user',
+      '/halfway-campaign/eia/me/view': 'fas fa-eye', // Ajout de l'icône pour MyEiaComponent
       '/halfway-campaign/eia/employee/n1': 'fas fa-users',
       '/halfway-campaign/eia/employee/n2': 'fas fa-users',
       '/halfway-campaign/eia/employee/all-my-collaborators': 'fas fa-network-wired',
@@ -367,6 +371,7 @@ export class WindowComponent implements OnInit, OnDestroy {
       // EIA Finale
       '/final-campaign/eia/auto-evaluation': 'fas fa-clipboard-check',
       '/final-campaign/eia/me': 'fas fa-user',
+      '/final-campaign/eia/me/view': 'fas fa-eye', // Ajout de l'icône pour MyEiaComponent
       '/final-campaign/eia/employee/n1': 'fas fa-users',
       '/final-campaign/eia/employee/n2': 'fas fa-users',
       '/final-campaign/eia/employee/all-my-collaborators': 'fas fa-network-wired',

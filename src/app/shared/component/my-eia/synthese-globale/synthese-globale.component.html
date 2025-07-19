@@ -148,7 +148,8 @@
                 class="custom-textarea mb-2" 
                 [(ngModel)]="syntheseData.data.agent.comment" 
                 [disabled]="!isCommentZoneEnabled('agent')"
-                [placeholder]="getCommentPlaceholder('agent')">
+                [placeholder]="getCommentPlaceholder('agent')"
+                (input)="onAgentCommentChange()">
               </textarea>
               <div class="row">
                 <div class="col-md-6">
