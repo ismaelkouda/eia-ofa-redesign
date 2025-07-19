@@ -391,4 +391,14 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     }
     return this.http.get<any>(url);
   }
+
+  getMyStructureCollaborators(page: number = 1): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_MY_STRUCTURE_COLLABORATORS}?page=${page}`;
+    return this.http.get<any>(url);
+  }
+
+  hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.HIERARCHICAL_ATTACHMENT}`;
+    return this.http.post<any>(url, payload);
+  }
 }

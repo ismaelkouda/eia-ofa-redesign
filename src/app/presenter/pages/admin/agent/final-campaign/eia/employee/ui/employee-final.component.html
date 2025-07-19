@@ -97,6 +97,14 @@
         (close)="closeCalendarModal()" 
       /> 
 
+      <app-reassignment-modal
+        [visible]="showReassignmentModal"
+        [eiaNumber]="selectedEiaNumberForReassignment"
+        (visibleChange)="showReassignmentModal = $event"
+        (submit)="onReassignmentSubmit($event)"
+        (close)="closeReassignmentModal()"
+      />
+
     </div>
   </div>
 </div> 

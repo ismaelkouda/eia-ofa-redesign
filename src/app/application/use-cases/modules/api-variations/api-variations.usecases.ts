@@ -196,4 +196,12 @@ export class ApiVariationsUseCases {
   getApiAllCollaborators(page: number, filters?: any): Observable<any> {
     return this.apiVariationRepo.getApiAllCollaborators(page, filters);
   }
+
+  getMyStructureCollaborators(page: number): Observable<any> {
+    return this.apiVariationRepo.getMyStructureCollaborators(page);
+  }
+
+  hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
+    return this.apiVariationRepo.hierarchicalAttachment(payload);
+  }
 }

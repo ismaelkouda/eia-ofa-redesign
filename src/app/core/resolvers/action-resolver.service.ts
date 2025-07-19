@@ -246,7 +246,8 @@ export class ActionResolverService {
             callback: () => context?.openPlanification?.(row),
           });
         } else if (currentView === 'all-my-collaborators') {
-          // Vue all-my-collaborators : Aucune action pour initialized
+          // Vue all-my-collaborators : Bouton de réaffectation pour tous les statuts
+          this.addReassignmentAction(actions, row, context, baseClassValue);
         }
         // N+2 : Aucune action pour initialized
         break;
@@ -383,6 +384,8 @@ export class ActionResolverService {
               }
             },
           });
+          
+          this.addReassignmentAction(actions, row, context, baseClassValue);
         }
         // N+2 : Aucune action pour submitted
         break;
@@ -461,6 +464,8 @@ export class ActionResolverService {
               }
             },
           });
+          
+          this.addReassignmentAction(actions, row, context, baseClassValue);
         }
         break;
       case 'accepted':
@@ -554,6 +559,8 @@ export class ActionResolverService {
               }
             },
           });
+          
+          this.addReassignmentAction(actions, row, context, baseClassValue);
         }
         break;
       case 'validated':
@@ -665,6 +672,8 @@ export class ActionResolverService {
               }
             },
           });
+          
+          this.addReassignmentAction(actions, row, context, baseClassValue);
         }
         break;
       case 'approved':
@@ -776,6 +785,8 @@ export class ActionResolverService {
               }
             },
           });
+          
+          this.addReassignmentAction(actions, row, context, baseClassValue);
         }
         break;
     }
@@ -1015,5 +1026,24 @@ export class ActionResolverService {
   private isFinalCampaignContext(): boolean {
     const path = window.location.pathname;
     return path.includes('/final-campaign/eia/');
+  }
+
+  private addReassignmentAction(actions: TableActionButton[], row: any, context: any, baseClassValue: string): void {
+    if (this.getUserRole() === 'all-my-collaborators') {
+      actions.push({
+        label: '',
+        icon: 'pi pi-users',
+        tooltipLabel: 'Réaffecter',
+        styleClass: `p-button-info ${baseClassValue}`,
+        callback: () => {
+          const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+          if (eiaNumber) {
+            context?.openReassignmentModal?.(eiaNumber);
+          } else {
+            console.error('ActionResolver - Réaffecter - Aucun eiaNumber trouvé dans la ligne:', row);
+          }
+        },
+      });
+    }
   }
 }

@@ -24,6 +24,7 @@ import { FilterDataService } from '@shared/services/filter-data.service';
 import { CampaignSettingsUseCases } from '@application/use-cases/modules/campaign-settings/campaign-settings.usecases';
 import { CAMPAIGN_SETTINGS_REPOSITORY } from '@core/tokens/modules/campaign-settings/campaign-settings-repository.token';
 import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campaign-settings/campaign-settings.repository.impl';
+import { ReassignmentModalComponent } from '@shared/component/reassignment-modal/reassignment-modal.component';
 
 @Component({
   selector: 'app-employee-final-eia',
@@ -38,6 +39,7 @@ import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campa
     CalendarModalComponent,
     StatisticsCardsComponent,
     MyEiaComponent,
+    ReassignmentModalComponent,
   ],
   providers: [
     ApiVariationsUseCases,
@@ -91,6 +93,8 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   isLoadingStatistics = true;
   isLoadingFilters = true;
   selectedEvaluation: any = null;
+  showReassignmentModal = false;
+  selectedEiaNumberForReassignment = '';
 
   constructor(
     private title: Title,
@@ -403,6 +407,36 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   private initColumns(): ColumnDefinition[] {
+    if (this.type === 'all-my-collaborators') {
+      return [
+        { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
+        { field: 'fullName', header: 'Nom & Prénoms' },
+        { field: 'positionString', header: 'Poste', width: '300' },
+        { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Structure' },
+        { 
+          field: 'nPlusOne', 
+          header: 'N+1', 
+          centerAlign: true,
+          width: '200',
+          formatter: (value: any) => {
+            if (!value) return '-';
+            return `${value.firstName} ${value.lastName}`;
+          }
+        },
+        { 
+          field: 'nPlusTwo', 
+          header: 'N+2', 
+          centerAlign: true,
+          width: '200',
+          formatter: (value: any) => {
+            if (!value) return '-';
+            return `${value.firstName} ${value.lastName}`;
+          }
+        },
+        { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
+      ];
+    }
+
     return [
       { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
       { field: 'fullName', header: 'Nom & Prénoms' },
@@ -501,6 +535,22 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
 
   closeCalendarModal() {
     this.showCalendarModal = false;
+  }
+
+  openReassignmentModal(eiaNumber: string) {
+    this.selectedEiaNumberForReassignment = eiaNumber;
+    this.showReassignmentModal = true;
+  }
+
+  closeReassignmentModal() {
+    this.showReassignmentModal = false;
+    this.selectedEiaNumberForReassignment = '';
+  }
+
+  onReassignmentSubmit(payload: any) {
+    console.log('Reassignment submitted:', payload);
+    // Recharger les données après réaffectation
+    this.loadObjectivesByCategory();
   }
 
   onActionTriggered(action: string | { action: string, row?: any }) {

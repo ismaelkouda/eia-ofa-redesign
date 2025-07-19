@@ -37,4 +37,8 @@ export class NotificationService {
   error(message: string): void {
     this.notyf.error(message);
   }
+
+  warning(message: string): void {
+    this.notyf.error(message); // Utiliser error pour les warnings car Notyf n'a pas de type warning par défaut
+  }
 }

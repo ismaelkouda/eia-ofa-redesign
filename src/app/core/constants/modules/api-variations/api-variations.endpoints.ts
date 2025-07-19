@@ -48,5 +48,9 @@ export const ApiVariationsEndpoints = {
   // API Campaign Endpoints (Halfway & Final)
   GET_API_N1: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-n1',
   GET_API_N2: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-n2',
-  GET_API_ALL_COLLABORATORS: 'goal-setting/v1.0/ipa-evaluations/collaborators'
+  GET_API_ALL_COLLABORATORS: 'goal-setting/v1.0/ipa-evaluations/collaborators',
+  
+  // Reassignment Endpoints
+  GET_MY_STRUCTURE_COLLABORATORS: 'evaluations/v1.0/collaborators/my-structure-collaborators',
+  HIERARCHICAL_ATTACHMENT: 'evaluations/v1.0/collaborators/hierarchical-attachment'
 };
