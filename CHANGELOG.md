@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.113](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.112...dev.0.0.113) (2025-07-19)
+
+
+### Features
+
+* add reassignment modal and N+1/N+2 columns for EIA all-my-collaborators view ([5325cba](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5325cba0f65d335b5fc6074d7fa62c425da74c51))
+
 ### [0.0.112](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.111...dev.0.0.112) (2025-07-19)
 
 
