@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.114](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.113...dev.0.0.114) (2025-07-21)
+
+
+### Bug Fixes
+
+* correct "Planifier" action for "me" view and replace "Structure" with "Entité" ([16b4c65](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/16b4c65d7402c0844a7baec8bcafa7c058046755))
+
 ### [0.0.113](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.112...dev.0.0.113) (2025-07-19)
 
 
