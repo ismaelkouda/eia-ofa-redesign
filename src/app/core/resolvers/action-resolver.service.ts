@@ -255,34 +255,12 @@ export class ActionResolverService {
       case 'submitted':
       case Status.SOUMIS:
         if (currentView === 'me') {
-          // Agent : Vérifier la date de planification
-          const isPlanned = row.isPlanned;
-          const planForDate = row.planForDate;
-          const now = new Date();
-          let planDateReached = false;
-          if (isPlanned && planForDate) {
-            const planDate = new Date(planForDate.replace(' ', 'T'));
-            planDateReached = planDate <= now;
-          }
-          
-          if (isPlanned && planDateReached) {
-            // Date atteinte : Voir la fiche
-            actions.push({
-              label: '',
-              icon: 'pi pi-eye',
-              tooltipLabel: 'Voir',
-              styleClass: `p-button-info ${baseClassValue}`,
-              callback: () => context?.onViewEIA?.(row),
-            });
-          }
-          
-          // Toujours possible de planifier une nouvelle date
           actions.push({
             label: '',
-            icon: 'pi pi-calendar',
-            tooltipLabel: 'Planifier',
-            styleClass: `p-button-warning ${baseClassValue}`,
-            callback: () => context?.openPlanification?.(row),
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Voir',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => context?.onViewEIA?.(row),
           });
         } else if (currentView === 'n1') {
           // N+1 : Vérifier la date de planification

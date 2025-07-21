@@ -175,9 +175,9 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   private updateFilterData(): void {
-    // Mettre à jour les données de structure
+    // Mettre à jour les données d'entité
     this.filterDataService.getStructureOptions().subscribe(structures => {
-      const structureFilter = this.filterItems.find(item => item.labelText === 'Structure');
+      const structureFilter = this.filterItems.find(item => item.labelText === 'Entité');
       if (structureFilter) {
         structureFilter.data = structures;
       }
@@ -216,7 +216,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     const currentPage = this.data.currentPage || 1;
 
     // Récupérer les valeurs des filtres
-    const structureFilter = this.filterItems.find(item => item.labelText === 'Structure');
+    const structureFilter = this.filterItems.find(item => item.labelText === 'Entité');
     const classificationFilter = this.filterItems.find(item => item.labelText === 'Classification');
     const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
     const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
@@ -367,7 +367,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       {
         col: 2,
         type: 'dropdown' as const,
-        labelText: 'Structure',
+        labelText: 'Entité',
         placeholder: 'Sélectionner',
         data: [],
         value: null,
@@ -410,7 +410,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
         { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
         { field: 'fullName', header: 'Nom & Prénoms' },
         { field: 'positionString', header: 'Poste', width: '300' },
-        { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Structure' },
+        { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
         { 
           field: 'nPlusOne', 
           header: 'N+1', 
@@ -439,7 +439,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
       { field: 'fullName', header: 'Nom & Prénoms' },
       { field: 'positionString', header: 'Poste', width: '300' },
-      { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Structure' },
+      { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
     ];
   }

@@ -681,22 +681,33 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
 
   selectCategory(index: number) {
-    this.selectedCategoryIndex = index;
-    this.selectedSectionIndex = 0;
+    // L'index passé correspond à l'index dans la liste filtrée
+    // Nous devons trouver l'index correspondant dans la liste originale
+    const filteredCategories = this.getFilteredCategories();
+    const selectedCategory = filteredCategories[index];
     
-    // Réinitialiser l'index de section si la nouvelle catégorie n'a pas de sections
-    const category = this.evaluation?.categories?.[index];
-    if (!category?.sections || category.sections.length === 0) {
+    if (selectedCategory) {
+      // Trouver l'index de cette catégorie dans la liste originale
+      const originalIndex = this.evaluation?.categories?.findIndex((cat: any) => cat.title === selectedCategory.title) || 0;
+      this.selectedCategoryIndex = originalIndex;
       this.selectedSectionIndex = 0;
-    }
+      
+      console.log('MyEiaComponent: selectCategory - filteredIndex:', index, 'originalIndex:', originalIndex, 'category:', selectedCategory.title);
+      
+      // Réinitialiser l'index de section si la nouvelle catégorie n'a pas de sections
+      const category = this.evaluation?.categories?.[originalIndex];
+      if (!category?.sections || category.sections.length === 0) {
+        this.selectedSectionIndex = 0;
+      }
 
-    // Charger automatiquement les données de carrière si on sélectionne la catégorie CARRIERES
-    if (category?.title === 'CARRIERES') {
-      this.loadCareerData();
-    }
-    // Charger automatiquement les données de compétences si on sélectionne la catégorie COMPETENCES REQUISES
-    if (category?.title === 'COMPETENCES REQUISES') {
-      this.loadCompetencesData();
+      // Charger automatiquement les données de carrière si on sélectionne la catégorie CARRIERES
+      if (category?.title === 'CARRIERES') {
+        this.loadCareerData();
+      }
+      // Charger automatiquement les données de compétences si on sélectionne la catégorie COMPETENCES REQUISES
+      if (category?.title === 'COMPETENCES REQUISES') {
+        this.loadCompetencesData();
+      }
     }
   }
 
@@ -1493,6 +1504,49 @@ export class MyEiaComponent implements OnInit, OnChanges {
     return 'Accepter l\'évaluation';
   }
 
+  // Méthode pour filtrer les catégories selon le rôle de l'utilisateur
+  getFilteredCategories(): any[] {
+    if (!this.evaluation?.categories) {
+      return [];
+    }
+
+    const userRole = this.getUserRole();
+    
+    // Pour les N+1, masquer l'onglet CARRIERES SAUF en mode auto-évaluation
+    if (userRole === 'n1' && !this.isAutoEvaluation) {
+      const filteredCategories = this.evaluation.categories.filter((category: any) => 
+        category.title !== 'CARRIERES'
+      );
+      
+      // Si l'onglet sélectionné est CARRIERES et qu'il est masqué, rediriger vers le premier onglet disponible
+      const selectedCategory = this.evaluation?.categories?.[this.selectedCategoryIndex];
+      if (selectedCategory?.title === 'CARRIERES' && filteredCategories.length > 0) {
+        this.selectedCategoryIndex = 0;
+        this.selectedSectionIndex = 0;
+        console.log('MyEiaComponent: Onglet CARRIERES masqué pour N+1 (hors auto-évaluation), redirection vers le premier onglet');
+      }
+      
+      console.log('MyEiaComponent: getFilteredCategories - N+1 hors auto-évaluation, onglet CARRIERES masqué');
+      return filteredCategories;
+    }
+    
+    // Pour tous les autres rôles ou en mode auto-évaluation, afficher toutes les catégories
+    console.log('MyEiaComponent: getFilteredCategories - Toutes les catégories affichées (rôle:', userRole, ', auto-évaluation:', this.isAutoEvaluation, ')');
+    return this.evaluation.categories;
+  }
+
+  // Méthode pour obtenir l'index filtré correspondant à l'index sélectionné
+  getFilteredCategoryIndex(originalIndex: number): number {
+    const filteredCategories = this.getFilteredCategories();
+    const selectedCategory = this.evaluation?.categories?.[originalIndex];
+    
+    if (selectedCategory) {
+      return filteredCategories.findIndex((cat: any) => cat.title === selectedCategory.title);
+    }
+    
+    return 0;
+  }
+
   // Méthode pour récupérer l'eiaNumber de manière robuste
   private getEiaNumber(): string {
     // En mode auto-évaluation, prioriser l'utilisateur connecté
@@ -1538,8 +1592,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
       const urlParts = this.router.url.split('/');
       const eiaNumberIndex = urlParts.findIndex(part => part.includes('EIA-'));
       if (eiaNumberIndex !== -1) {
-        eiaNumber = urlParts[eiaNumberIndex];
-        console.log('getEiaNumber() - Récupéré depuis l\'URL:', eiaNumber);
+        // Extraire l'eiaNumber en supprimant les paramètres de requête
+        let urlPart = urlParts[eiaNumberIndex];
+        // Supprimer les paramètres de requête s'ils existent
+        if (urlPart.includes('?')) {
+          urlPart = urlPart.split('?')[0];
+        }
+        eiaNumber = urlPart;
+        console.log('getEiaNumber() - Récupéré depuis l\'URL (nettoyé):', eiaNumber);
       }
     }
     

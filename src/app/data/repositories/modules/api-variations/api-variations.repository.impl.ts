@@ -289,8 +289,10 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   getEvaluationSheet(eiaNumber: string, typeSheet: string): Observable<any> {
+    // Encoder l'eiaNumber pour éviter les problèmes avec les caractères spéciaux
+    const encodedEiaNumber = encodeURIComponent(eiaNumber);
     const url = ApiVariationsEndpoints.GET_EVALUATION_SHEET
-      .replace('{employeeId}', eiaNumber)
+      .replace('{employeeId}', encodedEiaNumber)
       .replace('{typeSheet}', typeSheet);
     
     // Détecter le type de campagne basé sur l'eiaNumber
@@ -301,8 +303,10 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   getEvaluationSheetByType(eiaNumber: string, typeSheet: string): Observable<any> {
+    // Encoder l'eiaNumber pour éviter les problèmes avec les caractères spéciaux
+    const encodedEiaNumber = encodeURIComponent(eiaNumber);
     const url = ApiVariationsEndpoints.GET_EVALUATION_SHEET_BY_TYPE
-      .replace('{employeeId}', eiaNumber)
+      .replace('{employeeId}', encodedEiaNumber)
       .replace('{typeSheet}', typeSheet);
     
     // Détecter le type de campagne basé sur l'eiaNumber
@@ -313,9 +317,12 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any> {
+    // Encoder l'eiaNumber pour éviter les problèmes avec les caractères spéciaux
+    const encodedEiaNumber = encodeURIComponent(eiaNumber);
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GLOBAL_SYNTHESE
-      .replace('{employeeId}', eiaNumber)
+      .replace('{employeeId}', encodedEiaNumber)
       .replace('{typeSheet}', typeSheet)}`;
+    console.log('ApiVariationsRepositoryImpl - getGlobalSynthese - URL:', url);
     return this.http.get<any>(url);
   }
 
@@ -340,8 +347,10 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   scheduleEIA(eiaNumber: string, planForDate: string): Observable<any> {
+    // Encoder l'eiaNumber pour éviter les problèmes avec les caractères spéciaux
+    const encodedEiaNumber = encodeURIComponent(eiaNumber);
     return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.SCHEDULE_EIA}`, {
-      eiaNumber,
+      eiaNumber: encodedEiaNumber,
       planForDate
     });
   }

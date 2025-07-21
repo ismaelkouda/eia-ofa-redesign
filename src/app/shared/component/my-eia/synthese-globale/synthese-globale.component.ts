@@ -165,10 +165,13 @@ export class SyntheseGlobaleComponent implements OnInit {
     }
     
     console.log('SyntheseGlobale - loadGlobalSynthese - eiaNumber:', eiaNumber, 'evaluation:', this.evaluation);
+    console.log('SyntheseGlobale - loadGlobalSynthese - typeSheet:', this.typeSheet);
     
     // Utiliser le typeSheet passé en input ou 'submitted' par défaut
     const typeSheet = this.typeSheet || 'submitted';
+    console.log('SyntheseGlobale - loadGlobalSynthese - typeSheet final:', typeSheet);
     if (eiaNumber) {
+      console.log('SyntheseGlobale - loadGlobalSynthese - Appel API avec eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
       this.apiVariationsUseCases.getGlobalSynthese(eiaNumber, typeSheet).subscribe({
         next: (data) => {
           this.syntheseData = data;
@@ -436,8 +439,14 @@ export class SyntheseGlobaleComponent implements OnInit {
       const urlParts = this.router.url.split('/');
       const eiaNumberIndex = urlParts.findIndex(part => part.includes('EIA-'));
       if (eiaNumberIndex !== -1) {
-        eiaNumber = urlParts[eiaNumberIndex];
-        console.log('SyntheseGlobale - getEiaNumber() - Récupéré depuis l\'URL:', eiaNumber);
+        // Extraire l'eiaNumber en supprimant les paramètres de requête
+        let urlPart = urlParts[eiaNumberIndex];
+        // Supprimer les paramètres de requête s'ils existent
+        if (urlPart.includes('?')) {
+          urlPart = urlPart.split('?')[0];
+        }
+        eiaNumber = urlPart;
+        console.log('SyntheseGlobale - getEiaNumber() - Récupéré depuis l\'URL (nettoyé):', eiaNumber);
       }
     }
     

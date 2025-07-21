@@ -7,6 +7,7 @@ import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
 import { UserInfoCardComponent } from 'src/app/shared/component/user-info-card/user-info-card.component';
+import { PlanificationModalComponent } from '@components/table/planification-modal/planification-modal.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
@@ -28,7 +29,8 @@ import { ActionResolverService } from '@core/resolvers/action-resolver.service';
     TranslateModule, 
     TableComponent, 
     MyEiaComponent,
-    UserInfoCardComponent
+    UserInfoCardComponent,
+    PlanificationModalComponent
   ],
   providers: [
     ApiVariationsUseCases,

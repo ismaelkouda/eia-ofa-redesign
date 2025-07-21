@@ -216,8 +216,8 @@
       <!-- Onglets catégories -->
       <div class="category-tabs-with-reset">
         <div class="category-tabs">
-          @for (category of evaluation?.categories || []; track category.title) {
-            <button (click)="selectCategory($index)" [class.active]="selectedCategoryIndex === $index">
+          @for (category of getFilteredCategories(); track category.title; let categoryIndex = $index) {
+            <button (click)="selectCategory(categoryIndex)" [class.active]="getFilteredCategoryIndex(selectedCategoryIndex) === categoryIndex">
               {{ category.title }}         
             </button>
           }
