@@ -332,15 +332,22 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   getAppreciation(): string {
     try {
+      // D'abord essayer d'utiliser les données de l'évaluation principale
+      if (this.evaluation?.globalAppreciation) {
+        return this.evaluation.globalAppreciation;
+      }
+      
+      // Sinon utiliser les données de la synthèse
       const resultData = this.syntheseData?.data?.result;
       
       if (resultData && resultData.appreciation) {
         return resultData.appreciation;
       }
-      return 'Non évalué';
+      
+      return 'Pas évalué';
     } catch (error) {
-      console.error('Erreur lors de la récupération de result.appreciation:', error);
-      return 'Non évalué';
+      console.error('Erreur lors de la récupération de l\'appréciation:', error);
+      return 'Pas évalué';
     }
   }
 

@@ -170,6 +170,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
     console.log('MyEiaComponent: ngOnChanges called', changes);
     if (changes['evaluation'] || changes['isAcceptanceMode']) {
       console.log('MyEiaComponent: Evaluation or isAcceptanceMode changed');
+      console.log('MyEiaComponent: this.evaluation structure:', this.evaluation);
+      console.log('MyEiaComponent: this.evaluation.workbooks:', this.evaluation?.workbooks);
       
       // Récupérer le statut depuis l'URL si l'évaluation change
       if (changes['evaluation'] && this.evaluation) {
@@ -215,6 +217,12 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.isAcceptanceMode = false;
       console.log('MyEiaComponent: Mode acceptation désactivé car statut déjà accepted ou approved (ngOnChanges)');
     }
+      
+      // Mettre à jour les propriétés de l'évaluation si nécessaire
+      if (changes['evaluation'] && this.evaluation) {
+        // S'assurer que les propriétés isSimulated et isSubmitted sont correctes
+        this.determineTypeSheetProperties();
+      }
       
       this.cdr.detectChanges();
     }
@@ -318,18 +326,21 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.currentTypeSheet = 'submitted';
       
       if (this.userEiaNumber) {
-        this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
-          next: (response: any) => {
-            this.evaluation = this.mapEvaluationApiResponse(response.data);
-            
-            // Charger les données de compétences et carrière après avoir reçu l'évaluation
-            this.loadCompetencesData();
-            this.loadCareerData();
-          },
-          error: (error: any) => {
-            console.error('MyEiaComponent: Erreur lors du chargement auto-évaluation:', error);
-          }
-        });
+                    this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
+              next: (response: any) => {
+                this.evaluation = this.mapEvaluationApiResponse(response.data);
+                
+                // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
+                this.refreshEvaluationData();
+                
+                // Charger les données de compétences et carrière après avoir reçu l'évaluation
+                this.loadCompetencesData();
+                this.loadCareerData();
+              },
+              error: (error: any) => {
+                console.error('MyEiaComponent: Erreur lors du chargement auto-évaluation:', error);
+              }
+            });
       } else {
         console.error('MyEiaComponent: Aucun eiaNumber trouvé pour l\'auto-évaluation');
       }
@@ -385,6 +396,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
                 
                 this.saveTypeSheetProperties();
                 
+                // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
+                this.refreshEvaluationData();
+                
                 // Debug: Afficher les valeurs de l'évaluation
                 console.log('MyEiaComponent: DEBUG - evaluation.agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
                 console.log('MyEiaComponent: DEBUG - isAcceptanceMode:', this.isAcceptanceMode);
@@ -426,6 +440,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
             console.log('MyEiaComponent: Données chargées automatiquement:', response);
             this.evaluation = this.mapEvaluationApiResponse(response.data);
             this.determineTypeSheetProperties();
+            
+            // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
+            this.refreshEvaluationData();
             
             // Debug: Afficher les valeurs de l'évaluation
             console.log('MyEiaComponent: DEBUG - evaluation.agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
@@ -640,23 +657,50 @@ export class MyEiaComponent implements OnInit, OnChanges {
     console.log('API Data received:', apiData);
     const categories = (apiData.workbooks || []).map((workbook: any) => {
       console.log('Processing workbook:', workbook.title, workbook);
-      return {
+      
+      // Mapper les sections d'abord
+      const sections = (workbook.sheets || []).map((sheet: any) => ({
+        sheetId: sheet.sheetId,
+        title: sheet.title,
+        section_result: sheet.result?.note,
+        section_max_score: sheet.result?.nbre ? sheet.result?.nbre * 150 : undefined,
+        appreciation: sheet.appreciation,
+        indicators: (sheet.indicators || []).map((indicator: any) => ({
+          ...indicator,
+          selectedScore: indicator.selectedScore ? parseFloat(indicator.selectedScore) : null
+        }))
+      }));
+      
+      // Calculer l'appréciation de la catégorie basée sur les scores des sections
+      let categoryAppreciation = null;
+      if (sections.length > 0) {
+        const totalScore = sections.reduce((sum: number, section: any) => {
+          return sum + (parseFloat(section.section_result) || 0);
+        }, 0);
+        const totalMaxScore = sections.reduce((sum: number, section: any) => {
+          return sum + (section.section_max_score || 0);
+        }, 0);
+        
+        if (totalMaxScore > 0) {
+          const averageScore = totalScore / totalMaxScore;
+          categoryAppreciation = this.calculateAppreciationFromScore(averageScore);
+        }
+      }
+      
+      const mappedCategory = {
         title: workbook.title,
         category_result: workbook.workbookResult?.note,
         category_max_score: workbook.workbookMaxScore,
-        appreciation: workbook.workbookResult?.appreciation || workbook.workbookAppreciation,
-        sections: (workbook.sheets || []).map((sheet: any) => ({
-          sheetId: sheet.sheetId,
-          title: sheet.title,
-          section_result: sheet.result?.note,
-          section_max_score: sheet.result?.nbre ? sheet.result?.nbre * 150 : undefined,
-          appreciation: sheet.appreciation,
-          indicators: (sheet.indicators || []).map((indicator: any) => ({
-            ...indicator,
-            selectedScore: indicator.selectedScore ? parseFloat(indicator.selectedScore) : null
-          }))
-        }))
+        appreciation: categoryAppreciation,
+        workbookResult: workbook.workbookResult, // Ajouter workbookResult
+        sections: sections
       };
+      
+      console.log('mapEvaluationApiResponse - workbook.title:', workbook.title);
+      console.log('mapEvaluationApiResponse - workbook.workbookResult:', workbook.workbookResult);
+      console.log('mapEvaluationApiResponse - mappedCategory.workbookResult:', mappedCategory.workbookResult);
+      
+      return mappedCategory;
     });
     console.log('Mapped categories:', categories);
     
@@ -673,9 +717,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
       // Récupérer les propriétés isSimulated et isSubmitted depuis l'API
       isSimulated: apiData.isSimulated || false,
       isSubmitted: apiData.isSubmitted || false,
+      workbooks: apiData.workbooks, // Ajouter workbooks
       categories
     };
     console.log('Mapped evaluation data with isSimulated:', mappedData.isSimulated, 'isSubmitted:', mappedData.isSubmitted, 'agent_evaluation_status:', mappedData.agent_evaluation_status);
+    console.log('Mapped evaluation: ', mappedData);
     return mappedData;
   }
 
@@ -972,6 +1018,24 @@ export class MyEiaComponent implements OnInit, OnChanges {
     }
   }
 
+  // Méthode pour calculer l'appréciation à partir d'un score moyen
+  private calculateAppreciationFromScore(averageScoreRatio: number): string {
+    // Scale le ratio (0-1) vers un score sur 150
+    const scaledScore = averageScoreRatio * 150;
+    
+    if (scaledScore >= 125.00 && scaledScore <= 151.00) {
+      return 'Exceptionnelle';
+    } else if (scaledScore >= 110.00 && scaledScore < 125.00) {
+      return 'Significative';
+    } else if (scaledScore >= 95.00 && scaledScore < 110.00) {
+      return 'Normale';
+    } else if (scaledScore >= 0.00 && scaledScore < 95.00) {
+      return 'Insuffisante';
+    } else {
+      return 'Pas évalué';
+    }
+  }
+
   // Méthode pour obtenir l'appréciation de la section actuelle
   getCurrentSectionAppreciation(): string {
     const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
@@ -1044,11 +1108,103 @@ export class MyEiaComponent implements OnInit, OnChanges {
   // Méthode pour obtenir l'appréciation de la catégorie actuelle basée sur les données API
   getCurrentCategoryAppreciationFromApi(): string {
     const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
-    // Si on a une appréciation de la catégorie de l'API, l'utiliser (après enregistrement)
-    if (category?.appreciation) {
-      return this.translateAppreciation(category.appreciation);
+    const categoryTitle = category?.title?.toLowerCase();
+    
+    if (!categoryTitle) {
+      return 'Pas évalué';
     }
-    // Sinon afficher "Pas évalué" (avant enregistrement)
+    
+    // D'abord, essayer d'utiliser l'appréciation stockée dans la catégorie
+    if (category?.appreciation) {
+      console.info('getCurrentCategoryAppreciationFromApi - category.appreciation trouvé:', category.appreciation);
+      const translated = this.translateAppreciation(category.appreciation);
+      console.info('getCurrentCategoryAppreciationFromApi - translated:', translated);
+      return translated;
+    }
+    
+    // Si pas d'appréciation dans la catégorie, essayer de calculer à partir des sections
+    if (category?.sections && category.sections.length > 0) {
+      // Vérifier si toutes les sections ont la même appréciation
+      const sectionAppreciations = category.sections
+        .filter((section: any) => section.appreciation)
+        .map((section: any) => section.appreciation);
+      
+      if (sectionAppreciations.length > 0) {
+        // Si toutes les sections ont la même appréciation, l'utiliser
+        const uniqueAppreciations = [...new Set(sectionAppreciations)];
+        if (uniqueAppreciations.length === 1) {
+          console.info('getCurrentCategoryAppreciationFromApi - appréciation uniforme des sections:', uniqueAppreciations[0]);
+          return this.translateAppreciation(uniqueAppreciations[0] as string);
+        }
+        
+        // Sinon, calculer une appréciation moyenne basée sur les scores des sections
+        let totalSectionScore = 0;
+        let totalSectionMaxScore = 0;
+        
+        category.sections.forEach((section: any) => {
+          if (section.section_result && section.section_max_score) {
+            totalSectionScore += parseFloat(section.section_result);
+            totalSectionMaxScore += section.section_max_score;
+          }
+        });
+        
+        if (totalSectionMaxScore > 0) {
+          const averageRatio = totalSectionScore / totalSectionMaxScore;
+          const calculatedAppreciation = this.calculateAppreciationFromScore(averageRatio);
+          console.info('getCurrentCategoryAppreciationFromApi - appréciation calculée à partir des sections:', calculatedAppreciation);
+          return calculatedAppreciation;
+        }
+      }
+    }
+    
+    // Si pas d'appréciation dans la catégorie, chercher dans workbooks (si disponible)
+    console.info('getCurrentCategoryAppreciationFromApi - categoryTitle:', categoryTitle);
+    console.info('getCurrentCategoryAppreciationFromApi - this.evaluation:', this.evaluation);
+    console.info('getCurrentCategoryAppreciationFromApi - this.evaluation.workbooks:', this.evaluation?.workbooks);
+    console.info('getCurrentCategoryAppreciationFromApi - this.evaluation.categories:', this.evaluation?.categories);
+    console.info('getCurrentCategoryAppreciationFromApi - this.evaluation.categories[0]:', JSON.stringify(this.evaluation?.categories?.[0], null, 2));
+    console.info('getCurrentCategoryAppreciationFromApi - workbooks disponibles:', this.evaluation?.workbooks?.map((wb: any) => wb.title));
+    const matchingWorkbook = this.evaluation?.workbooks?.find((wb: any) => wb.title?.toLowerCase() === categoryTitle);
+    console.info('getCurrentCategoryAppreciationFromApi - matchingWorkbook:', matchingWorkbook);
+    
+    if (matchingWorkbook?.workbookResult?.appreciation) {
+      console.info('getCurrentCategoryAppreciationFromApi - workbookResult.appreciation trouvé:', matchingWorkbook.workbookResult.appreciation);
+      const translated = this.translateAppreciation(matchingWorkbook.workbookResult.appreciation);
+      console.info('getCurrentCategoryAppreciationFromApi - translated:', translated);
+      return translated;
+    }
+    
+    // Si pas d'appréciation dans workbookResult, calculer en temps réel
+    if (category?.sections && category.sections.length > 0) {
+      let totalScore = 0;
+      let totalMaxScore = 0;
+      
+      category.sections.forEach((section: any) => {
+        if (section.indicators && section.indicators.length > 0) {
+          section.indicators.forEach((indicator: any) => {
+            if (indicator.selectedScore !== null && indicator.selectedScore !== undefined) {
+              totalScore += indicator.selectedScore;
+              // Calculer le score max pour cet indicateur
+              if (indicator.indicatorLevels && indicator.indicatorLevels.length > 0) {
+                const maxScore = Math.max(...indicator.indicatorLevels.map((level: any) => parseFloat(level.score)));
+                totalMaxScore += maxScore;
+              }
+            }
+          });
+        }
+      });
+      
+      console.info('getCurrentCategoryAppreciationFromApi - Calcul temps réel - totalScore:', totalScore, 'totalMaxScore:', totalMaxScore);
+      
+      if (totalMaxScore > 0) {
+        const averageScore = totalScore / totalMaxScore;
+        const calculatedAppreciation = this.calculateAppreciationFromScore(averageScore);
+        return calculatedAppreciation;
+      }
+    }
+    
+    // Sinon afficher "Pas évalué"
+    console.info('getCurrentCategoryAppreciationFromApi - Pas évalué (pas d\'appréciation)');
     return 'Pas évalué';
   }
 
@@ -1213,6 +1369,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.notificationService.success('Fiche d\'évaluation soumise avec succès !');
         this.isSubmittingEvaluation = false;
         if (modalRef) modalRef.close();
+        // Rafraîchir les données après soumission
+        this.refreshEvaluationData();
       },
       error: (error: any) => {
         console.error('Erreur lors de la soumission de la fiche d\'évaluation:', error);
@@ -1243,6 +1401,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.notificationService.success('Fiche d\'évaluation validée avec succès !');
         this.isValidatingEvaluation = false;
         if (modalRef) modalRef.close();
+        // Rafraîchir les données avant de fermer
+        this.refreshEvaluationData();
         this.onClose();
       },
       error: (error: any) => {
@@ -1294,6 +1454,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
         if (modalRef) {
           modalRef.close();
         }
+        // Rafraîchir les données avant de fermer
+        this.refreshEvaluationData();
         this.onClose();
       },
       error: (error: any) => {
@@ -1346,6 +1508,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
           modalRef.close();
         }
         
+        // Rafraîchir les données avant de fermer
+        this.refreshEvaluationData();
+        
         // Rediriger vers la liste ou fermer la fiche
         this.onClose();
       },
@@ -1390,6 +1555,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
         next: (response: any) => {
           this.notificationService.success('Fiche d\'évaluation acceptée avec succès !');
           modalRef.close();
+          // Rafraîchir les données avant de fermer
+          this.refreshEvaluationData();
           this.onClose();
         },
         error: (error: any) => {
@@ -1807,6 +1974,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.notificationService.success('Évaluation de carrière sauvegardée avec succès !');
         this.isSavingCareer = false;
         if (modalRef) modalRef.close();
+        // Rafraîchir les données après sauvegarde
+        this.refreshEvaluationData();
       },
       error: (error) => {
         console.error('Erreur lors de la sauvegarde de l\'évaluation de carrière:', error);
@@ -1847,6 +2016,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.notificationService.success('Évaluation des compétences sauvegardée avec succès !');
         this.isSavingCompetences = false;
         if (modalRef) modalRef.close();
+        // Rafraîchir les données après sauvegarde
+        this.refreshEvaluationData();
       },
       error: (error) => {
         console.error('Erreur lors de la sauvegarde de l\'évaluation des compétences:', error);
@@ -2024,18 +2195,20 @@ export class MyEiaComponent implements OnInit, OnChanges {
     const typeSheet = this.currentTypeSheet || 'normal';
     const eiaNumber = this.getEiaNumber();
     if (eiaNumber) {
-      console.log('MyEiaComponent: Rafraîchissement des données d\'évaluation pour récupérer le statut actuel');
+      console.log('MyEiaComponent: Rafraîchissement des données d\'évaluation pour récupérer les données complètes');
       this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
         next: (response) => {
           const newEvaluation = this.mapEvaluationApiResponse(response.data);
-          // Conserver les propriétés existantes mais mettre à jour le statut
-          this.evaluation = {
-            ...this.evaluation,
-            agent_evaluation_status: newEvaluation.agent_evaluation_status,
-            isSimulated: newEvaluation.isSimulated,
-            isSubmitted: newEvaluation.isSubmitted
-          };
+          // Remplacer complètement l'évaluation par les nouvelles données
+          this.evaluation = newEvaluation;
           console.log('MyEiaComponent: Données rafraîchies, nouveau statut:', this.evaluation.agent_evaluation_status);
+          console.log('MyEiaComponent: Nouvelles appréciations:', {
+            global: this.evaluation.globalAppreciation,
+            categories: this.evaluation.categories?.map((cat: any) => ({ title: cat.title, appreciation: cat.appreciation })),
+            sections: this.evaluation.categories?.flatMap((cat: any) => 
+              cat.sections?.map((sec: any) => ({ title: sec.title, appreciation: sec.appreciation })) || []
+            )
+          });
           
           // Désactiver le mode acceptation si le statut est déjà "accepted"
           if (this.evaluation.agent_evaluation_status === 'accepted') {
