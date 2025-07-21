@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.115](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.114...dev.0.0.115) (2025-07-21)
+
+
+### Bug Fixes
+
+* correct category appreciation calculation in EIA evaluation component ([15ce806](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/15ce806045f0073dc3cc3d9f7ba4cc3e8f223afa))
+
 ### [0.0.114](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.113...dev.0.0.114) (2025-07-21)
 
 
