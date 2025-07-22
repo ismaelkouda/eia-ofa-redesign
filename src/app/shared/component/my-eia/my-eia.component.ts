@@ -151,6 +151,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
   isValidatingByN1 = false;
   isApprovingByN2 = false;
   userEiaNumber: string = '';
+  
+  // Propriétés pour les commentaires et recommandations
+  sectionCommentsAndRecommendations: { [key: string]: string } = {};
 
   constructor(
     private router: Router,
@@ -2228,12 +2231,18 @@ export class MyEiaComponent implements OnInit, OnChanges {
       if (modalRef) modalRef.componentInstance.isLoading = false;
       return;
     }
-    const payload = {
+    // Récupérer les commentaires et recommandations pour cette section (facultatif pour toutes les campagnes)
+    let payload: any = {
       eiaNumber: this.getEiaNumber(),
       sheetId: section.sheetId,
       evaluatedSheets,
       evaluationType: this.getEvaluationType()
     };
+
+    // Ajouter commentRecommendation (facultatif)
+    const sectionKey = this.getCurrentSectionKey();
+    const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
+    payload.commentRecommendation = commentRecommendation;
     this.isSavingSection = true;
     if (modalRef) modalRef.componentInstance.isLoading = true;
     this.saveEvaluationSheetUseCase.execute(payload).subscribe({
@@ -2710,5 +2719,43 @@ export class MyEiaComponent implements OnInit, OnChanges {
     } else {
       console.warn('MyEiaComponent: Onglet Synthèse globale non trouvé');
     }
+  }
+
+  // Méthodes pour les commentaires et recommandations
+  isHalfwayCampaign(): boolean {
+    return this.router.url.includes('/halfway-campaign/');
+  }
+
+  isSavoirCategory(): boolean {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    if (!category) return false;
+    
+    const categoryTitle = category.title?.toLowerCase() || '';
+    // Vérifier si le titre contient "savoir" et l'un des termes suivants
+    return categoryTitle.includes('savoir') && (
+      categoryTitle.includes('faire') || 
+      categoryTitle.includes('être') ||
+      categoryTitle.includes('&')
+    );
+  }
+
+  shouldShowCommentsAndRecommendations(): boolean {
+    return this.isSavoirCategory();
+  }
+
+  getCurrentSectionKey(): string {
+    const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
+    const section = category?.sections?.[this.selectedSectionIndex];
+    return `${category?.title || ''}_${section?.title || ''}`;
+  }
+
+  onCommentAndRecommendationChange(content: string): void {
+    const sectionKey = this.getCurrentSectionKey();
+    this.sectionCommentsAndRecommendations[sectionKey] = content;
+  }
+
+  getCurrentSectionCommentAndRecommendation(): string {
+    const sectionKey = this.getCurrentSectionKey();
+    return this.sectionCommentsAndRecommendations[sectionKey] || '';
   }
 }

@@ -2,6 +2,14 @@
   <div class="card evaluation-wrapper" [class.view-only-mode]="isViewOnly">
     @if (!isViewOnly && currentTypeSheet !== 'simulated' && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
       <div class="typesheet-tabs">
+        <button 
+          (click)="switchTypeSheet('normal')" 
+          [class.active]="currentTypeSheet === 'normal'"
+          [disabled]="isLoadingCompetencesData || isLoadingCareerData"
+          class="typesheet-tab">
+          <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'normal' ? 'pi-spin pi-spinner' : 'pi-file'"></i>
+          Feuille vierge
+        </button>
         @if (evaluation?.isSimulated) {
           <button 
             (click)="switchTypeSheet('simulated')" 
@@ -305,6 +313,30 @@
           }
         </div>
       } @else {
+      }
+
+      <!-- Commentaires et recommandations pour les sections SAVOIR en campagne halfway -->
+      @if (shouldShowCommentsAndRecommendations()) {
+        <div class="comments-recommendations-section">
+          <div class="comments-recommendations-header">
+            <h4>Commentaires et recommandations</h4>
+            <p class="section-info">Cette section permet d'ajouter des commentaires et recommandations spécifiques pour cette section d'évaluation.</p>
+          </div>
+          
+          <div class="comments-recommendations-content">
+            <div class="comment-recommendation-block">
+              <textarea 
+                id="section-comment-recommendation"
+                class="comment-recommendation-textarea"
+                [value]="getCurrentSectionCommentAndRecommendation()"
+                (input)="onCommentAndRecommendationChange($any($event.target).value)"
+                [disabled]="isViewOnly"
+                placeholder="Ajoutez vos commentaires et recommandations pour cette section..."
+                rows="3">
+              </textarea>
+            </div>
+          </div>
+        </div>
       }
 
       <!-- Footer général -->
