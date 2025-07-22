@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.120](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.119...dev.0.0.120) (2025-07-22)
+
+
+### Bug Fixes
+
+* improve TypeSheet tabs display logic and add comments section ([9fb3e40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9fb3e40abceb8a80ea0c018432e144904cff305c))
+
 ### [0.0.119](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.118...dev.0.0.119) (2025-07-22)
 
 
