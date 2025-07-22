@@ -154,6 +154,13 @@ export class MyEiaComponent implements OnInit, OnChanges {
   
   // Propriétés pour les commentaires et recommandations
   sectionCommentsAndRecommendations: { [key: string]: string } = {};
+  
+  // Propriétés pour le processus de validation avec progress
+  isValidationInProgress = false;
+  validationProgress = 0;
+  validationTotalSections = 0;
+  validationCurrentSection = 0;
+  validationCurrentSectionName = '';
 
   constructor(
     private router: Router,
@@ -1486,22 +1493,201 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour exécuter la validation N+1 après confirmation
   executeValidationByN1(modalRef?: any): void {
+    console.log('MyEiaComponent: executeValidationByN1 appelé');
     const eiaNumber = this.getEiaNumber();
     if (!eiaNumber) {
       this.notificationService.error('EIA Number non trouvé');
       return;
     }
 
+    console.log('MyEiaComponent: EIA Number trouvé:', eiaNumber);
+    console.log('MyEiaComponent: Évaluation actuelle:', this.evaluation);
+
+    // Démarrer le processus de validation avec sauvegarde automatique
+    this.startValidationProcess(modalRef);
+  }
+
+  // Méthode pour démarrer le processus de validation avec sauvegarde automatique
+  private startValidationProcess(modalRef?: any): void {
+    console.log('MyEiaComponent: startValidationProcess appelé');
+    this.isValidationInProgress = true;
     this.isValidatingByN1 = true;
     
+    // Compter le nombre total de sections à sauvegarder
+    this.validationTotalSections = this.getTotalSectionsToSave();
+    this.validationCurrentSection = 0;
+    this.validationProgress = 0;
+    
+    console.log(`MyEiaComponent: Début du processus de validation - ${this.validationTotalSections} sections à sauvegarder`);
+    console.log('MyEiaComponent: isValidationInProgress =', this.isValidationInProgress);
+    
+    // Forcer la détection de changements pour afficher l'overlay
+    this.cdr.detectChanges();
+    
+    // Commencer par sauvegarder toutes les sections en "normal"
+    this.saveAllSectionsInNormal(modalRef);
+  }
+
+  // Méthode pour compter le nombre total de sections à sauvegarder
+  private getTotalSectionsToSave(): number {
+    let total = 0;
+    console.log('MyEiaComponent: getTotalSectionsToSave - Évaluation:', this.evaluation);
+    
+    if (this.evaluation?.categories) {
+      console.log('MyEiaComponent: getTotalSectionsToSave - Nombre de catégories:', this.evaluation.categories.length);
+      
+      for (const category of this.evaluation.categories) {
+        console.log('MyEiaComponent: getTotalSectionsToSave - Catégorie:', category.title, 'Sections:', category.sections?.length);
+        
+        if (category.sections) {
+          for (const section of category.sections) {
+            console.log('MyEiaComponent: getTotalSectionsToSave - Section:', section.title, 'Indicateurs:', section.indicators?.length);
+            
+            // Compter seulement les sections qui ont des indicateurs évalués
+            const evaluatedCount = section.indicators?.filter((indicator: any) => 
+              indicator.selectedScore !== null && indicator.selectedScore !== undefined
+            ).length || 0;
+            
+            console.log('MyEiaComponent: getTotalSectionsToSave - Indicateurs évalués dans', section.title, ':', evaluatedCount);
+            
+            if (evaluatedCount > 0) {
+              total++;
+              console.log('MyEiaComponent: getTotalSectionsToSave - Section ajoutée:', section.title);
+            }
+          }
+        }
+      }
+    }
+    
+    console.log('MyEiaComponent: getTotalSectionsToSave - Total final:', total);
+    return total;
+  }
+
+  // Méthode pour sauvegarder toutes les sections en "normal"
+  private saveAllSectionsInNormal(modalRef?: any): void {
+    console.log('MyEiaComponent: saveAllSectionsInNormal appelé');
+    
+    if (!this.evaluation?.categories) {
+      console.log('MyEiaComponent: Aucune catégorie trouvée, passage à la validation finale');
+      this.finalizeValidation(modalRef);
+      return;
+    }
+
+    const sectionsToSave: Array<{categoryIndex: number, sectionIndex: number, section: any}> = [];
+    
+    // Collecter toutes les sections à sauvegarder
+    for (let categoryIndex = 0; categoryIndex < this.evaluation.categories.length; categoryIndex++) {
+      const category = this.evaluation.categories[categoryIndex];
+      if (category.sections) {
+        for (let sectionIndex = 0; sectionIndex < category.sections.length; sectionIndex++) {
+          const section = category.sections[sectionIndex];
+          const evaluatedCount = section.indicators?.filter((indicator: any) => 
+            indicator.selectedScore !== null && indicator.selectedScore !== undefined
+          ).length || 0;
+          if (evaluatedCount > 0) {
+            sectionsToSave.push({categoryIndex, sectionIndex, section});
+          }
+        }
+      }
+    }
+
+    console.log('MyEiaComponent: Sections à sauvegarder:', sectionsToSave.length);
+    
+    // Si aucune section à sauvegarder, passer directement à la validation finale
+    if (sectionsToSave.length === 0) {
+      console.log('MyEiaComponent: Aucune section à sauvegarder, passage à la validation finale');
+      this.validationCurrentSection = 1;
+      this.validationTotalSections = 1;
+      this.validationProgress = 100;
+      this.validationCurrentSectionName = 'Validation finale';
+      this.cdr.detectChanges();
+      
+      // Attendre un peu pour que l'utilisateur voie le progress
+      setTimeout(() => {
+        this.finalizeValidation(modalRef);
+      }, 1000);
+      return;
+    }
+
+    // Sauvegarder les sections une par une
+    this.saveSectionsSequentially(sectionsToSave, 0, modalRef);
+  }
+
+  // Méthode pour sauvegarder les sections séquentiellement
+  private saveSectionsSequentially(sections: Array<{categoryIndex: number, sectionIndex: number, section: any}>, index: number, modalRef?: any): void {
+    if (index >= sections.length) {
+      // Toutes les sections sont sauvegardées, procéder à la validation finale
+      this.finalizeValidation(modalRef);
+      return;
+    }
+
+    const {categoryIndex, sectionIndex, section} = sections[index];
+    this.validationCurrentSection = index + 1;
+    this.validationCurrentSectionName = section.title || `Section ${index + 1}`;
+    this.validationProgress = Math.round((this.validationCurrentSection / this.validationTotalSections) * 100);
+    
+    console.log(`MyEiaComponent: Sauvegarde section ${index + 1}/${sections.length}: ${this.validationCurrentSectionName}`);
+    
+    // Préparer le payload pour cette section
+    const evaluatedSheets = (section.indicators || [])
+      .filter((indicator: any) => indicator.selectedScore)
+      .map((indicator: any) => {
+        const selectedLevel = (indicator.indicatorLevels || []).find((level: any) => level.score == indicator.selectedScore);
+        return selectedLevel
+          ? {
+              indicatorId: indicator.indicatorId,
+              indicatorLevelId: selectedLevel.id
+            }
+          : null;
+      })
+      .filter(Boolean);
+
+    // Récupérer les commentaires pour cette section
+    const sectionKey = `${this.evaluation.categories[categoryIndex].title}_${section.title}`;
+    const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
+
     const payload = {
-      eiaNumber: eiaNumber,
+      eiaNumber: this.getEiaNumber(),
+      sheetId: section.sheetId,
+      evaluatedSheets,
+      evaluationType: this.getEvaluationType(),
+      commentRecommendation: commentRecommendation,
+      typeSheet: 'normal' // Forcer la sauvegarde en "normal"
+    };
+
+    // Sauvegarder cette section
+    this.saveEvaluationSheetUseCase.execute(payload).subscribe({
+      next: () => {
+        console.log(`MyEiaComponent: Section ${this.validationCurrentSectionName} sauvegardée avec succès`);
+        // Passer à la section suivante
+        this.saveSectionsSequentially(sections, index + 1, modalRef);
+      },
+      error: (error) => {
+        console.error(`MyEiaComponent: Erreur lors de la sauvegarde de la section ${this.validationCurrentSectionName}:`, error);
+        this.notificationService.error(`Erreur lors de la sauvegarde de la section ${this.validationCurrentSectionName}`);
+        this.isValidationInProgress = false;
+        this.isValidatingByN1 = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
+      }
+    });
+  }
+
+  // Méthode pour finaliser la validation après sauvegarde de toutes les sections
+  private finalizeValidation(modalRef?: any): void {
+    console.log('MyEiaComponent: Toutes les sections sauvegardées, procéder à la validation finale');
+    
+    const payload = {
+      eiaNumber: this.getEiaNumber(),
       evaluationType: this.getEvaluationType()
     };
 
     this.apiVariations.validateEvaluation(payload).subscribe({
       next: (response: any) => {
         this.notificationService.success('Fiche d\'évaluation validée par N+1 avec succès !');
+        this.isValidationInProgress = false;
         this.isValidatingByN1 = false;
         if (modalRef) {
           modalRef.close();
@@ -1513,6 +1699,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
       error: (error: any) => {
         console.error('Erreur lors de la validation par N+1:', error);
         this.notificationService.error('Erreur lors de la validation par N+1');
+        this.isValidationInProgress = false;
         this.isValidatingByN1 = false;
         if (modalRef) {
           modalRef.componentInstance.isLoading = false;
@@ -1906,8 +2093,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.validateEvaluation(modalRef);
         break;
       case 'validateN1':
-        this.isValidatingByN1 = true;
-        if (modalRef) modalRef.componentInstance.isLoading = true;
+        // Fermer le modal de confirmation avant de démarrer le processus
+        if (modalRef) {
+          modalRef.close();
+        }
         this.executeValidationByN1(modalRef);
         break;
       case 'approveN2':
@@ -2243,6 +2432,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
     const sectionKey = this.getCurrentSectionKey();
     const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
     payload.commentRecommendation = commentRecommendation;
+
+    // Forcer la sauvegarde en "normal" peu importe l'onglet actif (pour N+1)
+    if (this.getUserRole() === 'n1') {
+      payload.typeSheet = 'normal';
+    }
     this.isSavingSection = true;
     if (modalRef) modalRef.componentInstance.isLoading = true;
     this.saveEvaluationSheetUseCase.execute(payload).subscribe({

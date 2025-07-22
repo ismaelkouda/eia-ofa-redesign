@@ -439,3 +439,42 @@
     </div>
   </div>
 }
+
+@if (isValidationInProgress) {
+  <div class="validation-progress-overlay">
+    <div class="validation-progress-modal">
+      <div class="validation-progress-header">
+        <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #007bff;"></i>
+        <h3>Validation en cours...</h3>
+      </div>
+      
+      <div class="validation-progress-content">
+        <div class="progress-info">
+          <p>Sauvegarde automatique des sections en cours...</p>
+          <p class="current-section">{{ validationCurrentSectionName }}</p>
+        </div>
+        
+        <div class="progress-bar-container">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="validationProgress"></div>
+          </div>
+          <div class="progress-text">
+            {{ validationCurrentSection }}/{{ validationTotalSections }} sections
+            <span class="progress-percentage">({{ validationProgress }}%)</span>
+          </div>
+        </div>
+        
+        <div class="validation-steps">
+          <div class="step" [class.active]="validationCurrentSection > 0">
+            <i class="pi pi-check-circle"></i>
+            <span>Sauvegarde des sections</span>
+          </div>
+          <div class="step" [class.active]="validationCurrentSection >= validationTotalSections">
+            <i class="pi" [ngClass]="validationCurrentSection >= validationTotalSections ? 'pi-spin pi-spinner' : 'pi-circle'"></i>
+            <span>Validation finale</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
