@@ -51,6 +51,29 @@
     align-items: center;
     gap: 15px;
 
+    .time-display {
+      text-align: right;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background-color: rgba(255, 255, 255, 0.1);
+      min-width: 120px;
+
+      .time {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 2px;
+        line-height: 1;
+      }
+
+      .date {
+        font-size: 12px;
+        opacity: 0.9;
+        text-transform: capitalize;
+        line-height: 1;
+      }
+    }
+
     .logout-btn {
       display: flex;
       align-items: center;
@@ -648,30 +671,7 @@
   }
 }
 
-.time-display {
-  position: absolute;
-  bottom: 50px;
-  right: 20px;
-  text-align: right;
-  color: #333;
-  background-color: rgba(255, 255, 255, 0.8);
-  padding: 15px 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-  min-width: 180px;
 
-  .time {
-    font-size: 45px;
-    font-weight: 300;
-    margin-bottom: 5px;
-  }
-
-  .date {
-    font-size: 20px;
-    opacity: 0.9;
-    text-transform: capitalize;
-  }
-}
 
 .logout-modal {
   position: fixed;
