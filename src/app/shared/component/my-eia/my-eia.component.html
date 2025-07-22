@@ -41,24 +41,23 @@
               <span class="view-only-badge">Mode Visualisation</span>
             }
             <span class="date">
-              @if (isCampaignArray() && getFirstCampaign()) {
+              @if (isLoadingEvaluationData || isLoadingCompetencesData || isLoadingCareerData) {
+                <span class="loading-indicator">
+                  <i class="pi pi-spin pi-spinner"></i>
+                  Chargement...
+                </span>
+              } @else if (isCampaignArray() && getFirstCampaign()) {
                 {{ getFirstCampaign()?.startDate | dateFr }} <span class="text-dark">au</span> {{ getFirstCampaign()?.endDate | dateFr }}
               } @else {
-                N/A <span class="text-dark">au</span> N/A
-                <span class="status-badges-inline">
-                  <span class="status-badge campaign-status" pTooltip="Statut campagne" tooltipPosition="top">
-                    N/A
-                  </span>
-                  <span class="status-badge evaluation-status" [ngClass]="getStatusClass(evaluation?.agent_evaluation_status)" pTooltip="Statut évaluation" tooltipPosition="top">
-                    {{ evaluation?.agent_evaluation_status || 'N/A' }}
-                  </span>
+                <span class="loading-indicator">
+                  <i class="pi pi-spin pi-spinner"></i>
+                  Chargement des données de campagne...
                 </span>
               }
             </span>
           </div>
           <div class="header-status">            
             @if (isViewOnly) {
-              <!-- En mode view-only, afficher les boutons selon le statut et le rôle -->
               @if (shouldShowAcceptButtonInViewOnly()) {
                 <button 
                   class="action-button accept-button" 
@@ -68,24 +67,20 @@
                   <i class="pi pi-check"></i> Accepter
                 </button>
               } @else if (shouldShowValidateN1Button()) {
-                <!-- N+1 : Bouton Valider -->
                 <button class="action-button validate-n1-button" (click)="validateByN1()">
                   <i class="pi pi-check"></i> Valider
                 </button>
               } @else if (evaluation?.agent_evaluation_status === 'validated' && getUserRole() === 'n2') {
-                <!-- N+2 : Bouton Approuver -->
                 <button class="action-button approve-n2-button" (click)="approveByN2()" [disabled]="!isN2CommentFilled()">
                   <i class="pi pi-check"></i> Approuver
                 </button>
               } @else if (evaluation?.agent_evaluation_status === 'approved') {
-                <!-- Pour le statut "approved", aucun bouton d'action sauf Fermer (pas pour l'auto-évaluation) -->
                 @if (!isAutoEvaluation) {
                   <button class="action-button close-button" (click)="onClose()">
                     <i class="pi pi-times"></i> Fermer
                   </button>
                 }
               } @else {
-                <!-- Pour les autres cas en mode view-only, afficher un bouton Visualiser -->
                 <button class="action-button view-button" (click)="onClose()">
                   <i class="pi pi-eye"></i> Visualiser
                 </button>
@@ -96,10 +91,8 @@
                 }
               }
             } @else {
-              <!-- Progress-spinner et validation issues pour les modes normal et submitted (pas simulation) -->
               @if (!isViewOnly && typeSheet !== 'simulated') {
                 <div class="submit-button-container">
-                  <!-- Bouton "Soumettre la fiche" uniquement pour typeSheet submitted -->
                   @if (typeSheet === 'submitted') {
                     <button 
                       class="action-button submit-button" 
@@ -197,8 +190,15 @@
         </div>
 
         <div class="header-bottom">
-          <strong>{{ evaluation?.agent?.lastName || 'N/A' }} {{ evaluation?.agent?.firstName || 'N/A' }}</strong>
-          | <strong>{{ evaluation?.agent?.position || 'N/A' }}</strong> | Matricule : <strong>{{ evaluation?.agent?.employeeId || 'N/A' }}</strong>
+          @if (isLoadingEvaluationData || isLoadingCompetencesData || isLoadingCareerData || !isAgentDataLoaded()) {
+            <span class="loading-indicator">
+              <i class="pi pi-spin pi-spinner"></i>
+              Chargement des informations de l'agent...
+            </span>
+          } @else {
+            <strong>{{ evaluation?.agent?.lastName || 'N/A' }} {{ evaluation?.agent?.firstName || 'N/A' }}</strong>
+            | <strong>{{ evaluation?.agent?.position || 'N/A' }}</strong> | Matricule : <strong>{{ evaluation?.agent?.employeeId || 'N/A' }}</strong>
+          }
         </div>
       </div>
 
@@ -260,7 +260,7 @@
           [isViewOnly]="isViewOnly"
           (selectionChange)="onCompetenceSelectionChange($event)">
         </app-eia-competences>
-      } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERES') {
+      } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERE') {
         <app-eia-career 
           [career]="careerData" 
           [showFetchButton]="!isAutoEvaluation && !isViewOnly"
@@ -346,7 +346,7 @@
                 Enregistrer
               </button>
             </div>
-          } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERES') {
+          } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERE') {
             <div class="results">
               <div class="competences-footer-title">CARRIERE</div>
             </div>

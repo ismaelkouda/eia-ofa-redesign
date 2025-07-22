@@ -142,6 +142,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   isExportingPdf = false;
   isLoadingCareerData = false;
   isLoadingCompetencesData = false;
+  isLoadingEvaluationData = false;
   isSavingCompetences = false;
   isSavingCareer = false;
   isSavingSection = false;
@@ -239,6 +240,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Initialiser le typeSheet actuel
     this.currentTypeSheet = this.typeSheet;
     
+    // Activer le loading des données d'évaluation si pas d'évaluation fournie ou si les données de l'agent ne sont pas complètes
+    if (!this.evaluation || !this.isAgentDataLoaded()) {
+      this.isLoadingEvaluationData = true;
+    } else {
+      // Si une évaluation est déjà fournie avec des données d'agent complètes, désactiver le loading
+      this.isLoadingEvaluationData = false;
+    }
+    
     // Récupérer le statut directement depuis l'URL
     const statusParams = new URLSearchParams(window.location.search);
     const statusFromUrl = statusParams.get('status');
@@ -326,21 +335,26 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.currentTypeSheet = 'submitted';
       
       if (this.userEiaNumber) {
-                    this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
-              next: (response: any) => {
-                this.evaluation = this.mapEvaluationApiResponse(response.data);
-                
-                // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
-                this.refreshEvaluationData();
-                
-                // Charger les données de compétences et carrière après avoir reçu l'évaluation
-                this.loadCompetencesData();
-                this.loadCareerData();
-              },
-              error: (error: any) => {
-                console.error('MyEiaComponent: Erreur lors du chargement auto-évaluation:', error);
-              }
-            });
+        this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
+          next: (response: any) => {
+            this.evaluation = this.mapEvaluationApiResponse(response.data);
+            // Ne désactiver le loading que si les données de l'agent sont disponibles
+            if (this.isAgentDataLoaded()) {
+              this.isLoadingEvaluationData = false;
+            }
+            
+            // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
+            this.refreshEvaluationData();
+            
+            // Charger les données de compétences et carrière après avoir reçu l'évaluation
+            this.loadCompetencesData();
+            this.loadCareerData();
+          },
+          error: (error: any) => {
+            console.error('MyEiaComponent: Erreur lors du chargement auto-évaluation:', error);
+            this.isLoadingEvaluationData = false;
+          }
+        });
       } else {
         console.error('MyEiaComponent: Aucun eiaNumber trouvé pour l\'auto-évaluation');
       }
@@ -390,6 +404,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
                 this.evaluation = this.mapEvaluationApiResponse(response.data);
                 this.evaluation.isSimulated = rowData.isSimulated || false;
                 this.evaluation.isSubmitted = rowData.isSubmitted || false;
+                // Ne désactiver le loading que si les données de l'agent sont disponibles
+                if (this.isAgentDataLoaded()) {
+                  this.isLoadingEvaluationData = false;
+                }
                 
                 // Le statut est maintenant géré dans mapEvaluationApiResponse
                 console.log('MyEiaComponent: Statut géré dans mapEvaluationApiResponse');
@@ -420,6 +438,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
               },
               error: (error: any) => {
                 console.error('MyEiaComponent: Erreur lors du chargement:', error);
+                this.isLoadingEvaluationData = false;
               }
             });
           }
@@ -439,6 +458,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
           next: (response: any) => {
             console.log('MyEiaComponent: Données chargées automatiquement:', response);
             this.evaluation = this.mapEvaluationApiResponse(response.data);
+            // Ne désactiver le loading que si les données de l'agent sont disponibles
+            if (this.isAgentDataLoaded()) {
+              this.isLoadingEvaluationData = false;
+            }
             this.determineTypeSheetProperties();
             
             // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
@@ -465,6 +488,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
           },
           error: (error: any) => {
             console.error('MyEiaComponent: Erreur lors du chargement automatique:', error);
+            this.isLoadingEvaluationData = false;
           }
         });
       }
@@ -746,8 +770,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.selectedSectionIndex = 0;
       }
 
-      // Charger automatiquement les données de carrière si on sélectionne la catégorie CARRIERES
-      if (category?.title === 'CARRIERES') {
+      // Charger automatiquement les données de carrière si on sélectionne la catégorie CARRIERE
+      if (category?.title === 'CARRIERE') {
         this.loadCareerData();
       }
       // Charger automatiquement les données de compétences si on sélectionne la catégorie COMPETENCES REQUISES
@@ -1679,21 +1703,21 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     const userRole = this.getUserRole();
     
-    // Pour les N+1, masquer l'onglet CARRIERES SAUF en mode auto-évaluation
+    // Pour les N+1, masquer l'onglet CARRIERE SAUF en mode auto-évaluation
     if (userRole === 'n1' && !this.isAutoEvaluation) {
       const filteredCategories = this.evaluation.categories.filter((category: any) => 
-        category.title !== 'CARRIERES'
+        category.title !== 'CARRIERE'
       );
       
-      // Si l'onglet sélectionné est CARRIERES et qu'il est masqué, rediriger vers le premier onglet disponible
+      // Si l'onglet sélectionné est CARRIERE et qu'il est masqué, rediriger vers le premier onglet disponible
       const selectedCategory = this.evaluation?.categories?.[this.selectedCategoryIndex];
-      if (selectedCategory?.title === 'CARRIERES' && filteredCategories.length > 0) {
+      if (selectedCategory?.title === 'CARRIERE' && filteredCategories.length > 0) {
         this.selectedCategoryIndex = 0;
         this.selectedSectionIndex = 0;
-        console.log('MyEiaComponent: Onglet CARRIERES masqué pour N+1 (hors auto-évaluation), redirection vers le premier onglet');
+        console.log('MyEiaComponent: Onglet CARRIERE masqué pour N+1 (hors auto-évaluation), redirection vers le premier onglet');
       }
       
-      console.log('MyEiaComponent: getFilteredCategories - N+1 hors auto-évaluation, onglet CARRIERES masqué');
+      console.log('MyEiaComponent: getFilteredCategories - N+1 hors auto-évaluation, onglet CARRIERE masqué');
       return filteredCategories;
     }
     
@@ -2063,6 +2087,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
     if (!indicator) return null;
     const level = (indicator.indicatorLevels || []).find((l: any) => l.score == indicator.selectedScore);
     return level?.scoreAppreciation || null;
+  }
+
+  isAgentDataLoaded(): boolean {
+    return !!(this.evaluation?.agent?.lastName && this.evaluation?.agent?.firstName);
   }
 
   isCampaignArray(): boolean {
