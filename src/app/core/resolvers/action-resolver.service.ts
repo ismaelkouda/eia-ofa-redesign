@@ -211,6 +211,17 @@ export class ActionResolverService {
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
+                  
+                  // Préparer les données avec isSimulated = true pour la simulation
+                  const rowDataWithSimulation = {
+                    ...row,
+                    isSimulated: true,
+                    isSubmitted: false
+                  };
+                  
+                  // Stocker les données de la ligne pour les récupérer dans le composant
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithSimulation));
+                  
                   this.router.navigate([basePath, eiaNumber], {
                     queryParams: { typeSheet: 'simulated' }
                   });
@@ -229,6 +240,17 @@ export class ActionResolverService {
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
+                  
+                  // Préparer les données avec isSimulated = false et isSubmitted selon le statut
+                  const rowDataWithEvaluation = {
+                    ...row,
+                    isSimulated: false,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
+                  // Stocker les données de la ligne pour les récupérer dans le composant
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithEvaluation));
+                  
                   this.router.navigate([basePath, eiaNumber], {
                     queryParams: { typeSheet: 'normal', status: row.status }
                   });
@@ -298,8 +320,15 @@ export class ActionResolverService {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
                   
+                  // Préparer les données avec isSimulated = true pour la simulation
+                  const rowDataWithSimulation = {
+                    ...row,
+                    isSimulated: true,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
                   // Stocker les données de la ligne pour les récupérer dans le composant
-                  localStorage.setItem('selectedEiaRow', JSON.stringify(row));
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithSimulation));
                   
                   this.router.navigate([basePath, eiaNumber], {
                     queryParams: { typeSheet: 'simulated' }
@@ -324,8 +353,15 @@ export class ActionResolverService {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
                   
+                  // Préparer les données avec isSimulated = false et isSubmitted selon le statut
+                  const rowDataWithEvaluation = {
+                    ...row,
+                    isSimulated: false,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
                   // Stocker les données de la ligne pour les récupérer dans le composant
-                  localStorage.setItem('selectedEiaRow', JSON.stringify(row));
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithEvaluation));
                   
                   this.router.navigate([basePath, eiaNumber], {
                     queryParams: { typeSheet: 'normal', status: row.status }
@@ -342,25 +378,32 @@ export class ActionResolverService {
             icon: 'pi pi-eye',
             tooltipLabel: 'Visualiser',
             styleClass: `p-button-success ${baseClassValue}`,
-            callback: () => {
-              // Récupérer l'eiaNumber depuis différentes sources possibles
-              const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser All-My-Collaborators Submitted - eiaNumber:', eiaNumber, 'row:', row);
-              
-              if (eiaNumber) {
-                const isFinalCampaign = this.isFinalCampaignContext();
-                const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                          callback: () => {
+                // Récupérer l'eiaNumber depuis différentes sources possibles
+                const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+                console.log('ActionResolver - Visualiser All-My-Collaborators Submitted - eiaNumber:', eiaNumber, 'row:', row);
                 
-                // Stocker les données de la ligne pour les récupérer dans le composant
-                localStorage.setItem('selectedEiaRow', JSON.stringify(row));
-                
-                this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', status: row.status }
-                });
-              } else {
-                console.error('ActionResolver - Visualiser All-My-Collaborators Submitted - Aucun eiaNumber trouvé dans la ligne:', row);
-              }
-            },
+                if (eiaNumber) {
+                  const isFinalCampaign = this.isFinalCampaignContext();
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                  
+                  // Préparer les données avec isSimulated = false et isSubmitted selon le statut
+                  const rowDataWithView = {
+                    ...row,
+                    isSimulated: false,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
+                  // Stocker les données de la ligne pour les récupérer dans le composant
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+                  
+                  this.router.navigate([basePath, eiaNumber], {
+                    queryParams: { typeSheet: 'normal', status: row.status }
+                  });
+                } else {
+                  console.error('ActionResolver - Visualiser All-My-Collaborators Submitted - Aucun eiaNumber trouvé dans la ligne:', row);
+                }
+              },
           });
           
           this.addReassignmentAction(actions, row, context, baseClassValue);
@@ -376,27 +419,34 @@ export class ActionResolverService {
             icon: 'pi pi-check',
             tooltipLabel: 'Accepter',
             styleClass: `p-button-success ${baseClassValue}`,
-            callback: () => {
-              // Récupérer l'eiaNumber depuis différentes sources possibles
-              const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Accepter - eiaNumber:', eiaNumber, 'row:', row);
-              
-              if (eiaNumber) {
-                const isFinalCampaign = this.isFinalCampaignContext();
-                // Utiliser la même approche que me-halfway.component
-                const basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
+                          callback: () => {
+                // Récupérer l'eiaNumber depuis différentes sources possibles
+                const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+                console.log('ActionResolver - Accepter - eiaNumber:', eiaNumber, 'row:', row);
                 
-                // Stocker les données de la ligne pour les récupérer dans le composant
-                localStorage.setItem('selectedEiaRow', JSON.stringify(row));
-                
-                // Pour l'acceptation, utiliser typeSheet "normal" pour permettre à l'agent d'accepter
-                this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', status: row.status }
-                });
-              } else {
-                console.error('ActionResolver - Accepter - Aucun eiaNumber trouvé dans la ligne:', row);
-              }
-            },
+                if (eiaNumber) {
+                  const isFinalCampaign = this.isFinalCampaignContext();
+                  // Utiliser la même approche que me-halfway.component
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
+                  
+                  // Préparer les données avec isSimulated = false et isSubmitted selon le statut
+                  const rowDataWithAccept = {
+                    ...row,
+                    isSimulated: false,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
+                  // Stocker les données de la ligne pour les récupérer dans le composant
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithAccept));
+                  
+                  // Pour l'acceptation, utiliser typeSheet "normal" pour permettre à l'agent d'accepter
+                  this.router.navigate([basePath, eiaNumber], {
+                    queryParams: { typeSheet: 'normal', status: row.status }
+                  });
+                } else {
+                  console.error('ActionResolver - Accepter - Aucun eiaNumber trouvé dans la ligne:', row);
+                }
+              },
           });
         } else if (currentView === 'n1') {
           // N+1 : Consultation uniquement
@@ -422,25 +472,32 @@ export class ActionResolverService {
             icon: 'pi pi-eye',
             tooltipLabel: 'Visualiser',
             styleClass: `p-button-success ${baseClassValue}`,
-            callback: () => {
-              // Récupérer l'eiaNumber depuis différentes sources possibles
-              const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser All-My-Collaborators Completed - eiaNumber:', eiaNumber, 'row:', row);
-              
-              if (eiaNumber) {
-                const isFinalCampaign = this.isFinalCampaignContext();
-                const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                          callback: () => {
+                // Récupérer l'eiaNumber depuis différentes sources possibles
+                const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+                console.log('ActionResolver - Visualiser All-My-Collaborators Completed - eiaNumber:', eiaNumber, 'row:', row);
                 
-                // Stocker les données de la ligne pour les récupérer dans le composant
-                localStorage.setItem('selectedEiaRow', JSON.stringify(row));
-                
-                this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', status: row.status }
-                });
-              } else {
-                console.error('ActionResolver - Visualiser All-My-Collaborators Completed - Aucun eiaNumber trouvé dans la ligne:', row);
-              }
-            },
+                if (eiaNumber) {
+                  const isFinalCampaign = this.isFinalCampaignContext();
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                  
+                  // Préparer les données avec isSimulated = false et isSubmitted selon le statut
+                  const rowDataWithView = {
+                    ...row,
+                    isSimulated: false,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
+                  // Stocker les données de la ligne pour les récupérer dans le composant
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+                  
+                  this.router.navigate([basePath, eiaNumber], {
+                    queryParams: { typeSheet: 'normal', status: row.status }
+                  });
+                } else {
+                  console.error('ActionResolver - Visualiser All-My-Collaborators Completed - Aucun eiaNumber trouvé dans la ligne:', row);
+                }
+              },
           });
           
           this.addReassignmentAction(actions, row, context, baseClassValue);
@@ -455,25 +512,32 @@ export class ActionResolverService {
             icon: 'pi pi-eye',
             tooltipLabel: 'Visualiser',
             styleClass: `p-button-info ${baseClassValue}`,
-            callback: () => {
-              // Récupérer l'eiaNumber depuis différentes sources possibles
-              const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser Agent - eiaNumber:', eiaNumber, 'row:', row);
-              
-              if (eiaNumber) {
-                const isFinalCampaign = this.isFinalCampaignContext();
-                const basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
+                          callback: () => {
+                // Récupérer l'eiaNumber depuis différentes sources possibles
+                const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+                console.log('ActionResolver - Visualiser Agent - eiaNumber:', eiaNumber, 'row:', row);
                 
-                // Stocker les données de la ligne pour les récupérer dans le composant
-                localStorage.setItem('selectedEiaRow', JSON.stringify(row));
-                
-                this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', status: row.status }
-                });
-              } else {
-                console.error('ActionResolver - Visualiser Agent - Aucun eiaNumber trouvé dans la ligne:', row);
-              }
-            },
+                if (eiaNumber) {
+                  const isFinalCampaign = this.isFinalCampaignContext();
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
+                  
+                  // Préparer les données avec isSimulated = false et isSubmitted selon le statut
+                  const rowDataWithView = {
+                    ...row,
+                    isSimulated: false,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
+                  // Stocker les données de la ligne pour les récupérer dans le composant
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+                  
+                  this.router.navigate([basePath, eiaNumber], {
+                    queryParams: { typeSheet: 'normal', status: row.status }
+                  });
+                } else {
+                  console.error('ActionResolver - Visualiser Agent - Aucun eiaNumber trouvé dans la ligne:', row);
+                }
+              },
           });
         } else if (currentView === 'n1') {
           // N+1 : Valider l'évaluation acceptée par l'agent
@@ -482,25 +546,32 @@ export class ActionResolverService {
             icon: 'pi pi-check',
             tooltipLabel: 'Valider',
             styleClass: `p-button-success ${baseClassValue}`,
-            callback: () => {
-              // Récupérer l'eiaNumber depuis différentes sources possibles
-              const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Valider N+1 Accepted - eiaNumber:', eiaNumber, 'row:', row);
-              
-              if (eiaNumber) {
-                const isFinalCampaign = this.isFinalCampaignContext();
-                const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
+                          callback: () => {
+                // Récupérer l'eiaNumber depuis différentes sources possibles
+                const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+                console.log('ActionResolver - Valider N+1 Accepted - eiaNumber:', eiaNumber, 'row:', row);
                 
-                // Stocker les données de la ligne pour les récupérer dans le composant
-                localStorage.setItem('selectedEiaRow', JSON.stringify(row));
-                
-                this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', status: row.status }
-                });
-              } else {
-                console.error('ActionResolver - Valider N+1 Accepted - Aucun eiaNumber trouvé dans la ligne:', row);
-              }
-            },
+                if (eiaNumber) {
+                  const isFinalCampaign = this.isFinalCampaignContext();
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
+                  
+                  // Préparer les données avec isSimulated = false et isSubmitted selon le statut
+                  const rowDataWithValidate = {
+                    ...row,
+                    isSimulated: false,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
+                  // Stocker les données de la ligne pour les récupérer dans le composant
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithValidate));
+                  
+                  this.router.navigate([basePath, eiaNumber], {
+                    queryParams: { typeSheet: 'normal', status: row.status }
+                  });
+                } else {
+                  console.error('ActionResolver - Valider N+1 Accepted - Aucun eiaNumber trouvé dans la ligne:', row);
+                }
+              },
           });
         } else if (currentView === 'n2') {
           // N+2 : Droit de lecture
@@ -517,25 +588,32 @@ export class ActionResolverService {
             icon: 'pi pi-eye',
             tooltipLabel: 'Visualiser',
             styleClass: `p-button-success ${baseClassValue}`,
-            callback: () => {
-              // Récupérer l'eiaNumber depuis différentes sources possibles
-              const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser All-My-Collaborators Accepted - eiaNumber:', eiaNumber, 'row:', row);
-              
-              if (eiaNumber) {
-                const isFinalCampaign = this.isFinalCampaignContext();
-                const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                          callback: () => {
+                // Récupérer l'eiaNumber depuis différentes sources possibles
+                const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+                console.log('ActionResolver - Visualiser All-My-Collaborators Accepted - eiaNumber:', eiaNumber, 'row:', row);
                 
-                // Stocker les données de la ligne pour les récupérer dans le composant
-                localStorage.setItem('selectedEiaRow', JSON.stringify(row));
-                
-                this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', status: row.status }
-                });
-              } else {
-                console.error('ActionResolver - Visualiser All-My-Collaborators Accepted - Aucun eiaNumber trouvé dans la ligne:', row);
-              }
-            },
+                if (eiaNumber) {
+                  const isFinalCampaign = this.isFinalCampaignContext();
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                  
+                  // Préparer les données avec isSimulated = false et isSubmitted selon le statut
+                  const rowDataWithView = {
+                    ...row,
+                    isSimulated: false,
+                    isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS'
+                  };
+                  
+                  // Stocker les données de la ligne pour les récupérer dans le composant
+                  localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+                  
+                  this.router.navigate([basePath, eiaNumber], {
+                    queryParams: { typeSheet: 'normal', status: row.status }
+                  });
+                } else {
+                  console.error('ActionResolver - Visualiser All-My-Collaborators Accepted - Aucun eiaNumber trouvé dans la ligne:', row);
+                }
+              },
           });
           
           this.addReassignmentAction(actions, row, context, baseClassValue);

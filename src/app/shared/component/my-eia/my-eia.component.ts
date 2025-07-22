@@ -641,14 +641,22 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.isLoadingCompetencesData = true;
       this.isLoadingCareerData = true;
       
-      this.apiVariations.getEvaluationSheetByType(eiaNumber, newTypeSheet).subscribe({
+      this.apiVariations.getEvaluationSheet(eiaNumber, newTypeSheet).subscribe({
         next: (response: any) => {
           console.log('API Response for typeSheet', newTypeSheet, ':', response);
           
           if (response && response.data) {
+            // Sauvegarder les propriétés isSimulated et isSubmitted avant de remplacer l'évaluation
+            const isSimulated = this.evaluation?.isSimulated;
+            const isSubmitted = this.evaluation?.isSubmitted;
+            
             this.evaluation = this.mapEvaluationApiResponse(response.data);
             this.selectedCategoryIndex = 0;
             this.selectedSectionIndex = 0;
+            
+            // Restaurer les propriétés isSimulated et isSubmitted
+            this.evaluation.isSimulated = isSimulated;
+            this.evaluation.isSubmitted = isSubmitted;
             
             // Mettre à jour les propriétés isSimulated et isSubmitted selon le nouveau typeSheet
             this.updateTypeSheetProperties(newTypeSheet);
@@ -886,8 +894,13 @@ export class MyEiaComponent implements OnInit, OnChanges {
   getCategoryScoreWithRubriques(category: any): string {
     const evaluatedCount = this.getEvaluatedIndicatorsCount(category);
     
+    // Priorité aux données API (workbookResult)
+    if (category?.workbookResult?.note !== undefined && category?.workbookResult?.nbre !== undefined) {
+      return `${category.workbookResult.note} / ${category.workbookResult.nbre}`;
+    }
+    
+    // Fallback aux données category_result/category_max_score
     if (category?.category_result && category?.category_max_score) {
-      // Si on a les données API, utiliser note / nbre
       return `${category.category_result} / ${evaluatedCount}`;
     }
     
@@ -1120,6 +1133,12 @@ export class MyEiaComponent implements OnInit, OnChanges {
     const category = this.evaluation?.categories?.[this.selectedCategoryIndex];
     const evaluatedCount = this.getEvaluatedIndicatorsCount(category);
     
+    // Priorité aux données API (workbookResult)
+    if (category?.workbookResult?.note !== undefined && category?.workbookResult?.nbre !== undefined) {
+      return `${category.workbookResult.note} / ${category.workbookResult.nbre}`;
+    }
+    
+    // Fallback aux données category_result
     if (category?.category_result) {
       return `${category.category_result} / ${evaluatedCount}`;
     }
@@ -1399,7 +1418,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
       error: (error: any) => {
         console.error('Erreur lors de la soumission de la fiche d\'évaluation:', error);
         this.isSubmittingEvaluation = false;
-        if (modalRef) modalRef.componentInstance.isLoading = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
       }
     });
   }
@@ -1432,7 +1454,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
       error: (error: any) => {
         console.error('Erreur lors de la validation de la fiche d\'évaluation:', error);
         this.isValidatingEvaluation = false;
-        if (modalRef) modalRef.componentInstance.isLoading = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
       }
     });
   }
@@ -1488,6 +1513,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.isValidatingByN1 = false;
         if (modalRef) {
           modalRef.componentInstance.isLoading = false;
+          modalRef.close();
         }
       }
     });
@@ -1541,7 +1567,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
       error: (error: any) => {
         console.error('MyEiaComponent: executeApprovalByN2 - Erreur:', error);
         this.isApprovingByN2 = false;
-        if (modalRef) modalRef.componentInstance.isLoading = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
         
         // Afficher une notification d'erreur
         this.notificationService.error('Erreur lors de l\'approbation de l\'évaluation');
@@ -1587,6 +1616,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
           console.error('Erreur lors de l\'acceptation:', error);
           this.notificationService.error('Erreur lors de l\'acceptation');
           modalRef.componentInstance.isLoading = false;
+          modalRef.close();
         }
       });
     });
@@ -1799,14 +1829,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   // Méthode pour déterminer l'evaluationType basé sur le currentTypeSheet
+  // Pour les actions (sauvegarde, soumission, etc.), on utilise toujours 'normal'
   private getEvaluationType(): string {
-    let evaluationType = 'normal';
-    if (this.currentTypeSheet === 'submitted') {
-      evaluationType = 'submitted';
-    } else if (this.currentTypeSheet === 'simulated') {
-      evaluationType = 'simulated';
-    }
-    console.log('getEvaluationType() returned:', evaluationType, 'for currentTypeSheet:', this.currentTypeSheet);
+    // Pour toutes les actions, on utilise toujours 'normal' même si on est sur un autre typeSheet
+    const evaluationType = 'normal';
+    console.log('getEvaluationType() returned:', evaluationType, 'for currentTypeSheet:', this.currentTypeSheet, '(always normal for actions)');
     return evaluationType;
   }
 
@@ -2004,7 +2031,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
       error: (error) => {
         console.error('Erreur lors de la sauvegarde de l\'évaluation de carrière:', error);
         this.isSavingCareer = false;
-        if (modalRef) modalRef.componentInstance.isLoading = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
       }
     });
   }
@@ -2046,7 +2076,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
       error: (error) => {
         console.error('Erreur lors de la sauvegarde de l\'évaluation des compétences:', error);
         this.isSavingCompetences = false;
-        if (modalRef) modalRef.componentInstance.isLoading = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
       }
     });
   }
@@ -2213,7 +2246,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
       },
       error: () => {
         this.isSavingSection = false;
-        if (modalRef) modalRef.componentInstance.isLoading = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
       }
     });
   }

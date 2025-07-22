@@ -9,11 +9,6 @@ import { SkillLevel, EvaluationSkill } from '@domain/models/competence.model';
     template: `
     <div class="competences-header">
       <div class="competences-title">EVALUATION DES COMPETENCES REQUISES DU POSTE</div>
-      @if (showFetchButton && !isViewOnly) {
-        <button class="competences-fetch-btn" (click)="fetchCompetences()">
-          <i class="pi pi-refresh me-2"></i>Récupérer les données
-        </button>
-      }
     </div>
     @if (isLoading) {
       <div class="skeleton-loader">

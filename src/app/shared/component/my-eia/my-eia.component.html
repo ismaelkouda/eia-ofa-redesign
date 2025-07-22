@@ -1,6 +1,6 @@
 <div class="container-fluid">
   <div class="card evaluation-wrapper" [class.view-only-mode]="isViewOnly">
-    @if (!isViewOnly && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
+    @if (!isViewOnly && currentTypeSheet !== 'simulated') {
       <div class="typesheet-tabs">
         <button 
           (click)="switchTypeSheet('normal')" 
