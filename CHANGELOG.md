@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.118](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.117...dev.0.0.118) (2025-07-22)
+
+
+### Bug Fixes
+
+* Improve typeSheetTabs management and API results display ([6055f2c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6055f2c6378aa78d6cfff193247d3a6821c95292))
+
 ### [0.0.117](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.116...dev.0.0.117) (2025-07-22)
 
 ### [0.0.116](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.115...dev.0.0.116) (2025-07-22)
