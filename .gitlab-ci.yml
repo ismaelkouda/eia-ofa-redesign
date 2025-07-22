@@ -95,7 +95,8 @@ deploy-test:
     - docker rm ${APP_NAME} || true
     - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
     - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${CI_REGISTRY_IMAGE}
-    - docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
+    #- docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
+    - docker cp ${APP_NAME}:/var/www/html/. d007ed8decc8:/var/www/html/
     - docker stop ${APP_NAME} || true
     - docker rm ${APP_NAME} || true
   rules:
