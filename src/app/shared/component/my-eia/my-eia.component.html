@@ -1,15 +1,7 @@
 <div class="container-fluid">
   <div class="card evaluation-wrapper" [class.view-only-mode]="isViewOnly">
-    @if (!isViewOnly && currentTypeSheet !== 'simulated') {
+    @if (!isViewOnly && currentTypeSheet !== 'simulated' && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
       <div class="typesheet-tabs">
-        <button 
-          (click)="switchTypeSheet('normal')" 
-          [class.active]="currentTypeSheet === 'normal'"
-          [disabled]="isLoadingCompetencesData || isLoadingCareerData"
-          class="typesheet-tab">
-          <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'normal' ? 'pi-spin pi-spinner' : 'pi-file'"></i>
-          Feuille vierge
-        </button>
         @if (evaluation?.isSimulated) {
           <button 
             (click)="switchTypeSheet('simulated')" 
