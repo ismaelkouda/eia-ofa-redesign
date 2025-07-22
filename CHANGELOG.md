@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.123](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.121...test.0.0.123) (2025-07-22)
+
+
+### Features
+
+* implement N+1 validation with automatic section saving and progress indicator ([599581d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/599581db2e60f08dcda09782ee94a1f10e565312))
+
 ### [0.0.122](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.120...dev.0.0.122) (2025-07-22)
 
 
