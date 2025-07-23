@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.142](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.140...test.0.0.142) (2025-07-23)
+
+
+### Bug Fixes
+
+* ensure recover data buttons only show when data is available ([9697c64](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9697c64dac27af393194c8a17ea3e73b61a29315))
+
 ### [0.0.141](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.139...dev.0.0.141) (2025-07-23)
 
 
