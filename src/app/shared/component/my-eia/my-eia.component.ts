@@ -1234,6 +1234,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
       if (category?.title === 'COMPETENCES REQUISES') {
         this.loadCompetencesData();
       }
+      // Charger automatiquement les données de formations si on sélectionne la catégorie FORMATIONS
+      if (category?.title?.toLowerCase().includes('formations')) {
+        this.loadFormationsData();
+      }
     }
   }
 
@@ -2888,10 +2892,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
     const eiaNumber = this.getEiaNumber();
     const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
     
+    console.log('=== loadFormationsData START ===');
     console.log('Loading formations data for eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
+    console.log('Current formationsData:', this.formationsData);
+    console.log('isLoadingFormationsData:', this.isLoadingFormationsData);
     
     if (eiaNumber) {
       this.isLoadingFormationsData = true;
+      console.log('MyEiaComponent: Début de l\'appel API formations');
       
       // Appel API pour récupérer les compétences à développer
       this.apiVariations.getTrainingDemandsSkillsToDevelop(eiaNumber, typeSheet).subscribe({
@@ -2913,10 +2921,13 @@ export class MyEiaComponent implements OnInit, OnChanges {
           }
           
           this.isLoadingFormationsData = false;
+          console.log('=== loadFormationsData SUCCESS ===');
+          console.log('Final formationsData:', this.formationsData);
         },
         error: (error: any) => {
           console.error('MyEiaComponent: Erreur lors du chargement des formations:', error);
           this.isLoadingFormationsData = false;
+          console.log('=== loadFormationsData ERROR ===');
           
           // En cas d'erreur, utiliser des données mockées
           this.formationsData = [

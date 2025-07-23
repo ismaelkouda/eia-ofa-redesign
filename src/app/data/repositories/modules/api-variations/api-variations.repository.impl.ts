@@ -413,6 +413,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
 
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any> {
     const url = `${this.baseUrl}/evaluations/v1.0/trainings/demands/skills-to-develop/${eiaNumber}/${typeSheet}`;
+    console.log('ApiVariationsRepositoryImpl - getTrainingDemandsSkillsToDevelop - URL:', url);
+    console.log('ApiVariationsRepositoryImpl - eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
     return this.http.get<any>(url);
   }
 }

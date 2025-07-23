@@ -13,7 +13,7 @@ RUN pnpm install --frozen-lockfile
 FROM dependencies AS build
 
 COPY . .
-RUN pnpm run build:dev
+RUN pnpm run build:$BUILD_ENV
 RUN ls /app/dist/HrValue/browser
 
 
