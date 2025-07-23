@@ -5,8 +5,10 @@
   "version": "0.0.129",
   "scripts": {
     "start:dev": "ng serve --host 0.0.0.0 --port 5763 --configuration=development",
+    "start:test": "ng serve --host 0.0.0.0 --port 5763 --configuration=test",
     "start:prod": "ng serve --host 0.0.0.0 --configuration=production",
     "build:dev": "ng build --configuration=development",
+    "build:test": "ng build --configuration=test",
     "build:prod": "ng build --configuration=production",
     "test": "ng test",
     "test:single": "ng test --watch=false",
