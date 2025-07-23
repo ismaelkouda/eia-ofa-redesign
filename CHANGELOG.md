@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.130](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.128...dev.0.0.130) (2025-07-23)
+
+
+### Features
+
+* add test environment configuration and update production URLs ([3dc43a7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3dc43a71af00376206fe81db1ace81562a3eaa4a))
+* add user-info-card to final-campaign EIA me page ([d240d70](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/d240d70cf2685eb7b681101fa5401ee9af1b0637))
+* add visual highlighting for selected elements in global synthesis ([e8240c5](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e8240c50038608e8b00cbb4224b0cead19349bb0))
+* implement comprehensive data recovery system for evaluation sheets ([5eb10ce](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5eb10ceb2ec6a38e3e6a51b64ec5a8d5b280e7ff))
+
+
+### Bug Fixes
+
+* Save in 'submitted' mode for auto-evaluation ([3e94dd6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3e94dd667a1ec19573c0c17df1ba31b26d30d6f4))
+
 ### [0.0.129](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.126...test.0.0.129) (2025-07-23)
 
 ### [0.0.128](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.127...dev.0.0.128) (2025-07-23)
