@@ -1652,7 +1652,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
       evaluatedSheets,
       evaluationType: this.getEvaluationType(),
       commentRecommendation: commentRecommendation,
-      typeSheet: 'normal' // Forcer la sauvegarde en "normal"
+      typeSheet: this.isAutoEvaluation ? 'submitted' : 'normal' // Utiliser 'submitted' en auto-évaluation, 'normal' sinon
     };
 
     // Sauvegarder cette section
@@ -2021,7 +2021,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
   // Méthode pour déterminer l'evaluationType basé sur le currentTypeSheet
   // Pour les actions (sauvegarde, soumission, etc.), on utilise toujours 'normal'
   private getEvaluationType(): string {
-    // Pour toutes les actions, on utilise toujours 'normal' même si on est sur un autre typeSheet
+    // En mode auto-évaluation, utiliser 'submitted' au lieu de 'normal'
+    if (this.isAutoEvaluation) {
+      const evaluationType = 'submitted';
+      console.log('getEvaluationType() returned:', evaluationType, 'for auto-evaluation mode');
+      return evaluationType;
+    }
+    
+    // Pour toutes les autres actions, on utilise toujours 'normal' même si on est sur un autre typeSheet
     const evaluationType = 'normal';
     console.log('getEvaluationType() returned:', evaluationType, 'for currentTypeSheet:', this.currentTypeSheet, '(always normal for actions)');
     return evaluationType;
@@ -2434,7 +2441,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
     payload.commentRecommendation = commentRecommendation;
 
     // Forcer la sauvegarde en "normal" peu importe l'onglet actif (pour N+1)
-    if (this.getUserRole() === 'n1') {
+    // Mais pas en mode auto-évaluation où on utilise 'submitted'
+    if (this.getUserRole() === 'n1' && !this.isAutoEvaluation) {
       payload.typeSheet = 'normal';
     }
     this.isSavingSection = true;
@@ -2459,7 +2467,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour rafraîchir les données d'évaluation après sauvegarde
   private refreshEvaluationData(): void {
-    const typeSheet = this.currentTypeSheet || 'normal';
+    const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
     const eiaNumber = this.getEiaNumber();
     if (eiaNumber) {
       console.log('MyEiaComponent: Rafraîchissement des données d\'évaluation pour récupérer les données complètes');
