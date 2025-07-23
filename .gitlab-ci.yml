@@ -99,7 +99,6 @@ deploy-test:
     #- docker cp ${APP_NAME}:/var/www/html/. d007ed8decc8:/var/www/html/
     # Étape 1 : Copier du premier conteneur vers l’hôte
     - docker cp ${APP_NAME}:/var/www/html/. ./temp_html
-    # Étape 2 : Copier de l’hôte vers le second conteneur
     - docker cp ./temp_html/. d007ed8decc8:/var/www/html/
     - rm -rf ./temp_html
     - docker stop ${APP_NAME} || true
