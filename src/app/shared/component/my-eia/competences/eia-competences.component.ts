@@ -9,7 +9,17 @@ import { SkillLevel, EvaluationSkill } from '@domain/models/competence.model';
     template: `
     <div class="competences-header">
       <div class="competences-title">EVALUATION DES COMPETENCES REQUISES DU POSTE</div>
+      @if (!isViewOnly && showFetchButton && typeSheet !== 'simulated') {
+        <button 
+          class="recover-data-btn"
+          (click)="openRecoverCompetencesModal()"
+          [disabled]="isLoadingRecoverData">
+          <i class="pi pi-download"></i>
+          <span>Récupérer les données</span>
+        </button>
+      }
     </div>
+    
     @if (isLoading) {
       <div class="skeleton-loader">
         <table class="competences-table">
@@ -76,6 +86,58 @@ import { SkillLevel, EvaluationSkill } from '@domain/models/competence.model';
         </tbody>
       </table>
     }
+    
+    <!-- Modal de récupération des compétences -->
+    @if (showRecoverCompetencesModal) {
+      <div class="modal-overlay" (click)="closeRecoverCompetencesModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h3>Récupérer les données de compétences</h3>
+            <button class="modal-close" (click)="closeRecoverCompetencesModal()">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+          
+          <div class="modal-body">
+            <p>Choisissez la source des données de compétences à récupérer :</p>
+            
+            <div class="recover-options">
+              @if (isSubmitted) {
+                <button 
+                  class="recover-option" 
+                  (click)="recoverCompetencesData('submitted')"
+                  [disabled]="isLoadingRecoverData">
+                  <i class="pi pi-user"></i>
+                  <div class="option-content">
+                    <h4>Auto-évaluation</h4>
+                    <p>Récupérer les données de l'auto-évaluation de l'agent</p>
+                  </div>
+                </button>
+              }
+              
+              @if (isSimulated) {
+                <button 
+                  class="recover-option" 
+                  (click)="recoverCompetencesData('simulated')"
+                  [disabled]="isLoadingRecoverData">
+                  <i class="pi pi-play"></i>
+                  <div class="option-content">
+                    <h4>Simulation</h4>
+                    <p>Récupérer les données de votre simulation précédente</p>
+                  </div>
+                </button>
+              }
+            </div>
+          </div>
+          
+          <div class="modal-footer">
+            <button class="modal-cancel" (click)="closeRecoverCompetencesModal()">
+              Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   `,
   styleUrls: ['./eia-competences.component.scss'],
   standalone: true,
@@ -88,14 +150,26 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
   @Input() eiaNumber: string = '';
   @Input() typeSheet: string = 'normal';
   @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
+  @Input() isSimulated: boolean = false; // Nouvelle propriété pour savoir si c'est une simulation
+  @Input() isSubmitted: boolean = false; // Nouvelle propriété pour savoir si c'est soumis
+  @Input() isLoadingRecoverData: boolean = false; // Nouvelle propriété pour l'état de chargement
+  
   competenceLevels: SkillLevel[] = [];
+  showRecoverCompetencesModal = false; // Nouvelle propriété pour contrôler l'affichage du modal
+  
   @Output() selectionChange = new EventEmitter<boolean>();
+  @Output() recoverCompetencesRequested = new EventEmitter<'submitted' | 'simulated'>(); // Nouveau output
 
   constructor(
     private competenceEvaluationUseCase: CompetenceEvaluationUseCase
   ) {}
 
   ngOnInit() {
+    console.log('EiaCompetencesComponent - typeSheet reçu:', this.typeSheet);
+    console.log('EiaCompetencesComponent - isSimulated:', this.isSimulated);
+    console.log('EiaCompetencesComponent - isSubmitted:', this.isSubmitted);
+    console.log('EiaCompetencesComponent - showFetchButton:', this.showFetchButton);
+    console.log('EiaCompetencesComponent - isViewOnly:', this.isViewOnly);
     this.fetchCompetenceLevels();
   }
 
@@ -134,5 +208,19 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
     // Simulate sending data to server
     console.log('Compétences à enregistrer:', this.competences);
     // You can call a usecase here if needed
+  }
+  
+  // Nouvelles méthodes pour le modal
+  openRecoverCompetencesModal(): void {
+    this.showRecoverCompetencesModal = true;
+  }
+
+  closeRecoverCompetencesModal(): void {
+    this.showRecoverCompetencesModal = false;
+  }
+
+  recoverCompetencesData(typeSheet: 'submitted' | 'simulated'): void {
+    this.recoverCompetencesRequested.emit(typeSheet);
+    this.closeRecoverCompetencesModal();
   }
 } 

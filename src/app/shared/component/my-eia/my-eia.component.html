@@ -190,7 +190,7 @@
         </div>
         
         <!-- Bouton de récupération pour l'ensemble SAVOIR, SAVOIR FAIRE, SAVOIR ETRE -->
-        @if (!isViewOnly && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted) && 
+        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && 
              (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('savoir'))) {
           <button 
             class="recover-evaluation-btn"
@@ -245,48 +245,22 @@
           (autresFormationsOpenRecoverModalRequested)="onAutresFormationsOpenRecoverModalRequested()">
         </app-eia-formations>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {
-        <!-- Boutons de récupération pour les compétences -->
-        @if (!isViewOnly && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
-          <div class="recover-section-data">
-            <div class="recover-section-header">
-              <h4>Récupérer les données de compétences</h4>
-              <p>Choisissez la source des données à récupérer :</p>
-            </div>
-            <div class="recover-section-buttons">
-              @if (evaluation?.isSubmitted) {
-                <button 
-                  class="recover-section-btn recover-submitted"
-                  (click)="recoverCompetencesData('submitted')"
-                  [disabled]="isLoadingRecoverData">
-                  <i class="pi pi-user"></i>
-                  <span>Auto-évaluation</span>
-                </button>
-              }
-              @if (evaluation?.isSimulated) {
-                <button 
-                  class="recover-section-btn recover-simulated"
-                  (click)="recoverCompetencesData('simulated')"
-                  [disabled]="isLoadingRecoverData">
-                  <i class="pi pi-play"></i>
-                  <span>Simulation</span>
-                </button>
-              }
-            </div>
-          </div>
-        }
-        
         <app-eia-competences 
           [competences]="competencesData" 
           [showFetchButton]="!isAutoEvaluation && !isViewOnly"
           [isLoading]="isLoadingCompetencesData"
           [eiaNumber]="evaluation?.eiaNumber || evaluation?.campaign?.eiaNumber || ''"
-          [typeSheet]="isAutoEvaluation ? 'submitted' : 'normal'"
+          [typeSheet]="typeSheet"
           [isViewOnly]="isViewOnly"
-          (selectionChange)="onCompetenceSelectionChange($event)">
+          [isSimulated]="evaluation?.isSimulated"
+          [isSubmitted]="evaluation?.isSubmitted"
+          [isLoadingRecoverData]="isLoadingRecoverData"
+          (selectionChange)="onCompetenceSelectionChange($event)"
+          (recoverCompetencesRequested)="recoverCompetencesData($event)">
         </app-eia-competences>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERE') {
         <!-- Boutons de récupération pour la carrière -->
-        @if (!isViewOnly && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
+        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated') {
           <div class="recover-section-data">
             <div class="recover-section-header">
               <h4>Récupérer les données de carrière</h4>
