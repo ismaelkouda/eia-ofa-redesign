@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.134](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.131...test.0.0.134) (2025-07-23)
+
+
+### Features
+
+* enhance formations component with improved styling and API integration ([31ed666](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/31ed6664a11ecaba4953a772f6f5e14ce700a31c)), closes [#343A40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/issues/343A40)
+* implement separate components for formations tabs and fix API loading ([8859d96](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8859d963f63c630190745a6a30e78f695b74b68e))
+
 ### [0.0.133](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.132...dev.0.0.133) (2025-07-23)
 
 
