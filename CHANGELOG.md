@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.146](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.144...test.0.0.146) (2025-07-23)
+
+
+### Features
+
+* enhance training request modal with interactive cards and improved UX ([8e4b778](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8e4b7781bce5240ca5e6c12bf244d4e01ad3cd0d))
+
 ### [0.0.145](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.143...dev.0.0.145) (2025-07-23)
 
 
