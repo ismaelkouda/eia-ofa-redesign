@@ -12,10 +12,12 @@ RUN pnpm install --frozen-lockfile
 # ---- Build ----
 FROM dependencies AS build
 
-ARG BUILD_ENV=dev  # ← Valeur par défaut
+#ARG BUILD_ENV=dev  # ← Valeur par défaut
+ARG ENV=dev  # Valeur par défaut
 
 COPY . .
-RUN sh -c "pnpm run build:${BUILD_ENV}"
+#RUN sh -c "pnpm run build:${BUILD_ENV}"
+RUN pnpm run build:${ENV}
 RUN ls /app/dist/HrValue/browser
 
 
