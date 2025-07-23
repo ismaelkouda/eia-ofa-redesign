@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.144](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.142...test.0.0.144) (2025-07-23)
+
+
+### Features
+
+* enhance training history UI and improve user experience ([5b4f090](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5b4f09075e0f41445134deb87504fcd13d9dc072))
+
+
+### Bug Fixes
+
+* apply consistent recover data logic to formations autres section ([16d3b58](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/16d3b58ffa56590fffaa736dacdbaa88f8634bad))
+
 ### [0.0.143](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.141...dev.0.0.143) (2025-07-23)
 
 
