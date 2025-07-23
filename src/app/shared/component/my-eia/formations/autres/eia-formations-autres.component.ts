@@ -21,7 +21,7 @@ import { Pagination } from '@core/interfaces/pagination';
         <button class="btn btn-success" (click)="exportData()">
           <i class="pi pi-upload"></i> Exporter
         </button>
-        @if (!isViewOnly && (isSimulated || isSubmitted)) {
+        @if (!isViewOnly && typeSheet !== 'simulated' && (isSimulated || isSubmitted)) {
           <button class="btn btn-primary" (click)="recoverData()">
             <i class="pi pi-refresh"></i> Recuperer les données
           </button>
