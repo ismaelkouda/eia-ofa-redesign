@@ -2,6 +2,8 @@ import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { TableComponent } from '@presenter/components/table/table.component';
 import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
+import { TrainingRequestModalService } from '@presenter/components/modals/training-request/training-request-modal.service';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-eia-formations-autres',
@@ -139,7 +141,10 @@ export class EiaFormationsAutresComponent implements OnInit {
     total: 0,
   };
 
-  constructor() {}
+  constructor(
+    private trainingRequestModalService: TrainingRequestModalService,
+    private notificationService: NotificationService
+  ) {}
 
   ngOnInit() {
     // Les données sont chargées par le parent
@@ -157,7 +162,33 @@ export class EiaFormationsAutresComponent implements OnInit {
   }
 
   addFormation() {
-    this.addFormationRequested.emit();
+    // Données d'exemple pour le demandeur et le bénéficiaire
+    const requester = {
+      matricule: '1561',
+      nom: 'SORO TIOTIOHO',
+      poste: 'DIRECTEUR GENERAL',
+      email: '1561@sir.ci',
+      date: new Date().toISOString().split('T')[0]
+    };
+
+    const beneficiary = {
+      matricule: '1695',
+      nom: 'COULIBALY IBRAHIM NANGUIN',
+      poste: 'RESPONSABLE ACHATS',
+      email: '1695@sir.ci'
+    };
+
+    this.trainingRequestModalService.openCreateModal(requester, beneficiary).subscribe({
+      next: (result) => {
+        console.log('Demande de formation créée:', result);
+        this.notificationService.success('Demande de formation créée avec succès');
+        this.refreshRequested.emit();
+      },
+      error: (error) => {
+        console.error('Erreur lors de la création:', error);
+        this.notificationService.error('Erreur lors de la création de la demande');
+      }
+    });
   }
 
   exportData() {

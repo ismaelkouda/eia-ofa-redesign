@@ -1,14 +1,33 @@
-feat: enhance training history UI and improve user experience
+feat: enhance training request modal with interactive cards and improved UX
 
-- Increase filter input heights to 50px for better usability
-- Differentiate colors between filter button (dark gray) and reset button (red)
-- Keep refresh icon for reset button (more intuitive for clearing all filters)
-- Add dedicated resetFilters() method that resets all filters including training type dropdown
-- Improve visual consistency of buttons with appropriate hover effects
-- Optimize user experience with clearer and distinct actions
-- Add modern no-data message design with gradient backgrounds and floating icons
-- Implement proper API data structure handling for training history
-- Add utility methods for date formatting and year extraction
-- Ensure consistent loading states and skeleton loaders
-- Update data mapping to handle nested API response structure
-- Add proper error handling and empty state management 
+- Add click events on entire cards with cursor pointer for better UX
+- Implement interactive card sections (Demandeur, Bénéficiaire, Informations Générales, Intitulé de Formation)
+- Add hover effects with shadow and transform animations on cards
+- Fix event propagation issues with form elements using stopPropagation()
+- Add conditional display for training title options with instruction text
+- Implement automatic catalog loading when "Issu du catalogue" is selected
+- Add proper API integration for training catalogs with correct response structure
+- Update dropdown values to match UI requirements:
+  * Urgence: Priorité 1, Priorité 2
+  * Période souhaitée: Trimestre 1-4
+  * Lieu souhaité: SIR, HORS SIR, HORS CI
+  * Période d'évaluation: Immédiat, Court Terme, Moyen Terme, Long Terme
+  * Budget: Imputation, Autre
+- Optimize form layout with Budget and Effectiveness Measure on same row
+- Remove labels from bottom inputs for cleaner interface
+- Make textareas non-resizable with fixed 2 rows height
+- Add bold and relief styling to form labels
+- Improve spacing and reduce margins for better content visibility
+- Fix NullInjectorError by adding proper providers for ApiVariationsUseCases
+- Add proper error handling and loading states for API calls
+- Implement responsive design with proper grid layouts
+- Add modern fieldset styling with black headers and white text
+- Ensure all interactive elements work correctly within clickable cards
+
+UI/UX improvements:
+- Cards now have full click area with visual feedback
+- Smooth transitions and hover effects
+- Better form organization and spacing
+- Improved accessibility with proper event handling
+- Cleaner interface with optimized layout
+- Professional styling with consistent design language 

@@ -220,4 +220,8 @@ export class ApiVariationsUseCases {
   getTrainingHistory(eiaNumber: string, typeSheet: string): Observable<any> {
     return this.apiVariationRepo.getTrainingHistory(eiaNumber, typeSheet);
   }
+
+  getTrainingCatalogs(): Observable<any> {
+    return this.apiVariationRepo.getTrainingCatalogs();
+  }
 }
