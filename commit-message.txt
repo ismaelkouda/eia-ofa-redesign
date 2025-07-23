@@ -1,14 +1,5 @@
-feat(dashboard): add logout button to navbar header
+refactor: remove Nx packages from dependencies
 
-- Add logout button to the right side of the dashboard navbar
-- Implement SignOutUseCase integration for proper logout flow
-- Add confirmation modal before logout action
-- Update logout method to use use case instead of direct storage clearing
-- Add proper styling for logout button with hover effects
-- Include FontAwesome icon for better UX
-- Handle success and error cases in logout process
-- Clean up user session data (token and user) on successful logout
-- Redirect to sign-in page after logout
-
-The logout button now follows the same pattern as the profile component
-and uses the proper authentication use case for consistency. 
+- Remove @nx/angular, @nx/devkit, @nx/workspace and nx packages
+- Clean up package.json to use standard Angular setup
+- Remove Nx workspace configuration dependencies 
