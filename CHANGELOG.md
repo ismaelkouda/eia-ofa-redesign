@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.125](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.123...test.0.0.125) (2025-07-23)
+
 ### [0.0.124](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.122...dev.0.0.124) (2025-07-23)
 
 ### [0.0.123](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.121...test.0.0.123) (2025-07-22)
