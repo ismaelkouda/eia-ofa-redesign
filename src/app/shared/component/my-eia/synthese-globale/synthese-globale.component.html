@@ -58,22 +58,22 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
+              <tr [class.selected-row]="getAppreciation() === 'Exceptionnelle'">
                 <td class="w-75">Vont très largement au-delà des objectifs fixés et des missions confiées.</td>
                 <td><strong>Exceptionnelle</strong></td>
                 <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Exceptionnelle" [checked]="getAppreciation() === 'Exceptionnelle'" [disabled]="isFieldDisabled()" /></td>
               </tr>
-              <tr>
+              <tr [class.selected-row]="getAppreciation() === 'Significative'">
                 <td>Vont au-delà des objectifs fixés et des missions confiées.</td>
                 <td><strong>Significative</strong></td>
                 <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Significative" [checked]="getAppreciation() === 'Significative'" [disabled]="isFieldDisabled()" /></td>
               </tr>
-              <tr>
+              <tr [class.selected-row]="getAppreciation() === 'Normale'">
                 <td>Répondent pleinement à tous les objectifs fixés et aux missions confiées.</td>
                 <td><strong>Normale / Conforme</strong></td>
                 <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Normale" [checked]="getAppreciation() === 'Normale'" [disabled]="isFieldDisabled()" /></td>
               </tr>
-              <tr>
+              <tr [class.selected-row]="getAppreciation() === 'Insuffisante'">
                 <td>Répondent partiellement aux objectifs fixés et aux missions confiées.</td>
                 <td><strong>Insuffisante</strong></td>
                 <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Insuffisante" [checked]="getAppreciation() === 'Insuffisante'" [disabled]="isFieldDisabled()" /></td>
@@ -95,6 +95,7 @@
             <textarea 
               rows="3" 
               class="custom-textarea" 
+              [class.has-content]="syntheseData.data.mobilityComment && syntheseData.data.mobilityComment.trim().length > 0"
               [(ngModel)]="syntheseData.data.mobilityComment" 
               [disabled]="isFieldDisabled()">
             </textarea>
@@ -104,6 +105,8 @@
             <textarea 
               rows="3" 
               class="custom-textarea" 
+              [class.required-field]="isJustificationCommentRequired() && !isJustificationCommentFilled()"
+              [class.has-content]="syntheseData.data.submittedJustificationCommentEvaluation && syntheseData.data.submittedJustificationCommentEvaluation.trim().length > 0"
               [(ngModel)]="syntheseData.data.submittedJustificationCommentEvaluation" 
               [disabled]="isJustificationCommentDisabled()">
             </textarea>
@@ -111,7 +114,9 @@
         </div>
 
         <div class="accordion-group" *ngIf="shouldShowAccordionGroup()">
-          <div class="accordion-panel" [class.open]="activeAccordion === 'n1'">
+          <div class="accordion-panel" 
+               [class.open]="activeAccordion === 'n1'"
+               [class.has-active-comment]="isCommentZoneEnabled('n1') && syntheseData?.data?.nPlusOne?.comment && syntheseData.data.nPlusOne.comment.trim().length > 0">
             <div class="accordion-header" (click)="openAccordion('n1')">
               <i class="pi" [ngClass]="activeAccordion === 'n1' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
               <span>Commentaire Hiérarchie (N+1) - {{ syntheseData?.data?.nPlusOne?.firstName }} {{ syntheseData?.data?.nPlusOne?.lastName }}</span>
@@ -120,6 +125,8 @@
               <textarea 
                 rows="3" 
                 class="custom-textarea mb-2" 
+                [class.active-comment]="isCommentZoneEnabled('n1')"
+                [class.has-content]="syntheseData?.data?.nPlusOne?.comment && syntheseData.data.nPlusOne.comment.trim().length > 0"
                 [(ngModel)]="syntheseData.data.nPlusOne.comment" 
                 [disabled]="!isCommentZoneEnabled('n1')"
                 [placeholder]="getCommentPlaceholder('n1')">
@@ -137,7 +144,9 @@
             </div>
           </div>
         
-          <div class="accordion-panel" [class.open]="activeAccordion === 'agent'">
+          <div class="accordion-panel" 
+               [class.open]="activeAccordion === 'agent'"
+               [class.has-active-comment]="isCommentZoneEnabled('agent') && syntheseData?.data?.agent?.comment && syntheseData.data.agent.comment.trim().length > 0">
             <div class="accordion-header" (click)="openAccordion('agent')">
               <i class="pi" [ngClass]="activeAccordion === 'agent' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
               <span>Commentaire Agent - {{ syntheseData?.data?.agent?.firstName }} {{ syntheseData?.data?.agent?.lastName }}</span>
@@ -146,6 +155,8 @@
               <textarea 
                 rows="3" 
                 class="custom-textarea mb-2" 
+                [class.active-comment]="isCommentZoneEnabled('agent')"
+                [class.has-content]="syntheseData?.data?.agent?.comment && syntheseData.data.agent.comment.trim().length > 0"
                 [(ngModel)]="syntheseData.data.agent.comment" 
                 [disabled]="!isCommentZoneEnabled('agent')"
                 [placeholder]="getCommentPlaceholder('agent')"
@@ -164,7 +175,9 @@
             </div>
           </div>
         
-          <div class="accordion-panel" [class.open]="activeAccordion === 'n2'">
+          <div class="accordion-panel" 
+               [class.open]="activeAccordion === 'n2'"
+               [class.has-active-comment]="isCommentZoneEnabled('n2') && syntheseData?.data?.nPlusTwo?.comment && syntheseData.data.nPlusTwo.comment.trim().length > 0">
             <div class="accordion-header" (click)="openAccordion('n2')">
               <i class="pi" [ngClass]="activeAccordion === 'n2' ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
               <span>Commentaire Hiérarchie (N+2) - {{ syntheseData?.data?.nPlusTwo?.firstName }} {{ syntheseData?.data?.nPlusTwo?.lastName }}</span>
@@ -173,6 +186,8 @@
               <textarea 
                 rows="3" 
                 class="custom-textarea mb-2" 
+                [class.active-comment]="isCommentZoneEnabled('n2')"
+                [class.has-content]="syntheseData?.data?.nPlusTwo?.comment && syntheseData.data.nPlusTwo.comment.trim().length > 0"
                 [(ngModel)]="syntheseData.data.nPlusTwo.comment" 
                 [disabled]="!isCommentZoneEnabled('n2')"
                 [placeholder]="getCommentPlaceholder('n2')">
