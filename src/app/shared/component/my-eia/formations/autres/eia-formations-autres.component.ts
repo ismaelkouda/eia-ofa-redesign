@@ -36,11 +36,12 @@ import { Pagination } from '@core/interfaces/pagination';
             <tr>
               <th>Date Demande</th>
               <th>Ref. Demande</th>
-              <th>Code</th>
               <th>Intitulé Formation</th>
-              <th>Durée (jours)</th>
-              <th>Période</th>
-              <th>Lieu Formation</th>
+              <th>Durée</th>
+              <th>Type</th>
+              <th>Statut</th>
+              <th>Priorité</th>
+              <th>Budget</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -49,16 +50,22 @@ import { Pagination } from '@core/interfaces/pagination';
               <tr>
                 <td><div class="skeleton-item skeleton-date"></div></td>
                 <td><div class="skeleton-item skeleton-ref"></div></td>
-                <td><div class="skeleton-item skeleton-code"></div></td>
                 <td><div class="skeleton-item skeleton-text"></div></td>
                 <td><div class="skeleton-item skeleton-duration"></div></td>
-                <td><div class="skeleton-item skeleton-period"></div></td>
-                <td><div class="skeleton-item skeleton-location"></div></td>
+                <td><div class="skeleton-item skeleton-type"></div></td>
+                <td><div class="skeleton-item skeleton-status"></div></td>
+                <td><div class="skeleton-item skeleton-priority"></div></td>
+                <td><div class="skeleton-item skeleton-budget"></div></td>
                 <td><div class="skeleton-item skeleton-actions"></div></td>
               </tr>
             }
           </tbody>
         </table>
+      </div>
+    } @else if (autresFormationsData.length === 0) {
+      <div class="no-data-message">
+        <p>Aucune demande de formation à afficher.</p>
+        <div class="subtitle">Cliquez sur "Ajouter formation" pour créer une nouvelle demande</div>
       </div>
     } @else {
       <app-table
@@ -94,17 +101,18 @@ export class EiaFormationsAutresComponent implements OnInit {
   @Output() openRecoverModalRequested = new EventEmitter<void>();
   
   searchTerm = '';
-  globalFilterFields = ['dateDemande', 'refDemande', 'code', 'intitule', 'duree', 'periode', 'lieu'];
+  globalFilterFields = ['dateDemande', 'refDemande', 'intitule', 'duree', 'lieu', 'status', 'priority', 'budget'];
   
   // Configuration du tableau
   columns: ColumnDefinition[] = [
     { field: 'dateDemande', header: 'DATE DEMANDE' },
     { field: 'refDemande', header: 'REF. DEMANDE' },
-    { field: 'code', header: 'CODE' },
     { field: 'intitule', header: 'INTITULE FORMATION' },
-    { field: 'duree', header: 'DUREE (jours)' },
-    { field: 'periode', header: 'PERIODE' },
-    { field: 'lieu', header: 'LIEU FORMATION' },
+    { field: 'duree', header: 'DUREE' },
+    { field: 'lieu', header: 'TYPE' },
+    { field: 'status', header: 'STATUT' },
+    { field: 'priority', header: 'PRIORITE' },
+    { field: 'budget', header: 'BUDGET' },
     { field: 'actions', header: 'ACTIONS' }
   ];
   

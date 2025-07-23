@@ -429,4 +429,11 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_CATALOG_TYPES}`;
     return this.http.get<any>(url);
   }
+
+  getTrainingHistory(eiaNumber: string, typeSheet: string): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_HISTORY
+      .replace('{eiaNumber}', eiaNumber)
+      .replace('{typeSheet}', typeSheet)}`;
+    return this.http.get<any>(url);
+  }
 }

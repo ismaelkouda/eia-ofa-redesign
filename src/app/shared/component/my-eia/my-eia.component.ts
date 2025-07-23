@@ -1018,17 +1018,23 @@ export class MyEiaComponent implements OnInit, OnChanges {
       next: (response: any) => {
         console.log('Données d\'autres formations récupérées depuis', typeSheet, ':', response);
         
-        if (response && response.data) {
-          // Transformer les données pour le tableau
-          this.autresFormationsData = response.data.map((item: any, index: number) => ({
+        if (response && response.data && response.data.data) {
+          // Utiliser la structure correcte de l'API: response.data.data
+          const apiData = response.data.data;
+          this.autresFormationsData = apiData.map((item: any, index: number) => ({
             index: index + 1,
-            dateDemande: item.dateDemande || item.requestDate || '',
-            refDemande: item.refDemande || item.requestRef || '',
-            code: item.code || item.trainingCode || '',
-            intitule: item.intitule || item.trainingTitle || '',
-            duree: item.duree || item.duration || '',
-            periode: item.periode || item.period || '',
-            lieu: item.lieu || item.location || ''
+            dateDemande: this.formatDate(item.demandDate) || '',
+            refDemande: item.code || '',
+            code: item.code || '',
+            intitule: item.trainingTitle || item.skillTitle || '',
+            duree: item.desiredDuration ? `${item.desiredDuration} jours` : '',
+            periode: item.demandDate ? this.formatDate(item.demandDate) : '',
+            lieu: item.trainingType || '',
+            status: item.status || '',
+            priority: item.priority || '',
+            budget: item.budget || '',
+            demander: item.demander?.fullName || '',
+            beneficiary: item.beneficiary?.fullName || ''
           }));
           
           // Fermer le modal
@@ -2968,16 +2974,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
         next: (response: any) => {
           console.log('MyEiaComponent: Données formations chargées:', response);
           
-          if (response && response.data) {
-            // Transformer les données pour le tableau
-            this.formationsData = response.data.map((item: any, index: number) => ({
-              index: index + 1,
-              code: item.code || item.skillCode || '',
-              intitule: item.intitule || item.skillLabel || '',
-              niveauRequis: item.niveauRequis || item.requiredLevel || '',
-              niveauReel: item.niveauReel || item.currentLevel || '',
-              statut: item.statut || item.status || 'non-initié'
-            }));
+          if (response && response.data && response.data.data) {
+            // Utiliser la structure correcte de l'API: response.data.data
+            this.formationsData = response.data.data;
           } else {
             this.formationsData = [];
           }
@@ -3031,17 +3030,23 @@ export class MyEiaComponent implements OnInit, OnChanges {
         next: (response: any) => {
           console.log('MyEiaComponent: Données autres formations chargées:', response);
           
-          if (response && response.data) {
-            // Transformer les données pour le tableau
-            this.autresFormationsData = response.data.map((item: any, index: number) => ({
+          if (response && response.data && response.data.data) {
+            // Utiliser la structure correcte de l'API: response.data.data
+            const apiData = response.data.data;
+            this.autresFormationsData = apiData.map((item: any, index: number) => ({
               index: index + 1,
-              dateDemande: item.dateDemande || item.requestDate || '',
-              refDemande: item.refDemande || item.requestRef || '',
-              code: item.code || item.trainingCode || '',
-              intitule: item.intitule || item.trainingTitle || '',
-              duree: item.duree || item.duration || '',
-              periode: item.periode || item.period || '',
-              lieu: item.lieu || item.location || ''
+              dateDemande: this.formatDate(item.demandDate) || '',
+              refDemande: item.code || '',
+              code: item.code || '',
+              intitule: item.trainingTitle || item.skillTitle || '',
+              duree: item.desiredDuration ? `${item.desiredDuration} jours` : '',
+              periode: item.demandDate ? this.formatDate(item.demandDate) : '',
+              lieu: item.trainingType || '',
+              status: item.status || '',
+              priority: item.priority || '',
+              budget: item.budget || '',
+              demander: item.demander?.fullName || '',
+              beneficiary: item.beneficiary?.fullName || ''
             }));
           } else {
             this.autresFormationsData = [];
@@ -3056,7 +3061,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
           this.isLoadingAutresFormationsData = false;
           console.log('=== loadAutresFormationsData ERROR ===');
           
-          // En cas d'erreur, utiliser des données mockées
+          // En cas d'erreur, utiliser des données vides
           this.autresFormationsData = [];
         }
       });

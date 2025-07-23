@@ -50,10 +50,15 @@ import { Pagination } from '@core/interfaces/pagination';
           </tbody>
         </table>
       </div>
+    } @else if (formationsData.length === 0) {
+      <div class="no-data-message">
+        <p>Aucune demande de formation de compétences à afficher.</p>
+        <div class="subtitle">Les demandes de formation apparaîtront ici une fois créées</div>
+      </div>
     } @else {
               <app-table
           [columns]="columns"
-          [data]="formationsData"
+          [data]="processedFormationsData"
           [totalRecords]="formationsData.length"
           [filterTerm]="searchTerm"
           [paginationItems]="pagination"
@@ -79,16 +84,16 @@ export class EiaFormationsCompetencesComponent {
   @Output() selectionChange = new EventEmitter<boolean>();
   
   searchTerm = '';
-  globalFilterFields = ['code', 'intitule', 'niveauRequis', 'niveauReel', 'statut'];
+  globalFilterFields = ['code', 'skillTitle', 'requiredLevel', 'actualLevel', 'status'];
   
   // Configuration du tableau
   columns: ColumnDefinition[] = [
     { field: 'index', header: '#' },
     { field: 'code', header: 'Code' },
-    { field: 'intitule', header: 'Intitulé Compétence' },
-    { field: 'niveauRequis', header: 'Niveau Réquis' },
-    { field: 'niveauReel', header: 'Niveau Réel' },
-    { field: 'statut', header: 'Statut', isBadge: true },
+    { field: 'skillTitle', header: 'Intitulé Compétence' },
+    { field: 'requiredLevel', header: 'Niveau Réquis' },
+    { field: 'actualLevel', header: 'Niveau Réel' },
+    { field: 'status', header: 'Statut', isBadge: true },
     { field: 'actions', header: 'Actions' }
   ];
   
@@ -111,6 +116,20 @@ export class EiaFormationsCompetencesComponent {
 
   constructor() {}
 
+  ngOnInit() {
+    console.log('EiaFormationsCompetencesComponent - formationsData:', this.formationsData);
+    console.log('EiaFormationsCompetencesComponent - isLoading:', this.isLoading);
+    console.log('EiaFormationsCompetencesComponent - formationsData.length:', this.formationsData?.length);
+  }
+
+  // Getter pour traiter les données avec index et statuts traduits
+  get processedFormationsData() {
+    return this.formationsData.map((item, index) => ({
+      ...item,
+      index: index + 1,
+      status: this.getStatusLabel(item.status)
+    }));
+  }
 
   onCurrentPageChanged(page: number) {
     this.pagination.currentPage = page;
@@ -126,6 +145,30 @@ export class EiaFormationsCompetencesComponent {
   }
 
   allSelected(): boolean {
-    return this.formationsData.length > 0 && this.formationsData.every(f => f.statut === 'initié');
+    return this.formationsData.length > 0 && this.formationsData.every(f => f.status === 'initialized');
+  }
+
+  // Méthode pour traduire les statuts
+  getStatusLabel(status: string): string {
+    switch (status) {
+      case 'initialized':
+        return 'Initié';
+      case 'not-initialized':
+        return 'Non-initié';
+      default:
+        return status;
+    }
+  }
+
+  // Méthode pour obtenir la classe CSS du badge selon le statut
+  getStatusBadgeClass(status: string): string {
+    switch (status) {
+      case 'initialized':
+        return 'badge-success';
+      case 'not-initialized':
+        return 'badge-warning';
+      default:
+        return 'badge-secondary';
+    }
   }
 } 

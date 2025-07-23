@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { TableComponent } from '@presenter/components/table/table.component';
 import { ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 
 @Component({
   selector: 'app-eia-formations-historique',
@@ -51,7 +52,7 @@ import { Pagination } from '@core/interfaces/pagination';
             <i class="pi pi-filter"></i>
           </button>
           
-          <button class="btn btn-refresh" (click)="refreshData()">
+          <button class="btn btn-reset" (click)="resetFilters()">
             <i class="pi pi-refresh"></i>
           </button>
         </div>
@@ -100,6 +101,11 @@ import { Pagination } from '@core/interfaces/pagination';
             }
           </tbody>
         </table>
+      </div>
+    } @else if (historiqueData.length === 0) {
+      <div class="no-data-message">
+        <p>Aucun historique de formation disponible.</p>
+        <div class="subtitle">L'historique de vos formations apparaîtra ici</div>
       </div>
     } @else {
       <app-table
@@ -155,7 +161,7 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
     total: 0,
   };
 
-  constructor() {}
+  constructor(private apiVariations: ApiVariationsUseCases) {}
 
   ngOnInit() {
     this.loadTrainingTypes();
@@ -163,69 +169,71 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
   }
 
   loadTrainingTypes() {
-    // TODO: Appeler l'API pour charger les types de formation
-    // this.apiVariations.getTrainingCatalogTypes().subscribe({
-    //   next: (response) => {
-    //     this.trainingTypes = response.data || [];
-    //   },
-    //   error: (error) => {
-    //     console.error('Erreur lors du chargement des types de formation:', error);
-    //   }
-    // });
-
-    // Données mockées pour l'exemple
-    this.trainingTypes = [
-      { id: '1', name: 'FORMATION LOCALE' },
-      { id: '2', name: 'FORMATION A L\'ETRANGER' },
-      { id: '3', name: 'FORMATION INTERNE' },
-      { id: '4', name: 'FORMATION EXTERNE' }
-    ];
+    this.apiVariations.getTrainingCatalogTypes().subscribe({
+      next: (response: any) => {
+        if (response && response.data && response.data.data) {
+          this.trainingTypes = response.data.data;
+        } else {
+          this.trainingTypes = [];
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des types de formation:', error);
+        this.trainingTypes = [];
+      }
+    });
   }
 
   loadHistoriqueData() {
     this.isLoading = true;
     
-    // TODO: Appeler l'API pour charger l'historique des formations
-    // Simuler un délai de chargement
-    setTimeout(() => {
-      // Données mockées basées sur l'image
-      this.historiqueData = [
-        {
-          annee: '2023',
-          typeFormation: 'FORMATION LOCALE',
-          intituleFormation: 'FORM. A L\' IDENTIF. DES AES DS LE CADRE DE L\'ANALYSE ENVIIRO',
-          lieuFormation: '2D CONSULTING',
-          dateDebut: '2023-11-06',
-          dateFin: '2023-11-07'
-        },
-        {
-          annee: '2023',
-          typeFormation: 'FORMATION LOCALE',
-          intituleFormation: 'FORM. A L\' IDENTIF. DES AES DS LE CADRE DE L\'ANALYSE ENVIIRO',
-          lieuFormation: '2D CONSULTING',
-          dateDebut: '2023-11-06',
-          dateFin: '2023-11-07'
-        },
-        {
-          annee: '2023',
-          typeFormation: 'FORMATION A L\'ETRANGER',
-          intituleFormation: 'Mise à jour des process /matrice des risques et opportunités',
-          lieuFormation: '',
-          dateDebut: '2023-05-23',
-          dateFin: '2023-06-15'
-        },
-        {
-          annee: '2023',
-          typeFormation: 'FORMATION LOCALE',
-          intituleFormation: 'Mise à jour des process /matrice des risques et opportunités',
-          lieuFormation: '',
-          dateDebut: '2023-05-23',
-          dateFin: '2023-06-15'
-        }
-      ];
+    if (this.eiaNumber) {
+      const typeSheet = this.typeSheet || 'normal';
       
+      this.apiVariations.getTrainingHistory(this.eiaNumber, typeSheet).subscribe({
+        next: (response: any) => {
+          console.log('Historique des formations chargé:', response);
+          
+          if (response && response.data && response.data.data) {
+            // Utiliser la structure correcte de l'API: response.data.data
+            const apiData = response.data.data;
+            this.historiqueData = apiData.map((item: any, index: number) => ({
+              index: index + 1,
+              annee: this.extractYear(item.dateDebut || item.startDate || item.createdAt) || '',
+              typeFormation: item.typeFormation || item.trainingType || '',
+              intituleFormation: item.intituleFormation || item.trainingTitle || item.title || '',
+              lieuFormation: item.lieuFormation || item.location || item.place || '',
+              dateDebut: this.formatDate(item.dateDebut || item.startDate) || '',
+              dateFin: this.formatDate(item.dateFin || item.endDate) || ''
+            }));
+          } else {
+            this.historiqueData = [];
+          }
+          
+          this.isLoading = false;
+        },
+        error: (error) => {
+          console.error('Erreur lors du chargement de l\'historique des formations:', error);
+          this.historiqueData = [];
+          this.isLoading = false;
+        }
+      });
+    } else {
+      this.historiqueData = [];
       this.isLoading = false;
-    }, 1000);
+    }
+  }
+
+  private extractYear(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.getFullYear().toString();
+  }
+
+  private formatDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.toISOString().split('T')[0];
   }
 
   applyFilters() {
@@ -241,6 +249,11 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
 
   refreshData() {
     console.log('Rafraîchissement des données');
+    this.loadHistoriqueData();
+  }
+
+  resetFilters() {
+    console.log('Réinitialisation des filtres');
     this.clearFilters();
     this.loadHistoriqueData();
   }

@@ -1,5 +1,14 @@
-refactor: remove Nx packages from dependencies
+feat: enhance training history UI and improve user experience
 
-- Remove @nx/angular, @nx/devkit, @nx/workspace and nx packages
-- Clean up package.json to use standard Angular setup
-- Remove Nx workspace configuration dependencies 
+- Increase filter input heights to 50px for better usability
+- Differentiate colors between filter button (dark gray) and reset button (red)
+- Keep refresh icon for reset button (more intuitive for clearing all filters)
+- Add dedicated resetFilters() method that resets all filters including training type dropdown
+- Improve visual consistency of buttons with appropriate hover effects
+- Optimize user experience with clearer and distinct actions
+- Add modern no-data message design with gradient backgrounds and floating icons
+- Implement proper API data structure handling for training history
+- Add utility methods for date formatting and year extraction
+- Ensure consistent loading states and skeleton loaders
+- Update data mapping to handle nested API response structure
+- Add proper error handling and empty state management 
