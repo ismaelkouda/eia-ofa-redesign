@@ -14,6 +14,9 @@ import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { Subscription } from 'rxjs';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { ActionResolverService } from '@core/resolvers/action-resolver.service';
+import { StorageService } from 'src/app/core/services/storage.service';
+import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 
 @Component({
   selector: 'app-me-final',
@@ -22,6 +25,7 @@ import { filter } from 'rxjs/operators';
     CommonModule,
     TranslateModule, 
     TableComponent, 
+    UserInfoCardComponent,
     MyEiaComponent
   ],
   providers: [
@@ -35,6 +39,8 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   evaluations: any[] = [];
   selectedEvaluation: any = null;
   isLoading = false;
+  userInfo: any = {};
+  isLoadingUserInfo = false;
   columns: ColumnDefinition[] = [
     { field: 'campaignName', displayFields: ['campaign.name'], header: 'Campagne' },
     { field: 'year', displayFields: ['campaign.year'], header: 'Année' },
@@ -70,7 +76,9 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     private apiVariations: ApiVariationsUseCases,
     private notificationService: NotificationService,
     @Inject(API_BASE_URL) private apiBaseUrl: string,
-    private router: Router
+    private router: Router,
+    private actionResolver: ActionResolverService,
+    private storageService: StorageService
   ) {
     console.log('MeFinalEiaComponent constructor called');
     console.log('apiVariations service:', this.apiVariations);
@@ -83,6 +91,7 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   ngOnInit() {
     console.log('MeFinalEiaComponent ngOnInit called');
     
+    this.loadUserInfo();
     this.loadData();
     
     // Écouter les changements de route pour recharger les données
@@ -113,11 +122,19 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     console.log('FINAL: eiaNumber extracted:', eiaNumber);
     
     if (eiaNumber) {
+      // Vérifier le statut pour déterminer si on doit forcer le mode view-only
+      const status = evaluation?.agent_evaluation_status || evaluation?.status;
+      const shouldForceViewOnly = status === 'accepted' || status === 'validated' || status === 'approved';
+      
+      console.log('FINAL: Status:', status, 'shouldForceViewOnly:', shouldForceViewOnly);
+      
       const targetRoute = ['/final-campaign/eia/me/view', eiaNumber];
-      console.log('FINAL: Navigating to route:', targetRoute);
+      const queryParams = shouldForceViewOnly ? { isViewOnly: 'true' } : {};
+      
+      console.log('FINAL: Navigating to route:', targetRoute, 'with queryParams:', queryParams);
       
       // Rediriger vers la route de visualisation dédiée avec le contexte "me"
-      this.router.navigate(targetRoute);
+      this.router.navigate(targetRoute, { queryParams });
     } else {
       console.error('FINAL: No eiaNumber found in evaluation');
       this.notificationService.error('Numéro EIA non trouvé');
@@ -159,6 +176,12 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     // This method is no longer needed as the modal is removed
   }
 
+  // Méthode pour fermer le composant MyEiaComponent et revenir à la table
+  onCloseEiaComponent(): void {
+    // Naviguer vers la route de base
+    this.router.navigate(['/final-campaign/eia/me']);
+  }
+
   onSearch(term: string) {
     this.searchTerm = term;
   }
@@ -172,6 +195,55 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
       this.onVoir(event.row);
     } else if (event.action === 'refresh') {
       this.loadData();
+    }
+  }
+
+  private async loadUserInfo() {
+    this.isLoadingUserInfo = true;
+    
+    try {
+      // Récupérer les informations utilisateur depuis le storage
+      const user = await this.storageService.getData('user');
+      
+      if (user) {
+        console.log('User info loaded from storage:', user);
+        this.userInfo = {
+          firstName: user.firstName || user.first_name || '',
+          lastName: user.lastName || user.last_name || '',
+          employeeId: user.employeeId || user.employee_id || user.matricule || '',
+          position: user.position || user.positionString || user.poste || '',
+          email: user.email || '',
+          orgEntity: {
+            name: user.organizationalEntityName || user.orgEntity?.name || user.structure || ''
+          }
+        };
+      } else {
+        console.warn('No user data found in storage');
+        this.userInfo = {
+          firstName: 'Utilisateur',
+          lastName: 'Non connecté',
+          employeeId: 'N/A',
+          position: 'N/A',
+          email: 'N/A',
+          orgEntity: {
+            name: 'N/A'
+          }
+        };
+      }
+    } catch (error) {
+      console.error('Error loading user info:', error);
+      this.userInfo = {
+        firstName: 'Erreur',
+        lastName: 'Chargement',
+        employeeId: 'N/A',
+        position: 'N/A',
+        email: 'N/A',
+        orgEntity: {
+          name: 'N/A'
+        }
+      };
+    } finally {
+      this.isLoadingUserInfo = false;
     }
   }
 
@@ -199,17 +271,26 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     this.dataSubscription = this.apiVariations.getMyEia('final').subscribe({
       next: (response) => {
         console.log('FINAL: API response received:', response);
-        this.evaluations = response?.data?.map((evaluation: any) => ({
-          ...evaluation,
-          actions: [
+        this.evaluations = response?.data?.map((evaluation: any) => {
+          // Utiliser ActionResolverService pour déterminer les actions selon le statut
+          const actions = this.actionResolver.getActionsByStatutAndView(
+            evaluation, 
+            'me', 
+            'eia',
             {
-              tooltipLabel: 'Visualiser',
-              icon: 'pi pi-eye',
-              styleClass: 'btn btn-primary',
-              callback: () => this.onVoir(evaluation)
+              onViewEIA: (row: any) => this.onVoir(row),
+              onViewSelfEvaluation: (row: any) => this.onVoir(row),
+              onViewEvaluation: (row: any) => this.onVoir(row),
+              onViewSynthesis: (row: any) => this.onVoir(row),
+              openPlanification: (row: any) => this.onVoir(row)
             }
-          ]
-        })) || [];
+          );
+          
+          return {
+            ...evaluation,
+            actions: actions
+          };
+        }) || [];
         
         this.data.total = this.evaluations.length;
         this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;

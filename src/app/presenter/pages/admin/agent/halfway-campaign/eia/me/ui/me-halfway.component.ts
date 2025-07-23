@@ -153,7 +153,18 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     const eiaNumber = evaluation?.eiaNumber || evaluation?.campaign?.eiaNumber || '';
     
     if (eiaNumber) {
-      this.router.navigate(['/halfway-campaign/eia/me/view', eiaNumber]);
+      // Vérifier le statut pour déterminer si on doit forcer le mode view-only
+      const status = evaluation?.agent_evaluation_status || evaluation?.status;
+      const shouldForceViewOnly = status === 'accepted' || status === 'validated' || status === 'approved';
+      
+      console.log('HALFWAY: Status:', status, 'shouldForceViewOnly:', shouldForceViewOnly);
+      
+      const targetRoute = ['/halfway-campaign/eia/me/view', eiaNumber];
+      const queryParams = shouldForceViewOnly ? { isViewOnly: 'true' } : {};
+      
+      console.log('HALFWAY: Navigating to route:', targetRoute, 'with queryParams:', queryParams);
+      
+      this.router.navigate(targetRoute, { queryParams });
     } else {
       this.notificationService.error('Numéro EIA non trouvé');
     }

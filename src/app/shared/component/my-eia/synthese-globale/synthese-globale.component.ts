@@ -400,7 +400,22 @@ export class SyntheseGlobaleComponent implements OnInit {
     }
     
     // Si pas d'appréciation extrême, désactiver la zone
-    return !this.isExtremeAppreciation();
+    if (!this.isExtremeAppreciation()) {
+      return true;
+    }
+    
+    // Seul le N1 peut renseigner cette zone
+    const userRole = this.getUserRole();
+    if (userRole !== 'n1') {
+      return true;
+    }
+    
+    // En mode view-only, désactiver
+    if (this.isViewOnly) {
+      return true;
+    }
+    
+    return false;
   }
 
   // Méthode pour vérifier si le commentaire N+2 est rempli

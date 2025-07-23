@@ -137,14 +137,41 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
     const typeSheet = this.route.snapshot.queryParams['typeSheet'];
     const hasEvaluationTypeSheet = typeSheet === 'normal' || typeSheet === 'simulated';
     
+    // Vérifier si isViewOnly est explicitement défini dans les query params
+    const isViewOnly = this.route.snapshot.queryParams['isViewOnly'];
+    const isExplicitlyViewOnly = isViewOnly === 'true';
+    
+    // Vérifier le statut depuis l'URL ET depuis l'évaluation pour forcer le mode view-only
+    const statusFromUrl = this.route.snapshot.queryParams['status'];
+    const statusFromEvaluation = this.evaluation?.agent_evaluation_status;
+    const status = statusFromUrl || statusFromEvaluation;
+    const shouldForceViewOnly = status === 'accepted' || status === 'validated' || status === 'approved';
+    
     console.log('EiaViewHalfwayComponent: isEvaluationMode debug:', {
       currentPath,
       isEvaluationRoute,
       typeSheet,
       hasEvaluationTypeSheet,
-      result: isEvaluationRoute || hasEvaluationTypeSheet
+      isViewOnly,
+      isExplicitlyViewOnly,
+      statusFromUrl,
+      statusFromEvaluation,
+      status,
+      shouldForceViewOnly,
+      result: (isEvaluationRoute || hasEvaluationTypeSheet) && !isExplicitlyViewOnly && !shouldForceViewOnly
     });
     
+    // PRIORITÉ 1: Si isViewOnly est explicitement 'true', forcer le mode visualisation
+    if (isExplicitlyViewOnly) {
+      return false; // Mode visualisation
+    }
+    
+    // PRIORITÉ 2: Si le statut force le mode view-only, forcer le mode visualisation (même avec typeSheet=normal)
+    if (shouldForceViewOnly) {
+      return false; // Mode visualisation
+    }
+    
+    // PRIORITÉ 3: Sinon, utiliser la logique normale
     return isEvaluationRoute || hasEvaluationTypeSheet;
   }
 
