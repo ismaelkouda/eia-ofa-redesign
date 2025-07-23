@@ -94,6 +94,87 @@
   }
 }
 
+// Styles pour les sections de récupération de données
+.recover-section-data {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #f8f9fa;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  
+  .recover-section-header {
+    margin-bottom: 15px;
+    
+    h4 {
+      margin: 0 0 5px 0;
+      color: #495057;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    p {
+      margin: 0;
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+  }
+  
+  .recover-section-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    
+    .recover-section-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      background: white;
+      color: #495057;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      
+      &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      
+      i {
+        font-size: 14px;
+      }
+      
+      &.recover-submitted {
+        border-color: #28a745;
+        color: #28a745;
+        
+        &:hover:not(:disabled) {
+          background: #28a745;
+          color: white;
+        }
+      }
+      
+      &.recover-simulated {
+        border-color: #ffc107;
+        color: #856404;
+        
+        &:hover:not(:disabled) {
+          background: #ffc107;
+          color: #856404;
+        }
+      }
+    }
+  }
+}
+
 // Styles pour les onglets typeSheet (harmonisé avec les onglets catégories/sections)
 .typesheet-tabs {
   display: flex;
@@ -661,40 +742,74 @@
 
 /* --- Tabs --- */
 
-.category-tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-
-  button {
-    background: #e2e8f0;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #334155;
-    text-transform: uppercase;
-    transition: all 0.3s ease;
-    box-shadow: none;
-
-    &:hover {
-      background: #cbd5e1;
-    }
-
-    &.active {
-      background: #222;
-      color: white;
-    }
-  }
-}
-
 .category-tabs-with-reset {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
   margin-bottom: 20px;
+  
+  .category-tabs {
+    display: flex;
+    gap: 10px;
+    
+    button {
+      background: #e2e8f0;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      box-shadow: none;
+      cursor: pointer;
+      
+      &:hover {
+        background: #cbd5e1;
+      }
+      
+      &.active {
+        background: #222;
+        color: white;
+      }
+    }
+  }
+  
+  .recover-evaluation-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    
+    &:hover:not(:disabled) {
+      background: #0056b3;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    i {
+      font-size: 16px;
+    }
+    
+    span {
+      font-weight: 600;
+    }
+  }
 }
 .reset-all-btn {
   background: #222;
@@ -1794,6 +1909,149 @@ hr.objective-separator {
             color: #007bff;
           }
         }
+      }
+    }
+  }
+}
+
+// Styles pour le modal de récupération des données
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    border-bottom: 1px solid #e2e8f0;
+    
+    h3 {
+      margin: 0;
+      color: #495057;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #6c757d;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        background: #f8f9fa;
+        color: #495057;
+      }
+    }
+  }
+  
+  .modal-body {
+    padding: 25px;
+    
+    p {
+      margin: 0 0 20px 0;
+      color: #6c757d;
+      font-size: 1rem;
+    }
+    
+    .recover-options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      
+      .recover-option {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 20px;
+        background: #f8f9fa;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: left;
+        
+        &:hover:not(:disabled) {
+          border-color: #007bff;
+          background: #e7f3ff;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+        }
+        
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+        
+        i {
+          font-size: 2rem;
+          color: #007bff;
+          flex-shrink: 0;
+        }
+        
+        .option-content {
+          flex: 1;
+          
+          h4 {
+            margin: 0 0 5px 0;
+            color: #495057;
+            font-size: 1.1rem;
+            font-weight: 600;
+          }
+          
+          p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+            line-height: 1.4;
+          }
+        }
+      }
+    }
+  }
+  
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 20px 25px;
+    border-top: 1px solid #e2e8f0;
+    
+    .modal-cancel {
+      padding: 10px 20px;
+      background: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        background: #5a6268;
       }
     }
   }

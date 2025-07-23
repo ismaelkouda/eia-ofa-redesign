@@ -1,5 +1,6 @@
 import { CommonModule, NgFor } from '@angular/common';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
+import { forkJoin, Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
 import { EiaCompetencesComponent } from './competences/eia-competences.component';
@@ -161,6 +162,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
   validationTotalSections = 0;
   validationCurrentSection = 0;
   validationCurrentSectionName = '';
+  
+  // Propriétés pour le modal de récupération des données
+  showRecoverDataModal = false;
+  showRecoverEvaluationModal = false;
+  isLoadingRecoverData = false;
 
   constructor(
     private router: Router,
@@ -618,11 +624,415 @@ export class MyEiaComponent implements OnInit, OnChanges {
     console.log('MyEiaComponent: Propriétés mises à jour - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
   }
 
-  // Méthode pour switcher entre les typeSheet
-  switchTypeSheet(newTypeSheet: string) {
-    if (this.isViewOnly) return;
+
+
+  // Méthode pour vérifier s'il y a des modifications non sauvegardées
+  private hasUnsavedChanges(): boolean {
+    if (!this.evaluation?.categories) return false;
     
-    console.log('Switching to typeSheet:', newTypeSheet);
+    for (const category of this.evaluation.categories) {
+      if (category.sections) {
+        for (const section of category.sections) {
+          // Ignorer seulement les sections spéciales qui ne sont pas des données à sauvegarder
+          if (section.title?.toLowerCase().includes('synthese globale') ||
+              section.title?.toLowerCase().includes('formations')) {
+            continue;
+          }
+          
+          // Vérifier si la section a des indicateurs évalués
+          const hasEvaluatedIndicators = section.indicators?.some((indicator: any) => 
+            indicator.selectedScore !== null && indicator.selectedScore !== undefined
+          );
+          
+          if (hasEvaluatedIndicators) {
+            return true;
+          }
+        }
+      }
+    }
+    
+    return false;
+  }
+
+
+
+  // Méthode pour sauvegarder les sections séquentiellement avant changement d'onglet
+  private saveSectionsSequentiallyBeforeSwitch(sections: Array<{categoryIndex: number, sectionIndex: number, section: any}>, index: number, newTypeSheet: string): void {
+    if (index >= sections.length) {
+      // Toutes les sections sont sauvegardées, sauvegarder aussi compétences et carrière
+      this.saveCompetencesAndCareerBeforeSwitch(newTypeSheet);
+      return;
+    }
+
+    const {categoryIndex, sectionIndex, section} = sections[index];
+    
+    console.log(`MyEiaComponent: Sauvegarde section ${index + 1}/${sections.length}: ${section.title}`);
+    
+    // Préparer le payload pour cette section
+    const evaluatedSheets = (section.indicators || [])
+      .filter((indicator: any) => indicator.selectedScore)
+      .map((indicator: any) => {
+        const selectedLevel = (indicator.indicatorLevels || []).find((level: any) => level.score == indicator.selectedScore);
+        return selectedLevel
+          ? {
+              indicatorId: indicator.indicatorId,
+              indicatorLevelId: selectedLevel.id
+            }
+          : null;
+      })
+      .filter(Boolean);
+
+    // Récupérer les commentaires pour cette section
+    const sectionKey = `${this.evaluation.categories[categoryIndex].title}_${section.title}`;
+    const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
+
+    const payload = {
+      eiaNumber: this.getEiaNumber(),
+      sheetId: section.sheetId,
+      evaluatedSheets,
+      evaluationType: 'normal', // Sauvegarder en "normal"
+      commentRecommendation: commentRecommendation,
+      typeSheet: 'normal' // Sauvegarder en "normal"
+    };
+
+    this.saveEvaluationSheetUseCase.execute(payload).subscribe({
+      next: () => {
+        console.log(`MyEiaComponent: Section ${section.title} sauvegardée avec succès`);
+        // Passer à la section suivante
+        this.saveSectionsSequentiallyBeforeSwitch(sections, index + 1, newTypeSheet);
+      },
+      error: (error) => {
+        console.error(`MyEiaComponent: Erreur lors de la sauvegarde de la section ${section.title}:`, error);
+        this.notificationService.error(`Erreur lors de la sauvegarde de la section ${section.title}`);
+        // Continuer malgré l'erreur
+        this.saveSectionsSequentiallyBeforeSwitch(sections, index + 1, newTypeSheet);
+      }
+    });
+  }
+
+  // Méthode pour sauvegarder les compétences et la carrière avant changement d'onglet
+  private saveCompetencesAndCareerBeforeSwitch(newTypeSheet: string): void {
+    console.log('MyEiaComponent: saveCompetencesAndCareerBeforeSwitch appelé');
+    
+    // Vérifier si les compétences ont des données à sauvegarder
+    const hasCompetencesData = this.competencesData && this.competencesData.length > 0 && 
+      this.competencesData.some(comp => comp.realLevelCode);
+    
+    // Vérifier si la carrière a des données à sauvegarder
+    const hasCareerData = this.careerData && this.careerData.answers && 
+      this.careerData.answers.some((answer: any) => answer.response || answer.answer);
+    
+    if (!hasCompetencesData && !hasCareerData) {
+      // Aucune donnée à sauvegarder, changer directement d'onglet
+      this.notificationService.success('Modifications sauvegardées avec succès');
+      this.performTypeSheetSwitch(newTypeSheet);
+      return;
+    }
+    
+    // Sauvegarder les compétences si nécessaire
+    if (hasCompetencesData) {
+      this.saveCompetencesBeforeSwitch(newTypeSheet, hasCareerData);
+    } else if (hasCareerData) {
+      this.saveCareerBeforeSwitch(newTypeSheet);
+    }
+  }
+
+  // Méthode pour sauvegarder les compétences avant changement d'onglet
+  private saveCompetencesBeforeSwitch(newTypeSheet: string, hasCareerData: boolean = false): void {
+    console.log('MyEiaComponent: saveCompetencesBeforeSwitch appelé');
+    
+    const payload: CompetenceEvaluationPayload = {
+      eiaNumber: this.getEiaNumber(),
+      evaluationType: 'normal', // Sauvegarder en "normal"
+      evaluationCompetence: this.competencesData
+        .filter(comp => comp.realLevelCode)
+        .map(comp => ({
+          requiredLevelId: comp.requiredLevel.requiredLevelId,
+          referenceSkillRequiredLevelCode: comp.requiredLevel.requiredLevelCode,
+          referenceSkillLevelRealCode: comp.realLevelCode || ''
+        }))
+    };
+
+    this.competenceEvaluationUseCase.saveEvaluationSkills(payload).subscribe({
+      next: () => {
+        console.log('MyEiaComponent: Compétences sauvegardées avec succès avant changement d\'onglet');
+        // Sauvegarder la carrière ensuite si nécessaire
+        if (hasCareerData) {
+          this.saveCareerBeforeSwitch(newTypeSheet);
+        } else {
+          this.notificationService.success('Modifications sauvegardées avec succès');
+          this.performTypeSheetSwitch(newTypeSheet);
+        }
+      },
+      error: (error) => {
+        console.error('MyEiaComponent: Erreur lors de la sauvegarde des compétences avant changement d\'onglet:', error);
+        this.notificationService.error('Erreur lors de la sauvegarde des compétences');
+        // Continuer malgré l'erreur
+        if (hasCareerData) {
+          this.saveCareerBeforeSwitch(newTypeSheet);
+        } else {
+          this.performTypeSheetSwitch(newTypeSheet);
+        }
+      }
+    });
+  }
+
+  // Méthode pour sauvegarder la carrière avant changement d'onglet
+  private saveCareerBeforeSwitch(newTypeSheet: string): void {
+    console.log('MyEiaComponent: saveCareerBeforeSwitch appelé');
+    
+    const payload: CareerEvaluationPayload = {
+      eiaNumber: this.getEiaNumber(),
+      evaluationType: 'normal', // Sauvegarder en "normal"
+      responses: this.careerData.answers.map((answer: any) => ({
+        questionId: answer.questionId || answer.id || '',
+        response: answer.response || answer.answer || ''
+      }))
+    };
+
+    this.careerEvaluationUseCase.saveCareerEvaluation(payload).subscribe({
+      next: () => {
+        console.log('MyEiaComponent: Carrière sauvegardée avec succès avant changement d\'onglet');
+        this.notificationService.success('Modifications sauvegardées avec succès');
+        this.performTypeSheetSwitch(newTypeSheet);
+      },
+      error: (error) => {
+        console.error('MyEiaComponent: Erreur lors de la sauvegarde de la carrière avant changement d\'onglet:', error);
+        this.notificationService.error('Erreur lors de la sauvegarde de la carrière');
+        // Continuer malgré l'erreur
+        this.performTypeSheetSwitch(newTypeSheet);
+      }
+    });
+  }
+
+  // Méthode pour charger les compétences de manière asynchrone
+  private loadCompetencesDataAsync(eiaNumber: string, typeSheet: string): Observable<EvaluationSkill[]> {
+    return new Observable(observer => {
+      this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
+        next: (response: any) => {
+          console.log('Compétences chargées pour typeSheet:', typeSheet, response);
+          observer.next(response || []);
+          observer.complete();
+        },
+        error: (error: any) => {
+          console.error('Erreur lors du chargement des compétences pour typeSheet:', typeSheet, error);
+          observer.next([]);
+          observer.complete();
+        }
+      });
+    });
+  }
+
+  // Méthode pour charger la carrière de manière asynchrone
+  private loadCareerDataAsync(eiaNumber: string, typeSheet: string): Observable<any> {
+    return new Observable(observer => {
+      this.careerEvaluationUseCase.getCareerEvaluation(eiaNumber, typeSheet).subscribe({
+        next: (response: any) => {
+          console.log('Carrière chargée pour typeSheet:', typeSheet, response);
+          observer.next(response || null);
+          observer.complete();
+        },
+        error: (error: any) => {
+          console.error('Erreur lors du chargement de la carrière pour typeSheet:', typeSheet, error);
+          observer.next(null);
+          observer.complete();
+        }
+      });
+    });
+  }
+
+  // Méthodes pour le modal de récupération des données
+  openRecoverDataModal(): void {
+    this.showRecoverDataModal = true;
+  }
+
+  closeRecoverDataModal(): void {
+    this.showRecoverDataModal = false;
+  }
+
+  openRecoverEvaluationModal(): void {
+    this.showRecoverEvaluationModal = true;
+  }
+
+  closeRecoverEvaluationModal(): void {
+    this.showRecoverEvaluationModal = false;
+  }
+
+  // Méthode pour récupérer l'ensemble des données d'évaluation (SAVOIR, SAVOIR FAIRE, SAVOIR ETRE)
+  recoverEvaluationData(typeSheet: 'submitted' | 'simulated'): void {
+    console.log('MyEiaComponent: Récupération de l\'ensemble des données d\'évaluation depuis:', typeSheet);
+    this.isLoadingRecoverData = true;
+    
+    const eiaNumber = this.getEiaNumber();
+    
+    if (!eiaNumber) {
+      this.notificationService.error('Impossible de récupérer les données: eiaNumber manquant');
+      this.isLoadingRecoverData = false;
+      return;
+    }
+    
+    // Utiliser l'API getEvaluationSheetByType pour récupérer toutes les données d'évaluation
+    this.apiVariations.getEvaluationSheetByType(eiaNumber, typeSheet).subscribe({
+      next: (response: any) => {
+        console.log('Données d\'évaluation récupérées depuis', typeSheet, ':', response);
+        
+        if (response && response.data) {
+          // Mettre à jour l'ensemble de l'évaluation avec les données récupérées
+          const recoveredData = this.mapEvaluationApiResponse(response.data);
+          
+          // Mettre à jour toutes les catégories SAVOIR, SAVOIR FAIRE, SAVOIR ETRE
+          if (recoveredData?.categories) {
+            recoveredData.categories.forEach((recoveredCategory: any) => {
+              const categoryIndex = this.evaluation?.categories?.findIndex((cat: any) => 
+                cat.title === recoveredCategory.title
+              );
+              
+              if (categoryIndex !== undefined && categoryIndex >= 0) {
+                // Mettre à jour la catégorie correspondante
+                this.evaluation.categories[categoryIndex] = recoveredCategory;
+              }
+            });
+            
+            const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
+            this.notificationService.success(`Données d'évaluation récupérées depuis la ${sourceName} avec succès`);
+          } else {
+            this.notificationService.error('Aucune donnée d\'évaluation trouvée');
+          }
+        } else {
+          this.notificationService.error('Erreur: données invalides reçues');
+        }
+        
+        this.isLoadingRecoverData = false;
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération des données d\'évaluation depuis', typeSheet, ':', error);
+        this.notificationService.error(`Erreur lors de la récupération des données d'évaluation depuis ${typeSheet}`);
+        this.isLoadingRecoverData = false;
+      }
+    });
+  }
+
+  // Méthode pour récupérer les données de compétences
+  recoverCompetencesData(typeSheet: 'submitted' | 'simulated'): void {
+    console.log('MyEiaComponent: Récupération des données de compétences depuis:', typeSheet);
+    this.isLoadingRecoverData = true;
+    
+    const eiaNumber = this.getEiaNumber();
+    
+    if (!eiaNumber) {
+      this.notificationService.error('Impossible de récupérer les données: eiaNumber manquant');
+      this.isLoadingRecoverData = false;
+      return;
+    }
+    
+    // Charger les compétences depuis le typeSheet sélectionné
+    this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
+      next: (response: any) => {
+        console.log('Compétences récupérées depuis', typeSheet, ':', response);
+        
+        if (response) {
+          this.competencesData = response;
+          const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
+          this.notificationService.success(`Compétences récupérées depuis la ${sourceName} avec succès`);
+        } else {
+          this.notificationService.error('Aucune donnée de compétences trouvée');
+        }
+        
+        this.isLoadingRecoverData = false;
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération des compétences depuis', typeSheet, ':', error);
+        this.notificationService.error(`Erreur lors de la récupération des compétences depuis ${typeSheet}`);
+        this.isLoadingRecoverData = false;
+      }
+    });
+  }
+
+  // Méthode pour récupérer les données de carrière
+  recoverCareerData(typeSheet: 'submitted' | 'simulated'): void {
+    console.log('MyEiaComponent: Récupération des données de carrière depuis:', typeSheet);
+    this.isLoadingRecoverData = true;
+    
+    const eiaNumber = this.getEiaNumber();
+    
+    if (!eiaNumber) {
+      this.notificationService.error('Impossible de récupérer les données: eiaNumber manquant');
+      this.isLoadingRecoverData = false;
+      return;
+    }
+    
+    // Charger la carrière depuis le typeSheet sélectionné
+    this.careerEvaluationUseCase.getCareerEvaluation(eiaNumber, typeSheet).subscribe({
+      next: (response: any) => {
+        console.log('Carrière récupérée depuis', typeSheet, ':', response);
+        
+        if (response) {
+          this.careerData = response;
+          const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
+          this.notificationService.success(`Données de carrière récupérées depuis la ${sourceName} avec succès`);
+        } else {
+          this.notificationService.error('Aucune donnée de carrière trouvée');
+        }
+        
+        this.isLoadingRecoverData = false;
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération de la carrière depuis', typeSheet, ':', error);
+        this.notificationService.error(`Erreur lors de la récupération de la carrière depuis ${typeSheet}`);
+        this.isLoadingRecoverData = false;
+      }
+    });
+  }
+
+  recoverDataFrom(typeSheet: 'submitted' | 'simulated'): void {
+    console.log('MyEiaComponent: Récupération des données depuis:', typeSheet);
+    this.isLoadingRecoverData = true;
+    
+    // Récupérer l'eiaNumber
+    const eiaNumber = this.getEiaNumber();
+    
+    if (!eiaNumber) {
+      this.notificationService.error('Impossible de récupérer les données: eiaNumber manquant');
+      this.isLoadingRecoverData = false;
+      return;
+    }
+    
+    // Charger les données depuis le typeSheet sélectionné
+    this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
+      next: (response: any) => {
+        console.log('Données récupérées depuis', typeSheet, ':', response);
+        
+        if (response && response.data) {
+          // Mettre à jour l'évaluation avec les données récupérées
+          this.evaluation = this.mapEvaluationApiResponse(response.data);
+          
+          // Charger les compétences et la carrière
+          this.loadCompetencesData();
+          this.loadCareerData();
+          
+          // Fermer le modal
+          this.closeRecoverDataModal();
+          
+          // Afficher un message de succès
+          const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
+          this.notificationService.success(`Données récupérées depuis la fiche d'${sourceName} avec succès`);
+        } else {
+          this.notificationService.error('Erreur: données invalides reçues');
+        }
+        
+        this.isLoadingRecoverData = false;
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération des données depuis', typeSheet, ':', error);
+        this.notificationService.error(`Erreur lors de la récupération des données depuis ${typeSheet}`);
+        this.isLoadingRecoverData = false;
+      }
+    });
+  }
+
+  // Méthode pour effectuer le changement d'onglet
+  private performTypeSheetSwitch(newTypeSheet: string): void {
+    console.log('MyEiaComponent: performTypeSheetSwitch appelé pour:', newTypeSheet);
     this.currentTypeSheet = newTypeSheet;
     
     // Récupérer l'eiaNumber depuis différentes sources possibles
@@ -651,16 +1061,27 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.isLoadingCompetencesData = true;
       this.isLoadingCareerData = true;
       
-      this.apiVariations.getEvaluationSheet(eiaNumber, newTypeSheet).subscribe({
-        next: (response: any) => {
-          console.log('API Response for typeSheet', newTypeSheet, ':', response);
+      // Charger les données principales et les données secondaires en parallèle
+      const mainData$ = this.apiVariations.getEvaluationSheet(eiaNumber, newTypeSheet);
+      const competencesData$ = this.loadCompetencesDataAsync(eiaNumber, newTypeSheet);
+      const careerData$ = this.loadCareerDataAsync(eiaNumber, newTypeSheet);
+      
+      // Combiner tous les observables en parallèle
+      forkJoin({
+        main: mainData$,
+        competences: competencesData$,
+        career: careerData$
+      }).subscribe({
+        next: (results) => {
+          console.log('Toutes les données chargées avec succès:', results);
           
-          if (response && response.data) {
+          // Traiter les données principales
+          if (results.main && results.main.data) {
             // Sauvegarder les propriétés isSimulated et isSubmitted avant de remplacer l'évaluation
             const isSimulated = this.evaluation?.isSimulated;
             const isSubmitted = this.evaluation?.isSubmitted;
             
-            this.evaluation = this.mapEvaluationApiResponse(response.data);
+            this.evaluation = this.mapEvaluationApiResponse(results.main.data);
             this.selectedCategoryIndex = 0;
             this.selectedSectionIndex = 0;
             
@@ -670,20 +1091,29 @@ export class MyEiaComponent implements OnInit, OnChanges {
             
             // Mettre à jour les propriétés isSimulated et isSubmitted selon le nouveau typeSheet
             this.updateTypeSheetProperties(newTypeSheet);
-            
-            // Recharger les données de compétences et carrière pour le nouveau typeSheet
-            this.loadCompetencesData();
-            this.loadCareerData();
-            
-            this.notificationService.success(`Fiche ${newTypeSheet} chargée avec succès`);
-          } else {
-            console.error('Réponse API invalide:', response);
-            this.notificationService.error('Erreur: données invalides reçues');
           }
+          
+          // Traiter les données de compétences
+          if (results.competences) {
+            this.competencesData = results.competences;
+          }
+          
+          // Traiter les données de carrière
+          if (results.career) {
+            this.careerData = results.career;
+          }
+          
+          // Désactiver tous les indicateurs de chargement
+          this.isLoadingCompetencesData = false;
+          this.isLoadingCareerData = false;
+          
+          this.notificationService.success(`Fiche ${newTypeSheet} chargée avec succès`);
         },
         error: (error: any) => {
           console.error('Erreur lors du chargement du typeSheet:', newTypeSheet, error);
           this.notificationService.error(`Erreur lors du chargement de la fiche ${newTypeSheet}`);
+          
+          // Désactiver tous les indicateurs de chargement en cas d'erreur
           this.isLoadingCompetencesData = false;
           this.isLoadingCareerData = false;
         }
@@ -1442,6 +1872,250 @@ export class MyEiaComponent implements OnInit, OnChanges {
       return;
     }
     
+    // Vérifier si on vient de 'submitted' ou 'simulated' et qu'on est N+1
+    if ((this.currentTypeSheet === 'submitted' || this.currentTypeSheet === 'simulated') && this.getUserRole() === 'n1') {
+      console.log('MyEiaComponent: Validation depuis submitted/simulated - Sauvegarde automatique requise');
+      
+      // Démarrer le processus de validation avec sauvegarde automatique
+      this.startValidationProcessForNormalValidation(modalRef);
+    } else {
+      // Validation directe si déjà en 'normal' ou autre cas
+      this.executeNormalValidation(modalRef);
+    }
+  }
+
+  // Méthode pour démarrer le processus de validation avec sauvegarde automatique pour validation normale
+  private startValidationProcessForNormalValidation(modalRef?: any): void {
+    console.log('MyEiaComponent: startValidationProcessForNormalValidation appelé');
+    this.isValidationInProgress = true;
+    this.isValidatingEvaluation = true;
+    
+    // Compter le nombre total de sections à sauvegarder
+    this.validationTotalSections = this.getTotalSectionsToSave();
+    this.validationCurrentSection = 0;
+    this.validationProgress = 0;
+    
+    console.log(`MyEiaComponent: Début du processus de validation normale - ${this.validationTotalSections} sections à sauvegarder`);
+    
+    // Forcer la détection de changements pour afficher l'overlay
+    this.cdr.detectChanges();
+    
+    // Commencer par sauvegarder toutes les sections en "normal"
+    this.saveAllSectionsInNormalForValidation(modalRef);
+  }
+
+  // Méthode pour sauvegarder toutes les sections en "normal" pour validation
+  private saveAllSectionsInNormalForValidation(modalRef?: any): void {
+    console.log('MyEiaComponent: saveAllSectionsInNormalForValidation appelé');
+    
+    // Collecter toutes les sections qui ont des données à sauvegarder
+    const sectionsToSave: Array<{categoryIndex: number, sectionIndex: number, section: any}> = [];
+    
+    if (this.evaluation?.categories) {
+      for (let categoryIndex = 0; categoryIndex < this.evaluation.categories.length; categoryIndex++) {
+        const category = this.evaluation.categories[categoryIndex];
+        if (category.sections) {
+          for (let sectionIndex = 0; sectionIndex < category.sections.length; sectionIndex++) {
+            const section = category.sections[sectionIndex];
+            
+            // Ignorer seulement les sections spéciales qui ne sont pas des données à sauvegarder
+            if (section.title?.toLowerCase().includes('synthese globale') ||
+                section.title?.toLowerCase().includes('formations')) {
+              continue;
+            }
+            
+            // Vérifier si la section a des indicateurs évalués
+            const hasEvaluatedIndicators = section.indicators?.some((indicator: any) => 
+              indicator.selectedScore !== null && indicator.selectedScore !== undefined
+            );
+            
+            if (hasEvaluatedIndicators) {
+              sectionsToSave.push({categoryIndex, sectionIndex, section});
+            }
+          }
+        }
+      }
+    }
+    
+    console.log(`MyEiaComponent: ${sectionsToSave.length} sections à sauvegarder pour validation`);
+    
+    if (sectionsToSave.length === 0) {
+      // Aucune section à sauvegarder, procéder directement à la validation
+      this.executeNormalValidation(modalRef);
+      return;
+    }
+    
+    // Sauvegarder les sections séquentiellement
+    this.saveSectionsSequentiallyForValidation(sectionsToSave, 0, modalRef);
+    
+    // Sauvegarder aussi les compétences et la carrière si elles ont des données
+    this.saveCompetencesAndCareerForValidation(modalRef);
+  }
+
+  // Méthode pour sauvegarder les sections séquentiellement pour validation
+  private saveSectionsSequentiallyForValidation(sections: Array<{categoryIndex: number, sectionIndex: number, section: any}>, index: number, modalRef?: any): void {
+    if (index >= sections.length) {
+      // Toutes les sections sont sauvegardées, procéder à la validation finale
+      this.executeNormalValidation(modalRef);
+      return;
+    }
+
+    const {categoryIndex, sectionIndex, section} = sections[index];
+    this.validationCurrentSection = index + 1;
+    this.validationCurrentSectionName = section.title || `Section ${index + 1}`;
+    this.validationProgress = Math.round((this.validationCurrentSection / this.validationTotalSections) * 100);
+    
+    console.log(`MyEiaComponent: Sauvegarde section ${index + 1}/${sections.length}: ${this.validationCurrentSectionName}`);
+    
+    // Préparer le payload pour cette section
+    const evaluatedSheets = (section.indicators || [])
+      .filter((indicator: any) => indicator.selectedScore)
+      .map((indicator: any) => {
+        const selectedLevel = (indicator.indicatorLevels || []).find((level: any) => level.score == indicator.selectedScore);
+        return selectedLevel
+          ? {
+              indicatorId: indicator.indicatorId,
+              indicatorLevelId: selectedLevel.id
+            }
+          : null;
+      })
+      .filter(Boolean);
+
+    // Récupérer les commentaires pour cette section
+    const sectionKey = `${this.evaluation.categories[categoryIndex].title}_${section.title}`;
+    const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
+
+    const payload = {
+      eiaNumber: this.getEiaNumber(),
+      sheetId: section.sheetId,
+      evaluatedSheets,
+      evaluationType: 'normal', // Forcer la sauvegarde en "normal" pour validation
+      commentRecommendation: commentRecommendation,
+      typeSheet: 'normal' // Forcer la sauvegarde en "normal"
+    };
+
+    this.saveEvaluationSheetUseCase.execute(payload).subscribe({
+      next: () => {
+        console.log(`MyEiaComponent: Section ${this.validationCurrentSectionName} sauvegardée avec succès`);
+        // Passer à la section suivante
+        this.saveSectionsSequentiallyForValidation(sections, index + 1, modalRef);
+      },
+      error: (error) => {
+        console.error(`MyEiaComponent: Erreur lors de la sauvegarde de la section ${this.validationCurrentSectionName}:`, error);
+        this.notificationService.error(`Erreur lors de la sauvegarde de la section ${this.validationCurrentSectionName}`);
+        this.isValidationInProgress = false;
+        this.isValidatingEvaluation = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
+      }
+    });
+  }
+
+  // Méthode pour sauvegarder les compétences et la carrière pour validation
+  private saveCompetencesAndCareerForValidation(modalRef?: any): void {
+    console.log('MyEiaComponent: saveCompetencesAndCareerForValidation appelé');
+    
+    // Vérifier si les compétences ont des données à sauvegarder
+    const hasCompetencesData = this.competencesData && this.competencesData.length > 0 && 
+      this.competencesData.some(comp => comp.realLevelCode);
+    
+    // Vérifier si la carrière a des données à sauvegarder
+    const hasCareerData = this.careerData && this.careerData.answers && 
+      this.careerData.answers.some((answer: any) => answer.response || answer.answer);
+    
+    if (!hasCompetencesData && !hasCareerData) {
+      // Aucune donnée à sauvegarder, procéder directement à la validation
+      this.executeNormalValidation(modalRef);
+      return;
+    }
+    
+    // Sauvegarder les compétences si nécessaire
+    if (hasCompetencesData) {
+      this.saveCompetencesForValidation(modalRef, hasCareerData);
+    } else if (hasCareerData) {
+      this.saveCareerForValidation(modalRef);
+    }
+  }
+
+  // Méthode pour sauvegarder les compétences pour validation
+  private saveCompetencesForValidation(modalRef?: any, hasCareerData: boolean = false): void {
+    console.log('MyEiaComponent: saveCompetencesForValidation appelé');
+    
+    const payload: CompetenceEvaluationPayload = {
+      eiaNumber: this.getEiaNumber(),
+      evaluationType: 'normal', // Sauvegarder en "normal"
+      evaluationCompetence: this.competencesData
+        .filter(comp => comp.realLevelCode)
+        .map(comp => ({
+          requiredLevelId: comp.requiredLevel.requiredLevelId,
+          referenceSkillRequiredLevelCode: comp.requiredLevel.requiredLevelCode,
+          referenceSkillLevelRealCode: comp.realLevelCode || ''
+        }))
+    };
+
+    this.competenceEvaluationUseCase.saveEvaluationSkills(payload).subscribe({
+      next: () => {
+        console.log('MyEiaComponent: Compétences sauvegardées avec succès pour validation');
+        // Sauvegarder la carrière ensuite si nécessaire
+        if (hasCareerData) {
+          this.saveCareerForValidation(modalRef);
+        } else {
+          this.executeNormalValidation(modalRef);
+        }
+      },
+      error: (error) => {
+        console.error('MyEiaComponent: Erreur lors de la sauvegarde des compétences pour validation:', error);
+        this.notificationService.error('Erreur lors de la sauvegarde des compétences');
+        this.isValidationInProgress = false;
+        this.isValidatingEvaluation = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
+      }
+    });
+  }
+
+  // Méthode pour sauvegarder la carrière pour validation
+  private saveCareerForValidation(modalRef?: any): void {
+    console.log('MyEiaComponent: saveCareerForValidation appelé');
+    
+    const payload: CareerEvaluationPayload = {
+      eiaNumber: this.getEiaNumber(),
+      evaluationType: 'normal', // Sauvegarder en "normal"
+      responses: this.careerData.answers.map((answer: any) => ({
+        questionId: answer.questionId || answer.id || '',
+        response: answer.response || answer.answer || ''
+      }))
+    };
+
+    this.careerEvaluationUseCase.saveCareerEvaluation(payload).subscribe({
+      next: () => {
+        console.log('MyEiaComponent: Carrière sauvegardée avec succès pour validation');
+        this.executeNormalValidation(modalRef);
+      },
+      error: (error) => {
+        console.error('MyEiaComponent: Erreur lors de la sauvegarde de la carrière pour validation:', error);
+        this.notificationService.error('Erreur lors de la sauvegarde de la carrière');
+        this.isValidationInProgress = false;
+        this.isValidatingEvaluation = false;
+        if (modalRef) {
+          modalRef.componentInstance.isLoading = false;
+          modalRef.close();
+        }
+      }
+    });
+  }
+
+  // Méthode pour exécuter la validation normale après sauvegarde
+  private executeNormalValidation(modalRef?: any): void {
+    console.log('MyEiaComponent: executeNormalValidation appelé');
+    
+    // Fermer l'overlay de progression
+    this.isValidationInProgress = false;
+    
     const payload = {
       eiaNumber: this.evaluation?.eiaNumber || this.evaluation?.campaign?.eiaNumber || this.userEiaNumber,
       normalJustificationCommentEvaluation: this.syntheseGlobaleChild?.syntheseData?.data?.normalJustificationCommentEvaluation || '',
@@ -1450,7 +2124,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
       managerComment: this.syntheseGlobaleChild?.syntheseData?.data?.nPlusOne?.comment || ''
     };
 
-    console.info(payload)
+    console.info('MyEiaComponent: Payload de validation:', payload);
 
     this.apiVariations.completeEvaluation(payload).subscribe({
       next: (response: any) => {

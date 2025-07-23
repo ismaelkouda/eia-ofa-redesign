@@ -1,37 +1,6 @@
 <div class="container-fluid">
   <div class="card evaluation-wrapper" [class.view-only-mode]="isViewOnly">
-    @if (!isViewOnly && currentTypeSheet !== 'simulated' && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
-      <div class="typesheet-tabs">
-        <button 
-          (click)="switchTypeSheet('normal')" 
-          [class.active]="currentTypeSheet === 'normal'"
-          [disabled]="isLoadingCompetencesData || isLoadingCareerData"
-          class="typesheet-tab">
-          <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'normal' ? 'pi-spin pi-spinner' : 'pi-file'"></i>
-          Feuille vierge
-        </button>
-        @if (evaluation?.isSimulated) {
-          <button 
-            (click)="switchTypeSheet('simulated')" 
-            [class.active]="currentTypeSheet === 'simulated'"
-            [disabled]="isLoadingCompetencesData || isLoadingCareerData"
-            class="typesheet-tab">
-            <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'simulated' ? 'pi-spin pi-spinner' : 'pi-play'"></i>
-            Feuille de simulation
-          </button>
-        }
-        @if (evaluation?.isSubmitted) {
-          <button 
-            (click)="switchTypeSheet('submitted')" 
-            [class.active]="currentTypeSheet === 'submitted'"
-            [disabled]="isLoadingCompetencesData || isLoadingCareerData"
-            class="typesheet-tab">
-            <i class="pi" [ngClass]="isLoadingCompetencesData && currentTypeSheet === 'submitted' ? 'pi-spin pi-spinner' : 'pi-user'"></i>
-            Feuille d'auto-évaluation
-          </button>
-        }
-      </div>
-    }
+
 
     <div class="evaluation-header">
         <div class="header-top">
@@ -222,6 +191,18 @@
             </button>
           }
         </div>
+        
+        <!-- Bouton de récupération pour l'ensemble SAVOIR, SAVOIR FAIRE, SAVOIR ETRE -->
+        @if (!isViewOnly && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted) && 
+             (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('savoir'))) {
+          <button 
+            class="recover-evaluation-btn"
+            (click)="openRecoverEvaluationModal()"
+            [disabled]="isLoadingRecoverData">
+            <i class="pi pi-download"></i>
+            <span>Récupérer les données</span>
+          </button>
+        }
       </div>
 
       <!-- Onglets sections -->
@@ -251,6 +232,36 @@
         </app-synthese-globale>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {
+        <!-- Boutons de récupération pour les compétences -->
+        @if (!isViewOnly && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
+          <div class="recover-section-data">
+            <div class="recover-section-header">
+              <h4>Récupérer les données de compétences</h4>
+              <p>Choisissez la source des données à récupérer :</p>
+            </div>
+            <div class="recover-section-buttons">
+              @if (evaluation?.isSubmitted) {
+                <button 
+                  class="recover-section-btn recover-submitted"
+                  (click)="recoverCompetencesData('submitted')"
+                  [disabled]="isLoadingRecoverData">
+                  <i class="pi pi-user"></i>
+                  <span>Auto-évaluation</span>
+                </button>
+              }
+              @if (evaluation?.isSimulated) {
+                <button 
+                  class="recover-section-btn recover-simulated"
+                  (click)="recoverCompetencesData('simulated')"
+                  [disabled]="isLoadingRecoverData">
+                  <i class="pi pi-play"></i>
+                  <span>Simulation</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+        
         <app-eia-competences 
           [competences]="competencesData" 
           [showFetchButton]="!isAutoEvaluation && !isViewOnly"
@@ -261,6 +272,36 @@
           (selectionChange)="onCompetenceSelectionChange($event)">
         </app-eia-competences>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERE') {
+        <!-- Boutons de récupération pour la carrière -->
+        @if (!isViewOnly && !isAutoEvaluation && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
+          <div class="recover-section-data">
+            <div class="recover-section-header">
+              <h4>Récupérer les données de carrière</h4>
+              <p>Choisissez la source des données à récupérer :</p>
+            </div>
+            <div class="recover-section-buttons">
+              @if (evaluation?.isSubmitted) {
+                <button 
+                  class="recover-section-btn recover-submitted"
+                  (click)="recoverCareerData('submitted')"
+                  [disabled]="isLoadingRecoverData">
+                  <i class="pi pi-user"></i>
+                  <span>Auto-évaluation</span>
+                </button>
+              }
+              @if (evaluation?.isSimulated) {
+                <button 
+                  class="recover-section-btn recover-simulated"
+                  (click)="recoverCareerData('simulated')"
+                  [disabled]="isLoadingRecoverData">
+                  <i class="pi pi-play"></i>
+                  <span>Simulation</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+        
         <app-eia-career 
           [career]="careerData" 
           [showFetchButton]="!isAutoEvaluation && !isViewOnly"
@@ -474,6 +515,110 @@
             <span>Validation finale</span>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal de récupération des données -->
+@if (showRecoverDataModal) {
+  <div class="modal-overlay" (click)="closeRecoverDataModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Récupérer les données</h3>
+        <button class="modal-close" (click)="closeRecoverDataModal()">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <p>Choisissez la source des données à récupérer :</p>
+        
+        <div class="recover-options">
+          @if (evaluation?.isSubmitted) {
+            <button 
+              class="recover-option" 
+              (click)="recoverDataFrom('submitted')"
+              [disabled]="isLoadingRecoverData">
+              <i class="pi pi-user"></i>
+              <div class="option-content">
+                <h4>Fiche d'auto-évaluation</h4>
+                <p>Récupérer les données de l'auto-évaluation de l'agent</p>
+              </div>
+            </button>
+          }
+          
+          @if (evaluation?.isSimulated) {
+            <button 
+              class="recover-option" 
+              (click)="recoverDataFrom('simulated')"
+              [disabled]="isLoadingRecoverData">
+              <i class="pi pi-play"></i>
+              <div class="option-content">
+                <h4>Fiche de simulation</h4>
+                <p>Récupérer les données de votre simulation précédente</p>
+              </div>
+            </button>
+          }
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="modal-cancel" (click)="closeRecoverDataModal()">
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal de récupération des données d'évaluation -->
+@if (showRecoverEvaluationModal) {
+  <div class="modal-overlay" (click)="closeRecoverEvaluationModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Récupérer les données d'évaluation</h3>
+        <button class="modal-close" (click)="closeRecoverEvaluationModal()">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <p>Choisissez la source des données à récupérer pour l'ensemble SAVOIR, SAVOIR-FAIRE et SAVOIR-ETRE :</p>
+        
+        <div class="recover-options">
+          @if (evaluation?.isSubmitted) {
+            <button 
+              class="recover-option" 
+              (click)="recoverEvaluationData('submitted')"
+              [disabled]="isLoadingRecoverData">
+              <i class="pi pi-user"></i>
+              <div class="option-content">
+                <h4>Auto-évaluation</h4>
+                <p>Récupérer les données de l'auto-évaluation de l'agent</p>
+              </div>
+            </button>
+          }
+          
+          @if (evaluation?.isSimulated) {
+            <button 
+              class="recover-option" 
+              (click)="recoverEvaluationData('simulated')"
+              [disabled]="isLoadingRecoverData">
+              <i class="pi pi-play"></i>
+              <div class="option-content">
+                <h4>Simulation</h4>
+                <p>Récupérer les données de votre simulation précédente</p>
+              </div>
+            </button>
+          }
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="modal-cancel" (click)="closeRecoverEvaluationModal()">
+          Annuler
+        </button>
       </div>
     </div>
   </div>
