@@ -13,7 +13,7 @@ RUN pnpm install --frozen-lockfile
 FROM dependencies AS build
 
 #ARG BUILD_ENV=dev  # ← Valeur par défaut
-ARG ENV=dev  # Valeur par défaut
+#ARG ENV=dev  # Valeur par défaut
 
 COPY . .
 #RUN sh -c "pnpm run build:${BUILD_ENV}"
