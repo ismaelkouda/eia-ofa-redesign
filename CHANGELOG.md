@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.137](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.135...dev.0.0.137) (2025-07-23)
+
+
+### Features
+
+* Add iframe with fullscreen option for mastery dashboard ([1ecf89e](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1ecf89eab73b7f058952527dd3b5e51efd4e7b1c))
+
 ### [0.0.136](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.134...test.0.0.136) (2025-07-23)
 
 
