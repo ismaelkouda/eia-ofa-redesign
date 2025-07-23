@@ -95,13 +95,7 @@ deploy-test:
     - docker rm ${APP_NAME} || true
     - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
     - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${CI_REGISTRY_IMAGE}
-    #- docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
-    #- docker cp ${APP_NAME}:/var/www/html/. d007ed8decc8:/var/www/html/
-    # Étape 1 : Copier du premier conteneur vers l’hôte
-    - docker cp ${APP_NAME}:/var/www/html/. ./temp_html
-    # Étape 2 : Copier de l’hôte vers le second conteneur
-    - docker cp ./temp_html/. d007ed8decc8:/var/www/html/
-    - rm -rf ./temp_html
+    - docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
     - docker stop ${APP_NAME} || true
     - docker rm ${APP_NAME} || true
   rules:
