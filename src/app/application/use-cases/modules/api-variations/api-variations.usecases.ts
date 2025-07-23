@@ -208,4 +208,12 @@ export class ApiVariationsUseCases {
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any> {
     return this.apiVariationRepo.getTrainingDemandsSkillsToDevelop(eiaNumber, typeSheet);
   }
+
+  getTrainingDemandsOther(eiaNumber: string, typeSheet: string): Observable<any> {
+    return this.apiVariationRepo.getTrainingDemandsOther(eiaNumber, typeSheet);
+  }
+
+  getTrainingCatalogTypes(): Observable<any> {
+    return this.apiVariationRepo.getTrainingCatalogTypes();
+  }
 }

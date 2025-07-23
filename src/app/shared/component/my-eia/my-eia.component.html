@@ -231,11 +231,17 @@
         <app-eia-formations 
           [formationsData]="formationsData"
           [isLoading]="isLoadingFormationsData"
+          [autresFormationsData]="autresFormationsData"
+          [isLoadingAutresFormations]="isLoadingAutresFormationsData"
           [eiaNumber]="eiaNumber"
           [typeSheet]="typeSheet"
           [isViewOnly]="isViewOnly"
+          [isSimulated]="evaluation?.isSimulated"
+          [isSubmitted]="evaluation?.isSubmitted"
           (selectionChange)="onFormationSelectionChange($event)"
-          (refreshRequested)="onFormationsRefreshRequested()">
+          (refreshRequested)="onFormationsRefreshRequested()"
+          (autresFormationsRefreshRequested)="onAutresFormationsRefreshRequested()"
+          (autresFormationsOpenRecoverModalRequested)="onAutresFormationsOpenRecoverModalRequested()">
         </app-eia-formations>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {
         <!-- Boutons de récupération pour les compétences -->
@@ -531,14 +537,38 @@
   <div class="modal-overlay" (click)="closeRecoverDataModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h3>Récupérer les données</h3>
+        <h3>
+          @if (recoverDataType === 'evaluation') {
+            Récupérer les données d'évaluation
+          } @else if (recoverDataType === 'competences') {
+            Récupérer les données de compétences
+          } @else if (recoverDataType === 'career') {
+            Récupérer les données de carrière
+          } @else if (recoverDataType === 'autres-formations') {
+            Récupérer les données d'autres formations
+          } @else {
+            Récupérer les données
+          }
+        </h3>
         <button class="modal-close" (click)="closeRecoverDataModal()">
           <i class="pi pi-times"></i>
         </button>
       </div>
       
       <div class="modal-body">
-        <p>Choisissez la source des données à récupérer :</p>
+        <p>
+          @if (recoverDataType === 'evaluation') {
+            Choisissez la source des données à récupérer pour l'ensemble SAVOIR, SAVOIR-FAIRE et SAVOIR-ETRE :
+          } @else if (recoverDataType === 'competences') {
+            Choisissez la source des données de compétences à récupérer :
+          } @else if (recoverDataType === 'career') {
+            Choisissez la source des données de carrière à récupérer :
+          } @else if (recoverDataType === 'autres-formations') {
+            Choisissez la source des données d'autres formations à récupérer :
+          } @else {
+            Choisissez la source des données à récupérer :
+          }
+        </p>
         
         <div class="recover-options">
           @if (evaluation?.isSubmitted) {

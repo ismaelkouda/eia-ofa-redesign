@@ -68,7 +68,7 @@ import { Pagination } from '@core/interfaces/pagination';
   standalone: true,
   imports: [TableComponent]
 })
-export class EiaFormationsCompetencesComponent implements OnInit {
+export class EiaFormationsCompetencesComponent {
   @Input() formationsData: any[] = [];
   @Input() isLoading: boolean = false;
   @Input() eiaNumber: string = '';
@@ -111,16 +111,6 @@ export class EiaFormationsCompetencesComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit() {
-    // Les données sont chargées par le parent
-    console.log('EiaFormationsCompetencesComponent: ngOnInit - formationsData:', this.formationsData);
-    console.log('EiaFormationsCompetencesComponent: isLoading:', this.isLoading);
-  }
-
-  ngOnChanges(changes: any) {
-    console.log('EiaFormationsCompetencesComponent: ngOnChanges - formationsData:', this.formationsData);
-    console.log('EiaFormationsCompetencesComponent: isLoading:', this.isLoading);
-  }
 
   onCurrentPageChanged(page: number) {
     this.pagination.currentPage = page;

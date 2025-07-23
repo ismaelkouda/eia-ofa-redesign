@@ -58,4 +58,6 @@ export interface ApiVariationsRepository {
   
   // Training Methods
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any>;
+  getTrainingDemandsOther(eiaNumber: string, typeSheet: string): Observable<any>;
+  getTrainingCatalogTypes(): Observable<any>;
 }

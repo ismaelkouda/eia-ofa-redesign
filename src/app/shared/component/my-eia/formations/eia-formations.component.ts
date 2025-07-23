@@ -51,7 +51,16 @@ import { EiaFormationsTableauComponent } from './tableau/eia-formations-tableau.
         <app-eia-formations-autres
           [eiaNumber]="eiaNumber"
           [typeSheet]="typeSheet"
-          [isViewOnly]="isViewOnly">
+          [isViewOnly]="isViewOnly"
+          [autresFormationsData]="autresFormationsData"
+          [isLoading]="isLoadingAutresFormations"
+          [isSimulated]="isSimulated"
+          [isSubmitted]="isSubmitted"
+          (refreshRequested)="onAutresFormationsRefreshRequested()"
+          (addFormationRequested)="onAutresFormationsAddRequested()"
+          (exportRequested)="onAutresFormationsExportRequested()"
+          (recoverDataRequested)="onAutresFormationsRecoverRequested()"
+          (openRecoverModalRequested)="onAutresFormationsOpenRecoverModalRequested()">
         </app-eia-formations-autres>
       } @else if (activeTab === 'historique') {
         <app-eia-formations-historique
@@ -83,12 +92,18 @@ import { EiaFormationsTableauComponent } from './tableau/eia-formations-tableau.
 export class EiaFormationsComponent implements OnInit, DoCheck {
   @Input() formationsData: any[] = [];
   @Input() isLoading: boolean = false;
+  @Input() autresFormationsData: any[] = [];
+  @Input() isLoadingAutresFormations: boolean = false;
   @Input() eiaNumber: string = '';
   @Input() typeSheet: string = 'normal';
   @Input() isViewOnly: boolean = false;
+  @Input() isSimulated: boolean = false;
+  @Input() isSubmitted: boolean = false;
   
   @Output() selectionChange = new EventEmitter<boolean>();
   @Output() refreshRequested = new EventEmitter<void>();
+  @Output() autresFormationsRefreshRequested = new EventEmitter<void>();
+  @Output() autresFormationsOpenRecoverModalRequested = new EventEmitter<void>();
   
   activeTab: 'competences' | 'autres' | 'historique' | 'tableau' = 'competences';
 
@@ -103,10 +118,12 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
   onTabChange(tab: 'competences' | 'autres' | 'historique' | 'tableau') {
     this.activeTab = tab;
     
-    // Si on clique sur l'onglet compétences et qu'il n'y a pas de données, déclencher le chargement
     if (tab === 'competences' && (!this.formationsData || this.formationsData.length === 0)) {
-      console.log('EiaFormationsComponent: Tab compétences clicked, triggering data load');
       this.refreshRequested.emit();
+    }
+    
+    if (tab === 'autres' && (!this.autresFormationsData || this.autresFormationsData.length === 0)) {
+      this.autresFormationsRefreshRequested.emit();
     }
   }
 
@@ -116,5 +133,31 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
 
   allSelected(): boolean {
     return this.formationsData.length > 0 && this.formationsData.every(f => f.statut === 'initié');
+  }
+
+  onAutresFormationsRefreshRequested() {
+    this.autresFormationsRefreshRequested.emit();
+  }
+
+  onAutresFormationsAddRequested() {
+    console.log('Autres formations add requested');
+    // TODO: Implémenter l'ajout de formation
+  }
+
+  onAutresFormationsExportRequested() {
+    console.log('Autres formations export requested');
+    // TODO: Implémenter l'export
+  }
+
+  onAutresFormationsRecoverRequested() {
+    console.log('Autres formations recover requested');
+    // TODO: Implémenter la récupération des données
+  }
+
+  onAutresFormationsOpenRecoverModalRequested() {
+    console.log('=== EiaFormationsComponent: onAutresFormationsOpenRecoverModalRequested CALLED ===');
+    console.log('Autres formations open recover modal requested');
+    // Émettre l'événement vers le parent pour ouvrir le modal
+    this.autresFormationsOpenRecoverModalRequested.emit();
   }
 } 

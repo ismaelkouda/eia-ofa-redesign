@@ -142,11 +142,13 @@ export class MyEiaComponent implements OnInit, OnChanges {
   careerData: any = null;
   competencesData: EvaluationSkill[] = [];
   formationsData: any[] = [];
+  autresFormationsData: any[] = [];
   isAutoEvaluation = false;
   isExportingPdf = false;
   isLoadingCareerData = false;
   isLoadingCompetencesData = false;
   isLoadingFormationsData = false;
+  isLoadingAutresFormationsData = false;
   isLoadingEvaluationData = false;
   isSavingCompetences = false;
   isSavingFormations = false;
@@ -172,6 +174,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   showRecoverDataModal = false;
   showRecoverEvaluationModal = false;
   isLoadingRecoverData = false;
+  recoverDataType: 'evaluation' | 'competences' | 'career' | 'autres-formations' = 'evaluation';
 
   constructor(
     private router: Router,
@@ -850,7 +853,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   // Méthodes pour le modal de récupération des données
-  openRecoverDataModal(): void {
+  openRecoverDataModal(dataType: 'evaluation' | 'competences' | 'career' | 'autres-formations' = 'evaluation'): void {
+    this.recoverDataType = dataType;
     this.showRecoverDataModal = true;
   }
 
@@ -992,8 +996,60 @@ export class MyEiaComponent implements OnInit, OnChanges {
     });
   }
 
+  recoverAutresFormationsData(typeSheet: 'submitted' | 'simulated'): void {
+    console.log('MyEiaComponent: Récupération des données d\'autres formations depuis:', typeSheet);
+    this.isLoadingRecoverData = true;
+    
+    // Récupérer l'eiaNumber
+    const eiaNumber = this.getEiaNumber();
+    
+    if (!eiaNumber) {
+      this.notificationService.error('Impossible de récupérer les données d\'autres formations: eiaNumber manquant');
+      this.isLoadingRecoverData = false;
+      return;
+    }
+    
+    // Charger les données d'autres formations depuis le typeSheet sélectionné
+    this.apiVariations.getTrainingDemandsOther(eiaNumber, typeSheet).subscribe({
+      next: (response: any) => {
+        console.log('Données d\'autres formations récupérées depuis', typeSheet, ':', response);
+        
+        if (response && response.data) {
+          // Transformer les données pour le tableau
+          this.autresFormationsData = response.data.map((item: any, index: number) => ({
+            index: index + 1,
+            dateDemande: item.dateDemande || item.requestDate || '',
+            refDemande: item.refDemande || item.requestRef || '',
+            code: item.code || item.trainingCode || '',
+            intitule: item.intitule || item.trainingTitle || '',
+            duree: item.duree || item.duration || '',
+            periode: item.periode || item.period || '',
+            lieu: item.lieu || item.location || ''
+          }));
+          
+          // Fermer le modal
+          this.closeRecoverDataModal();
+          
+          // Afficher un message de succès
+          const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
+          this.notificationService.success(`Données d'autres formations récupérées depuis la fiche d'${sourceName} avec succès`);
+        } else {
+          this.autresFormationsData = [];
+          this.notificationService.error('Erreur: données d\'autres formations invalides reçues');
+        }
+        
+        this.isLoadingRecoverData = false;
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération des données d\'autres formations depuis', typeSheet, ':', error);
+        this.notificationService.error(`Erreur lors de la récupération des données d'autres formations depuis ${typeSheet}`);
+        this.isLoadingRecoverData = false;
+      }
+    });
+  }
+
   recoverDataFrom(typeSheet: 'submitted' | 'simulated'): void {
-    console.log('MyEiaComponent: Récupération des données depuis:', typeSheet);
+    console.log('MyEiaComponent: Récupération des données depuis:', typeSheet, 'pour le type:', this.recoverDataType);
     this.isLoadingRecoverData = true;
     
     // Récupérer l'eiaNumber
@@ -1005,37 +1061,24 @@ export class MyEiaComponent implements OnInit, OnChanges {
       return;
     }
     
-    // Charger les données depuis le typeSheet sélectionné
-    this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
-      next: (response: any) => {
-        console.log('Données récupérées depuis', typeSheet, ':', response);
-        
-        if (response && response.data) {
-          // Mettre à jour l'évaluation avec les données récupérées
-          this.evaluation = this.mapEvaluationApiResponse(response.data);
-          
-          // Charger les compétences et la carrière
-          this.loadCompetencesData();
-          this.loadCareerData();
-          
-          // Fermer le modal
-          this.closeRecoverDataModal();
-          
-          // Afficher un message de succès
-          const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
-          this.notificationService.success(`Données récupérées depuis la fiche d'${sourceName} avec succès`);
-        } else {
-          this.notificationService.error('Erreur: données invalides reçues');
-        }
-        
-        this.isLoadingRecoverData = false;
-      },
-      error: (error: any) => {
-        console.error('Erreur lors de la récupération des données depuis', typeSheet, ':', error);
-        this.notificationService.error(`Erreur lors de la récupération des données depuis ${typeSheet}`);
-        this.isLoadingRecoverData = false;
-      }
-    });
+    // Selon le type de données à récupérer, appeler la méthode appropriée
+    switch (this.recoverDataType) {
+      case 'evaluation':
+        this.recoverEvaluationData(typeSheet);
+        break;
+      case 'competences':
+        this.recoverCompetencesData(typeSheet);
+        break;
+      case 'career':
+        this.recoverCareerData(typeSheet);
+        break;
+      case 'autres-formations':
+        this.recoverAutresFormationsData(typeSheet);
+        break;
+      default:
+        this.recoverEvaluationData(typeSheet);
+        break;
+    }
   }
 
   // Méthode pour effectuer le changement d'onglet
@@ -2953,8 +2996,68 @@ export class MyEiaComponent implements OnInit, OnChanges {
     }
   }
 
+  public loadAutresFormationsData() {
+    const eiaNumber = this.getEiaNumber();
+    const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
+    
+    console.log('=== loadAutresFormationsData START ===');
+    console.log('Loading autres formations data for eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
+    
+    if (eiaNumber) {
+      this.isLoadingAutresFormationsData = true;
+      console.log('MyEiaComponent: Début de l\'appel API autres formations');
+      
+      // Appel API pour récupérer les autres formations
+      this.apiVariations.getTrainingDemandsOther(eiaNumber, typeSheet).subscribe({
+        next: (response: any) => {
+          console.log('MyEiaComponent: Données autres formations chargées:', response);
+          
+          if (response && response.data) {
+            // Transformer les données pour le tableau
+            this.autresFormationsData = response.data.map((item: any, index: number) => ({
+              index: index + 1,
+              dateDemande: item.dateDemande || item.requestDate || '',
+              refDemande: item.refDemande || item.requestRef || '',
+              code: item.code || item.trainingCode || '',
+              intitule: item.intitule || item.trainingTitle || '',
+              duree: item.duree || item.duration || '',
+              periode: item.periode || item.period || '',
+              lieu: item.lieu || item.location || ''
+            }));
+          } else {
+            this.autresFormationsData = [];
+          }
+          
+          this.isLoadingAutresFormationsData = false;
+          console.log('=== loadAutresFormationsData SUCCESS ===');
+          console.log('Final autresFormationsData:', this.autresFormationsData);
+        },
+        error: (error: any) => {
+          console.error('MyEiaComponent: Erreur lors du chargement des autres formations:', error);
+          this.isLoadingAutresFormationsData = false;
+          console.log('=== loadAutresFormationsData ERROR ===');
+          
+          // En cas d'erreur, utiliser des données mockées
+          this.autresFormationsData = [];
+        }
+      });
+    }
+  }
+
   onFormationsRefreshRequested() {
     this.loadFormationsData();
+  }
+
+  onAutresFormationsRefreshRequested() {
+    console.log('=== onAutresFormationsRefreshRequested CALLED ===');
+    console.log('MyEiaComponent: Refresh requested for autres formations');
+    this.loadAutresFormationsData();
+  }
+
+  onAutresFormationsOpenRecoverModalRequested() {
+    console.log('=== onAutresFormationsOpenRecoverModalRequested CALLED ===');
+    console.log('MyEiaComponent: Open recover modal requested for autres formations');
+    this.openRecoverDataModal('autres-formations');
   }
 
   saveCareer(modalRef?: any) {

@@ -1,85 +1,144 @@
-.autres-formations-content {
-  padding: 20px;
-  
-  .content-header {
-    text-align: center;
-    margin-bottom: 30px;
+// Actions bar
+.formations-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+
+  .actions-left h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .actions-right {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+// Buttons
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+
+  &.btn-refresh {
+    background: #343A40;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: #23272b;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(52, 58, 64, 0.3);
+    }
+
+    &:disabled {
+      background: #6c757d;
+      cursor: not-allowed;
+    }
+  }
+
+  &.btn-success {
+    background: #28a745;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: #218838;
+    }
+  }
+
+  &.btn-primary {
+    background: #007bff !important;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: #0056b3;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+    }
+  }
+}
+
+// Skeleton loader
+.skeleton-loader {
+  .formations-table {
+    width: 100%;
+    border-collapse: collapse;
     
-    h3 {
-      font-size: 24px;
-      font-weight: 700;
-      color: #333;
-      margin-bottom: 10px;
-      text-transform: uppercase;
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e9ecef;
     }
     
-    p {
-      color: #6c757d;
-      font-size: 16px;
-      margin: 0;
+    th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #495057;
     }
   }
   
-  .content-body {
-    .placeholder-content {
-      text-align: center;
-      padding: 40px 20px;
-      background: #f8f9fa;
-      border-radius: 12px;
-      border: 2px dashed #dee2e6;
-      
-      .placeholder-icon {
-        margin-bottom: 20px;
-        
-        i {
-          font-size: 4rem;
-          color: #19915a;
-        }
-      }
-      
-      h4 {
-        color: #495057;
-        font-weight: 600;
-        margin-bottom: 15px;
-        font-size: 20px;
-      }
-      
-      p {
-        color: #6c757d;
-        font-size: 16px;
-        margin-bottom: 30px;
-        max-width: 600px;
-        margin-left: auto;
-        margin-right: auto;
-      }
-      
-      .features-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 20px;
-        max-width: 800px;
-        margin: 0 auto;
-        
-        .feature-item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 15px;
-          background: white;
-          border-radius: 8px;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-          
-          i {
-            color: #19915a;
-            font-size: 18px;
-          }
-          
-          span {
-            color: #495057;
-            font-weight: 500;
-          }
-        }
-      }
-    }
+  .skeleton-item {
+    height: 20px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: 4px;
+  }
+  
+  .skeleton-date {
+    width: 100px;
+  }
+  
+  .skeleton-ref {
+    width: 120px;
+  }
+  
+  .skeleton-code {
+    width: 80px;
+  }
+  
+  .skeleton-text {
+    width: 200px;
+  }
+  
+  .skeleton-duration {
+    width: 80px;
+  }
+  
+  .skeleton-period {
+    width: 120px;
+  }
+  
+  .skeleton-location {
+    width: 150px;
+  }
+  
+  .skeleton-actions {
+    width: 100px;
+  }
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 } 

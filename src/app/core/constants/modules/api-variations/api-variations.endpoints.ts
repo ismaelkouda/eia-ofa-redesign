@@ -55,5 +55,7 @@ export const ApiVariationsEndpoints = {
   HIERARCHICAL_ATTACHMENT: 'evaluations/v1.0/collaborators/hierarchical-attachment',
   
   // Training Endpoints
-  GET_TRAINING_DEMANDS_SKILLS_TO_DEVELOP: 'evaluations/v1.0/trainings/demands/skills-to-develop/{eiaNumber}/{typeSheet}'
+  GET_TRAINING_DEMANDS_SKILLS_TO_DEVELOP: 'evaluations/v1.0/trainings/demands/skills-to-develop/{eiaNumber}/{typeSheet}',
+  GET_TRAINING_DEMANDS_OTHER: 'evaluations/v1.0/trainings/demands/{eiaNumber}/{typeSheet}',
+  GET_TRAINING_CATALOG_TYPES: 'evaluations/v1.0/trainings/catalogs/get-all-types'
 };
