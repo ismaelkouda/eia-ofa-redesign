@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.139](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.137...dev.0.0.139) (2025-07-23)
+
+
+### Features
+
+* add recover data modal for competences section ([a8fad69](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a8fad699396a70ac74c2c31dc3c8e0bb045bea37))
+
 ### [0.0.138](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.136...test.0.0.138) (2025-07-23)
 
 
