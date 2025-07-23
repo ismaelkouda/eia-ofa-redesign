@@ -55,4 +55,7 @@ export interface ApiVariationsRepository {
   // Reassignment Methods
   getMyStructureCollaborators(page: number): Observable<any>;
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;
+  
+  // Training Methods
+  getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any>;
 }

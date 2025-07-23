@@ -204,4 +204,8 @@ export class ApiVariationsUseCases {
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
     return this.apiVariationRepo.hierarchicalAttachment(payload);
   }
+
+  getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any> {
+    return this.apiVariationRepo.getTrainingDemandsSkillsToDevelop(eiaNumber, typeSheet);
+  }
 }

@@ -410,4 +410,9 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.HIERARCHICAL_ATTACHMENT}`;
     return this.http.post<any>(url, payload);
   }
+
+  getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any> {
+    const url = `${this.baseUrl}/evaluations/v1.0/trainings/demands/skills-to-develop/${eiaNumber}/${typeSheet}`;
+    return this.http.get<any>(url);
+  }
 }

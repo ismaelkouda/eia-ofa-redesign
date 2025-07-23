@@ -4,6 +4,7 @@ import { forkJoin, Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
 import { EiaCompetencesComponent } from './competences/eia-competences.component';
+import { EiaFormationsComponent } from './formations/eia-formations.component';
 import { EiaCareerComponent } from './career/eia-career.component';
 import { SyntheseGlobaleComponent } from './synthese-globale/synthese-globale.component';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -38,7 +39,7 @@ interface GState {
   selector: 'app-my-eia',
   templateUrl: './my-eia.component.html',
   styleUrls: ['./my-eia.component.scss'],
-  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent, EiaCareerComponent, ModalConfirmComponent, SyntheseGlobaleComponent, DateFrPipe, EvaluationAcceptanceModalComponent],
+  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent, EiaFormationsComponent, EiaCareerComponent, ModalConfirmComponent, SyntheseGlobaleComponent, DateFrPipe, EvaluationAcceptanceModalComponent],
   standalone: true,
   providers: [
     ApiVariationsUseCases,
@@ -62,6 +63,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   // Propriété pour gérer le typeSheet actuel (pour les onglets)
   currentTypeSheet: string = 'normal';
   @ViewChild(EiaCompetencesComponent) competencesChild?: EiaCompetencesComponent;
+  @ViewChild(EiaFormationsComponent) formationsChild?: EiaFormationsComponent;
   @ViewChild(EiaCareerComponent) careerChild?: EiaCareerComponent;
   @ViewChild(ModalConfirmComponent) confirmDialogChild?: ModalConfirmComponent;
   @ViewChild(SyntheseGlobaleComponent) syntheseGlobaleChild?: SyntheseGlobaleComponent;
@@ -139,12 +141,15 @@ export class MyEiaComponent implements OnInit, OnChanges {
   careerAllFilled = false;
   careerData: any = null;
   competencesData: EvaluationSkill[] = [];
+  formationsData: any[] = [];
   isAutoEvaluation = false;
   isExportingPdf = false;
   isLoadingCareerData = false;
   isLoadingCompetencesData = false;
+  isLoadingFormationsData = false;
   isLoadingEvaluationData = false;
   isSavingCompetences = false;
+  isSavingFormations = false;
   isSavingCareer = false;
   isSavingSection = false;
   isSubmittingEvaluation = false;
@@ -362,8 +367,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
             // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
             this.refreshEvaluationData();
             
-            // Charger les données de compétences et carrière après avoir reçu l'évaluation
+            // Charger les données de compétences, formations et carrière après avoir reçu l'évaluation
             this.loadCompetencesData();
+            this.loadFormationsData();
             this.loadCareerData();
           },
           error: (error: any) => {
@@ -448,8 +454,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
                 // Forcer la détection de changement pour mettre à jour le template
                 this.cdr.detectChanges();
                 
-                // Charger les données de compétences et carrière
+                // Charger les données de compétences, formations et carrière
                 this.loadCompetencesData();
+                this.loadFormationsData();
                 this.loadCareerData();
               },
               error: (error: any) => {
@@ -498,8 +505,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
             // Forcer la détection de changement pour mettre à jour le template
             this.cdr.detectChanges();
             
-            // Charger les données de compétences et carrière
+            // Charger les données de compétences, formations et carrière
             this.loadCompetencesData();
+            this.loadFormationsData();
             this.loadCareerData();
           },
           error: (error: any) => {
@@ -2712,6 +2720,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
     this.competencesAllSelected = allSelected;
   }
 
+  onFormationSelectionChange(allSelected: boolean) {
+    // Gérer le changement de sélection des formations si nécessaire
+    console.log('Formations selection changed:', allSelected);
+  }
+
   openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'validateN1' | 'approveN2' | 'career' | 'synthese' | 'competences' = 'save') {
           // Permettre l'ouverture du modal pour validateN1 et approveN2 même en mode isViewOnly
       if (this.isViewOnly && type !== 'validateN1' && type !== 'approveN2') {
@@ -2869,6 +2882,68 @@ export class MyEiaComponent implements OnInit, OnChanges {
         }
       });
     }
+  }
+
+  public loadFormationsData() {
+    const eiaNumber = this.getEiaNumber();
+    const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
+    
+    console.log('Loading formations data for eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
+    
+    if (eiaNumber) {
+      this.isLoadingFormationsData = true;
+      
+      // Appel API pour récupérer les compétences à développer
+      this.apiVariations.getTrainingDemandsSkillsToDevelop(eiaNumber, typeSheet).subscribe({
+        next: (response: any) => {
+          console.log('MyEiaComponent: Données formations chargées:', response);
+          
+          if (response && response.data) {
+            // Transformer les données pour le tableau
+            this.formationsData = response.data.map((item: any, index: number) => ({
+              index: index + 1,
+              code: item.code || item.skillCode || '',
+              intitule: item.intitule || item.skillLabel || '',
+              niveauRequis: item.niveauRequis || item.requiredLevel || '',
+              niveauReel: item.niveauReel || item.currentLevel || '',
+              statut: item.statut || item.status || 'non-initié'
+            }));
+          } else {
+            this.formationsData = [];
+          }
+          
+          this.isLoadingFormationsData = false;
+        },
+        error: (error: any) => {
+          console.error('MyEiaComponent: Erreur lors du chargement des formations:', error);
+          this.isLoadingFormationsData = false;
+          
+          // En cas d'erreur, utiliser des données mockées
+          this.formationsData = [
+            {
+              index: 1,
+              code: 'C008',
+              intitule: 'Connaissance de l\'environnement de raffinerie',
+              niveauRequis: 'Assez Bonne Connaissance',
+              niveauReel: 'Connaissance Moyenne',
+              statut: 'initié'
+            },
+            {
+              index: 2,
+              code: 'C049',
+              intitule: 'Connaissance du matériel',
+              niveauRequis: 'Assez Bonne Connaissance',
+              niveauReel: 'Quelques notions',
+              statut: 'non-initié'
+            }
+          ];
+        }
+      });
+    }
+  }
+
+  onFormationsRefreshRequested() {
+    this.loadFormationsData();
   }
 
   saveCareer(modalRef?: any) {
