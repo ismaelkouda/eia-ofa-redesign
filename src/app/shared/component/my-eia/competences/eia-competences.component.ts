@@ -9,7 +9,7 @@ import { SkillLevel, EvaluationSkill } from '@domain/models/competence.model';
     template: `
     <div class="competences-header">
       <div class="competences-title">EVALUATION DES COMPETENCES REQUISES DU POSTE</div>
-      @if (!isViewOnly && showFetchButton && typeSheet !== 'simulated') {
+      @if (!isViewOnly && showFetchButton && typeSheet !== 'simulated' && (isSimulated || isSubmitted)) {
         <button 
           class="recover-data-btn"
           (click)="openRecoverCompetencesModal()"

@@ -191,6 +191,7 @@
         
         <!-- Bouton de récupération pour l'ensemble SAVOIR, SAVOIR FAIRE, SAVOIR ETRE -->
         @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && 
+             (evaluation?.isSimulated || evaluation?.isSubmitted) &&
              (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('savoir'))) {
           <button 
             class="recover-evaluation-btn"
@@ -260,7 +261,7 @@
         </app-eia-competences>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERE') {
         <!-- Boutons de récupération pour la carrière -->
-        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated') {
+        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
           <div class="recover-section-data">
             <div class="recover-section-header">
               <h4>Récupérer les données de carrière</h4>
