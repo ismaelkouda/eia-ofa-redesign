@@ -159,6 +159,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   isValidatingByN1 = false;
   isApprovingByN2 = false;
   userEiaNumber: string = '';
+  employeeId: string = '';
   
   // Propriétés pour les commentaires et recommandations
   sectionCommentsAndRecommendations: { [key: string]: string } = {};
@@ -263,6 +264,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
     
     // Initialiser le typeSheet actuel
     this.currentTypeSheet = this.typeSheet;
+    
+    // Récupérer l'employeeId
+    await this.loadEmployeeId();
     
     // Activer le loading des données d'évaluation si pas d'évaluation fournie ou si les données de l'agent ne sont pas complètes
     if (!this.evaluation || !this.isAgentDataLoaded()) {
@@ -2685,6 +2689,21 @@ export class MyEiaComponent implements OnInit, OnChanges {
     }
     
     return 0;
+  }
+
+  // Méthode pour récupérer l'employeeId
+  private async loadEmployeeId(): Promise<void> {
+    // Essayer d'abord depuis l'évaluation actuelle
+    this.employeeId = this.evaluation?.agent?.employeeId || 
+                     this.evaluation?.agent?.matricule;
+    
+    // Si pas trouvé, essayer depuis le storage
+    if (!this.employeeId) {
+      const user = await this.storageService.getData('user');
+      this.employeeId = user?.employeeId || user?.matricule || '';
+    }
+    
+    console.log('MyEiaComponent: employeeId loaded:', this.employeeId);
   }
 
   // Méthode pour récupérer l'eiaNumber de manière robuste

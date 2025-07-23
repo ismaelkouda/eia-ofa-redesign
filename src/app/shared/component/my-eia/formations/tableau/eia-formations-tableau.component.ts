@@ -1,55 +1,86 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, HostListener } from '@angular/core';
+import { SafePipe } from '@shared/pipes/safe.pipe';
 
 @Component({
   selector: 'app-eia-formations-tableau',
   template: `
-    <div class="tableau-formations-content">
+    <div class="tableau-formations-content" [class.fullscreen-mode]="isFullscreen">
       <div class="content-header">
-        <h3>TABLEAU DE BORD DE LA MAÎTRISE</h3>
-        <p>Vue d'ensemble de la maîtrise des compétences et des formations</p>
+        <h3>TABLEAU DE BORD DE LA MAÎTRISE DU POSTE</h3>
+        <div class="header-actions">
+          <button 
+            class="btn btn-primary" 
+            (click)="toggleFullscreen()"
+            [title]="isFullscreen ? 'Quitter le plein écran (Échap)' : 'Plein écran'">
+            <i class="pi" [class.pi-window-minimize]="isFullscreen" [class.pi-window-maximize]="!isFullscreen"></i>
+            {{ isFullscreen ? 'Quitter (Échap)' : 'Plein écran' }}
+          </button>
+        </div>
       </div>
       
       <div class="content-body">
-        <div class="placeholder-content">
-          <div class="placeholder-icon">
-            <i class="pi pi-chart-bar"></i>
+        @if (isFullscreen) {
+          <div class="fullscreen-hint">
+            <i class="pi pi-info-circle"></i>
+            Appuyez sur <strong>Échap</strong> ou cliquez sur "Quitter" pour sortir du mode plein écran
           </div>
-          <h4>Tableau de bord interactif</h4>
-          <p>Cette section fournira un tableau de bord complet avec des indicateurs de performance, des graphiques et des métriques de maîtrise des compétences.</p>
-          
-          <div class="features-list">
-            <div class="feature-item">
-              <i class="pi pi-chart-pie"></i>
-              <span>Indicateurs de performance</span>
-            </div>
-            <div class="feature-item">
-              <i class="pi pi-chart-line"></i>
-              <span>Évolution des compétences</span>
-            </div>
-            <div class="feature-item">
-              <i class="pi pi-target"></i>
-              <span>Objectifs de formation</span>
-            </div>
-            <div class="feature-item">
-              <i class="pi pi-trending-up"></i>
-              <span>Progression globale</span>
-            </div>
-          </div>
+        }
+        <div class="iframe-container">
+          <iframe 
+            [src]="dashboardUrl | safe"
+            frameborder="0"
+            width="100%"
+            height="100%">
+          </iframe>
         </div>
       </div>
     </div>
   `,
   styleUrls: ['./eia-formations-tableau.component.scss'],
-  standalone: true
+  standalone: true,
+  imports: [SafePipe]
 })
 export class EiaFormationsTableauComponent implements OnInit {
   @Input() eiaNumber: string = '';
   @Input() typeSheet: string = 'normal';
   @Input() isViewOnly: boolean = false;
+  @Input() employeeId: string = '';
+
+  isFullscreen = false;
+  dashboardUrl: string = '';
 
   constructor() {}
 
   ngOnInit() {
-    // Initialisation future
+    this.buildDashboardUrl();
+  }
+
+  private buildDashboardUrl(): void {
+    if (this.employeeId) {
+      this.dashboardUrl = `http://10.10.50.50:23000/d/bdvaa95hlqwhsf/tb-analyse-de-la-maitrise-poste-am?kiosk&orgId=1&var-matricule=${this.employeeId}`;
+    } else {
+      console.warn('EmployeeId not provided for dashboard URL');
+      this.dashboardUrl = 'http://10.10.50.50:23000/d/bdvaa95hlqwhsf/tb-analyse-de-la-maitrise-poste-am?kiosk&orgId=1';
+    }
+  }
+
+  toggleFullscreen(): void {
+    this.isFullscreen = !this.isFullscreen;
+    
+    if (this.isFullscreen) {
+      // Entrer en mode plein écran
+      document.body.style.overflow = 'hidden';
+    } else {
+      // Quitter le mode plein écran
+      document.body.style.overflow = '';
+    }
+  }
+
+  // Méthode pour quitter le mode plein écran avec la touche Escape
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isFullscreen) {
+      this.toggleFullscreen();
+    }
   }
 } 

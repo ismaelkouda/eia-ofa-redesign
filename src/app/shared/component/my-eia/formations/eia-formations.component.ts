@@ -72,7 +72,8 @@ import { EiaFormationsTableauComponent } from './tableau/eia-formations-tableau.
         <app-eia-formations-tableau
           [eiaNumber]="eiaNumber"
           [typeSheet]="typeSheet"
-          [isViewOnly]="isViewOnly">
+          [isViewOnly]="isViewOnly"
+          [employeeId]="employeeId">
         </app-eia-formations-tableau>
       }
     </div>
@@ -99,6 +100,7 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
   @Input() isViewOnly: boolean = false;
   @Input() isSimulated: boolean = false;
   @Input() isSubmitted: boolean = false;
+  @Input() employeeId: string = '';
   
   @Output() selectionChange = new EventEmitter<boolean>();
   @Output() refreshRequested = new EventEmitter<void>();
