@@ -52,5 +52,8 @@ export const ApiVariationsEndpoints = {
   
   // Reassignment Endpoints
   GET_MY_STRUCTURE_COLLABORATORS: 'evaluations/v1.0/collaborators/my-structure-collaborators',
-  HIERARCHICAL_ATTACHMENT: 'evaluations/v1.0/collaborators/hierarchical-attachment'
+  HIERARCHICAL_ATTACHMENT: 'evaluations/v1.0/collaborators/hierarchical-attachment',
+  
+  // Training Endpoints
+  GET_TRAINING_DEMANDS_SKILLS_TO_DEVELOP: 'evaluations/v1.0/trainings/demands/skills-to-develop/{eiaNumber}/{typeSheet}'
 };
