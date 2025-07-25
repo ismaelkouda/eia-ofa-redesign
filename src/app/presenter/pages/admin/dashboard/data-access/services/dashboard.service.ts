@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
+import { ACTIVE_CONFIG, isModuleVisible } from '@core/constants/environment-config';
 
 export interface Application {
   id: string;
@@ -11,6 +12,7 @@ export interface Application {
   profiles: string[]; // Liste des profils autorisés ('agent', 'vch', ou les deux)
   requiredPermissions?: string[]; // Permissions requises pour accéder à cette application
   settings?: any; // Paramètres spécifiques à l'application
+  visible?: boolean; // Contrôle la visibilité selon l'environnement
 }
 
 type UserProfile = 'agent' | 'vch';
@@ -147,12 +149,24 @@ export class ApplicationService {
     }
   ];
   
-  constructor() {}
+  constructor() {
+    // Initialiser la visibilité des modules selon la configuration active
+    this.initializeModuleVisibility();
+  }
+
+  /**
+   * Initialise la visibilité des modules selon la configuration active
+   */
+  private initializeModuleVisibility(): void {
+    this.applications.forEach(app => {
+      app.visible = isModuleVisible(app.id);
+    });
+  }
   
   // Récupérer toutes les applications pour un profil spécifique
   getApplicationsForProfile(profile: UserProfile): Observable<Application[]> {
     const filteredApps = this.applications.filter(app => 
-      app.profiles.includes(profile)
+      app.profiles.includes(profile) && (app.visible !== false) // Filtrer par visibilité
     );
     return of(filteredApps);
   }
@@ -160,7 +174,7 @@ export class ApplicationService {
   // Récupérer les applications groupées par catégorie
   getApplicationsByCategory(profile: UserProfile): Observable<{[key: string]: Application[]}> {
     const filteredApps = this.applications.filter(app => 
-      app.profiles.includes(profile)
+      app.profiles.includes(profile) && (app.visible !== false) // Filtrer par visibilité
     );
     
     const groupedApps = filteredApps.reduce((acc, app) => {
@@ -175,4 +189,6 @@ export class ApplicationService {
     }, {} as {[key: string]: Application[]});
     return of(groupedApps);
   }
+
+
 }

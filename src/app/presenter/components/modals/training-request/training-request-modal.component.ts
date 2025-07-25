@@ -112,13 +112,21 @@ import Swal from 'sweetalert2';
                 <select 
                   class="form-control" 
                   [(ngModel)]="trainingRequest.trainingType"
-                  [disabled]="mode === 'view'"
+                  [disabled]="mode === 'view' || isLoadingTrainingTypes"
                 >
                   <option value="">Selectionner un type</option>
                   @for (type of trainingTypes; track type.id) {
                     <option [value]="type.id">{{ type.name }}</option>
                   }
                 </select>
+                @if (isLoadingTrainingTypes) {
+                  <div class="mt-2">
+                    <small class="text-muted">
+                      <i class="pi pi-spin pi-spinner me-1"></i>
+                      Chargement des types de formation...
+                    </small>
+                  </div>
+                }
               </div>
 
               <div class="form-group">
@@ -435,6 +443,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   budgets: any[] = [];
   trainingCatalogs: any[] = [];
   isLoadingCatalogs = false;
+  isLoadingTrainingTypes = false;
   showTrainingTitleOptions = false;
 
   constructor(
@@ -540,14 +549,8 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private loadDropdownData(): void {
-    // Types de formation (données statiques pour l'instant)
-    this.trainingTypes = [
-      { id: 'technical', name: 'Formation Technique' },
-      { id: 'management', name: 'Formation Management' },
-      { id: 'soft_skills', name: 'Formation Soft Skills' },
-      { id: 'safety', name: 'Formation Sécurité' },
-      { id: 'compliance', name: 'Formation Conformité' }
-    ];
+    // Charger les types de formation depuis l'API
+    this.loadTrainingTypes();
 
     // Domaines de formation (données statiques pour l'instant)
     this.trainingDomains = [
@@ -601,6 +604,27 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       { id: 'imputation', name: 'Imputation' },
       { id: 'autre', name: 'Autre' }
     ];
+  }
+
+  private loadTrainingTypes(): void {
+    this.isLoadingTrainingTypes = true;
+    
+    this.apiVariations.getTrainingCatalogTypes().subscribe({
+      next: (response: any) => {
+        if (response && response.data && response.data.data) {
+          this.trainingTypes = response.data.data;
+        } else {
+          this.trainingTypes = [];
+        }
+        this.isLoadingTrainingTypes = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des types de formation:', error);
+        this.notificationService.error('Erreur lors du chargement des types de formation');
+        this.trainingTypes = [];
+        this.isLoadingTrainingTypes = false;
+      }
+    });
   }
 
   onSave(): void {
