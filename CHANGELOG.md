@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.147](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.146...test.0.0.147) (2025-07-25)
+
+
+### Features
+
+* implement environment-based module visibility for SIR deployment ([baf9d62](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/baf9d628b132e304a2dc936878b8e16d271c1c11))
+
 ### [0.0.146](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.144...test.0.0.146) (2025-07-23)
 
 
