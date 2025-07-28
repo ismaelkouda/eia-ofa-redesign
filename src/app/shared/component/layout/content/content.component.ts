@@ -5,9 +5,11 @@ import { SidebarComponent } from '../../sidebar/sidebar.component';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { FooterComponent } from '../../footer/footer.component';
 import { NavmenuService } from '../../../services/navmenu.service';
+import { DynamicMenuService } from '../../../services/dynamic-menu.service';
 import { TabsComponent } from '../../tabs/tabs.component';
 import { filter } from 'rxjs';
 import { LayoutService } from '../../../services/layout.service';
+import { StorageService } from '@core/services/storage.service';
 
 @Component({
   selector: 'app-content',
@@ -19,6 +21,11 @@ import { LayoutService } from '../../../services/layout.service';
     RouterOutlet,
     FooterComponent,
     TabsComponent,
+  ],
+  providers: [
+    NavmenuService,
+    DynamicMenuService,
+    StorageService
   ],
   templateUrl: './content.component.html',
   styleUrls: ['./content.component.scss'],

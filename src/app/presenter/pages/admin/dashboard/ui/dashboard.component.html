@@ -29,27 +29,47 @@
     <!-- App categories -->
     <div class="app-categories">
       <!-- Exercice Category - Visible uniquement pour les agents -->
-      <div class="category-section" *ngIf="applicationsByCategory[exerciseSectionTitle] && userProfile === 'agent'">
-        <h3 class="category-title">{{ exerciseSectionTitle }} {{ currentExercise }}</h3>
+      <div class="category-section" *ngIf="applicationsByCategory['Exercice en cours'] && userProfile === 'agent'">
+        <h3 class="category-title">Exercice en cours {{ currentExercise }}</h3>
         <div class="app-grid">
-          <div class="app-item" *ngFor="let app of applicationsByCategory[exerciseSectionTitle]" (click)="openApplication(app, $event)">
+          <div class="app-item" 
+               *ngFor="let app of applicationsByCategory['Exercice en cours']" 
+               (click)="openApplication(app, $event)"
+               [class.disabled]="!app.active"
+               [class.inactive]="app.campaign_status === 'inactive'">
             <div class="app-icon">
               <img [src]="app.icon || 'assets/icons/default.png'" [alt]="app.name">
+              <div class="status-indicator" *ngIf="app.campaign_status && app.campaign_status !== 'active'">
+                <i class="fas" [class]="getStatusIcon(app.campaign_status)"></i>
+              </div>
             </div>
             <div class="app-name">{{app.name}}</div>
+            <div class="app-status" *ngIf="app.campaign_status && app.campaign_status !== 'active'">
+              {{getStatusLabel(app.campaign_status)}}
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Historiques Category - Visible uniquement pour les agents -->
-      <div class="category-section" *ngIf="applicationsByCategory[historySectionTitle] && userProfile === 'agent'">
-        <h3 class="category-title">{{ historySectionTitle }}</h3>
+      <div class="category-section" *ngIf="applicationsByCategory['Historiques'] && userProfile === 'agent'">
+        <h3 class="category-title">Historiques</h3>
         <div class="app-grid">
-          <div class="app-item" *ngFor="let app of applicationsByCategory[historySectionTitle]" (click)="openApplication(app, $event)">
+          <div class="app-item" 
+               *ngFor="let app of applicationsByCategory['Historiques']" 
+               (click)="openApplication(app, $event)"
+               [class.disabled]="!app.active"
+               [class.inactive]="app.campaign_status === 'inactive'">
             <div class="app-icon">
               <img [src]="app.icon || 'assets/icons/default.png'" [alt]="app.name">
+              <div class="status-indicator" *ngIf="app.campaign_status && app.campaign_status !== 'active'">
+                <i class="fas" [class]="getStatusIcon(app.campaign_status)"></i>
+              </div>
             </div>
             <div class="app-name">{{app.name}}</div>
+            <div class="app-status" *ngIf="app.campaign_status && app.campaign_status !== 'active'">
+              {{getStatusLabel(app.campaign_status)}}
+            </div>
           </div>
         </div>
             </div>
@@ -58,11 +78,21 @@
       <div class="category-section" *ngIf="applicationsByCategory['Administration'] && userProfile === 'vch'">
         <h3 class="category-title">Administration</h3>
         <div class="app-grid">
-          <div class="app-item" *ngFor="let app of applicationsByCategory['Administration']" (click)="openApplication(app, $event)">
+          <div class="app-item" 
+               *ngFor="let app of applicationsByCategory['Administration']" 
+               (click)="openApplication(app, $event)"
+               [class.disabled]="!app.active"
+               [class.inactive]="app.campaign_status === 'inactive'">
             <div class="app-icon">
               <img [src]="app.icon || 'assets/icons/default.png'" [alt]="app.name">
+              <div class="status-indicator" *ngIf="app.campaign_status && app.campaign_status !== 'active'">
+                <i class="fas" [class]="getStatusIcon(app.campaign_status)"></i>
+              </div>
             </div>
             <div class="app-name">{{app.name}}</div>
+            <div class="app-status" *ngIf="app.campaign_status && app.campaign_status !== 'active'">
+              {{getStatusLabel(app.campaign_status)}}
+            </div>
           </div>
         </div>
       </div>

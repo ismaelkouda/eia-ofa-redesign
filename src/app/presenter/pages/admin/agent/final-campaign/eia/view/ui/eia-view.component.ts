@@ -10,6 +10,7 @@ import { NotificationService } from '@core/services/notification.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-eia-view-final',
@@ -22,6 +23,7 @@ import { Router, ActivatedRoute } from '@angular/router';
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
   ],
   templateUrl: './eia-view.component.html',
   styleUrl: './eia-view.component.scss',

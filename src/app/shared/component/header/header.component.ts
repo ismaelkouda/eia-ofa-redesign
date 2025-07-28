@@ -14,6 +14,14 @@ import { TooltipModule } from 'primeng/tooltip';
 import { CustomRouteReuseStrategy } from '../../utils/custom-route-reuse-strategy';
 import { ModuleChangeService } from '../../services/module-change.service';
 import { HostListener } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { GetDigitalSpaceUseCase } from '@application/use-cases/dashboard/get-digital-space.usecase';
+import { AUTH_REPOSITORY } from '@domain/services/auth.token';
+import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
+import { DIGITAL_SPACE_REPOSITORY } from '@core/tokens/digital-space-repository.token';
+import { DigitalSpaceRepositoryImpl } from '@data/repositories/digital-space.repository.impl';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-header',
@@ -21,7 +29,12 @@ import { HostListener } from '@angular/core';
   imports: [CommonModule, ProfileComponent, ClickOutsideDirective, RouterModule, 
     FormsModule, ReactiveFormsModule, SvgIconComponent, TranslateModule, TooltipModule],
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss']
+  styleUrls: ['./header.component.scss'],
+  providers: [
+    { provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
+    HttpClient
+  ]
 })
 export class HeaderComponent {
 
@@ -49,20 +62,42 @@ export class HeaderComponent {
     );
     this.applicationService.getApplicationsForProfile(this.userProfile).subscribe(apps => {
       this.moduleList = apps;
-      const currentPath = window.location.pathname;
-      this.currentModule = this.moduleList.find(m => currentPath.includes(m.id)) || this.moduleList[0];
       
+      // Détecter le module depuis l'URL actuelle
+      const currentPath = window.location.pathname;
+      const detectedModuleId = this.detectModuleFromPath(currentPath);
+      
+      // Priorité : 1. localStorage, 2. détection depuis URL, 3. premier module
       const currentModuleId = localStorage.getItem('current-module-id');
-      if (currentModuleId && this.moduleList.find(m => m.id === currentModuleId)) {
-        console.log('Header: Module déjà défini dans localStorage:', currentModuleId);
-        this.currentModule = this.moduleList.find(m => m.id === currentModuleId) || this.currentModule;
-      } else {
-        if (this.currentModule) {
-          console.log('Header: Définition du module par défaut:', this.currentModule.id);
-          this.dynamicMenuService.setCurrentModuleMenu(this.currentModule.id);
-        }
+      let targetModuleId = currentModuleId;
+      
+      if (!targetModuleId && detectedModuleId) {
+        targetModuleId = detectedModuleId;
+        localStorage.setItem('current-module-id', targetModuleId);
       }
       
+      if (!targetModuleId && this.moduleList.length > 0) {
+        targetModuleId = this.moduleList[0].id;
+        localStorage.setItem('current-module-id', targetModuleId);
+      }
+      
+      // S'assurer que targetModuleId n'est pas null
+      if (!targetModuleId) {
+        console.warn('Header: Aucun moduleId trouvé, utilisation du premier module disponible');
+        targetModuleId = this.moduleList.length > 0 ? this.moduleList[0].id : '';
+      }
+      
+      // Trouver le module correspondant
+      this.currentModule = this.moduleList.find(m => m.id === targetModuleId) || this.moduleList[0];
+      
+      console.log('Header: Module détecté:', this.currentModule?.id, 'pour le chemin:', currentPath);
+      
+      // Configurer le menu dynamique
+      if (this.currentModule) {
+        this.dynamicMenuService.setCurrentModuleMenu(this.currentModule.id);
+      }
+      
+      // Initialiser le service de changement de module
       if (this.currentModule && this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
         this.moduleChangeService.initializeCurrentModule(this.currentModule.id);
       }
@@ -91,7 +126,21 @@ export class HeaderComponent {
     event.stopPropagation();
     this.currentModule = module;
     this.showModuleDropdown = false;
- 
+    
+    console.log('Header: Changement de module vers:', module.id);
+    
+    // Mettre à jour le localStorage
+    localStorage.setItem('current-module-id', module.id);
+    
+    // Configurer le menu dynamique pour ce module
+    this.dynamicMenuService.setCurrentModuleMenu(module.id);
+    
+    // Naviguer vers le chemin par défaut du module
+    const defaultPath = this.getDefaultPathForModule(module.id);
+    console.log('Header: Navigation vers:', defaultPath);
+    this.router.navigate([defaultPath]);
+    
+    // Notifier le service de changement de module
     this.moduleChangeService.changeModule(module);
   }
 
@@ -187,6 +236,54 @@ export class HeaderComponent {
       default:
         return '/';
     }
+  }
+
+  /**
+   * Détecte le module à partir du chemin de l'URL
+   */
+  private detectModuleFromPath(path: string): string | null {
+    // Mapping des chemins vers les moduleIds
+    const pathToModuleMap: { [path: string]: string } = {
+      '/halfway-campaign/eia/me': 'eia-mi-parcours',
+      '/halfway-campaign/eia/auto-evaluation': 'eia-mi-parcours',
+      '/halfway-campaign/eia/employee/n1': 'eia-mi-parcours',
+      '/halfway-campaign/eia/employee/n2': 'eia-mi-parcours',
+      '/halfway-campaign/eia/employee/all-my-collaborators': 'eia-mi-parcours',
+      '/halfway-campaign/api/auto-evaluation': 'api-eval-mi-parcours',
+      '/halfway-campaign/api/employee/me': 'api-eval-mi-parcours',
+      '/halfway-campaign/api/employee/n1': 'api-eval-mi-parcours',
+      '/halfway-campaign/api/employee/n2': 'api-eval-mi-parcours',
+      '/halfway-campaign/api/employee/all-my-collaborators': 'api-eval-mi-parcours',
+      '/final-campaign/eia/me': 'eia-annuelle',
+      '/final-campaign/eia/auto-evaluation': 'eia-annuelle',
+      '/final-campaign/eia/employee/n1': 'eia-annuelle',
+      '/final-campaign/eia/employee/n2': 'eia-annuelle',
+      '/final-campaign/eia/employee/all-my-collaborators': 'eia-annuelle',
+      '/final-campaign/api/auto-evaluation': 'api-eval-annuelle',
+      '/final-campaign/api/employee/me': 'api-eval-annuelle',
+      '/final-campaign/api/employee/n1': 'api-eval-annuelle',
+      '/final-campaign/api/employee/n2': 'api-eval-annuelle',
+      '/final-campaign/api/employee/all-my-collaborators': 'api-eval-annuelle',
+      '/api-variations/sir-objectives': 'api-declinaison',
+      '/api-variations/employee/me': 'api-declinaison',
+      '/api-variations/employee/n1': 'api-declinaison',
+      '/api-variations/employee/n2': 'api-declinaison',
+      '/api-variations/employee/all-my-collaborators': 'api-declinaison',
+      '/databook/my-information': 'mon-databook',
+      '/databook/my-career': 'mon-databook',
+      '/databook/my-courses': 'mon-databook',
+      '/history/eia': 'mes-eia',
+      '/history/api': 'mes-api'
+    };
+
+    // Chercher une correspondance exacte ou partielle
+    for (const [routePath, moduleId] of Object.entries(pathToModuleMap)) {
+      if (path === routePath || path.startsWith(routePath + '/')) {
+        return moduleId;
+      }
+    }
+
+    return null;
   }
 
 }

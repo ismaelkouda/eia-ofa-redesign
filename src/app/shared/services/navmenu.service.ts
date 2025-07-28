@@ -37,16 +37,17 @@ export class NavmenuService {
     private storageService: StorageService,
     private dynamicMenuService: DynamicMenuService
   ) {
-    // S'abonner aux changements du menu dynamique
-    this.dynamicMenuService.currentModuleMenu$.subscribe(menu => {
-      console.log('NavmenuService: Menu dynamique mis à jour', menu);
-      this.item.next(menu);
-    });
+    // Initialiser avec un délai pour éviter les problèmes d'initialisation
+    setTimeout(() => {
+      // S'abonner aux changements du menu dynamique
+      this.dynamicMenuService.currentModuleMenu$.subscribe(menu => {
+        console.log('NavmenuService: Menu dynamique mis à jour', menu);
+        this.item.next(menu);
+      });
 
-    // Réinitialiser le menu quand on retourne au dashboard
-    if (this.dynamicMenuService.isOnDashboard()) {
-      this.dynamicMenuService.resetToFullMenu();
-    }
+      // Détecter et définir le module depuis l'URL actuelle
+      this.dynamicMenuService.detectAndSetModuleFromCurrentUrl();
+    }, 0);
   }
 
   private async initializeMenu(): Promise<void> {

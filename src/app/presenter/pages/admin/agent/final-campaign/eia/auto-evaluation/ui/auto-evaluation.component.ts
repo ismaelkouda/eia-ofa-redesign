@@ -10,6 +10,7 @@ import { NotificationService } from '@core/services/notification.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { Subscription } from 'rxjs';
 import { Router, NavigationEnd } from '@angular/router';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-auto-evaluation-eia-final',
@@ -21,6 +22,7 @@ import { Router, NavigationEnd } from '@angular/router';
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
   ],
   templateUrl: './auto-evaluation.component.html',
   styleUrl: './auto-evaluation.component.scss',

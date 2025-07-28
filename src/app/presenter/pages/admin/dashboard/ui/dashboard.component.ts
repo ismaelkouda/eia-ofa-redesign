@@ -1,21 +1,25 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Subscription, interval } from 'rxjs';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Application, ApplicationService } from '../data-access/services/dashboard.service';
+import { CAMPAIGN_STATUS } from '@core/constants/environment-config';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { DatabookComponent } from '../features/databook/databook.component';
 import { EiaHistoryComponent } from '../features/eia-history/eia-history.component';
 import { StorageService } from '@core/services/storage.service';
-import { DynamicMenuService } from '@shared/services/dynamic-menu.service';
-import { NavmenuService } from '@shared/services/navmenu.service';
 import { SignOutUseCase } from '@application/use-cases/auth';
 import { AUTH_REPOSITORY } from '@domain/services/auth.token';
 import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
+import { DIGITAL_SPACE_REPOSITORY } from '@core/tokens/digital-space-repository.token';
+import { DigitalSpaceRepositoryImpl } from '@data/repositories/digital-space.repository.impl';
+import { GetDigitalSpaceUseCase } from '@application/use-cases/dashboard/get-digital-space.usecase';
 import { RouteReuseStrategy } from '@angular/router';
-import { ModuleChangeService } from '@shared/services/module-change.service';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { environment } from '../../../../../../environments/environment';
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -31,7 +35,13 @@ function generateUUID() {
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl }, SignOutUseCase]
+  providers: [
+    { provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl }, 
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
+    SignOutUseCase,
+    HttpClient,
+    StorageService
+  ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   applicationsByCategory: {[key: string]: Application[]} = {};
@@ -54,6 +64,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   passwordValidTo: string = '';
   showLogoutConfirmation = false;
   userProfile: 'agent' | 'vch' = 'agent';
+  digitalSpaceData: any = null;
   private timeSubscription?: Subscription;
   private applicationsSubscription?: Subscription;
   
@@ -86,17 +97,27 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.notifications.filter(n => !n.read).length;
   }
 
+  get categoriesCount(): number {
+    return this.applicationsByCategory ? Object.keys(this.applicationsByCategory).length : 0;
+  }
+
+  get categoriesList(): string {
+    return this.applicationsByCategory ? Object.keys(this.applicationsByCategory).join(', ') : 'Aucune';
+  }
+
+  get totalModulesCount(): number {
+    if (!this.applicationsByCategory) return 0;
+    return Object.values(this.applicationsByCategory).reduce((total: number, apps: any) => total + apps.length, 0);
+  }
+
   constructor(
     private applicationService: ApplicationService,
-    private dynamicMenuService: DynamicMenuService,
-    private navmenu: NavmenuService,
     private router: Router,
     private signOutUseCase: SignOutUseCase,
     private routeReuseStrategy: RouteReuseStrategy,
     private title: Title,
     private storageService: StorageService,
-    private cdr: ChangeDetectorRef,
-    private moduleChangeService: ModuleChangeService
+    private cdr: ChangeDetectorRef
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -139,6 +160,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
+
+
   loadApplications(): void {
     if (this.applicationsSubscription) {
       this.applicationsSubscription.unsubscribe();
@@ -147,18 +170,40 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.userProfile = this.user?.profile === 'vch' ? 'vch' : 'agent';
     console.log('Dashboard: Profil détecté:', this.userProfile, 'pour utilisateur:', this.user?.profile);
     
-    this.applicationsSubscription = this.applicationService.getApplicationsByCategory(this.userProfile).subscribe(
-      (appsByCategory) => {
-        this.applicationsByCategory = appsByCategory;
-        this.cdr.detectChanges();
+    // Charger d'abord les données digital space, puis les applications
+    this.applicationService.getDigitalSpaceData().subscribe({
+      next: (data) => {
+        this.digitalSpaceData = data;
+        
+        // Maintenant charger les applications
+        this.applicationsSubscription = this.applicationService.getApplicationsByCategory(this.userProfile).subscribe(
+          (appsByCategory) => {
+            this.applicationsByCategory = appsByCategory;
+            this.cdr.detectChanges();
+          },
+          (error) => {
+            console.error('Erreur lors du chargement des applications:', error);
+            this.applicationsByCategory = {};
+            this.cdr.detectChanges();
+          }
+        );
       },
-      (error) => {
-        console.error('Erreur lors du chargement des applications:', error);
-        // En cas d'erreur, on initialise avec un objet vide
-        this.applicationsByCategory = {};
-        this.cdr.detectChanges();
+      error: (error) => {
+        console.error('Erreur lors du chargement des données digital space:', error);
+        // En cas d'erreur, essayer de charger les applications quand même
+        this.applicationsSubscription = this.applicationService.getApplicationsByCategory(this.userProfile).subscribe(
+          (appsByCategory) => {
+            this.applicationsByCategory = appsByCategory;
+            this.cdr.detectChanges();
+          },
+          (error) => {
+            console.error('Erreur lors du chargement des applications:', error);
+            this.applicationsByCategory = {};
+            this.cdr.detectChanges();
+          }
+        );
       }
-    );
+    });
   }
 
   generateFakeNotifications(): void {
@@ -203,28 +248,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
   openApplication(app: Application, event?: MouseEvent): void {
     event?.preventDefault();
     event?.stopPropagation();
+        
+    // Obtenir le chemin par défaut pour ce module
+    const defaultPath = this.getDefaultPathForModule(app.id);
     
-    console.log('Dashboard: openApplication appelé pour:', app.name, 'avec id:', app.id);
+    // Stocker le module actuel dans le localStorage
+    localStorage.setItem('current-module-id', app.id);
+
     
-    let targetModuleId = app.id;
-    
-    console.log('Dashboard: targetModuleId:', targetModuleId);
-    
-    // Cas particulier : Mes formations
-    if (app.id === 'mes-formations') {
-      targetModuleId = 'mon-databook';
-      localStorage.setItem('active-submenu-path', '/databook/my-courses');
-    } else if (app.id === 'mon-databook') {
-      localStorage.setItem('active-submenu-path', '/databook/my-information');
-    } else {
-      localStorage.removeItem('active-submenu-path');
-    }
-    
-    // Utiliser le service centralisé pour changer de module
-    // Cela va rediriger vers /statistics et forcer la reconstruction des composants
-    this.moduleChangeService.changeModule({ ...app, id: targetModuleId });
-    
-    console.log('Dashboard: Module changé, redirection vers /statistics pour forcer la reconstruction');
+    this.router.navigate([defaultPath]);
   }
 
   getDefaultPathForModule(moduleId: string): string {
@@ -283,5 +315,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.showLogoutConfirmation = false;
       },
     });
+  }
+
+  // Méthodes pour gérer les statuts des modules
+  getStatusIcon(status: string): string {
+    if (this.digitalSpaceData?.campaign_status?.[status]?.icon) {
+      return `fa-${this.digitalSpaceData.campaign_status[status].icon}`;
+    }
+    return 'fa-circle';
+  }
+
+  getStatusLabel(status: string): string {
+    return this.digitalSpaceData?.campaign_status?.[status]?.label || 'Inconnu';
+  }
+
+  getStatusColor(status: string): string {
+    return this.digitalSpaceData?.campaign_status?.[status]?.color || 'gray';
   }
 }

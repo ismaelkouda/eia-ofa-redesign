@@ -92,8 +92,64 @@ export class DynamicMenuService {
     if (moduleId) {
       this.setCurrentModuleMenu(moduleId);
     } else {
-      this.resetToFullMenu();
+      // Si aucun moduleId n'est défini, essayer de le détecter depuis l'URL actuelle
+      const currentPath = window.location.pathname;
+      const detectedModuleId = this.detectModuleFromPath(currentPath);
+      
+      if (detectedModuleId) {
+        this.setCurrentModuleMenu(detectedModuleId);
+      } else {
+        this.resetToFullMenu();
+      }
     }
+  }
+
+  /**
+   * Détecte le module à partir du chemin de l'URL
+   */
+  private detectModuleFromPath(path: string): string | null {
+    // Mapping des chemins vers les moduleIds
+    const pathToModuleMap: { [path: string]: string } = {
+      '/halfway-campaign/eia/me': 'eia-mi-parcours',
+      '/halfway-campaign/eia/auto-evaluation': 'eia-mi-parcours',
+      '/halfway-campaign/eia/employee/n1': 'eia-mi-parcours',
+      '/halfway-campaign/eia/employee/n2': 'eia-mi-parcours',
+      '/halfway-campaign/eia/employee/all-my-collaborators': 'eia-mi-parcours',
+      '/halfway-campaign/api/auto-evaluation': 'api-eval-mi-parcours',
+      '/halfway-campaign/api/employee/me': 'api-eval-mi-parcours',
+      '/halfway-campaign/api/employee/n1': 'api-eval-mi-parcours',
+      '/halfway-campaign/api/employee/n2': 'api-eval-mi-parcours',
+      '/halfway-campaign/api/employee/all-my-collaborators': 'api-eval-mi-parcours',
+      '/final-campaign/eia/me': 'eia-annuelle',
+      '/final-campaign/eia/auto-evaluation': 'eia-annuelle',
+      '/final-campaign/eia/employee/n1': 'eia-annuelle',
+      '/final-campaign/eia/employee/n2': 'eia-annuelle',
+      '/final-campaign/eia/employee/all-my-collaborators': 'eia-annuelle',
+      '/final-campaign/api/auto-evaluation': 'api-eval-annuelle',
+      '/final-campaign/api/employee/me': 'api-eval-annuelle',
+      '/final-campaign/api/employee/n1': 'api-eval-annuelle',
+      '/final-campaign/api/employee/n2': 'api-eval-annuelle',
+      '/final-campaign/api/employee/all-my-collaborators': 'api-eval-annuelle',
+      '/api-variations/sir-objectives': 'api-declinaison',
+      '/api-variations/employee/me': 'api-declinaison',
+      '/api-variations/employee/n1': 'api-declinaison',
+      '/api-variations/employee/n2': 'api-declinaison',
+      '/api-variations/employee/all-my-collaborators': 'api-declinaison',
+      '/databook/my-information': 'mon-databook',
+      '/databook/my-career': 'mon-databook',
+      '/databook/my-courses': 'mon-databook',
+      '/history/eia': 'mes-eia',
+      '/history/api': 'mes-api'
+    };
+
+    // Chercher une correspondance exacte ou partielle
+    for (const [routePath, moduleId] of Object.entries(pathToModuleMap)) {
+      if (path === routePath || path.startsWith(routePath + '/')) {
+        return moduleId;
+      }
+    }
+
+    return null;
   }
 
   /**
@@ -101,6 +157,24 @@ export class DynamicMenuService {
    */
   isOnDashboard(): boolean {
     return window.location.pathname === '/dashboard';
+  }
+
+  /**
+   * Force la détection du module depuis l'URL actuelle et met à jour le menu
+   */
+  detectAndSetModuleFromCurrentUrl(): void {
+    const currentPath = window.location.pathname;
+    const detectedModuleId = this.detectModuleFromPath(currentPath);
+    
+    if (detectedModuleId) {
+      console.log('DynamicMenuService: Module détecté depuis l\'URL:', detectedModuleId);
+      this.setCurrentModuleMenu(detectedModuleId);
+      // Mettre à jour le localStorage
+      localStorage.setItem('current-module-id', detectedModuleId);
+    } else {
+      console.log('DynamicMenuService: Aucun module détecté depuis l\'URL, affichage du menu complet');
+      this.resetToFullMenu();
+    }
   }
 
   /**

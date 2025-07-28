@@ -20,6 +20,7 @@ import { Subscription } from 'rxjs';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-me-halfway',
@@ -35,6 +36,7 @@ import { ActionResolverService } from '@core/resolvers/action-resolver.service';
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
   ],
   templateUrl: './me-halfway.component.html',
   styleUrl: './me-halfway.component.scss',

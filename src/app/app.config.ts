@@ -18,6 +18,8 @@ import { environment } from '../environments/environment';
 import localeFr from '@angular/common/locales/fr';
 import { registerLocaleData } from '@angular/common';
 import { DataModule } from '@data/data.module';
+import { DIGITAL_SPACE_REPOSITORY } from '@core/tokens/digital-space-repository.token';
+import { DigitalSpaceRepositoryImpl } from '@data/repositories/digital-space.repository.impl';
 
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -28,6 +30,7 @@ registerLocaleData(localeFr);
 export const appConfig: ApplicationConfig = {
   providers: [
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
+    { provide: DIGITAL_SPACE_REPOSITORY, useClass: DigitalSpaceRepositoryImpl },
     provideAnimations(),
     provideHttpClient(withInterceptorsFromDi(), withInterceptors([AuthInterceptor])),
     provideRouter(routes),

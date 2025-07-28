@@ -17,6 +17,7 @@ import { filter } from 'rxjs/operators';
 import { ActionResolverService } from '@core/resolvers/action-resolver.service';
 import { StorageService } from 'src/app/core/services/storage.service';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-me-final',
@@ -31,6 +32,7 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
   ],
   templateUrl: './me-final.component.html',
   styleUrl: './me-final.component.scss',
