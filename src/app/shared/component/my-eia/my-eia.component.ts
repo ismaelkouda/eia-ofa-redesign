@@ -919,11 +919,19 @@ export class MyEiaComponent implements OnInit, OnChanges {
         }
         
         this.isLoadingRecoverData = false;
+        
+        // Fermer les modals après récupération réussie
+        this.closeRecoverDataModal();
+        this.closeRecoverEvaluationModal();
       },
       error: (error: any) => {
         console.error('Erreur lors de la récupération des données d\'évaluation depuis', typeSheet, ':', error);
         this.notificationService.error(`Erreur lors de la récupération des données d'évaluation depuis ${typeSheet}`);
         this.isLoadingRecoverData = false;
+        
+        // Fermer les modals même en cas d'erreur
+        this.closeRecoverDataModal();
+        this.closeRecoverEvaluationModal();
       }
     });
   }
@@ -955,11 +963,17 @@ export class MyEiaComponent implements OnInit, OnChanges {
         }
         
         this.isLoadingRecoverData = false;
+        
+        // Fermer le modal après récupération réussie
+        this.closeRecoverDataModal();
       },
       error: (error: any) => {
         console.error('Erreur lors de la récupération des compétences depuis', typeSheet, ':', error);
         this.notificationService.error(`Erreur lors de la récupération des compétences depuis ${typeSheet}`);
         this.isLoadingRecoverData = false;
+        
+        // Fermer le modal même en cas d'erreur
+        this.closeRecoverDataModal();
       }
     });
   }
@@ -991,11 +1005,17 @@ export class MyEiaComponent implements OnInit, OnChanges {
         }
         
         this.isLoadingRecoverData = false;
+        
+        // Fermer le modal après récupération réussie
+        this.closeRecoverDataModal();
       },
       error: (error: any) => {
         console.error('Erreur lors de la récupération de la carrière depuis', typeSheet, ':', error);
         this.notificationService.error(`Erreur lors de la récupération de la carrière depuis ${typeSheet}`);
         this.isLoadingRecoverData = false;
+        
+        // Fermer le modal même en cas d'erreur
+        this.closeRecoverDataModal();
       }
     });
   }
@@ -1054,6 +1074,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
         console.error('Erreur lors de la récupération des données d\'autres formations depuis', typeSheet, ':', error);
         this.notificationService.error(`Erreur lors de la récupération des données d'autres formations depuis ${typeSheet}`);
         this.isLoadingRecoverData = false;
+        
+        // Fermer le modal même en cas d'erreur
+        this.closeRecoverDataModal();
       }
     });
   }
