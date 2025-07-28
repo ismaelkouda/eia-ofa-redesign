@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.151](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.150...test.0.0.151) (2025-07-28)
+
+
+### Bug Fixes
+
+* Remove progress modal from N+2 validation button ([5c05067](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5c05067c1039c9c242fc24f51f16e6699d87f2bb))
+* Use correct typeSheet in saveCurrentSection based on current mode ([0cbb795](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0cbb79549658c0c7d45e44cf3d0121ceabfd2f1e))
+
 ### [0.0.150](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.149...test.0.0.150) (2025-07-28)
 
 
