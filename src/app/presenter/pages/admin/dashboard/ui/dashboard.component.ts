@@ -65,6 +65,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   showLogoutConfirmation = false;
   userProfile: 'agent' | 'vch' = 'agent';
   digitalSpaceData: any = null;
+  isLoading: boolean = true;
   private timeSubscription?: Subscription;
   private applicationsSubscription?: Subscription;
   
@@ -167,6 +168,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.applicationsSubscription.unsubscribe();
     }
     
+    this.isLoading = true;
     this.userProfile = this.user?.profile === 'vch' ? 'vch' : 'agent';
     console.log('Dashboard: Profil détecté:', this.userProfile, 'pour utilisateur:', this.user?.profile);
     
@@ -179,11 +181,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.applicationsSubscription = this.applicationService.getApplicationsByCategory(this.userProfile).subscribe(
           (appsByCategory) => {
             this.applicationsByCategory = appsByCategory;
+            this.isLoading = false;
             this.cdr.detectChanges();
           },
           (error) => {
             console.error('Erreur lors du chargement des applications:', error);
             this.applicationsByCategory = {};
+            this.isLoading = false;
             this.cdr.detectChanges();
           }
         );
@@ -194,11 +198,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.applicationsSubscription = this.applicationService.getApplicationsByCategory(this.userProfile).subscribe(
           (appsByCategory) => {
             this.applicationsByCategory = appsByCategory;
+            this.isLoading = false;
             this.cdr.detectChanges();
           },
           (error) => {
             console.error('Erreur lors du chargement des applications:', error);
             this.applicationsByCategory = {};
+            this.isLoading = false;
             this.cdr.detectChanges();
           }
         );

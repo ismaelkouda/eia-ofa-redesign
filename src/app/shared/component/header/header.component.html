@@ -27,8 +27,18 @@
   </div>
   <div class="nav-right col-xxl-5 col-xl-6 col-md-7 col-8 pull-right right-header p-0 ms-auto">
     <ul class="nav-menus" (clickOutside)="clickOutside()">
+      <!-- Loading state for modules -->
+      <li class="module-switcher" style="position: relative; margin-right: 16px;" *ngIf="isLoadingModules">
+        <div class="module-dropdown-wrapper" style="display: flex; align-items: center; gap: 8px;">
+          <button class="btn btn-light dropdown-toggle module-dropdown-btn" disabled style="min-width: 170px; display: flex; align-items: center; gap: 8px;">
+            <div class="spinner-small"></div>
+            <span class="module-dropdown-label">Chargement...</span>
+          </button>
+        </div>
+      </li>
+      
       <!-- Module Switcher Dropdown -->
-      <li class="module-switcher" style="position: relative; margin-right: 16px;" *ngIf="moduleList.length > 1 && currentModule as safeModule">
+      <li class="module-switcher" style="position: relative; margin-right: 16px;" *ngIf="!isLoadingModules && moduleList.length > 1 && currentModule as safeModule">
         <div class="module-dropdown-wrapper" style="display: flex; align-items: center; gap: 8px;">
           <button class="btn btn-light dropdown-toggle module-dropdown-btn" (click)="toggleModuleDropdown()" title="Changer de module" style="min-width: 170px; display: flex; align-items: center; gap: 8px;">
             <img *ngIf="safeModule?.icon" [src]="safeModule?.icon" width="22" height="22" style="margin-right: 6px; border-radius: 4px;" />

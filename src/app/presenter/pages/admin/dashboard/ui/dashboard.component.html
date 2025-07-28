@@ -26,8 +26,16 @@
 
   <!-- Main dashboard content -->
   <div class="dashboard-content">
+    <!-- Loading state -->
+    <div class="loading-container" *ngIf="isLoading">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p class="loading-text">Chargement de votre espace digital...</p>
+      </div>
+    </div>
+
     <!-- App categories -->
-    <div class="app-categories">
+    <div class="app-categories" *ngIf="!isLoading">
       <!-- Exercice Category - Visible uniquement pour les agents -->
       <div class="category-section" *ngIf="applicationsByCategory['Exercice en cours'] && userProfile === 'agent'">
         <h3 class="category-title">Exercice en cours {{ currentExercise }}</h3>

@@ -48,6 +48,7 @@ export class HeaderComponent {
   public showModuleDropdown = false;
   public currentModule: Application | null = null;
   private userProfile: 'agent' | 'vch' = 'agent';
+  public isLoadingModules: boolean = true;
 
   constructor(
     public navmenu: NavmenuService,
@@ -60,46 +61,54 @@ export class HeaderComponent {
     this.navmenu.item.subscribe((menuItems: Menu[]) =>
       this.item = menuItems
     );
-    this.applicationService.getApplicationsForProfile(this.userProfile).subscribe(apps => {
-      this.moduleList = apps;
-      
-      // Détecter le module depuis l'URL actuelle
-      const currentPath = window.location.pathname;
-      const detectedModuleId = this.detectModuleFromPath(currentPath);
-      
-      // Priorité : 1. localStorage, 2. détection depuis URL, 3. premier module
-      const currentModuleId = localStorage.getItem('current-module-id');
-      let targetModuleId = currentModuleId;
-      
-      if (!targetModuleId && detectedModuleId) {
-        targetModuleId = detectedModuleId;
-        localStorage.setItem('current-module-id', targetModuleId);
-      }
-      
-      if (!targetModuleId && this.moduleList.length > 0) {
-        targetModuleId = this.moduleList[0].id;
-        localStorage.setItem('current-module-id', targetModuleId);
-      }
-      
-      // S'assurer que targetModuleId n'est pas null
-      if (!targetModuleId) {
-        console.warn('Header: Aucun moduleId trouvé, utilisation du premier module disponible');
-        targetModuleId = this.moduleList.length > 0 ? this.moduleList[0].id : '';
-      }
-      
-      // Trouver le module correspondant
-      this.currentModule = this.moduleList.find(m => m.id === targetModuleId) || this.moduleList[0];
-      
-      console.log('Header: Module détecté:', this.currentModule?.id, 'pour le chemin:', currentPath);
-      
-      // Configurer le menu dynamique
-      if (this.currentModule) {
-        this.dynamicMenuService.setCurrentModuleMenu(this.currentModule.id);
-      }
-      
-      // Initialiser le service de changement de module
-      if (this.currentModule && this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
-        this.moduleChangeService.initializeCurrentModule(this.currentModule.id);
+    this.applicationService.getApplicationsForProfile(this.userProfile).subscribe({
+      next: (apps) => {
+        this.moduleList = apps;
+        
+        // Détecter le module depuis l'URL actuelle
+        const currentPath = window.location.pathname;
+        const detectedModuleId = this.detectModuleFromPath(currentPath);
+        
+        // Priorité : 1. localStorage, 2. détection depuis URL, 3. premier module
+        const currentModuleId = localStorage.getItem('current-module-id');
+        let targetModuleId = currentModuleId;
+        
+        if (!targetModuleId && detectedModuleId) {
+          targetModuleId = detectedModuleId;
+          localStorage.setItem('current-module-id', targetModuleId);
+        }
+        
+        if (!targetModuleId && this.moduleList.length > 0) {
+          targetModuleId = this.moduleList[0].id;
+          localStorage.setItem('current-module-id', targetModuleId);
+        }
+        
+        // S'assurer que targetModuleId n'est pas null
+        if (!targetModuleId) {
+          console.warn('Header: Aucun moduleId trouvé, utilisation du premier module disponible');
+          targetModuleId = this.moduleList.length > 0 ? this.moduleList[0].id : '';
+        }
+        
+        // Trouver le module correspondant
+        this.currentModule = this.moduleList.find(m => m.id === targetModuleId) || this.moduleList[0];
+        
+        console.log('Header: Module détecté:', this.currentModule?.id, 'pour le chemin:', currentPath);
+        
+        // Configurer le menu dynamique
+        if (this.currentModule) {
+          this.dynamicMenuService.setCurrentModuleMenu(this.currentModule.id);
+        }
+        
+        // Initialiser le service de changement de module
+        if (this.currentModule && this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
+          this.moduleChangeService.initializeCurrentModule(this.currentModule.id);
+        }
+        
+        this.isLoadingModules = false;
+      },
+      error: (error) => {
+        console.error('Header: Erreur lors du chargement des modules:', error);
+        this.isLoadingModules = false;
       }
     });
   }
