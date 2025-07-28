@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.150](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.149...test.0.0.150) (2025-07-28)
+
+
+### Features
+
+* Add competencies banner for training request modal ([37c2672](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/37c26721f71c605cacaf0314e95908b2a57df4ab))
+* Add Visualize and Delete actions for Other Formations with API integration ([3830bb4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3830bb4a8079a1c651db3dcb7ac37b28d07efcd1))
+
 ### [0.0.149](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.148...test.0.0.149) (2025-07-28)
 
 
