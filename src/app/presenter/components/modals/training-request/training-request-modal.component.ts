@@ -36,6 +36,26 @@ import Swal from 'sweetalert2';
 
     <div class="modal-body p-0">
       <div class="training-request-content">
+        <!-- Banner des compétences à combler -->
+        @if ((mode === 'initiate' || mode === 'view') && trainingRequest?.skillsToDevelop?.length > 0) {
+          <div class="competencies-banner">
+            <div class="banner-header">
+              <i class="pi pi-lightbulb"></i>
+              <span>Compétences à combler</span>
+            </div>
+            <div class="banner-content">
+              <div class="skills-list">
+                @for (skill of trainingRequest.skillsToDevelop; track skill.skillCode) {
+                  <div class="skill-item">
+                    <span class="skill-code">{{ skill.skillCode }}</span>
+                    <span class="skill-title">{{ skill.skillTitle }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
         <div class="modal-layout">
           <!-- Colonne gauche : Informations des participants -->
           <div class="left-column">
@@ -581,6 +601,19 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       this.trainingRequest.trainingTitle = this.trainingRequest.trainingTitle || '';
       this.trainingRequest.selectedCatalog = this.trainingRequest.trainingCatalogId || '';
       
+      // Mapper les compétences à combler depuis l'API
+      if (this.trainingRequest.skills && Array.isArray(this.trainingRequest.skills)) {
+        this.trainingRequest.skillsToDevelop = this.trainingRequest.skills.map((skill: any) => ({
+          skillCode: skill.skillCode || skill.id || '',
+          skillTitle: skill.skillTitle || skill.name || skill.title || ''
+        }));
+      } else if (this.trainingRequest.skillsToDevelop && Array.isArray(this.trainingRequest.skillsToDevelop)) {
+        // Les compétences sont déjà dans le bon format
+        this.trainingRequest.skillsToDevelop = this.trainingRequest.skillsToDevelop;
+      } else {
+        this.trainingRequest.skillsToDevelop = [];
+      }
+      
       // Charger les domaines si on a un type de formation
       if (this.trainingRequest.trainingType) {
         this.loadTrainingDomains(this.trainingRequest.trainingType);
@@ -834,19 +867,19 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
           skillTitle: competency ? competency.name : compId
         };
       }) || [],
-      trainingTitle: this.trainingRequest.trainingTitle || 'FormationLeadership',
-      eiaNumber: this.beneficiary?.eiaNumber || 'EIA-MI-PARCOURS-2399-2025',
+      trainingTitle: this.trainingRequest.trainingTitle,
+      eiaNumber: this.beneficiary?.eiaNumber,
       trainingCatalogId: this.trainingRequest.selectedCatalog || '',
-      desiredDuration: this.trainingRequest.duration || 5,
-      desiredPeriod: this.trainingRequest.desiredPeriod || 'Q12025',
-      location: this.trainingRequest.desiredLocation || 'SIR',
-      postTrainingEvaluationPeriod: this.trainingRequest.evaluationPeriod || '3mois',
+      desiredDuration: this.trainingRequest.duration,
+      desiredPeriod: this.trainingRequest.desiredPeriod,
+      location: this.trainingRequest.desiredLocation,
+      postTrainingEvaluationPeriod: this.trainingRequest.evaluationPeriod,
       budget: this.trainingRequest.budget,
-      motivation: this.trainingRequest.motivation || 'Développementdescompétencesmanagériales',
-      efficacyMeasurement: this.trainingRequest.effectivenessMeasure || 'Évaluation360°',
+      motivation: this.trainingRequest.motivation,
+      efficacyMeasurement: this.trainingRequest.effectivenessMeasure,
       demandType: 'submitted',
       priority: this.trainingRequest.urgency === 'priority1' ? 1 : 2,
-      trainingTitleType: this.trainingRequest.trainingTitleSource || 'saisie'
+      trainingTitleType: this.trainingRequest.trainingTitleSource
     };
   }
 
@@ -859,12 +892,8 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     this.isSaving = true;
     
     const payload = this.preparePayload();
-    console.log('Payload pour sauvegarde:', payload);
-
-    // Appel à l'API de sauvegarde normale (create/edit)
     this.apiVariations.saveTrainingDemand(payload).subscribe({
       next: (response: any) => {
-        console.log('Demande de formation sauvegardée:', response);
         this.isSaving = false;
         this.notificationService.success('Demande de formation enregistrée avec succès');
         this.trainingRequestSaved.emit(this.trainingRequest);
@@ -890,7 +919,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
 
     this.apiVariations.saveTrainingSkillToDevelop(payload).subscribe({
       next: (response: any) => {
-        console.log('Demande de formation initiée:', response);
         this.isInitiating = false;
         this.notificationService.success('Demande de formation initiée avec succès');
         this.trainingRequestInitiated.emit(this.trainingRequest);
