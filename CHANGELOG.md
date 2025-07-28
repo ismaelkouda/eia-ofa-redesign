@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.148](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.147...test.0.0.148) (2025-07-28)
+
+
+### Features
+
+* add loading states for digital space and module switcher ([bda8b4a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bda8b4a7f738d20b13b6e13dcef09dc8d184ff8e))
+
+
+### Bug Fixes
+
+* resolve dependency injection issues and improve dynamic menu system ([cd554fb](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cd554fb27d095a20e4bb89ebd264ab7917359523))
+
 ### [0.0.147](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.146...test.0.0.147) (2025-07-25)
 
 
