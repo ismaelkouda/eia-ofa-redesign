@@ -9,6 +9,7 @@ export interface TrainingRequestData {
   requester?: any;
   beneficiary?: any;
   actionTitle?: string;
+  hideCompetenciesField?: boolean;
 }
 
 @Injectable({
@@ -28,6 +29,11 @@ export class TrainingRequestModalService {
     // Passer les données au modal
     Object.assign(modalRef.componentInstance, data);
 
+    // Écouter l'événement refreshList du modal
+    modalRef.componentInstance.refreshList.subscribe(() => {
+      console.log('Modal: refreshList event received');
+    });
+
     // Retourner un Observable qui émet quand le modal est fermé
     return new Observable(observer => {
       modalRef.result.then(
@@ -36,7 +42,13 @@ export class TrainingRequestModalService {
           observer.complete();
         },
         (reason) => {
-          observer.error(reason);
+          // Ne pas traiter l'annulation comme une erreur
+          if (reason === 'dismiss') {
+            observer.next(null); // Résultat null pour l'annulation
+            observer.complete();
+          } else {
+            observer.error(reason);
+          }
         }
       );
     });
@@ -51,12 +63,29 @@ export class TrainingRequestModalService {
     });
   }
 
-  openViewModal(trainingRequest: any, requester: any, beneficiary: any): Observable<any> {
+  openViewModal(trainingData: any): Observable<any> {
+    // Extraire requester et beneficiary des données de formation
+    const requester = trainingData?.demander ? {
+      matricule: trainingData.demander.employeeId,
+      nom: `${trainingData.demander.lastName} ${trainingData.demander.firstName}`,
+      poste: trainingData.demander.positionString,
+      email: trainingData.demander.email,
+      date: new Date().toISOString().split('T')[0]
+    } : {};
+    
+    const beneficiary = trainingData?.beneficiary ? {
+      matricule: trainingData.beneficiary.employeeId,
+      nom: `${trainingData.beneficiary.lastName} ${trainingData.beneficiary.firstName}`,
+      poste: trainingData.beneficiary.positionString,
+      email: trainingData.beneficiary.email
+    } : {};
+    
     return this.openTrainingRequestModal({
       mode: 'view',
-      trainingRequest,
       requester,
-      beneficiary
+      beneficiary,
+      trainingRequest: trainingData,
+      hideCompetenciesField: true
     });
   }
 
@@ -69,11 +98,17 @@ export class TrainingRequestModalService {
     });
   }
 
-  openInitiateModal(requester: any, beneficiary: any): Observable<any> {
+  openInitiateModal(trainingData: any): Observable<any> {
+    // Extraire requester et beneficiary des données de formation
+    const requester = trainingData?.requester || {};
+    const beneficiary = trainingData?.beneficiary || {};
+    
     return this.openTrainingRequestModal({
       mode: 'initiate',
       requester,
-      beneficiary
+      beneficiary,
+      trainingRequest: trainingData,
+      hideCompetenciesField: true
     });
   }
 } 

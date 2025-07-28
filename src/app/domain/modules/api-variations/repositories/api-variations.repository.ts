@@ -61,5 +61,11 @@ export interface ApiVariationsRepository {
   getTrainingDemandsOther(eiaNumber: string, typeSheet: string): Observable<any>;
   getTrainingCatalogTypes(): Observable<any>;
   getTrainingCatalogs(): Observable<any>;
-  getTrainingHistory(eiaNumber: string, typeSheet: string): Observable<any>;
+  getTrainingDomainsByType(trainingType: string): Observable<any>;
+  saveTrainingDemand(payload: any): Observable<any>;
+  saveTrainingSkillToDevelop(payload: any): Observable<any>;
+  getTrainingHistory(payload: { employeeId: string; date?: string; year?: string; trainingType?: string }): Observable<any>;
+  cancelTrainingDemand(trainingDemandId: string): Observable<any>;
+  deleteTrainingDemand(trainingDemandId: string): Observable<any>;
+  getTrainingDemandDetails(payload: { eiaNumber: string; trainingDemandId: string; demandType: string }): Observable<any>;
 }

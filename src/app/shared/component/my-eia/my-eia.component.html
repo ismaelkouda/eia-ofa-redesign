@@ -189,7 +189,6 @@
           }
         </div>
         
-        <!-- Bouton de récupération pour l'ensemble SAVOIR, SAVOIR FAIRE, SAVOIR ETRE -->
         @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && 
              (evaluation?.isSimulated || evaluation?.isSubmitted) &&
              (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('savoir'))) {
@@ -203,7 +202,6 @@
         }
       </div>
 
-      <!-- Onglets sections -->
       @if (evaluation?.categories?.[selectedCategoryIndex]?.sections && evaluation.categories[selectedCategoryIndex].sections.length > 0) {
         <div class="section-tabs">
           @for (section of evaluation?.categories?.[selectedCategoryIndex]?.sections || []; track section.title) {
@@ -260,7 +258,6 @@
           (recoverCompetencesRequested)="recoverCompetencesData($event)">
         </app-eia-competences>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'CARRIERE') {
-        <!-- Boutons de récupération pour la carrière -->
         @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
           <div class="recover-section-data">
             <div class="recover-section-header">

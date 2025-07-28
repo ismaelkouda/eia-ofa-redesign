@@ -151,7 +151,7 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
     { field: 'dateFin', header: 'DATE FIN' }
   ];
 
-  globalFilterFields = ['annee', 'typeFormation', 'intituleFormation', 'lieuFormation', 'dateDebut', 'dateFin'];
+  globalFilterFields = ['annee', 'typeFormation', 'intituleFormation', 'lieuFormation', 'dateDebut', 'dateFin', 'category', 'employeeName'];
 
   pagination: Pagination = {
     count: 10,
@@ -188,9 +188,30 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
     this.isLoading = true;
     
     if (this.eiaNumber) {
-      const typeSheet = this.typeSheet || 'normal';
+      // Extraire l'employeeId de l'eiaNumber (supposons que c'est la partie après le dernier tiret)
+      const employeeId = this.eiaNumber.split('-').pop() || '2399';
       
-      this.apiVariations.getTrainingHistory(this.eiaNumber, typeSheet).subscribe({
+      // Construire le payload avec les filtres
+      const payload: any = {
+        employeeId: employeeId
+      };
+
+      // Ajouter les filtres si ils sont définis
+      if (this.yearFilter) {
+        payload.year = this.yearFilter;
+      }
+      
+      if (this.dateFilter) {
+        payload.date = this.dateFilter;
+      }
+      
+      if (this.selectedType) {
+        payload.trainingType = this.selectedType;
+      }
+      
+      console.log('Payload pour l\'historique:', payload);
+      
+      this.apiVariations.getTrainingHistory(payload).subscribe({
         next: (response: any) => {
           console.log('Historique des formations chargé:', response);
           
@@ -199,13 +220,25 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
             const apiData = response.data.data;
             this.historiqueData = apiData.map((item: any, index: number) => ({
               index: index + 1,
-              annee: this.extractYear(item.dateDebut || item.startDate || item.createdAt) || '',
-              typeFormation: item.typeFormation || item.trainingType || '',
-              intituleFormation: item.intituleFormation || item.trainingTitle || item.title || '',
-              lieuFormation: item.lieuFormation || item.location || item.place || '',
-              dateDebut: this.formatDate(item.dateDebut || item.startDate) || '',
-              dateFin: this.formatDate(item.dateFin || item.endDate) || ''
+              annee: item.year || '',
+              typeFormation: item.trainingType || '',
+              intituleFormation: item.trainingTitle || '',
+              lieuFormation: item.location || '',
+              dateDebut: this.formatDate(item.startDate) || '',
+              dateFin: this.formatDate(item.endDate) || '',
+              // Ajouter des champs supplémentaires si nécessaire
+              category: item.category || '',
+              employeeName: `${item.lastName} ${item.firstName}` || ''
             }));
+            
+            // Mettre à jour la pagination avec les données de l'API
+            this.pagination = {
+              count: response.data.count || 0,
+              currentPage: response.data.currentPage || 1,
+              lastPage: response.data.lastPage || 1,
+              perPage: response.data.perPage || 50,
+              total: response.data.total || 0,
+            };
           } else {
             this.historiqueData = [];
           }
@@ -224,12 +257,6 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
     }
   }
 
-  private extractYear(dateStr: string): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    return date.getFullYear().toString();
-  }
-
   private formatDate(dateStr: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
@@ -243,7 +270,7 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
       type: this.selectedType
     });
     
-    // TODO: Appliquer les filtres et recharger les données
+    // Recharger les données avec les filtres appliqués
     this.loadHistoriqueData();
   }
 

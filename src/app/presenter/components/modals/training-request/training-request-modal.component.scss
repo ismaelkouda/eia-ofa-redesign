@@ -204,7 +204,7 @@
 
 .form-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(3, 1fr); // Changé de auto-fit à 3 colonnes fixes
   gap: 12px;
   margin-bottom: 12px;
 
@@ -433,4 +433,254 @@
 
 .training-request-content::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
+} 
+
+// Styles pour les composants PrimeNG
+:host ::ng-deep {
+  .p-dropdown {
+    width: 100%;
+    
+    .p-dropdown-label {
+      padding: 0.5rem 0.75rem;
+    }
+    
+    .p-dropdown-trigger {
+      width: 2.5rem;
+    }
+  }
+  
+  .p-dropdown-panel {
+    z-index: 1100;
+  }
+  
+  .p-dropdown-items-wrapper {
+    max-height: 200px;
+  }
+  
+  .p-dropdown-item {
+    padding: 0.5rem 0.75rem;
+    
+    &:hover {
+      background-color: #f8f9fa;
+    }
+  }
+}
+
+// Styles pour le select multiple
+select[multiple] {
+  min-height: 80px; // Réduit de 120px à 80px
+  max-height: 120px; // Ajout d'une hauteur maximale
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 0.5rem;
+  background-color: #fff;
+  font-size: 14px;
+  width: 100%; // Assure que la largeur est correcte
+  resize: none; // Empêche le redimensionnement
+  
+  &:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+    outline: none;
+  }
+  
+  &:disabled {
+    background-color: #f8f9fa;
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  
+  option {
+    padding: 0.5rem 0.75rem; // Réduit le padding
+    border-bottom: 1px solid #f8f9fa;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 13px; // Réduit la taille de police
+    
+    &:hover {
+      background-color: #e9ecef;
+    }
+    
+    &:checked {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+    }
+    
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.form-text {
+  font-size: 0.75rem;
+  color: #6c757d;
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+// Amélioration du style du p-dropdown
+:host ::ng-deep {
+  .p-dropdown {
+    width: 100%;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    
+    .p-dropdown-label {
+      padding: 0.5rem 0.75rem;
+      font-size: 14px;
+    }
+    
+    .p-dropdown-trigger {
+      width: 2.5rem;
+      color: #6c757d;
+    }
+    
+    &:not(.p-disabled):hover {
+      border-color: #007bff;
+    }
+    
+    &.p-focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+    }
+  }
+  
+  .p-dropdown-panel {
+    z-index: 1100;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .p-dropdown-items-wrapper {
+    max-height: 200px;
+  }
+  
+  .p-dropdown-item {
+    padding: 0.75rem 1rem;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background-color: #f8f9fa;
+      color: #007bff;
+    }
+    
+    &.p-highlight {
+      background-color: #007bff;
+      color: white;
+    }
+  }
+} 
+
+// Section des compétences - Champ séparé
+.competencies-section {
+  margin-bottom: 16px;
+  
+  .form-label {
+    margin-bottom: 12px;
+  }
+  
+  .competencies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 12px;
+    background-color: #fff;
+    
+    &:focus-within {
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+    }
+    
+    .competency-item {
+      .form-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        
+        &:hover {
+          background-color: #f8f9fa;
+        }
+        
+        .form-check-input {
+          width: 16px;
+          height: 16px;
+          margin: 0;
+          border: 2px solid #ced4da;
+          border-radius: 3px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          
+          &:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+          }
+          
+          &:focus {
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+          }
+          
+          &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+          }
+        }
+        
+        .form-check-label {
+          font-size: 14px;
+          color: #495057;
+          cursor: pointer;
+          margin: 0;
+          font-weight: 500;
+          flex: 1;
+          
+          &:hover {
+            color: #007bff;
+          }
+        }
+      }
+    }
+  }
+  
+  .text-success {
+    color: #28a745 !important;
+    font-weight: 500;
+  }
+} 
+
+// Styles pour les catalogues de formation
+.catalog-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  
+  .catalog-code {
+    font-size: 12px;
+    font-weight: 600;
+    color: #007bff;
+    background: rgba(0, 123, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 3px;
+    display: inline-block;
+    width: fit-content;
+  }
+  
+  .catalog-label {
+    font-size: 14px;
+    color: #495057;
+    line-height: 1.3;
+  }
 } 

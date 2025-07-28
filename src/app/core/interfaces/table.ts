@@ -22,6 +22,7 @@ export interface ActionButton {
   isDisabled?: boolean;
   styleClass: string;
   action: string;
+  show?: (item: any) => boolean;
 }
 
 export interface TableActionButton {

@@ -58,3 +58,14 @@ export const CourseStatusInfo: Record<CourseStatus, { color: string; label: stri
   [CourseStatus.ANNULE]: { color: '#f44336', label: 'Annulé' },
   [CourseStatus.EVALUE]: { color: '#673ab7', label: 'Évalué' },
 };
+
+// === Statuts pour les formations de compétences ===
+export enum CompetenceFormationStatus {
+  INITIALIZED = 'initialized',
+  NOT_INITIALIZED = 'not-initialized',
+}
+
+export const CompetenceFormationStatusInfo: Record<CompetenceFormationStatus, { color: string; label: string }> = {
+  [CompetenceFormationStatus.INITIALIZED]: { color: '#4caf50', label: 'Initié' },
+  [CompetenceFormationStatus.NOT_INITIALIZED]: { color: '#ff9800', label: 'Non-initié' },
+};

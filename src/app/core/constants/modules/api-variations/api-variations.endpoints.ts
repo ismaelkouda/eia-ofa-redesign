@@ -59,5 +59,11 @@ export const ApiVariationsEndpoints = {
   GET_TRAINING_DEMANDS_OTHER: 'evaluations/v1.0/trainings/demands/{eiaNumber}/{typeSheet}',
   GET_TRAINING_CATALOG_TYPES: 'evaluations/v1.0/trainings/catalogs/get-all-types',
   GET_TRAINING_CATALOGS: 'evaluations/v1.0/trainings/catalogs',
-  GET_TRAINING_HISTORY: 'evaluations/v1.0/trainings/history/{eiaNumber}/{typeSheet}'
+  GET_TRAINING_HISTORY: 'evaluations/v1.0/trainings/demands/history',
+  GET_TRAINING_DOMAINS_BY_TYPE: 'evaluations/v1.0/trainings/catalogs/get-domains-by-type',
+  SAVE_TRAINING_DEMAND: 'evaluations/v1.0/trainings/demands/save',
+  SAVE_TRAINING_SKILL_TO_DEVELOP: 'evaluations/v1.0/trainings/demands/save-training-skill-to-develop',
+  CANCEL_TRAINING_DEMAND: 'evaluations/v1.0/trainings/demands/{trainingDemandId}/cancel',
+  DELETE_TRAINING_DEMAND: 'evaluations/v1.0/trainings/demands/{trainingDemandId}/delete',
+  GET_TRAINING_DEMAND_DETAILS: 'evaluations/v1.0/trainings/demands/details'
 };

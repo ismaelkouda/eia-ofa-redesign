@@ -435,10 +435,40 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(url);
   }
 
-  getTrainingHistory(eiaNumber: string, typeSheet: string): Observable<any> {
-    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_HISTORY
-      .replace('{eiaNumber}', eiaNumber)
-      .replace('{typeSheet}', typeSheet)}`;
+  getTrainingDomainsByType(trainingType: string): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DOMAINS_BY_TYPE}`;
+    const payload = { trainingType };
+    console.log('Appel API domaines avec payload:', payload);
+    return this.http.post<any>(url, payload);
+  }
+
+  saveTrainingDemand(payload: any): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.SAVE_TRAINING_DEMAND}`;
+    return this.http.post<any>(url, payload);
+  }
+
+  saveTrainingSkillToDevelop(payload: any): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.SAVE_TRAINING_SKILL_TO_DEVELOP}`;
+    return this.http.post<any>(url, payload);
+  }
+
+  getTrainingHistory(payload: { employeeId: string; date?: string; year?: string; trainingType?: string }): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_HISTORY}`;
+    return this.http.post<any>(url, payload);
+  }
+
+  cancelTrainingDemand(trainingDemandId: string): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.CANCEL_TRAINING_DEMAND.replace('{trainingDemandId}', trainingDemandId)}`;
     return this.http.get<any>(url);
+  }
+
+  deleteTrainingDemand(trainingDemandId: string): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.DELETE_TRAINING_DEMAND.replace('{trainingDemandId}', trainingDemandId)}`;
+    return this.http.delete<any>(url);
+  }
+
+  getTrainingDemandDetails(payload: { eiaNumber: string; trainingDemandId: string; demandType: string }): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DEMAND_DETAILS}`;
+    return this.http.post<any>(url, payload);
   }
 }

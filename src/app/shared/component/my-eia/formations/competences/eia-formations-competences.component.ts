@@ -2,6 +2,20 @@ import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { TableComponent } from '@presenter/components/table/table.component';
 import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
+import { CompetenceFormationStatus, CompetenceFormationStatusInfo } from '@core/constants/status.enum';
+import { TrainingRequestModalService } from '@presenter/components/modals/training-request/training-request-modal.service';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { NotificationService } from '@core/services/notification.service';
+import Swal from 'sweetalert2';
+
+// Définition locale de TableActionButton pour éviter les conflits
+interface TableActionButton {
+  label: string;
+  icon: string;
+  styleClass?: string;
+  tooltipLabel?: string;
+  callback: (rowData: any) => void;
+}
 
 @Component({
   selector: 'app-eia-formations-competences',
@@ -56,7 +70,7 @@ import { Pagination } from '@core/interfaces/pagination';
         <div class="subtitle">Les demandes de formation apparaîtront ici une fois créées</div>
       </div>
     } @else {
-              <app-table
+        <app-table
           [columns]="columns"
           [data]="processedFormationsData"
           [totalRecords]="formationsData.length"
@@ -65,7 +79,8 @@ import { Pagination } from '@core/interfaces/pagination';
           (currentPageChange)="onCurrentPageChanged($event)"
           [globalFilterFields]="globalFilterFields"
           [pagination]="true"
-          [hidePlannedLegend]="true">
+          [hidePlannedLegend]="true"
+          [actionButtons]="getActionButtons()">
         </app-table>
     }
   `,
@@ -88,7 +103,6 @@ export class EiaFormationsCompetencesComponent {
   
   // Configuration du tableau
   columns: ColumnDefinition[] = [
-    { field: 'index', header: '#' },
     { field: 'code', header: 'Code' },
     { field: 'skillTitle', header: 'Intitulé Compétence' },
     { field: 'requiredLevel', header: 'Niveau Réquis' },
@@ -97,14 +111,41 @@ export class EiaFormationsCompetencesComponent {
     { field: 'actions', header: 'Actions' }
   ];
   
-  actionButtons: ActionButton[] = [
-    {
-      label: 'Choisir',
-      icon: 'pi pi-check',
-      action: 'choisir',
-      styleClass: 'btn-secondary'
-    }
-  ];
+  // Boutons d'action dynamiques selon le statut
+  getActionButtons(): TableActionButton[] {
+    return [
+      {
+        label: 'Initier',
+        icon: 'pi pi-play',
+        styleClass: 'btn-primary',
+        callback: (item: any) => {
+          if (item.status === CompetenceFormationStatus.NOT_INITIALIZED) {
+            this.initiateFormation(item);
+          }
+        }
+      },
+      {
+        label: 'Annuler',
+        icon: 'pi pi-times',
+        styleClass: 'btn-danger',
+        callback: (item: any) => {
+          if (item.status === CompetenceFormationStatus.INITIALIZED) {
+            this.cancelFormation(item);
+          }
+        }
+      },
+      {
+        label: 'Visualiser',
+        icon: 'pi pi-eye',
+        styleClass: 'btn-info',
+        callback: (item: any) => {
+          if (item.status === CompetenceFormationStatus.INITIALIZED) {
+            this.viewFormation(item);
+          }
+        }
+      }
+    ];
+  }
   
   pagination: Pagination = {
     count: 10,
@@ -114,12 +155,13 @@ export class EiaFormationsCompetencesComponent {
     total: 0,
   };
 
-  constructor() {}
+  constructor(
+    private trainingRequestModalService: TrainingRequestModalService,
+    private apiVariations: ApiVariationsUseCases,
+    private notificationService: NotificationService
+  ) {}
 
   ngOnInit() {
-    console.log('EiaFormationsCompetencesComponent - formationsData:', this.formationsData);
-    console.log('EiaFormationsCompetencesComponent - isLoading:', this.isLoading);
-    console.log('EiaFormationsCompetencesComponent - formationsData.length:', this.formationsData?.length);
   }
 
   // Getter pour traiter les données avec index et statuts traduits
@@ -145,30 +187,114 @@ export class EiaFormationsCompetencesComponent {
   }
 
   allSelected(): boolean {
-    return this.formationsData.length > 0 && this.formationsData.every(f => f.status === 'initialized');
+    return this.formationsData.length > 0 && this.formationsData.every(f => f.status === CompetenceFormationStatus.INITIALIZED);
   }
 
   // Méthode pour traduire les statuts
   getStatusLabel(status: string): string {
-    switch (status) {
-      case 'initialized':
-        return 'Initié';
-      case 'not-initialized':
-        return 'Non-initié';
-      default:
-        return status;
-    }
+    const statusInfo = CompetenceFormationStatusInfo[status as CompetenceFormationStatus];
+    return statusInfo ? statusInfo.label : status;
   }
 
   // Méthode pour obtenir la classe CSS du badge selon le statut
   getStatusBadgeClass(status: string): string {
+    const statusInfo = CompetenceFormationStatusInfo[status as CompetenceFormationStatus];
+    if (!statusInfo) return 'badge-secondary';
+    
     switch (status) {
-      case 'initialized':
+      case CompetenceFormationStatus.INITIALIZED:
         return 'badge-success';
-      case 'not-initialized':
+      case CompetenceFormationStatus.NOT_INITIALIZED:
         return 'badge-warning';
       default:
         return 'badge-secondary';
     }
+  }
+
+  // Action Initier
+  initiateFormation(item: any): void {
+    console.log('Initier formation:', item);
+    
+    const payload = {
+      eiaNumber: this.eiaNumber,
+      trainingDemandId: item.trainingDemandId,
+      demandType: this.typeSheet
+    };
+
+    this.apiVariations.getTrainingDemandDetails(payload).subscribe({
+      next: (response: any) => {
+        // Ouvrir le modal en mode initiate avec les données récupérées
+        this.trainingRequestModalService.openInitiateModal(response.data).subscribe({
+          next: (result) => {
+            if (result) {
+              this.notificationService.success('Demande de formation initiée avec succès');
+              this.refreshRequested.emit();
+            }
+          },
+          error: (error) => {
+            console.error('Erreur lors de l\'ouverture du modal:', error);
+          }
+        });
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération des détails:', error);
+        this.notificationService.error('Erreur lors de la récupération des détails de la formation');
+      }
+    });
+  }
+
+  // Action Annuler
+  cancelFormation(item: any): void {
+    Swal.fire({
+      title: 'Confirmer l\'annulation',
+      text: `Êtes-vous sûr de vouloir annuler la demande de formation "${item.skillTitle}" ?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, annuler',
+      cancelButtonText: 'Non, garder'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.apiVariations.cancelTrainingDemand(item.trainingDemandId).subscribe({
+          next: (response: any) => {
+            this.notificationService.success('Demande de formation annulée avec succès');
+            this.refreshRequested.emit();
+          },
+          error: (error: any) => {
+            console.error('Erreur lors de l\'annulation:', error);
+          }
+        });
+      }
+    });
+  }
+
+  // Action Visualiser
+  viewFormation(item: any): void {
+    const payload = {
+      eiaNumber: this.eiaNumber,
+      trainingDemandId: item.trainingDemandId,
+      demandType: this.typeSheet
+    };
+
+    this.apiVariations.getTrainingDemandDetails(payload).subscribe({
+      next: (response: any) => {
+        console.log('Détails de la demande:', response);
+        
+        // Ouvrir le modal en mode visualisation avec les données récupérées
+        this.trainingRequestModalService.openViewModal(response.data).subscribe({
+          next: (result) => {
+            console.log('Modal fermé:', result);
+          },
+          error: (error) => {
+            console.error('Erreur lors de l\'ouverture du modal:', error);
+          }
+        });
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération des détails:', error);
+        this.notificationService.error('Erreur lors de la récupération des détails de la demande');
+      }
+    });
   }
 } 

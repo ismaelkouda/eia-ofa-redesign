@@ -1,9 +1,19 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { TableComponent } from '@presenter/components/table/table.component';
-import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
+import { ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { TrainingRequestModalService } from '@presenter/components/modals/training-request/training-request-modal.service';
 import { NotificationService } from '@core/services/notification.service';
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import Swal from 'sweetalert2';
+
+// Interface locale pour les boutons d'action
+interface LocalActionButton {
+  label: string;
+  icon: string;
+  styleClass: string;
+  callback: (row: any) => void;
+}
 
 @Component({
   selector: 'app-eia-formations-autres',
@@ -79,7 +89,8 @@ import { NotificationService } from '@core/services/notification.service';
         (currentPageChange)="onCurrentPageChanged($event)"
         [globalFilterFields]="globalFilterFields"
         [pagination]="true"
-        [hidePlannedLegend]="true">
+        [hidePlannedLegend]="true"
+        [actionButtons]="actionButtons">
       </app-table>
     }
   `,
@@ -118,18 +129,18 @@ export class EiaFormationsAutresComponent implements OnInit {
     { field: 'actions', header: 'ACTIONS' }
   ];
   
-  actionButtons: ActionButton[] = [
+  actionButtons: LocalActionButton[] = [
     {
-      label: 'Modifier',
-      icon: 'pi pi-pencil',
-      action: 'modifier',
-      styleClass: 'btn-secondary'
+      label: 'Visualiser',
+      icon: 'pi pi-eye',
+      styleClass: 'btn-info',
+      callback: (row: any) => this.viewFormation(row)
     },
     {
       label: 'Supprimer',
       icon: 'pi pi-trash',
-      action: 'supprimer',
-      styleClass: 'btn-danger'
+      styleClass: 'btn-danger',
+      callback: (row: any) => this.deleteFormation(row)
     }
   ];
   
@@ -143,7 +154,8 @@ export class EiaFormationsAutresComponent implements OnInit {
 
   constructor(
     private trainingRequestModalService: TrainingRequestModalService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private apiVariations: ApiVariationsUseCases
   ) {}
 
   ngOnInit() {
@@ -180,9 +192,12 @@ export class EiaFormationsAutresComponent implements OnInit {
 
     this.trainingRequestModalService.openCreateModal(requester, beneficiary).subscribe({
       next: (result) => {
-        console.log('Demande de formation créée:', result);
-        this.notificationService.success('Demande de formation créée avec succès');
-        this.refreshRequested.emit();
+        if (result) {
+          console.log('Demande de formation créée:', result);
+          this.notificationService.success('Demande de formation créée avec succès');
+          this.refreshRequested.emit();
+        }
+        // Si result est null, c'est une annulation - pas de notification
       },
       error: (error) => {
         console.error('Erreur lors de la création:', error);
@@ -199,5 +214,59 @@ export class EiaFormationsAutresComponent implements OnInit {
     console.log('=== EiaFormationsAutresComponent: recoverData CALLED ===');
     console.log('EiaFormationsAutresComponent: Opening recover modal');
     this.openRecoverModalRequested.emit();
+  }
+
+  viewFormation(item: any): void {
+    const payload = {
+      eiaNumber: this.eiaNumber,
+      trainingDemandId: item.id,
+      demandType: this.typeSheet
+    };
+
+    this.apiVariations.getTrainingDemandDetails(payload).subscribe({
+      next: (response: any) => {
+        console.log('Détails de la demande:', response);
+        
+        // Ouvrir le modal en mode visualisation avec les données récupérées
+        this.trainingRequestModalService.openViewModal(response.data).subscribe({
+          next: (result) => {
+            console.log('Modal fermé:', result);
+          },
+          error: (error) => {
+            console.error('Erreur lors de l\'ouverture du modal:', error);
+          }
+        });
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération des détails:', error);
+        this.notificationService.error('Erreur lors de la récupération des détails de la demande');
+      }
+    });
+  }
+
+  deleteFormation(item: any): void {
+    Swal.fire({
+      title: 'Confirmer la suppression',
+      text: `Êtes-vous sûr de vouloir supprimer la demande de formation "${item.intitule}" ?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer',
+      cancelButtonText: 'Non, annuler'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.apiVariations.deleteTrainingDemand(item.id).subscribe({
+          next: (response: any) => {
+            this.notificationService.success('Demande de formation supprimée avec succès');
+            this.refreshRequested.emit();
+          },
+          error: (error: any) => {
+            console.error('Erreur lors de la suppression:', error);
+            this.notificationService.error('Erreur lors de la suppression de la demande');
+          }
+        });
+      }
+    });
   }
 } 

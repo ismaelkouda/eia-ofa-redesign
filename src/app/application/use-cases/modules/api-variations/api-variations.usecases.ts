@@ -217,11 +217,35 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getTrainingCatalogTypes();
   }
 
-  getTrainingHistory(eiaNumber: string, typeSheet: string): Observable<any> {
-    return this.apiVariationRepo.getTrainingHistory(eiaNumber, typeSheet);
+  getTrainingHistory(payload: { employeeId: string; date?: string; year?: string; trainingType?: string }): Observable<any> {
+    return this.apiVariationRepo.getTrainingHistory(payload);
   }
 
   getTrainingCatalogs(): Observable<any> {
     return this.apiVariationRepo.getTrainingCatalogs();
+  }
+
+  getTrainingDomainsByType(trainingType: string): Observable<any> {
+    return this.apiVariationRepo.getTrainingDomainsByType(trainingType);
+  }
+
+  saveTrainingDemand(payload: any): Observable<any> {
+    return this.apiVariationRepo.saveTrainingDemand(payload);
+  }
+
+  saveTrainingSkillToDevelop(payload: any): Observable<any> {
+    return this.apiVariationRepo.saveTrainingSkillToDevelop(payload);
+  }
+
+  cancelTrainingDemand(trainingDemandId: string): Observable<any> {
+    return this.apiVariationRepo.cancelTrainingDemand(trainingDemandId);
+  }
+
+  deleteTrainingDemand(trainingDemandId: string): Observable<any> {
+    return this.apiVariationRepo.deleteTrainingDemand(trainingDemandId);
+  }
+
+  getTrainingDemandDetails(payload: { eiaNumber: string; trainingDemandId: string; demandType: string }): Observable<any> {
+    return this.apiVariationRepo.getTrainingDemandDetails(payload);
   }
 }

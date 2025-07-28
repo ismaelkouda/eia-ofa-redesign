@@ -2,6 +2,7 @@ import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild, Output, 
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DropdownModule } from 'primeng/dropdown';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { NotificationService } from '@core/services/notification.service';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
@@ -13,7 +14,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-training-request-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DropdownModule],
   providers: [
     NotificationService, 
     ApiVariationsUseCases,
@@ -109,16 +110,29 @@ import Swal from 'sweetalert2';
             <div class="form-row" (click)="$event.stopPropagation()">
               <div class="form-group">
                 <label class="form-label">Type formation *</label>
-                <select 
-                  class="form-control" 
+                <p-dropdown
+                  [options]="trainingTypes"
                   [(ngModel)]="trainingRequest.trainingType"
+                  optionLabel="trainingType"
+                  optionValue="trainingType"
+                  placeholder="Sélectionner un type"
                   [disabled]="mode === 'view' || isLoadingTrainingTypes"
+                  [loading]="isLoadingTrainingTypes"
+                  [showClear]="true"
+                  (onChange)="onTrainingTypeChange($event)"
+                  styleClass="w-100"
                 >
-                  <option value="">Selectionner un type</option>
-                  @for (type of trainingTypes; track type.id) {
-                    <option [value]="type.id">{{ type.name }}</option>
-                  }
-                </select>
+                  <ng-template pTemplate="selectedItem" let-option>
+                    <div class="flex align-items-center gap-2">
+                      <div>{{ option?.trainingType || option }}</div>
+                    </div>
+                  </ng-template>
+                  <ng-template pTemplate="item" let-option>
+                    <div class="flex align-items-center gap-2">
+                      <div>{{ option?.trainingType || option }}</div>
+                    </div>
+                  </ng-template>
+                </p-dropdown>
                 @if (isLoadingTrainingTypes) {
                   <div class="mt-2">
                     <small class="text-muted">
@@ -127,34 +141,60 @@ import Swal from 'sweetalert2';
                     </small>
                   </div>
                 }
+                
+                <!-- Debug temporaire -->
+                @if (trainingTypes.length > 0) {
+                  <div class="mt-2">
+                    <small class="text-info">
+                      <i class="pi pi-info-circle me-1"></i>
+                      {{ trainingTypes.length }} type(s) chargé(s)
+                    </small>
+                  </div>
+                }
               </div>
 
               <div class="form-group">
                 <label class="form-label">Domaine formation *</label>
-                <select 
-                  class="form-control" 
+                <p-dropdown
+                  [options]="trainingDomains"
                   [(ngModel)]="trainingRequest.trainingDomain"
-                  [disabled]="mode === 'view'"
+                  optionLabel="label"
+                  optionValue="id"
+                  placeholder="Sélectionner un domaine"
+                  [disabled]="mode === 'view' || !trainingRequest.trainingType || isLoadingDomains"
+                  [loading]="isLoadingDomains"
+                  [showClear]="true"
+                  styleClass="w-100"
                 >
-                  <option value="">Selectionner un domaine</option>
-                  @for (domain of trainingDomains; track domain.id) {
-                    <option [value]="domain.id">{{ domain.name }}</option>
-                  }
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Compétence à acquérir *</label>
-                <select 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.competencyToAcquire"
-                  [disabled]="mode === 'view'"
-                >
-                  <option value="">Sélectionner</option>
-                  @for (competency of competencies; track competency.id) {
-                    <option [value]="competency.id">{{ competency.name }}</option>
-                  }
-                </select>
+                  <ng-template pTemplate="selectedItem" let-option>
+                    <div class="flex align-items-center gap-2">
+                      <div>{{ option?.label || option }}</div>
+                    </div>
+                  </ng-template>
+                  <ng-template pTemplate="item" let-option>
+                    <div class="flex align-items-center gap-2">
+                      <div>{{ option?.label || option }}</div>
+                    </div>
+                  </ng-template>
+                </p-dropdown>
+                @if (isLoadingDomains) {
+                  <div class="mt-2">
+                    <small class="text-muted">
+                      <i class="pi pi-spin pi-spinner me-1"></i>
+                      Chargement des domaines...
+                    </small>
+                  </div>
+                }
+                
+                <!-- Debug temporaire -->
+                @if (trainingDomains.length > 0) {
+                  <div class="mt-2">
+                    <small class="text-info">
+                      <i class="pi pi-info-circle me-1"></i>
+                      {{ trainingDomains.length }} domaine(s) chargé(s)
+                    </small>
+                  </div>
+                }
               </div>
 
               <div class="form-group">
@@ -171,6 +211,41 @@ import Swal from 'sweetalert2';
                 </select>
               </div>
             </div>
+
+            <!-- Compétences à acquérir - Champ séparé pour éviter la déformation -->
+            @if (!hideCompetenciesField) {
+              <div class="form-group competencies-section" (click)="$event.stopPropagation()">
+                <label class="form-label">Compétences à acquérir *</label>
+                <div class="competencies-grid">
+                  @for (competency of competencies; track competency.id) {
+                    <div class="competency-item">
+                      <div class="form-check">
+                        <input 
+                          class="form-check-input" 
+                          type="checkbox" 
+                          [id]="'comp-' + competency.id"
+                          [value]="competency.id"
+                          [checked]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
+                          (change)="onCompetencyChange(competency.id, $any($event.target).checked)"
+                          [disabled]="mode === 'view'"
+                        />
+                        <label class="form-check-label" [for]="'comp-' + competency.id">
+                          {{ competency.name }}
+                        </label>
+                      </div>
+                    </div>
+                  }
+                </div>
+                @if (trainingRequest.competenciesToAcquire?.length > 0) {
+                  <div class="mt-2">
+                    <small class="text-success">
+                      <i class="pi pi-check-circle me-1"></i>
+                      {{ trainingRequest.competenciesToAcquire.length }} compétence(s) sélectionnée(s)
+                    </small>
+                  </div>
+                }
+              </div>
+            }
 
             <div class="form-row" (click)="$event.stopPropagation()">
               <div class="form-group">
@@ -316,21 +391,49 @@ import Swal from 'sweetalert2';
 
                 @if (trainingRequest.trainingTitleSource === 'catalog') {
                   <div class="form-group mt-3" (click)="$event.stopPropagation()">
-                    <select 
-                      class="form-control" 
+                    <p-dropdown
+                      [options]="trainingCatalogs"
                       [(ngModel)]="trainingRequest.selectedCatalog"
+                      optionLabel="label"
+                      optionValue="id"
+                      placeholder="Sélectionner un catalogue"
                       [disabled]="mode === 'view' || isLoadingCatalogs"
+                      [loading]="isLoadingCatalogs"
+                      [showClear]="true"
+                      styleClass="w-100"
                     >
-                      <option value="">Sélectionner un catalogue</option>
-                      @for (catalog of trainingCatalogs; track catalog.id) {
-                        <option [value]="catalog.id">{{ catalog.name }}</option>
-                      }
-                    </select>
+                      <ng-template pTemplate="selectedItem" let-option>
+                        <div class="flex align-items-center gap-2">
+                          <div class="catalog-info">
+                            <div class="catalog-code">{{ option?.trainingCode || '' }}</div>
+                            <div class="catalog-label">{{ option?.label || option }}</div>
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template pTemplate="item" let-option>
+                        <div class="flex align-items-center gap-2">
+                          <div class="catalog-info">
+                            <div class="catalog-code">{{ option?.trainingCode || '' }}</div>
+                            <div class="catalog-label">{{ option?.label || option }}</div>
+                          </div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
                     @if (isLoadingCatalogs) {
                       <div class="mt-2">
                         <small class="text-muted">
                           <i class="pi pi-spin pi-spinner me-1"></i>
                           Chargement des catalogues...
+                        </small>
+                      </div>
+                    }
+                    
+                    <!-- Debug temporaire -->
+                    @if (trainingCatalogs.length > 0) {
+                      <div class="mt-2">
+                        <small class="text-info">
+                          <i class="pi pi-info-circle me-1"></i>
+                          {{ trainingCatalogs.length }} catalogue(s) chargé(s)
                         </small>
                       </div>
                     }
@@ -373,7 +476,7 @@ import Swal from 'sweetalert2';
           type="button" 
           class="btn btn-outline-secondary" 
           (click)="onCancel()"
-          [disabled]="isSaving || isUpdating"
+          [disabled]="isSaving || isInitiating"
         >
           <i class="pi pi-times me-1"></i> Fermer
         </button>
@@ -386,17 +489,6 @@ import Swal from 'sweetalert2';
           >
             <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-check me-1"></i> Enregistrer
-          </button>
-        }
-        @if (mode === 'edit') {
-          <button 
-            type="button" 
-            class="btn btn-primary" 
-            (click)="onUpdate()"
-            [disabled]="isUpdating || !isFormValid"
-          >
-            <span *ngIf="isUpdating" class="spinner-border spinner-border-sm me-1"></span>
-            <i class="pi pi-save me-1"></i> Modifier
           </button>
         }
         @if (mode === 'initiate') {
@@ -421,14 +513,13 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   @Input() requester: any = {};
   @Input() beneficiary: any = {};
   @Input() actionTitle?: string;
+  @Input() hideCompetenciesField: boolean = false; // Nouvelle propriété
   
   @Output() refreshList = new EventEmitter<void>();
   @Output() trainingRequestSaved = new EventEmitter<any>();
-  @Output() trainingRequestUpdated = new EventEmitter<any>();
   @Output() trainingRequestInitiated = new EventEmitter<any>();
 
   isSaving = false;
-  isUpdating = false;
   isInitiating = false;
   currentDate = new Date().toISOString().split('T')[0];
 
@@ -444,6 +535,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   trainingCatalogs: any[] = [];
   isLoadingCatalogs = false;
   isLoadingTrainingTypes = false;
+  isLoadingDomains = false;
   showTrainingTitleOptions = false;
 
   constructor(
@@ -461,9 +553,43 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['trainingRequest'] && changes['trainingRequest'].currentValue) {
       this.initializeForm();
+      
+      // Pré-remplir le formulaire avec les données de l'API si on est en mode view
+      if (this.mode === 'view' && this.trainingRequest) {
+        this.preFillFormWithApiData();
+      }
     }
     if (changes['trainingRequest'] && changes['trainingRequest'].currentValue?.trainingTitleSource === 'catalog') {
       this.loadTrainingCatalogs();
+    }
+  }
+
+  private preFillFormWithApiData(): void {
+    // Mapper les données de l'API vers le formulaire
+    if (this.trainingRequest) {
+      this.trainingRequest.motivation = this.trainingRequest.motivation || '';
+      this.trainingRequest.trainingType = this.trainingRequest.trainingType || '';
+      this.trainingRequest.trainingDomain = this.trainingRequest.trainingCatalogId || '';
+      this.trainingRequest.urgency = this.trainingRequest.priority === 1 ? 'priority1' : 'priority2';
+      this.trainingRequest.desiredPeriod = this.trainingRequest.desiredPeriod || '';
+      this.trainingRequest.desiredLocation = this.trainingRequest.location || 'SIR';
+      this.trainingRequest.duration = this.trainingRequest.desiredDuration || '';
+      this.trainingRequest.evaluationPeriod = this.trainingRequest.postTrainingEvaluationPeriod || '';
+      this.trainingRequest.budget = this.trainingRequest.budget || '';
+      this.trainingRequest.effectivenessMeasure = this.trainingRequest.efficacyMeasurement || '';
+      this.trainingRequest.trainingTitleSource = this.trainingRequest.trainingTitleType || 'saisie';
+      this.trainingRequest.trainingTitle = this.trainingRequest.trainingTitle || '';
+      this.trainingRequest.selectedCatalog = this.trainingRequest.trainingCatalogId || '';
+      
+      // Charger les domaines si on a un type de formation
+      if (this.trainingRequest.trainingType) {
+        this.loadTrainingDomains(this.trainingRequest.trainingType);
+      }
+      
+      // Charger les catalogues si nécessaire
+      if (this.trainingRequest.trainingTitleSource === 'catalog') {
+        this.loadTrainingCatalogs();
+      }
     }
   }
 
@@ -471,8 +597,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     switch (this.mode) {
       case 'create':
         return `Nouvelle Demande Autres Formation ${this.beneficiary?.nom || ''} [${this.beneficiary?.matricule || ''}]`;
-      case 'edit':
-        return `Modifier Demande de Formation ${this.trainingRequest?.id || ''}`;
       case 'view':
         return `Détails Demande de Formation ${this.trainingRequest?.id || ''}`;
       case 'initiate':
@@ -489,11 +613,10 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   get isFormValid(): boolean {
     if (this.mode === 'view') return true;
     
-    return !!(
+    const baseValidation = !!(
       this.trainingRequest.motivation &&
       this.trainingRequest.trainingType &&
       this.trainingRequest.trainingDomain &&
-      this.trainingRequest.competencyToAcquire &&
       this.trainingRequest.urgency &&
       this.trainingRequest.desiredPeriod &&
       this.trainingRequest.desiredLocation &&
@@ -502,6 +625,12 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       this.trainingRequest.budget &&
       this.trainingRequest.effectivenessMeasure
     );
+
+    // Vérifier les compétences seulement si le champ n'est pas masqué
+    const competenciesValidation = this.hideCompetenciesField || 
+      (this.trainingRequest.competenciesToAcquire && this.trainingRequest.competenciesToAcquire.length > 0);
+
+    return baseValidation && competenciesValidation;
   }
 
   private initializeForm(): void {
@@ -510,7 +639,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         motivation: '',
         trainingType: '',
         trainingDomain: '',
-        competencyToAcquire: '',
+        competenciesToAcquire: [],
         urgency: '',
         desiredPeriod: '',
         desiredLocation: 'SIR',
@@ -530,18 +659,23 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       this.isLoadingCatalogs = true;
       
       this.apiVariations.getTrainingCatalogs().subscribe({
-        next: (response) => {
+        next: (response: any) => {          
           // Gérer la structure de réponse de l'API
-          if (response?.data?.data) {
+          if (response && response.data && response.data.data) {
             this.trainingCatalogs = response.data.data;
+          } else if (response && response.data) {
+            this.trainingCatalogs = response.data;
+          } else if (Array.isArray(response)) {
+            this.trainingCatalogs = response;
           } else {
             this.trainingCatalogs = [];
           }
+          
+          console.log('Catalogues de formation chargés:', this.trainingCatalogs);
           this.isLoadingCatalogs = false;
         },
         error: (error) => {
           console.error('Erreur lors du chargement des catalogues:', error);
-          this.notificationService.error('Erreur lors du chargement des catalogues de formation');
           this.isLoadingCatalogs = false;
         }
       });
@@ -549,25 +683,21 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private loadDropdownData(): void {
-    // Charger les types de formation depuis l'API
     this.loadTrainingTypes();
 
-    // Domaines de formation (données statiques pour l'instant)
-    this.trainingDomains = [
-      { id: 'it', name: 'Informatique' },
-      { id: 'engineering', name: 'Ingénierie' },
-      { id: 'finance', name: 'Finance' },
-      { id: 'hr', name: 'Ressources Humaines' },
-      { id: 'operations', name: 'Opérations' }
-    ];
-
-    // Compétences (données statiques pour l'instant)
     this.competencies = [
       { id: 'communication', name: 'Communication' },
       { id: 'leadership', name: 'Leadership' },
       { id: 'project_management', name: 'Gestion de Projet' },
       { id: 'technical_skills', name: 'Compétences Techniques' },
-      { id: 'analytical_thinking', name: 'Pensée Analytique' }
+      { id: 'analytical_thinking', name: 'Pensée Analytique' },
+      { id: 'team_work', name: 'Travail d\'équipe' },
+      { id: 'problem_solving', name: 'Résolution de problèmes' },
+      { id: 'time_management', name: 'Gestion du temps' },
+      { id: 'negotiation', name: 'Négociation' },
+      { id: 'presentation_skills', name: 'Présentation' },
+      { id: 'customer_service', name: 'Service client' },
+      { id: 'strategic_thinking', name: 'Pensée stratégique' }
     ];
 
     // Charger les niveaux d'urgence (selon l'image)
@@ -611,11 +741,19 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     
     this.apiVariations.getTrainingCatalogTypes().subscribe({
       next: (response: any) => {
+        console.log('Réponse API types de formation:', response);
+        
         if (response && response.data && response.data.data) {
           this.trainingTypes = response.data.data;
+        } else if (response && response.data) {
+          this.trainingTypes = response.data;
+        } else if (Array.isArray(response)) {
+          this.trainingTypes = response;
         } else {
           this.trainingTypes = [];
         }
+        
+        console.log('Types de formation chargés:', this.trainingTypes);
         this.isLoadingTrainingTypes = false;
       },
       error: (error) => {
@@ -627,55 +765,143 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     });
   }
 
-  onSave(): void {
-          if (!this.isFormValid) {
-        this.notificationService.error('Veuillez remplir tous les champs obligatoires');
-        return;
-      }
+  private loadTrainingDomains(trainingType: string): void {
+    if (!trainingType) {
+      this.trainingDomains = [];
+      return;
+    }
 
-      this.isSaving = true;
-      
-      // Simuler l'appel API
-      setTimeout(() => {
+    this.isLoadingDomains = true;
+    console.log('Chargement des domaines pour le type:', trainingType);
+    
+    // Appel à l'API pour récupérer les domaines selon le type de formation
+    this.apiVariations.getTrainingDomainsByType(trainingType).subscribe({
+      next: (response: any) => {
+        console.log('Réponse API domaines de formation:', response);
+        
+        if (response && response.data && Array.isArray(response.data)) {
+          this.trainingDomains = response.data;
+        } else if (response && Array.isArray(response)) {
+          this.trainingDomains = response;
+        } else {
+          this.trainingDomains = [];
+        }
+        
+        this.isLoadingDomains = false;
+      },
+      error: (error: any) => {
+        console.error('Erreur lors du chargement des domaines de formation:', error);
+        this.trainingDomains = [];
+        this.isLoadingDomains = false;
+      }
+    });
+  }
+
+  onTrainingTypeChange(event: any): void {
+    this.trainingRequest.trainingDomain = '';
+    this.loadTrainingDomains(event.value);
+  }
+
+  onCompetencyChange(competencyId: string, isChecked: boolean): void {
+    if (!this.trainingRequest.competenciesToAcquire) {
+      this.trainingRequest.competenciesToAcquire = [];
+    }
+    
+    if (isChecked) {
+      if (!this.trainingRequest.competenciesToAcquire.includes(competencyId)) {
+        this.trainingRequest.competenciesToAcquire = [...this.trainingRequest.competenciesToAcquire, competencyId];
+      }
+    } else {
+      // Retirer la compétence
+      this.trainingRequest.competenciesToAcquire = this.trainingRequest.competenciesToAcquire.filter(
+        (comp: string) => comp !== competencyId
+      );
+    }
+    
+  }
+
+  // Méthode de débogage pour afficher les types de formation
+  getTrainingTypesDebug(): string {
+    return JSON.stringify(this.trainingTypes, null, 2);
+  }
+
+  private preparePayload(): any {
+    return {
+      skills: this.trainingRequest.competenciesToAcquire?.map((compId: string) => {
+        const competency = this.competencies.find(c => c.id === compId);
+        return {
+          skillCode: compId,
+          skillTitle: competency ? competency.name : compId
+        };
+      }) || [],
+      trainingTitle: this.trainingRequest.trainingTitle || 'FormationLeadership',
+      eiaNumber: this.beneficiary?.eiaNumber || 'EIA-MI-PARCOURS-2399-2025',
+      trainingCatalogId: this.trainingRequest.selectedCatalog || '',
+      desiredDuration: this.trainingRequest.duration || 5,
+      desiredPeriod: this.trainingRequest.desiredPeriod || 'Q12025',
+      location: this.trainingRequest.desiredLocation || 'SIR',
+      postTrainingEvaluationPeriod: this.trainingRequest.evaluationPeriod || '3mois',
+      budget: this.trainingRequest.budget,
+      motivation: this.trainingRequest.motivation || 'Développementdescompétencesmanagériales',
+      efficacyMeasurement: this.trainingRequest.effectivenessMeasure || 'Évaluation360°',
+      demandType: 'submitted',
+      priority: this.trainingRequest.urgency === 'priority1' ? 1 : 2,
+      trainingTitleType: this.trainingRequest.trainingTitleSource || 'saisie'
+    };
+  }
+
+  onSave(): void {
+    if (!this.isFormValid) {
+      this.notificationService.error('Veuillez remplir tous les champs obligatoires');
+      return;
+    }
+
+    this.isSaving = true;
+    
+    const payload = this.preparePayload();
+    console.log('Payload pour sauvegarde:', payload);
+
+    // Appel à l'API de sauvegarde normale (create/edit)
+    this.apiVariations.saveTrainingDemand(payload).subscribe({
+      next: (response: any) => {
+        console.log('Demande de formation sauvegardée:', response);
         this.isSaving = false;
         this.notificationService.success('Demande de formation enregistrée avec succès');
         this.trainingRequestSaved.emit(this.trainingRequest);
         this.activeModal.close();
-      }, 1000);
-  }
-
-  onUpdate(): void {
-          if (!this.isFormValid) {
-        this.notificationService.error('Veuillez remplir tous les champs obligatoires');
-        return;
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la sauvegarde:', error);
+        this.isSaving = false;
       }
-
-      this.isUpdating = true;
-      
-      // Simuler l'appel API
-      setTimeout(() => {
-        this.isUpdating = false;
-        this.notificationService.success('Demande de formation modifiée avec succès');
-        this.trainingRequestUpdated.emit(this.trainingRequest);
-        this.activeModal.close();
-      }, 1000);
+    });
   }
 
   onInitiate(): void {
-          if (!this.isFormValid) {
-        this.notificationService.error('Veuillez remplir tous les champs obligatoires');
-        return;
-      }
+    if (!this.isFormValid) {
+      this.notificationService.error('Veuillez remplir tous les champs obligatoires');
+      return;
+    }
 
-      this.isInitiating = true;
-      
-      // Simuler l'appel API
-      setTimeout(() => {
+    this.isInitiating = true;
+    
+    const payload = this.preparePayload();
+    console.log('Payload pour initiation:', payload);
+
+    this.apiVariations.saveTrainingSkillToDevelop(payload).subscribe({
+      next: (response: any) => {
+        console.log('Demande de formation initiée:', response);
         this.isInitiating = false;
         this.notificationService.success('Demande de formation initiée avec succès');
         this.trainingRequestInitiated.emit(this.trainingRequest);
+        this.refreshList.emit();
         this.activeModal.close();
-      }, 1000);
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de l\'initiation:', error);
+        this.isInitiating = false;
+      }
+    });
   }
 
   onCancel(): void {
@@ -692,7 +918,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
 
   onSectionClick(sectionName: string): void {
     console.log(`Section cliquée: ${sectionName}`);
-    
     // Ici vous pouvez ajouter la logique pour afficher les détails en bas
     // Par exemple, émettre un événement ou mettre à jour une propriété
     switch (sectionName) {
