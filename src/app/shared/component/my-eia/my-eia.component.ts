@@ -699,14 +699,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     // Récupérer les commentaires pour cette section
     const sectionKey = `${this.evaluation.categories[categoryIndex].title}_${section.title}`;
-    const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
+    const commentRecommandation = this.sectionCommentsAndRecommendations[sectionKey] || '';
 
     const payload = {
       eiaNumber: this.getEiaNumber(),
       sheetId: section.sheetId,
       evaluatedSheets,
       evaluationType: 'normal', // Sauvegarder en "normal"
-      commentRecommendation: commentRecommendation,
+      commentRecommandation: commentRecommandation,
       typeSheet: 'normal' // Sauvegarder en "normal"
     };
 
@@ -2071,14 +2071,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     // Récupérer les commentaires pour cette section
     const sectionKey = `${this.evaluation.categories[categoryIndex].title}_${section.title}`;
-    const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
+    const commentRecommandation = this.sectionCommentsAndRecommendations[sectionKey] || '';
 
     const payload = {
       eiaNumber: this.getEiaNumber(),
       sheetId: section.sheetId,
       evaluatedSheets,
       evaluationType: 'normal', // Forcer la sauvegarde en "normal" pour validation
-      commentRecommendation: commentRecommendation,
+      commentRecommandation: commentRecommandation,
       typeSheet: 'normal' // Forcer la sauvegarde en "normal"
     };
 
@@ -2406,14 +2406,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     // Récupérer les commentaires pour cette section
     const sectionKey = `${this.evaluation.categories[categoryIndex].title}_${section.title}`;
-    const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
+    const commentRecommandation = this.sectionCommentsAndRecommendations[sectionKey] || '';
 
     const payload = {
       eiaNumber: this.getEiaNumber(),
       sheetId: section.sheetId,
       evaluatedSheets,
       evaluationType: this.getEvaluationType(),
-      commentRecommendation: commentRecommendation,
+      commentRecommandation: commentRecommandation,
       typeSheet: this.isAutoEvaluation ? 'submitted' : 'normal' // Utiliser 'submitted' en auto-évaluation, 'normal' sinon
     };
 
@@ -3345,10 +3345,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
       evaluationType: this.getEvaluationType()
     };
 
-    // Ajouter commentRecommendation (facultatif)
+    // Ajouter commentRecommandation (facultatif)
     const sectionKey = this.getCurrentSectionKey();
-    const commentRecommendation = this.sectionCommentsAndRecommendations[sectionKey] || '';
-    payload.commentRecommendation = commentRecommendation;
+    const commentRecommandation = this.sectionCommentsAndRecommendations[sectionKey] || '';
+    payload.commentRecommandation = commentRecommandation;
 
     // Forcer la sauvegarde en "normal" peu importe l'onglet actif (pour N+1)
     // Mais pas en mode auto-évaluation où on utilise 'submitted'
