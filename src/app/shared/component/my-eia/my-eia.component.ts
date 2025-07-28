@@ -2265,8 +2265,40 @@ export class MyEiaComponent implements OnInit, OnChanges {
     console.log('MyEiaComponent: EIA Number trouvé:', eiaNumber);
     console.log('MyEiaComponent: Évaluation actuelle:', this.evaluation);
 
-    // Démarrer le processus de validation avec sauvegarde automatique
-    this.startValidationProcess(modalRef);
+    // Validation directe sans modal de progression pour N+2
+    this.isValidatingByN1 = true;
+    
+    const payload = {
+      eiaNumber: eiaNumber,
+      evaluationType: this.getEvaluationType(),
+      typeSheet: this.currentTypeSheet
+    };
+
+    console.log('MyEiaComponent: Payload pour validation N+1:', payload);
+
+    this.apiVariations.validateEvaluation(payload).subscribe({
+      next: (response: any) => {
+        console.log('MyEiaComponent: Validation N+1 réussie:', response);
+        this.isValidatingByN1 = false;
+        this.notificationService.success('Validation N+1 effectuée avec succès');
+        
+        if (modalRef) {
+          modalRef.close();
+        }
+        
+        // Rafraîchir les données après validation
+        this.refreshEvaluationData();
+      },
+      error: (error: any) => {
+        console.error('MyEiaComponent: Erreur lors de la validation N+1:', error);
+        this.isValidatingByN1 = false;
+        this.notificationService.error('Erreur lors de la validation N+1');
+        
+        if (modalRef) {
+          modalRef.close();
+        }
+      }
+    });
   }
 
   // Méthode pour démarrer le processus de validation avec sauvegarde automatique
