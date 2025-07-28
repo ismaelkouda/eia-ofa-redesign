@@ -3350,10 +3350,16 @@ export class MyEiaComponent implements OnInit, OnChanges {
     const commentRecommandation = this.sectionCommentsAndRecommendations[sectionKey] || '';
     payload.commentRecommandation = commentRecommandation;
 
-    // Forcer la sauvegarde en "normal" peu importe l'onglet actif (pour N+1)
-    // Mais pas en mode auto-évaluation où on utilise 'submitted'
+    // Déterminer le typeSheet à utiliser selon le mode actuel
     if (this.getUserRole() === 'n1' && !this.isAutoEvaluation) {
-      payload.typeSheet = 'normal';
+      // Pour N+1, utiliser le typeSheet actuel (normal ou simulated)
+      payload.typeSheet = this.currentTypeSheet;
+    } else if (this.isAutoEvaluation) {
+      // Pour l'auto-évaluation, utiliser 'submitted'
+      payload.typeSheet = 'submitted';
+    } else {
+      // Pour les autres cas, utiliser le typeSheet actuel
+      payload.typeSheet = this.currentTypeSheet;
     }
     this.isSavingSection = true;
     if (modalRef) modalRef.componentInstance.isLoading = true;
