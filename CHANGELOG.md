@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.149](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.148...test.0.0.149) (2025-07-28)
+
+
+### Bug Fixes
+
+* auto-close recovery modals after data retrieval ([e031d56](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e031d569f63e46b56a9748aed0c729c1831ca392))
+* correct property name from commentRecommendation to commentRecommandation ([bf0340c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bf0340c19105f7219f11a0c0b445f5ed6a22c855))
+
 ### [0.0.148](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.147...test.0.0.148) (2025-07-28)
 
 
