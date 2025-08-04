@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.152](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.145...dev.0.0.152) (2025-08-04)
+
+
+### Features
+
+* Add competencies banner for training request modal ([37c2672](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/37c26721f71c605cacaf0314e95908b2a57df4ab))
+* add loading states for digital space and module switcher ([bda8b4a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bda8b4a7f738d20b13b6e13dcef09dc8d184ff8e))
+* Add Visualize and Delete actions for Other Formations with API integration ([3830bb4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3830bb4a8079a1c651db3dcb7ac37b28d07efcd1))
+* Enhance training system and adapt user information context ([e65ef0f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e65ef0f16c8db4ca4b28e98526f97b56807779a3))
+* Enhance training system and adapt user information context ([a45b516](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a45b516e4a478b24f369714236ea2a7153230835))
+* implement environment-based module visibility for SIR deployment ([baf9d62](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/baf9d628b132e304a2dc936878b8e16d271c1c11))
+
+
+### Bug Fixes
+
+* auto-close recovery modals after data retrieval ([e031d56](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e031d569f63e46b56a9748aed0c729c1831ca392))
+* correct property name from commentRecommendation to commentRecommandation ([bf0340c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bf0340c19105f7219f11a0c0b445f5ed6a22c855))
+* Remove progress modal from N+2 validation button ([5c05067](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5c05067c1039c9c242fc24f51f16e6699d87f2bb))
+* resolve dependency injection issues and improve dynamic menu system ([cd554fb](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cd554fb27d095a20e4bb89ebd264ab7917359523))
+* Use correct typeSheet in saveCurrentSection based on current mode ([0cbb795](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0cbb79549658c0c7d45e44cf3d0121ceabfd2f1e))
+
 ### [0.0.151](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.150...test.0.0.151) (2025-07-28)
 
 
