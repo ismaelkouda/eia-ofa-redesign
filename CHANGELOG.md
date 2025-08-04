@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.154](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.153...dev.0.0.154) (2025-08-04)
+
+
+### Features
+
+* implement typeSheet integration for training request modal ([5a45aa7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5a45aa78ca7bc82854d32278cca2cc7535dbb676))
+* integrate skills API for training request modal ([28c7ffa](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/28c7ffac6ffa2cbbafe66d332d67189698c557ea))
+
 ### [0.0.153](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.152...dev.0.0.153) (2025-08-04)
 
 
