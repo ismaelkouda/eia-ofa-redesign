@@ -4,6 +4,7 @@ import { TableComponent } from '@presenter/components/table/table.component';
 import { ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
   selector: 'app-eia-formations-historique',
@@ -36,15 +37,16 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
         
         <div class="filter-group filter-type">
           <label for="typeFilter">TYPE FORMATION</label>
-          <select 
-            id="typeFilter"
-            [(ngModel)]="selectedType" 
-            class="form-control">
-            <option value="">Selectionner un type</option>
-            @for (type of trainingTypes; track type.id) {
-              <option [value]="type.id">{{ type.name }}</option>
-            }
-          </select>
+          <p-dropdown
+            [options]="trainingTypes"
+            [(ngModel)]="selectedType"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Sélectionner un type"
+            [showClear]="true"
+            [appendTo]="'body'"
+            styleClass="w-100">
+          </p-dropdown>
         </div>
         
         <div class="filter-buttons">
@@ -123,12 +125,15 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
   `,
   styleUrls: ['./eia-formations-historique.component.scss'],
   standalone: true,
-  imports: [FormsModule, TableComponent]
+  imports: [FormsModule, TableComponent, DropdownModule]
 })
 export class EiaFormationsHistoriqueComponent implements OnInit {
   @Input() eiaNumber: string = '';
   @Input() typeSheet: string = 'normal';
   @Input() isViewOnly: boolean = false;
+  @Input() currentUser: any = null; // Informations de l'utilisateur connecté
+  @Input() selectedAgent: any = null; // Informations de l'agent sélectionné
+  @Input() isAutoEvaluation: boolean = false; // Mode auto-évaluation
 
   // Filtres
   yearFilter: string = '';
@@ -171,8 +176,12 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
   loadTrainingTypes() {
     this.apiVariations.getTrainingCatalogTypes().subscribe({
       next: (response: any) => {
-        if (response && response.data && response.data.data) {
-          this.trainingTypes = response.data.data;
+        if (response && response.data) {
+          // Adapter la structure de données selon l'API
+          this.trainingTypes = response.data.map((item: any) => ({
+            id: item.trainingType, // Utiliser trainingType comme id
+            name: item.trainingType // Utiliser trainingType comme name
+          }));
         } else {
           this.trainingTypes = [];
         }
@@ -188,8 +197,27 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
     this.isLoading = true;
     
     if (this.eiaNumber) {
-      // Extraire l'employeeId de l'eiaNumber (supposons que c'est la partie après le dernier tiret)
-      const employeeId = this.eiaNumber.split('-').pop() || '2399';
+      // Déterminer l'employeeId selon le contexte
+      let employeeId: string;
+      
+      if (this.isAutoEvaluation) {
+        // Mode auto-évaluation : utiliser les infos de l'utilisateur connecté
+        employeeId = this.currentUser?.employeeId || this.currentUser?.matricule || '';
+      } else {
+        // Mode N+1, N+2, All-my-collaborators : utiliser les infos de l'agent sélectionné
+        employeeId = this.selectedAgent?.employeeId || this.selectedAgent?.matricule || '';
+      }
+      
+      // Si pas d'employeeId trouvé, essayer d'extraire de l'eiaNumber (fallback)
+      if (!employeeId) {
+        employeeId = this.eiaNumber.split('-').pop() || '';
+      }
+      
+      console.log('EmployeeId déterminé:', employeeId, 'Context:', {
+        isAutoEvaluation: this.isAutoEvaluation,
+        currentUser: this.currentUser,
+        selectedAgent: this.selectedAgent
+      });
       
       // Construire le payload avec les filtres
       const payload: any = {
@@ -198,7 +226,7 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
 
       // Ajouter les filtres si ils sont définis
       if (this.yearFilter) {
-        payload.year = this.yearFilter;
+        payload.year = this.yearFilter.toString(); // Convertir en string
       }
       
       if (this.dateFilter) {
@@ -212,21 +240,17 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
       console.log('Payload pour l\'historique:', payload);
       
       this.apiVariations.getTrainingHistory(payload).subscribe({
-        next: (response: any) => {
-          console.log('Historique des formations chargé:', response);
-          
+        next: (response: any) => {          
           if (response && response.data && response.data.data) {
-            // Utiliser la structure correcte de l'API: response.data.data
             const apiData = response.data.data;
             this.historiqueData = apiData.map((item: any, index: number) => ({
               index: index + 1,
               annee: item.year || '',
-              typeFormation: item.trainingType || '',
+               typeFormation: item.trainingType || '',
               intituleFormation: item.trainingTitle || '',
               lieuFormation: item.location || '',
               dateDebut: this.formatDate(item.startDate) || '',
               dateFin: this.formatDate(item.endDate) || '',
-              // Ajouter des champs supplémentaires si nécessaire
               category: item.category || '',
               employeeName: `${item.lastName} ${item.firstName}` || ''
             }));

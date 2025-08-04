@@ -5,6 +5,19 @@
   overflow-y: auto;
 }
 
+// Fix pour les dropdowns PrimeNG dans le modal
+:host ::ng-deep .p-dropdown-panel {
+  z-index: 9999 !important;
+}
+
+:host ::ng-deep .p-dropdown {
+  z-index: 1000;
+}
+
+:host ::ng-deep .p-component-overlay {
+  z-index: 9998 !important;
+}
+
 // Banner des compétences à combler
 .competencies-banner {
   background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);

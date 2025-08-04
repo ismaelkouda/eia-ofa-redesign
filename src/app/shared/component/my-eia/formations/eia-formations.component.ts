@@ -69,7 +69,10 @@ import { EiaFormationsTableauComponent } from './tableau/eia-formations-tableau.
         <app-eia-formations-historique
           [eiaNumber]="eiaNumber"
           [typeSheet]="typeSheet"
-          [isViewOnly]="isViewOnly">
+          [isViewOnly]="isViewOnly"
+          [currentUser]="currentUser"
+          [selectedAgent]="selectedAgent"
+          [isAutoEvaluation]="isAutoEvaluation">
         </app-eia-formations-historique>
       } @else if (activeTab === 'tableau') {
         <app-eia-formations-tableau
