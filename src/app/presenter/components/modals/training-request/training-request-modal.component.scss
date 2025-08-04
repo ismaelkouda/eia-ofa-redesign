@@ -3,19 +3,65 @@
   padding: 16px;
   height: calc(100vh - 180px); // Hauteur réduite pour éviter le scroll
   overflow-y: auto;
+  position: relative;
+  z-index: 1;
+}
+
+// S'assurer que le modal n'interfère pas avec les dropdowns
+:host {
+  position: relative;
+  z-index: 1;
 }
 
 // Fix pour les dropdowns PrimeNG dans le modal
 :host ::ng-deep .p-dropdown-panel {
-  z-index: 9999 !important;
+  z-index: 99999 !important;
+  position: fixed !important;
+  width: auto !important;
+  min-width: 100% !important;
+  max-width: 300px !important;
 }
 
 :host ::ng-deep .p-dropdown {
   z-index: 1000;
+  position: relative;
+  width: 100% !important;
+  
+  .p-dropdown-label {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    width: 100% !important;
+  }
 }
 
 :host ::ng-deep .p-component-overlay {
-  z-index: 9998 !important;
+  z-index: 99998 !important;
+}
+
+// Fix spécifique pour les dropdowns dans le modal
+:host ::ng-deep .p-dropdown-items-wrapper {
+  max-height: 200px !important;
+  overflow-y: auto !important;
+  width: 100% !important;
+}
+
+:host ::ng-deep .p-dropdown-item {
+  padding: 8px 16px !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  width: 100% !important;
+  
+  &:hover {
+    background-color: #f8f9fa !important;
+  }
+  
+  &.p-highlight {
+    background-color: #007bff !important;
+    color: white !important;
+  }
 }
 
 // Banner des compétences à combler

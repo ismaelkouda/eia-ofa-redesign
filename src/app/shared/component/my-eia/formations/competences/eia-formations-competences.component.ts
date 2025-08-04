@@ -259,7 +259,8 @@ export class EiaFormationsCompetencesComponent {
         const modalData = {
           ...response.data,
           eiaNumber: response.data.eiaNumber || this.eiaNumber,
-          trainingDemandId: item.trainingDemandId
+          trainingDemandId: item.trainingDemandId,
+          typeSheet: this.typeSheet
         };
         
         this.trainingRequestModalService.openInitiateModal(modalData).subscribe({
@@ -319,7 +320,8 @@ export class EiaFormationsCompetencesComponent {
         const modalData = {
           ...response.data,
           eiaNumber: response.data.eiaNumber || this.eiaNumber,
-          trainingDemandId: item.trainingDemandId
+          trainingDemandId: item.trainingDemandId,
+          typeSheet: this.typeSheet
         };
         
         this.trainingRequestModalService.openViewModal(modalData).subscribe({

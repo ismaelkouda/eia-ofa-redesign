@@ -143,6 +143,8 @@ import Swal from 'sweetalert2';
                   [loading]="isLoadingTrainingTypes"
                   [showClear]="true"
                   [appendTo]="'body'"
+                  [autoZIndex]="true"
+                  [baseZIndex]="99999"
                   (onChange)="onTrainingTypeChange($event)"
                   styleClass="w-100"
                 >
@@ -189,6 +191,8 @@ import Swal from 'sweetalert2';
                   [loading]="isLoadingDomains"
                   [showClear]="true"
                   [appendTo]="'body'"
+                  [autoZIndex]="true"
+                  [baseZIndex]="99999"
                   styleClass="w-100"
                 >
                   <ng-template pTemplate="selectedItem" let-option>
@@ -438,6 +442,8 @@ import Swal from 'sweetalert2';
                       [loading]="isLoadingCatalogs"
                       [showClear]="true"
                       [appendTo]="'body'"
+                      [autoZIndex]="true"
+                      [baseZIndex]="99999"
                       styleClass="w-100"
                     >
                       <ng-template pTemplate="selectedItem" let-option>
@@ -552,6 +558,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   @Input() actionTitle?: string;
   @Input() hideCompetenciesField: boolean = false; // Nouvelle propriété
   @Input() eiaNumber: string = ''; // Ajout du numéro EIA
+  @Input() typeSheet: string = ''; // Ajout du typeSheet
   
   @Output() refreshList = new EventEmitter<void>();
   @Output() trainingRequestSaved = new EventEmitter<any>();
@@ -902,7 +909,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       budget: this.trainingRequest.budget,
       motivation: this.trainingRequest.motivation,
       efficacyMeasurement: this.trainingRequest.effectivenessMeasure,
-      demandType: 'submitted',
+      demandType: this.typeSheet || 'submitted',
       priority: this.trainingRequest.urgency === 'priority1' ? '1' : '2',
       trainingTitleType: this.trainingRequest.trainingTitleSource
     };

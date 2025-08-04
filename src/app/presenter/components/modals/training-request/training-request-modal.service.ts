@@ -11,6 +11,7 @@ export interface TrainingRequestData {
   actionTitle?: string;
   hideCompetenciesField?: boolean;
   eiaNumber?: string; // Ajout du numéro EIA
+  typeSheet?: string; // Ajout du typeSheet
 }
 
 @Injectable({
@@ -87,7 +88,8 @@ export class TrainingRequestModalService {
       beneficiary,
       trainingRequest: trainingData,
       hideCompetenciesField: true,
-      eiaNumber: trainingData.eiaNumber || ''
+      eiaNumber: trainingData.eiaNumber || '',
+      typeSheet: trainingData.typeSheet || trainingData.demandType || 'normal'
     });
   }
 
@@ -124,7 +126,8 @@ export class TrainingRequestModalService {
       beneficiary,
       trainingRequest: trainingData,
       hideCompetenciesField: true,
-      eiaNumber: trainingData.eiaNumber || ''
+      eiaNumber: trainingData.eiaNumber || '',
+      typeSheet: trainingData.typeSheet || trainingData.demandType || 'normal'
     };
     
     return this.openTrainingRequestModal(modalConfig);
