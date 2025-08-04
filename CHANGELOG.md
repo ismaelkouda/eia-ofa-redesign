@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.153](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.152...dev.0.0.153) (2025-08-04)
+
+
+### Features
+
+* Fix training history component and dropdown issues ([494574a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/494574a0f97b7d3a861ddae29dffdc3e72a44ae4))
+
 ### [0.0.152](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.145...dev.0.0.152) (2025-08-04)
 
 
