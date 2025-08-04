@@ -248,7 +248,7 @@ import Swal from 'sweetalert2';
                   <div class="competencies-container">
                     <div class="competencies-grid">
                       @for (competency of competencies; track competency.id) {
-                        <div class="competency-item">
+                        <div class="competency-item" (click)="onCompetencyCardClick(competency.id)">
                           <div class="form-check">
                             <input 
                               class="form-check-input" 
@@ -258,6 +258,7 @@ import Swal from 'sweetalert2';
                               [checked]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
                               (change)="onCompetencyChange(competency.id, $any($event.target).checked)"
                               [disabled]="mode === 'view'"
+                              (click)="$event.stopPropagation()"
                             />
                             <label class="form-check-label" [for]="'comp-' + competency.id">
                               <span class="competency-name">{{ competency.name }}</span>
@@ -868,6 +869,13 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       );
     }
     
+  }
+
+  onCompetencyCardClick(competencyId: string): void {
+    if (this.mode === 'view') return;
+    
+    const isCurrentlyChecked = this.trainingRequest.competenciesToAcquire?.includes(competencyId) || false;
+    this.onCompetencyChange(competencyId, !isCurrentlyChecked);
   }
 
   getTrainingTypesDebug(): string {

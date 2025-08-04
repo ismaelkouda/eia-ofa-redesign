@@ -718,11 +718,11 @@ select[multiple] {
   margin-bottom: 20px;
   
   .section-header {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%) !important;
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
     color: #ffffff !important;
     
     i {
-      color: #ffd700;
+      color: #ffffff;
     }
   }
   
@@ -770,9 +770,9 @@ select[multiple] {
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
           
           &:hover {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
-            border-color: #007bff;
-            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.15);
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-color: #fd7e14;
+            box-shadow: 0 4px 8px rgba(253, 126, 20, 0.15);
             transform: translateY(-2px);
           }
           
@@ -788,14 +788,14 @@ select[multiple] {
             flex-shrink: 0;
             
             &:checked {
-              background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-              border-color: #007bff;
+              background: linear-gradient(135deg, #fd7e14 0%, #e55a00 100%);
+              border-color: #fd7e14;
               background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
-              box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+              box-shadow: 0 2px 4px rgba(253, 126, 20, 0.3);
             }
             
             &:focus {
-              box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+              box-shadow: 0 0 0 3px rgba(253, 126, 20, 0.15);
             }
             
             &:disabled {
@@ -819,7 +819,7 @@ select[multiple] {
               line-height: 1.4;
               
               &:hover {
-                color: #007bff;
+                color: #fd7e14;
               }
             }
             
@@ -827,7 +827,7 @@ select[multiple] {
               font-size: 11px;
               color: #6c757d;
               font-weight: 500;
-              background: rgba(0, 123, 255, 0.1);
+              background: rgba(253, 126, 20, 0.1);
               padding: 2px 6px;
               border-radius: 4px;
               display: inline-block;
