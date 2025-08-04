@@ -176,6 +176,7 @@ export class EiaFormationsAutresComponent implements OnInit {
     // Déterminer les informations selon le contexte
     let requester: any;
     let beneficiary: any;
+    let eiaNumber: string;
 
     if (this.isAutoEvaluation) {
       // Mode auto-évaluation : utiliser les infos de l'utilisateur connecté
@@ -193,6 +194,9 @@ export class EiaFormationsAutresComponent implements OnInit {
         poste: this.currentUser?.position || this.currentUser?.positionString || '',
         email: this.currentUser?.email || ''
       };
+
+      // Récupérer le eiaNumber depuis l'utilisateur connecté
+      eiaNumber = this.currentUser?.eiaNumber || this.currentUser?.eia || '';
     } else {
       // Mode N+1, N+2, All-my-collaborators : utiliser les infos de l'agent sélectionné
       requester = {
@@ -209,9 +213,19 @@ export class EiaFormationsAutresComponent implements OnInit {
         poste: this.selectedAgent?.position || this.selectedAgent?.positionString || '',
         email: this.selectedAgent?.email || ''
       };
+
+      // Récupérer le eiaNumber depuis l'agent sélectionné avec fallback vers l'eiaNumber du composant
+      eiaNumber = this.selectedAgent?.eiaNumber || this.selectedAgent?.eia || this.eiaNumber || '';
     }
 
-    this.trainingRequestModalService.openCreateModal(requester, beneficiary).subscribe({
+    console.log('addFormation - eiaNumber récupéré:', eiaNumber, {
+      isAutoEvaluation: this.isAutoEvaluation,
+      currentUser: this.currentUser,
+      selectedAgent: this.selectedAgent,
+      componentEiaNumber: this.eiaNumber
+    });
+
+    this.trainingRequestModalService.openCreateModal(requester, beneficiary, eiaNumber).subscribe({
       next: (result) => {
         if (result) {
           this.notificationService.success('Demande de formation créée avec succès');

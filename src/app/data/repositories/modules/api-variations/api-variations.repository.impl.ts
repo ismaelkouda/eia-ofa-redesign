@@ -471,4 +471,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DEMAND_DETAILS}`;
     return this.http.post<any>(url, payload);
   }
+  
+  getSkillLevelReferences(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_SKILL_LEVEL_REFERENCES}`);
+  }
 }

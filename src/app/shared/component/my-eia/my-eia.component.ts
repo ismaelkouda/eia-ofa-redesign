@@ -2756,7 +2756,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
           firstName: user.firstName || user.first_name || '',
           lastName: user.lastName || user.last_name || '',
           position: user.position || user.positionString || user.poste || '',
-          email: user.email || ''
+          email: user.email || '',
+          eiaNumber: user.eiaNumber || user.eia || this.userEiaNumber || ''
         };
       }
 
@@ -2770,7 +2771,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
             firstName: rowData.firstName || rowData.first_name || '',
             lastName: rowData.lastName || rowData.last_name || '',
             position: rowData.position || rowData.positionString || rowData.poste || '',
-            email: rowData.email || ''
+            email: rowData.email || '',
+            eiaNumber: rowData.eiaNumber || rowData.campaign?.eiaNumber || rowData.agent?.eiaNumber || ''
           };
         } catch (error) {
           console.error('Erreur lors du parsing des données de l\'agent sélectionné:', error);

@@ -57,11 +57,13 @@ export class TrainingRequestModalService {
   }
 
   // Méthodes utilitaires pour différents cas d'usage
-  openCreateModal(requester: any, beneficiary: any): Observable<any> {
+  openCreateModal(requester: any, beneficiary: any, eiaNumber?: string): Observable<any> {
     return this.openTrainingRequestModal({
       mode: 'create',
       requester,
-      beneficiary
+      beneficiary,
+      eiaNumber: eiaNumber || '',
+      hideCompetenciesField: false // Afficher la section des compétences pour les nouvelles demandes
     });
   }
 

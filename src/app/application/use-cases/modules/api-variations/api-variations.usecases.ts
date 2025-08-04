@@ -248,4 +248,8 @@ export class ApiVariationsUseCases {
   getTrainingDemandDetails(payload: { eiaNumber: string; trainingDemandId: string; demandType: string }): Observable<any> {
     return this.apiVariationRepo.getTrainingDemandDetails(payload);
   }
+  
+  getSkillLevelReferences(): Observable<any> {
+    return this.apiVariationRepo.getSkillLevelReferences();
+  }
 }

@@ -31,6 +31,7 @@ export const ApiVariationsEndpoints = {
   
   // EIA Endpoints
   GET_EIA_N1: 'evaluations/v1.0/collaborators/my-n1',
+  GET_SKILL_LEVEL_REFERENCES: 'campaign-and-base-settings/v1.0/skill-level-references/select-field',
   GET_EIA_N2: 'evaluations/v1.0/collaborators/my-n2',
   GET_EIA_ALL_COLLABORATORS: 'evaluations/v1.0/collaborators',
   GET_MY_EIA: 'evaluations/v1.0/individual-annual-eval/my-eia',

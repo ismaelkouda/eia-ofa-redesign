@@ -68,4 +68,7 @@ export interface ApiVariationsRepository {
   cancelTrainingDemand(trainingDemandId: string): Observable<any>;
   deleteTrainingDemand(trainingDemandId: string): Observable<any>;
   getTrainingDemandDetails(payload: { eiaNumber: string; trainingDemandId: string; demandType: string }): Observable<any>;
+  
+  // Skills Methods
+  getSkillLevelReferences(): Observable<any>;
 }

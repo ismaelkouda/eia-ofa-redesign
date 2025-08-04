@@ -145,6 +145,7 @@ import Swal from 'sweetalert2';
                   [appendTo]="'body'"
                   [autoZIndex]="true"
                   [baseZIndex]="99999"
+                  dropdownIcon="pi pi-chevron-down"
                   (onChange)="onTrainingTypeChange($event)"
                   styleClass="w-100"
                 >
@@ -193,6 +194,7 @@ import Swal from 'sweetalert2';
                   [appendTo]="'body'"
                   [autoZIndex]="true"
                   [baseZIndex]="99999"
+                  dropdownIcon="pi pi-chevron-down"
                   styleClass="w-100"
                 >
                   <ng-template pTemplate="selectedItem" let-option>
@@ -253,23 +255,22 @@ import Swal from 'sweetalert2';
                     <div class="competencies-grid">
                       @for (competency of competencies; track competency.id) {
                         <div class="competency-item" (click)="onCompetencyCardClick(competency.id)">
-                          <div class="form-check">
+                          <div class="form-check" [class.selected]="trainingRequest.competenciesToAcquire?.includes(competency.id)">
                             <input 
                               class="form-check-input" 
                               type="checkbox" 
                               [id]="'comp-' + competency.id"
                               [value]="competency.id"
                               [checked]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
-                              (change)="onCompetencyChange(competency.id, $any($event.target).checked)"
                               [disabled]="mode === 'view'"
                               (click)="$event.stopPropagation()"
                             />
-                            <label class="form-check-label" [for]="'comp-' + competency.id">
+                            <div class="form-check-label">
                               <span class="competency-name">{{ competency.name }}</span>
                               @if (competency.code) {
                                 <span class="competency-code">{{ competency.code }}</span>
                               }
-                            </label>
+                            </div>
                           </div>
                         </div>
                       }
@@ -444,6 +445,7 @@ import Swal from 'sweetalert2';
                       [appendTo]="'body'"
                       [autoZIndex]="true"
                       [baseZIndex]="99999"
+                      dropdownIcon="pi pi-chevron-down"
                       styleClass="w-100"
                     >
                       <ng-template pTemplate="selectedItem" let-option>
@@ -742,21 +744,11 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
 
   private loadDropdownData(): void {
     this.loadTrainingTypes();
-
-    this.competencies = [
-      { id: 'communication', name: 'Communication' },
-      { id: 'leadership', name: 'Leadership' },
-      { id: 'project_management', name: 'Gestion de Projet' },
-      { id: 'technical_skills', name: 'Compétences Techniques' },
-      { id: 'analytical_thinking', name: 'Pensée Analytique' },
-      { id: 'team_work', name: 'Travail d\'équipe' },
-      { id: 'problem_solving', name: 'Résolution de problèmes' },
-      { id: 'time_management', name: 'Gestion du temps' },
-      { id: 'negotiation', name: 'Négociation' },
-      { id: 'presentation_skills', name: 'Présentation' },
-      { id: 'customer_service', name: 'Service client' },
-      { id: 'strategic_thinking', name: 'Pensée stratégique' }
-    ];
+    
+    // Charger les compétences seulement pour les nouvelles demandes de formation
+    if (this.mode === 'create') {
+      this.loadCompetencies();
+    }
 
     // Charger les niveaux d'urgence (selon l'image)
     this.urgencyLevels = [
@@ -819,6 +811,50 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         this.notificationService.error('Erreur lors du chargement des types de formation');
         this.trainingTypes = [];
         this.isLoadingTrainingTypes = false;
+      }
+    });
+  }
+
+  private loadCompetencies(): void {
+    if (!this.eiaNumber || !this.typeSheet) {
+      console.warn('eiaNumber ou typeSheet manquant pour charger les compétences');
+      this.competencies = [];
+      return;
+    }
+
+    this.apiVariations.getTrainingDemandsSkillsToDevelop(this.eiaNumber, this.typeSheet).subscribe({
+      next: (response: any) => {
+        console.log('Réponse API compétences à développer:', response);
+        
+        if (response && response.data && response.data.data && Array.isArray(response.data.data)) {
+          // Mapper les données de l'API vers le format attendu par le modal
+          this.competencies = response.data.data.map((item: any) => ({
+            id: item.skillCode,
+            name: item.skillTitle,
+            code: item.skillCode
+          }));
+        } else if (response && response.data && Array.isArray(response.data)) {
+          this.competencies = response.data.map((item: any) => ({
+            id: item.skillCode,
+            name: item.skillTitle,
+            code: item.skillCode
+          }));
+        } else if (Array.isArray(response)) {
+          this.competencies = response.map((item: any) => ({
+            id: item.skillCode,
+            name: item.skillTitle,
+            code: item.skillCode
+          }));
+        } else {
+          this.competencies = [];
+        }
+        
+        console.log('Compétences à développer chargées:', this.competencies);
+      },
+      error: (error: any) => {
+        console.error('Erreur lors du chargement des compétences à développer:', error);
+        this.notificationService.error('Erreur lors du chargement des compétences à développer');
+        this.competencies = [];
       }
     });
   }
