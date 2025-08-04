@@ -61,6 +61,133 @@
       background: #218838;
     }
   }
+
+  &.btn-sm {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  &.btn-primary {
+    background: #007bff;
+    color: #fff;
+  }
+
+  &.btn-danger {
+    background: #dc3545;
+    color: #fff;
+  }
+
+  &.btn-info {
+    background: #17a2b8;
+    color: #fff;
+  }
+
+  &.btn-outline-primary {
+    background: transparent;
+    color: #007bff;
+    border: 1px solid #007bff;
+
+    &:hover:not(:disabled) {
+      background: #007bff;
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// Custom table styles
+.custom-table-container {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  th {
+    background: #000000 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  td {
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background-color: #f8f9fa;
+  }
+}
+
+// Action buttons
+.action-buttons {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+// Badge styles
+.badge {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: inline-block;
+  min-width: 80px;
+  text-align: center;
+
+  &.badge-success {
+    background: #28a745;
+    color: #ffffff;
+    border: 1px solid #1e7e34;
+  }
+
+  &.badge-warning {
+    background: #ffc107;
+    color: #212529;
+    border: 1px solid #e0a800;
+  }
+
+  &.badge-secondary {
+    background: #6c757d;
+    color: #ffffff;
+    border: 1px solid #545b62;
+  }
+}
+
+// Pagination
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+
+  .page-info {
+    margin: 0 16px;
+    font-weight: 600;
+    color: #495057;
+  }
 }
 
 // No data message - Design moderne et attrayant

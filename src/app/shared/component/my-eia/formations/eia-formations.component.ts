@@ -56,6 +56,9 @@ import { EiaFormationsTableauComponent } from './tableau/eia-formations-tableau.
           [isLoading]="isLoadingAutresFormations"
           [isSimulated]="isSimulated"
           [isSubmitted]="isSubmitted"
+          [currentUser]="currentUser"
+          [selectedAgent]="selectedAgent"
+          [isAutoEvaluation]="isAutoEvaluation"
           (refreshRequested)="onAutresFormationsRefreshRequested()"
           (addFormationRequested)="onAutresFormationsAddRequested()"
           (exportRequested)="onAutresFormationsExportRequested()"
@@ -101,6 +104,9 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
   @Input() isSimulated: boolean = false;
   @Input() isSubmitted: boolean = false;
   @Input() employeeId: string = '';
+  @Input() currentUser: any = null; // Informations de l'utilisateur connecté
+  @Input() selectedAgent: any = null; // Informations de l'agent sélectionné
+  @Input() isAutoEvaluation: boolean = false; // Mode auto-évaluation
   
   @Output() selectionChange = new EventEmitter<boolean>();
   @Output() refreshRequested = new EventEmitter<void>();
@@ -120,7 +126,8 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
   onTabChange(tab: 'competences' | 'autres' | 'historique' | 'tableau') {
     this.activeTab = tab;
     
-    if (tab === 'competences' && (!this.formationsData || this.formationsData.length === 0)) {
+    if (tab === 'competences') {
+      // Toujours rafraîchir les données pour l'onglet compétences
       this.refreshRequested.emit();
     }
     

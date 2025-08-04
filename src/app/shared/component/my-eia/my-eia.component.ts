@@ -60,6 +60,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
   @Input() isAcceptanceMode: boolean = false; // Nouvelle propriété pour le mode acceptation
   @Output() close = new EventEmitter<void>(); // Output pour fermer la fiche
   
+  // Propriétés pour les informations utilisateur et agent
+  currentUser: any = null; // Informations de l'utilisateur connecté
+  selectedAgent: any = null; // Informations de l'agent sélectionné
+  
   // Propriété pour gérer le typeSheet actuel (pour les onglets)
   currentTypeSheet: string = 'normal';
   @ViewChild(EiaCompetencesComponent) competencesChild?: EiaCompetencesComponent;
@@ -193,11 +197,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnChanges(changes: SimpleChanges) {
-    console.log('MyEiaComponent: ngOnChanges called', changes);
     if (changes['evaluation'] || changes['isAcceptanceMode']) {
-      console.log('MyEiaComponent: Evaluation or isAcceptanceMode changed');
-      console.log('MyEiaComponent: this.evaluation structure:', this.evaluation);
-      console.log('MyEiaComponent: this.evaluation.workbooks:', this.evaluation?.workbooks);
       
       // Récupérer le statut depuis l'URL si l'évaluation change
       if (changes['evaluation'] && this.evaluation) {
@@ -205,12 +205,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
         const statusFromUrl = statusParams.get('status');
         if (statusFromUrl) {
           this.evaluation.agent_evaluation_status = statusFromUrl;
-          console.log('MyEiaComponent: Statut défini depuis l\'URL (ngOnChanges):', statusFromUrl);
           
           // Si N+1 arrive avec un statut "accepted", rediriger vers la synthèse globale et mettre en mode visualisation
           if (statusFromUrl === 'accepted' && this.getUserRole() === 'n1') {
             this.isViewOnly = true;
-            console.log('MyEiaComponent: N+1 avec statut accepted - Mode visualisation activé (ngOnChanges)');
             
             // Rediriger vers la synthèse globale après un délai
             setTimeout(() => {
@@ -221,19 +219,16 @@ export class MyEiaComponent implements OnInit, OnChanges {
           // Si N+1 arrive avec un statut "validated", mettre en mode visualisation complet (pas de redirection)
           if (statusFromUrl === 'validated' && this.getUserRole() === 'n1') {
             this.isViewOnly = true;
-            console.log('MyEiaComponent: N+1 avec statut validated - Mode visualisation complet activé (ngOnChanges)');
           }
           
           // Si N+2 arrive avec un statut "validated", mettre en mode visualisation pour permettre l'approbation
           if (statusFromUrl === 'validated' && this.getUserRole() === 'n2') {
             this.isViewOnly = true;
-            console.log('MyEiaComponent: N+2 avec statut validated - Mode visualisation activé pour approbation (ngOnChanges)');
           }
           
           // Si le statut est "approved", mettre en mode visualisation complet pour tous les rôles
           if (statusFromUrl === 'approved') {
             this.isViewOnly = true;
-            console.log('MyEiaComponent: Statut approved - Mode visualisation complet activé pour tous les rôles (ngOnChanges)');
           }
         }
       }
@@ -241,7 +236,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
           // Désactiver le mode acceptation si le statut est déjà "accepted" ou "approved"
     if (this.evaluation?.agent_evaluation_status === 'accepted' || this.evaluation?.agent_evaluation_status === 'approved') {
       this.isAcceptanceMode = false;
-      console.log('MyEiaComponent: Mode acceptation désactivé car statut déjà accepted ou approved (ngOnChanges)');
     }
       
       // Mettre à jour les propriétés de l'évaluation si nécessaire
@@ -255,18 +249,19 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   async ngOnInit() {
-    console.log('=== MyEiaComponent ngOnInit START ===');
-    console.log('evaluation input:', this.evaluation);
-    console.log('typeSheet input:', this.typeSheet);
-    console.log('isViewOnly input:', this.isViewOnly);
-    console.log('eiaNumber input:', this.eiaNumber);
-    console.log('isAcceptanceMode input:', this.isAcceptanceMode);
-    
     // Initialiser le typeSheet actuel
     this.currentTypeSheet = this.typeSheet;
     
-    // Récupérer l'employeeId
-    await this.loadEmployeeId();
+    // Initialiser les informations utilisateur et agent
+    await this.initializeUserAndAgentInfo();
+    
+    // Charger l'employeeId de manière asynchrone
+    this.loadEmployeeId();
+    
+    // Utiliser l'eiaNumber reçu en input si disponible
+    if (this.eiaNumber) {
+      this.userEiaNumber = this.eiaNumber;
+    }
     
     // Activer le loading des données d'évaluation si pas d'évaluation fournie ou si les données de l'agent ne sont pas complètes
     if (!this.evaluation || !this.isAgentDataLoaded()) {
@@ -279,17 +274,13 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Récupérer le statut directement depuis l'URL
     const statusParams = new URLSearchParams(window.location.search);
     const statusFromUrl = statusParams.get('status');
-    console.log('MyEiaComponent: Status from URL:', statusFromUrl);
-    console.log('MyEiaComponent: Current evaluation:', this.evaluation);
     
     if (statusFromUrl && this.evaluation) {
       this.evaluation.agent_evaluation_status = statusFromUrl;
-      console.log('MyEiaComponent: Statut défini depuis l\'URL:', statusFromUrl);
       
       // Si N+1 arrive avec un statut "accepted", rediriger vers la synthèse globale et mettre en mode visualisation
       if (statusFromUrl === 'accepted' && this.getUserRole() === 'n1') {
         this.isViewOnly = true;
-        console.log('MyEiaComponent: N+1 avec statut accepted - Mode visualisation activé');
         
         // Rediriger vers la synthèse globale après un délai
         setTimeout(() => {
@@ -300,22 +291,17 @@ export class MyEiaComponent implements OnInit, OnChanges {
       // Si N+1 arrive avec un statut "validated", mettre en mode visualisation complet (pas de redirection)
       if (statusFromUrl === 'validated' && this.getUserRole() === 'n1') {
         this.isViewOnly = true;
-        console.log('MyEiaComponent: N+1 avec statut validated - Mode visualisation complet activé');
       }
       
       // Si N+2 arrive avec un statut "validated", mettre en mode visualisation pour permettre l'approbation
       if (statusFromUrl === 'validated' && this.getUserRole() === 'n2') {
         this.isViewOnly = true;
-        console.log('MyEiaComponent: N+2 avec statut validated - Mode visualisation activé pour approbation');
       }
       
       // Si le statut est "approved", mettre en mode visualisation complet pour tous les rôles
       if (statusFromUrl === 'approved') {
         this.isViewOnly = true;
-        console.log('MyEiaComponent: Statut approved - Mode visualisation complet activé pour tous les rôles');
       }
-    } else if (statusFromUrl && !this.evaluation) {
-      console.log('MyEiaComponent: Status from URL but no evaluation yet:', statusFromUrl);
     }
     
     
@@ -335,7 +321,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Désactiver le mode acceptation si le statut est déjà "accepted" ou "approved"
     if (this.evaluation?.agent_evaluation_status === 'accepted' || this.evaluation?.agent_evaluation_status === 'approved') {
       this.isAcceptanceMode = false;
-      console.log('MyEiaComponent: Mode acceptation désactivé car statut déjà accepted ou approved');
     }
     
     
@@ -346,11 +331,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
       setTimeout(() => {
         this.cdr.detectChanges();
       }, 100);
-    }
-    
-    // Utiliser l'eiaNumber reçu en input si disponible
-    if (this.eiaNumber) {
-      this.userEiaNumber = this.eiaNumber;
     }
     
     // En mode auto-évaluation, récupérer l'eiaNumber depuis l'utilisateur connecté
@@ -415,8 +395,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
             this.evaluation.isSubmitted = rowData.isSubmitted || false;
             
             // Le statut est maintenant géré dans mapEvaluationApiResponse
-            console.log('MyEiaComponent: Statut géré dans mapEvaluationApiResponse');
-            
             this.saveTypeSheetProperties();
             
             // Vérifier si on doit naviguer vers la synthèse globale
@@ -2767,6 +2745,48 @@ export class MyEiaComponent implements OnInit, OnChanges {
     console.log('MyEiaComponent: employeeId loaded:', this.employeeId);
   }
 
+  // Méthode pour initialiser les informations utilisateur et agent
+  private async initializeUserAndAgentInfo(): Promise<void> {
+    try {
+      // Récupérer les informations de l'utilisateur connecté
+      const user = await this.storageService.getData('user');
+      if (user) {
+        this.currentUser = {
+          employeeId: user.employeeId || user.employee_id || user.matricule || '',
+          firstName: user.firstName || user.first_name || '',
+          lastName: user.lastName || user.last_name || '',
+          position: user.position || user.positionString || user.poste || '',
+          email: user.email || ''
+        };
+      }
+
+      // Récupérer les informations de l'agent sélectionné depuis localStorage
+      const selectedEiaRow = localStorage.getItem('selectedEiaRow');
+      if (selectedEiaRow) {
+        try {
+          const rowData = JSON.parse(selectedEiaRow);
+          this.selectedAgent = {
+            employeeId: rowData.employeeId || rowData.matricule || '',
+            firstName: rowData.firstName || rowData.first_name || '',
+            lastName: rowData.lastName || rowData.last_name || '',
+            position: rowData.position || rowData.positionString || rowData.poste || '',
+            email: rowData.email || ''
+          };
+        } catch (error) {
+          console.error('Erreur lors du parsing des données de l\'agent sélectionné:', error);
+        }
+      }
+
+      console.log('MyEiaComponent: Informations utilisateur et agent initialisées:', {
+        currentUser: this.currentUser,
+        selectedAgent: this.selectedAgent,
+        isAutoEvaluation: this.isAutoEvaluation
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'initialisation des informations utilisateur et agent:', error);
+    }
+  }
+
   // Méthode pour récupérer l'eiaNumber de manière robuste
   private getEiaNumber(): string {
     // En mode auto-évaluation, prioriser l'utilisateur connecté
@@ -3030,8 +3050,26 @@ export class MyEiaComponent implements OnInit, OnChanges {
           console.log('MyEiaComponent: Données formations chargées:', response);
           
           if (response && response.data && response.data.data) {
-            // Utiliser la structure correcte de l'API: response.data.data
-            this.formationsData = response.data.data;
+            // Mapper les données de l'API vers les champs attendus par le composant
+            const apiData = response.data.data;
+            this.formationsData = apiData.map((item: any, index: number) => ({
+              index: index + 1,
+              code: item.skillCode || '',
+              skillTitle: item.skillTitle || '',
+              requiredLevel: item.requiredLevel || '',
+              actualLevel: item.actualLevel || '',
+              status: item.status || '',
+              trainingDemandId: item.id || '',
+              eiaNumber: item.eiaNumber || '',
+              trainingType: item.trainingType || '',
+              priority: item.priority || '',
+              demandDate: item.demandDate || '',
+              desiredDuration: item.desiredDuration || '',
+              budget: item.budget || '',
+              demander: item.demander || {},
+              beneficiary: item.beneficiary || {},
+              createdAt: item.createdAt || ''
+            }));
           } else {
             this.formationsData = [];
           }
@@ -3050,18 +3088,18 @@ export class MyEiaComponent implements OnInit, OnChanges {
             {
               index: 1,
               code: 'C008',
-              intitule: 'Connaissance de l\'environnement de raffinerie',
-              niveauRequis: 'Assez Bonne Connaissance',
-              niveauReel: 'Connaissance Moyenne',
-              statut: 'initié'
+              skillTitle: 'Connaissance de l\'environnement de raffinerie',
+              requiredLevel: 'Assez Bonne Connaissance',
+              actualLevel: 'Connaissance Moyenne',
+              status: 'initialized'
             },
             {
               index: 2,
               code: 'C049',
-              intitule: 'Connaissance du matériel',
-              niveauRequis: 'Assez Bonne Connaissance',
-              niveauReel: 'Quelques notions',
-              statut: 'non-initié'
+              skillTitle: 'Connaissance du matériel',
+              requiredLevel: 'Assez Bonne Connaissance',
+              actualLevel: 'Quelques notions',
+              status: 'not-initialized'
             }
           ];
         }
@@ -3907,5 +3945,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
   getCurrentSectionCommentAndRecommendation(): string {
     const sectionKey = this.getCurrentSectionKey();
     return this.sectionCommentsAndRecommendations[sectionKey] || '';
+  }
+
+  // Getter pour s'assurer que eiaNumber est toujours disponible
+  get eiaNumberForTemplate(): string {
+    const eiaNumber = this.getEiaNumber();
+    return eiaNumber;
   }
 }

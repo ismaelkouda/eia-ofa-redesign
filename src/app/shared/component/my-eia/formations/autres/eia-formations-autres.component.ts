@@ -7,7 +7,6 @@ import { NotificationService } from '@core/services/notification.service';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import Swal from 'sweetalert2';
 
-// Interface locale pour les boutons d'action
 interface LocalActionButton {
   label: string;
   icon: string;
@@ -106,6 +105,9 @@ export class EiaFormationsAutresComponent implements OnInit {
   @Input() isLoading: boolean = false;
   @Input() isSimulated: boolean = false;
   @Input() isSubmitted: boolean = false;
+  @Input() currentUser: any = null; // Informations de l'utilisateur connecté
+  @Input() selectedAgent: any = null; // Informations de l'agent sélectionné
+  @Input() isAutoEvaluation: boolean = false; // Mode auto-évaluation
   
   @Output() refreshRequested = new EventEmitter<void>();
   @Output() addFormationRequested = new EventEmitter<void>();
@@ -159,7 +161,6 @@ export class EiaFormationsAutresComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    // Les données sont chargées par le parent
   }
 
   onCurrentPageChanged(page: number) {
@@ -168,40 +169,56 @@ export class EiaFormationsAutresComponent implements OnInit {
   }
 
   refreshData() {
-    console.log('=== EiaFormationsAutresComponent: refreshData CALLED ===');
-    console.log('EiaFormationsAutresComponent: Refresh requested');
     this.refreshRequested.emit();
   }
 
   addFormation() {
-    // Données d'exemple pour le demandeur et le bénéficiaire
-    const requester = {
-      matricule: '1561',
-      nom: 'SORO TIOTIOHO',
-      poste: 'DIRECTEUR GENERAL',
-      email: '1561@sir.ci',
-      date: new Date().toISOString().split('T')[0]
-    };
+    // Déterminer les informations selon le contexte
+    let requester: any;
+    let beneficiary: any;
 
-    const beneficiary = {
-      matricule: '1695',
-      nom: 'COULIBALY IBRAHIM NANGUIN',
-      poste: 'RESPONSABLE ACHATS',
-      email: '1695@sir.ci'
-    };
+    if (this.isAutoEvaluation) {
+      // Mode auto-évaluation : utiliser les infos de l'utilisateur connecté
+      requester = {
+        matricule: this.currentUser?.employeeId || this.currentUser?.matricule || '',
+        nom: `${this.currentUser?.lastName || ''} ${this.currentUser?.firstName || ''}`.trim(),
+        poste: this.currentUser?.position || this.currentUser?.positionString || '',
+        email: this.currentUser?.email || '',
+        date: new Date().toISOString().split('T')[0]
+      };
+
+      beneficiary = {
+        matricule: this.currentUser?.employeeId || this.currentUser?.matricule || '',
+        nom: `${this.currentUser?.lastName || ''} ${this.currentUser?.firstName || ''}`.trim(),
+        poste: this.currentUser?.position || this.currentUser?.positionString || '',
+        email: this.currentUser?.email || ''
+      };
+    } else {
+      // Mode N+1, N+2, All-my-collaborators : utiliser les infos de l'agent sélectionné
+      requester = {
+        matricule: this.selectedAgent?.employeeId || this.selectedAgent?.matricule || '',
+        nom: `${this.selectedAgent?.lastName || ''} ${this.selectedAgent?.firstName || ''}`.trim(),
+        poste: this.selectedAgent?.position || this.selectedAgent?.positionString || '',
+        email: this.selectedAgent?.email || '',
+        date: new Date().toISOString().split('T')[0]
+      };
+
+      beneficiary = {
+        matricule: this.selectedAgent?.employeeId || this.selectedAgent?.matricule || '',
+        nom: `${this.selectedAgent?.lastName || ''} ${this.selectedAgent?.firstName || ''}`.trim(),
+        poste: this.selectedAgent?.position || this.selectedAgent?.positionString || '',
+        email: this.selectedAgent?.email || ''
+      };
+    }
 
     this.trainingRequestModalService.openCreateModal(requester, beneficiary).subscribe({
       next: (result) => {
         if (result) {
-          console.log('Demande de formation créée:', result);
           this.notificationService.success('Demande de formation créée avec succès');
           this.refreshRequested.emit();
-        }
-        // Si result est null, c'est une annulation - pas de notification
-      },
+        }      },
       error: (error) => {
         console.error('Erreur lors de la création:', error);
-        this.notificationService.error('Erreur lors de la création de la demande');
       }
     });
   }
@@ -211,8 +228,6 @@ export class EiaFormationsAutresComponent implements OnInit {
   }
 
   recoverData() {
-    console.log('=== EiaFormationsAutresComponent: recoverData CALLED ===');
-    console.log('EiaFormationsAutresComponent: Opening recover modal');
     this.openRecoverModalRequested.emit();
   }
 
@@ -224,10 +239,7 @@ export class EiaFormationsAutresComponent implements OnInit {
     };
 
     this.apiVariations.getTrainingDemandDetails(payload).subscribe({
-      next: (response: any) => {
-        console.log('Détails de la demande:', response);
-        
-        // Ouvrir le modal en mode visualisation avec les données récupérées
+      next: (response: any) => {        
         this.trainingRequestModalService.openViewModal(response.data).subscribe({
           next: (result) => {
             console.log('Modal fermé:', result);
@@ -238,7 +250,6 @@ export class EiaFormationsAutresComponent implements OnInit {
         });
       },
       error: (error: any) => {
-        console.error('Erreur lors de la récupération des détails:', error);
         this.notificationService.error('Erreur lors de la récupération des détails de la demande');
       }
     });

@@ -121,12 +121,25 @@
       </td>
 
       <td *ngIf="row.actions?.length > 0" class="text-center">
-        <button
-          class="btn btn-dark"
-          type="button"
-          (click)="showActions($event, row)">
-          Choisir
-        </button>
+        <div class="dropdown">
+          <button
+            class="btn btn-dark dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            (click)="showActions($event, row)">
+            Choisir
+          </button>
+          <ul class="dropdown-menu" *ngIf="selectedRowActions.length > 0">
+            <li *ngFor="let action of selectedRowActions" class="dropdown-item">
+              <button
+                class="btn btn-link p-0"
+                (click)="onButtonClick($event, action, selectedRow)">
+                <i [ngClass]="action.icon" class="me-2"></i> {{ action.tooltipLabel }}
+              </button>
+            </li>
+          </ul>
+        </div>
       </td>
       <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }">
         <p-tableCheckbox [value]="row" />
@@ -180,7 +193,7 @@
 }
 
 <!-- Global OverlayPanel for actions -->
-<p-overlayPanel #actionOverlay>
+<p-overlayPanel #actionOverlay [showCloseIcon]="false" [dismissable]="true" appendTo="body">
   <ul class="list-unstyled mb-0">
     <li *ngFor="let action of selectedRowActions; let last = last" class="action-item">
       <button

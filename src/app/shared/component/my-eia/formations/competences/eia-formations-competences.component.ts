@@ -1,21 +1,11 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
-import { TableComponent } from '@presenter/components/table/table.component';
-import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
-import { Pagination } from '@core/interfaces/pagination';
 import { CompetenceFormationStatus, CompetenceFormationStatusInfo } from '@core/constants/status.enum';
 import { TrainingRequestModalService } from '@presenter/components/modals/training-request/training-request-modal.service';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { NotificationService } from '@core/services/notification.service';
 import Swal from 'sweetalert2';
-
-// Définition locale de TableActionButton pour éviter les conflits
-interface TableActionButton {
-  label: string;
-  icon: string;
-  styleClass?: string;
-  tooltipLabel?: string;
-  callback: (rowData: any) => void;
-}
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-eia-formations-competences',
@@ -70,23 +60,96 @@ interface TableActionButton {
         <div class="subtitle">Les demandes de formation apparaîtront ici une fois créées</div>
       </div>
     } @else {
-        <app-table
-          [columns]="columns"
-          [data]="processedFormationsData"
-          [totalRecords]="formationsData.length"
-          [filterTerm]="searchTerm"
-          [paginationItems]="pagination"
-          (currentPageChange)="onCurrentPageChanged($event)"
-          [globalFilterFields]="globalFilterFields"
-          [pagination]="true"
-          [hidePlannedLegend]="true"
-          [actionButtons]="getActionButtons()">
-        </app-table>
+      <!-- Notre propre tableau simple -->
+      <div class="custom-table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Code</th>
+              <th>Intitulé Compétence</th>
+              <th>Niveau Réquis</th>
+              <th>Niveau Réel</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of paginatedData; track item.index) {
+              <tr>
+                <td>{{ item.index }}</td>
+                <td>{{ item.code }}</td>
+                <td>{{ item.skillTitle }}</td>
+                <td>{{ item.requiredLevel }}</td>
+                <td>{{ item.actualLevel }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">
+                    {{ getStatusLabel(item.status) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <!-- Bouton Initier - visible seulement si statut "not-initialized" -->
+                    @if (item.status === 'not-initialized') {
+                      <button 
+                        class="btn btn-sm btn-primary me-1" 
+                        (click)="initiateFormation(item)"
+                        title="Initier la formation">
+                        <i class="pi pi-play"></i> Initier
+                      </button>
+                    }
+                    
+                    <!-- Boutons Annuler et Visualiser - visibles seulement si statut "initialized" -->
+                    @if (item.status === 'initialized') {
+                      <button 
+                        class="btn btn-sm btn-danger me-1" 
+                        (click)="cancelFormation(item)"
+                        title="Annuler la formation">
+                        <i class="pi pi-times"></i> Annuler
+                      </button>
+                      
+                      <button 
+                        class="btn btn-sm btn-info" 
+                        (click)="viewFormation(item)"
+                        title="Visualiser la formation">
+                        <i class="pi pi-eye"></i> Visualiser
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <!-- Pagination simple -->
+        @if (totalPages > 1) {
+          <div class="pagination-container">
+            <button 
+              class="btn btn-outline-primary me-2" 
+              [disabled]="currentPage === 1"
+              (click)="changePage(currentPage - 1)">
+              <i class="pi pi-chevron-left"></i> Précédent
+            </button>
+            
+            <span class="page-info">
+              Page {{ currentPage }} sur {{ totalPages }}
+            </span>
+            
+            <button 
+              class="btn btn-outline-primary ms-2" 
+              [disabled]="currentPage === totalPages"
+              (click)="changePage(currentPage + 1)">
+              Suivant <i class="pi pi-chevron-right"></i>
+            </button>
+          </div>
+        }
+      </div>
     }
   `,
   styleUrls: ['./eia-formations-competences.component.scss'],
   standalone: true,
-  imports: [TableComponent]
+  imports: [FormsModule, CommonModule]
 })
 export class EiaFormationsCompetencesComponent {
   @Input() formationsData: any[] = [];
@@ -101,53 +164,20 @@ export class EiaFormationsCompetencesComponent {
   searchTerm = '';
   globalFilterFields = ['code', 'skillTitle', 'requiredLevel', 'actualLevel', 'status'];
   
+  // Pagination
+  currentPage = 1;
+  itemsPerPage = 10;
+  
   // Configuration du tableau
-  columns: ColumnDefinition[] = [
+  columns: any[] = [
     { field: 'code', header: 'Code' },
     { field: 'skillTitle', header: 'Intitulé Compétence' },
     { field: 'requiredLevel', header: 'Niveau Réquis' },
     { field: 'actualLevel', header: 'Niveau Réel' },
-    { field: 'status', header: 'Statut', isBadge: true },
-    { field: 'actions', header: 'Actions' }
+    { field: 'status', header: 'Statut', isBadge: true }
   ];
   
-  // Boutons d'action dynamiques selon le statut
-  getActionButtons(): TableActionButton[] {
-    return [
-      {
-        label: 'Initier',
-        icon: 'pi pi-play',
-        styleClass: 'btn-primary',
-        callback: (item: any) => {
-          if (item.status === CompetenceFormationStatus.NOT_INITIALIZED) {
-            this.initiateFormation(item);
-          }
-        }
-      },
-      {
-        label: 'Annuler',
-        icon: 'pi pi-times',
-        styleClass: 'btn-danger',
-        callback: (item: any) => {
-          if (item.status === CompetenceFormationStatus.INITIALIZED) {
-            this.cancelFormation(item);
-          }
-        }
-      },
-      {
-        label: 'Visualiser',
-        icon: 'pi pi-eye',
-        styleClass: 'btn-info',
-        callback: (item: any) => {
-          if (item.status === CompetenceFormationStatus.INITIALIZED) {
-            this.viewFormation(item);
-          }
-        }
-      }
-    ];
-  }
-  
-  pagination: Pagination = {
+  pagination: any = {
     count: 10,
     currentPage: 1,
     lastPage: 0,
@@ -164,18 +194,26 @@ export class EiaFormationsCompetencesComponent {
   ngOnInit() {
   }
 
-  // Getter pour traiter les données avec index et statuts traduits
-  get processedFormationsData() {
-    return this.formationsData.map((item, index) => ({
+  // Getter pour les données paginées
+  get paginatedData() {
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    const endIndex = startIndex + this.itemsPerPage;
+    return this.formationsData.slice(startIndex, endIndex).map((item, index) => ({
       ...item,
-      index: index + 1,
-      status: this.getStatusLabel(item.status)
+      index: startIndex + index + 1
     }));
   }
 
-  onCurrentPageChanged(page: number) {
-    this.pagination.currentPage = page;
-    this.refreshRequested.emit();
+  // Getter pour le nombre total de pages
+  get totalPages() {
+    return Math.ceil(this.formationsData.length / this.itemsPerPage);
+  }
+
+  // Méthode pour changer de page
+  changePage(page: number) {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+    }
   }
 
   refreshData() {
@@ -190,13 +228,11 @@ export class EiaFormationsCompetencesComponent {
     return this.formationsData.length > 0 && this.formationsData.every(f => f.status === CompetenceFormationStatus.INITIALIZED);
   }
 
-  // Méthode pour traduire les statuts
   getStatusLabel(status: string): string {
     const statusInfo = CompetenceFormationStatusInfo[status as CompetenceFormationStatus];
     return statusInfo ? statusInfo.label : status;
   }
 
-  // Méthode pour obtenir la classe CSS du badge selon le statut
   getStatusBadgeClass(status: string): string {
     const statusInfo = CompetenceFormationStatusInfo[status as CompetenceFormationStatus];
     if (!statusInfo) return 'badge-secondary';
@@ -211,10 +247,7 @@ export class EiaFormationsCompetencesComponent {
     }
   }
 
-  // Action Initier
-  initiateFormation(item: any): void {
-    console.log('Initier formation:', item);
-    
+  initiateFormation(item: any): void {    
     const payload = {
       eiaNumber: this.eiaNumber,
       trainingDemandId: item.trainingDemandId,
@@ -223,11 +256,15 @@ export class EiaFormationsCompetencesComponent {
 
     this.apiVariations.getTrainingDemandDetails(payload).subscribe({
       next: (response: any) => {
-        // Ouvrir le modal en mode initiate avec les données récupérées
-        this.trainingRequestModalService.openInitiateModal(response.data).subscribe({
+        const modalData = {
+          ...response.data,
+          eiaNumber: response.data.eiaNumber || this.eiaNumber,
+          trainingDemandId: item.trainingDemandId
+        };
+        
+        this.trainingRequestModalService.openInitiateModal(modalData).subscribe({
           next: (result) => {
             if (result) {
-              this.notificationService.success('Demande de formation initiée avec succès');
               this.refreshRequested.emit();
             }
           },
@@ -243,7 +280,6 @@ export class EiaFormationsCompetencesComponent {
     });
   }
 
-  // Action Annuler
   cancelFormation(item: any): void {
     Swal.fire({
       title: 'Confirmer l\'annulation',
@@ -279,10 +315,14 @@ export class EiaFormationsCompetencesComponent {
 
     this.apiVariations.getTrainingDemandDetails(payload).subscribe({
       next: (response: any) => {
-        console.log('Détails de la demande:', response);
+        // Ajouter le numéro EIA à la réponse si il n'est pas présent
+        const modalData = {
+          ...response.data,
+          eiaNumber: response.data.eiaNumber || this.eiaNumber,
+          trainingDemandId: item.trainingDemandId
+        };
         
-        // Ouvrir le modal en mode visualisation avec les données récupérées
-        this.trainingRequestModalService.openViewModal(response.data).subscribe({
+        this.trainingRequestModalService.openViewModal(modalData).subscribe({
           next: (result) => {
             console.log('Modal fermé:', result);
           },

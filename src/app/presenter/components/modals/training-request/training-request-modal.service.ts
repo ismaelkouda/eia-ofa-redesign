@@ -10,6 +10,7 @@ export interface TrainingRequestData {
   beneficiary?: any;
   actionTitle?: string;
   hideCompetenciesField?: boolean;
+  eiaNumber?: string; // Ajout du numéro EIA
 }
 
 @Injectable({
@@ -85,7 +86,8 @@ export class TrainingRequestModalService {
       requester,
       beneficiary,
       trainingRequest: trainingData,
-      hideCompetenciesField: true
+      hideCompetenciesField: true,
+      eiaNumber: trainingData.eiaNumber || ''
     });
   }
 
@@ -94,21 +96,37 @@ export class TrainingRequestModalService {
       mode: 'edit',
       trainingRequest,
       requester,
-      beneficiary
+      beneficiary,
+      eiaNumber: trainingRequest.eiaNumber || ''
     });
   }
 
   openInitiateModal(trainingData: any): Observable<any> {
-    // Extraire requester et beneficiary des données de formation
-    const requester = trainingData?.requester || {};
-    const beneficiary = trainingData?.beneficiary || {};
+    // Extraire requester et beneficiary des données de formation (même logique que openViewModal)
+    const requester = trainingData?.demander ? {
+      matricule: trainingData.demander.employeeId,
+      nom: `${trainingData.demander.lastName} ${trainingData.demander.firstName}`,
+      poste: trainingData.demander.positionString,
+      email: trainingData.demander.email,
+      date: new Date().toISOString().split('T')[0]
+    } : {};
     
-    return this.openTrainingRequestModal({
-      mode: 'initiate',
+    const beneficiary = trainingData?.beneficiary ? {
+      matricule: trainingData.beneficiary.employeeId,
+      nom: `${trainingData.beneficiary.lastName} ${trainingData.beneficiary.firstName}`,
+      poste: trainingData.beneficiary.positionString,
+      email: trainingData.beneficiary.email
+    } : {};
+    
+    const modalConfig: TrainingRequestData = {
+      mode: 'initiate' as const,
       requester,
       beneficiary,
       trainingRequest: trainingData,
-      hideCompetenciesField: true
-    });
+      hideCompetenciesField: true,
+      eiaNumber: trainingData.eiaNumber || ''
+    };
+    
+    return this.openTrainingRequestModal(modalConfig);
   }
 } 

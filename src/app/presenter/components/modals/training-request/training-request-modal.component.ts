@@ -15,6 +15,7 @@ import Swal from 'sweetalert2';
   selector: 'app-training-request-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, DropdownModule],
+  styleUrls: ['./training-request-modal.component.scss'],
   providers: [
     NotificationService, 
     ApiVariationsUseCases,
@@ -116,18 +117,20 @@ import Swal from 'sweetalert2';
             <div class="form-section" (click)="onSectionClick('informations-generales')">
               <div class="section-header">Informations Générales</div>
               <div class="section-content">
-            <div class="form-group" (click)="$event.stopPropagation()">
+            <!-- Motivation - Champ plein largeur -->
+            <div class="form-group motivation-section" (click)="$event.stopPropagation()">
               <label class="form-label">Motivation de la demande *</label>
               <textarea 
-                class="form-control" 
+                class="form-control motivation-textarea" 
                 [(ngModel)]="trainingRequest.motivation"
                 placeholder="Décrivez la motivation de la demande..."
                 [readonly]="mode === 'view'"
-                rows="2"
+                rows="3"
               ></textarea>
             </div>
 
-            <div class="form-row" (click)="$event.stopPropagation()">
+            <!-- Type, Domaine, Urgence - 3 colonnes -->
+            <div class="form-row three-columns" (click)="$event.stopPropagation()">
               <div class="form-group">
                 <label class="form-label">Type formation *</label>
                 <p-dropdown
@@ -139,6 +142,7 @@ import Swal from 'sweetalert2';
                   [disabled]="mode === 'view' || isLoadingTrainingTypes"
                   [loading]="isLoadingTrainingTypes"
                   [showClear]="true"
+                  [appendTo]="'body'"
                   (onChange)="onTrainingTypeChange($event)"
                   styleClass="w-100"
                 >
@@ -184,6 +188,7 @@ import Swal from 'sweetalert2';
                   [disabled]="mode === 'view' || !trainingRequest.trainingType || isLoadingDomains"
                   [loading]="isLoadingDomains"
                   [showClear]="true"
+                  [appendTo]="'body'"
                   styleClass="w-100"
                 >
                   <ng-template pTemplate="selectedItem" let-option>
@@ -232,42 +237,53 @@ import Swal from 'sweetalert2';
               </div>
             </div>
 
-            <!-- Compétences à acquérir - Champ séparé pour éviter la déformation -->
+            <!-- Compétences à acquérir - Section améliorée -->
             @if (!hideCompetenciesField) {
-              <div class="form-group competencies-section" (click)="$event.stopPropagation()">
-                <label class="form-label">Compétences à acquérir *</label>
-                <div class="competencies-grid">
-                  @for (competency of competencies; track competency.id) {
-                    <div class="competency-item">
-                      <div class="form-check">
-                        <input 
-                          class="form-check-input" 
-                          type="checkbox" 
-                          [id]="'comp-' + competency.id"
-                          [value]="competency.id"
-                          [checked]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
-                          (change)="onCompetencyChange(competency.id, $any($event.target).checked)"
-                          [disabled]="mode === 'view'"
-                        />
-                        <label class="form-check-label" [for]="'comp-' + competency.id">
-                          {{ competency.name }}
-                        </label>
-                      </div>
-                    </div>
-                  }
+              <div class="form-section competencies-section" (click)="$event.stopPropagation()">
+                <div class="section-header">
+                  <i class="pi pi-star me-2"></i>
+                  Compétences à acquérir *
                 </div>
-                @if (trainingRequest.competenciesToAcquire?.length > 0) {
-                  <div class="mt-2">
-                    <small class="text-success">
-                      <i class="pi pi-check-circle me-1"></i>
-                      {{ trainingRequest.competenciesToAcquire.length }} compétence(s) sélectionnée(s)
-                    </small>
+                <div class="section-content">
+                  <div class="competencies-container">
+                    <div class="competencies-grid">
+                      @for (competency of competencies; track competency.id) {
+                        <div class="competency-item">
+                          <div class="form-check">
+                            <input 
+                              class="form-check-input" 
+                              type="checkbox" 
+                              [id]="'comp-' + competency.id"
+                              [value]="competency.id"
+                              [checked]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
+                              (change)="onCompetencyChange(competency.id, $any($event.target).checked)"
+                              [disabled]="mode === 'view'"
+                            />
+                            <label class="form-check-label" [for]="'comp-' + competency.id">
+                              <span class="competency-name">{{ competency.name }}</span>
+                              @if (competency.code) {
+                                <span class="competency-code">{{ competency.code }}</span>
+                              }
+                            </label>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                    @if (trainingRequest.competenciesToAcquire?.length > 0) {
+                      <div class="competencies-summary">
+                        <div class="summary-badge">
+                          <i class="pi pi-check-circle me-1"></i>
+                          {{ trainingRequest.competenciesToAcquire.length }} compétence(s) sélectionnée(s)
+                        </div>
+                      </div>
+                    }
                   </div>
-                }
+                </div>
               </div>
             }
 
-            <div class="form-row" (click)="$event.stopPropagation()">
+            <!-- Planning, Localisation, Durée, Budget - 3 colonnes -->
+            <div class="form-row three-columns" (click)="$event.stopPropagation()">
               <div class="form-group">
                 <label class="form-label">Période souhaitée *</label>
                 <select 
@@ -307,22 +323,6 @@ import Swal from 'sweetalert2';
               </div>
 
               <div class="form-group">
-                <label class="form-label">Période d'évaluation *</label>
-                <select 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.evaluationPeriod"
-                  [disabled]="mode === 'view'"
-                >
-                  <option value="">Sélectionner</option>
-                  @for (evalPeriod of evaluationPeriods; track evalPeriod.id) {
-                    <option [value]="evalPeriod.id">{{ evalPeriod.name }}</option>
-                  }
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row budget-effectiveness-row" (click)="$event.stopPropagation()">
-              <div class="form-group">
                 <label class="form-label">Budget *</label>
                 <select 
                   class="form-control" 
@@ -332,6 +332,20 @@ import Swal from 'sweetalert2';
                   <option value="">Sélectionner</option>
                   @for (budget of budgets; track budget.id) {
                     <option [value]="budget.id">{{ budget.name }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Période d'évaluation *</label>
+                <select 
+                  class="form-control" 
+                  [(ngModel)]="trainingRequest.evaluationPeriod"
+                  [disabled]="mode === 'view'"
+                >
+                  <option value="">Sélectionner</option>
+                  @for (evalPeriod of evaluationPeriods; track evalPeriod.id) {
+                    <option [value]="evalPeriod.id">{{ evalPeriod.name }}</option>
                   }
                 </select>
               </div>
@@ -347,6 +361,8 @@ import Swal from 'sweetalert2';
                 />
               </div>
             </div>
+
+
           </div>
         </div>
 
@@ -361,13 +377,13 @@ import Swal from 'sweetalert2';
                         class="form-check-input" 
                         type="radio" 
                         name="trainingTitleSource" 
-                        id="catalog"
-                        value="catalog"
+                        id="catalogue"
+                        value="catalogue"
                         [(ngModel)]="trainingRequest.trainingTitleSource"
                         [disabled]="mode === 'view'"
                         (change)="onTrainingTitleSourceChange()"
                       />
-                      <label class="form-check-label" for="catalog">
+                      <label class="form-check-label" for="catalogue">
                         Issu du catalogue
                       </label>
                     </div>
@@ -376,13 +392,13 @@ import Swal from 'sweetalert2';
                         class="form-check-input" 
                         type="radio" 
                         name="trainingTitleSource" 
-                        id="requester"
-                        value="requester"
+                        id="saisie"
+                        value="saisie"
                         [(ngModel)]="trainingRequest.trainingTitleSource"
                         [disabled]="mode === 'view'"
                         (change)="onTrainingTitleSourceChange()"
                       />
-                      <label class="form-check-label" for="requester">
+                      <label class="form-check-label" for="saisie">
                         Saisi par le demandeur
                       </label>
                     </div>
@@ -391,13 +407,13 @@ import Swal from 'sweetalert2';
                         class="form-check-input" 
                         type="radio" 
                         name="trainingTitleSource" 
-                        id="structure"
-                        value="structure"
+                        id="autre"
+                        value="autre"
                         [(ngModel)]="trainingRequest.trainingTitleSource"
                         [disabled]="mode === 'view'"
                         (change)="onTrainingTitleSourceChange()"
                       />
-                      <label class="form-check-label" for="structure">
+                      <label class="form-check-label" for="autre">
                         Choix par Structure Formation
                       </label>
                     </div>
@@ -409,7 +425,7 @@ import Swal from 'sweetalert2';
                   </div>
                 }
 
-                @if (trainingRequest.trainingTitleSource === 'catalog') {
+                @if (trainingRequest.trainingTitleSource === 'catalogue') {
                   <div class="form-group mt-3" (click)="$event.stopPropagation()">
                     <p-dropdown
                       [options]="trainingCatalogs"
@@ -420,22 +436,23 @@ import Swal from 'sweetalert2';
                       [disabled]="mode === 'view' || isLoadingCatalogs"
                       [loading]="isLoadingCatalogs"
                       [showClear]="true"
+                      [appendTo]="'body'"
                       styleClass="w-100"
                     >
                       <ng-template pTemplate="selectedItem" let-option>
-                        <div class="flex align-items-center gap-2">
-                          <div class="catalog-info">
-                            <div class="catalog-code">{{ option?.trainingCode || '' }}</div>
-                            <div class="catalog-label">{{ option?.label || option }}</div>
-                          </div>
+                        <div class="catalog-display">
+                          @if (option?.trainingCode) {
+                            <span class="catalog-code-badge">{{ option.trainingCode }}</span>
+                          }
+                          <span class="catalog-title">{{ option?.label || option }}</span>
                         </div>
                       </ng-template>
                       <ng-template pTemplate="item" let-option>
-                        <div class="flex align-items-center gap-2">
-                          <div class="catalog-info">
-                            <div class="catalog-code">{{ option?.trainingCode || '' }}</div>
-                            <div class="catalog-label">{{ option?.label || option }}</div>
-                          </div>
+                        <div class="catalog-item">
+                          @if (option?.trainingCode) {
+                            <span class="catalog-code-badge">{{ option.trainingCode }}</span>
+                          }
+                          <span class="catalog-title">{{ option?.label || option }}</span>
                         </div>
                       </ng-template>
                     </p-dropdown>
@@ -460,7 +477,7 @@ import Swal from 'sweetalert2';
                   </div>
                 }
 
-                @if (trainingRequest.trainingTitleSource === 'requester') {
+                @if (trainingRequest.trainingTitleSource === 'saisie') {
                   <div class="form-group mt-3" (click)="$event.stopPropagation()">
                     <input 
                       type="text" 
@@ -472,7 +489,7 @@ import Swal from 'sweetalert2';
                   </div>
                 }
 
-                @if (trainingRequest.trainingTitleSource === 'structure') {
+                @if (trainingRequest.trainingTitleSource === 'autre') {
                   <div class="form-group mt-3" (click)="$event.stopPropagation()">
                     <input 
                       type="text" 
@@ -524,8 +541,7 @@ import Swal from 'sweetalert2';
         }
       </div>
     }
-  `,
-  styleUrls: ['./training-request-modal.component.scss']
+  `
 })
 export class TrainingRequestModalComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' | 'edit' | 'initiate' = 'view';
@@ -534,6 +550,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   @Input() beneficiary: any = {};
   @Input() actionTitle?: string;
   @Input() hideCompetenciesField: boolean = false; // Nouvelle propriété
+  @Input() eiaNumber: string = ''; // Ajout du numéro EIA
   
   @Output() refreshList = new EventEmitter<void>();
   @Output() trainingRequestSaved = new EventEmitter<any>();
@@ -853,34 +870,36 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     
   }
 
-  // Méthode de débogage pour afficher les types de formation
   getTrainingTypesDebug(): string {
     return JSON.stringify(this.trainingTypes, null, 2);
   }
 
   private preparePayload(): any {
-    return {
+    const payload = {
       skills: this.trainingRequest.competenciesToAcquire?.map((compId: string) => {
         const competency = this.competencies.find(c => c.id === compId);
         return {
-          skillCode: compId,
+          skillCode: competency ? competency.code : compId,
           skillTitle: competency ? competency.name : compId
         };
       }) || [],
       trainingTitle: this.trainingRequest.trainingTitle,
-      eiaNumber: this.beneficiary?.eiaNumber,
+      eiaNumber: this.eiaNumber || this.beneficiary?.eiaNumber,
       trainingCatalogId: this.trainingRequest.selectedCatalog || '',
+      trainingDemandId: this.trainingRequest.trainingDemandId || '',
       desiredDuration: this.trainingRequest.duration,
       desiredPeriod: this.trainingRequest.desiredPeriod,
-      location: this.trainingRequest.desiredLocation,
+      location: this.getLocationName(this.trainingRequest.desiredLocation),
       postTrainingEvaluationPeriod: this.trainingRequest.evaluationPeriod,
       budget: this.trainingRequest.budget,
       motivation: this.trainingRequest.motivation,
       efficacyMeasurement: this.trainingRequest.effectivenessMeasure,
       demandType: 'submitted',
-      priority: this.trainingRequest.urgency === 'priority1' ? 1 : 2,
+      priority: this.trainingRequest.urgency === 'priority1' ? '1' : '2',
       trainingTitleType: this.trainingRequest.trainingTitleSource
     };
+    
+    return payload;
   }
 
   onSave(): void {
@@ -939,9 +958,14 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   onTrainingTitleSourceChange(): void {
     console.log('Type de source changé:', this.trainingRequest.trainingTitleSource);
     
-    if (this.trainingRequest.trainingTitleSource === 'catalog') {
+    if (this.trainingRequest.trainingTitleSource === 'catalogue') {
       this.loadTrainingCatalogs();
     }
+  }
+
+  getLocationName(locationId: string): string {
+    const location = this.locations.find(l => l.id === locationId);
+    return location ? location.name : locationId;
   }
 
   onSectionClick(sectionName: string): void {

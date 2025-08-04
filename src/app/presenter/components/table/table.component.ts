@@ -4,7 +4,7 @@ import {
   Component,
   EventEmitter, HostListener,
   Input,
-  OnChanges, OnInit,
+  OnChanges, OnInit, AfterViewInit,
   Output,
   SimpleChanges,
   ViewChild,
@@ -52,7 +52,7 @@ interface TableActionButton {
   ],
   styleUrls: ['./table.component.scss'],
 })
-export class TableComponent implements OnChanges, OnInit {
+export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   @Input() columns: ColumnDefinition[] = [];
   @Input() data: any[] = [];
   @Input() totalRecords: number = 0;
@@ -103,6 +103,10 @@ export class TableComponent implements OnChanges, OnInit {
     if (changes['currentPage'] || changes['itemsPerPage']) {
       this.paginate();
     }
+  }
+
+  ngAfterViewInit(): void {
+    console.log('ActionOverlay initialized:', !!this.actionOverlay);
   }
 
   onActionTriggered(event: { action: any; row: any }) {
@@ -227,8 +231,75 @@ export class TableComponent implements OnChanges, OnInit {
 
   showActions(event: Event, row: any) {
     event.stopPropagation();
+    console.log('=== DEBUG: showActions called ===');
+    console.log('Event:', event);
+    console.log('Row:', row);
+    console.log('Row.actions:', row.actions);
+    console.log('Row.actions length:', row.actions?.length);
+    console.log('ActionOverlay exists:', !!this.actionOverlay);
+    
     this.selectedRow = row;
     this.selectedRowActions = row.actions || [];
-    this.actionOverlay.toggle(event);
+    console.log('SelectedRowActions:', this.selectedRowActions);
+    console.log('SelectedRowActions length:', this.selectedRowActions.length);
+    
+    // TEST: Si pas d'actions, utiliser des actions de test
+    if (this.selectedRowActions.length === 0) {
+      console.log('No actions found, using test actions');
+      this.selectedRowActions = [
+        {
+          label: 'Test Action 1',
+          icon: 'pi pi-check',
+          styleClass: 'btn-success',
+          tooltipLabel: 'Action de test 1',
+          callback: () => {
+            console.log('Test action 1 clicked');
+            alert('Test action 1 clicked!');
+          }
+        },
+        {
+          label: 'Test Action 2',
+          icon: 'pi pi-times',
+          styleClass: 'btn-danger',
+          tooltipLabel: 'Action de test 2',
+          callback: () => {
+            console.log('Test action 2 clicked');
+            alert('Test action 2 clicked!');
+          }
+        }
+      ];
+      console.log('Test actions set:', this.selectedRowActions);
+    }
+    
+    // Utiliser un resolver pour s'assurer que l'overlay panel est initialisé
+    this.resolveOverlayPanel().then(() => {
+      if (this.actionOverlay) {
+        console.log('Trying to toggle overlay panel...');
+        this.actionOverlay.toggle(event);
+        console.log('Overlay panel toggled');
+      } else {
+        console.error('ActionOverlay is still not initialized!');
+      }
+    });
+  }
+
+  private resolveOverlayPanel(): Promise<void> {
+    return new Promise((resolve) => {
+      if (this.actionOverlay) {
+        resolve();
+      } else {
+        // Attendre que l'overlay panel soit initialisé
+        const checkOverlay = () => {
+          if (this.actionOverlay) {
+            console.log('ActionOverlay found after waiting');
+            resolve();
+          } else {
+            console.log('ActionOverlay not found, retrying...');
+            setTimeout(checkOverlay, 100);
+          }
+        };
+        checkOverlay();
+      }
+    });
   }
 }
