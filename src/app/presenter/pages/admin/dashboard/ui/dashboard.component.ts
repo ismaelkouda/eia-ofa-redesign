@@ -17,9 +17,11 @@ import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
 import { DIGITAL_SPACE_REPOSITORY } from '@core/tokens/digital-space-repository.token';
 import { DigitalSpaceRepositoryImpl } from '@data/repositories/digital-space.repository.impl';
 import { GetDigitalSpaceUseCase } from '@application/use-cases/dashboard/get-digital-space.usecase';
+import { GetCollaboratorDashboardUseCase } from '@application/use-cases/dashboard/get-collaborator-dashboard.usecase';
 import { RouteReuseStrategy } from '@angular/router';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../../../../../../environments/environment';
+import { CollaboratorDashboardData } from '@domain/models/collaborator-dashboard.model';
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -40,7 +42,8 @@ function generateUUID() {
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     SignOutUseCase,
     HttpClient,
-    StorageService
+    StorageService,
+    GetCollaboratorDashboardUseCase
   ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -65,7 +68,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   showLogoutConfirmation = false;
   userProfile: 'agent' | 'vch' = 'agent';
   digitalSpaceData: any = null;
+  collaboratorDashboardData: CollaboratorDashboardData | null = null;
   isLoading: boolean = true;
+  isLoadingCollaboratorDashboard: boolean = false;
+  collaboratorDashboardError: string | null = null;
   private timeSubscription?: Subscription;
   private applicationsSubscription?: Subscription;
   
@@ -118,13 +124,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private routeReuseStrategy: RouteReuseStrategy,
     private title: Title,
     private storageService: StorageService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private getCollaboratorDashboardUseCase: GetCollaboratorDashboardUseCase
   ) {}
 
   async ngOnInit(): Promise<void> {
     this.title.setTitle('Mon espace - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.')
     await this.loadUserInfo();
     this.loadApplications();
+    this.loadCollaboratorDashboard();
     this.generateFakeNotifications();
     this.passwordValidTo = format(
       new Date(new Date().getTime() + 90 * 24 * 60 * 60 * 1000), 
@@ -208,6 +216,26 @@ export class DashboardComponent implements OnInit, OnDestroy {
             this.cdr.detectChanges();
           }
         );
+      }
+    });
+  }
+
+  loadCollaboratorDashboard(): void {
+    this.isLoadingCollaboratorDashboard = true;
+    this.collaboratorDashboardError = null;
+    
+    this.getCollaboratorDashboardUseCase.execute().subscribe({
+      next: (response) => {
+        this.collaboratorDashboardData = response.data;
+        this.isLoadingCollaboratorDashboard = false;
+        this.collaboratorDashboardError = null;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement du dashboard collaborateur:', error);
+        this.isLoadingCollaboratorDashboard = false;
+        this.collaboratorDashboardError = 'Erreur lors du chargement du tableau de bord';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -337,5 +365,50 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   getStatusColor(status: string): string {
     return this.digitalSpaceData?.campaign_status?.[status]?.color || 'gray';
+  }
+
+  // Helper methods for collaborator dashboard
+  getMyEiaStatus(): string {
+    if (!this.collaboratorDashboardData?.myEia) return 'Non initialisé';
+    
+    const { completed, accepted, validated, approved } = this.collaboratorDashboardData.myEia;
+    
+    if (approved) return 'Approuvé';
+    if (validated) return 'Validé';
+    if (accepted) return 'Accepté';
+    if (completed) return 'Terminé';
+    
+    return 'En cours';
+  }
+
+  getMyEiaStatusColor(): string {
+    if (!this.collaboratorDashboardData?.myEia) return 'gray';
+    
+    const { completed, accepted, validated, approved } = this.collaboratorDashboardData.myEia;
+    
+    if (approved) return 'green';
+    if (validated) return 'blue';
+    if (accepted) return 'orange';
+    if (completed) return 'yellow';
+    
+    return 'gray';
+  }
+
+  getCampaignName(): string {
+    return this.collaboratorDashboardData?.campaign?.name || 'Campagne non définie';
+  }
+
+  getCampaignStatus(): string {
+    return this.collaboratorDashboardData?.campaign?.status || 'inconnu';
+  }
+
+  getCampaignPeriod(): string {
+    if (!this.collaboratorDashboardData?.campaign) return '';
+    
+    const { startDate, endDate } = this.collaboratorDashboardData.campaign;
+    if (startDate && endDate) {
+      return `${startDate} - ${endDate}`;
+    }
+    return '';
   }
 }

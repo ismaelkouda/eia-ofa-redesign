@@ -34,6 +34,160 @@
       </div>
     </div>
 
+    <!-- Collaborator Dashboard Section -->
+    <div class="collaborator-dashboard-section" *ngIf="!isLoading && userProfile === 'agent'">
+      <!-- Loading state for collaborator dashboard -->
+      <div class="loading-container" *ngIf="isLoadingCollaboratorDashboard">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <p class="loading-text">Chargement du tableau de bord...</p>
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div class="error-message" *ngIf="collaboratorDashboardError">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>{{ collaboratorDashboardError }}</span>
+        <button class="retry-btn" (click)="loadCollaboratorDashboard()">
+          <i class="fas fa-redo"></i>
+          Réessayer
+        </button>
+      </div>
+
+      <!-- Dashboard content -->
+      <div *ngIf="!isLoadingCollaboratorDashboard && collaboratorDashboardData && !collaboratorDashboardError">
+      <div class="dashboard-header-section">
+        <h2 class="section-title">Mon Tableau de Bord</h2>
+        <div class="header-actions">
+          <div class="campaign-info">
+            <span class="campaign-name">{{ getCampaignName() }}</span>
+            <span class="campaign-period">{{ getCampaignPeriod() }}</span>
+          </div>
+          <button class="refresh-btn" (click)="loadCollaboratorDashboard()" [disabled]="isLoadingCollaboratorDashboard" title="Actualiser les données">
+            <i class="fas fa-sync-alt" [class.fa-spin]="isLoadingCollaboratorDashboard"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-stats-grid">
+        <!-- My EIA Status -->
+        <div class="stat-card my-eia-status" [class]="'status-' + getMyEiaStatusColor()">
+          <div class="stat-icon">
+            <i class="fas fa-user-check"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ getMyEiaStatus() }}</div>
+            <div class="stat-label">Mon EIA</div>
+          </div>
+        </div>
+
+        <!-- Total Agents -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.total || 0 }}</div>
+            <div class="stat-label">Total Agents</div>
+          </div>
+        </div>
+
+        <!-- N1 Agents -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-user-tie"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.totalN1 || 0 }}</div>
+            <div class="stat-label">Agents N-1</div>
+          </div>
+        </div>
+
+        <!-- N2 Agents -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-user-friends"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.totalN2 || 0 }}</div>
+            <div class="stat-label">Agents N-2</div>
+          </div>
+        </div>
+
+        <!-- Initialized -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-play-circle"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.totalInitialized || 0 }}</div>
+            <div class="stat-label">Initialisées</div>
+            <div class="stat-percentage">{{ collaboratorDashboardData?.totalInitializedPercent || 0 }}%</div>
+          </div>
+        </div>
+
+        <!-- Planned -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.totalPlanned || 0 }}</div>
+            <div class="stat-label">Planifiées</div>
+            <div class="stat-percentage">{{ collaboratorDashboardData?.totalPlannedPercent || 0 }}%</div>
+          </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-clipboard-check"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.totalCompleted || 0 }}</div>
+            <div class="stat-label">Terminées</div>
+            <div class="stat-percentage">{{ collaboratorDashboardData?.totalCompletedPercent || 0 }}%</div>
+          </div>
+        </div>
+
+        <!-- Accepted -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-thumbs-up"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.totalAccepted || 0 }}</div>
+            <div class="stat-label">Acceptées</div>
+            <div class="stat-percentage">{{ collaboratorDashboardData?.totalAcceptedPercent || 0 }}%</div>
+          </div>
+        </div>
+
+        <!-- Validated -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.totalValidated || 0 }}</div>
+            <div class="stat-label">Validées</div>
+            <div class="stat-percentage">{{ collaboratorDashboardData?.totalValidatedPercent || 0 }}%</div>
+          </div>
+        </div>
+
+        <!-- Approved -->
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-award"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ collaboratorDashboardData?.totalApproved || 0 }}</div>
+            <div class="stat-label">Approuvées</div>
+            <div class="stat-percentage">{{ collaboratorDashboardData?.totalApprovedPercent || 0 }}%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- App categories -->
     <div class="app-categories" *ngIf="!isLoading">
       <!-- Exercice Category - Visible uniquement pour les agents -->
