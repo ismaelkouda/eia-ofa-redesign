@@ -61,8 +61,23 @@ export class HeaderComponent {
     this.navmenu.item.subscribe((menuItems: Menu[]) =>
       this.item = menuItems
     );
+    
+    // Charger les modules avec un timeout de sécurité
+    this.loadModules();
+  }
+
+  private loadModules(): void {
+    // Timeout plus court pour un affichage plus rapide
+    const safetyTimeout = setTimeout(() => {
+      if (this.isLoadingModules) {
+        console.warn('Header: Timeout de sécurité - arrêt du loading des modules');
+        this.isLoadingModules = false;
+      }
+    }, 2000); // 2 secondes de timeout
+
     this.applicationService.getApplicationsForProfile(this.userProfile).subscribe({
       next: (apps) => {
+        clearTimeout(safetyTimeout); // Annuler le timeout si le chargement réussit
         this.moduleList = apps;
         
         // Détecter le module depuis l'URL actuelle
@@ -107,10 +122,19 @@ export class HeaderComponent {
         this.isLoadingModules = false;
       },
       error: (error) => {
+        clearTimeout(safetyTimeout); // Annuler le timeout en cas d'erreur
         console.error('Header: Erreur lors du chargement des modules:', error);
         this.isLoadingModules = false;
       }
     });
+
+    // Timeout de fallback pour s'assurer que le dropdown s'affiche
+    setTimeout(() => {
+      if (this.isLoadingModules && this.moduleList.length > 0) {
+        console.log('Header: Fallback - affichage du dropdown avec les modules disponibles');
+        this.isLoadingModules = false;
+      }
+    }, 1000); // 1 seconde de fallback
   }
 
   openMenu() {

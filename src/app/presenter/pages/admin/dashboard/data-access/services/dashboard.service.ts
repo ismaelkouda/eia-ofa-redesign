@@ -41,13 +41,22 @@ export class ApplicationService {
       return;
     }
     
+    // Timeout de sécurité pour éviter les blocages
+    const timeout = setTimeout(() => {
+      console.warn('ApplicationService: Timeout lors du chargement de l\'espace digital, utilisation des données par défaut');
+      this.initializeDefaultApplications();
+    }, 5000); // 5 secondes de timeout
+    
     this.getDigitalSpaceUseCase.execute().subscribe({
       next: (response: DigitalSpaceResponse) => {
+        clearTimeout(timeout);
         this.digitalSpaceData = response.data;
         // Convertir les modules de l'API en format Application
         this.applications = this.extractModulesFromResponse(response.data);
+        console.log('ApplicationService: Modules chargés avec succès:', this.applications.length);
       },
       error: (error) => {
+        clearTimeout(timeout);
         console.error('Erreur lors du chargement de l\'espace digital:', error);
         // En cas d'erreur, utiliser les données par défaut
         this.initializeDefaultApplications();
@@ -98,16 +107,64 @@ export class ApplicationService {
         profiles: ['agent'],
         visible: true,
         active: true
+      },
+      {
+        id: 'eia-mi-parcours',
+        name: 'EIA Mi-Parcours',
+        icon: 'assets/icons/eia-mi-parcours.svg',
+        description: 'Évaluation Intermédiaire Annuelle à mi-parcours',
+        category: 'Exercice en cours',
+        profiles: ['agent'],
+        visible: true,
+        active: true
+      },
+      {
+        id: 'eia-annuelle',
+        name: 'EIA Annuelle',
+        icon: 'assets/icons/eia-annuelle.svg',
+        description: 'Évaluation Intermédiaire Annuelle finale',
+        category: 'Exercice en cours',
+        profiles: ['agent'],
+        visible: true,
+        active: true
+      },
+      {
+        id: 'mes-eia',
+        name: 'Mes EIA',
+        icon: 'assets/icons/mes-eia.svg',
+        description: 'Historique des évaluations EIA',
+        category: 'Historiques',
+        profiles: ['agent'],
+        visible: true,
+        active: true
       }
     ];
+    console.log('ApplicationService: Applications par défaut initialisées:', this.applications.length);
   }
   
   // Récupérer toutes les applications pour un profil spécifique
   getApplicationsForProfile(profile: UserProfile): Observable<Application[]> {
-    const filteredApps = this.applications.filter(app => 
-      app.profiles.includes(profile) && (app.visible !== false)
-    );
-    return of(filteredApps);
+    // S'assurer que les données sont chargées avant de filtrer
+    if (this.applications.length === 0) {
+      this.loadDigitalSpaceData();
+    }
+    
+    // Retourner un observable qui attend que les données soient chargées
+    return new Observable(observer => {
+      const checkData = () => {
+        if (this.applications.length > 0) {
+          const filteredApps = this.applications.filter(app => 
+            app.profiles.includes(profile) && (app.visible !== false)
+          );
+          observer.next(filteredApps);
+          observer.complete();
+        } else {
+          // Attendre un peu plus longtemps avant de réessayer
+          setTimeout(checkData, 200);
+        }
+      };
+      checkData();
+    });
   }
 
   // Récupérer les applications groupées par catégorie
