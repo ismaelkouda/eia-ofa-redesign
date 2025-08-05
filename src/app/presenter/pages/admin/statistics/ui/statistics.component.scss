@@ -5,8 +5,91 @@
 .dashboard-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 30px;
+}
+
+.header-left {
+  flex: 1;
+}
+
+.title-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.campaign-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.campaign-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 14px;
+  color: #374151;
+
+  i {
+    color: #3b82f6;
+    font-size: 16px;
+  }
+
+  .campaign-name {
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  .campaign-period {
+    color: #6b7280;
+    font-size: 13px;
+  }
+}
+
+.campaign-status {
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-started {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .status-completed {
+    background-color: #dcfce7;
+    color: #15803d;
+  }
+
+  .status-pending {
+    background-color: #fef3c7;
+    color: #d97706;
+  }
+
+  .status-cancelled {
+    background-color: #fee2e2;
+    color: #dc2626;
+  }
+
+  .status-draft {
+    background-color: #f3f4f6;
+    color: #6b7280;
+  }
 }
 
 .dashboard-title {
@@ -95,9 +178,38 @@
   }
 }
 
+.statistics-section {
+  margin-bottom: 40px;
+  position: relative;
+  background: #f8fafc;
+  border-radius: 20px;
+  padding: 30px 20px 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.section-badge {
+  position: absolute;
+  top: -15px;
+  left: 30px;
+  background: #ffffff;
+  color: #374151;
+  border-radius: 25px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid #e2e8f0;
+}
+
 .statistics-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
 }
 
@@ -105,17 +217,18 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s ease;
-  min-height: 120px;
-  color: #fff;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  min-height: 140px;
   cursor: pointer;
+  color: #ffffff;
+  position: relative;
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   }
 }
 
@@ -141,16 +254,62 @@
 }
 
 .stat-value {
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 32px;
+  font-weight: 700;
   line-height: 1;
+  margin-bottom: 8px;
 }
 
 .stat-icon {
-  font-size: 28px;
-  opacity: 0.9;
+  font-size: 24px;
+  opacity: 0.8;
 }
 
+
+
+// Couleurs douces et professionnelles
+.card-dark-blue {
+  background-color: #3b82f6;
+}
+
+.card-dark-orange {
+  background-color: #f97316;
+}
+
+.card-dark-gray {
+  background-color: #6b7280;
+}
+
+.card-dark-purple {
+  background-color: #8b5cf6;
+}
+
+.card-dark-green {
+  background-color: #10b981;
+}
+
+.card-dark-teal {
+  background-color: #14b8a6;
+}
+
+.card-dark-indigo {
+  background-color: #6366f1;
+}
+
+.card-dark-cyan {
+  background-color: #06b6d4;
+}
+
+// Couleurs pour les statuts EIA
+.card-success-dark {
+  background-color: #10b981;
+}
+
+.card-warning-dark {
+  background-color: #ef4444;
+}
+
+// Anciennes couleurs conservées pour compatibilité
 .card-white {
   background-color: #ffffff;
   color: #1a202c;
@@ -178,6 +337,11 @@
 
 .card-dark {
   background-color: #1e293b;
+  color: #ffffff;
+}
+
+.card-red {
+  background-color: #dc2626;
   color: #ffffff;
 }
 

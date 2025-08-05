@@ -1,6 +1,22 @@
 <div class="dashboard-container">
   <div class="dashboard-header">
-    <h1 class="dashboard-title">Vue générale Plateforme HRValue</h1>
+         <div class="header-left">
+       <div class="title-section">
+         <h1 class="dashboard-title">Vue générale Plateforme HRValue</h1>
+         <div *ngIf="collaboratorDashboardData?.campaign" class="campaign-info">
+           <div class="campaign-badge">
+             <i class="fa fa-calendar-alt"></i>
+             <span class="campaign-name">{{ collaboratorDashboardData?.campaign?.name }}</span>
+             <span class="campaign-period">({{ collaboratorDashboardData?.campaign?.startDate | date: 'dd/MM/yyyy' }} - {{ collaboratorDashboardData?.campaign?.endDate | date: 'dd/MM/yyyy' }})</span>
+           </div>
+           <div class="campaign-status">
+             <span class="status-badge status-{{ collaboratorDashboardData?.campaign?.status }}">
+               {{ getCampaignStatusLabel(collaboratorDashboardData?.campaign?.status || '') }}
+             </span>
+           </div>
+         </div>
+       </div>
+     </div>
     <div class="header-actions">
       <div class="date-info">Mise à jour du : {{ currentDate | date: 'yyyy-MM-dd HH:mm' }}</div>
       <button class="refresh-btn" (click)="refreshData()" [disabled]="isLoading">
@@ -19,30 +35,163 @@
     <p>Chargement des statistiques...</p>
   </div>
 
-  <div class="statistics-grid" *ngIf="!isLoading && statistics">
-    <ng-container *ngFor="let key of objectKeys(statistics)">
-      <div class="stat-card card-{{ statistics[key].color }}">
-        <div class="card-content">
-          <div class="stat-header">
-            <div class="stat-value">
-              <ng-container *ngIf="key === 'campaign'; else countBlock">
-                <u>{{ statistics[key].name || '—' }}</u>
-              </ng-container>
-              <ng-template #countBlock>
-                {{
-                  statistics[key].isPercentage ? statistics[key].count + '%' : statistics[key].count
-                }}
-              </ng-template>
+  <div *ngIf="!isLoading && !error">
+    <!-- Bloc 1: Infos Campagne -->
+    <div class="statistics-section">
+      <div class="section-badge">Infos Campagne</div>
+      <div class="statistics-grid">
+        <div class="stat-card card-{{ statistics['totalAgents']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">{{ statistics['totalAgents']?.count || 0 }}</div>
+              <i class="stat-icon fa fa-{{ statistics['totalAgents']?.icon }}"></i>
             </div>
-
-            <i class="stat-icon fa fa-{{ statistics[key].icon }}"></i>
+            <div class="stat-label">{{ statistics['totalAgents']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['totalAgents']?.subtitle }}</div>
           </div>
-          <div class="stat-label">{{ statistics[key].label }}</div>
-          <div *ngIf="statistics[key].subtitle" class="stat-subtitle">
-            {{ statistics[key].subtitle }}
+        </div>
+
+        <div class="stat-card card-{{ statistics['totalN1']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">{{ statistics['totalN1']?.count || 0 }}</div>
+              <i class="stat-icon fa fa-{{ statistics['totalN1']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['totalN1']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['totalN1']?.subtitle }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-{{ statistics['totalN2']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">{{ statistics['totalN2']?.count || 0 }}</div>
+              <i class="stat-icon fa fa-{{ statistics['totalN2']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['totalN2']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['totalN2']?.subtitle }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-{{ statistics['tauxEntite']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">{{ statistics['tauxEntite']?.count || 0 }}%</div>
+              <i class="stat-icon fa fa-{{ statistics['tauxEntite']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['tauxEntite']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['tauxEntite']?.subtitle }}</div>
           </div>
         </div>
       </div>
-    </ng-container>
+    </div>
+
+    <!-- Bloc 2: Mes tâches -->
+    <div class="statistics-section">
+      <div class="section-badge">Mes Tâches</div>
+      <div class="statistics-grid">
+        <div class="stat-card card-{{ statistics['planifiees']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">{{ statistics['planifiees']?.count || 0 }}</div>
+              <i class="stat-icon fa fa-{{ statistics['planifiees']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['planifiees']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['planifiees']?.subtitle }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-{{ statistics['executees']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">{{ statistics['executees']?.count || 0 }}</div>
+              <i class="stat-icon fa fa-{{ statistics['executees']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['executees']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['executees']?.subtitle }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-{{ statistics['validees']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">{{ statistics['validees']?.count || 0 }}</div>
+              <i class="stat-icon fa fa-{{ statistics['validees']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['validees']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['validees']?.subtitle }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-{{ statistics['tauxExecutees']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">{{ statistics['tauxExecutees']?.count || 0 }}%</div>
+              <i class="stat-icon fa fa-{{ statistics['tauxExecutees']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['tauxExecutees']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['tauxExecutees']?.subtitle }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloc 3: Mon EIA -->
+    <div class="statistics-section">
+      <div class="section-badge">Mon EIA</div>
+      <div class="statistics-grid">
+        <div class="stat-card card-{{ statistics['executionEia']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">
+                <i class="fa fa-{{ statistics['executionEia']?.icon }}"></i>
+              </div>
+              <i class="stat-icon fa fa-{{ statistics['executionEia']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['executionEia']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['executionEia']?.subtitle }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-{{ statistics['acceptationEia']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">
+                <i class="fa fa-{{ statistics['acceptationEia']?.icon }}"></i>
+              </div>
+              <i class="stat-icon fa fa-{{ statistics['acceptationEia']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['acceptationEia']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['acceptationEia']?.subtitle }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-{{ statistics['validationEia']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">
+                <i class="fa fa-{{ statistics['validationEia']?.icon }}"></i>
+              </div>
+              <i class="stat-icon fa fa-{{ statistics['validationEia']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['validationEia']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['validationEia']?.subtitle }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-{{ statistics['approbationEia']?.color }}">
+          <div class="card-content">
+            <div class="stat-header">
+              <div class="stat-value">
+                <i class="fa fa-{{ statistics['approbationEia']?.icon }}"></i>
+              </div>
+              <i class="stat-icon fa fa-{{ statistics['approbationEia']?.icon }}"></i>
+            </div>
+            <div class="stat-label">{{ statistics['approbationEia']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['approbationEia']?.subtitle }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
