@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.155](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.154...dev.0.0.155) (2025-08-05)
+
+
+### Features
+
+* integrate collaborator dashboard API endpoint ([8546349](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8546349a9f8839213d42081a88d7caeda07dfbeb))
+
 ### [0.0.154](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.153...dev.0.0.154) (2025-08-04)
 
 
