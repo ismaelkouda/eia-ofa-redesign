@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.156](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.155...dev.0.0.156) (2025-08-05)
+
+
+### Features
+
+* integrate collaborator dashboard API and add campaign display ([a5437cc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a5437cc378608277f5e09f345f08ac754f86caaf))
+
+
+### Bug Fixes
+
+* resolve header dropdown visibility issue and improve module loading ([dbd0c80](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/dbd0c805d2754a1e4c8e3c0b3a3c67a38285f65b))
+
 ### [0.0.155](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.154...dev.0.0.155) (2025-08-05)
 
 
