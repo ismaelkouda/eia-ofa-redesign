@@ -357,6 +357,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
             // Charger les données de compétences, formations et carrière après avoir reçu l'évaluation
             this.loadCompetencesData();
             this.loadFormationsData();
+            this.loadAutresFormationsData();
             this.loadCareerData();
           },
           error: (error: any) => {
@@ -442,6 +443,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
                 // Charger les données de compétences, formations et carrière
                 this.loadCompetencesData();
                 this.loadFormationsData();
+                this.loadAutresFormationsData();
                 this.loadCareerData();
               },
               error: (error: any) => {
@@ -493,6 +495,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
             // Charger les données de compétences, formations et carrière
             this.loadCompetencesData();
             this.loadFormationsData();
+            this.loadAutresFormationsData();
             this.loadCareerData();
           },
           error: (error: any) => {
@@ -3128,21 +3131,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
           if (response && response.data && response.data.data) {
             // Utiliser la structure correcte de l'API: response.data.data
             const apiData = response.data.data;
-            this.autresFormationsData = apiData.map((item: any, index: number) => ({
-              index: index + 1,
-              dateDemande: this.formatDate(item.demandDate) || '',
-              refDemande: item.code || '',
-              code: item.code || '',
-              intitule: item.trainingTitle || item.skillTitle || '',
-              duree: item.desiredDuration ? `${item.desiredDuration} jours` : '',
-              periode: item.demandDate ? this.formatDate(item.demandDate) : '',
-              lieu: item.trainingType || '',
-              status: item.status || '',
-              priority: item.priority || '',
-              budget: item.budget || '',
-              demander: item.demander?.fullName || '',
-              beneficiary: item.beneficiary?.fullName || ''
-            }));
+            console.log('MyEiaComponent: Données brutes de l\'API:', apiData);
+            
+            // Passer les données brutes au composant enfant qui fera son propre mapping
+            this.autresFormationsData = apiData;
           } else {
             this.autresFormationsData = [];
           }

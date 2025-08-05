@@ -12,6 +12,7 @@ export interface TrainingRequestData {
   hideCompetenciesField?: boolean;
   eiaNumber?: string; // Ajout du numéro EIA
   typeSheet?: string; // Ajout du typeSheet
+  isCompetenceFormation?: boolean; // Nouvelle propriété pour différencier les types de formation
 }
 
 @Injectable({
@@ -57,13 +58,15 @@ export class TrainingRequestModalService {
   }
 
   // Méthodes utilitaires pour différents cas d'usage
-  openCreateModal(requester: any, beneficiary: any, eiaNumber?: string): Observable<any> {
+  openCreateModal(requester: any, beneficiary: any, eiaNumber?: string, typeSheet?: string, isCompetenceFormation?: boolean): Observable<any> {
     return this.openTrainingRequestModal({
       mode: 'create',
       requester,
       beneficiary,
       eiaNumber: eiaNumber || '',
-      hideCompetenciesField: false // Afficher la section des compétences pour les nouvelles demandes
+      typeSheet: typeSheet || 'normal',
+      hideCompetenciesField: false, // Afficher la section des compétences pour les nouvelles demandes
+      isCompetenceFormation: isCompetenceFormation || false
     });
   }
 
@@ -91,7 +94,8 @@ export class TrainingRequestModalService {
       trainingRequest: trainingData,
       hideCompetenciesField: true,
       eiaNumber: trainingData.eiaNumber || '',
-      typeSheet: trainingData.typeSheet || trainingData.demandType || 'normal'
+      typeSheet: trainingData.typeSheet || trainingData.demandType || 'normal',
+      isCompetenceFormation: trainingData.trainingType === 'poste' || trainingData.demandType === 'poste'
     });
   }
 
@@ -127,9 +131,10 @@ export class TrainingRequestModalService {
       requester,
       beneficiary,
       trainingRequest: trainingData,
-      hideCompetenciesField: true,
+      hideCompetenciesField: false, // Afficher les compétences en mode initiate
       eiaNumber: trainingData.eiaNumber || '',
-      typeSheet: trainingData.typeSheet || trainingData.demandType || 'normal'
+      typeSheet: trainingData.typeSheet || trainingData.demandType || 'normal',
+      isCompetenceFormation: trainingData.trainingType === 'poste' || trainingData.demandType === 'poste'
     };
     
     return this.openTrainingRequestModal(modalConfig);

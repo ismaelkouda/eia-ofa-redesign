@@ -265,12 +265,25 @@ export class EiaFormationsCompetencesComponent {
         
         this.trainingRequestModalService.openInitiateModal(modalData).subscribe({
           next: (result) => {
-            if (result) {
+            console.log('Modal fermé avec résultat:', result);
+            
+            // Rafraîchir le tableau dans tous les cas où le modal se ferme normalement
+            if (result && result.success && result.action === 'initiated') {
+              // Initiation réussie - rafraîchir et afficher un message de succès
+              this.notificationService.success('Formation initiée avec succès');
+              this.refreshRequested.emit();
+            } else if (result && result.action === 'cancelled') {
+              // Annulation - rafraîchir quand même pour s'assurer que les données sont à jour
+              console.log('Modal annulé par l\'utilisateur');
+              this.refreshRequested.emit();
+            } else {
+              // Autres cas - rafraîchir par précaution
               this.refreshRequested.emit();
             }
           },
           error: (error) => {
             console.error('Erreur lors de l\'ouverture du modal:', error);
+            this.notificationService.error('Erreur lors de l\'ouverture du modal d\'initiation');
           }
         });
       },

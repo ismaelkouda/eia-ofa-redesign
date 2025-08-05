@@ -434,10 +434,63 @@ input.form-control {
   color: #000 !important;
 }
 
+// Styles globaux pour enlever le focus bleu sur tous les inputs
+input:focus,
+textarea:focus,
+select:focus,
+.form-control:focus,
+.form-select:focus,
+.p-dropdown:focus,
+.p-inputtext:focus,
+.p-password:focus,
+.p-calendar:focus,
+.p-multiselect:focus,
+.p-autocomplete:focus,
+.p-inputnumber:focus,
+.p-inputmask:focus,
+.p-chips:focus,
+.p-cascadeselect:focus,
+.p-listbox:focus,
+.p-spinner:focus,
+.p-rating:focus,
+.p-slider:focus,
+.p-togglebutton:focus,
+.p-selectbutton:focus,
+.p-knob:focus,
+.p-colorpicker:focus,
+.p-editor:focus,
+.p-inputtextarea:focus {
+  outline: none !important;
+  border-color: #6c757d !important;
+  box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.15) !important;
+  transition: all 0.2s ease;
+}
+
+// Style spécifique pour les inputs de formulaire
 input.form-control:focus,
 input.form-control:active {
-  border-color: #000 !important;
-  box-shadow: none !important;
+  border-color: #6c757d !important;
+  box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.15) !important;
+}
+
+// Style pour les dropdowns PrimeNG
+:host ::ng-deep .p-dropdown.p-focus {
+  border-color: #6c757d !important;
+  box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.15) !important;
+}
+
+// Style pour les inputs PrimeNG
+:host ::ng-deep .p-inputtext:focus {
+  border-color: #6c757d !important;
+  box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.15) !important;
+}
+
+// Style pour les boutons focus
+button:focus,
+.btn:focus,
+.p-button:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.15) !important;
 }
 
 /***** Modal Customization *****/

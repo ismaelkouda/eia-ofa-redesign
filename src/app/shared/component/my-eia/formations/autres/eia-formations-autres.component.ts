@@ -1,18 +1,8 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
-import { TableComponent } from '@presenter/components/table/table.component';
-import { ColumnDefinition } from '@core/interfaces/table';
-import { Pagination } from '@core/interfaces/pagination';
 import { TrainingRequestModalService } from '@presenter/components/modals/training-request/training-request-modal.service';
 import { NotificationService } from '@core/services/notification.service';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import Swal from 'sweetalert2';
-
-interface LocalActionButton {
-  label: string;
-  icon: string;
-  styleClass: string;
-  callback: (row: any) => void;
-}
 
 @Component({
   selector: 'app-eia-formations-autres',
@@ -40,68 +30,133 @@ interface LocalActionButton {
       </div>
     </div>
 
-    @if (isLoading) {
-      <div class="skeleton-loader">
-        <table class="formations-table">
-          <thead>
-            <tr>
-              <th>Date Demande</th>
-              <th>Ref. Demande</th>
-              <th>Intitulé Formation</th>
-              <th>Durée</th>
-              <th>Type</th>
-              <th>Statut</th>
-              <th>Priorité</th>
-              <th>Budget</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of [1,2,3,4,5]; track item) {
-              <tr>
-                <td><div class="skeleton-item skeleton-date"></div></td>
-                <td><div class="skeleton-item skeleton-ref"></div></td>
-                <td><div class="skeleton-item skeleton-text"></div></td>
-                <td><div class="skeleton-item skeleton-duration"></div></td>
-                <td><div class="skeleton-item skeleton-type"></div></td>
-                <td><div class="skeleton-item skeleton-status"></div></td>
-                <td><div class="skeleton-item skeleton-priority"></div></td>
-                <td><div class="skeleton-item skeleton-budget"></div></td>
-                <td><div class="skeleton-item skeleton-actions"></div></td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+         @if (isLoading) {
+       <div class="skeleton-loader">
+         <table class="formations-table">
+           <thead>
+             <tr>
+               <th>Date Demande</th>
+               <th>Ref. Demande</th>
+               <th>Code</th>
+               <th>Intitulé Formation</th>
+               <th>Durée (jours)</th>
+               <th>Période</th>
+               <th>Lieu Formation</th>
+               <th>Actions</th>
+             </tr>
+           </thead>
+           <tbody>
+             @for (item of [1,2,3,4,5]; track item) {
+               <tr>
+                 <td><div class="skeleton-item skeleton-date"></div></td>
+                 <td><div class="skeleton-item skeleton-ref"></div></td>
+                 <td><div class="skeleton-item skeleton-code"></div></td>
+                 <td><div class="skeleton-item skeleton-text"></div></td>
+                 <td><div class="skeleton-item skeleton-duration"></div></td>
+                 <td><div class="skeleton-item skeleton-period"></div></td>
+                 <td><div class="skeleton-item skeleton-location"></div></td>
+                 <td><div class="skeleton-item skeleton-actions"></div></td>
+               </tr>
+             }
+           </tbody>
+         </table>
+       </div>
     } @else if (autresFormationsData.length === 0) {
       <div class="no-data-message">
         <p>Aucune demande de formation à afficher.</p>
         <div class="subtitle">Cliquez sur "Ajouter formation" pour créer une nouvelle demande</div>
       </div>
-    } @else {
-      <app-table
-        [columns]="columns"
-        [data]="autresFormationsData"
-        [totalRecords]="autresFormationsData.length"
-        [filterTerm]="searchTerm"
-        [paginationItems]="pagination"
-        (currentPageChange)="onCurrentPageChanged($event)"
-        [globalFilterFields]="globalFilterFields"
-        [pagination]="true"
-        [hidePlannedLegend]="true"
-        [actionButtons]="actionButtons">
-      </app-table>
-    }
+         } @else {
+       <!-- Notre propre tableau simple -->
+       <div class="custom-table-container">
+         <table class="custom-table">
+           <thead>
+             <tr>
+               <th>#</th>
+               <th>Date Demande</th>
+               <th>Ref. Demande</th>
+               <th>Code</th>
+               <th>Intitulé Formation</th>
+               <th>Durée (jours)</th>
+               <th>Période</th>
+               <th>Lieu Formation</th>
+               <th>Actions</th>
+             </tr>
+           </thead>
+           <tbody>
+             @for (item of paginatedData; track item.index) {
+               <tr>
+                 <td>{{ item.index }}</td>
+                 <td>{{ item.dateDemande }}</td>
+                 <td>{{ item.refDemande }}</td>
+                 <td>{{ item.code }}</td>
+                 <td>{{ item.intitule }}</td>
+                 <td>{{ item.duree }}</td>
+                 <td>{{ item.periode }}</td>
+                 <td>{{ item.lieu }}</td>
+                 <td>
+                   <div class="action-buttons">
+                     <button 
+                       class="btn btn-sm btn-info me-1" 
+                       (click)="viewFormation(item)"
+                       title="Visualiser la formation">
+                       <i class="pi pi-eye"></i> Visualiser
+                     </button>
+                     
+                     <button 
+                       class="btn btn-sm btn-danger" 
+                       (click)="deleteFormation(item)"
+                       title="Supprimer la formation">
+                       <i class="pi pi-trash"></i> Supprimer
+                     </button>
+                   </div>
+                 </td>
+               </tr>
+             }
+           </tbody>
+         </table>
+
+         <!-- Pagination simple -->
+         @if (totalPages > 1) {
+           <div class="pagination-container">
+             <button 
+               class="btn btn-outline-primary me-2" 
+               [disabled]="currentPage === 1"
+               (click)="changePage(currentPage - 1)">
+               <i class="pi pi-chevron-left"></i> Précédent
+             </button>
+             
+             <span class="page-info">
+               Page {{ currentPage }} sur {{ totalPages }}
+             </span>
+             
+             <button 
+               class="btn btn-outline-primary ms-2" 
+               [disabled]="currentPage === totalPages"
+               (click)="changePage(currentPage + 1)">
+               Suivant <i class="pi pi-chevron-right"></i>
+             </button>
+           </div>
+         }
+       </div>
+     }
   `,
-  styleUrls: ['./eia-formations-autres.component.scss'],
-  standalone: true,
-  imports: [TableComponent]
+     styleUrls: ['./eia-formations-autres.component.scss'],
+   standalone: true,
+   imports: []
 })
 export class EiaFormationsAutresComponent implements OnInit {
   @Input() eiaNumber: string = '';
   @Input() typeSheet: string = 'normal';
   @Input() isViewOnly: boolean = false;
-  @Input() autresFormationsData: any[] = [];
+  @Input() set autresFormationsData(value: any[]) {
+    console.log('autresFormationsData changed:', value);
+    this._autresFormationsData = value;
+  }
+  get autresFormationsData(): any[] {
+    return this._autresFormationsData;
+  }
+  private _autresFormationsData: any[] = [];
   @Input() isLoading: boolean = false;
   @Input() isSimulated: boolean = false;
   @Input() isSubmitted: boolean = false;
@@ -115,44 +170,9 @@ export class EiaFormationsAutresComponent implements OnInit {
   @Output() recoverDataRequested = new EventEmitter<void>();
   @Output() openRecoverModalRequested = new EventEmitter<void>();
   
-  searchTerm = '';
-  globalFilterFields = ['dateDemande', 'refDemande', 'intitule', 'duree', 'lieu', 'status', 'priority', 'budget'];
-  
-  // Configuration du tableau
-  columns: ColumnDefinition[] = [
-    { field: 'dateDemande', header: 'DATE DEMANDE' },
-    { field: 'refDemande', header: 'REF. DEMANDE' },
-    { field: 'intitule', header: 'INTITULE FORMATION' },
-    { field: 'duree', header: 'DUREE' },
-    { field: 'lieu', header: 'TYPE' },
-    { field: 'status', header: 'STATUT' },
-    { field: 'priority', header: 'PRIORITE' },
-    { field: 'budget', header: 'BUDGET' },
-    { field: 'actions', header: 'ACTIONS' }
-  ];
-  
-  actionButtons: LocalActionButton[] = [
-    {
-      label: 'Visualiser',
-      icon: 'pi pi-eye',
-      styleClass: 'btn-info',
-      callback: (row: any) => this.viewFormation(row)
-    },
-    {
-      label: 'Supprimer',
-      icon: 'pi pi-trash',
-      styleClass: 'btn-danger',
-      callback: (row: any) => this.deleteFormation(row)
-    }
-  ];
-  
-  pagination: Pagination = {
-    count: 10,
-    currentPage: 1,
-    lastPage: 0,
-    perPage: 0,
-    total: 0,
-  };
+        // Pagination
+   currentPage = 1;
+   itemsPerPage = 10;
 
   constructor(
     private trainingRequestModalService: TrainingRequestModalService,
@@ -160,13 +180,45 @@ export class EiaFormationsAutresComponent implements OnInit {
     private apiVariations: ApiVariationsUseCases
   ) {}
 
-  ngOnInit() {
+    ngOnInit() {
+      console.log('ngOnInit - autresFormationsData:', this.autresFormationsData);
+    }
+
+   // Getter pour les données paginées
+     get paginatedData() {
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    const endIndex = startIndex + this.itemsPerPage;
+    const paginatedItems = this.autresFormationsData.slice(startIndex, endIndex).map((item, index) => {
+      console.log('paginatedData - item original:', item);
+      const mappedItem = {
+        ...item,
+        index: startIndex + index + 1,
+        dateDemande: item.demandDate || item.createdAt,
+        refDemande: item.code,
+        code: item.code,
+        intitule: item.trainingTitle || item.skillTitle,
+        duree: item.desiredDuration,
+        periode: item.demandDate,
+        lieu: item.trainingType || 'Non spécifié'
+      };
+      return mappedItem;
+    });
+    return paginatedItems;
   }
 
-  onCurrentPageChanged(page: number) {
-    this.pagination.currentPage = page;
-    this.refreshRequested.emit();
-  }
+   // Getter pour le nombre total de pages
+   get totalPages() {
+     return Math.ceil(this.autresFormationsData.length / this.itemsPerPage);
+   }
+
+   // Méthode pour changer de page
+   changePage(page: number) {
+     if (page >= 1 && page <= this.totalPages) {
+       this.currentPage = page;
+     }
+   }
+
+
 
   refreshData() {
     this.refreshRequested.emit();
@@ -225,14 +277,25 @@ export class EiaFormationsAutresComponent implements OnInit {
       componentEiaNumber: this.eiaNumber
     });
 
-    this.trainingRequestModalService.openCreateModal(requester, beneficiary, eiaNumber).subscribe({
+    this.trainingRequestModalService.openCreateModal(requester, beneficiary, eiaNumber, this.typeSheet, false).subscribe({
       next: (result) => {
-        if (result) {
+        console.log('Modal fermé avec résultat:', result);
+        
+        // Vérifier si la sauvegarde a réussi
+        if (result && result.success && result.action === 'saved') {
           this.notificationService.success('Demande de formation créée avec succès');
           this.refreshRequested.emit();
-        }      },
+        } else if (result && result.action === 'cancelled') {
+          console.log('Modal fermé par l\'utilisateur');
+          // Pas de message de succès si l'utilisateur a annulé
+        } else {
+          console.log('Modal fermé sans action spécifique');
+          // Pas de message de succès si pas d'action claire
+        }
+      },
       error: (error) => {
         console.error('Erreur lors de la création:', error);
+        this.notificationService.error('Erreur lors de l\'ouverture du modal de création');
       }
     });
   }
@@ -246,11 +309,26 @@ export class EiaFormationsAutresComponent implements OnInit {
   }
 
   viewFormation(item: any): void {
+    console.log('viewFormation - item reçu:', item);
+    console.log('viewFormation - item.id:', item.id);
+    console.log('viewFormation - item.trainingDemandId:', item.trainingDemandId);
+    
+    // Essayer de récupérer l'ID depuis différents champs possibles
+    const trainingDemandId = item.id || item.trainingDemandId || item.demandId;
+    
+    if (!trainingDemandId) {
+      console.error('Aucun ID trouvé pour la visualisation:', item);
+      this.notificationService.error('Impossible de visualiser : ID manquant');
+      return;
+    }
+    
     const payload = {
       eiaNumber: this.eiaNumber,
-      trainingDemandId: item.id,
+      trainingDemandId: trainingDemandId,
       demandType: this.typeSheet
     };
+
+    console.log('viewFormation - payload:', payload);
 
     this.apiVariations.getTrainingDemandDetails(payload).subscribe({
       next: (response: any) => {        
@@ -269,29 +347,43 @@ export class EiaFormationsAutresComponent implements OnInit {
     });
   }
 
-  deleteFormation(item: any): void {
-    Swal.fire({
-      title: 'Confirmer la suppression',
-      text: `Êtes-vous sûr de vouloir supprimer la demande de formation "${item.intitule}" ?`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Oui, supprimer',
-      cancelButtonText: 'Non, annuler'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.apiVariations.deleteTrainingDemand(item.id).subscribe({
-          next: (response: any) => {
-            this.notificationService.success('Demande de formation supprimée avec succès');
-            this.refreshRequested.emit();
-          },
-          error: (error: any) => {
-            console.error('Erreur lors de la suppression:', error);
-            this.notificationService.error('Erreur lors de la suppression de la demande');
-          }
-        });
-      }
-    });
-  }
+     deleteFormation(item: any): void {
+     console.log('deleteFormation - item reçu:', item);
+     console.log('deleteFormation - item.id:', item.id);
+     console.log('deleteFormation - item.trainingDemandId:', item.trainingDemandId);
+     
+     // Essayer de récupérer l'ID depuis différents champs possibles
+     const trainingDemandId = item.id || item.trainingDemandId || item.demandId;
+     
+     if (!trainingDemandId) {
+       console.error('Aucun ID trouvé pour la suppression:', item);
+       this.notificationService.error('Impossible de supprimer : ID manquant');
+       return;
+     }
+     
+     Swal.fire({
+       title: 'Confirmer la suppression',
+       text: `Êtes-vous sûr de vouloir supprimer la demande de formation "${item.intitule}" ?`,
+       icon: 'warning',
+       showCancelButton: true,
+       confirmButtonColor: '#d33',
+       cancelButtonColor: '#3085d6',
+       confirmButtonText: 'Oui, supprimer',
+       cancelButtonText: 'Non, annuler'
+     }).then((result) => {
+       if (result.isConfirmed) {
+          console.log('deleteFormation - ID utilisé pour suppression:', trainingDemandId);
+          this.apiVariations.deleteTrainingDemand(trainingDemandId).subscribe({
+           next: (response: any) => {
+             this.notificationService.success('Demande de formation supprimée avec succès');
+             this.refreshRequested.emit();
+           },
+           error: (error: any) => {
+             console.error('Erreur lors de la suppression:', error);
+             this.notificationService.error('Erreur lors de la suppression de la demande');
+           }
+         });
+       }
+     });
+   }
 } 

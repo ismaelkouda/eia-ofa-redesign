@@ -37,26 +37,6 @@ import Swal from 'sweetalert2';
 
     <div class="modal-body p-0">
       <div class="training-request-content">
-        <!-- Banner des compétences à combler -->
-        @if ((mode === 'initiate' || mode === 'view') && trainingRequest?.skillsToDevelop?.length > 0) {
-          <div class="competencies-banner">
-            <div class="banner-header">
-              <i class="pi pi-lightbulb"></i>
-              <span>Compétences à combler</span>
-            </div>
-            <div class="banner-content">
-              <div class="skills-list">
-                @for (skill of trainingRequest.skillsToDevelop; track skill.skillCode) {
-                  <div class="skill-item">
-                    <span class="skill-code">{{ skill.skillCode }}</span>
-                    <span class="skill-title">{{ skill.skillTitle }}</span>
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
-        }
-
         <div class="modal-layout">
           <!-- Colonne gauche : Informations des participants -->
           <div class="left-column">
@@ -113,6 +93,37 @@ import Swal from 'sweetalert2';
 
           <!-- Colonne droite : Formulaire principal -->
           <div class="right-column">
+            <!-- Banner des compétences à combler -->
+            @if ((mode === 'initiate' || mode === 'view') && (trainingRequest?.skillsToDevelop?.length > 0 || trainingRequest?.skills?.length > 0 || trainingRequest?.skillCode || getSkillsToDisplay().length > 0)) {
+              <div class="competencies-banner">
+                @for (skill of getSkillsToDisplay(); track skill.skillCode) {
+                  <div class="competency-info">
+                    @if (isCompetenceFormation) {
+                      <!-- Affichage complet pour les formations de compétences -->
+                      <div class="competency-row">
+                        <span class="label">Compétence à combler :</span>
+                        <span class="value">{{ skill.skillTitle }} [{{ skill.skillCode }}]</span>
+                      </div>
+                      <div class="competency-row">
+                        <span class="label">Niveau requis :</span>
+                        <span class="value">{{ trainingRequest?.requiredLevel || 'N/A' }}</span>
+                      </div>
+                      <div class="competency-row">
+                        <span class="label">Niveau réel :</span>
+                        <span class="value">{{ trainingRequest?.actualLevel || 'N/A' }}</span>
+                      </div>
+                    } @else {
+                      <!-- Affichage simplifié pour les autres formations -->
+                      <div class="competency-row simple">
+                        <span class="label">Compétence à combler :</span>
+                        <span class="value">{{ skill.skillTitle }} [{{ skill.skillCode }}]</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+            
             <!-- Section Informations Générales -->
             <div class="form-section" (click)="onSectionClick('informations-generales')">
               <div class="section-header">Informations Générales</div>
@@ -243,7 +254,7 @@ import Swal from 'sweetalert2';
               </div>
             </div>
 
-            <!-- Compétences à acquérir - Section améliorée -->
+            <!-- Compétences à acquérir - Multiselect moderne -->
             @if (!hideCompetenciesField) {
               <div class="form-section competencies-section" (click)="$event.stopPropagation()">
                 <div class="section-header">
@@ -251,38 +262,99 @@ import Swal from 'sweetalert2';
                   Compétences à acquérir *
                 </div>
                 <div class="section-content">
-                  <div class="competencies-container">
-                    <div class="competencies-grid">
-                      @for (competency of competencies; track competency.id) {
-                        <div class="competency-item" (click)="onCompetencyCardClick(competency.id)">
-                          <div class="form-check" [class.selected]="trainingRequest.competenciesToAcquire?.includes(competency.id)">
-                            <input 
-                              class="form-check-input" 
-                              type="checkbox" 
-                              [id]="'comp-' + competency.id"
-                              [value]="competency.id"
-                              [checked]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
-                              [disabled]="mode === 'view'"
-                              (click)="$event.stopPropagation()"
-                            />
-                            <div class="form-check-label">
-                              <span class="competency-name">{{ competency.name }}</span>
-                              @if (competency.code) {
-                                <span class="competency-code">{{ competency.code }}</span>
-                              }
-                            </div>
-                          </div>
-                        </div>
-                      }
+                  <div class="competencies-multiselect">
+                    <!-- Zone de recherche -->
+                    <div class="search-container">
+                      <div class="search-input-wrapper">
+                        <i class="pi pi-search search-icon"></i>
+                        <input 
+                          type="text" 
+                          class="search-input" 
+                          placeholder="Rechercher une compétence..."
+                          [(ngModel)]="competencySearchTerm"
+                          (input)="filterCompetencies()"
+                          [disabled]="mode === 'view'"
+                        />
+                      </div>
                     </div>
+
+                    <!-- Compétences sélectionnées -->
                     @if (trainingRequest.competenciesToAcquire?.length > 0) {
-                      <div class="competencies-summary">
-                        <div class="summary-badge">
-                          <i class="pi pi-check-circle me-1"></i>
-                          {{ trainingRequest.competenciesToAcquire.length }} compétence(s) sélectionnée(s)
+                      <div class="selected-competencies">
+                        <div class="selected-header">
+                          <span class="selected-count">{{ trainingRequest.competenciesToAcquire.length }} sélectionnée(s)</span>
+                          @if (mode !== 'view') {
+                            <button 
+                              type="button" 
+                              class="clear-all-btn"
+                              (click)="clearAllCompetencies()"
+                            >
+                              <i class="pi pi-times"></i> Tout effacer
+                            </button>
+                          }
+                        </div>
+                        <div class="selected-tags">
+                          @for (compId of trainingRequest.competenciesToAcquire; track compId) {
+                            @if (getCompetencyById(compId)) {
+                              <div class="selected-tag">
+                                <span class="tag-content">
+                                  <span class="tag-name">{{ getCompetencyById(compId)?.name }}</span>
+                                  @if (getCompetencyById(compId)?.code) {
+                                    <span class="tag-code">{{ getCompetencyById(compId)?.code }}</span>
+                                  }
+                                </span>
+                                @if (mode !== 'view') {
+                                  <button 
+                                    type="button" 
+                                    class="remove-tag-btn"
+                                    (click)="removeCompetency(compId)"
+                                  >
+                                    <i class="pi pi-times"></i>
+                                  </button>
+                                }
+                              </div>
+                            }
+                          }
                         </div>
                       </div>
                     }
+
+                    <!-- Liste des compétences disponibles -->
+                    <div class="available-competencies">
+                      <div class="available-header">
+                        <span class="available-title">Compétences disponibles</span>
+                        <span class="available-count">{{ filteredCompetencies.length }} disponible(s)</span>
+                      </div>
+                      <div class="competencies-list">
+                        @if (filteredCompetencies.length === 0) {
+                          <div class="no-results">
+                            <i class="pi pi-search"></i>
+                            <p>Aucune compétence trouvée</p>
+                          </div>
+                        } @else {
+                          @for (competency of filteredCompetencies; track competency.id) {
+                            <div 
+                              class="competency-option"
+                              [class.selected]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
+                              [class.disabled]="mode === 'view'"
+                              (click)="toggleCompetency(competency.id)"
+                            >
+                              <div class="option-content">
+                                <div class="option-checkbox">
+                                  <i class="pi" [class.pi-check]="trainingRequest.competenciesToAcquire?.includes(competency.id)" [class.pi-circle]="!trainingRequest.competenciesToAcquire?.includes(competency.id)"></i>
+                                </div>
+                                <div class="option-details">
+                                  <span class="option-name">{{ competency.name }}</span>
+                                  @if (competency.code) {
+                                    <span class="option-code">{{ competency.code }}</span>
+                                  }
+                                </div>
+                              </div>
+                            </div>
+                          }
+                        }
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -561,6 +633,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   @Input() hideCompetenciesField: boolean = false; // Nouvelle propriété
   @Input() eiaNumber: string = ''; // Ajout du numéro EIA
   @Input() typeSheet: string = ''; // Ajout du typeSheet
+  @Input() isCompetenceFormation: boolean = false; // Nouvelle propriété pour différencier les types de formation
   
   @Output() refreshList = new EventEmitter<void>();
   @Output() trainingRequestSaved = new EventEmitter<any>();
@@ -584,6 +657,10 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   isLoadingTrainingTypes = false;
   isLoadingDomains = false;
   showTrainingTitleOptions = false;
+  
+  // Propriétés pour le multiselect des compétences
+  competencySearchTerm = '';
+  filteredCompetencies: any[] = [];
 
   constructor(
     public activeModal: NgbActiveModal,
@@ -593,16 +670,19 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
+    console.log('🚀 ngOnInit - Mode:', this.mode);
+    console.log('🚀 trainingRequest dans ngOnInit:', this.trainingRequest);
     this.loadDropdownData();
     this.initializeForm();
+    this.filteredCompetencies = this.competencies;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['trainingRequest'] && changes['trainingRequest'].currentValue) {
       this.initializeForm();
       
-      // Pré-remplir le formulaire avec les données de l'API si on est en mode view
-      if (this.mode === 'view' && this.trainingRequest) {
+      // Pré-remplir le formulaire avec les données de l'API pour tous les modes
+      if (this.trainingRequest) {
         this.preFillFormWithApiData();
       }
     }
@@ -612,6 +692,9 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private preFillFormWithApiData(): void {
+    console.log('🔄 preFillFormWithApiData - Mode:', this.mode);
+    console.log('🔄 trainingRequest initial:', this.trainingRequest);
+    
     // Mapper les données de l'API vers le formulaire
     if (this.trainingRequest) {
       this.trainingRequest.motivation = this.trainingRequest.motivation || '';
@@ -631,15 +714,29 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       // Mapper les compétences à combler depuis l'API
       if (this.trainingRequest.skills && Array.isArray(this.trainingRequest.skills)) {
         this.trainingRequest.skillsToDevelop = this.trainingRequest.skills.map((skill: any) => ({
-          skillCode: skill.skillCode || skill.id || '',
-          skillTitle: skill.skillTitle || skill.name || skill.title || ''
+          skillCode: skill.skillCode || skill.id || skill.skillId || '',
+          skillTitle: skill.skillTitle || skill.name || skill.title || skill.skillName || ''
         }));
       } else if (this.trainingRequest.skillsToDevelop && Array.isArray(this.trainingRequest.skillsToDevelop)) {
         // Les compétences sont déjà dans le bon format
         this.trainingRequest.skillsToDevelop = this.trainingRequest.skillsToDevelop;
+      } else if (this.trainingRequest.competenciesToAcquire && Array.isArray(this.trainingRequest.competenciesToAcquire)) {
+        // Mapper depuis competenciesToAcquire si disponible
+        this.trainingRequest.skillsToDevelop = this.trainingRequest.competenciesToAcquire.map((comp: any) => ({
+          skillCode: comp.skillCode || comp.id || comp.skillId || '',
+          skillTitle: comp.skillTitle || comp.name || comp.title || comp.skillName || ''
+        }));
+      } else if (this.trainingRequest.skillCode && this.trainingRequest.skillTitle) {
+        // Cas où les compétences sont directement dans l'objet (comme dans votre exemple)
+        this.trainingRequest.skillsToDevelop = [{
+          skillCode: this.trainingRequest.skillCode,
+          skillTitle: this.trainingRequest.skillTitle
+        }];
       } else {
         this.trainingRequest.skillsToDevelop = [];
       }
+      
+      console.log('Compétences mappées:', this.trainingRequest.skillsToDevelop);
       
       // Charger les domaines si on a un type de formation
       if (this.trainingRequest.trainingType) {
@@ -816,8 +913,14 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private loadCompetencies(): void {
+    console.log('🔍 loadCompetencies appelée - Mode:', this.mode);
+    console.log('🔍 eiaNumber:', this.eiaNumber);
+    console.log('🔍 typeSheet:', this.typeSheet);
+    
     if (!this.eiaNumber || !this.typeSheet) {
-      console.warn('eiaNumber ou typeSheet manquant pour charger les compétences');
+      console.warn('❌ eiaNumber ou typeSheet manquant pour charger les compétences');
+      console.warn('❌ eiaNumber:', this.eiaNumber);
+      console.warn('❌ typeSheet:', this.typeSheet);
       this.competencies = [];
       return;
     }
@@ -850,6 +953,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         }
         
         console.log('Compétences à développer chargées:', this.competencies);
+        this.filteredCompetencies = this.competencies;
       },
       error: (error: any) => {
         console.error('Erreur lors du chargement des compétences à développer:', error);
@@ -914,6 +1018,42 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     
   }
 
+  // Méthodes pour le multiselect des compétences
+  filterCompetencies(): void {
+    if (!this.competencySearchTerm.trim()) {
+      this.filteredCompetencies = this.competencies;
+    } else {
+      const searchTerm = this.competencySearchTerm.toLowerCase();
+      this.filteredCompetencies = this.competencies.filter(comp => 
+        comp.name.toLowerCase().includes(searchTerm) || 
+        (comp.code && comp.code.toLowerCase().includes(searchTerm))
+      );
+    }
+  }
+
+  getCompetencyById(compId: string): any {
+    return this.competencies.find(comp => comp.id === compId);
+  }
+
+  toggleCompetency(competencyId: string): void {
+    if (this.mode === 'view') return;
+    
+    const isChecked = this.trainingRequest.competenciesToAcquire?.includes(competencyId);
+    this.onCompetencyChange(competencyId, !isChecked);
+  }
+
+  removeCompetency(competencyId: string): void {
+    if (this.mode === 'view') return;
+    
+    this.onCompetencyChange(competencyId, false);
+  }
+
+  clearAllCompetencies(): void {
+    if (this.mode === 'view') return;
+    
+    this.trainingRequest.competenciesToAcquire = [];
+  }
+
   onCompetencyCardClick(competencyId: string): void {
     if (this.mode === 'view') return;
     
@@ -967,11 +1107,13 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         this.isSaving = false;
         this.notificationService.success('Demande de formation enregistrée avec succès');
         this.trainingRequestSaved.emit(this.trainingRequest);
-        this.activeModal.close();
+        // Fermer le modal avec un résultat pour indiquer le succès
+        this.activeModal.close({ success: true, action: 'saved' });
       },
       error: (error: any) => {
         console.error('Erreur lors de la sauvegarde:', error);
         this.isSaving = false;
+        this.notificationService.error('Erreur lors de la sauvegarde de la demande de formation');
       }
     });
   }
@@ -993,17 +1135,20 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         this.notificationService.success('Demande de formation initiée avec succès');
         this.trainingRequestInitiated.emit(this.trainingRequest);
         this.refreshList.emit();
-        this.activeModal.close();
+        // Fermer le modal avec un résultat pour indiquer le succès
+        this.activeModal.close({ success: true, action: 'initiated' });
       },
       error: (error: any) => {
         console.error('Erreur lors de l\'initiation:', error);
         this.isInitiating = false;
+        this.notificationService.error('Erreur lors de l\'initiation de la demande de formation');
       }
     });
   }
 
   onCancel(): void {
-    this.activeModal.dismiss();
+    // Fermer le modal avec un résultat pour indiquer l'annulation
+    this.activeModal.close({ success: false, action: 'cancelled' });
   }
 
   onTrainingTitleSourceChange(): void {
@@ -1017,6 +1162,47 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   getLocationName(locationId: string): string {
     const location = this.locations.find(l => l.id === locationId);
     return location ? location.name : locationId;
+  }
+
+  getSkillsToDisplay(): any[] {
+    console.log('🔍 getSkillsToDisplay - Mode:', this.mode);
+    console.log('🔍 trainingRequest:', this.trainingRequest);
+    console.log('🔍 skillsToDevelop:', this.trainingRequest?.skillsToDevelop);
+    console.log('🔍 skills:', this.trainingRequest?.skills);
+    console.log('🔍 competenciesToAcquire:', this.trainingRequest?.competenciesToAcquire);
+    console.log('🔍 skillCode direct:', this.trainingRequest?.skillCode);
+    console.log('🔍 skillTitle direct:', this.trainingRequest?.skillTitle);
+    
+    // Retourner les compétences dans le bon format pour l'affichage
+    if (this.trainingRequest?.skillsToDevelop && Array.isArray(this.trainingRequest.skillsToDevelop)) {
+      console.log('✅ Utilisation skillsToDevelop:', this.trainingRequest.skillsToDevelop);
+      return this.trainingRequest.skillsToDevelop;
+    } else if (this.trainingRequest?.skills && Array.isArray(this.trainingRequest.skills)) {
+      const mappedSkills = this.trainingRequest.skills.map((skill: any) => ({
+        skillCode: skill.skillCode || skill.id || skill.skillId || '',
+        skillTitle: skill.skillTitle || skill.name || skill.title || skill.skillName || ''
+      }));
+      console.log('✅ Utilisation skills mappés:', mappedSkills);
+      return mappedSkills;
+    } else if (this.trainingRequest?.competenciesToAcquire && Array.isArray(this.trainingRequest.competenciesToAcquire)) {
+      const mappedCompetencies = this.trainingRequest.competenciesToAcquire.map((comp: any) => ({
+        skillCode: comp.skillCode || comp.id || comp.skillId || '',
+        skillTitle: comp.skillTitle || comp.name || comp.title || comp.skillName || ''
+      }));
+      console.log('✅ Utilisation competenciesToAcquire mappés:', mappedCompetencies);
+      return mappedCompetencies;
+    } else if (this.trainingRequest?.skillCode && this.trainingRequest?.skillTitle) {
+      // Cas où les compétences sont directement dans l'objet (comme dans votre exemple)
+      const singleSkill = {
+        skillCode: this.trainingRequest.skillCode,
+        skillTitle: this.trainingRequest.skillTitle
+      };
+      console.log('✅ Utilisation compétence directe:', singleSkill);
+      return [singleSkill];
+    }
+    
+    console.log('❌ Aucune compétence trouvée');
+    return [];
   }
 
   onSectionClick(sectionName: string): void {
