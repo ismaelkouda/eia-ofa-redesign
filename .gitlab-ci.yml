@@ -17,7 +17,8 @@ stages:
   - deploy
 
 before_script:
-  - export APP_NAME=${CI_PROJECT_NAME}
+  #- export APP_NAME=${CI_PROJECT_NAME}
+  - export APP_NAME=hr_value_frontend_saas
   - echo ${APP_NAME}
   - export CI_REGISTRY_IMAGE=${APP_NAME}:${CI_COMMIT_REF_NAME}
   - echo ${CI_REGISTRY_IMAGE}
