@@ -6,19 +6,10 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
 
   // Détermine si la route doit être détachée pour être réutilisée plus tard
   shouldDetach(route: ActivatedRouteSnapshot): boolean {
-    // Ne détacher que si reuseComponent est explicitement true ET qu'on est dans le même module
     const shouldReuse = route.data?.['reuseComponent'] === true;
     const routeModule = this.getModuleFromRoute(route);
     const sameModule = routeModule === this.currentModule;
-    
-    console.log('RouteReuseStrategy: shouldDetach', {
-      path: route.routeConfig?.path,
-      shouldReuse,
-      routeModule,
-      currentModule: this.currentModule,
-      sameModule,
-      result: shouldReuse && sameModule
-    });
+  
     
     return shouldReuse && sameModule;
   }
@@ -27,7 +18,6 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
   store(route: ActivatedRouteSnapshot, handle: DetachedRouteHandle): void {
     const id = this.getRouteId(route);
     if (id) {
-      console.log('RouteReuseStrategy: store', id);
       this.storedRoutes.set(id, handle);
     }
   }
@@ -39,15 +29,6 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
     const sameModule = routeModule === this.currentModule;
     const hasStoredRoute = !!id && !!this.storedRoutes.get(id);
     
-    console.log('RouteReuseStrategy: shouldAttach', {
-      path: route.routeConfig?.path,
-      id,
-      routeModule,
-      currentModule: this.currentModule,
-      sameModule,
-      hasStoredRoute,
-      result: hasStoredRoute && sameModule
-    });
     
     return hasStoredRoute && sameModule;
   }
@@ -57,7 +38,6 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
     const id = this.getRouteId(route);
     if (!id) return null;
     const handle = this.storedRoutes.get(id) || null;
-    console.log('RouteReuseStrategy: retrieve', id, !!handle);
     return handle;
   }
 
@@ -68,24 +48,13 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
     const currModule = this.getModuleFromRoute(curr);
     const sameModule = futureModule === currModule;
     
-    console.log('RouteReuseStrategy: shouldReuseRoute', {
-      futurePath: future.routeConfig?.path,
-      currPath: curr.routeConfig?.path,
-      sameRoute,
-      futureModule,
-      currModule,
-      sameModule,
-      result: sameRoute && sameModule
-    });
     
     return sameRoute && sameModule;
   }
 
   // Met à jour le module actuel
   setCurrentModule(moduleId: string): void {
-    console.log('RouteReuseStrategy: setCurrentModule', moduleId);
     if (this.currentModule !== moduleId) {
-      console.log('RouteReuseStrategy: Module changed, clearing stored routes');
       this.clearAllHandles();
       this.currentModule = moduleId;
     }
@@ -108,7 +77,6 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
 
   // Force le nettoyage de toutes les routes stockées (à appeler lors du changement de module)
   clearAllHandles(): void {
-    console.log('CustomRouteReuseStrategy: Nettoyage de toutes les routes stockées');
     this.storedRoutes.clear();
   }
 

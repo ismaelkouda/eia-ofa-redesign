@@ -152,7 +152,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
     this.applicationsByCategory = {};
     this.notifications = [];
-    console.log('Dashboard component destroyed and cleaned up');
   }
 
   async loadUserInfo(): Promise<void> {
@@ -176,7 +175,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     
     this.isLoading = true;
     this.userProfile = (this.user?.profile === 'vch' ? 'vch' : 'agent') as UserProfile;
-    console.log('Dashboard: Profil détecté:', this.userProfile, 'pour utilisateur:', this.user?.profile);
     
     // Charger d'abord les données digital space, puis les applications
     this.applicationService.getDigitalSpaceData().subscribe({
