@@ -34,7 +34,7 @@ export class TrainingRequestModalService {
 
     // Écouter l'événement refreshList du modal
     modalRef.componentInstance.refreshList.subscribe(() => {
-      console.log('Modal: refreshList event received');
+      // Event handled
     });
 
     // Retourner un Observable qui émet quand le modal est fermé
@@ -131,7 +131,7 @@ export class TrainingRequestModalService {
       requester,
       beneficiary,
       trainingRequest: trainingData,
-      hideCompetenciesField: false, // Afficher les compétences en mode initiate
+      hideCompetenciesField: true, // Masquer les compétences en mode initiate
       eiaNumber: trainingData.eiaNumber || '',
       typeSheet: trainingData.typeSheet || trainingData.demandType || 'normal',
       isCompetenceFormation: trainingData.trainingType === 'poste' || trainingData.demandType === 'poste'

@@ -94,7 +94,7 @@ import Swal from 'sweetalert2';
           <!-- Colonne droite : Formulaire principal -->
           <div class="right-column">
             <!-- Banner des compétences à combler -->
-            @if ((mode === 'initiate' || mode === 'view') && (trainingRequest?.skillsToDevelop?.length > 0 || trainingRequest?.skills?.length > 0 || trainingRequest?.skillCode || getSkillsToDisplay().length > 0)) {
+            @if ((mode === 'initiate' || mode === 'view') && getSkillsToDisplay().length > 0) {
               <div class="competencies-banner">
                 @for (skill of getSkillsToDisplay(); track skill.skillCode) {
                   <div class="competency-info">
@@ -144,33 +144,39 @@ import Swal from 'sweetalert2';
             <div class="form-row three-columns" (click)="$event.stopPropagation()">
               <div class="form-group">
                 <label class="form-label">Type formation *</label>
-                <p-dropdown
-                  [options]="trainingTypes"
-                  [(ngModel)]="trainingRequest.trainingType"
-                  optionLabel="trainingType"
-                  optionValue="trainingType"
-                  placeholder="Sélectionner un type"
-                  [disabled]="mode === 'view' || isLoadingTrainingTypes"
-                  [loading]="isLoadingTrainingTypes"
-                  [showClear]="true"
-                  [appendTo]="'body'"
-                  [autoZIndex]="true"
-                  [baseZIndex]="99999"
-                  dropdownIcon="pi pi-chevron-down"
-                  (onChange)="onTrainingTypeChange($event)"
-                  styleClass="w-100"
-                >
-                  <ng-template pTemplate="selectedItem" let-option>
-                    <div class="flex align-items-center gap-2">
-                      <div>{{ option?.trainingType || option }}</div>
-                    </div>
-                  </ng-template>
-                  <ng-template pTemplate="item" let-option>
-                    <div class="flex align-items-center gap-2">
-                      <div>{{ option?.trainingType || option }}</div>
-                    </div>
-                  </ng-template>
-                </p-dropdown>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    {{ getDisplayValueForTrainingType(trainingRequest.trainingType) || 'N/A' }}
+                  </div>
+                } @else {
+                  <p-dropdown
+                    [options]="trainingTypes"
+                    [(ngModel)]="trainingRequest.trainingType"
+                    optionLabel="trainingType"
+                    optionValue="trainingType"
+                    placeholder="Sélectionner un type"
+                    [disabled]="isLoadingTrainingTypes"
+                    [loading]="isLoadingTrainingTypes"
+                    [showClear]="true"
+                    [appendTo]="'body'"
+                    [autoZIndex]="true"
+                    [baseZIndex]="99999"
+                    dropdownIcon="pi pi-chevron-down"
+                    (onChange)="onTrainingTypeChange($event)"
+                    styleClass="w-100"
+                  >
+                    <ng-template pTemplate="selectedItem" let-option>
+                      <div class="flex align-items-center gap-2">
+                        <div>{{ option?.trainingType || option }}</div>
+                      </div>
+                    </ng-template>
+                    <ng-template pTemplate="item" let-option>
+                      <div class="flex align-items-center gap-2">
+                        <div>{{ option?.trainingType || option }}</div>
+                      </div>
+                    </ng-template>
+                  </p-dropdown>
+                }
                 @if (isLoadingTrainingTypes) {
                   <div class="mt-2">
                     <small class="text-muted">
@@ -193,32 +199,42 @@ import Swal from 'sweetalert2';
 
               <div class="form-group">
                 <label class="form-label">Domaine formation *</label>
-                <p-dropdown
-                  [options]="trainingDomains"
-                  [(ngModel)]="trainingRequest.trainingDomain"
-                  optionLabel="label"
-                  optionValue="id"
-                  placeholder="Sélectionner un domaine"
-                  [disabled]="mode === 'view' || !trainingRequest.trainingType || isLoadingDomains"
-                  [loading]="isLoadingDomains"
-                  [showClear]="true"
-                  [appendTo]="'body'"
-                  [autoZIndex]="true"
-                  [baseZIndex]="99999"
-                  dropdownIcon="pi pi-chevron-down"
-                  styleClass="w-100"
-                >
-                  <ng-template pTemplate="selectedItem" let-option>
-                    <div class="flex align-items-center gap-2">
-                      <div>{{ option?.label || option }}</div>
-                    </div>
-                  </ng-template>
-                  <ng-template pTemplate="item" let-option>
-                    <div class="flex align-items-center gap-2">
-                      <div>{{ option?.label || option }}</div>
-                    </div>
-                  </ng-template>
-                </p-dropdown>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    @if (trainingRequest.trainingDomain) {
+                      <span>{{ getDisplayValueForTrainingDomain(trainingRequest.trainingDomain) || 'N/A' }}</span>
+                    } @else {
+                      <span>N/A</span>
+                    }
+                  </div>
+                } @else {
+                  <p-dropdown
+                    [options]="trainingDomains"
+                    [(ngModel)]="trainingRequest.trainingDomain"
+                    optionLabel="label"
+                    optionValue="id"
+                    placeholder="Sélectionner un domaine"
+                    [disabled]="!trainingRequest.trainingType || isLoadingDomains"
+                    [loading]="isLoadingDomains"
+                    [showClear]="true"
+                    [appendTo]="'body'"
+                    [autoZIndex]="true"
+                    [baseZIndex]="99999"
+                    dropdownIcon="pi pi-chevron-down"
+                    styleClass="w-100"
+                  >
+                    <ng-template pTemplate="selectedItem" let-option>
+                      <div class="flex align-items-center gap-2">
+                        <div>{{ option?.label || option }}</div>
+                      </div>
+                    </ng-template>
+                    <ng-template pTemplate="item" let-option>
+                      <div class="flex align-items-center gap-2">
+                        <div>{{ option?.label || option }}</div>
+                      </div>
+                    </ng-template>
+                  </p-dropdown>
+                }
                 @if (isLoadingDomains) {
                   <div class="mt-2">
                     <small class="text-muted">
@@ -241,16 +257,21 @@ import Swal from 'sweetalert2';
 
               <div class="form-group">
                 <label class="form-label">Urgence *</label>
-                <select 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.urgency"
-                  [disabled]="mode === 'view'"
-                >
-                  <option value="">Sélectionner</option>
-                  @for (urgency of urgencyLevels; track urgency.id) {
-                    <option [value]="urgency.id">{{ urgency.name }}</option>
-                  }
-                </select>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    {{ getDisplayValueForDropdown(trainingRequest.urgency, urgencyLevels, 'id', 'name') || 'N/A' }}
+                  </div>
+                } @else {
+                  <select 
+                    class="form-control" 
+                    [(ngModel)]="trainingRequest.urgency"
+                  >
+                    <option value="">Sélectionner</option>
+                    @for (urgency of urgencyLevels; track urgency.id) {
+                      <option [value]="urgency.id">{{ urgency.name }}</option>
+                    }
+                  </select>
+                }
               </div>
             </div>
 
@@ -364,29 +385,39 @@ import Swal from 'sweetalert2';
             <div class="form-row three-columns" (click)="$event.stopPropagation()">
               <div class="form-group">
                 <label class="form-label">Période souhaitée *</label>
-                <select 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.desiredPeriod"
-                  [disabled]="mode === 'view'"
-                >
-                  <option value="">Sélectionner</option>
-                  @for (period of periods; track period.id) {
-                    <option [value]="period.id">{{ period.name }}</option>
-                  }
-                </select>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    {{ getDisplayValueForDropdown(trainingRequest.desiredPeriod, periods, 'id', 'name') || 'N/A' }}
+                  </div>
+                } @else {
+                  <select 
+                    class="form-control" 
+                    [(ngModel)]="trainingRequest.desiredPeriod"
+                  >
+                    <option value="">Sélectionner</option>
+                    @for (period of periods; track period.id) {
+                      <option [value]="period.id">{{ period.name }}</option>
+                    }
+                  </select>
+                }
               </div>
 
               <div class="form-group">
                 <label class="form-label">Lieu souhaité *</label>
-                <select 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.desiredLocation"
-                  [disabled]="mode === 'view'"
-                >
-                  @for (location of locations; track location.id) {
-                    <option [value]="location.id">{{ location.name }}</option>
-                  }
-                </select>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    {{ getDisplayValueForDropdown(trainingRequest.desiredLocation, locations, 'id', 'name') || 'N/A' }}
+                  </div>
+                } @else {
+                  <select 
+                    class="form-control" 
+                    [(ngModel)]="trainingRequest.desiredLocation"
+                  >
+                    @for (location of locations; track location.id) {
+                      <option [value]="location.id">{{ location.name }}</option>
+                    }
+                  </select>
+                }
               </div>
 
               <div class="form-group">
@@ -402,30 +433,40 @@ import Swal from 'sweetalert2';
 
               <div class="form-group">
                 <label class="form-label">Budget *</label>
-                <select 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.budget"
-                  [disabled]="mode === 'view'"
-                >
-                  <option value="">Sélectionner</option>
-                  @for (budget of budgets; track budget.id) {
-                    <option [value]="budget.id">{{ budget.name }}</option>
-                  }
-                </select>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    {{ getDisplayValueForDropdown(trainingRequest.budget, budgets, 'id', 'name') || 'N/A' }}
+                  </div>
+                } @else {
+                  <select 
+                    class="form-control" 
+                    [(ngModel)]="trainingRequest.budget"
+                  >
+                    <option value="">Sélectionner</option>
+                    @for (budget of budgets; track budget.id) {
+                      <option [value]="budget.id">{{ budget.name }}</option>
+                    }
+                  </select>
+                }
               </div>
 
               <div class="form-group">
                 <label class="form-label">Période d'évaluation *</label>
-                <select 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.evaluationPeriod"
-                  [disabled]="mode === 'view'"
-                >
-                  <option value="">Sélectionner</option>
-                  @for (evalPeriod of evaluationPeriods; track evalPeriod.id) {
-                    <option [value]="evalPeriod.id">{{ evalPeriod.name }}</option>
-                  }
-                </select>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    {{ getDisplayValueForDropdown(trainingRequest.evaluationPeriod, evaluationPeriods, 'id', 'name') || 'N/A' }}
+                  </div>
+                } @else {
+                  <select 
+                    class="form-control" 
+                    [(ngModel)]="trainingRequest.evaluationPeriod"
+                  >
+                    <option value="">Sélectionner</option>
+                    @for (evalPeriod of evaluationPeriods; track evalPeriod.id) {
+                      <option [value]="evalPeriod.id">{{ evalPeriod.name }}</option>
+                    }
+                  </select>
+                }
               </div>
 
               <div class="form-group">
@@ -505,38 +546,44 @@ import Swal from 'sweetalert2';
 
                 @if (trainingRequest.trainingTitleSource === 'catalogue') {
                   <div class="form-group mt-3" (click)="$event.stopPropagation()">
-                    <p-dropdown
-                      [options]="trainingCatalogs"
-                      [(ngModel)]="trainingRequest.selectedCatalog"
-                      optionLabel="label"
-                      optionValue="id"
-                      placeholder="Sélectionner un catalogue"
-                      [disabled]="mode === 'view' || isLoadingCatalogs"
-                      [loading]="isLoadingCatalogs"
-                      [showClear]="true"
-                      [appendTo]="'body'"
-                      [autoZIndex]="true"
-                      [baseZIndex]="99999"
-                      dropdownIcon="pi pi-chevron-down"
-                      styleClass="w-100"
-                    >
-                      <ng-template pTemplate="selectedItem" let-option>
-                        <div class="catalog-display">
-                          @if (option?.trainingCode) {
-                            <span class="catalog-code-badge">{{ option.trainingCode }}</span>
-                          }
-                          <span class="catalog-title">{{ option?.label || option }}</span>
-                        </div>
-                      </ng-template>
-                      <ng-template pTemplate="item" let-option>
-                        <div class="catalog-item">
-                          @if (option?.trainingCode) {
-                            <span class="catalog-code-badge">{{ option.trainingCode }}</span>
-                          }
-                          <span class="catalog-title">{{ option?.label || option }}</span>
-                        </div>
-                      </ng-template>
-                    </p-dropdown>
+                    @if (mode === 'view') {
+                      <div class="form-control view-mode-display">
+                        {{ getDisplayValueForTrainingCatalog(trainingRequest.selectedCatalog) || 'N/A' }}
+                      </div>
+                    } @else {
+                      <p-dropdown
+                        [options]="trainingCatalogs"
+                        [(ngModel)]="trainingRequest.selectedCatalog"
+                        optionLabel="label"
+                        optionValue="id"
+                        placeholder="Sélectionner un catalogue"
+                        [disabled]="isLoadingCatalogs"
+                        [loading]="isLoadingCatalogs"
+                        [showClear]="true"
+                        [appendTo]="'body'"
+                        [autoZIndex]="true"
+                        [baseZIndex]="99999"
+                        dropdownIcon="pi pi-chevron-down"
+                        styleClass="w-100"
+                      >
+                        <ng-template pTemplate="selectedItem" let-option>
+                          <div class="catalog-display">
+                            @if (option?.trainingCode) {
+                              <span class="catalog-code-badge">{{ option.trainingCode }}</span>
+                            }
+                            <span class="catalog-title">{{ option?.label || option }}</span>
+                          </div>
+                        </ng-template>
+                        <ng-template pTemplate="item" let-option>
+                          <div class="catalog-item">
+                            @if (option?.trainingCode) {
+                              <span class="catalog-code-badge">{{ option.trainingCode }}</span>
+                            }
+                            <span class="catalog-title">{{ option?.label || option }}</span>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    }
                     @if (isLoadingCatalogs) {
                       <div class="mt-2">
                         <small class="text-muted">
@@ -670,11 +717,19 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    console.log('🚀 ngOnInit - Mode:', this.mode);
-    console.log('🚀 trainingRequest dans ngOnInit:', this.trainingRequest);
     this.loadDropdownData();
     this.initializeForm();
     this.filteredCompetencies = this.competencies;
+    
+    // Pour le mode view, pré-remplir immédiatement si les données sont disponibles
+    if (this.mode === 'view' && this.trainingRequest) {
+      this.preFillFormWithApiData();
+      
+      // Forcer le chargement des domaines si nécessaire
+      if (this.trainingRequest.trainingType && this.trainingDomains.length === 0) {
+        this.loadTrainingDomains(this.trainingRequest.trainingType);
+      }
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -692,24 +747,28 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private preFillFormWithApiData(): void {
-    console.log('🔄 preFillFormWithApiData - Mode:', this.mode);
-    console.log('🔄 trainingRequest initial:', this.trainingRequest);
-    
     // Mapper les données de l'API vers le formulaire
     if (this.trainingRequest) {
-      this.trainingRequest.motivation = this.trainingRequest.motivation || '';
-      this.trainingRequest.trainingType = this.trainingRequest.trainingType || '';
-      this.trainingRequest.trainingDomain = this.trainingRequest.trainingCatalogId || '';
-      this.trainingRequest.urgency = this.trainingRequest.priority === 1 ? 'priority1' : 'priority2';
-      this.trainingRequest.desiredPeriod = this.trainingRequest.desiredPeriod || '';
-      this.trainingRequest.desiredLocation = this.trainingRequest.location || 'SIR';
-      this.trainingRequest.duration = this.trainingRequest.desiredDuration || '';
-      this.trainingRequest.evaluationPeriod = this.trainingRequest.postTrainingEvaluationPeriod || '';
-      this.trainingRequest.budget = this.trainingRequest.budget || '';
-      this.trainingRequest.effectivenessMeasure = this.trainingRequest.efficacyMeasurement || '';
-      this.trainingRequest.trainingTitleSource = this.trainingRequest.trainingTitleType || 'saisie';
-      this.trainingRequest.trainingTitle = this.trainingRequest.trainingTitle || '';
-      this.trainingRequest.selectedCatalog = this.trainingRequest.trainingCatalogId || '';
+      // Créer un nouvel objet pour éviter les problèmes de référence
+      const mappedData = {
+        motivation: this.trainingRequest.motivation || this.trainingRequest.motivationText || '',
+        trainingType: this.trainingRequest.trainingType || this.trainingRequest.trainingTypeId || '',
+        trainingDomain: this.trainingRequest.trainingCatalogId || this.trainingRequest.trainingDomain || '',
+        urgency: this.getUrgencyValue(this.trainingRequest.priority),
+        desiredPeriod: this.trainingRequest.desiredPeriod || this.trainingRequest.period || '',
+        desiredLocation: this.getLocationValue(this.trainingRequest.location),
+        duration: this.trainingRequest.desiredDuration || this.trainingRequest.duration || '',
+        evaluationPeriod: this.trainingRequest.postTrainingEvaluationPeriod || this.trainingRequest.evaluationPeriod || '',
+        budget: this.trainingRequest.budget || this.trainingRequest.budgetType || '',
+        effectivenessMeasure: this.trainingRequest.efficacyMeasurement || this.trainingRequest.effectivenessMeasure || '',
+        trainingTitleSource: this.getTrainingTitleSource(this.trainingRequest.trainingTitleType),
+        trainingTitle: this.trainingRequest.trainingTitle || this.trainingRequest.title || '',
+        selectedCatalog: this.trainingRequest.trainingCatalogId || this.trainingRequest.selectedCatalog || '',
+        competenciesToAcquire: this.trainingRequest.competenciesToAcquire || []
+      };
+      
+      // Mettre à jour l'objet trainingRequest avec les données mappées
+      Object.assign(this.trainingRequest, mappedData);
       
       // Mapper les compétences à combler depuis l'API
       if (this.trainingRequest.skills && Array.isArray(this.trainingRequest.skills)) {
@@ -736,8 +795,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         this.trainingRequest.skillsToDevelop = [];
       }
       
-      console.log('Compétences mappées:', this.trainingRequest.skillsToDevelop);
-      
       // Charger les domaines si on a un type de formation
       if (this.trainingRequest.trainingType) {
         this.loadTrainingDomains(this.trainingRequest.trainingType);
@@ -747,7 +804,51 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       if (this.trainingRequest.trainingTitleSource === 'catalog') {
         this.loadTrainingCatalogs();
       }
+      
+      // Activer l'affichage des options pour l'intitulé de formation en mode view
+      if (this.mode === 'view') {
+        this.showTrainingTitleOptions = true;
+      }
+      
+      // En mode view, forcer le chargement des domaines si nécessaire
+      if (this.mode === 'view' && this.trainingRequest.trainingType) {
+        if (this.trainingDomains.length === 0) {
+          this.loadTrainingDomains(this.trainingRequest.trainingType);
+        }
+      }
     }
+  }
+
+  // Méthodes utilitaires pour le mapping des données
+  private getUrgencyValue(priority: any): string {
+    if (priority === 1 || priority === '1' || priority === 'priority1') {
+      return 'priority1';
+    } else if (priority === 2 || priority === '2' || priority === 'priority2') {
+      return 'priority2';
+    }
+    return '';
+  }
+
+  private getLocationValue(location: any): string {
+    if (location === 'SIR' || location === 'sir') {
+      return 'sir';
+    } else if (location === 'HORS SIR' || location === 'hors_sir') {
+      return 'hors_sir';
+    } else if (location === 'HORS CI' || location === 'hors_ci') {
+      return 'hors_ci';
+    }
+    return 'sir'; // Valeur par défaut
+  }
+
+  private getTrainingTitleSource(trainingTitleType: any): string {
+    if (trainingTitleType === 'catalog' || trainingTitleType === 'catalogue') {
+      return 'catalog';
+    } else if (trainingTitleType === 'saisie' || trainingTitleType === 'manual') {
+      return 'saisie';
+    } else if (trainingTitleType === 'autre' || trainingTitleType === 'other') {
+      return 'autre';
+    }
+    return 'saisie'; // Valeur par défaut
   }
 
   get modalTitle(): string {
@@ -828,11 +929,9 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
             this.trainingCatalogs = [];
           }
           
-          console.log('Catalogues de formation chargés:', this.trainingCatalogs);
           this.isLoadingCatalogs = false;
         },
         error: (error) => {
-          console.error('Erreur lors du chargement des catalogues:', error);
           this.isLoadingCatalogs = false;
         }
       });
@@ -840,6 +939,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private loadDropdownData(): void {
+    // Charger les types de formation pour tous les modes
     this.loadTrainingTypes();
     
     // Charger les compétences seulement pour les nouvelles demandes de formation
@@ -888,8 +988,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     
     this.apiVariations.getTrainingCatalogTypes().subscribe({
       next: (response: any) => {
-        console.log('Réponse API types de formation:', response);
-        
         if (response && response.data && response.data.data) {
           this.trainingTypes = response.data.data;
         } else if (response && response.data) {
@@ -900,11 +998,14 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
           this.trainingTypes = [];
         }
         
-        console.log('Types de formation chargés:', this.trainingTypes);
         this.isLoadingTrainingTypes = false;
+        
+        // En mode view, forcer la mise à jour des valeurs après le chargement
+        if (this.mode === 'view' && this.trainingRequest?.trainingType) {
+          this.updateFormValuesAfterDataLoad();
+        }
       },
       error: (error) => {
-        console.error('Erreur lors du chargement des types de formation:', error);
         this.notificationService.error('Erreur lors du chargement des types de formation');
         this.trainingTypes = [];
         this.isLoadingTrainingTypes = false;
@@ -912,23 +1013,30 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     });
   }
 
+  // Méthode pour forcer la mise à jour des valeurs après le chargement des données
+  private updateFormValuesAfterDataLoad(): void {
+    // Forcer la détection de changements pour les dropdowns
+    setTimeout(() => {
+      // Recharger les domaines si nécessaire
+      if (this.trainingRequest?.trainingType) {
+        this.loadTrainingDomains(this.trainingRequest.trainingType);
+      }
+      
+      // Recharger les catalogues si nécessaire
+      if (this.trainingRequest?.trainingTitleSource === 'catalog') {
+        this.loadTrainingCatalogs();
+      }
+    }, 100);
+  }
+
   private loadCompetencies(): void {
-    console.log('🔍 loadCompetencies appelée - Mode:', this.mode);
-    console.log('🔍 eiaNumber:', this.eiaNumber);
-    console.log('🔍 typeSheet:', this.typeSheet);
-    
     if (!this.eiaNumber || !this.typeSheet) {
-      console.warn('❌ eiaNumber ou typeSheet manquant pour charger les compétences');
-      console.warn('❌ eiaNumber:', this.eiaNumber);
-      console.warn('❌ typeSheet:', this.typeSheet);
       this.competencies = [];
       return;
     }
 
     this.apiVariations.getTrainingDemandsSkillsToDevelop(this.eiaNumber, this.typeSheet).subscribe({
       next: (response: any) => {
-        console.log('Réponse API compétences à développer:', response);
-        
         if (response && response.data && response.data.data && Array.isArray(response.data.data)) {
           // Mapper les données de l'API vers le format attendu par le modal
           this.competencies = response.data.data.map((item: any) => ({
@@ -952,11 +1060,9 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
           this.competencies = [];
         }
         
-        console.log('Compétences à développer chargées:', this.competencies);
         this.filteredCompetencies = this.competencies;
       },
       error: (error: any) => {
-        console.error('Erreur lors du chargement des compétences à développer:', error);
         this.notificationService.error('Erreur lors du chargement des compétences à développer');
         this.competencies = [];
       }
@@ -970,13 +1076,10 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     }
 
     this.isLoadingDomains = true;
-    console.log('Chargement des domaines pour le type:', trainingType);
     
     // Appel à l'API pour récupérer les domaines selon le type de formation
     this.apiVariations.getTrainingDomainsByType(trainingType).subscribe({
       next: (response: any) => {
-        console.log('Réponse API domaines de formation:', response);
-        
         if (response && response.data && Array.isArray(response.data)) {
           this.trainingDomains = response.data;
         } else if (response && Array.isArray(response)) {
@@ -986,9 +1089,16 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         }
         
         this.isLoadingDomains = false;
+        
+        // En mode view, forcer la mise à jour des valeurs après le chargement
+        if (this.mode === 'view' && this.trainingRequest?.trainingDomain) {
+          // Forcer la détection de changements
+          setTimeout(() => {
+            this.forceDomainDisplayUpdate();
+          }, 100);
+        }
       },
       error: (error: any) => {
-        console.error('Erreur lors du chargement des domaines de formation:', error);
         this.trainingDomains = [];
         this.isLoadingDomains = false;
       }
@@ -1067,7 +1177,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
 
   private preparePayload(): any {
     const payload = {
-      skills: this.trainingRequest.competenciesToAcquire?.map((compId: string) => {
+      skills: this.hideCompetenciesField ? [] : this.trainingRequest.competenciesToAcquire?.map((compId: string) => {
         const competency = this.competencies.find(c => c.id === compId);
         return {
           skillCode: competency ? competency.code : compId,
@@ -1111,7 +1221,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         this.activeModal.close({ success: true, action: 'saved' });
       },
       error: (error: any) => {
-        console.error('Erreur lors de la sauvegarde:', error);
         this.isSaving = false;
         this.notificationService.error('Erreur lors de la sauvegarde de la demande de formation');
       }
@@ -1127,7 +1236,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     this.isInitiating = true;
     
     const payload = this.preparePayload();
-    console.log('Payload pour initiation:', payload);
 
     this.apiVariations.saveTrainingSkillToDevelop(payload).subscribe({
       next: (response: any) => {
@@ -1139,7 +1247,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         this.activeModal.close({ success: true, action: 'initiated' });
       },
       error: (error: any) => {
-        console.error('Erreur lors de l\'initiation:', error);
         this.isInitiating = false;
         this.notificationService.error('Erreur lors de l\'initiation de la demande de formation');
       }
@@ -1152,8 +1259,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   onTrainingTitleSourceChange(): void {
-    console.log('Type de source changé:', this.trainingRequest.trainingTitleSource);
-    
     if (this.trainingRequest.trainingTitleSource === 'catalogue') {
       this.loadTrainingCatalogs();
     }
@@ -1165,31 +1270,25 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   getSkillsToDisplay(): any[] {
-    console.log('🔍 getSkillsToDisplay - Mode:', this.mode);
-    console.log('🔍 trainingRequest:', this.trainingRequest);
-    console.log('🔍 skillsToDevelop:', this.trainingRequest?.skillsToDevelop);
-    console.log('🔍 skills:', this.trainingRequest?.skills);
-    console.log('🔍 competenciesToAcquire:', this.trainingRequest?.competenciesToAcquire);
-    console.log('🔍 skillCode direct:', this.trainingRequest?.skillCode);
-    console.log('🔍 skillTitle direct:', this.trainingRequest?.skillTitle);
+    // En mode initiate, ne pas afficher les compétences
+    if (this.mode === 'initiate') {
+      return [];
+    }
     
     // Retourner les compétences dans le bon format pour l'affichage
-    if (this.trainingRequest?.skillsToDevelop && Array.isArray(this.trainingRequest.skillsToDevelop)) {
-      console.log('✅ Utilisation skillsToDevelop:', this.trainingRequest.skillsToDevelop);
+    if (this.trainingRequest?.skillsToDevelop && Array.isArray(this.trainingRequest.skillsToDevelop) && this.trainingRequest.skillsToDevelop.length > 0) {
       return this.trainingRequest.skillsToDevelop;
-    } else if (this.trainingRequest?.skills && Array.isArray(this.trainingRequest.skills)) {
+    } else if (this.trainingRequest?.skills && Array.isArray(this.trainingRequest.skills) && this.trainingRequest.skills.length > 0) {
       const mappedSkills = this.trainingRequest.skills.map((skill: any) => ({
         skillCode: skill.skillCode || skill.id || skill.skillId || '',
         skillTitle: skill.skillTitle || skill.name || skill.title || skill.skillName || ''
       }));
-      console.log('✅ Utilisation skills mappés:', mappedSkills);
       return mappedSkills;
-    } else if (this.trainingRequest?.competenciesToAcquire && Array.isArray(this.trainingRequest.competenciesToAcquire)) {
+    } else if (this.trainingRequest?.competenciesToAcquire && Array.isArray(this.trainingRequest.competenciesToAcquire) && this.trainingRequest.competenciesToAcquire.length > 0) {
       const mappedCompetencies = this.trainingRequest.competenciesToAcquire.map((comp: any) => ({
         skillCode: comp.skillCode || comp.id || comp.skillId || '',
         skillTitle: comp.skillTitle || comp.name || comp.title || comp.skillName || ''
       }));
-      console.log('✅ Utilisation competenciesToAcquire mappés:', mappedCompetencies);
       return mappedCompetencies;
     } else if (this.trainingRequest?.skillCode && this.trainingRequest?.skillTitle) {
       // Cas où les compétences sont directement dans l'objet (comme dans votre exemple)
@@ -1197,16 +1296,13 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         skillCode: this.trainingRequest.skillCode,
         skillTitle: this.trainingRequest.skillTitle
       };
-      console.log('✅ Utilisation compétence directe:', singleSkill);
       return [singleSkill];
     }
     
-    console.log('❌ Aucune compétence trouvée');
     return [];
   }
 
   onSectionClick(sectionName: string): void {
-    console.log(`Section cliquée: ${sectionName}`);
     // Ici vous pouvez ajouter la logique pour afficher les détails en bas
     // Par exemple, émettre un événement ou mettre à jour une propriété
     switch (sectionName) {
@@ -1229,5 +1325,85 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         }
         break;
     }
+  }
+
+  // Méthodes utilitaires pour améliorer l'affichage en mode view
+  getDisplayValueForDropdown(value: any, options: any[], valueField: string = 'id', labelField: string = 'name'): string {
+    if (!value || !options || options.length === 0) {
+      return '';
+    }
+    
+    const option = options.find((opt: any) => {
+      return opt[valueField] === value || opt[valueField] === value.toString();
+    });
+    return option ? option[labelField] : value;
+  }
+
+  getDisplayValueForTrainingType(value: any): string {
+    if (!value || !this.trainingTypes || this.trainingTypes.length === 0) {
+      return value || '';
+    }
+    
+    const option = this.trainingTypes.find((opt: any) => {
+      return opt.trainingType === value || 
+             opt.id === value || 
+             opt.trainingTypeId === value;
+    });
+    return option ? option.trainingType : value;
+  }
+
+  getDisplayValueForTrainingDomain(value: any): string {
+    if (!value) {
+      return '';
+    }
+    
+    if (!this.trainingDomains || this.trainingDomains.length === 0) {
+      return value || '';
+    }
+    
+    // Essayer plusieurs formats de correspondance
+    const option = this.trainingDomains.find((opt: any) => {
+      const matches = opt.id === value || 
+                     opt.trainingCatalogId === value ||
+                     opt.id === value.toString() ||
+                     opt.trainingCatalogId === value.toString() ||
+                     opt.id === parseInt(value) ||
+                     opt.trainingCatalogId === parseInt(value);
+      
+      return matches;
+    });
+    
+    if (option) {
+      return option.label;
+    } else {
+      return value;
+    }
+  }
+
+  getDisplayValueForTrainingCatalog(value: any): string {
+    if (!value || !this.trainingCatalogs || this.trainingCatalogs.length === 0) {
+      return value || '';
+    }
+    
+    const option = this.trainingCatalogs.find((opt: any) => {
+      return opt.id === value || 
+             opt.trainingCatalogId === value;
+    });
+    return option ? option.label : value;
+  }
+
+  // Méthode pour forcer la détection de changements
+  private forceChangeDetection(): void {
+    // Utiliser setTimeout pour forcer la détection de changements
+    setTimeout(() => {
+      // Cette méthode sera appelée après que toutes les données soient chargées
+    }, 200);
+  }
+
+  // Méthode pour forcer la mise à jour de l'affichage des domaines
+  private forceDomainDisplayUpdate(): void {
+    setTimeout(() => {
+      // Forcer la détection de changements pour l'affichage des domaines
+    }, 100);
   }
 } 

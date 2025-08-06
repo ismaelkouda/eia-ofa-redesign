@@ -303,8 +303,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.isViewOnly = true;
       }
     }
-    
-    
+
     // Détecter le mode auto-évaluation en premier
     const currentRoute = this.router.url;
     this.isAutoEvaluation = currentRoute.includes('/auto-evaluation');
@@ -322,8 +321,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     if (this.evaluation?.agent_evaluation_status === 'accepted' || this.evaluation?.agent_evaluation_status === 'approved') {
       this.isAcceptanceMode = false;
     }
-    
-    
+
     // En mode acceptation, forcer le mode visualisation sauf pour la synthèse globale
     if (this.isAcceptanceMode) {
       this.isViewOnly = true;      
@@ -408,7 +406,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
             // Si pas d'évaluation fournie, la charger via API
             this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
               next: (response: any) => {
-                console.log('MyEiaComponent: Données chargées via getEvaluationSheet:', response);
                 this.evaluation = this.mapEvaluationApiResponse(response.data);
                 this.evaluation.isSimulated = rowData.isSimulated || false;
                 this.evaluation.isSubmitted = rowData.isSubmitted || false;
@@ -417,18 +414,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
                   this.isLoadingEvaluationData = false;
                 }
                 
-                // Le statut est maintenant géré dans mapEvaluationApiResponse
-                console.log('MyEiaComponent: Statut géré dans mapEvaluationApiResponse');
-                
                 this.saveTypeSheetProperties();
                 
                 // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
                 this.refreshEvaluationData();
-                
-                // Debug: Afficher les valeurs de l'évaluation
-                console.log('MyEiaComponent: DEBUG - evaluation.agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
-                console.log('MyEiaComponent: DEBUG - isAcceptanceMode:', this.isAcceptanceMode);
-                console.log('MyEiaComponent: DEBUG - isViewOnly:', this.isViewOnly);
                 
                 // Vérifier si on doit naviguer vers la synthèse globale
                 if (this.evaluation.shouldNavigateToSynthese || this.isAcceptanceMode) {
@@ -460,13 +449,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
       }
     } else {
       // Pas de données stockées : chargement automatique
-      console.log('MyEiaComponent: Aucune donnée stockée, chargement automatique');
       const eiaNumber = this.getEiaNumber();
       if (eiaNumber) {
         this.userEiaNumber = eiaNumber;
         this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
           next: (response: any) => {
-            console.log('MyEiaComponent: Données chargées automatiquement:', response);
             this.evaluation = this.mapEvaluationApiResponse(response.data);
             // Ne désactiver le loading que si les données de l'agent sont disponibles
             if (this.isAgentDataLoaded()) {
@@ -476,11 +463,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
             
             // Rafraîchir les données pour s'assurer que toutes les appréciations sont à jour
             this.refreshEvaluationData();
-            
-            // Debug: Afficher les valeurs de l'évaluation
-            console.log('MyEiaComponent: DEBUG - evaluation.agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
-            console.log('MyEiaComponent: DEBUG - isAcceptanceMode:', this.isAcceptanceMode);
-            console.log('MyEiaComponent: DEBUG - isViewOnly:', this.isViewOnly);
             
             // Vérifier si on doit naviguer vers la synthèse globale
             if (this.evaluation.shouldNavigateToSynthese || this.isAcceptanceMode) {
@@ -505,14 +487,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
         });
       }
     }
-    
-    console.log('=== MyEiaComponent ngOnInit END ===');
-    console.log('Final state - evaluation:', this.evaluation);
-    console.log('Final state - agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
-    console.log('Final state - isViewOnly:', this.isViewOnly);
-    console.log('Final state - getUserRole():', this.getUserRole());
-    console.log('Final state - shouldShowValidateN1Button():', this.shouldShowValidateN1Button());
-    console.log('Final state - shouldShowAcceptButton():', this.shouldShowAcceptButton());
   }
 
   // Méthode pour déterminer les propriétés isSimulated et isSubmitted basées sur l'URL et le typeSheet
@@ -526,8 +500,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Récupérer le typeSheet actuel
     const currentTypeSheet = this.currentTypeSheet || this.typeSheet;
     
-    console.log('MyEiaComponent: determineTypeSheetProperties - typeSheetFromUrl:', typeSheetFromUrl, 'currentTypeSheet:', currentTypeSheet);
-    
     // Essayer d'abord de récupérer depuis le storage
     const storageKey = `eia_properties_${this.userEiaNumber}`;
     const storedProperties = localStorage.getItem(storageKey);
@@ -537,7 +509,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
         const properties = JSON.parse(storedProperties);
         this.evaluation.isSimulated = properties.isSimulated || false;
         this.evaluation.isSubmitted = properties.isSubmitted || false;
-        console.log('MyEiaComponent: Propriétés récupérées depuis storage - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
         return;
       } catch (error) {
         console.error('Erreur lors du parsing des propriétés stockées:', error);
@@ -571,8 +542,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     
     // Sauvegarder les propriétés déterminées dans le storage
     this.saveTypeSheetProperties();
-    
-    console.log('MyEiaComponent: Propriétés déterminées - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
   }
 
   // Méthode pour sauvegarder les propriétés isSimulated et isSubmitted dans le storage
@@ -587,14 +556,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
     };
     
     localStorage.setItem(storageKey, JSON.stringify(properties));
-    console.log('MyEiaComponent: Propriétés sauvegardées dans storage:', properties);
   }
 
   // Méthode pour mettre à jour les propriétés isSimulated et isSubmitted lors du changement de typeSheet
   private updateTypeSheetProperties(newTypeSheet: string): void {
     if (!this.evaluation) return;
-    
-    console.log('MyEiaComponent: updateTypeSheetProperties - newTypeSheet:', newTypeSheet);
     
     // Mettre à jour les propriétés selon le nouveau typeSheet
     if (newTypeSheet === 'simulated') {
@@ -616,11 +582,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
     
     // Sauvegarder les propriétés mises à jour dans le storage
     this.saveTypeSheetProperties();
-    
-    console.log('MyEiaComponent: Propriétés mises à jour - isSimulated:', this.evaluation.isSimulated, 'isSubmitted:', this.evaluation.isSubmitted);
+
   }
-
-
 
   // Méthode pour vérifier s'il y a des modifications non sauvegardées
   private hasUnsavedChanges(): boolean {
@@ -650,8 +613,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     return false;
   }
 
-
-
   // Méthode pour sauvegarder les sections séquentiellement avant changement d'onglet
   private saveSectionsSequentiallyBeforeSwitch(sections: Array<{categoryIndex: number, sectionIndex: number, section: any}>, index: number, newTypeSheet: string): void {
     if (index >= sections.length) {
@@ -661,9 +622,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     }
 
     const {categoryIndex, sectionIndex, section} = sections[index];
-    
-    console.log(`MyEiaComponent: Sauvegarde section ${index + 1}/${sections.length}: ${section.title}`);
-    
+
     // Préparer le payload pour cette section
     const evaluatedSheets = (section.indicators || [])
       .filter((indicator: any) => indicator.selectedScore)
@@ -693,7 +652,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.saveEvaluationSheetUseCase.execute(payload).subscribe({
       next: () => {
-        console.log(`MyEiaComponent: Section ${section.title} sauvegardée avec succès`);
+        
         // Passer à la section suivante
         this.saveSectionsSequentiallyBeforeSwitch(sections, index + 1, newTypeSheet);
       },
@@ -708,8 +667,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour sauvegarder les compétences et la carrière avant changement d'onglet
   private saveCompetencesAndCareerBeforeSwitch(newTypeSheet: string): void {
-    console.log('MyEiaComponent: saveCompetencesAndCareerBeforeSwitch appelé');
-    
+
     // Vérifier si les compétences ont des données à sauvegarder
     const hasCompetencesData = this.competencesData && this.competencesData.length > 0 && 
       this.competencesData.some(comp => comp.realLevelCode);
@@ -735,8 +693,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour sauvegarder les compétences avant changement d'onglet
   private saveCompetencesBeforeSwitch(newTypeSheet: string, hasCareerData: boolean = false): void {
-    console.log('MyEiaComponent: saveCompetencesBeforeSwitch appelé');
-    
+
     const payload: CompetenceEvaluationPayload = {
       eiaNumber: this.getEiaNumber(),
       evaluationType: 'normal', // Sauvegarder en "normal"
@@ -751,7 +708,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.competenceEvaluationUseCase.saveEvaluationSkills(payload).subscribe({
       next: () => {
-        console.log('MyEiaComponent: Compétences sauvegardées avec succès avant changement d\'onglet');
+        
         // Sauvegarder la carrière ensuite si nécessaire
         if (hasCareerData) {
           this.saveCareerBeforeSwitch(newTypeSheet);
@@ -775,8 +732,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour sauvegarder la carrière avant changement d'onglet
   private saveCareerBeforeSwitch(newTypeSheet: string): void {
-    console.log('MyEiaComponent: saveCareerBeforeSwitch appelé');
-    
+
     const payload: CareerEvaluationPayload = {
       eiaNumber: this.getEiaNumber(),
       evaluationType: 'normal', // Sauvegarder en "normal"
@@ -788,7 +744,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.careerEvaluationUseCase.saveCareerEvaluation(payload).subscribe({
       next: () => {
-        console.log('MyEiaComponent: Carrière sauvegardée avec succès avant changement d\'onglet');
+        
         this.notificationService.success('Modifications sauvegardées avec succès');
         this.performTypeSheetSwitch(newTypeSheet);
       },
@@ -806,7 +762,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     return new Observable(observer => {
       this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
         next: (response: any) => {
-          console.log('Compétences chargées pour typeSheet:', typeSheet, response);
+          
           observer.next(response || []);
           observer.complete();
         },
@@ -824,7 +780,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     return new Observable(observer => {
       this.careerEvaluationUseCase.getCareerEvaluation(eiaNumber, typeSheet).subscribe({
         next: (response: any) => {
-          console.log('Carrière chargée pour typeSheet:', typeSheet, response);
+          
           observer.next(response || null);
           observer.complete();
         },
@@ -857,7 +813,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour récupérer l'ensemble des données d'évaluation (SAVOIR, SAVOIR FAIRE, SAVOIR ETRE)
   recoverEvaluationData(typeSheet: 'submitted' | 'simulated'): void {
-    console.log('MyEiaComponent: Récupération de l\'ensemble des données d\'évaluation depuis:', typeSheet);
+    
     this.isLoadingRecoverData = true;
     
     const eiaNumber = this.getEiaNumber();
@@ -871,8 +827,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Utiliser l'API getEvaluationSheetByType pour récupérer toutes les données d'évaluation
     this.apiVariations.getEvaluationSheetByType(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-        console.log('Données d\'évaluation récupérées depuis', typeSheet, ':', response);
-        
+
         if (response && response.data) {
           // Mettre à jour l'ensemble de l'évaluation avec les données récupérées
           const recoveredData = this.mapEvaluationApiResponse(response.data);
@@ -919,7 +874,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour récupérer les données de compétences
   recoverCompetencesData(typeSheet: 'submitted' | 'simulated'): void {
-    console.log('MyEiaComponent: Récupération des données de compétences depuis:', typeSheet);
+    
     this.isLoadingRecoverData = true;
     
     const eiaNumber = this.getEiaNumber();
@@ -933,8 +888,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger les compétences depuis le typeSheet sélectionné
     this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-        console.log('Compétences récupérées depuis', typeSheet, ':', response);
-        
+
         if (response) {
           this.competencesData = response;
           const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
@@ -961,7 +915,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour récupérer les données de carrière
   recoverCareerData(typeSheet: 'submitted' | 'simulated'): void {
-    console.log('MyEiaComponent: Récupération des données de carrière depuis:', typeSheet);
+    
     this.isLoadingRecoverData = true;
     
     const eiaNumber = this.getEiaNumber();
@@ -975,8 +929,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger la carrière depuis le typeSheet sélectionné
     this.careerEvaluationUseCase.getCareerEvaluation(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-        console.log('Carrière récupérée depuis', typeSheet, ':', response);
-        
+
         if (response) {
           this.careerData = response;
           const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
@@ -1002,7 +955,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   recoverAutresFormationsData(typeSheet: 'submitted' | 'simulated'): void {
-    console.log('MyEiaComponent: Récupération des données d\'autres formations depuis:', typeSheet);
+    
     this.isLoadingRecoverData = true;
     
     // Récupérer l'eiaNumber
@@ -1017,8 +970,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger les données d'autres formations depuis le typeSheet sélectionné
     this.apiVariations.getTrainingDemandsOther(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-        console.log('Données d\'autres formations récupérées depuis', typeSheet, ':', response);
-        
+
         if (response && response.data && response.data.data) {
           // Utiliser la structure correcte de l'API: response.data.data
           const apiData = response.data.data;
@@ -1063,7 +1015,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   recoverDataFrom(typeSheet: 'submitted' | 'simulated'): void {
-    console.log('MyEiaComponent: Récupération des données depuis:', typeSheet, 'pour le type:', this.recoverDataType);
+    
     this.isLoadingRecoverData = true;
     
     // Récupérer l'eiaNumber
@@ -1097,7 +1049,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour effectuer le changement d'onglet
   private performTypeSheetSwitch(newTypeSheet: string): void {
-    console.log('MyEiaComponent: performTypeSheetSwitch appelé pour:', newTypeSheet);
+    
     this.currentTypeSheet = newTypeSheet;
     
     // Récupérer l'eiaNumber depuis différentes sources possibles
@@ -1118,9 +1070,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         }
       }
     }
-    
-    console.log('Using eiaNumber for switchTypeSheet:', eiaNumber);
-    
+
     if (eiaNumber) {
       // Afficher un indicateur de chargement
       this.isLoadingCompetencesData = true;
@@ -1138,8 +1088,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         career: careerData$
       }).subscribe({
         next: (results) => {
-          console.log('Toutes les données chargées avec succès:', results);
-          
+
           // Traiter les données principales
           if (results.main && results.main.data) {
             // Sauvegarder les propriétés isSimulated et isSubmitted avant de remplacer l'évaluation
@@ -1191,10 +1140,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   private mapEvaluationApiResponse(apiData: any): any {
     if (!apiData) return {};
-    console.log('API Data received:', apiData);
+    
     const categories = (apiData.workbooks || []).map((workbook: any) => {
-      console.log('Processing workbook:', workbook.title, workbook);
-      
+
       // Mapper les sections d'abord
       const sections = (workbook.sheets || []).map((sheet: any) => ({
         sheetId: sheet.sheetId,
@@ -1232,15 +1180,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
         workbookResult: workbook.workbookResult, // Ajouter workbookResult
         sections: sections
       };
-      
-      console.log('mapEvaluationApiResponse - workbook.title:', workbook.title);
-      console.log('mapEvaluationApiResponse - workbook.workbookResult:', workbook.workbookResult);
-      console.log('mapEvaluationApiResponse - mappedCategory.workbookResult:', mappedCategory.workbookResult);
-      
+
       return mappedCategory;
     });
-    console.log('Mapped categories:', categories);
-    
+
     // Le statut sera défini directement depuis l'URL dans ngOnInit/ngOnChanges
     const finalStatus = 'completed'; // Valeur par défaut
     
@@ -1257,11 +1200,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
       workbooks: apiData.workbooks, // Ajouter workbooks
       categories
     };
-    console.log('Mapped evaluation data with isSimulated:', mappedData.isSimulated, 'isSubmitted:', mappedData.isSubmitted, 'agent_evaluation_status:', mappedData.agent_evaluation_status);
-    console.log('Mapped evaluation: ', mappedData);
+
     return mappedData;
   }
-
 
   selectCategory(index: number) {
     // L'index passé correspond à l'index dans la liste filtrée
@@ -1274,9 +1215,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
       const originalIndex = this.evaluation?.categories?.findIndex((cat: any) => cat.title === selectedCategory.title) || 0;
       this.selectedCategoryIndex = originalIndex;
       this.selectedSectionIndex = 0;
-      
-      console.log('MyEiaComponent: selectCategory - filteredIndex:', index, 'originalIndex:', originalIndex, 'category:', selectedCategory.title);
-      
+
       // Réinitialiser l'index de section si la nouvelle catégorie n'a pas de sections
       const category = this.evaluation?.categories?.[originalIndex];
       if (!category?.sections || category.sections.length === 0) {
@@ -1313,7 +1252,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     const found = this.evaluationGrid.find(option => option.score === numScore);
     return found ? found.label : '';
   }
-  
 
   selectIndicatorScore(indicator: any, score: number | null): void {
     // Désactiver la sélection en mode visualisation
@@ -1324,7 +1262,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Ne pas calculer automatiquement les résultats - dissociation
     // Les résultats ne seront calculés qu'à l'enregistrement
   }
-  
 
   getStatusClass(status: string): string {
     switch ((status || '').toLowerCase()) {
@@ -1816,7 +1753,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
       return total + (section.indicators || []).length;
     }, 0);
   }
-  
 
   getAppreciation(result: number | null, max: number | null): string {
     if (result === null || max === null || max === 0) {
@@ -1839,7 +1775,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
       return 'Pas évalué';
     }
   }
-  
 
   getAppreciationBadgeClass(result: number, max: number, appreciation?: string): string {
     // Si l'appréciation est "Pas évalué", utiliser une classe spéciale
@@ -1943,8 +1878,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     
     // Vérifier si on vient de 'submitted' ou 'simulated' et qu'on est N+1
     if ((this.currentTypeSheet === 'submitted' || this.currentTypeSheet === 'simulated') && this.getUserRole() === 'n1') {
-      console.log('MyEiaComponent: Validation depuis submitted/simulated - Sauvegarde automatique requise');
-      
+
       // Démarrer le processus de validation avec sauvegarde automatique
       this.startValidationProcessForNormalValidation(modalRef);
     } else {
@@ -1955,7 +1889,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour démarrer le processus de validation avec sauvegarde automatique pour validation normale
   private startValidationProcessForNormalValidation(modalRef?: any): void {
-    console.log('MyEiaComponent: startValidationProcessForNormalValidation appelé');
+    
     this.isValidationInProgress = true;
     this.isValidatingEvaluation = true;
     
@@ -1963,9 +1897,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     this.validationTotalSections = this.getTotalSectionsToSave();
     this.validationCurrentSection = 0;
     this.validationProgress = 0;
-    
-    console.log(`MyEiaComponent: Début du processus de validation normale - ${this.validationTotalSections} sections à sauvegarder`);
-    
+
     // Forcer la détection de changements pour afficher l'overlay
     this.cdr.detectChanges();
     
@@ -1975,8 +1907,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour sauvegarder toutes les sections en "normal" pour validation
   private saveAllSectionsInNormalForValidation(modalRef?: any): void {
-    console.log('MyEiaComponent: saveAllSectionsInNormalForValidation appelé');
-    
+
     // Collecter toutes les sections qui ont des données à sauvegarder
     const sectionsToSave: Array<{categoryIndex: number, sectionIndex: number, section: any}> = [];
     
@@ -2005,9 +1936,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         }
       }
     }
-    
-    console.log(`MyEiaComponent: ${sectionsToSave.length} sections à sauvegarder pour validation`);
-    
+
     if (sectionsToSave.length === 0) {
       // Aucune section à sauvegarder, procéder directement à la validation
       this.executeNormalValidation(modalRef);
@@ -2033,9 +1962,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     this.validationCurrentSection = index + 1;
     this.validationCurrentSectionName = section.title || `Section ${index + 1}`;
     this.validationProgress = Math.round((this.validationCurrentSection / this.validationTotalSections) * 100);
-    
-    console.log(`MyEiaComponent: Sauvegarde section ${index + 1}/${sections.length}: ${this.validationCurrentSectionName}`);
-    
+
     // Préparer le payload pour cette section
     const evaluatedSheets = (section.indicators || [])
       .filter((indicator: any) => indicator.selectedScore)
@@ -2065,7 +1992,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.saveEvaluationSheetUseCase.execute(payload).subscribe({
       next: () => {
-        console.log(`MyEiaComponent: Section ${this.validationCurrentSectionName} sauvegardée avec succès`);
+        
         // Passer à la section suivante
         this.saveSectionsSequentiallyForValidation(sections, index + 1, modalRef);
       },
@@ -2084,8 +2011,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour sauvegarder les compétences et la carrière pour validation
   private saveCompetencesAndCareerForValidation(modalRef?: any): void {
-    console.log('MyEiaComponent: saveCompetencesAndCareerForValidation appelé');
-    
+
     // Vérifier si les compétences ont des données à sauvegarder
     const hasCompetencesData = this.competencesData && this.competencesData.length > 0 && 
       this.competencesData.some(comp => comp.realLevelCode);
@@ -2110,8 +2036,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour sauvegarder les compétences pour validation
   private saveCompetencesForValidation(modalRef?: any, hasCareerData: boolean = false): void {
-    console.log('MyEiaComponent: saveCompetencesForValidation appelé');
-    
+
     const payload: CompetenceEvaluationPayload = {
       eiaNumber: this.getEiaNumber(),
       evaluationType: 'normal', // Sauvegarder en "normal"
@@ -2126,7 +2051,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.competenceEvaluationUseCase.saveEvaluationSkills(payload).subscribe({
       next: () => {
-        console.log('MyEiaComponent: Compétences sauvegardées avec succès pour validation');
+        
         // Sauvegarder la carrière ensuite si nécessaire
         if (hasCareerData) {
           this.saveCareerForValidation(modalRef);
@@ -2149,8 +2074,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour sauvegarder la carrière pour validation
   private saveCareerForValidation(modalRef?: any): void {
-    console.log('MyEiaComponent: saveCareerForValidation appelé');
-    
+
     const payload: CareerEvaluationPayload = {
       eiaNumber: this.getEiaNumber(),
       evaluationType: 'normal', // Sauvegarder en "normal"
@@ -2162,7 +2086,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.careerEvaluationUseCase.saveCareerEvaluation(payload).subscribe({
       next: () => {
-        console.log('MyEiaComponent: Carrière sauvegardée avec succès pour validation');
+        
         this.executeNormalValidation(modalRef);
       },
       error: (error) => {
@@ -2180,8 +2104,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour exécuter la validation normale après sauvegarde
   private executeNormalValidation(modalRef?: any): void {
-    console.log('MyEiaComponent: executeNormalValidation appelé');
-    
+
     // Fermer l'overlay de progression
     this.isValidationInProgress = false;
     
@@ -2228,23 +2151,20 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour la validation par N+1 (statut "accepted")
   validateByN1(): void {
-    console.log('validateByN1() appelé - début');
+    
     // Ouvrir le popup de confirmation
     this.openConfirmDialog('validateN1');
-    console.log('validateByN1() appelé - fin');
+    
   }
 
   // Méthode pour exécuter la validation N+1 après confirmation
   executeValidationByN1(modalRef?: any): void {
-    console.log('MyEiaComponent: executeValidationByN1 appelé');
+    
     const eiaNumber = this.getEiaNumber();
     if (!eiaNumber) {
       this.notificationService.error('EIA Number non trouvé');
       return;
     }
-
-    console.log('MyEiaComponent: EIA Number trouvé:', eiaNumber);
-    console.log('MyEiaComponent: Évaluation actuelle:', this.evaluation);
 
     // Validation directe sans modal de progression pour N+2
     this.isValidatingByN1 = true;
@@ -2255,11 +2175,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
       typeSheet: this.currentTypeSheet
     };
 
-    console.log('MyEiaComponent: Payload pour validation N+1:', payload);
-
     this.apiVariations.validateEvaluation(payload).subscribe({
       next: (response: any) => {
-        console.log('MyEiaComponent: Validation N+1 réussie:', response);
+        
         this.isValidatingByN1 = false;
         this.notificationService.success('Validation N+1 effectuée avec succès');
         
@@ -2284,7 +2202,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour démarrer le processus de validation avec sauvegarde automatique
   private startValidationProcess(modalRef?: any): void {
-    console.log('MyEiaComponent: startValidationProcess appelé');
+    
     this.isValidationInProgress = true;
     this.isValidatingByN1 = true;
     
@@ -2292,10 +2210,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     this.validationTotalSections = this.getTotalSectionsToSave();
     this.validationCurrentSection = 0;
     this.validationProgress = 0;
-    
-    console.log(`MyEiaComponent: Début du processus de validation - ${this.validationTotalSections} sections à sauvegarder`);
-    console.log('MyEiaComponent: isValidationInProgress =', this.isValidationInProgress);
-    
+
     // Forcer la détection de changements pour afficher l'overlay
     this.cdr.detectChanges();
     
@@ -2306,44 +2221,36 @@ export class MyEiaComponent implements OnInit, OnChanges {
   // Méthode pour compter le nombre total de sections à sauvegarder
   private getTotalSectionsToSave(): number {
     let total = 0;
-    console.log('MyEiaComponent: getTotalSectionsToSave - Évaluation:', this.evaluation);
-    
+
     if (this.evaluation?.categories) {
-      console.log('MyEiaComponent: getTotalSectionsToSave - Nombre de catégories:', this.evaluation.categories.length);
-      
+
       for (const category of this.evaluation.categories) {
-        console.log('MyEiaComponent: getTotalSectionsToSave - Catégorie:', category.title, 'Sections:', category.sections?.length);
-        
+
         if (category.sections) {
           for (const section of category.sections) {
-            console.log('MyEiaComponent: getTotalSectionsToSave - Section:', section.title, 'Indicateurs:', section.indicators?.length);
-            
+
             // Compter seulement les sections qui ont des indicateurs évalués
             const evaluatedCount = section.indicators?.filter((indicator: any) => 
               indicator.selectedScore !== null && indicator.selectedScore !== undefined
             ).length || 0;
-            
-            console.log('MyEiaComponent: getTotalSectionsToSave - Indicateurs évalués dans', section.title, ':', evaluatedCount);
-            
+
             if (evaluatedCount > 0) {
               total++;
-              console.log('MyEiaComponent: getTotalSectionsToSave - Section ajoutée:', section.title);
+              
             }
           }
         }
       }
     }
-    
-    console.log('MyEiaComponent: getTotalSectionsToSave - Total final:', total);
+
     return total;
   }
 
   // Méthode pour sauvegarder toutes les sections en "normal"
   private saveAllSectionsInNormal(modalRef?: any): void {
-    console.log('MyEiaComponent: saveAllSectionsInNormal appelé');
-    
+
     if (!this.evaluation?.categories) {
-      console.log('MyEiaComponent: Aucune catégorie trouvée, passage à la validation finale');
+      
       this.finalizeValidation(modalRef);
       return;
     }
@@ -2366,11 +2273,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
       }
     }
 
-    console.log('MyEiaComponent: Sections à sauvegarder:', sectionsToSave.length);
-    
     // Si aucune section à sauvegarder, passer directement à la validation finale
     if (sectionsToSave.length === 0) {
-      console.log('MyEiaComponent: Aucune section à sauvegarder, passage à la validation finale');
+      
       this.validationCurrentSection = 1;
       this.validationTotalSections = 1;
       this.validationProgress = 100;
@@ -2400,9 +2305,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     this.validationCurrentSection = index + 1;
     this.validationCurrentSectionName = section.title || `Section ${index + 1}`;
     this.validationProgress = Math.round((this.validationCurrentSection / this.validationTotalSections) * 100);
-    
-    console.log(`MyEiaComponent: Sauvegarde section ${index + 1}/${sections.length}: ${this.validationCurrentSectionName}`);
-    
+
     // Préparer le payload pour cette section
     const evaluatedSheets = (section.indicators || [])
       .filter((indicator: any) => indicator.selectedScore)
@@ -2433,7 +2336,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Sauvegarder cette section
     this.saveEvaluationSheetUseCase.execute(payload).subscribe({
       next: () => {
-        console.log(`MyEiaComponent: Section ${this.validationCurrentSectionName} sauvegardée avec succès`);
+        
         // Passer à la section suivante
         this.saveSectionsSequentially(sections, index + 1, modalRef);
       },
@@ -2452,8 +2355,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour finaliser la validation après sauvegarde de toutes les sections
   private finalizeValidation(modalRef?: any): void {
-    console.log('MyEiaComponent: Toutes les sections sauvegardées, procéder à la validation finale');
-    
+
     const payload = {
       eiaNumber: this.getEiaNumber(),
       evaluationType: this.getEvaluationType()
@@ -2486,32 +2388,28 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour l'approbation par N+2 (statut "validated")
   approveByN2(): void {
-    console.log('approveByN2() appelé - début');
+    
     // Ouvrir le popup de confirmation
     this.openConfirmDialog('approveN2');
-    console.log('approveByN2() appelé - fin');
+    
   }
 
   // Méthode pour exécuter l'approbation N+2 après confirmation
   executeApprovalByN2(modalRef?: any): void {
-    console.log('MyEiaComponent: executeApprovalByN2 - Début de l\'approbation N+2');
-    
+
     // Récupérer le commentaire N+2 depuis la synthèse globale
     const n2Comment = this.syntheseGlobaleChild?.syntheseData?.data?.nPlusTwo?.comment || '';
-    console.log('MyEiaComponent: executeApprovalByN2 - Commentaire N+2:', n2Comment);
-    
+
     // Préparer le payload pour l'approbation N+2
     const payload = {
       eiaNumber: this.getEiaNumber(),
       evaluationType: this.getEvaluationType(),
       n2Comment: n2Comment
     };
-    
-    console.log('MyEiaComponent: executeApprovalByN2 - Payload:', payload);
-    
+
     this.apiVariations.approveEvaluation(payload).subscribe({
       next: (response: any) => {
-        console.log('MyEiaComponent: executeApprovalByN2 - Succès:', response);
+        
         this.isApprovingByN2 = false;
         if (modalRef) modalRef.componentInstance.isLoading = false;
         
@@ -2578,7 +2476,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
           this.onClose();
         },
         error: (error: any) => {
-          console.error('Erreur lors de l\'acceptation:', error);
           this.notificationService.error('Erreur lors de l\'acceptation');
           modalRef.componentInstance.isLoading = false;
           modalRef.close();
@@ -2605,25 +2502,21 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour vérifier si le bouton Accepter doit être affiché
   shouldShowAcceptButton(): boolean {
-    console.log('shouldShowAcceptButton - isAcceptanceMode:', this.isAcceptanceMode);
-    console.log('shouldShowAcceptButton - agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
-    console.log('shouldShowAcceptButton - getUserRole():', this.getUserRole());
-    console.log('shouldShowAcceptButton - isViewOnly:', this.isViewOnly);
-    
+
     // Ne pas afficher le bouton Accepter si le statut est déjà "accepted" ou "approved"
     if (this.evaluation?.agent_evaluation_status === 'accepted' || this.evaluation?.agent_evaluation_status === 'approved') {
-      console.log('shouldShowAcceptButton - Statut accepted ou approved, bouton masqué');
+      
       return false;
     }
     
     // Ne pas afficher le bouton Accepter en mode view-only sauf si c'est le mode acceptation
     if (this.isViewOnly && !this.isAcceptanceMode) {
-      console.log('shouldShowAcceptButton - Mode view-only sans acceptation, bouton masqué');
+      
       return false;
     }
     
     const shouldShow = this.isAcceptanceMode || (this.evaluation?.agent_evaluation_status === 'completed' && this.getUserRole() === 'me');
-    console.log('shouldShowAcceptButton - result:', shouldShow);
+    
     return shouldShow;
   }
 
@@ -2667,10 +2560,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // En mode acceptation, vérifier si le commentaire de l'agent est renseigné
     const agentComment = this.syntheseGlobaleChild?.syntheseData?.data?.agent?.comment;
     const isCommentEmpty = !agentComment || agentComment.trim() === '';
-    
-    console.log('isAcceptButtonDisabled - agentComment:', agentComment);
-    console.log('isAcceptButtonDisabled - isCommentEmpty:', isCommentEmpty);
-    
+
     return isCommentEmpty;
   }
 
@@ -2709,15 +2599,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
       if (selectedCategory?.title === 'CARRIERE' && filteredCategories.length > 0) {
         this.selectedCategoryIndex = 0;
         this.selectedSectionIndex = 0;
-        console.log('MyEiaComponent: Onglet CARRIERE masqué pour N+1 (hors auto-évaluation), redirection vers le premier onglet');
+        
       }
-      
-      console.log('MyEiaComponent: getFilteredCategories - N+1 hors auto-évaluation, onglet CARRIERE masqué');
+
       return filteredCategories;
     }
     
     // Pour tous les autres rôles ou en mode auto-évaluation, afficher toutes les catégories
-    console.log('MyEiaComponent: getFilteredCategories - Toutes les catégories affichées (rôle:', userRole, ', auto-évaluation:', this.isAutoEvaluation, ')');
+    
     return this.evaluation.categories;
   }
 
@@ -2744,8 +2633,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
       const user = await this.storageService.getData('user');
       this.employeeId = user?.employeeId || user?.matricule || '';
     }
-    
-    console.log('MyEiaComponent: employeeId loaded:', this.employeeId);
+
   }
 
   // Méthode pour initialiser les informations utilisateur et agent
@@ -2782,11 +2670,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
         }
       }
 
-      console.log('MyEiaComponent: Informations utilisateur et agent initialisées:', {
-        currentUser: this.currentUser,
-        selectedAgent: this.selectedAgent,
-        isAutoEvaluation: this.isAutoEvaluation
-      });
     } catch (error) {
       console.error('Erreur lors de l\'initialisation des informations utilisateur et agent:', error);
     }
@@ -2796,7 +2679,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   private getEiaNumber(): string {
     // En mode auto-évaluation, prioriser l'utilisateur connecté
     if (this.isAutoEvaluation) {
-      console.log('getEiaNumber() - Mode auto-évaluation, utilisateur connecté prioritaire');
+      
       return this.userEiaNumber || '';
     }
     
@@ -2828,7 +2711,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
       const routeEiaNumber = this.route.snapshot.params['eiaNumber'];
       if (routeEiaNumber) {
         eiaNumber = routeEiaNumber;
-        console.log('getEiaNumber() - Récupéré depuis les paramètres de route:', eiaNumber);
+        
       }
     }
     
@@ -2844,11 +2727,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
           urlPart = urlPart.split('?')[0];
         }
         eiaNumber = urlPart;
-        console.log('getEiaNumber() - Récupéré depuis l\'URL (nettoyé):', eiaNumber);
+        
       }
     }
-    
-    console.log('getEiaNumber() returned:', eiaNumber);
+
     return eiaNumber || '';
   }
 
@@ -2858,13 +2740,13 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // En mode auto-évaluation, utiliser 'submitted' au lieu de 'normal'
     if (this.isAutoEvaluation) {
       const evaluationType = 'submitted';
-      console.log('getEvaluationType() returned:', evaluationType, 'for auto-evaluation mode');
+      
       return evaluationType;
     }
     
     // Pour toutes les autres actions, on utilise toujours 'normal' même si on est sur un autre typeSheet
     const evaluationType = 'normal';
-    console.log('getEvaluationType() returned:', evaluationType, 'for currentTypeSheet:', this.currentTypeSheet, '(always normal for actions)');
+    
     return evaluationType;
   }
 
@@ -2874,7 +2756,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   onFormationSelectionChange(allSelected: boolean) {
     // Gérer le changement de sélection des formations si nécessaire
-    console.log('Formations selection changed:', allSelected);
+    
   }
 
   openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'validateN1' | 'approveN2' | 'career' | 'synthese' | 'competences' = 'save') {
@@ -2967,7 +2849,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     this.showConfirmDialog = false;
   }
 
-
   onCareerSave(career: any) {
     this.careerData = career;
     this.openConfirmDialog('save');
@@ -2981,14 +2862,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
     const eiaNumber = this.getEiaNumber();
     const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
 
-        
-    console.log('Loading career data for eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
-        
     if (eiaNumber) {
       this.isLoadingCareerData = true;
       this.careerEvaluationUseCase.getCareerEvaluation(eiaNumber, typeSheet).subscribe({
         next: (response) => {
-          console.log('Career data loaded:', response);
+          
           const apiResponse = response as any;
           if (Array.isArray(apiResponse?.data)) {
             this.careerData = {
@@ -3017,14 +2895,12 @@ export class MyEiaComponent implements OnInit, OnChanges {
   public loadCompetencesData() {
     const eiaNumber = this.getEiaNumber();
     const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
-    
-    console.log('Loading competences data for eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
-    
+
     if (eiaNumber) {
       this.isLoadingCompetencesData = true;
       this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
         next: (response) => {
-          console.log('Competences data loaded:', response);
+          
           this.competencesData = response;
           this.isLoadingCompetencesData = false;
         },
@@ -3039,21 +2915,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
   public loadFormationsData() {
     const eiaNumber = this.getEiaNumber();
     const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
-    
-    console.log('=== loadFormationsData START ===');
-    console.log('Loading formations data for eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
-    console.log('Current formationsData:', this.formationsData);
-    console.log('isLoadingFormationsData:', this.isLoadingFormationsData);
-    
+
     if (eiaNumber) {
       this.isLoadingFormationsData = true;
-      console.log('MyEiaComponent: Début de l\'appel API formations');
-      
+
       // Appel API pour récupérer les compétences à développer
       this.apiVariations.getTrainingDemandsSkillsToDevelop(eiaNumber, typeSheet).subscribe({
         next: (response: any) => {
-          console.log('MyEiaComponent: Données formations chargées:', response);
-          
+
           if (response && response.data && response.data.data) {
             // Mapper les données de l'API vers les champs attendus par le composant
             const apiData = response.data.data;
@@ -3080,14 +2949,12 @@ export class MyEiaComponent implements OnInit, OnChanges {
           }
           
           this.isLoadingFormationsData = false;
-          console.log('=== loadFormationsData SUCCESS ===');
-          console.log('Final formationsData:', this.formationsData);
+
         },
         error: (error: any) => {
           console.error('MyEiaComponent: Erreur lors du chargement des formations:', error);
           this.isLoadingFormationsData = false;
-          console.log('=== loadFormationsData ERROR ===');
-          
+
           // En cas d'erreur, utiliser des données mockées
           this.formationsData = [
             {
@@ -3115,24 +2982,18 @@ export class MyEiaComponent implements OnInit, OnChanges {
   public loadAutresFormationsData() {
     const eiaNumber = this.getEiaNumber();
     const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
-    
-    console.log('=== loadAutresFormationsData START ===');
-    console.log('Loading autres formations data for eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
-    
+
     if (eiaNumber) {
       this.isLoadingAutresFormationsData = true;
-      console.log('MyEiaComponent: Début de l\'appel API autres formations');
-      
+
       // Appel API pour récupérer les autres formations
       this.apiVariations.getTrainingDemandsOther(eiaNumber, typeSheet).subscribe({
         next: (response: any) => {
-          console.log('MyEiaComponent: Données autres formations chargées:', response);
-          
+
           if (response && response.data && response.data.data) {
             // Utiliser la structure correcte de l'API: response.data.data
             const apiData = response.data.data;
-            console.log('MyEiaComponent: Données brutes de l\'API:', apiData);
-            
+
             // Passer les données brutes au composant enfant qui fera son propre mapping
             this.autresFormationsData = apiData;
           } else {
@@ -3140,14 +3001,12 @@ export class MyEiaComponent implements OnInit, OnChanges {
           }
           
           this.isLoadingAutresFormationsData = false;
-          console.log('=== loadAutresFormationsData SUCCESS ===');
-          console.log('Final autresFormationsData:', this.autresFormationsData);
+
         },
         error: (error: any) => {
           console.error('MyEiaComponent: Erreur lors du chargement des autres formations:', error);
           this.isLoadingAutresFormationsData = false;
-          console.log('=== loadAutresFormationsData ERROR ===');
-          
+
           // En cas d'erreur, utiliser des données vides
           this.autresFormationsData = [];
         }
@@ -3160,14 +3019,12 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   onAutresFormationsRefreshRequested() {
-    console.log('=== onAutresFormationsRefreshRequested CALLED ===');
-    console.log('MyEiaComponent: Refresh requested for autres formations');
+
     this.loadAutresFormationsData();
   }
 
   onAutresFormationsOpenRecoverModalRequested() {
-    console.log('=== onAutresFormationsOpenRecoverModalRequested CALLED ===');
-    console.log('MyEiaComponent: Open recover modal requested for autres formations');
+
     this.openRecoverDataModal('autres-formations');
   }
 
@@ -3211,7 +3068,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
       }
     });
   }
-
 
   saveCompetences(modalRef?: any) {
     // Désactiver la sauvegarde en mode visualisation
@@ -3450,25 +3306,17 @@ export class MyEiaComponent implements OnInit, OnChanges {
     const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
     const eiaNumber = this.getEiaNumber();
     if (eiaNumber) {
-      console.log('MyEiaComponent: Rafraîchissement des données d\'évaluation pour récupérer les données complètes');
+      
       this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
         next: (response) => {
           const newEvaluation = this.mapEvaluationApiResponse(response.data);
           // Remplacer complètement l'évaluation par les nouvelles données
           this.evaluation = newEvaluation;
-          console.log('MyEiaComponent: Données rafraîchies, nouveau statut:', this.evaluation.agent_evaluation_status);
-          console.log('MyEiaComponent: Nouvelles appréciations:', {
-            global: this.evaluation.globalAppreciation,
-            categories: this.evaluation.categories?.map((cat: any) => ({ title: cat.title, appreciation: cat.appreciation })),
-            sections: this.evaluation.categories?.flatMap((cat: any) => 
-              cat.sections?.map((sec: any) => ({ title: sec.title, appreciation: sec.appreciation })) || []
-            )
-          });
-          
+
           // Désactiver le mode acceptation si le statut est déjà "accepted"
           if (this.evaluation.agent_evaluation_status === 'accepted') {
             this.isAcceptanceMode = false;
-            console.log('MyEiaComponent: Mode acceptation désactivé après rafraîchissement');
+            
           }
           
           this.cdr.detectChanges();
@@ -3823,7 +3671,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour écouter les changements de commentaire de l'agent
   onAgentCommentChange(comment: string): void {
-    console.log('MyEiaComponent: Commentaire agent changé:', comment);
+    
     // Forcer la détection de changement pour mettre à jour l'état du bouton Accepter
     this.cdr.detectChanges();
   }
@@ -3895,7 +3743,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     );
     
     if (syntheseIndex !== -1) {
-      console.log('MyEiaComponent: Navigation vers Synthèse globale, index:', syntheseIndex);
+      
       this.selectedCategoryIndex = syntheseIndex;
       this.selectedSectionIndex = 0; // Première section de la synthèse globale
     } else {

@@ -75,7 +75,6 @@ import Swal from 'sweetalert2';
                <th>#</th>
                <th>Date Demande</th>
                <th>Ref. Demande</th>
-               <th>Code</th>
                <th>Intitulé Formation</th>
                <th>Durée (jours)</th>
                <th>Période</th>
@@ -89,9 +88,8 @@ import Swal from 'sweetalert2';
                  <td>{{ item.index }}</td>
                  <td>{{ item.dateDemande }}</td>
                  <td>{{ item.refDemande }}</td>
-                 <td>{{ item.code }}</td>
                  <td>{{ item.intitule }}</td>
-                 <td>{{ item.duree }}</td>
+                 <td class="text-center">{{ item.duree }}</td>
                  <td>{{ item.periode }}</td>
                  <td>{{ item.lieu }}</td>
                  <td>

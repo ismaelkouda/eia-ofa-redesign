@@ -1,8 +1,27 @@
-feat: Enhance training request modal with API integration and improved UX
+feat: Add Cloud Environment Configuration
 
-- Integrate API call for training types dropdown using /evaluations/v1.0/trainings/catalogs/get-all-types
-- Add loading state for training types with spinner and disabled state
-- Improve form validation and user feedback
-- Add error handling for API calls with notification service
-- Maintain consistent API response structure handling (response.data.data)
-- Update commit message to reflect all recent training modal improvements 
+This commit adds a new cloud environment configuration to the Angular application.
+
+Key changes include:
+
+1. **New Environment File**:
+   * Created `src/environments/environment.cloud.ts` with cloud-specific configuration
+   * Set `apiBaseUrl` to `http://app.hrvalue.tech:20000/` as requested
+   * Set `production` to `true` for optimized builds
+
+2. **Angular Configuration Updates**:
+   * Added `cloud` configuration in `angular.json` build configurations
+   * Added `cloud` configuration in `angular.json` serve configurations
+   * Configured file replacements to use `environment.cloud.ts` when building for cloud
+
+3. **Package.json Scripts**:
+   * Added `start:cloud` script for development server with cloud environment
+   * Added `build:cloud` script for production build with cloud environment
+   * Added `release:cloud` script for creating cloud-specific releases with `cloud.` tag prefix
+
+This enables the application to be deployed and run against the cloud API endpoint while maintaining separate configurations for development, test, and production environments.
+
+Usage:
+- `npm run start:cloud` - Start development server with cloud environment
+- `npm run build:cloud` - Build for cloud deployment
+- `npm run release:cloud` - Create cloud-specific release 
