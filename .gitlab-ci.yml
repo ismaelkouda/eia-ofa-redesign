@@ -170,6 +170,7 @@ docker-prod:
     - touch .env.${ENV}
     - cp .env.${ENV} .env
     - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+    
     #- docker build -t ${CI_REGISTRY_IMAGE} .
     - docker build --build-arg ENV=${ENV} -t ${CI_REGISTRY_IMAGE} .
   rules:
