@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.160](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.156...dev.0.0.160) (2025-08-06)
+
+
+### Features
+
+* Add Cloud Environment Configuration ([426e9cc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/426e9cce3d1ed541d8497482c75ebf8c51756344))
+
 ### [0.0.159](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/cloud.0.0.158...cloud.0.0.159) (2025-08-06)
 
 ### 0.0.158 (2025-08-06)
