@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Évaluation des Compétences</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Arial', 'Helvetica', sans-serif;
+      font-size: 10pt;
+      line-height: 1.3;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      background: white;
+      overflow-x: hidden;
+    }
+    
+    .document-container {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      background: white;
+      padding: 15px;
+      min-height: auto;
+      box-sizing: border-box;
+    }
+    
+    /* En-tête */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid #2c3e50;
+    }
+    
+    .header-logo {
+      width: 100px;
+      height: auto;
+      flex-shrink: 0;
+    }
+    
+    .header-content {
+      flex: 1;
+      text-align: center;
+      padding: 0 15px;
+    }
+    
+    .header-title {
+      color: #39B54A;
+      font-size: 16pt;
+      font-weight: bold;
+      margin: 0 0 4px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .header-subtitle {
+      color: #666;
+      font-size: 9pt;
+      font-style: italic;
+      margin: 0;
+    }
+    
+    /* Informations générales */
+    .info-section {
+      margin-bottom: 15px;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 6px;
+      border-left: 4px solid #39B54A;
+    }
+    
+    .info-row {
+      display: flex;
+      align-items: center;
+      min-height: 20px;
+    }
+    
+    .info-label {
+      font-weight: bold;
+      color: #555;
+      min-width: 95px;
+      margin-right: 8px;
+      font-size: 9pt;
+    }
+    
+    .info-value {
+      color: #39B54A;
+      font-weight: 600;
+      flex: 1;
+      font-size: 9pt;
+    }
+    
+    /* Sections */
+    .section {
+      margin-bottom: 15px;
+      break-inside: avoid;
+    }
+    
+    .section-title {
+      background: #2c3e50;
+      color: white;
+      font-weight: bold;
+      font-size: 10pt;
+      padding: 6px 12px;
+      margin: 0 0 2px 0;
+      border-radius: 4px 4px 0 0;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    
+    /* Tableaux */
+    .table-container {
+      border: 1px solid #ddd;
+      border-radius: 0 0 4px 4px;
+      overflow: hidden;
+      background: white;
+    }
+    
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    
+    .data-table th {
+      background: #f1f3f4;
+      color: #333;
+      font-weight: bold;
+      font-size: 9pt;
+      padding: 8px 6px;
+      text-align: center;
+      border-bottom: 2px solid #ddd;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+    
+    .data-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+      font-size: 9pt;
+    }
+    
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .data-table tr:nth-child(even) {
+      background: #fafafa;
+    }
+    
+    /* Colonnes spécifiques */
+    .competence-col {
+      width: 40%;
+      font-weight: 500;
+    }
+    
+    .required-col {
+      width: 20%;
+      text-align: center;
+    }
+    
+    .real-col {
+      width: 20%;
+      text-align: center;
+    }
+    
+    .gap-col {
+      width: 20%;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    /* Niveaux */
+    .level-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 8pt;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    
+    .level-excellent {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .level-good {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+    
+    .level-average {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .level-poor {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    /* Résultat */
+    .result-section {
+      background: #2c3e50;
+      color: white;
+      padding: 10px 12px;
+      margin-top: 15px;
+      border-radius: 4px;
+    }
+    
+    .result-title {
+      font-weight: bold;
+      font-size: 10pt;
+      margin: 0 0 5px 0;
+      text-transform: uppercase;
+    }
+    
+    .result-content {
+      font-size: 9pt;
+      margin: 0;
+    }
+    
+    /* Pied de page */
+    .footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 2px solid #39B54A;
+      text-align: center;
+      color: #666;
+      font-size: 8pt;
+      font-style: italic;
+      font-weight: 500;
+    }
+    
+    /* Impression */
+    @media print {
+      body {
+        font-size: 10pt;
+      }
+      
+      .document-container {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+      }
+      
+      .section {
+        break-inside: avoid;
+      }
+      
+      .header {
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="document-container">
+    <!-- En-tête -->
+    <div class="header">
+      <img src="assets/images/logo/logo_sir.gif" class="header-logo" alt="Logo SIR" />
+      <div class="header-content">
+        <h1 class="header-title">Évaluation des Compétences</h1>
+        <p class="header-subtitle">Analyse des compétences requises vs réelles</p>
+      </div>
+    </div>
+
+    <!-- Informations générales -->
+    <div class="info-section">
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Nom :</span>
+          <span class="info-value">{{agent_last_name}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Prénoms :</span>
+          <span class="info-value">{{agent_first_name}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Matricule :</span>
+          <span class="info-value">{{agent_matricule}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Structure :</span>
+          <span class="info-value">{{agent_structure}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Poste :</span>
+          <span class="info-value">{{agent_poste}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Catégorie :</span>
+          <span class="info-value">{{agent_categorie}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Compétences -->
+    <div class="section">
+      <div class="section-title">Compétences Évaluées</div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="competence-col">Compétence</th>
+              <th class="required-col">Niveau Requis</th>
+              <th class="real-col">Niveau Réel</th>
+              <th class="gap-col">Écart</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{competences_indicators}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Résultat -->
+    <div class="result-section">
+      <div class="result-title">Synthèse des Compétences</div>
+      <div class="result-content">
+        <p><strong>Nombre de compétences évaluées :</strong> {{competences_count}}</p>
+        <p><strong>Compétences maîtrisées :</strong> {{competences_maitrisees}}</p>
+        <p><strong>Compétences à améliorer :</strong> {{competences_a_ameliorer}}</p>
+        <p><strong>Appréciation globale :</strong> {{competences_appreciation}}</p>
+      </div>
+    </div>
+
+    <!-- Pied de page -->
+    <div class="footer">
+      <p>Société Ivoirienne de Raffinage (SIR) - Document confidentiel</p>
+    </div>
+  </div>
+</body>
+</html>

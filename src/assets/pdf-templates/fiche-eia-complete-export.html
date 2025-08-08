@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche EIA Complète</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .evaluation-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border: 2px solid #333;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .logo {
+            background-color: #4a90e2;
+            color: white;
+            padding: 5px 15px;
+            margin-right: 20px;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+
+        .title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .info-row {
+            display: flex;
+            border-bottom: 1px solid #333;
+            font-size: 12px;
+        }
+
+        .info-item {
+            padding: 5px 10px;
+            border-right: 1px solid #333;
+        }
+
+        .info-item:last-child {
+            border-right: none;
+        }
+
+        .info-label {
+            font-weight: bold;
+        }
+
+        .category-title {
+            background-color: #2d3748;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .notation-key {
+            background-color: #f7fafc;
+            padding: 8px;
+            text-align: center;
+            font-size: 11px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .evaluation-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .evaluation-table th {
+            background-color: #e2e8f0;
+            padding: 8px;
+            border: 1px solid #333;
+            text-align: left;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        .evaluation-table td {
+            padding: 6px 8px;
+            border: 1px solid #333;
+            vertical-align: top;
+        }
+
+        .category-header {
+            background-color: #cbd5e0;
+            font-weight: bold;
+            text-align: center;
+            writing-mode: vertical-lr;
+            text-orientation: mixed;
+            width: 80px;
+        }
+
+        .subcategory {
+            background-color: #f7fafc;
+            font-weight: bold;
+            font-size: 10px;
+            text-align: center;
+            width: 100px;
+        }
+
+        .criterion {
+            font-size: 10px;
+            line-height: 1.3;
+        }
+
+        .rating {
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .selected {
+            background-color: #d4edda;
+        }
+
+        .score-cell {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .competences-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            margin: 10px 0;
+        }
+
+        .competences-table th {
+            background-color: #e2e8f0;
+            padding: 8px;
+            border: 1px solid #333;
+            text-align: left;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        .competences-table td {
+            padding: 6px 8px;
+            border: 1px solid #333;
+            vertical-align: top;
+        }
+
+        .formations-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            margin: 10px 0;
+        }
+
+        .formations-table th {
+            background-color: #e2e8f0;
+            padding: 8px;
+            border: 1px solid #333;
+            text-align: left;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        .formations-table td {
+            padding: 6px 8px;
+            border: 1px solid #333;
+            vertical-align: top;
+        }
+
+        .carriere-content {
+            padding: 15px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .synthese-section {
+            padding: 15px;
+            border: 1px solid #ddd;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .synthese-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .synthese-item {
+            margin: 8px 0;
+            font-size: 12px;
+        }
+
+        .synthese-label {
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .comments-section {
+            margin: 15px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .comments-title {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        .comment-content {
+            font-size: 11px;
+            line-height: 1.3;
+            color: #4a5568;
+        }
+
+        .signatures-section {
+            margin-top: 30px;
+            padding: 15px;
+            border-top: 2px solid #333;
+        }
+
+        .signature-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 11px;
+        }
+
+        .signature-item {
+            text-align: center;
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        .signature-line {
+            border-bottom: 1px solid #333;
+            height: 30px;
+            margin: 5px 0;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .section {
+            page-break-inside: avoid;
+        }
+    </style>
+</head>
+<body>
+    <!-- Section 1: SAVOIR & SAVOIR-FAIRE -->
+    <div class="section">
+        <div class="evaluation-container">
+            <div class="header">
+                <div class="logo">tmako</div>
+                <div class="title">ENTRETIEN INDIVIDUEL ANNUEL (EIA)</div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-item">
+                    <span class="info-label">Nom:</span> {{agent_last_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Prénom:</span> {{agent_first_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Matricule:</span> {{agent_matricule}}
+                </div>
+            </div>
+
+            <div class="category-title">SAVOIR & SAVOIR-FAIRE</div>
+            
+            <div class="notation-key">
+                (Notation : 50 Insuffisant ; 75 Point à améliorer ; 100 Adéquat/Normal/Réalisé ; 125 Point fort ; 150 Exceptionnel)
+            </div>
+            
+            {{savoir_faire_content}}
+        </div>
+    </div>
+
+    <!-- Section 2: SAVOIR ETRE -->
+    <div class="section page-break">
+        <div class="evaluation-container">
+            <div class="header">
+                <div class="logo">tmako</div>
+                <div class="title">ENTRETIEN INDIVIDUEL ANNUEL (EIA)</div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-item">
+                    <span class="info-label">Nom:</span> {{agent_last_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Prénom:</span> {{agent_first_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Matricule:</span> {{agent_matricule}}
+                </div>
+            </div>
+
+            <div class="category-title">SAVOIR ETRE</div>
+            
+            <div class="notation-key">
+                (Notation : 50 Insuffisant ; 75 Point à améliorer ; 100 Adéquat/Normal/Réalisé ; 125 Point fort ; 150 Exceptionnel)
+            </div>
+            
+            {{savoir_etre_content}}
+        </div>
+    </div>
+
+    <!-- Section 3: COMPETENCES REQUISES -->
+    <div class="section page-break">
+        <div class="evaluation-container">
+            <div class="header">
+                <div class="logo">tmako</div>
+                <div class="title">ENTRETIEN INDIVIDUEL ANNUEL (EIA)</div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-item">
+                    <span class="info-label">Nom:</span> {{agent_last_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Prénom:</span> {{agent_first_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Matricule:</span> {{agent_matricule}}
+                </div>
+            </div>
+
+            <div class="category-title">COMPETENCES REQUISES</div>
+            
+            {{competences_content}}
+        </div>
+    </div>
+
+    <!-- Section 4: FORMATIONS -->
+    <div class="section page-break">
+        <div class="evaluation-container">
+            <div class="header">
+                <div class="logo">tmako</div>
+                <div class="title">ENTRETIEN INDIVIDUEL ANNUEL (EIA)</div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-item">
+                    <span class="info-label">Nom:</span> {{agent_last_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Prénom:</span> {{agent_first_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Matricule:</span> {{agent_matricule}}
+                </div>
+            </div>
+
+            <div class="category-title">FORMATIONS</div>
+            
+            {{formations_content}}
+        </div>
+    </div>
+
+    <!-- Section 5: CARRIERE -->
+    <div class="section page-break">
+        <div class="evaluation-container">
+            <div class="header">
+                <div class="logo">tmako</div>
+                <div class="title">ENTRETIEN INDIVIDUEL ANNUEL (EIA)</div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-item">
+                    <span class="info-label">Nom:</span> {{agent_last_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Prénom:</span> {{agent_first_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Matricule:</span> {{agent_matricule}}
+                </div>
+            </div>
+
+            <div class="category-title">CARRIERE</div>
+            
+            <div class="carriere-content">
+                {{carriere_content}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 6: SYNTHESE GLOBALE -->
+    <div class="section page-break">
+        <div class="evaluation-container">
+            <div class="header">
+                <div class="logo">tmako</div>
+                <div class="title">ENTRETIEN INDIVIDUEL ANNUEL (EIA)</div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-item">
+                    <span class="info-label">Nom:</span> {{agent_last_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Prénom:</span> {{agent_first_name}}
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Matricule:</span> {{agent_matricule}}
+                </div>
+            </div>
+
+            <div class="category-title">SYNTHESE GLOBALE</div>
+            
+            <div class="synthese-section">
+                <div class="synthese-item">
+                    <span class="synthese-label">Note globale:</span> {{synthese_note}} / {{synthese_max}}
+                </div>
+                <div class="synthese-item">
+                    <span class="synthese-label">Appréciation globale:</span> {{synthese_appreciation}}
+                </div>
+                <div class="synthese-item">
+                    <span class="synthese-label">Proposition de mobilité:</span> {{mobilite_proposition}}
+                </div>
+                <div class="synthese-item">
+                    <span class="synthese-label">Commentaire mobilité:</span> {{mobilite_commentaire}}
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <div class="comments-title">Commentaires</div>
+                <div class="comment-content">
+                    <strong>Agent:</strong> {{comment_agent}}
+                </div>
+                <div class="comment-content">
+                    <strong>N+1:</strong> {{comment_n1}}
+                </div>
+                <div class="comment-content">
+                    <strong>N+2:</strong> {{comment_n2}}
+                </div>
+            </div>
+
+            <div class="signatures-section">
+                <div class="signature-row">
+                    <div class="signature-item">
+                        <div class="signature-line"></div>
+                        <div>{{agent_signature}}</div>
+                        <div>{{agent_date}}</div>
+                    </div>
+                    <div class="signature-item">
+                        <div class="signature-line"></div>
+                        <div>{{n1_signature}}</div>
+                        <div>{{n1_date}}</div>
+                    </div>
+                    <div class="signature-item">
+                        <div class="signature-line"></div>
+                        <div>{{n2_signature}}</div>
+                        <div>{{n2_date}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

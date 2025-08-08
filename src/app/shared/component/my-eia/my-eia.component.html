@@ -25,6 +25,16 @@
               }
             </span>
           </div>
+          <div class="header-actions">
+            <button 
+              class="action-button export-complete-button" 
+              [disabled]="isExportingPdf"
+              (click)="exportCompleteEiaPdf()"
+              title="Exporter la fiche EIA complète">
+              <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-download'"></i> 
+              {{ isExportingPdf ? 'Export...' : 'Exporter Fiche Complète' }}
+            </button>
+          </div>
           <div class="header-status">            
             @if (isViewOnly) {
               @if (shouldShowAcceptButtonInViewOnly()) {
@@ -462,8 +472,51 @@
 @if (isExportingPdf) {
   <div class="pdf-loader-overlay">
     <div class="pdf-loader-modal">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem;"></i>
-      <div>Génération en cours...</div>
+                        <div class="pdf-progress-header">
+                    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #28a745;"></i>
+                    <h3>Génération du PDF en cours...</h3>
+                  </div>
+      
+      <div class="pdf-progress-content">
+        <div class="progress-info">
+          <p>{{ pdfProgressMessage }}</p>
+        </div>
+        
+        <div class="progress-bar-container">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="pdfProgress"></div>
+          </div>
+          <div class="progress-text">
+            @if (pdfTotalSteps > 0) {
+              {{ pdfCurrentStep }}/{{ pdfTotalSteps }} étapes
+            }
+            <span class="progress-percentage">({{ pdfProgress }}%)</span>
+          </div>
+        </div>
+        
+        <div class="pdf-steps">
+          <div class="step" [class.active]="pdfProgress >= 16">
+            <i class="pi" [ngClass]="pdfProgress >= 16 ? 'pi-check-circle' : 'pi-circle'"></i>
+            <span>Vérification des templates</span>
+          </div>
+          <div class="step" [class.active]="pdfProgress >= 33">
+            <i class="pi" [ngClass]="pdfProgress >= 33 ? 'pi-check-circle' : 'pi-circle'"></i>
+            <span>Chargement des templates</span>
+          </div>
+          <div class="step" [class.active]="pdfProgress >= 50">
+            <i class="pi" [ngClass]="pdfProgress >= 50 ? 'pi-check-circle' : 'pi-circle'"></i>
+            <span>Injection des données</span>
+          </div>
+          <div class="step" [class.active]="pdfProgress >= 66">
+            <i class="pi" [ngClass]="pdfProgress >= 66 ? 'pi-check-circle' : 'pi-circle'"></i>
+            <span>Conversion en PDF</span>
+          </div>
+          <div class="step" [class.active]="pdfProgress >= 100">
+            <i class="pi" [ngClass]="pdfProgress >= 100 ? 'pi-check-circle' : 'pi-circle'"></i>
+            <span>Sauvegarde</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 }

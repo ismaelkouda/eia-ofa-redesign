@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Évaluation de la Tenue du Poste</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Arial', 'Helvetica', sans-serif;
+      font-size: 10pt;
+      line-height: 1.3;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      background: white;
+      overflow-x: hidden;
+    }
+    
+    .document-container {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      background: white;
+      padding: 15px;
+      min-height: auto;
+      box-sizing: border-box;
+    }
+    
+    /* En-tête */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid #2c3e50;
+    }
+    
+    .header-logo {
+      width: 100px;
+      height: auto;
+      flex-shrink: 0;
+    }
+    
+    .header-content {
+      flex: 1;
+      text-align: center;
+      padding: 0 15px;
+    }
+    
+    .header-title {
+      color: #39B54A;
+      font-size: 16pt;
+      font-weight: bold;
+      margin: 0 0 4px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .header-subtitle {
+      color: #666;
+      font-size: 9pt;
+      font-style: italic;
+      margin: 0;
+    }
+    
+    /* Informations générales */
+    .info-section {
+      margin-bottom: 15px;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 6px;
+      border-left: 4px solid #39B54A;
+    }
+    
+    .info-row {
+      display: flex;
+      align-items: center;
+      min-height: 20px;
+    }
+    
+    .info-label {
+      font-weight: bold;
+      color: #555;
+      min-width: 95px;
+      margin-right: 8px;
+      font-size: 9pt;
+    }
+    
+    .info-value {
+      color: #39B54A;
+      font-weight: 600;
+      flex: 1;
+      font-size: 9pt;
+    }
+    
+    /* Catégories principales */
+    .main-category {
+      margin-bottom: 25px;
+      break-inside: avoid;
+    }
+    
+    .main-category-title {
+      background: #2c3e50;
+      color: white;
+      font-weight: bold;
+      font-size: 12pt;
+      padding: 8px 15px;
+      margin: 0 0 10px 0;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Sections */
+    .section {
+      margin-bottom: 15px;
+      break-inside: avoid;
+    }
+    
+    .section-title {
+      background: #39B54A;
+      color: white;
+      font-weight: bold;
+      font-size: 10pt;
+      padding: 6px 12px;
+      margin: 0 0 2px 0;
+      border-radius: 4px 4px 0 0;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    
+    /* Notation */
+    .notation-info {
+      background: #f8f9fa;
+      padding: 8px 12px;
+      border-radius: 0 0 4px 4px;
+      border: 1px solid #ddd;
+      border-top: none;
+      font-size: 8pt;
+      font-style: italic;
+      color: #666;
+      text-align: center;
+    }
+    
+    /* Tableaux */
+    .table-container {
+      border: 1px solid #ddd;
+      border-radius: 0 0 4px 4px;
+      overflow: hidden;
+      background: white;
+    }
+    
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    
+    .data-table th {
+      background: #f1f3f4;
+      color: #333;
+      font-weight: bold;
+      font-size: 9pt;
+      padding: 8px 6px;
+      text-align: center;
+      border-bottom: 2px solid #ddd;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+    
+    .data-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+      font-size: 9pt;
+    }
+    
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .data-table tr:nth-child(even) {
+      background: #fafafa;
+    }
+    
+    /* Colonnes spécifiques */
+    .criteria-col {
+      width: 35%;
+      font-weight: 500;
+    }
+    
+    .expected-col {
+      width: 45%;
+    }
+    
+    .score-col {
+      width: 20%;
+      text-align: center;
+      font-weight: bold;
+      color: #39B54A;
+    }
+    
+    /* Niveaux attendus */
+    .expected-levels {
+      margin: 0;
+      padding-left: 15px;
+    }
+    
+    .expected-levels li {
+      margin-bottom: 3px;
+      font-size: 8pt;
+      line-height: 1.2;
+    }
+    
+    /* Résultats par catégorie */
+    .category-result {
+      background: #e8f5e8;
+      padding: 8px 12px;
+      margin-top: 10px;
+      border-radius: 4px;
+      border-left: 4px solid #39B54A;
+    }
+    
+    .category-result-title {
+      font-weight: bold;
+      font-size: 9pt;
+      margin: 0 0 3px 0;
+      color: #2c3e50;
+    }
+    
+    .category-result-content {
+      font-size: 8pt;
+      margin: 0;
+      color: #555;
+    }
+    
+    /* Résultat global */
+    .result-section {
+      background: #2c3e50;
+      color: white;
+      padding: 10px 12px;
+      margin-top: 15px;
+      border-radius: 4px;
+    }
+    
+    .result-title {
+      font-weight: bold;
+      font-size: 10pt;
+      margin: 0 0 5px 0;
+      text-transform: uppercase;
+    }
+    
+    .result-content {
+      font-size: 9pt;
+      margin: 0;
+    }
+    
+    /* Pied de page */
+    .footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 2px solid #39B54A;
+      text-align: center;
+      color: #666;
+      font-size: 8pt;
+      font-style: italic;
+      font-weight: 500;
+    }
+    
+    /* Impression */
+    @media print {
+      body {
+        font-size: 10pt;
+      }
+      
+      .document-container {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+      }
+      
+      .main-category {
+        break-inside: avoid;
+      }
+      
+      .section {
+        break-inside: avoid;
+      }
+      
+      .header {
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="document-container">
+    <!-- En-tête -->
+    <div class="header">
+      <img src="assets/images/logo/logo_sir.gif" class="header-logo" alt="Logo SIR" />
+      <div class="header-content">
+        <h1 class="header-title">Évaluation de la Tenue du Poste</h1>
+        <p class="header-subtitle">SAVOIR & SAVOIR-FAIRE - SAVOIR ÊTRE</p>
+      </div>
+    </div>
+
+    <!-- Informations générales -->
+    <div class="info-section">
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Nom :</span>
+          <span class="info-value">{{agent_last_name}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Prénoms :</span>
+          <span class="info-value">{{agent_first_name}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Matricule :</span>
+          <span class="info-value">{{agent_matricule}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Structure :</span>
+          <span class="info-value">{{agent_structure}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Poste :</span>
+          <span class="info-value">{{agent_poste}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Catégorie :</span>
+          <span class="info-value">{{agent_categorie}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Catégorie SAVOIR & SAVOIR-FAIRE -->
+    <div class="main-category">
+      <div class="main-category-title">SAVOIR & SAVOIR-FAIRE</div>
+      
+      {{savoir_faire_sections}}
+      
+      <!-- Résultat SAVOIR & SAVOIR-FAIRE -->
+      <div class="category-result">
+        <div class="category-result-title">Résultat SAVOIR & SAVOIR-FAIRE</div>
+        <div class="category-result-content">
+          <p><strong>Score total :</strong> {{savoir_faire_score_total}} / {{savoir_faire_score_max}}</p>
+          <p><strong>Appréciation :</strong> {{savoir_faire_appreciation}}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Catégorie SAVOIR ÊTRE -->
+    <div class="main-category">
+      <div class="main-category-title">SAVOIR ÊTRE</div>
+      
+      {{savoir_etre_sections}}
+      
+      <!-- Résultat SAVOIR ÊTRE -->
+      <div class="category-result">
+        <div class="category-result-title">Résultat SAVOIR ÊTRE</div>
+        <div class="category-result-content">
+          <p><strong>Score total :</strong> {{savoir_etre_score_total}} / {{savoir_etre_score_max}}</p>
+          <p><strong>Appréciation :</strong> {{savoir_etre_appreciation}}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Résultat global -->
+    <div class="result-section">
+      <div class="result-title">Résultat Global de la Tenue du Poste</div>
+      <div class="result-content">
+        <p><strong>Score total :</strong> {{tenue_poste_score_total}} / {{tenue_poste_score_max}}</p>
+        <p><strong>Appréciation :</strong> {{tenue_poste_appreciation}}</p>
+      </div>
+    </div>
+
+    <!-- Pied de page -->
+    <div class="footer">
+      <p>Société Ivoirienne de Raffinage (SIR) - Document confidentiel</p>
+    </div>
+  </div>
+</body>
+</html>

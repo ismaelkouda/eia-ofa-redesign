@@ -1,27 +1,18 @@
-feat: Add Cloud Environment Configuration
+feat: Implement comprehensive EIA PDF export with progress tracking and improved templates
 
-This commit adds a new cloud environment configuration to the Angular application.
+- Add progress bar with real-time updates during PDF generation
+- Restructure "Tenue du Poste" section to properly separate "Savoir & Savoir Faire" and "Savoir Être" categories
+- Implement dynamic HTML generation for evaluation data with proper table structures
+- Add score calculations for individual categories and global evaluation
+- Update loader styling to use green color scheme instead of blue
+- Clean up empty template files and update service configuration
+- Enhance PDF generation process with individual template processing to avoid html2canvas issues
+- Add comprehensive error handling and fallback mechanisms
+- Implement proper data injection for all EIA sections (Synthèse, Tenue du Poste, Compétences, Formations, Carrière)
 
-Key changes include:
-
-1. **New Environment File**:
-   * Created `src/environments/environment.cloud.ts` with cloud-specific configuration
-   * Set `apiBaseUrl` to `http://app.hrvalue.tech:20000/` as requested
-   * Set `production` to `true` for optimized builds
-
-2. **Angular Configuration Updates**:
-   * Added `cloud` configuration in `angular.json` build configurations
-   * Added `cloud` configuration in `angular.json` serve configurations
-   * Configured file replacements to use `environment.cloud.ts` when building for cloud
-
-3. **Package.json Scripts**:
-   * Added `start:cloud` script for development server with cloud environment
-   * Added `build:cloud` script for production build with cloud environment
-   * Added `release:cloud` script for creating cloud-specific releases with `cloud.` tag prefix
-
-This enables the application to be deployed and run against the cloud API endpoint while maintaining separate configurations for development, test, and production environments.
-
-Usage:
-- `npm run start:cloud` - Start development server with cloud environment
-- `npm run build:cloud` - Build for cloud deployment
-- `npm run release:cloud` - Create cloud-specific release 
+Technical improvements:
+- Add EventEmitter for progress tracking in PdfFicheService
+- Implement template display names and step-by-step progress updates
+- Add methods for generating HTML sections and calculating scores
+- Enhance data mapping to handle both API response and mapped structures
+- Improve visual presentation with proper table layouts and styling 

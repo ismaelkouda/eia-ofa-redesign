@@ -149,6 +149,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
   autresFormationsData: any[] = [];
   isAutoEvaluation = false;
   isExportingPdf = false;
+  // Propriétés pour la progression PDF
+  pdfProgress = 0;
+  pdfProgressMessage = '';
+  pdfCurrentStep = 0;
+  pdfTotalSteps = 0;
   isLoadingCareerData = false;
   isLoadingCompetencesData = false;
   isLoadingFormationsData = false;
@@ -194,7 +199,16 @@ export class MyEiaComponent implements OnInit, OnChanges {
     private careerEvaluationUseCase: CareerEvaluationUseCase,
     private competenceEvaluationUseCase: CompetenceEvaluationUseCase,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) {
+    // S'abonner aux événements de progression PDF
+    this.pdfFicheService.progressEvent.subscribe((progressData) => {
+      this.pdfProgress = progressData.progress;
+      this.pdfProgressMessage = progressData.message;
+      this.pdfCurrentStep = progressData.currentStep;
+      this.pdfTotalSteps = progressData.totalSteps;
+      this.cdr.detectChanges(); // Forcer la détection de changements
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['evaluation'] || changes['isAcceptanceMode']) {
@@ -3136,6 +3150,48 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.notificationService.error('Erreur lors de la génération du PDF. Veuillez réessayer.');
     } finally {
       this.isExportingPdf = false;
+    }
+  }
+
+  async exportCompleteEiaPdf() {
+    this.isExportingPdf = true;
+    // Réinitialiser la progression
+    this.pdfProgress = 0;
+    this.pdfProgressMessage = 'Initialisation...';
+    this.pdfCurrentStep = 0;
+    this.pdfTotalSteps = 0;
+    
+    try {
+      // Vérifier que les données d'évaluation sont disponibles
+      if (!this.evaluation) {
+        this.notificationService.error('Aucune donnée d\'évaluation disponible pour l\'export.');
+        return;
+      }
+
+      // Récupérer les données des différentes sections
+      const competencesData = this.competencesData || [];
+      const careerData = this.careerData;
+      const formationsData = this.formationsData || [];
+
+      // Générer le PDF complet
+      await this.pdfFicheService.generateCompleteEiaPdf(
+        this.evaluation,
+        competencesData,
+        careerData,
+        formationsData
+      );
+      
+      this.notificationService.success('Fiche EIA complète exportée avec succès !');
+    } catch (error) {
+      console.error('Erreur lors de la génération du PDF complet:', error);
+      this.notificationService.error('Erreur lors de la génération du PDF complet. Veuillez réessayer.');
+    } finally {
+      this.isExportingPdf = false;
+      // Réinitialiser la progression
+      this.pdfProgress = 0;
+      this.pdfProgressMessage = '';
+      this.pdfCurrentStep = 0;
+      this.pdfTotalSteps = 0;
     }
   }
 

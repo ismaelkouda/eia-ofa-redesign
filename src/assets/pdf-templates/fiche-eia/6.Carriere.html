@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projet de Carrière</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Arial', 'Helvetica', sans-serif;
+      font-size: 10pt;
+      line-height: 1.3;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      background: white;
+      overflow-x: hidden;
+    }
+    
+    .document-container {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      background: white;
+      padding: 15px;
+      min-height: auto;
+      box-sizing: border-box;
+    }
+    
+    /* En-tête */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid #2c3e50;
+    }
+    
+    .header-logo {
+      width: 100px;
+      height: auto;
+      flex-shrink: 0;
+    }
+    
+    .header-content {
+      flex: 1;
+      text-align: center;
+      padding: 0 15px;
+    }
+    
+    .header-title {
+      color: #39B54A;
+      font-size: 16pt;
+      font-weight: bold;
+      margin: 0 0 4px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .header-subtitle {
+      color: #666;
+      font-size: 9pt;
+      font-style: italic;
+      margin: 0;
+    }
+    
+    /* Informations générales */
+    .info-section {
+      margin-bottom: 15px;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 6px;
+      border-left: 4px solid #39B54A;
+    }
+    
+    .info-row {
+      display: flex;
+      align-items: center;
+      min-height: 20px;
+    }
+    
+    .info-label {
+      font-weight: bold;
+      color: #555;
+      min-width: 95px;
+      margin-right: 8px;
+      font-size: 9pt;
+    }
+    
+    .info-value {
+      color: #39B54A;
+      font-weight: 600;
+      flex: 1;
+      font-size: 9pt;
+    }
+    
+    /* Sections */
+    .section {
+      margin-bottom: 15px;
+      break-inside: avoid;
+    }
+    
+    .section-title {
+      background: #2c3e50;
+      color: white;
+      font-weight: bold;
+      font-size: 10pt;
+      padding: 6px 12px;
+      margin: 0 0 2px 0;
+      border-radius: 4px 4px 0 0;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    
+    /* Questions-Réponses */
+    .qa-container {
+      border: 1px solid #ddd;
+      border-radius: 0 0 4px 4px;
+      overflow: hidden;
+      background: white;
+    }
+    
+    .qa-item {
+      border-bottom: 1px solid #eee;
+      padding: 12px;
+    }
+    
+    .qa-item:last-child {
+      border-bottom: none;
+    }
+    
+    .qa-item:nth-child(even) {
+      background: #fafafa;
+    }
+    
+    .question {
+      font-weight: bold;
+      color: #2c3e50;
+      font-size: 9pt;
+      margin-bottom: 6px;
+      padding-left: 15px;
+      position: relative;
+    }
+    
+    .question::before {
+      content: "Q:";
+      position: absolute;
+      left: 0;
+      color: #39B54A;
+      font-weight: bold;
+    }
+    
+    .answer {
+      color: #555;
+      font-size: 9pt;
+      line-height: 1.4;
+      padding-left: 15px;
+      position: relative;
+      min-height: 20px;
+    }
+    
+    .answer::before {
+      content: "R:";
+      position: absolute;
+      left: 0;
+      color: #39B54A;
+      font-weight: bold;
+    }
+    
+    /* Objectifs de carrière */
+    .career-goals {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+    
+    .goal-item {
+      margin-bottom: 8px;
+      padding: 8px;
+      background: white;
+      border-radius: 3px;
+      border-left: 3px solid #39B54A;
+    }
+    
+    .goal-title {
+      font-weight: bold;
+      color: #2c3e50;
+      font-size: 9pt;
+      margin-bottom: 4px;
+    }
+    
+    .goal-description {
+      color: #666;
+      font-size: 8pt;
+      line-height: 1.3;
+    }
+    
+    /* Résultat */
+    .result-section {
+      background: #2c3e50;
+      color: white;
+      padding: 10px 12px;
+      margin-top: 15px;
+      border-radius: 4px;
+    }
+    
+    .result-title {
+      font-weight: bold;
+      font-size: 10pt;
+      margin: 0 0 5px 0;
+      text-transform: uppercase;
+    }
+    
+    .result-content {
+      font-size: 9pt;
+      margin: 0;
+    }
+    
+    /* Pied de page */
+    .footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 2px solid #39B54A;
+      text-align: center;
+      color: #666;
+      font-size: 8pt;
+      font-style: italic;
+      font-weight: 500;
+    }
+    
+    /* Impression */
+    @media print {
+      body {
+        font-size: 10pt;
+      }
+      
+      .document-container {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+      }
+      
+      .section {
+        break-inside: avoid;
+      }
+      
+      .header {
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="document-container">
+    <!-- En-tête -->
+    <div class="header">
+      <img src="assets/images/logo/logo_sir.gif" class="header-logo" alt="Logo SIR" />
+      <div class="header-content">
+        <h1 class="header-title">Projet de Carrière</h1>
+        <p class="header-subtitle">Objectifs et aspirations professionnelles</p>
+      </div>
+    </div>
+
+    <!-- Informations générales -->
+    <div class="info-section">
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Nom :</span>
+          <span class="info-value">{{agent_last_name}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Prénoms :</span>
+          <span class="info-value">{{agent_first_name}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Matricule :</span>
+          <span class="info-value">{{agent_matricule}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Structure :</span>
+          <span class="info-value">{{agent_structure}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Poste :</span>
+          <span class="info-value">{{agent_poste}}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Catégorie :</span>
+          <span class="info-value">{{agent_categorie}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Questions-Réponses -->
+    <div class="section">
+      <div class="section-title">Entretien de Carrière</div>
+      <div class="qa-container">
+        {{carriere_questions_reponses}}
+      </div>
+    </div>
+
+    <!-- Section Objectifs -->
+    <div class="section">
+      <div class="section-title">Objectifs de Carrière</div>
+      <div class="career-goals">
+        {{carriere_objectifs}}
+      </div>
+    </div>
+
+    <!-- Résultat -->
+    <div class="result-section">
+      <div class="result-title">Synthèse du Projet de Carrière</div>
+      <div class="result-content">
+        <p><strong>Horizon temporel :</strong> {{carriere_horizon}}</p>
+        <p><strong>Type de mobilité souhaitée :</strong> {{carriere_mobilite}}</p>
+        <p><strong>Domaine d'intérêt :</strong> {{carriere_domaine}}</p>
+        <p><strong>Actions prioritaires :</strong> {{carriere_actions}}</p>
+      </div>
+    </div>
+
+    <!-- Pied de page -->
+    <div class="footer">
+      <p>Société Ivoirienne de Raffinage (SIR) - Document confidentiel</p>
+    </div>
+  </div>
+</body>
+</html>
