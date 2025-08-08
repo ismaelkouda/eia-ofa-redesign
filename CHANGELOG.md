@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.161](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.160...dev.0.0.161) (2025-08-08)
+
+
+### Features
+
+* Implement comprehensive EIA PDF export with progress tracking and improved templates ([8fb8555](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8fb8555420d5dc8a2fa815953e09d1fe28507f83))
+
 ### [0.0.160](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.156...dev.0.0.160) (2025-08-06)
 
 
