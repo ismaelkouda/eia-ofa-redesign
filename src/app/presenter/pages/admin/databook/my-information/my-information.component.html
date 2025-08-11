@@ -4,10 +4,6 @@
     <div class="card-header">
       <div class="header-content">
         <h2 class="databook-title">MON DATABOOK</h2>
-        <button class="btn btn-primary view-profile-btn">
-          <i class="fa fa-eye me-2"></i>
-          Visualiser fiche
-        </button>
       </div>
     </div>
 
@@ -21,9 +17,9 @@
           </div>
         </div>
         <div class="user-role-info">
-          <h3 class="user-name">{{ userData.firstName }} {{ userData.lastName }}</h3>
+          <h3 class="user-name">{{ getFieldValue('fullName') }}</h3>
           <div class="role-badge">
-            <i class="fa fa-briefcase me-1"></i> {{ userData.position }}
+            <i class="fa fa-briefcase me-1"></i> {{ getFieldValue('position') }}
           </div>
         </div>
       </div>
@@ -31,21 +27,19 @@
       <!-- Info Cards -->
       <div class="row">
         @for (field of userFields; track field.key) {
-          @if (userData[field.key]) {
-            <div class="col-lg-3 col-md-6">
-              <div class="info-card-container">
-                <div class="info-card">
-                  <div class="info-icon">
-                    <i class="fa {{ field.icon }}"></i>
-                  </div>
-                  <div class="info-details">
-                    <h6 class="info-label">{{ field.label }}</h6>
-                    <p class="info-value">{{ getFieldValue(field.key) }}</p>
-                  </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="info-card-container">
+              <div class="info-card">
+                <div class="info-icon">
+                  <i class="fa {{ field.icon }}"></i>
+                </div>
+                <div class="info-details">
+                  <h6 class="info-label">{{ field.label }}</h6>
+                  <p class="info-value">{{ getFieldValue(field.key) }}</p>
                 </div>
               </div>
             </div>
-          }
+          </div>
         }
       </div>
     </div>
