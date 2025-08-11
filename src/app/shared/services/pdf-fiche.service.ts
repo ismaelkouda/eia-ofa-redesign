@@ -18,6 +18,9 @@ export class PdfFicheService {
 
   // EventEmitter pour la progression
   public progressEvent = new EventEmitter<{progress: number, message: string, currentStep: number, totalSteps: number}>();
+  public progress = new EventEmitter<number>();
+  public currentStep = new EventEmitter<string>();
+  public totalSteps = new EventEmitter<number>();
 
   constructor(private http: HttpClient) {}
 
@@ -137,173 +140,424 @@ export class PdfFicheService {
     }
   }
 
-  async generateCompleteEiaPdf(evaluation: any, competencesData: any[], careerData: any, formationsData: any[]): Promise<void> {
+  async generateCompleteEiaPdf(evaluation: any, competencesData: any[], careerData: any, formationsData: any[], agentInfo?: any): Promise<void> {
     try {
-      console.log('generateCompleteEiaPdf - Début de la génération');
-      console.log('evaluation:', evaluation);
-      console.log('competencesData:', competencesData);
-      console.log('careerData:', careerData);
-      console.log('formationsData:', formationsData);
+      console.log('Début de la génération du PDF complet EIA');
       
-      // Initialiser la progression
-      const totalSteps = 6; // Test + Chargement + Injection + Génération + Conversion + Sauvegarde
-      let currentStep = 0;
-      
-      // Test d'accessibilité des templates
-      currentStep++;
+      // Émettre la progression initiale
       this.progressEvent.emit({
-        progress: Math.round((currentStep / totalSteps) * 100),
-        message: 'Vérification des templates...',
-        currentStep,
-        totalSteps
+        progress: 0,
+        message: 'Préparation des données...',
+        currentStep: 1,
+        totalSteps: 4
       });
-      console.log('Test d\'accessibilité des templates...');
-      try {
-        await this.testTemplatesAccessibility();
-      } catch (error: any) {
-        console.warn('Templates Excel non accessibles, utilisation du fallback:', error.message);
-        await this.generateFallbackPdf(evaluation, competencesData, careerData, formationsData);
-        return;
-      }
+
+      // Préparer les données pour tous les templates
+      const allTemplatesData = await this.populateAllTemplates({}, evaluation, competencesData, careerData, formationsData, agentInfo);
       
-      // 1. Charger tous les templates HTML
-      currentStep++;
+      // Émettre la progression pour la préparation des templates
       this.progressEvent.emit({
-        progress: Math.round((currentStep / totalSteps) * 100),
-        message: 'Chargement des templates...',
-        currentStep,
-        totalSteps
+        progress: 25,
+        message: 'Génération des templates...',
+        currentStep: 2,
+        totalSteps: 4
       });
-      console.log('Étape 1: Chargement des templates...');
-      const templates = await this.loadAllEiaTemplates();
-      console.log('Templates chargés avec succès:', Object.keys(templates));
-      
-      // 2. Injecter les données dans chaque template
-      currentStep++;
-      this.progressEvent.emit({
-        progress: Math.round((currentStep / totalSteps) * 100),
-        message: 'Injection des données...',
-        currentStep,
-        totalSteps
-      });
-      console.log('Étape 2: Injection des données...');
-      const populatedTemplates = await this.populateAllTemplates(templates, evaluation, competencesData, careerData, formationsData);
-      console.log('Templates populés avec succès:', Object.keys(populatedTemplates));
-      
-      // 3. Créer le PDF avec plusieurs pages
-      currentStep++;
-      this.progressEvent.emit({
-        progress: Math.round((currentStep / totalSteps) * 100),
-        message: 'Initialisation du PDF...',
-        currentStep,
-        totalSteps
-      });
-      console.log('Étape 3: Génération du PDF...');
+
+      // Créer le PDF principal avec des options optimisées
       const pdf = new jsPDF('p', 'mm', 'a4');
-      
-      // 4. Traiter chaque template individuellement
-      const templateEntries = Object.entries(populatedTemplates);
-      console.log(`Nombre de templates à traiter: ${templateEntries.length}`);
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 20; // Marges en mm
+      const contentWidth = pageWidth - (2 * margin);
+      const contentHeight = pageHeight - (2 * margin);
+
+      // Liste des templates à traiter avec gestion d'erreur améliorée
+      const templateEntries = [
+        { name: 'Synthese', template: this.eiaTemplates.synthese, data: allTemplatesData['synthese'] },
+        { name: 'Tenue du Poste', template: this.eiaTemplates.tenueDuPoste, data: allTemplatesData['tenueDuPoste'] },
+        { name: 'Competences', template: this.eiaTemplates.competences, data: allTemplatesData['competences'] },
+        { name: 'Formations', template: this.eiaTemplates.formations, data: allTemplatesData['formations'] },
+        { name: 'Carriere', template: this.eiaTemplates.carriere, data: allTemplatesData['carriere'] }
+      ];
+
+      console.log('Templates à traiter:', templateEntries.length);
+
+      // Traiter chaque template avec gestion d'erreur robuste et validation
+      const templateErrors: Array<{name: string, error: any}> = [];
       
       for (let i = 0; i < templateEntries.length; i++) {
-        const [templateName, html] = templateEntries[i];
-        const templateProgress = Math.round(((currentStep - 1) / totalSteps) * 100) + 
-                               Math.round((1 / totalSteps) * 100 * ((i + 1) / templateEntries.length));
-        
-        this.progressEvent.emit({
-          progress: templateProgress,
-          message: `Conversion du template ${i + 1}/${templateEntries.length}: ${this.getTemplateDisplayName(templateName)}`,
-          currentStep: currentStep + i,
-          totalSteps: totalSteps + templateEntries.length - 1
-        });
+        const { name: templateName, template: templateUrl, data: templateData } = templateEntries[i];
         
         console.log(`Traitement du template ${i + 1}/${templateEntries.length}: ${templateName}`);
         
-        // Ajouter une nouvelle page pour chaque template (sauf le premier)
-        if (i > 0) {
-          pdf.addPage();
-        }
-        
-        // Créer un conteneur temporaire pour ce template uniquement
-        const container = document.createElement('div');
-        container.style.position = 'fixed';
-        container.style.left = '-9999px';
-        container.style.top = '-9999px';
-        container.style.width = '210mm';
-        container.style.height = 'auto';
-        container.style.opacity = '0';
-        container.style.pointerEvents = 'none';
-        container.style.zIndex = '-1';
-        container.innerHTML = html;
-        document.body.appendChild(container);
-        
         try {
-          console.log(`Conversion en canvas du template ${i + 1}...`);
-          
-          // Trouver l'élément principal du template (généralement le body ou le premier div)
-          let templateElement = container.querySelector('body') as HTMLElement;
-          if (!templateElement) {
-            templateElement = container.querySelector('div') as HTMLElement;
-          }
-          if (!templateElement) {
-            templateElement = container.firstElementChild as HTMLElement;
-          }
-          
-          if (!templateElement) {
-            console.warn(`Aucun élément trouvé pour le template ${templateName}, passage au suivant`);
+          // Charger le template HTML
+          const templateHtml = await this.http.get(templateUrl, { responseType: 'text' }).toPromise();
+          if (!templateHtml) {
+            console.warn(`Template ${templateName} vide, passage au suivant`);
             continue;
           }
+
+          // Remplacer les placeholders par les données
+          const populatedHtml = templateData || templateHtml;
           
-          const canvas = await html2canvas(templateElement, { 
-            scale: 2,
-            width: 794, // A4 width in pixels at 96 DPI
-            height: 1123, // A4 height in pixels at 96 DPI
-            useCORS: true,
-            allowTaint: true
-          });
-          
-          console.log(`Ajout de l'image au PDF pour le template ${i + 1}...`);
-          const imgData = canvas.toDataURL('image/png');
-          const pdfWidth = pdf.internal.pageSize.getWidth();
-          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-          
-        } catch (templateError: any) {
-          console.error(`Erreur lors du traitement du template ${templateName}:`, templateError);
-          // Continuer avec le template suivant
-        } finally {
-          // Nettoyer le conteneur temporaire
-          if (document.body.contains(container)) {
-            document.body.removeChild(container);
+          // Vérifier que le contenu n'est pas vide après remplacement
+          if (!populatedHtml || populatedHtml.trim().length === 0) {
+            console.warn(`Template ${templateName} vide après remplacement, passage au suivant`);
+            continue;
           }
+
+          console.log(`Conversion en PDF du template ${templateName}...`);
+          
+          // Utiliser jsPDF().html() avec des options optimisées
+          const htmlContent = this.generateOptimizedHtmlContent(populatedHtml, templateName);
+
+          // Ajouter une nouvelle page pour chaque template (sauf le premier)
+          if (i > 0) {
+            pdf.addPage();
+          }
+
+          // Utiliser jsPDF().html() avec options optimisées
+          await pdf.html(htmlContent, {
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: '#ffffff',
+              logging: false,
+              removeContainer: true,
+              foreignObjectRendering: false,
+              imageTimeout: 15000,
+              // Options supplémentaires pour améliorer la performance
+              letterRendering: true,
+              scrollX: 0,
+              scrollY: 0
+            },
+            autoPaging: true,
+            margin: [margin, margin, margin, margin],
+            width: contentWidth,
+            windowWidth: 794, // Largeur A4 en pixels
+            callback: (pdf) => {
+              console.log(`Template ${templateName} converti avec succès`);
+            }
+          });
+
+          // Valider la génération du PDF
+          if (!this.validatePdfGeneration(pdf, templateName)) {
+            throw new Error(`Échec de la validation du PDF pour ${templateName}`);
+          }
+
+          // Émettre la progression pour chaque template traité
+          const templateProgress = 25 + ((i + 1) * 15); // 25% + 15% par template
+          this.progressEvent.emit({
+            progress: Math.min(templateProgress, 90),
+            message: `Template ${templateName} traité et validé...`,
+            currentStep: 3,
+            totalSteps: 4
+          });
+
+        } catch (templateError) {
+          console.error(`Erreur lors du traitement du template ${templateName}:`, templateError);
+          templateErrors.push({ name: templateName, error: templateError });
+          // Continuer avec le template suivant au lieu d'échouer complètement
+          continue;
         }
       }
-      
-      // 5. Sauvegarder le PDF
+
+      // Afficher un rapport des erreurs s'il y en a eu
+      if (templateErrors.length > 0) {
+        console.warn('Erreurs rencontrées lors de la génération:', this.generateErrorReport(templateErrors));
+        
+        // Si aucun template n'a été traité avec succès, lancer une erreur
+        if (templateErrors.length === templateEntries.length) {
+          throw new Error(`Aucun template n'a pu être traité. Erreurs: ${templateErrors.map(e => e.name).join(', ')}`);
+        }
+      }
+
+      // Émettre la progression finale
       this.progressEvent.emit({
         progress: 100,
         message: 'Sauvegarde du PDF...',
-        currentStep: totalSteps + templateEntries.length,
-        totalSteps: totalSteps + templateEntries.length
+        currentStep: 4,
+        totalSteps: 4
       });
-      console.log('Étape 4: Sauvegarde du PDF...');
-      const nom = evaluation.agent?.lastName || evaluation.agent?.last_name || evaluation.agent?.nom || '';
-      const matricule = evaluation.agent?.employeeId || evaluation.agent?.matricule || '';
+
+      // Nom du fichier avec nom, matricule et date
+      const nom = evaluation.agent?.lastName || evaluation.agent?.last_name || agentInfo?.lastName || '';
+      const matricule = evaluation.agent?.employeeId || evaluation.agent?.matricule || agentInfo?.matricule || '';
       const date = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
-      const fileName = `EIA_Complete_${nom}_${matricule}_${date}.pdf`;
-      console.log('Nom du fichier:', fileName);
+      const fileName = `EIA_Complet_${nom}_${matricule}_${date}.pdf`;
+
+      // Sauvegarder le PDF
       pdf.save(fileName);
+      
+      console.log('PDF complet EIA généré avec succès:', fileName);
 
-      console.log('Génération terminée avec succès!');
-
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erreur lors de la génération du PDF complet EIA:', error);
-      console.error('Stack trace:', error.stack);
-      throw error;
+      
+      // En cas d'erreur, essayer de générer un PDF de fallback
+      try {
+        console.log('Tentative de génération d\'un PDF de fallback...');
+        await this.generateFallbackPdf(evaluation, competencesData, careerData, formationsData, agentInfo);
+      } catch (fallbackError) {
+        console.error('Erreur lors de la génération du PDF de fallback:', fallbackError);
+        throw new Error('Impossible de générer le PDF EIA complet');
+      }
     }
   }
 
-  private async generateFallbackPdf(evaluation: any, competencesData: any[], careerData: any, formationsData: any[]): Promise<void> {
+  /**
+   * Génère le contenu HTML optimisé pour jsPDF avec des styles améliorés
+   */
+  private generateOptimizedHtmlContent(content: string, templateName: string): string {
+    // Optimiser le contenu HTML avant génération
+    const optimizedContent = this.optimizeHtmlForPdf(content);
+    
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          /* Styles de base optimisés pour jsPDF */
+          body {
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            line-height: 1.3;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background: white;
+          }
+          
+          /* Container principal */
+          .document-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            background: white;
+          }
+          
+          /* Gestion des sauts de page améliorée */
+          .section {
+            page-break-inside: avoid;
+            break-inside: avoid;
+            margin-bottom: 15px;
+          }
+          
+          .main-category {
+            page-break-before: always;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            margin-top: 20px;
+          }
+          
+          .result-section {
+            page-break-before: always;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            margin-top: 20px;
+          }
+          
+          /* Tables optimisées pour jsPDF */
+          .table-container {
+            page-break-inside: avoid;
+            break-inside: avoid;
+            margin: 10px 0;
+          }
+          
+          .data-table {
+            page-break-inside: avoid;
+            break-inside: avoid;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9pt;
+          }
+          
+          .data-table th,
+          .data-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            vertical-align: top;
+          }
+          
+          .data-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            text-align: center;
+          }
+          
+          /* Colonnes spécifiques avec largeurs fixes */
+          .criteria-col {
+            width: 25%;
+            vertical-align: top;
+            text-align: center;
+            font-weight: 500;
+          }
+          
+          .expected-col {
+            width: 60%;
+            word-wrap: break-word;
+            white-space: normal;
+            text-align: left;
+          }
+          
+          .score-col {
+            width: 15%;
+            vertical-align: middle;
+            text-align: center;
+            font-weight: bold;
+            color: #39B54A;
+          }
+          
+          /* Styles pour les rowspan */
+          .data-table td[rowspan] {
+            border-right: 2px solid #39B54A;
+            background: #f8f9fa;
+          }
+          
+          /* En-têtes et sections */
+          .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #39B54A;
+          }
+          
+          .header-title {
+            color: #39B54A;
+            font-size: 16pt;
+            font-weight: bold;
+            margin: 0;
+            text-transform: uppercase;
+          }
+          
+          .header-subtitle {
+            color: #666;
+            font-size: 10pt;
+            margin: 5px 0 0 0;
+          }
+          
+          /* Grille d'informations */
+          .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 4px solid #39B54A;
+            margin-bottom: 15px;
+          }
+          
+          .info-row {
+            display: flex;
+            align-items: center;
+            min-height: 20px;
+          }
+          
+          .info-label {
+            font-weight: bold;
+            margin-right: 8px;
+            min-width: 80px;
+          }
+          
+          .info-value {
+            color: #39B54A;
+            font-weight: 500;
+          }
+          
+          /* Résultats par catégorie */
+          .category-result {
+            background: #e8f5e8;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            border-left: 4px solid #39B54A;
+          }
+          
+          .category-result-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+          }
+          
+          .category-result-content {
+            color: #39B54A;
+            font-weight: 500;
+          }
+          
+          /* Règles de page */
+          @page {
+            size: A4;
+            margin: 20mm;
+          }
+          
+          @media print {
+            body { font-size: 10pt; }
+            .section { page-break-inside: avoid; }
+            .main-category { page-break-before: always; }
+            .result-section { page-break-before: always; }
+            .table-container { page-break-inside: avoid; }
+          }
+        </style>
+      </head>
+      <body>
+        ${optimizedContent}
+      </body>
+      </html>
+    `;
+  }
+
+  /**
+   * Optimise le contenu HTML pour une meilleure génération PDF
+   */
+  private optimizeHtmlForPdf(html: string): string {
+    if (!html) return '';
+    
+    let optimized = html;
+    
+    // Supprimer les commentaires HTML
+    optimized = optimized.replace(/<!--[\s\S]*?-->/g, '');
+    
+    // Nettoyer les espaces multiples
+    optimized = optimized.replace(/\s+/g, ' ');
+    
+    // S'assurer que les tableaux ont des largeurs explicites
+    optimized = optimized.replace(
+      /<table([^>]*)>/g,
+      '<table$1 style="width: 100%; border-collapse: collapse;">'
+    );
+    
+    // Optimiser les cellules de tableau
+    optimized = optimized.replace(
+      /<td([^>]*)>/g,
+      '<td$1 style="page-break-inside: avoid; break-inside: avoid;">'
+    );
+    
+    // S'assurer que les rowspan sont bien appliqués
+    optimized = optimized.replace(
+      /<td([^>]*rowspan="\d+"[^>]*)>/g,
+      '<td$1 style="page-break-inside: avoid; break-inside: avoid; vertical-align: top;">'
+    );
+    
+    // Nettoyer les styles inline redondants
+    optimized = optimized.replace(/style="[^"]*"/g, (match) => {
+      // Supprimer les propriétés redondantes
+      return match
+        .replace(/margin:\s*0\s*;?\s*/g, '')
+        .replace(/padding:\s*0\s*;?\s*/g, '')
+        .replace(/border:\s*none\s*;?\s*/g, '');
+    });
+    
+    return optimized.trim();
+  }
+
+  private async generateFallbackPdf(evaluation: any, competencesData: any[], careerData: any, formationsData: any[], agentInfo?: any): Promise<void> {
     console.log('Génération du PDF de fallback...');
     
     // Émettre les événements de progression pour le fallback
@@ -474,80 +728,236 @@ export class PdfFicheService {
     evaluation: any, 
     competencesData: any[], 
     careerData: any, 
-    formationsData: any[]
+    formationsData: any[],
+    agentInfo?: any
   ): Promise<{ [key: string]: string }> {
+    console.log('populateAllTemplates - Début de la population');
+    console.log('Templates reçus:', Object.keys(templates));
+    console.log('Données reçues:');
+    console.log('- evaluation:', evaluation);
+    console.log('- competencesData:', competencesData);
+    console.log('- careerData:', careerData);
+    console.log('- formationsData:', formationsData);
+
     const populatedTemplates: { [key: string]: string } = {};
-    
-    // Préparer les données communes
-    const agentName = evaluation.agent?.lastName || evaluation.agent?.last_name || '';
-    const agentFirstName = evaluation.agent?.firstName || evaluation.agent?.first_name || '';
-    const agentMatricule = evaluation.agent?.employeeId || evaluation.agent?.matricule || '';
-    
-    // Injecter les données dans chaque template
-    for (const [key, template] of Object.entries(templates)) {
-      let populatedTemplate = template;
-      
-      // Remplacer les données statiques par les vraies données
-      populatedTemplate = this.replaceStaticData(populatedTemplate, {
-        agentName,
-        agentFirstName,
-        agentMatricule,
-        evaluation,
-        competencesData,
-        careerData,
-        formationsData
-      });
-      
-      populatedTemplates[key] = populatedTemplate;
+
+    // Données communes pour tous les templates
+    const agentName = agentInfo?.agentName || evaluation?.agent?.lastName || evaluation?.agent?.name || 'N/A';
+    const agentFirstName = agentInfo?.agentFirstName || evaluation?.agent?.firstName || evaluation?.agent?.firstName || 'N/A';
+    const agentMatricule = agentInfo?.agentMatricule || evaluation?.agent?.matricule || evaluation?.agent?.employeeId || 'N/A';
+    const agentStructure = agentInfo?.agentStructure || evaluation?.agent?.orgEntity || evaluation?.agent?.organizationalEntityCode || 'N/A';
+    const agentPosition = agentInfo?.agentPosition || evaluation?.agent?.position || evaluation?.agent?.poste || 'N/A';
+    const agentCategory = agentInfo?.agentCategory || evaluation?.agent?.category || evaluation?.agent?.categoryCode || 'N/A';
+
+    console.log('Données communes préparées:');
+    console.log('- agentName:', agentName);
+    console.log('- agentFirstName:', agentFirstName);
+    console.log('- agentMatricule:', agentMatricule);
+
+    // Traitement de chaque template avec des contextes spécifiques
+    for (const [templateName, templateContent] of Object.entries(templates)) {
+      console.log(`\nTraitement du template: ${templateName}`);
+
+      let populatedTemplate = templateContent;
+
+      // Création des contextes spécifiques pour chaque template
+      if (templateName === 'synthese') {
+        const isSubmitted = evaluation?.typeSheet === 'submitted';
+        const appreciation = evaluation?.globalAppreciation || evaluation?.appreciation || '';
+        
+        const ctxSynthese = {
+          // Informations de base
+          last_name: agentName,
+          first_name: agentFirstName,
+          matricule: agentMatricule,
+          structure: agentStructure,
+          poste: agentPosition,
+          categorie: agentCategory,
+          anciennete_poste: evaluation?.agent?.seniorityInPosition || '',
+          anciennete_categorie: evaluation?.agent?.seniorityInCategory || '',
+
+          // Notes et appréciations
+          note_competences: (isSubmitted ? evaluation?.submittedScore : evaluation?.normalScore) || '',
+          note_globale: (isSubmitted ? evaluation?.submittedAppreciation : evaluation?.normalAppreciation) || '',
+
+          // Cases à cocher pour l'appréciation
+          appreciation_exceptionnelle: appreciation === 'Exceptionnelle' ? 'checked' : 'unchecked',
+          appreciation_significative: appreciation === 'Significative' ? 'checked' : 'unchecked',
+          appreciation_normale: /Normale|Conforme/.test(appreciation) ? 'checked' : 'unchecked',
+          appreciation_insuffisante: appreciation === 'Insuffisante' ? 'checked' : 'unchecked',
+
+          // Mobilité
+          mobilite_oui: evaluation?.mobilityProposal === true ? 'checked' : 'unchecked',
+          mobilite_non: evaluation?.mobilityProposal === false ? 'checked' : 'unchecked',
+          commentaire_mobilite: evaluation?.mobilityComment || '',
+          commentaire_contribution: evaluation?.submittedJustificationCommentEvaluation || evaluation?.normalJustificationCommentEvaluation || '',
+
+          // Commentaires et signatures
+          commentaire_n1: evaluation?.nPlusOne?.comment || '',
+          date_n1: evaluation?.nPlusOne?.completedAt || '',
+          signature_n1: [evaluation?.nPlusOne?.lastName, evaluation?.nPlusOne?.firstName].filter(Boolean).join(' ') || '',
+
+          commentaire_agent: evaluation?.agent?.comment || '',
+          date_agent: evaluation?.agent?.acceptedAt || '',
+          signature_agent: [evaluation?.agent?.lastName, evaluation?.agent?.firstName].filter(Boolean).join(' ') || '',
+
+          commentaire_n2: evaluation?.nPlusTwo?.comment || '',
+          date_n2: evaluation?.nPlusTwo?.approvedAt || '',
+          signature_n2: [evaluation?.nPlusTwo?.lastName, evaluation?.nPlusTwo?.firstName].filter(Boolean).join(' ') || ''
+        };
+
+        console.log('Contexte synthèse créé:', ctxSynthese);
+        populatedTemplate = this.renderTemplate(templateContent, ctxSynthese);
+        console.log('Template synthese: Rendu avec contexte spécifique');
+        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
+
+      } else if (templateName === 'tenueDuPoste') {
+        // Recherche des catégories Savoir-faire et Savoir-être avec fallback sur workbooks
+        const norm = (s: string) => s?.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+        const savoirFaire = evaluation?.categories?.find((c: any) => 
+          norm(c.title).includes('savoir') && norm(c.title).includes('faire')
+        ) || evaluation?.categories?.find((c: any) => 
+          norm(c.name).includes('savoir') && norm(c.name).includes('faire')
+        ) || evaluation?.workbooks?.find((w: any) => 
+          norm(w.title).includes('savoir') && norm(w.title).includes('faire')
+        );
+        const savoirEtre = evaluation?.categories?.find((c: any) => 
+          norm(c.title).includes('savoir') && (norm(c.title).includes('etre') || norm(c.title).includes('être'))
+        ) || evaluation?.categories?.find((c: any) => 
+          norm(c.name).includes('savoir') && (norm(c.name).includes('etre') || norm(c.name).includes('être'))
+        ) || evaluation?.workbooks?.find((w: any) => 
+          norm(w.title).includes('savoir') && (norm(w.title).includes('etre') || norm(w.title).includes('être'))
+        );
+
+        console.log('Catégories trouvées:', { savoirFaire, savoirEtre });
+
+        const ctxTenue = {
+          // Informations de l'agent
+          agent_last_name: agentName,
+          agent_first_name: agentFirstName,
+          agent_matricule: agentMatricule,
+          agent_structure: agentStructure,
+          agent_poste: agentPosition,
+          agent_categorie: agentCategory,
+
+          // Sections Savoir-faire avec fallback sur sheets
+          savoir_faire_sections: (savoirFaire?.sections || savoirFaire?.sheets || [])
+            .map((s: any) => this.buildSectionHTML(s)).join(''),
+          savoir_faire_score_total: this.calculateSavoirFaireScores(evaluation).total,
+          savoir_faire_score_max: this.calculateSavoirFaireScores(evaluation).max,
+          savoir_faire_appreciation: this.calculateSavoirFaireScores(evaluation).appreciation,
+
+          // Sections Savoir-être avec fallback sur sheets
+          savoir_etre_sections: (savoirEtre?.sections || savoirEtre?.sheets || [])
+            .map((s: any) => this.buildSectionHTML(s)).join(''),
+          savoir_etre_score_total: this.calculateSavoirEtreScores(evaluation).total,
+          savoir_etre_score_max: this.calculateSavoirEtreScores(evaluation).max,
+          savoir_etre_appreciation: this.calculateSavoirEtreScores(evaluation).appreciation,
+
+          // Scores totaux
+          tenue_poste_score_total: this.calculateTenuePosteScores(evaluation).total,
+          tenue_poste_score_max: (savoirFaire?.category_max_score || savoirFaire?.maxScore || 0) + (savoirEtre?.category_max_score || savoirEtre?.maxScore || 0),
+          tenue_poste_appreciation: evaluation?.globalAppreciation || evaluation?.appreciation || ''
+        };
+
+        console.log('Contexte tenue du poste créé:', ctxTenue);
+        populatedTemplate = this.renderTemplate(templateContent, ctxTenue);
+        console.log('Template tenueDuPoste: Rendu avec contexte spécifique');
+        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
+
+      } else if (templateName === 'competences') {
+        // Calcul des statistiques des compétences
+        const competencesCount = competencesData?.length || 0;
+        const competencesMaitrisees = competencesData?.filter((c: any) => {
+          const realLevel = c.realLevelCode || c.realLevel?.code || c.realLevel || 0;
+          const requiredLevel = c.requiredLevel?.requiredLevelCode || c.requiredLevelCode || c.requiredLevel || 0;
+          return realLevel >= requiredLevel;
+        }).length || 0;
+        const competencesAAmeliorer = competencesCount - competencesMaitrisees;
+
+        const ctxCompetences = {
+          // Informations de l'agent
+          agent_last_name: agentName,
+          agent_first_name: agentFirstName,
+          agent_matricule: agentMatricule,
+          agent_structure: agentStructure,
+          agent_poste: agentPosition,
+          agent_categorie: agentCategory,
+
+          // Indicateurs de compétences
+          competences_indicators: this.buildCompetencesIndicators(competencesData),
+          competences_count: competencesCount,
+          competences_maitrisees: competencesMaitrisees,
+          competences_a_ameliorer: competencesAAmeliorer,
+          competences_appreciation: evaluation?.globalAppreciation || evaluation?.appreciation || ''
+        };
+
+        console.log('Contexte compétences créé:', ctxCompetences);
+        populatedTemplate = this.renderTemplate(templateContent, ctxCompetences);
+        console.log('Template competences: Rendu avec contexte spécifique');
+        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
+
+      } else if (templateName === 'formations') {
+        const ctxFormations = {
+          // Informations de l'agent
+          agent_last_name: agentName,
+          agent_first_name: agentFirstName,
+          agent_matricule: agentMatricule,
+          agent_structure: agentStructure,
+          agent_poste: agentPosition,
+          agent_categorie: agentCategory,
+
+          // Indicateurs de formations
+          formations_indicators: this.buildFormationsIndicators(formationsData),
+          formations_count: formationsData?.length || 0,
+          formations_realisees: formationsData?.filter((f: any) => f.status === 'completed' || f.status === 'realisee').length || 0,
+          formations_en_cours: formationsData?.filter((f: any) => f.status === 'in_progress' || f.status === 'en_cours').length || 0,
+          formations_planifiees: formationsData?.filter((f: any) => f.status === 'planned' || f.status === 'planifiee').length || 0,
+          formations_budget: formationsData?.reduce((sum: number, f: any) => sum + (f.budget || 0), 0) || 0
+        };
+
+        console.log('Contexte formations créé:', ctxFormations);
+        populatedTemplate = this.renderTemplate(templateContent, ctxFormations);
+        console.log('Template formations: Rendu avec contexte spécifique');
+        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
+
+      } else if (templateName === 'carriere') {
+        const ctxCarriere = {
+          // Informations de l'agent
+          agent_last_name: agentName,
+          agent_first_name: agentFirstName,
+          agent_matricule: agentMatricule,
+          agent_structure: agentStructure,
+          agent_poste: agentPosition,
+          agent_categorie: agentCategory,
+
+          // Questions et réponses de carrière
+          carriere_questions_reponses: this.buildCareerQuestionsReponses(careerData),
+          carriere_objectifs: evaluation?.careerObjectives || '',
+          carriere_horizon: evaluation?.careerHorizon || '',
+          carriere_mobilite: evaluation?.mobilityType || '',
+          carriere_domaine: evaluation?.interestDomain || '',
+          carriere_actions: evaluation?.priorityActions || ''
+        };
+
+        console.log('Contexte carrière créé:', ctxCarriere);
+        populatedTemplate = this.renderTemplate(templateContent, ctxCarriere);
+        console.log('Template carriere: Rendu avec contexte spécifique');
+        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
+      }
+
+      console.log(`Template ${templateName}: Population terminée`);
+      populatedTemplates[templateName] = populatedTemplate;
     }
-    
+
+    console.log('populateAllTemplates - Fin de la population');
     return populatedTemplates;
   }
 
+  // Cette méthode n'est plus utilisée car remplacée par renderTemplate avec des contextes spécifiques
   private replaceStaticData(template: string, data: any): string {
-    let result = template;
-    
-    // Remplacer les données statiques par les vraies données
-    const replacements = [
-      // Nom de l'agent
-      { search: 'ATCHORI', replace: data.agentName },
-      { search: 'Euphrate André', replace: `${data.agentFirstName} ${data.agentName}` },
-      { search: '023', replace: data.agentMatricule },
-      
-      // Autres données statiques communes
-      { search: 'ATCHORI Euphrate André', replace: `${data.agentName} ${data.agentFirstName}` },
-      { search: 'Euphrate', replace: data.agentFirstName },
-      { search: 'André', replace: data.agentName },
-    ];
-    
-    replacements.forEach(({ search, replace }) => {
-      if (search && replace) {
-        result = result.replace(new RegExp(search, 'g'), replace);
-      }
-    });
-    
-    // Injecter les données spécifiques selon le type de template
-    if (template.includes('SAVOIR & SAVOIR-FAIRE') || template.includes('MAITRISE DU POSTE') || template.includes('Tenue du Poste')) {
-      result = this.injectEvaluationData(result, data.evaluation);
-    }
-    
-    if (template.includes('COMPETENCES')) {
-      result = this.injectCompetencesData(result, data.competencesData);
-    }
-    
-    if (template.includes('FORMATIONS')) {
-      result = this.injectFormationsData(result, data.formationsData);
-    }
-    
-    if (template.includes('CARRIERE')) {
-      result = this.injectCareerData(result, data.careerData);
-    }
-    
-    if (template.includes('OBJECTIFS')) {
-      result = this.injectObjectifsData(result, data.evaluation);
-    }
-    
-    return result;
+    console.log('replaceStaticData - méthode obsolète, utilisation de renderTemplate recommandée');
+    return template;
   }
 
   private injectEvaluationData(template: string, evaluation: any): string {
@@ -1314,26 +1724,39 @@ export class PdfFicheService {
   }
 
   private generateCompetencesIndicators(competencesData: any[]): string {
+    console.log('generateCompetencesIndicators - données reçues:', competencesData);
+    
     let indicatorsHtml = '';
     
     if (competencesData && competencesData.length > 0) {
-      competencesData.forEach((comp: any) => {
-        const compName = comp.name || comp.nom || '';
-        const requiredLevel = comp.requiredLevel?.requiredLevelCode || '';
-        const realLevel = comp.realLevelCode || '';
+      competencesData.forEach((comp: any, index: number) => {
+        console.log(`Compétence ${index + 1}:`, comp);
         
-        // Calculer l'écart
-        const requiredScore = parseFloat(requiredLevel) || 0;
-        const realScore = parseFloat(realLevel) || 0;
-        const gap = realScore - requiredScore;
-        const gapText = gap >= 0 ? `+${gap}` : gap.toString();
-        const gapClass = gap >= 0 ? 'level-excellent' : 'level-poor';
+        // Adapter aux différentes structures possibles des données
+        const compName = comp.name || comp.nom || comp.skillTitle || comp.title || `Compétence ${index + 1}`;
+        const requiredLevel = comp.requiredLevel?.requiredLevelCode || comp.requiredLevel || comp.requiredLevelCode || 'N/A';
+        const realLevel = comp.realLevelCode || comp.realLevel || comp.actualLevel || 'N/A';
+        
+        // Calculer l'écart si possible
+        let gapText = 'N/A';
+        let gapClass = 'level-average';
+        
+        if (requiredLevel !== 'N/A' && realLevel !== 'N/A') {
+          const requiredScore = parseFloat(requiredLevel) || 0;
+          const realScore = parseFloat(realLevel) || 0;
+          const gap = realScore - requiredScore;
+          gapText = gap >= 0 ? `+${gap}` : gap.toString();
+          gapClass = gap >= 0 ? 'level-excellent' : 'level-poor';
+        }
         
         // Déterminer la classe du niveau réel
         let realLevelClass = 'level-average';
-        if (realScore >= 85) realLevelClass = 'level-excellent';
-        else if (realScore >= 70) realLevelClass = 'level-good';
-        else if (realScore < 50) realLevelClass = 'level-poor';
+        if (realLevel !== 'N/A') {
+          const realScore = parseFloat(realLevel) || 0;
+          if (realScore >= 85) realLevelClass = 'level-excellent';
+          else if (realScore >= 70) realLevelClass = 'level-good';
+          else if (realScore < 50) realLevelClass = 'level-poor';
+        }
         
         indicatorsHtml += `
           <tr>
@@ -1360,6 +1783,7 @@ export class PdfFicheService {
       `;
     }
     
+    console.log('HTML généré pour les compétences:', indicatorsHtml);
     return indicatorsHtml;
   }
 
@@ -1400,14 +1824,19 @@ export class PdfFicheService {
   }
 
   private generateFormationsIndicators(formationsData: any[]): string {
+    console.log('generateFormationsIndicators - données reçues:', formationsData);
+    
     let indicatorsHtml = '';
     
     if (formationsData && formationsData.length > 0) {
-      formationsData.forEach((formation: any) => {
-        const formationName = formation.name || formation.nom || '';
-        const formationType = formation.type || '';
-        const formationDate = formation.date || '';
-        const formationStatus = formation.status || formation.statut || '';
+      formationsData.forEach((formation: any, index: number) => {
+        console.log(`Formation ${index + 1}:`, formation);
+        
+        // Adapter aux différentes structures possibles des données
+        const formationName = formation.name || formation.nom || formation.skillTitle || formation.title || `Formation ${index + 1}`;
+        const formationType = formation.type || formation.trainingType || 'N/A';
+        const formationDate = formation.date || formation.demandDate || 'N/A';
+        const formationStatus = formation.status || formation.statut || 'N/A';
         const formationPriority = formation.priority || formation.priorite || 'Moyenne';
         
         // Déterminer la classe du statut
@@ -1416,16 +1845,8 @@ export class PdfFicheService {
           statusClass = 'status-completed';
         } else if (formationStatus.toLowerCase().includes('en cours') || formationStatus.toLowerCase().includes('in progress')) {
           statusClass = 'status-in-progress';
-        } else if (formationStatus.toLowerCase().includes('annulée') || formationStatus.toLowerCase().includes('cancelled')) {
-          statusClass = 'status-cancelled';
-        }
-        
-        // Déterminer la classe de la priorité
-        let priorityClass = 'priority-medium';
-        if (formationPriority.toLowerCase().includes('haute') || formationPriority.toLowerCase().includes('high')) {
-          priorityClass = 'priority-high';
-        } else if (formationPriority.toLowerCase().includes('basse') || formationPriority.toLowerCase().includes('low')) {
-          priorityClass = 'priority-low';
+        } else if (formationStatus.toLowerCase().includes('planifiée') || formationStatus.toLowerCase().includes('planned')) {
+          statusClass = 'status-planned';
         }
         
         indicatorsHtml += `
@@ -1436,9 +1857,7 @@ export class PdfFicheService {
             <td class="status-col">
               <span class="status-badge ${statusClass}">${formationStatus}</span>
             </td>
-            <td class="priority-col">
-              <span class="${priorityClass}">${formationPriority}</span>
-            </td>
+            <td class="priority-col">${formationPriority}</td>
           </tr>
         `;
       });
@@ -1452,6 +1871,7 @@ export class PdfFicheService {
       `;
     }
     
+    console.log('HTML généré pour les formations:', indicatorsHtml);
     return indicatorsHtml;
   }
 
@@ -1491,30 +1911,38 @@ export class PdfFicheService {
   }
 
   private generateCareerQuestionsReponses(careerData: any): string {
-    let html = '';
+    if (!careerData || !careerData.questions || !careerData.answers) return '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune question de carrière</p>';
     
-    if (careerData && careerData.answers && careerData.answers.length > 0) {
-      careerData.answers.forEach((answer: any) => {
-        const question = answer.question || '';
-        const response = answer.response || answer.answer || 'Non renseigné';
-        
-        html += `
-          <div class="qa-item">
-            <div class="question">${question}</div>
-            <div class="answer">${response}</div>
-          </div>
-        `;
-      });
-    } else {
-      html = `
-        <div class="qa-item">
-          <div class="question">Aucune question de carrière définie</div>
-          <div class="answer">Aucune réponse disponible</div>
-        </div>
-      `;
-    }
+    const questionsMap = new Map();
+    careerData.questions.forEach((q: any) => {
+      questionsMap.set(q.questionId, q.question);
+    });
     
-    return html;
+    return `
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 60%;">Question</th>
+              <th style="width: 40%;">Réponse</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${careerData.answers.map((answer: any) => {
+              const question = questionsMap.get(answer.questionId) || 'Question non trouvée';
+              const response = answer.response || 'Aucune réponse';
+              
+              return `
+                <tr>
+                  <td style="font-weight: 500; padding: 8px 6px; vertical-align: top;">${question}</td>
+                  <td style="padding: 8px 6px; vertical-align: top; color: #39B54A;">${response}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
   }
 
   private generateCareerObjectifs(careerData: any): string {
@@ -1605,6 +2033,316 @@ export class PdfFicheService {
       'carriere': 'Carrière'
     };
     return displayNames[templateName] || templateName;
+  }
+
+  // Fonctions utilitaires pour le rendu des templates
+  private get(obj: any, path: string): any {
+    return path.split('.').reduce((o, k) => (o && o[k] != null ? o[k] : undefined), obj);
+  }
+
+  private renderTemplate(template: string, data: Record<string, any>): string {
+    return template.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, key) => {
+      const v = this.get(data, key);
+      return (v === undefined || v === null) ? '' : String(v);
+    });
+  }
+
+  // Construction des blocs HTML pour les sections
+  private buildSectionHTML(section: any): string {
+    if (!section || !section.indicators) return '';
+
+    console.log('buildSectionHTML - section:', section);
+    console.log('buildSectionHTML - indicators:', section.indicators);
+
+    let html = `
+      <div class="section" style="page-break-before: always; page-break-inside: avoid; break-inside: avoid;">
+        <div class="section-title">${section.title || ''}</div>
+        <div class="table-container">
+          <table class="data-table" style="width:100%; border-collapse:collapse; page-break-inside: avoid; break-inside: avoid;">
+            <thead>
+              <tr>
+                <th class="criteria-col">Critères</th>
+                <th class="expected-col">Niveaux attendus</th>
+                <th class="score-col">Score Retenu</th>
+              </tr>
+            </thead>
+            <tbody>
+    `;
+
+    section.indicators.forEach((ind: any, indIndex: number) => {
+      const levels = Array.isArray(ind.indicatorLevels) ? ind.indicatorLevels : [];
+      const rowCount = Math.max(levels.length, 1);
+      const sel = levels.find((lvl: any) => String(lvl.score) === String(ind.selectedScore));
+      const scoreCell = sel ? `${sel.title || sel.appreciation || ''} (${sel.score ?? ''})` : '';
+      
+
+
+      console.log(`Indicateur ${indIndex}:`, ind);
+      console.log(`- Levels:`, levels);
+      console.log(`- RowCount:`, rowCount);
+      console.log(`- Selected:`, sel);
+      console.log(`- ScoreCell:`, scoreCell);
+      
+
+
+      if (levels.length === 0) {
+        html += `
+          <tr>
+            <td class="criteria-col">
+              <div style="font-weight:500; margin-bottom:4px;">${ind.label || ''}</div>
+              ${ind.detail ? `<div style="font-size:8pt; color:#666; font-style:italic;">${ind.detail}</div>` : ''}
+            </td>
+            <td class="expected-col" style="font-style:italic; color:#666;">(Aucun niveau défini)</td>
+            <td class="score-col">${scoreCell}</td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Première ligne avec rowspan sur Critères et Score
+      const firstLevel = levels[0];
+      const isFirstSelected = String(firstLevel.score) === String(ind.selectedScore);
+      const firstExpectedText = (firstLevel.description ?? firstLevel.detail ?? firstLevel.text ?? firstLevel.title ?? '').toString();
+      
+      console.log(`- First level:`, firstLevel);
+      console.log(`- First expected text:`, firstExpectedText);
+      
+      // Test avec une approche plus simple pour le rowspan
+      html += `
+        <tr>
+          <td style="width: 25%; border: 1px solid #ddd; padding: 8px;" rowspan="${rowCount}">
+            <div style="font-weight:500; margin-bottom:4px;">${ind.label || ''}</div>
+            ${ind.detail ? `<div style="font-size:8pt; color:#666; font-style:italic;">${ind.detail}</div>` : ''}
+          </td>
+          <td style="width: 60%; border: 1px solid #ddd; padding: 8px;">
+            <div style="${isFirstSelected ? 'background:#f5f9f5; border-left:3px solid #39B54A; padding:6px 8px;' : 'padding:6px 8px;'}">
+              ${firstExpectedText}
+            </div>
+          </td>
+          <td style="width: 15%; text-align:center; border: 1px solid #ddd; padding: 8px;" rowspan="${rowCount}">
+            ${scoreCell}
+          </td>
+        </tr>
+      `;
+
+      // Lignes suivantes (sans Critères et Score car ils sont fusionnés)
+      for (let i = 1; i < levels.length; i++) {
+        const lvl = levels[i];
+        const isSelected = String(lvl.score) === String(ind.selectedScore);
+        const expectedText = (lvl.description ?? lvl.detail ?? lvl.text ?? lvl.title ?? '').toString();
+        
+        console.log(`- Level ${i}:`, lvl);
+        console.log(`- Expected text:`, expectedText);
+        
+        html += `
+          <tr>
+            <td class="expected-col" style="border-left: 1px solid #ddd;">
+              <div style="${isSelected ? 'background:#f5f9f5; border-left:3px solid #39B54A; padding:6px 8px;' : 'padding:6px 8px;'}">
+                ${expectedText}
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+    });
+
+    html += `
+            </tbody>
+          </table>
+        </div>
+        <div class="notation-info" style="margin-top:8px;">
+          Notation : 50 Insuffisant ; 75 Point à améliorer ; 100 Adéquat / Normal / Réalisé ; 125 Point fort ; 150 Exceptionnel
+        </div>
+      </div>
+    `;
+
+    console.log('Generated HTML:', html);
+    
+    // Vérification que le HTML contient bien les rowspan
+    const rowspanMatches = html.match(/rowspan="\d+"/g);
+    console.log('Rowspan trouvés:', rowspanMatches);
+    
+    // Vérification de la structure des tableaux
+    const tableMatches = html.match(/<table[^>]*>[\s\S]*?<\/table>/g);
+    console.log('Nombre de tableaux générés:', tableMatches?.length || 0);
+    
+    // Vérification que chaque <tr> a le bon nombre de <td>
+    const trMatches = html.match(/<tr[^>]*>[\s\S]*?<\/tr>/g);
+    if (trMatches) {
+      trMatches.forEach((tr, index) => {
+        const tdMatches = tr.match(/<td[^>]*>/g);
+        console.log(`TR ${index}: ${tdMatches?.length || 0} TD trouvés`);
+      });
+    }
+    
+    return html;
+  }
+
+  private buildCompetencesIndicators(competencesData: any[]): string {
+    if (!competencesData || competencesData.length === 0) return '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune compétence évaluée</p>';
+    
+    return `
+      <div class="table-container" style="page-break-inside: avoid; break-inside: avoid;">
+        <table class="data-table" style="page-break-inside: avoid; break-inside: avoid;">
+          <thead>
+            <tr>
+              <th style="width: 40%; page-break-inside: avoid; break-inside: avoid;">Compétence</th>
+              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Niveau Requis</th>
+              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Niveau Réel</th>
+              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Écart</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${competencesData.map((comp: any) => {
+              const name = comp.name || comp.nom || comp.skillTitle || comp.requiredLevel?.skillLabel || 'N/A';
+              const requiredLevel = comp.requiredLevel?.requiredLevelLabel || comp.requiredLevelLabel || 'N/A';
+              const realLevel = comp.realLevelLabel || comp.realLevel?.label || 'N/A';
+              
+              // Calculer l'écart (simplifié)
+              let gap = 'N/A';
+              if (requiredLevel !== 'N/A' && realLevel !== 'N/A') {
+                // Logique simple pour déterminer l'écart
+                if (requiredLevel === realLevel) {
+                  gap = 'Conforme';
+                } else if (realLevel.includes('Supérieur') || realLevel.includes('Excellent')) {
+                  gap = 'Supérieur';
+                } else if (realLevel.includes('Inférieur') || realLevel.includes('Insuffisant')) {
+                  gap = 'Inférieur';
+                } else {
+                  gap = 'À évaluer';
+                }
+              }
+              
+              return `
+                <tr style="page-break-inside: avoid; break-inside: avoid;">
+                  <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
+                  <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${requiredLevel}</td>
+                  <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${realLevel}</td>
+                  <td style="text-align: center; padding: 8px 6px; font-weight: bold; page-break-inside: avoid; break-inside: avoid;">${gap}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  private buildFormationsIndicators(formationsData: any[]): string {
+    if (!formationsData || formationsData.length === 0) return '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune formation enregistrée</p>';
+    
+    return `
+      <div class="table-container" style="page-break-inside: avoid; break-inside: avoid;">
+        <table class="data-table" style="page-break-inside: avoid; break-inside: avoid;">
+          <thead>
+            <tr>
+              <th style="width: 35%; page-break-inside: avoid; break-inside: avoid;">Formation</th>
+              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Type</th>
+              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Date</th>
+              <th style="width: 25%; page-break-inside: avoid; break-inside: avoid;">Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${formationsData.map((formation: any) => {
+              const name = formation.name || formation.nom || formation.title || 'N/A';
+              const type = formation.type || formation.formationType || 'N/A';
+              const date = formation.date || formation.startDate || formation.formationDate || 'N/A';
+              const status = formation.status || formation.formationStatus || 'N/A';
+              
+              return `
+                <tr style="page-break-inside: avoid; break-inside: avoid;">
+                  <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
+                  <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${type}</td>
+                  <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${date}</td>
+                  <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${status}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  private buildCareerQuestionsReponses(careerData: any): string {
+    if (!careerData || !careerData.questions || !careerData.answers) return '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune question de carrière</p>';
+    
+    const questionsMap = new Map();
+    careerData.questions.forEach((q: any) => {
+      questionsMap.set(q.questionId, q.question);
+    });
+    
+    return `
+      <div class="table-container" style="page-break-inside: avoid; break-inside: avoid;">
+        <table class="data-table" style="page-break-inside: avoid; break-inside: avoid;">
+          <thead>
+            <tr>
+              <th style="width: 60%; page-break-inside: avoid; break-inside: avoid;">Question</th>
+              <th style="width: 40%; page-break-inside: avoid; break-inside: avoid;">Réponse</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${careerData.answers.map((answer: any) => {
+              const question = questionsMap.get(answer.questionId) || 'Question non trouvée';
+              const response = answer.response || 'Aucune réponse';
+              
+              return `
+                <tr style="page-break-inside: avoid; break-inside: avoid;">
+                  <td style="font-weight: 500; padding: 8px 6px; vertical-align: top; page-break-inside: avoid; break-inside: avoid;">${question}</td>
+                  <td style="padding: 8px 6px; vertical-align: top; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${response}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  /**
+   * Valide que la génération PDF s'est bien déroulée
+   */
+  private validatePdfGeneration(pdf: jsPDF, templateName: string): boolean {
+    try {
+      // Vérifier que le PDF a du contenu
+      const pageCount = pdf.getNumberOfPages();
+      if (pageCount === 0) {
+        console.error(`Template ${templateName}: PDF généré sans pages`);
+        return false;
+      }
+      
+      // Vérifier que le PDF n'est pas vide
+      const pdfString = pdf.output('datauristring');
+      if (!pdfString || pdfString.length < 1000) { // Taille minimale pour un PDF valide
+        console.error(`Template ${templateName}: PDF généré trop petit (${pdfString?.length || 0} caractères)`);
+        return false;
+      }
+      
+      console.log(`Template ${templateName}: PDF validé avec succès (${pageCount} pages)`);
+      return true;
+    } catch (error) {
+      console.error(`Erreur lors de la validation du PDF pour ${templateName}:`, error);
+      return false;
+    }
+  }
+
+  /**
+   * Génère un rapport détaillé des erreurs de génération
+   */
+  private generateErrorReport(templateErrors: Array<{name: string, error: any}>): string {
+    let report = 'Rapport d\'erreurs de génération PDF:\n\n';
+    
+    templateErrors.forEach(({name, error}, index) => {
+      report += `${index + 1}. Template: ${name}\n`;
+      report += `   Erreur: ${error.message || error}\n`;
+      report += `   Type: ${error.name || 'Unknown'}\n`;
+      if (error.stack) {
+        report += `   Stack: ${error.stack.split('\n')[0]}\n`;
+      }
+      report += '\n';
+    });
+    
+    return report;
   }
 
 } 

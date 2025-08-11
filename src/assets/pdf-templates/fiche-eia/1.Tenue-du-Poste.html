@@ -33,6 +33,8 @@
       padding: 15px;
       min-height: auto;
       box-sizing: border-box;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     /* En-tête */
@@ -43,6 +45,8 @@
       margin-bottom: 20px;
       padding-bottom: 12px;
       border-bottom: 3px solid #2c3e50;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .header-logo {
@@ -76,6 +80,8 @@
     /* Informations générales */
     .info-section {
       margin-bottom: 15px;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .info-grid {
@@ -112,6 +118,8 @@
     /* Catégories principales */
     .main-category {
       margin-bottom: 25px;
+      page-break-before: always;
+      page-break-inside: avoid;
       break-inside: avoid;
     }
     
@@ -130,6 +138,7 @@
     /* Sections */
     .section {
       margin-bottom: 15px;
+      page-break-inside: avoid;
       break-inside: avoid;
     }
     
@@ -164,12 +173,17 @@
       border-radius: 0 0 4px 4px;
       overflow: hidden;
       background: white;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .data-table {
       width: 100%;
       border-collapse: collapse;
       margin: 0;
+      table-layout: fixed;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .data-table th {
@@ -182,13 +196,25 @@
       border-bottom: 2px solid #ddd;
       text-transform: uppercase;
       letter-spacing: 0.2px;
+      word-wrap: break-word;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .data-table td {
       padding: 6px 8px;
-      border-bottom: 1px solid #eee;
+      border: 1px solid #ddd;
       vertical-align: top;
       font-size: 9pt;
+      word-wrap: break-word;
+      white-space: normal;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    
+    .data-table tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .data-table tr:last-child td {
@@ -201,31 +227,93 @@
     
     /* Colonnes spécifiques */
     .criteria-col {
-      width: 35%;
+      width: 25%;
       font-weight: 500;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      vertical-align: top;
+      border: 1px solid #ddd;
+      padding: 8px;
     }
     
     .expected-col {
-      width: 45%;
+      width: 60%;
+      word-wrap: break-word;
+      white-space: normal;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      border: 1px solid #ddd;
+      padding: 8px;
     }
     
     .score-col {
-      width: 20%;
+      width: 15%;
       text-align: center;
       font-weight: bold;
       color: #39B54A;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      vertical-align: middle;
+      border: 1px solid #ddd;
+      padding: 8px;
     }
     
-    /* Niveaux attendus */
+    /* Styles pour améliorer le rendu du rowspan */
+    .data-table td[rowspan] {
+      border-right: 2px solid #39B54A;
+    }
+    
+    .data-table td[rowspan]:last-of-type {
+      border-right: 1px solid #ddd;
+    }
+    
+    /* Optimisations spécifiques pour jsPDF */
+    .data-table td[rowspan] {
+      border-right: 2px solid #39B54A;
+      background: #f8f9fa;
+      vertical-align: top;
+      position: relative;
+    }
+    
+    /* Assurer que les cellules avec rowspan ont une hauteur correcte */
+    .data-table td[rowspan]::after {
+      content: '';
+      display: block;
+      height: 100%;
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 2px;
+      background: #39B54A;
+    }
+    
+    /* Améliorer la lisibilité des niveaux attendus */
     .expected-levels {
       margin: 0;
       padding-left: 15px;
+      word-wrap: break-word;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .expected-levels li {
       margin-bottom: 3px;
       font-size: 8pt;
       line-height: 1.2;
+      word-wrap: break-word;
+      white-space: normal;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      padding: 2px 0;
+    }
+    
+    /* Style spécial pour le niveau sélectionné */
+    .expected-levels li.selected {
+      background: #e8f5e8;
+      border-left: 3px solid #39B54A;
+      padding-left: 8px;
+      font-weight: 500;
     }
     
     /* Résultats par catégorie */
@@ -235,6 +323,8 @@
       margin-top: 10px;
       border-radius: 4px;
       border-left: 4px solid #39B54A;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .category-result-title {
@@ -257,6 +347,9 @@
       padding: 10px 12px;
       margin-top: 15px;
       border-radius: 4px;
+      page-break-before: always;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     .result-title {
@@ -281,6 +374,8 @@
       font-size: 8pt;
       font-style: italic;
       font-weight: 500;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     
     /* Impression */
@@ -290,21 +385,40 @@
       }
       
       .document-container {
-        max-width: none;
-        padding: 0;
-        margin: 0;
-      }
-      
-      .main-category {
+        page-break-inside: avoid;
         break-inside: avoid;
       }
       
       .section {
+        page-break-inside: avoid;
         break-inside: avoid;
       }
       
-      .header {
-        break-after: avoid;
+      .main-category {
+        page-break-before: always;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      
+      .result-section {
+        page-break-before: always;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      
+      .table-container {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      
+      .data-table {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      
+      .data-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
   </style>
@@ -313,14 +427,13 @@
   <div class="document-container">
     <!-- En-tête -->
     <div class="header">
-      <img src="assets/images/logo/logo_sir.gif" class="header-logo" alt="Logo SIR" />
       <div class="header-content">
-        <h1 class="header-title">Évaluation de la Tenue du Poste</h1>
-        <p class="header-subtitle">SAVOIR & SAVOIR-FAIRE - SAVOIR ÊTRE</p>
+        <div class="header-title">QUALITE, SECURITE, SIES ET ENVIRONNEMENT</div>
+        <div class="header-subtitle">Évaluation de la Tenue du Poste</div>
       </div>
     </div>
 
-    <!-- Informations générales -->
+    <!-- Informations de l'agent -->
     <div class="info-section">
       <div class="info-grid">
         <div class="info-row">
@@ -328,7 +441,7 @@
           <span class="info-value">{{agent_last_name}}</span>
         </div>
         <div class="info-row">
-          <span class="info-label">Prénoms :</span>
+          <span class="info-label">Prénom :</span>
           <span class="info-value">{{agent_first_name}}</span>
         </div>
         <div class="info-row">
@@ -350,50 +463,49 @@
       </div>
     </div>
 
-    <!-- Catégorie SAVOIR & SAVOIR-FAIRE -->
-    <div class="main-category">
-      <div class="main-category-title">SAVOIR & SAVOIR-FAIRE</div>
+    <!-- Catégorie Savoir-faire -->
+    <div class="main-category" style="page-break-before: always;">
+      <div class="main-category-title">SAVOIR-FAIRE</div>
       
+      <!-- Sections Savoir-faire -->
       {{savoir_faire_sections}}
       
-      <!-- Résultat SAVOIR & SAVOIR-FAIRE -->
+      <!-- Résultat Savoir-faire -->
       <div class="category-result">
-        <div class="category-result-title">Résultat SAVOIR & SAVOIR-FAIRE</div>
+        <div class="category-result-title">Résultat Savoir-faire</div>
         <div class="category-result-content">
-          <p><strong>Score total :</strong> {{savoir_faire_score_total}} / {{savoir_faire_score_max}}</p>
-          <p><strong>Appréciation :</strong> {{savoir_faire_appreciation}}</p>
+          Score : {{savoir_faire_score_total}} / {{savoir_faire_score_max}} - {{savoir_faire_appreciation}}
         </div>
       </div>
     </div>
 
-    <!-- Catégorie SAVOIR ÊTRE -->
-    <div class="main-category">
-      <div class="main-category-title">SAVOIR ÊTRE</div>
+    <!-- Catégorie Savoir-être -->
+    <div class="main-category" style="page-break-before: always;">
+      <div class="main-category-title">SAVOIR-ÊTRE</div>
       
+      <!-- Sections Savoir-être -->
       {{savoir_etre_sections}}
       
-      <!-- Résultat SAVOIR ÊTRE -->
+      <!-- Résultat Savoir-être -->
       <div class="category-result">
-        <div class="category-result-title">Résultat SAVOIR ÊTRE</div>
+        <div class="category-result-title">Résultat Savoir-être</div>
         <div class="category-result-content">
-          <p><strong>Score total :</strong> {{savoir_etre_score_total}} / {{savoir_etre_score_max}}</p>
-          <p><strong>Appréciation :</strong> {{savoir_etre_appreciation}}</p>
+          Score : {{savoir_etre_score_total}} / {{savoir_etre_score_max}} - {{savoir_etre_appreciation}}
         </div>
       </div>
     </div>
 
     <!-- Résultat global -->
-    <div class="result-section">
-      <div class="result-title">Résultat Global de la Tenue du Poste</div>
+    <div class="result-section" style="page-break-before: always;">
+      <div class="result-title">Résultat Global - Tenue du Poste</div>
       <div class="result-content">
-        <p><strong>Score total :</strong> {{tenue_poste_score_total}} / {{tenue_poste_score_max}}</p>
-        <p><strong>Appréciation :</strong> {{tenue_poste_appreciation}}</p>
+        Score total : {{tenue_poste_score_total}} / {{tenue_poste_score_max}} - {{tenue_poste_appreciation}}
       </div>
     </div>
 
     <!-- Pied de page -->
     <div class="footer">
-      <p>Société Ivoirienne de Raffinage (SIR) - Document confidentiel</p>
+      Document généré automatiquement - {{date}}
     </div>
   </div>
 </body>

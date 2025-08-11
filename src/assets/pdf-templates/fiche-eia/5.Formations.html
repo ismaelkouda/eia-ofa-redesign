@@ -112,6 +112,7 @@
     /* Sections */
     .section {
       margin-bottom: 15px;
+      page-break-before: always;
       break-inside: avoid;
     }
     
@@ -247,6 +248,8 @@
       padding: 10px 12px;
       margin-top: 15px;
       border-radius: 4px;
+      page-break-before: always;
+      break-inside: avoid;
     }
     
     .result-title {
@@ -286,6 +289,12 @@
       }
       
       .section {
+        page-break-before: always;
+        break-inside: avoid;
+      }
+      
+      .result-section {
+        page-break-before: always;
         break-inside: avoid;
       }
       
@@ -358,7 +367,7 @@
     </div>
 
     <!-- Résultat -->
-    <div class="result-section">
+    <div class="result-section" style="page-break-before: always;">
       <div class="result-title">Synthèse des Formations</div>
       <div class="result-content">
         <p><strong>Nombre total de formations :</strong> {{formations_count}}</p>

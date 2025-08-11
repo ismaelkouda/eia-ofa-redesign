@@ -3168,18 +3168,43 @@ export class MyEiaComponent implements OnInit, OnChanges {
         return;
       }
 
-      // Récupérer les données des différentes sections
+      this.pdfProgressMessage = 'Chargement des données...';
+      this.pdfProgress = 20;
+
+      // Forcer le rechargement des données avant l'export
+      await this.loadAllDataForExport();
+
+      this.pdfProgressMessage = 'Génération du PDF...';
+      this.pdfProgress = 80;
+
+      // Récupérer les données fraîchement chargées
       const competencesData = this.competencesData || [];
       const careerData = this.careerData;
       const formationsData = this.formationsData || [];
 
-      // Générer le PDF complet
+      // Préparer les informations de l'agent pour le PDF
+      const agentInfo = {
+        agentName: this.selectedAgent?.lastName || this.currentUser?.lastName || 'N/A',
+        agentFirstName: this.selectedAgent?.firstName || this.currentUser?.firstName || 'N/A',
+        agentMatricule: this.selectedAgent?.employeeId || this.currentUser?.employeeId || 'N/A',
+        agentStructure: this.selectedAgent?.orgEntity || this.currentUser?.orgEntity || 'N/A',
+        agentPosition: this.selectedAgent?.position || this.currentUser?.position || 'N/A',
+        agentCategory: this.selectedAgent?.category || this.currentUser?.category || 'N/A'
+      };
+
+      console.log('Informations de l\'agent pour le PDF:', agentInfo);
+
+      // Générer le PDF complet avec les informations de l'agent
       await this.pdfFicheService.generateCompleteEiaPdf(
         this.evaluation,
         competencesData,
         careerData,
-        formationsData
+        formationsData,
+        agentInfo
       );
+      
+      this.pdfProgress = 100;
+      this.pdfProgressMessage = 'Export terminé !';
       
       this.notificationService.success('Fiche EIA complète exportée avec succès !');
     } catch (error) {
@@ -3193,6 +3218,106 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.pdfCurrentStep = 0;
       this.pdfTotalSteps = 0;
     }
+  }
+
+  // Nouvelle méthode pour charger toutes les données nécessaires à l'export
+  private async loadAllDataForExport(): Promise<void> {
+    const eiaNumber = this.getEiaNumber();
+    const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
+
+    console.log('loadAllDataForExport - Début du chargement');
+    console.log('- eiaNumber:', eiaNumber);
+    console.log('- typeSheet:', typeSheet);
+
+    if (!eiaNumber) {
+      throw new Error('Numéro EIA non disponible');
+    }
+
+    // Charger les données en parallèle
+    const promises = [
+      this.loadCompetencesDataAsync(eiaNumber, typeSheet).toPromise(),
+      this.loadCareerDataAsync(eiaNumber, typeSheet).toPromise(),
+      this.loadFormationsDataAsync(eiaNumber, typeSheet).toPromise()
+    ];
+
+    try {
+      console.log('Attente de la résolution des promesses...');
+      const [competencesResult, careerResult, formationsResult] = await Promise.all(promises);
+      
+      console.log('Résultats reçus:');
+      console.log('- competencesResult:', competencesResult);
+      console.log('- careerResult:', careerResult);
+      console.log('- formationsResult:', formationsResult);
+      
+      // Mettre à jour les données du composant
+      if (competencesResult) {
+        console.log('Mise à jour des compétences');
+        this.competencesData = competencesResult;
+      }
+      
+      if (careerResult) {
+        console.log('Mise à jour de la carrière');
+        const apiResponse = careerResult as any;
+        if (Array.isArray(apiResponse?.data)) {
+          this.careerData = {
+            questions: apiResponse.data.map((item: any) => ({
+              questionId: item.id,
+              question: item.label
+            })),
+            answers: apiResponse.data.map((item: any) => ({
+              questionId: item.id,
+              response: item.response ?? ''
+            }))
+          };
+        } else {
+          this.careerData = careerResult;
+        }
+        console.log('careerData final:', this.careerData);
+      }
+      
+      if (formationsResult) {
+        console.log('Mise à jour des formations');
+        const response = formationsResult as any;
+        if (response && response.data && response.data.data) {
+          const apiData = response.data.data;
+          this.formationsData = apiData.map((item: any, index: number) => ({
+            index: index + 1,
+            code: item.skillCode || '',
+            skillTitle: item.skillTitle || '',
+            requiredLevel: item.requiredLevel || '',
+            actualLevel: item.actualLevel || '',
+            status: item.status || '',
+            trainingDemandId: item.id || '',
+            eiaNumber: item.eiaNumber || '',
+            trainingType: item.trainingType || '',
+            priority: item.priority || '',
+            demandDate: item.demandDate || '',
+            desiredDuration: item.desiredDuration || '',
+            budget: item.budget || '',
+            demander: item.demander || {},
+            beneficiary: item.beneficiary || {},
+            createdAt: item.createdAt || ''
+          }));
+        } else {
+          this.formationsData = [];
+        }
+        console.log('formationsData final:', this.formationsData);
+      }
+      
+      console.log('loadAllDataForExport - Données finales:');
+      console.log('- competencesData:', this.competencesData);
+      console.log('- careerData:', this.careerData);
+      console.log('- formationsData:', this.formationsData);
+      
+    } catch (error) {
+      console.error('Erreur lors du chargement des données pour l\'export:', error);
+      throw error;
+    }
+  }
+
+  // Nouvelle méthode pour charger les données de formation de manière asynchrone
+  private loadFormationsDataAsync(eiaNumber: string, typeSheet: string): Observable<any> {
+    return this.apiVariations.getTrainingDemandsSkillsToDevelop(eiaNumber, typeSheet);
   }
 
   getSectionSelectedScore(section: any): string | null {

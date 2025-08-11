@@ -112,6 +112,7 @@
     /* Sections */
     .section {
       margin-bottom: 15px;
+      page-break-before: always;
       break-inside: avoid;
     }
     
@@ -235,6 +236,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      page-break-before: always;
+      break-inside: avoid;
     }
     
     .mobility-title {
@@ -387,6 +390,12 @@
       }
       
       .section {
+        page-break-before: always;
+        break-inside: avoid;
+      }
+      
+      .mobility-section {
+        page-break-before: always;
         break-inside: avoid;
       }
       
@@ -446,7 +455,7 @@
     </div>
 
     <!-- Synthèse des notes -->
-    <div class="section">
+    <div class="section" style="page-break-before: always;">
       <div class="section-title">Synthèse des resultats</div>
       <div class="table-container">
         <table class="data-table scores-table">
@@ -467,7 +476,7 @@
     </div>
 
     <!-- Contribution -->
-    <div class="section">
+    <div class="section" style="page-break-before: always;">
       <div class="section-title">Contribution par rapport aux missions et objectifs fixés</div>
       <div class="table-container">
         <table class="data-table evaluation-table">
@@ -505,7 +514,7 @@
     </div>
 
     <!-- Proposition de mobilité -->
-    <div class="mobility-section">
+    <div class="mobility-section" style="page-break-before: always;">
       <div class="mobility-title">Proposition pour une mobilité</div>
       <div class="mobility-choices">
         <div class="mobility-option">
@@ -520,7 +529,7 @@
     </div>
 
     <!-- Commentaires -->
-    <div class="section">
+    <div class="section" style="page-break-before: always;">
       <div class="section-title">Commentaires</div>
       
       <div class="comment-section">
