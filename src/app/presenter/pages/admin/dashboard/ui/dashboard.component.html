@@ -38,7 +38,7 @@
     <div class="app-categories" *ngIf="!isLoading">
       <!-- Exercice Category - Visible uniquement pour les agents -->
       <div class="category-section" *ngIf="applicationsByCategory['Exercice en cours'] && currentUserProfile === 'agent'">
-        <h3 class="category-title">Exercice en cours {{ currentExercise }}</h3>
+        <h3 class="category-title">Campagnes - Exercice en cours {{ currentExercise }}</h3>
         <div class="app-grid">
           <div class="app-item" 
                *ngFor="let app of applicationsByCategory['Exercice en cours']" 

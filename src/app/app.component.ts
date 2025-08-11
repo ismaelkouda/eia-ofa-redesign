@@ -26,22 +26,7 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     this.dynamicMenuService.restoreMenuFromStorage();
-    const checkScreen = () => {
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const isSmallViewport = window.innerWidth <= 1200;
-      const isAlreadyRedirected = this.router.url.includes('/mobile-not-supported');
-
-      if ((isMobile || isSmallViewport) && !isAlreadyRedirected) {
-        this.router.navigate(['/error/mobile-not-supported']);
-      }
-
-      if (!isSmallViewport && isAlreadyRedirected) {
-        this.router.navigate(['/auth/sign-in']);
-      }
-    };
-
-    checkScreen();
-
-    window.addEventListener('resize', checkScreen);
+    // Suppression de la logique de redirection automatique vers mobile-not-supported
+    // L'application est maintenant accessible sur tous les écrans
   }
 }
