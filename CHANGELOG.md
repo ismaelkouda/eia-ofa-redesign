@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.163](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.161...dev.0.0.163) (2025-08-11)
+
+
+### Features
+
+* remove mobile device restriction and enable access on all screen sizes ([f6ecd1d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f6ecd1df6a0f3f9b417022a8b0c4942673180c6c))
+
 ### [0.0.162](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/cloud.0.0.160...cloud.0.0.162) (2025-08-08)
 
 
