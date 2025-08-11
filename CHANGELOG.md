@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.164](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.163...dev.0.0.164) (2025-08-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* PDF generation now uses jsPDF().html() instead of html2canvas
+
+- Migrate from html2canvas to jsPDF().html() for better HTML/CSS support
+- Fix rowspan rendering issues in tables by using native HTML rendering
+- Implement proper page breaks with CSS page-break properties
+- Eliminate blank pages and content cut-off problems
+- Add comprehensive error handling and validation for PDF generation
+- Enhance progress tracking with detailed step-by-step feedback
+- Optimize HTML templates for better PDF rendering performance
+- Add PDF_IMPROVEMENTS.md documentation
+- Improve table layouts and styling consistency
+- Support proper CSS inheritance and media queries in PDF output
+
+Technical improvements:
+- Add validatePdfGeneration() for PDF quality checks
+- Implement generateErrorReport() for detailed error reporting
+- Add optimizeHtmlForPdf() for HTML preprocessing
+- Enhance CSS with page-break-inside: avoid for critical elements
+- Improve table column widths and rowspan styling
+- Add comprehensive inline styles for consistent rendering
+
+Files affected:
+- pdf-fiche.service.ts: Core PDF generation logic refactored
+- HTML templates: Enhanced styling and structure
+- my-eia.component: Updated PDF generation calls
+- PDF_IMPROVEMENTS.md: New documentation file
+
+This resolves long-standing issues with PDF export quality and reliability.
+
+### Features
+
+* implement user information display in Databook view ([190c0e7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/190c0e730879232733c1008b467bd2c7f7688bf6))
+* Refactor PDF generation from html2canvas to jsPDF.html() for improved EIA fiche export ([48bdb3d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/48bdb3ddf6e670025031bfdb9000728d90ec04a1))
+
 ### [0.0.163](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.161...dev.0.0.163) (2025-08-11)
 
 
