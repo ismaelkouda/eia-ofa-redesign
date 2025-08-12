@@ -19,7 +19,8 @@ FROM caddy:2-alpine
 COPY --from=build /app/dist/HrValue/browser /usr/share/caddy
 
 # Minimal Caddyfile for SPA fallback to index.html
-RUN echo ":80 {\n    root * /usr/share/caddy\n    file_server\n    try_files {path} /index.html\n}" > /etc/caddy/Caddyfile
+RUN echo ":80 {\n    root * /usr/share/caddy\n    try_files {path} /index.html\n    file_server\n}" > /etc/caddy/Caddyfile
+
 
 EXPOSE 80
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
