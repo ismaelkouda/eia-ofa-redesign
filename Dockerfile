@@ -12,14 +12,16 @@ ARG ENV=test
 RUN pnpm run build:${ENV} \
     && ls -l /app/dist/HrValue/browser
 
+RUN echo ":80 {\n    root * /usr/share/caddy\n    try_files {path} /index.html\n    file_server\n}" > /Caddyfile
+
 # ---- Stage 2: Serve with Caddy ----
 FROM caddy:2-alpine
 
 # Copy SPA build output to Caddy's public directory
 COPY --from=build /app/dist/HrValue/browser /usr/share/caddy
+COPY --from=build /Caddyfile /etc/caddy/Caddyfile
 
 # Minimal Caddyfile for SPA fallback to index.html
-RUN echo ":80 {\n    root * /usr/share/caddy\n    try_files {path} /index.html\n    file_server\n}" > /etc/caddy/Caddyfile
 
 
 EXPOSE 80
