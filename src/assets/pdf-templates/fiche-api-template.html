@@ -135,15 +135,17 @@
             color: #00a651;
         }
         
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            background: #f8fdff;
-            padding: 20px;
-            border-radius: 6px;
-            border: 1px solid #e2eff7;
-        }
+                 .info-grid {
+             display: grid;
+             grid-template-columns: 1fr 1fr;
+             gap: 30px;
+             background: #f8fdff;
+             padding: 20px;
+             border-radius: 6px;
+             border: 1px solid #e2eff7;
+             width: 100%;
+             box-sizing: border-box;
+         }
         
         .info-column {
             display: flex;
@@ -156,18 +158,22 @@
             align-items: center;
         }
         
-        .info-label {
-            font-weight: 600;
-            color: #000000;
-            min-width: 120px;
-            font-size: 11px;
-        }
-        
-        .info-value {
-            color: #00a651;
-            font-weight: 700;
-            font-size: 11px;
-        }
+                 .info-label {
+             font-weight: 600;
+             color: #000000;
+             min-width: 100px;
+             font-size: 11px;
+             flex-shrink: 0;
+         }
+         
+         .info-value {
+             color: #00a651;
+             font-weight: 700;
+             font-size: 11px;
+             word-wrap: break-word;
+             overflow-wrap: break-word;
+             min-width: 0;
+         }
         
         /* Section objectifs */
         .objectives-section {

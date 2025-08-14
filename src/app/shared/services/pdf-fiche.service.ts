@@ -214,7 +214,7 @@ export class PdfFicheService {
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 5; // Marges de 5mm
+      const margin = 10; // Augmenter les marges pour éviter la troncature
 
       const templateEntries = Object.entries(populatedTemplates);
       const templateErrors: Array<{name: string, error: any}> = [];
@@ -292,14 +292,19 @@ export class PdfFicheService {
           root.style.padding = '0';
           root.style.margin = '0';
 
-          // Générer le canvas avec html2canvas (sans hauteur forcée)
+          // Générer le canvas avec html2canvas optimisé pour éviter la troncature
           const canvas = await html2canvas(templateDiv, { 
             scale: 2,
             width: 794, // A4 width in pixels at 96 DPI
+            height: undefined, // Laisser html2canvas calculer la hauteur automatiquement
             useCORS: true,
             allowTaint: true,
             scrollY: 0,
-            scrollX: 0
+            scrollX: 0,
+            logging: true, // Activer les logs pour debug
+            removeContainer: false, // Ne pas supprimer le container pendant la capture
+            foreignObjectRendering: false, // Désactiver pour une meilleure compatibilité
+            imageTimeout: 30000 // Timeout plus long pour les images
           });
 
           // Restaurer les styles originaux
@@ -307,21 +312,37 @@ export class PdfFicheService {
           root.style.margin = prevMargin;
 
           console.log(`Template ${templateName} - Canvas généré:`, canvas.width, 'x', canvas.height);
+          
+          // Vérifier que le canvas n'est pas tronqué
+          const containerHeight = templateDiv.scrollHeight;
+          const containerWidth = templateDiv.scrollWidth;
+          console.log(`Template ${templateName} - Container dimensions:`, containerWidth, 'x', containerHeight);
+          console.log(`Template ${templateName} - Canvas vs Container ratio:`, canvas.height / containerHeight, 'x', canvas.width / containerWidth);
+          
+          // Si le ratio est trop faible, il y a probablement une troncature
+          if (canvas.height / containerHeight < 0.8) {
+            console.warn(`Template ${templateName}: Possible troncature détectée! Canvas: ${canvas.height}, Container: ${containerHeight}`);
+          }
 
           // Convertir le canvas en image et l'ajouter au PDF
           const imgData = canvas.toDataURL('image/png');
           const pdfWidth = pageWidth - (2 * margin);
           const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
           
-          // Gérer le contenu qui dépasse une page
+          // Gérer le contenu qui dépasse une page avec une meilleure logique de pagination
           if (pdfHeight > pageHeight - (2 * margin)) {
-                          // Diviser le contenu en plusieurs pages si nécessaire
+            console.log(`Template ${templateName}: Contenu trop haut (${pdfHeight}mm), division en pages...`);
+            
+            // Calculer le nombre de pages nécessaires
             const maxHeightPerPage = pageHeight - (2 * margin);
             const numberOfPages = Math.ceil(pdfHeight / maxHeightPerPage);
+            
+            console.log(`Template ${templateName}: Division en ${numberOfPages} pages de ${maxHeightPerPage}mm chacune`);
             
             for (let pageIndex = 0; pageIndex < numberOfPages; pageIndex++) {
               if (pageIndex > 0) {
                 pdf.addPage();
+                console.log(`Template ${templateName}: Page ${pageIndex + 1} ajoutée`);
               }
               
               const startY = pageIndex * maxHeightPerPage;
@@ -330,6 +351,8 @@ export class PdfFicheService {
               // Calculer les dimensions pour cette page
               const sourceY = (startY * canvas.height) / pdfHeight;
               const sourceHeight = (currentPageHeight * canvas.height) / pdfHeight;
+              
+              console.log(`Template ${templateName}: Page ${pageIndex + 1}: sourceY=${sourceY.toFixed(2)}, sourceHeight=${sourceHeight.toFixed(2)}, currentPageHeight=${currentPageHeight.toFixed(2)}`);
               
               // Créer un canvas temporaire pour cette page
               const tempCanvas = document.createElement('canvas');
@@ -343,10 +366,12 @@ export class PdfFicheService {
                 
                 // Ajouter l'image de cette page au PDF
                 pdf.addImage(pageImgData, 'PNG', margin, margin, pdfWidth, currentPageHeight);
+                console.log(`Template ${templateName}: Page ${pageIndex + 1} ajoutée au PDF`);
               }
             }
           } else {
             // Sinon, dessiner l'image bord à bord pour maximiser l'espace
+            console.log(`Template ${templateName}: Contenu d'une seule page (${pdfHeight}mm), ajout direct`);
             pdf.addImage(imgData, 'PNG', margin, margin, pdfWidth, pdfHeight);
           }
 
@@ -1168,7 +1193,10 @@ export class PdfFicheService {
               // Création des contextes spécifiques pour chaque template
       if (templateName === 'synthese') {
         const isSubmitted = evaluation?.typeSheet === 'submitted';
-        const appreciation = evaluation?.globalAppreciation || evaluation?.appreciation || '';
+        const appreciation = evaluation?.globalAppreciation || evaluation?.appreciation || this.getScoreAppreciation(evaluation?.globalScored) || '';
+        
+        console.log('Appréciation déterminée:', appreciation);
+        console.log('Global scored:', evaluation?.globalScored);
         
         const ctxSynthese = {
           // Informations de base
@@ -1182,8 +1210,8 @@ export class PdfFicheService {
           anciennete_categorie: evaluation?.agent?.seniorityInCategory || '',
 
           // Notes et appréciations
-          note_competences: (isSubmitted ? evaluation?.submittedScore : evaluation?.normalScore) || '',
-          note_globale: (isSubmitted ? evaluation?.submittedAppreciation : evaluation?.normalAppreciation) || '',
+          note_competences: this.getEiaScore(evaluation) || '',
+          note_globale: evaluation?.globalAppreciation || evaluation?.appreciation || this.getScoreAppreciation(evaluation?.globalScored) || '',
 
           // Cases à cocher pour l'appréciation
           appreciation_exceptionnelle: appreciation === 'Exceptionnelle' ? 'checked' : 'unchecked',
@@ -1210,6 +1238,17 @@ export class PdfFicheService {
           date_n2: evaluation?.nPlusTwo?.approvedAt || '',
           signature_n2: [evaluation?.nPlusTwo?.lastName, evaluation?.nPlusTwo?.firstName].filter(Boolean).join(' ') || ''
         };
+        
+        console.log('=== DEBUG SYNTHESE ===');
+        console.log('Context Synthèse:', ctxSynthese);
+        console.log('Note compétences:', ctxSynthese.note_competences);
+        console.log('Note globale:', ctxSynthese.note_globale);
+        console.log('Appréciation exceptionnelle:', ctxSynthese.appreciation_exceptionnelle);
+        console.log('Appréciation significative:', ctxSynthese.appreciation_significative);
+        console.log('Appréciation normale:', ctxSynthese.appreciation_normale);
+        console.log('Appréciation insuffisante:', ctxSynthese.appreciation_insuffisante);
+        console.log('=== FIN DEBUG SYNTHESE ===');
+        
         populatedTemplate = this.renderTemplate(templateContent, ctxSynthese);
 
       } else if (templateName === 'tenueDuPoste') {
@@ -1314,6 +1353,9 @@ export class PdfFicheService {
           direct: savoirEtre
         });
 
+        // Calculer les résultats de chaque rubrique
+        const rubriqueResults = this.calculateRubriqueResults(evaluation);
+        
         const ctxTenue = {
           // Informations de l'agent
           agent_last_name: agentName,
@@ -1343,6 +1385,9 @@ export class PdfFicheService {
           savoir_etre_score_total: this.calculateSavoirEtreScores(evaluation).total,
           savoir_etre_score_max: this.calculateSavoirEtreScores(evaluation).max,
           savoir_etre_appreciation: this.calculateSavoirEtreScores(evaluation).appreciation,
+
+          // Résultats de chaque rubrique (HTML généré)
+          rubrique_results_html: this.generateRubriqueResultsHTML(rubriqueResults),
 
           // Scores totaux
           tenue_poste_score_total: this.calculateTenuePosteScores(evaluation).total,
@@ -1814,6 +1859,221 @@ export class PdfFicheService {
     }
   }
 
+  private getEiaScore(evaluation: any): string {
+    console.log('=== DEBUG GET EIA SCORE ===');
+    console.log('Evaluation complète:', evaluation);
+    
+    // Essayer plusieurs sources pour la note EIA
+    let score = '';
+    
+    // 1. Essayer normalResult.note
+    if (evaluation?.normalResult) {
+      const normalResultScore = this.getNormalResultValue(evaluation.normalResult, 'note');
+      console.log('Score depuis normalResult.note:', normalResultScore);
+      if (normalResultScore && normalResultScore !== '0') {
+        score = normalResultScore;
+      }
+    }
+    
+    // 2. Essayer globalScored
+    if (!score && evaluation?.globalScored) {
+      console.log('Score depuis globalScored:', evaluation.globalScored);
+      score = evaluation.globalScored.toString();
+    }
+    
+    // 3. Essayer normalScore
+    if (!score && evaluation?.normalScore) {
+      console.log('Score depuis normalScore:', evaluation.normalScore);
+      score = evaluation.normalScore.toString();
+    }
+    
+    // 4. Essayer submittedScore
+    if (!score && evaluation?.submittedScore) {
+      console.log('Score depuis submittedScore:', evaluation.submittedScore);
+      score = evaluation.submittedScore.toString();
+    }
+    
+    // 5. Calculer depuis les scores des catégories si disponible
+    if (!score && evaluation?.categories) {
+      console.log('Calcul depuis les catégories...');
+      const totalScore = this.calculateTotalScoreFromCategories(evaluation.categories);
+      if (totalScore > 0) {
+        score = totalScore.toString();
+        console.log('Score calculé depuis catégories:', score);
+      }
+    }
+    
+    // 6. Calculer depuis workbooks si disponible
+    if (!score && evaluation?.workbooks) {
+      console.log('Calcul depuis les workbooks...');
+      const totalScore = this.calculateTotalScoreFromWorkbooks(evaluation.workbooks);
+      if (totalScore > 0) {
+        score = totalScore.toString();
+        console.log('Score calculé depuis workbooks:', score);
+      }
+    }
+    
+    console.log('Score EIA final:', score);
+    console.log('=== FIN DEBUG GET EIA SCORE ===');
+    
+    return score;
+  }
+
+  private calculateTotalScoreFromCategories(categories: any[]): number {
+    let totalScore = 0;
+    let evaluatedCount = 0;
+    
+    categories.forEach((category: any) => {
+      if (category.sections) {
+        category.sections.forEach((section: any) => {
+          if (section.indicators) {
+            section.indicators.forEach((indicator: any) => {
+              if (indicator.selectedScore !== null && indicator.selectedScore !== undefined && indicator.selectedScore !== '') {
+                const score = parseFloat(indicator.selectedScore) || 0;
+                totalScore += score;
+                evaluatedCount++;
+              }
+            });
+          }
+        });
+      }
+    });
+    
+    console.log(`Score total depuis catégories: ${totalScore} (${evaluatedCount} indicateurs évalués)`);
+    return totalScore;
+  }
+
+  private calculateTotalScoreFromWorkbooks(workbooks: any[]): number {
+    let totalScore = 0;
+    let evaluatedCount = 0;
+    
+    workbooks.forEach((workbook: any) => {
+      if (workbook.sheets) {
+        workbook.sheets.forEach((sheet: any) => {
+          if (sheet.indicators) {
+            sheet.indicators.forEach((indicator: any) => {
+              if (indicator.selectedScore !== null && indicator.selectedScore !== undefined && indicator.selectedScore !== '') {
+                const score = parseFloat(indicator.selectedScore) || 0;
+                totalScore += score;
+                evaluatedCount++;
+              }
+            });
+          }
+        });
+      }
+    });
+    
+    console.log(`Score total depuis workbooks: ${totalScore} (${evaluatedCount} indicateurs évalués)`);
+    return totalScore;
+  }
+
+  private calculateRubriqueResults(evaluation: any): Array<{title: string, total: number, max: number, appreciation: string, indicatorCount: number}> {
+    console.log('=== CALCUL RÉSULTATS RUBRIQUES ===');
+    
+    const results: Array<{title: string, total: number, max: number, appreciation: string, indicatorCount: number}> = [];
+    
+    // Essayer d'abord avec categories
+    if (evaluation?.categories && evaluation.categories.length > 0) {
+      console.log('Calcul depuis categories:', evaluation.categories.length);
+      
+      evaluation.categories.forEach((category: any, index: number) => {
+        const categoryTitle = category.title || category.name || `Rubrique ${index + 1}`;
+        let totalScore = 0;
+        let indicatorCount = 0;
+        let evaluatedCount = 0;
+        
+        if (category.sections) {
+          category.sections.forEach((section: any) => {
+            if (section.indicators) {
+              section.indicators.forEach((indicator: any) => {
+                indicatorCount++;
+                if (indicator.selectedScore !== null && indicator.selectedScore !== undefined && indicator.selectedScore !== '') {
+                  const score = parseFloat(indicator.selectedScore) || 0;
+                  totalScore += score;
+                  evaluatedCount++;
+                }
+              });
+            }
+          });
+        }
+        
+        const maxScore = indicatorCount * 150; // Chaque indicateur vaut 150 points max
+        const appreciation = evaluatedCount > 0 ? this.getScoreAppreciation(totalScore / evaluatedCount) : 'Non évalué';
+        
+        results.push({
+          title: categoryTitle,
+          total: totalScore,
+          max: maxScore,
+          appreciation: appreciation,
+          indicatorCount: indicatorCount
+        });
+        
+        console.log(`Rubrique "${categoryTitle}": ${totalScore}/${maxScore} - ${appreciation} (${indicatorCount} indicateurs)`);
+      });
+    }
+    
+    // Fallback sur workbooks si pas de categories
+    if (results.length === 0 && evaluation?.workbooks && evaluation.workbooks.length > 0) {
+      console.log('Calcul depuis workbooks:', evaluation.workbooks.length);
+      
+      evaluation.workbooks.forEach((workbook: any, index: number) => {
+        const workbookTitle = workbook.title || workbook.name || `Rubrique ${index + 1}`;
+        let totalScore = 0;
+        let indicatorCount = 0;
+        let evaluatedCount = 0;
+        
+        if (workbook.sheets) {
+          workbook.sheets.forEach((sheet: any) => {
+            if (sheet.indicators) {
+              sheet.indicators.forEach((indicator: any) => {
+                indicatorCount++;
+                if (indicator.selectedScore !== null && indicator.selectedScore !== undefined && indicator.selectedScore !== '') {
+                  const score = parseFloat(indicator.selectedScore) || 0;
+                  totalScore += score;
+                  evaluatedCount++;
+                }
+              });
+            }
+          });
+        }
+        
+        const maxScore = indicatorCount * 150;
+        const appreciation = evaluatedCount > 0 ? this.getScoreAppreciation(totalScore / evaluatedCount) : 'Non évalué';
+        
+        results.push({
+          title: workbookTitle,
+          total: totalScore,
+          max: maxScore,
+          appreciation: appreciation,
+          indicatorCount: indicatorCount
+        });
+        
+        console.log(`Rubrique "${workbookTitle}": ${totalScore}/${maxScore} - ${appreciation} (${indicatorCount} indicateurs)`);
+      });
+    }
+    
+    console.log('=== FIN CALCUL RÉSULTATS RUBRIQUES ===');
+    return results;
+  }
+
+  private generateRubriqueResultsHTML(rubriqueResults: Array<{title: string, total: number, max: number, appreciation: string, indicatorCount: number}>): string {
+    if (!rubriqueResults || rubriqueResults.length === 0) {
+      return '<div class="rubrique-item"><div class="rubrique-title">Aucune rubrique évaluée</div></div>';
+    }
+    
+    return rubriqueResults.map(rubrique => `
+      <div class="rubrique-item">
+        <div class="rubrique-title">${rubrique.title}</div>
+        <div class="rubrique-score">
+          Score : ${rubrique.total} / ${rubrique.max} - ${rubrique.appreciation}
+        </div>
+        <div class="rubrique-indicators">
+          ${rubrique.indicatorCount} indicateurs évalués
+        </div>
+      </div>
+    `).join('');
+  }
+
   private getAppreciationClass(normalScore: string, expectedAppreciation: string): string {
     if (!normalScore || normalScore === '0' || normalScore === 'Non évalué') {
       return 'unchecked';
@@ -2077,8 +2337,8 @@ export class PdfFicheService {
           section.blocks.forEach((block: any) => {
             indicatorCount++;
             maxPossibleScore += 150;
-            if (block.selectedScore !== null && block.selectedScore !== undefined) {
-              const score = block.selectedScore || 0;
+            if (block.selectedScore !== null && block.selectedScore !== undefined && block.selectedScore !== '') {
+              const score = parseFloat(block.selectedScore) || 0;
               totalScore += score;
               evaluatedIndicators++;
             }
@@ -2087,8 +2347,8 @@ export class PdfFicheService {
           section.indicators.forEach((indicator: any) => {
             indicatorCount++;
             maxPossibleScore += 150;
-            if (indicator.selectedScore !== null && indicator.selectedScore !== undefined) {
-              const score = indicator.selectedScore || 0;
+            if (indicator.selectedScore !== null && indicator.selectedScore !== undefined && indicator.selectedScore !== '') {
+              const score = parseFloat(indicator.selectedScore) || 0;
               totalScore += score;
               evaluatedIndicators++;
             }
@@ -2126,8 +2386,8 @@ export class PdfFicheService {
           section.blocks.forEach((block: any) => {
             indicatorCount++;
             maxPossibleScore += 150;
-            if (block.selectedScore !== null && block.selectedScore !== undefined) {
-              const score = block.selectedScore || 0;
+            if (block.selectedScore !== null && block.selectedScore !== undefined && block.selectedScore !== '') {
+              const score = parseFloat(block.selectedScore) || 0;
               totalScore += score;
               evaluatedIndicators++;
             }
@@ -2136,8 +2396,8 @@ export class PdfFicheService {
           section.indicators.forEach((indicator: any) => {
             indicatorCount++;
             maxPossibleScore += 150;
-            if (indicator.selectedScore !== null && indicator.selectedScore !== undefined) {
-              const score = indicator.selectedScore || 0;
+            if (indicator.selectedScore !== null && indicator.selectedScore !== undefined && indicator.selectedScore !== '') {
+              const score = parseFloat(indicator.selectedScore) || 0;
               totalScore += score;
               evaluatedIndicators++;
             }
@@ -2167,16 +2427,26 @@ export class PdfFicheService {
     let maxPossibleScore = 0;
     let evaluatedIndicators = 0;
 
+    console.log('=== DEBUG CALCUL TENUE POSTE ===');
+    console.log('Evaluation:', evaluation);
+
     if (evaluation.workbooks) {
-      evaluation.workbooks.forEach((workbook: any) => {
+      evaluation.workbooks.forEach((workbook: any, wbIndex: number) => {
+        console.log(`Workbook ${wbIndex}:`, workbook);
         if (workbook.sheets) {
-          workbook.sheets.forEach((sheet: any) => {
+          workbook.sheets.forEach((sheet: any, sheetIndex: number) => {
+            console.log(`Sheet ${sheetIndex}:`, sheet);
             if (sheet.indicators) {
-              sheet.indicators.forEach((indicator: any) => {
+              sheet.indicators.forEach((indicator: any, indIndex: number) => {
                 indicatorCount++;
                 maxPossibleScore += 150;
-                if (indicator.selectedScore !== null && indicator.selectedScore !== undefined) {
-                  const score = indicator.selectedScore || 0;
+                console.log(`Indicateur ${indIndex}:`, indicator);
+                console.log(`Selected Score (avant):`, indicator.selectedScore, 'Type:', typeof indicator.selectedScore);
+                
+                if (indicator.selectedScore !== null && indicator.selectedScore !== undefined && indicator.selectedScore !== '') {
+                  // Convertir en nombre et s'assurer que c'est valide
+                  const score = parseFloat(indicator.selectedScore) || 0;
+                  console.log(`Score converti:`, score);
                   totalScore += score;
                   evaluatedIndicators++;
                 }
@@ -2186,6 +2456,9 @@ export class PdfFicheService {
         }
       });
     }
+
+    console.log(`Total Score: ${totalScore}, Max Possible: ${maxPossibleScore}, Evaluated: ${evaluatedIndicators}`);
+    console.log('=== FIN DEBUG CALCUL TENUE POSTE ===');
 
     let appreciation = 'Non évalué';
     if (evaluatedIndicators > 0) {
@@ -2517,32 +2790,54 @@ export class PdfFicheService {
 
       // Première ligne avec rowspan sur la colonne Critères
       const firstLevel = indicator.indicatorLevels[0];
+      console.log(`Comparaison score - Selected: "${indicator.selectedScore}" (type: ${typeof indicator.selectedScore}), First Level: "${firstLevel.score}" (type: ${typeof firstLevel.score})`);
+      
+      // Normaliser les scores pour la comparaison (enlever les .00 si nécessaire)
+      const normalizedSelected = String(indicator.selectedScore).replace(/\.00$/, '');
+      const normalizedFirstLevel = String(firstLevel.score).replace(/\.00$/, '');
+      
+      console.log(`Scores normalisés - Selected: "${normalizedSelected}", First Level: "${normalizedFirstLevel}"`);
+      
       const isFirstSelected = indicator.selectedScore !== null && 
                             indicator.selectedScore !== undefined && 
-                            String(firstLevel.score) === String(indicator.selectedScore);
+                            normalizedFirstLevel === normalizedSelected;
+      
+      console.log(`Première ligne sélectionnée: ${isFirstSelected}`);
       
       const firstLevelDescription = firstLevel.description || firstLevel.label || firstLevel.title || firstLevel.text || `Niveau ${firstLevel.score}`;
       const firstLevelScore = firstLevel.score || 0;
       const firstScoreAppreciation = this.getScoreAppreciation(firstLevelScore);
       
-      const firstRowStyle = isFirstSelected ? 'background-color: #e3f2fd;' : '';
+      const firstRowClass = isFirstSelected ? 'selected-row' : '';
       const firstScoreStyle = isFirstSelected ? 'color: #4caf50; font-weight: bold;' : 'color: #000000;';
       
       html += `
-        <tr style="${firstRowStyle}">
+        <tr class="${firstRowClass}">
           <td class="criteria-col" rowspan="${rowCount}">${indicatorTitle}</td>
           <td class="expected-col">${firstLevelDescription}</td>
-          <td class="score-col" style="${firstScoreStyle}">${firstScoreAppreciation} (${firstLevelScore})</td>
+          <td class="score-col" style="${firstScoreStyle}">${firstScoreAppreciation}</td>
         </tr>`;
+      
+      console.log(`HTML première ligne généré avec classe: "${firstRowClass}"`);
+      console.log(`HTML première ligne complet:`, html.split('\n').slice(-1)[0]);
 
       // Lignes suivantes (sans la colonne Critères car elle est fusionnée)
       for (let i = 1; i < indicator.indicatorLevels.length; i++) {
         const level = indicator.indicatorLevels[i];
+        console.log(`Comparaison score ligne ${i} - Selected: "${indicator.selectedScore}", Level: "${level.score}"`);
+        
+        // Normaliser les scores pour la comparaison
+        const normalizedLevel = String(level.score).replace(/\.00$/, '');
+        
+        console.log(`Score normalisé ligne ${i}: "${normalizedLevel}"`);
+        
         const isSelected = indicator.selectedScore !== null && 
                           indicator.selectedScore !== undefined && 
-                          String(level.score) === String(indicator.selectedScore);
+                          normalizedLevel === normalizedSelected;
         
-        const rowStyle = isSelected ? 'background-color: #e3f2fd;' : '';
+        console.log(`Ligne ${i} sélectionnée: ${isSelected}`);
+        
+        const rowClass = isSelected ? 'selected-row' : '';
         const scoreStyle = isSelected ? 'color: #4caf50; font-weight: bold;' : 'color: #000000;';
         
         const levelDescription = level.description || level.label || level.title || level.text || `Niveau ${level.score}`;
@@ -2555,10 +2850,13 @@ export class PdfFicheService {
         console.log(`- Is Selected:`, isSelected);
         
         html += `
-          <tr style="${rowStyle}">
+          <tr class="${rowClass}">
             <td class="expected-col">${levelDescription}</td>
-            <td class="score-col" style="${scoreStyle}">${scoreAppreciation} (${levelScore})</td>
+            <td class="score-col" style="${scoreStyle}">${scoreAppreciation}</td>
           </tr>`;
+        
+        console.log(`HTML ligne ${i} généré avec classe: "${rowClass}"`);
+        console.log(`HTML ligne ${i} complet:`, html.split('\n').slice(-1)[0]);
       }
     });
 
@@ -2567,7 +2865,13 @@ export class PdfFicheService {
       </table>
     </div>`;
 
-    console.log('ðŸš€ HTML FINAL GÉNÉRÉ AVEC ROWSPAN:', html);
+    console.log('🚀 HTML FINAL GÉNÉRÉ AVEC ROWSPAN:', html);
+    console.log('🚀 Classes CSS appliquées dans le HTML:', html.includes('selected-row') ? 'OUI' : 'NON');
+    
+    // Compter le nombre de lignes avec selected-row
+    const selectedRowCount = (html.match(/selected-row/g) || []).length;
+    console.log(`🚀 Nombre de lignes avec selected-row: ${selectedRowCount}`);
+    
     return html;
   }
 
@@ -2580,8 +2884,14 @@ export class PdfFicheService {
       const requiredLevel = comp.requiredLevel?.requiredLevelLabel || comp.requiredLevelLabel || 'N/A';
       const realLevel = comp.realLevelLabel || comp.realLevel?.label || 'N/A';
       
+      // Vérifier si la compétence est maîtrisée (niveau réel >= niveau requis)
+      const realLevelNum = parseFloat(realLevel) || 0;
+      const requiredLevelNum = parseFloat(requiredLevel) || 0;
+      const isMastered = realLevelNum >= requiredLevelNum;
+      const rowClass = isMastered ? 'mastered-row' : '';
+      
       return `
-        <tr style="page-break-inside: avoid; break-inside: avoid;">
+        <tr class="${rowClass}" style="page-break-inside: avoid; break-inside: avoid;">
           <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
           <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${requiredLevel}</td>
           <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${realLevel}</td>
@@ -2656,12 +2966,17 @@ export class PdfFicheService {
       const date = formation.date || formation.startDate || formation.formationDate || 'N/A';
       const status = formation.status || formation.formationStatus || 'N/A';
       
+      // Vérifier si la formation est prioritaire
+      const isPriority = formation.priority === 'Haute' || formation.priority === 'High' || 
+                        formation.priorite === 'Haute' || formation.priorite === 'High';
+      const rowClass = isPriority ? 'priority-row' : '';
+      
       return `
-        <tr style="page-break-inside: avoid; break-inside: avoid;">
+        <tr class="${rowClass}" style="page-break-inside: avoid; break-inside: avoid;">
           <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
           <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${type}</td>
           <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${date}</td>
-          <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${status}</td>
+          <td class="status-col" style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${status}</td>
         </tr>
       `;
     }).join('');
@@ -2679,7 +2994,7 @@ export class PdfFicheService {
     
     return `
       <div class="table-container" style="page-break-inside: avoid; break-inside: avoid;">
-        <table class="data-table" style="page-break-inside: avoid; break-inside: avoid;">
+        <table class="career-table data-table" style="page-break-inside: avoid; break-inside: avoid;">
           <thead>
             <tr>
               <th style="width: 60%; page-break-inside: avoid; break-inside: avoid;">Question</th>
@@ -2691,10 +3006,17 @@ export class PdfFicheService {
               const question = questionsMap.get(answer.questionId) || 'Question non trouvée';
               const response = answer.response || 'Aucune réponse';
               
+              // Vérifier si la réponse est importante (contient des mots-clés)
+              const importantKeywords = ['promotion', 'évolution', 'management', 'expertise', 'spécialisation'];
+              const isImportant = importantKeywords.some(keyword => 
+                response.toLowerCase().includes(keyword.toLowerCase())
+              );
+              const rowClass = isImportant ? 'important-row' : '';
+              
               return `
-                <tr style="page-break-inside: avoid; break-inside: avoid;">
+                <tr class="${rowClass}" style="page-break-inside: avoid; break-inside: avoid;">
                   <td style="font-weight: 500; padding: 8px 6px; vertical-align: top; page-break-inside: avoid; break-inside: avoid;">${question}</td>
-                  <td style="padding: 8px 6px; vertical-align: top; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${response}</td>
+                  <td class="response-col" style="padding: 8px 6px; vertical-align: top; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${response}</td>
                 </tr>
               `;
             }).join('')}

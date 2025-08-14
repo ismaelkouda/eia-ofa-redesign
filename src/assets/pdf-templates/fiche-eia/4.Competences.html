@@ -81,11 +81,13 @@
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
       background: #f8f9fa;
-      padding: 10px;
+      padding: 12px;
       border-radius: 6px;
       border-left: 4px solid #39B54A;
+      width: 100%;
+      box-sizing: border-box;
     }
     
     .info-row {
@@ -97,9 +99,10 @@
     .info-label {
       font-weight: bold;
       color: #000000;
-      min-width: 95px;
-      margin-right: 8px;
+      min-width: 80px;
+      margin-right: 6px;
       font-size: 9pt;
+      flex-shrink: 0;
     }
     
     .info-value {
@@ -107,6 +110,9 @@
       font-weight: 600;
       flex: 1;
       font-size: 9pt;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      min-width: 0;
     }
     
     /* Sections */
@@ -171,18 +177,20 @@
     
     /* Colonnes spécifiques */
     .competence-col {
-      width: 50%;
+      width: 60%;
       font-weight: 500;
     }
     
     .required-col {
-      width: 15%;
+      width: 20%;
       text-align: center;
+      white-space: nowrap;
     }
     
     .real-col {
-      width: 15%;
+      width: 20%;
       text-align: center;
+      white-space: nowrap;
     }
     
     /* Niveaux */
@@ -215,6 +223,23 @@
       color: #721c24;
     }
     
+    /* Surbrillance pour les lignes avec compétences maîtrisées */
+    .competences-table tr.mastered-row {
+      background: #e8f5e8 !important;
+      border-left: 4px solid #39B54A;
+    }
+    
+    .competences-table tr.mastered-row td {
+      background: #e8f5e8 !important;
+      font-weight: 600;
+    }
+    
+    .competences-table tr.mastered-row .real-col .level-badge {
+      background: #39B54A !important;
+      color: white !important;
+      border-color: #39B54A !important;
+    }
+    
     /* Résultat */
     .result-section {
       background: #2c3e50;
@@ -222,7 +247,7 @@
       padding: 10px 12px;
       margin-top: 15px;
       border-radius: 4px;
-      page-break-before: always;
+      page-break-inside: avoid;
       break-inside: avoid;
     }
     

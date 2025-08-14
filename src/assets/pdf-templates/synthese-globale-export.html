@@ -81,11 +81,13 @@
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
       background: #f8f9fa;
-      padding: 10px;
+      padding: 12px;
       border-radius: 6px;
       border-left: 4px solid #39B54A;
+      width: 100%;
+      box-sizing: border-box;
     }
     
     .info-row {
@@ -97,9 +99,10 @@
     .info-label {
       font-weight: bold;
       color: #000000;
-      min-width: 95px;
-      margin-right: 8px;
+      min-width: 80px;
+      margin-right: 6px;
       font-size: 9pt;
+      flex-shrink: 0;
     }
     
     .info-value {
@@ -107,6 +110,9 @@
       font-weight: 600;
       flex: 1;
       font-size: 9pt;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      min-width: 0;
     }
     
     /* Sections */
