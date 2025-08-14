@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.167](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/cloud.0.0.165...cloud.0.0.167) (2025-08-14)
+
+
+### Features
+
+* optimize PDF width and layout for maximum content utilization ([924fdd2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/924fdd258900df3e961e5ec93c12f9865e50d449))
+
 ### [0.0.166](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.164...dev.0.0.166) (2025-08-14)
 
 
