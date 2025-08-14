@@ -12,8 +12,80 @@
   transform-origin: 0 0;
 }
 
+/* Styles pour l'export PDF */
+.pdf-export-container {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  line-height: 1.4;
+  color: #333;
+  background: white;
+}
+
+.pdf-export-container * {
+  box-sizing: border-box;
+}
+
+.pdf-export-container table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 10px 0;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.pdf-export-container th,
+.pdf-export-container td {
+  border: 1px solid #ddd;
+  padding: 6px 8px;
+  vertical-align: top;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.pdf-export-container th {
+  background: #f8f9fa;
+  font-weight: bold;
+  text-align: center;
+  font-size: 9pt;
+}
+
+.pdf-export-container .info-grid {
+  display: block;
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 4px;
+  border-left: 4px solid #39B54A;
+  margin-bottom: 15px;
+}
+
+.pdf-export-container .info-row {
+  display: block;
+  margin-bottom: 8px;
+  min-height: 20px;
+}
+
+.pdf-export-container .info-label {
+  font-weight: bold;
+  margin-right: 8px;
+  min-width: 80px;
+  display: inline-block;
+}
+
+.pdf-export-container .info-value {
+  color: #39B54A;
+  font-weight: 500;
+  display: inline-block;
+}
+
 .mr-10 {
   margin-right: 10px;
+}
+
+.text-uppercase {
+  text-transform: uppercase;
 }
 
 .btn-calendar {

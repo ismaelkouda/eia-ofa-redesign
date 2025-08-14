@@ -7,7 +7,7 @@
   <style>
     @page {
       size: A4;
-      margin: 20mm;
+      margin: 5mm;
     }
     
     * {
@@ -30,7 +30,7 @@
       max-width: none;
       margin: 0;
       background: white;
-      padding: 15px;
+      padding: 5px;
       min-height: auto;
       box-sizing: border-box;
     }
@@ -80,7 +80,7 @@
     
     .info-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
       background: #f8f9fa;
       padding: 10px;
@@ -96,7 +96,7 @@
     
     .info-label {
       font-weight: bold;
-      color: #555;
+      color: #000000;
       min-width: 95px;
       margin-right: 8px;
       font-size: 9pt;
@@ -186,14 +186,14 @@
     }
     
     .evaluation-table td:nth-child(2) {
-      width: 25%;
+      width: 20%;
       text-align: center;
       font-weight: bold;
       font-size: 8pt;
     }
     
     .evaluation-table td:last-child {
-      width: 60%;
+      width: 65%;
       text-align: center;
     }
     
@@ -280,7 +280,7 @@
     
     .comment-label {
       font-weight: bold;
-      color: #39B54A;
+      color: #555;
       display: block;
       margin-bottom: 4px;
       font-size: 8pt;
@@ -288,7 +288,7 @@
     }
     
     .comment-content {
-      color: #555;
+      color: #39B54A;
       line-height: 1.3;
       min-height: 25px;
       padding: 5px;
@@ -313,7 +313,7 @@
     
     .signature-name {
       font-weight: bold;
-      color: #39B54A;
+      color: #555;
     }
     
     /* Pied de page */
@@ -431,26 +431,6 @@
           <span class="info-label">Matricule :</span>
           <span class="info-value">{{matricule}}</span>
         </div>
-        <div class="info-row">
-          <span class="info-label">Structure :</span>
-          <span class="info-value">{{structure}}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Poste :</span>
-          <span class="info-value">{{poste}}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Catégorie :</span>
-          <span class="info-value">{{categorie}}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Ancienneté Poste :</span>
-          <span class="info-value">{{anciennete_poste}}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Ancienneté Catégorie :</span>
-          <span class="info-value">{{anciennete_categorie}}</span>
-        </div>
       </div>
     </div>
 
@@ -547,7 +527,7 @@
         <div class="comment-content">{{commentaire_n1}}</div>
         <div class="signature-row">
           <span class="signature-date">Date : {{date_n1}}</span>
-          <span class="signature-name">Nom & Prénoms : {{signature_n1}}</span>
+          <span class="signature-name">Nom & Prénoms : <span style="color: #39B54A;">{{signature_n1}}</span></span>
         </div>
       </div>
 
@@ -556,7 +536,7 @@
         <div class="comment-content">{{commentaire_agent}}</div>
         <div class="signature-row">
           <span class="signature-date">Date : {{date_agent}}</span>
-          <span class="signature-name">Nom & Prénoms : {{signature_agent}}</span>
+          <span class="signature-name">Nom & Prénoms : <span style="color: #39B54A;">{{signature_agent}}</span></span>
         </div>
       </div>
 
@@ -565,7 +545,7 @@
         <div class="comment-content">{{commentaire_n2}}</div>
         <div class="signature-row">
           <span class="signature-date">Date : {{date_n2}}</span>
-          <span class="signature-name">Nom & Prénoms : {{signature_n2}}</span>
+          <span class="signature-name">Nom & Prénoms : <span style="color: #39B54A;">{{signature_n2}}</span></span>
         </div>
       </div>
     </div>

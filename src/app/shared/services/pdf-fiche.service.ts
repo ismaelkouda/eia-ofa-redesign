@@ -44,7 +44,7 @@ export class PdfFicheService {
       container.style.left = '-9999px';
       container.style.top = '-9999px';
       container.style.width = '210mm';
-      container.style.height = '297mm';
+      container.style.height = 'auto';
       container.style.opacity = '0';
       container.style.pointerEvents = 'none';
       container.style.zIndex = '-1';
@@ -60,17 +60,31 @@ export class PdfFicheService {
       if (!ficheDiv) {
         throw new Error('Aucun élément racine trouvé pour la génération du PDF');
       }
+
+      // Forcer padding: 0 pendant la capture pour éviter la réduction de largeur
+      const root = ficheDiv.querySelector('.document-container') || ficheDiv;
+      const prevPadding = (root as HTMLElement).style.padding;
+      const prevMargin = (root as HTMLElement).style.margin;
+      (root as HTMLElement).style.padding = '0';
+      (root as HTMLElement).style.margin = '0';
+
       const canvas = await html2canvas(ficheDiv, { 
         scale: 2,
         width: 794, // A4 width in pixels at 96 DPI
-        height: 1123, // A4 height in pixels at 96 DPI
         useCORS: true,
-        allowTaint: true
+        allowTaint: true,
+        scrollX: 0,
+        scrollY: 0
       });
+
+      // Restaurer les styles originaux
+      (root as HTMLElement).style.padding = prevPadding;
+      (root as HTMLElement).style.margin = prevMargin;
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      // Dessiner bord à bord pour maximiser l'espace (padding déjà supprimé pendant la capture)
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       
       // Nom du fichier avec nom, matricule et date
@@ -102,7 +116,7 @@ export class PdfFicheService {
       container.style.left = '-9999px';
       container.style.top = '-9999px';
       container.style.width = '210mm';
-      container.style.height = '297mm';
+      container.style.height = 'auto';
       container.style.opacity = '0';
       container.style.pointerEvents = 'none';
       container.style.zIndex = '-1';
@@ -111,18 +125,31 @@ export class PdfFicheService {
 
       // 4. Génère le PDF
       const syntheseDiv = container.querySelector('.document-container') as HTMLElement;
+      
+      // Forcer padding: 0 pendant la capture pour éviter la réduction de largeur
+      const prevPadding = syntheseDiv.style.padding;
+      const prevMargin = syntheseDiv.style.margin;
+      syntheseDiv.style.padding = '0';
+      syntheseDiv.style.margin = '0';
+
       const canvas = await html2canvas(syntheseDiv, { 
         scale: 2,
         width: 794, // A4 width in pixels at 96 DPI
-        height: 1123, // A4 height in pixels at 96 DPI
         useCORS: true,
-        allowTaint: true
+        allowTaint: true,
+        scrollX: 0,
+        scrollY: 0
       });
+
+      // Restaurer les styles originaux
+      syntheseDiv.style.padding = prevPadding;
+      syntheseDiv.style.margin = prevMargin;
       
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      // Dessiner bord à bord pour maximiser l'espace (padding déjà supprimé pendant la capture)
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       
       // Nom du fichier avec nom, matricule et date
@@ -140,126 +167,205 @@ export class PdfFicheService {
     }
   }
 
-  async generateCompleteEiaPdf(evaluation: any, competencesData: any[], careerData: any, formationsData: any[], agentInfo?: any): Promise<void> {
+  async generateCompleteEiaPdf(
+    evaluation: any, 
+    competencesData: any[] = [], 
+    careerData: any = null, 
+    formationsData: any[] = [],
+    agentInfo?: any,
+    autresFormationsData: any[] = []
+  ): Promise<void> {
     try {
-      console.log('Début de la génération du PDF complet EIA');
+      console.log('generateCompleteEiaPdf - Début de la génération PDF');
       
       // Émettre la progression initiale
       this.progressEvent.emit({
-        progress: 0,
-        message: 'Préparation des données...',
+        progress: 10,
+        message: 'Initialisation du générateur PDF...',
         currentStep: 1,
         totalSteps: 4
       });
 
-      // Préparer les données pour tous les templates
-      const allTemplatesData = await this.populateAllTemplates({}, evaluation, competencesData, careerData, formationsData, agentInfo);
+      // 1. Vérifier l'accessibilité des templates
+      await this.testTemplatesAccessibility();
       
-      // Émettre la progression pour la préparation des templates
+      // 2. Charger tous les templates
+      const templates = await this.loadAllEiaTemplates();
+      
       this.progressEvent.emit({
         progress: 25,
-        message: 'Génération des templates...',
+        message: 'Préparation des données...',
         currentStep: 2,
         totalSteps: 4
       });
 
-      // Créer le PDF principal avec des options optimisées
+      // 3. Injecter les données dans tous les templates
+      const populatedTemplates = await this.populateAllTemplates(
+        templates, 
+        evaluation, 
+        competencesData, 
+        careerData, 
+        formationsData,
+        agentInfo,
+        autresFormationsData
+      );
+
+      // 4. Générer le PDF
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 20; // Marges en mm
-      const contentWidth = pageWidth - (2 * margin);
-      const contentHeight = pageHeight - (2 * margin);
+      const margin = 5; // Marges de 5mm
 
-      // Liste des templates à traiter avec gestion d'erreur améliorée
-      const templateEntries = [
-        { name: 'Synthese', template: this.eiaTemplates.synthese, data: allTemplatesData['synthese'] },
-        { name: 'Tenue du Poste', template: this.eiaTemplates.tenueDuPoste, data: allTemplatesData['tenueDuPoste'] },
-        { name: 'Competences', template: this.eiaTemplates.competences, data: allTemplatesData['competences'] },
-        { name: 'Formations', template: this.eiaTemplates.formations, data: allTemplatesData['formations'] },
-        { name: 'Carriere', template: this.eiaTemplates.carriere, data: allTemplatesData['carriere'] }
-      ];
-
-      console.log('Templates à traiter:', templateEntries.length);
-
-      // Traiter chaque template avec gestion d'erreur robuste et validation
+      const templateEntries = Object.entries(populatedTemplates);
       const templateErrors: Array<{name: string, error: any}> = [];
-      
+
+      console.log(`Génération PDF avec ${templateEntries.length} templates...`);
+
       for (let i = 0; i < templateEntries.length; i++) {
-        const { name: templateName, template: templateUrl, data: templateData } = templateEntries[i];
-        
-        console.log(`Traitement du template ${i + 1}/${templateEntries.length}: ${templateName}`);
+        const [templateName, templateHtml] = templateEntries[i];
         
         try {
-          // Charger le template HTML
-          const templateHtml = await this.http.get(templateUrl, { responseType: 'text' }).toPromise();
-          if (!templateHtml) {
-            console.warn(`Template ${templateName} vide, passage au suivant`);
-            continue;
-          }
-
-          // Remplacer les placeholders par les données
-          const populatedHtml = templateData || templateHtml;
+          console.log(`\n--- Traitement de la page: ${templateName} ---`);
+          
+          // Obtenir le contenu HTML avec les données injectées
+          let templateData = templateHtml;
           
           // Vérifier que le contenu n'est pas vide après remplacement
-          if (!populatedHtml || populatedHtml.trim().length === 0) {
-            console.warn(`Template ${templateName} vide après remplacement, passage au suivant`);
+          if (!templateData || templateData.trim().length === 0) {
+            console.warn(`Page ${templateName} vide après remplacement, passage au suivant`);
             continue;
           }
 
-          console.log(`Conversion en PDF du template ${templateName}...`);
-          
-          // Utiliser jsPDF().html() avec des options optimisées
-          const htmlContent = this.generateOptimizedHtmlContent(populatedHtml, templateName);
+          // Vérifier que les placeholders ont bien été remplacés
+          const remainingPlaceholders = templateData.match(/\{\{[^}]+\}\}/g);
+          if (remainingPlaceholders && remainingPlaceholders.length > 0) {
+            console.warn(`Page ${templateName}: Placeholders non remplacés:`, remainingPlaceholders);
+          }
 
+          console.log(`Conversion en PDF de la page ${templateName}...`);
+          
           // Ajouter une nouvelle page pour chaque template (sauf le premier)
           if (i > 0) {
             pdf.addPage();
           }
 
-          // Utiliser jsPDF().html() avec options optimisées
-          await pdf.html(htmlContent, {
-            html2canvas: {
-              scale: 2,
-              useCORS: true,
-              allowTaint: true,
-              backgroundColor: '#ffffff',
-              logging: false,
-              removeContainer: true,
-              foreignObjectRendering: false,
-              imageTimeout: 15000,
-              // Options supplémentaires pour améliorer la performance
-              letterRendering: true,
-              scrollX: 0,
-              scrollY: 0
-            },
-            autoPaging: true,
-            margin: [margin, margin, margin, margin],
-            width: contentWidth,
-            windowWidth: 794, // Largeur A4 en pixels
-            callback: (pdf) => {
-              console.log(`Template ${templateName} converti avec succès`);
-            }
-          });
+          // Créer un container temporaire pour la page
+          const container = document.createElement('div');
+          container.style.position = 'fixed';
+          container.style.left = '-9999px';
+          container.style.top = '-9999px';
+          container.style.width = '210mm';
+          container.style.height = 'auto';
+          container.style.opacity = '0';
+          container.style.pointerEvents = 'none';
+          container.style.zIndex = '-1';
+          container.innerHTML = templateData;
+          document.body.appendChild(container);
 
-          // Valider la génération du PDF
-          if (!this.validatePdfGeneration(pdf, templateName)) {
-            throw new Error(`Échec de la validation du PDF pour ${templateName}`);
+          // Attendre que le DOM soit complètement rendu
+          await new Promise(resolve => setTimeout(resolve, 100));
+
+          // Trouver l'élément principal de la page
+          let templateDiv = container.querySelector('.document-container') as HTMLElement;
+          if (!templateDiv) {
+            templateDiv = container.querySelector('.document-wrapper') as HTMLElement;
+          }
+          if (!templateDiv) {
+            templateDiv = container.firstElementChild as HTMLElement;
+          }
+          if (!templateDiv) {
+            throw new Error(`Aucun élément racine trouvé pour le template ${templateName}`);
           }
 
-          // Émettre la progression pour chaque template traité
-          const templateProgress = 25 + ((i + 1) * 15); // 25% + 15% par template
+          // Vérifier que le contenu est bien visible
+          console.log(`Template ${templateName} - Contenu HTML:`, templateDiv.innerHTML.substring(0, 500) + '...');
+          
+          // S'assurer que le contenu est visible pour html2canvas
+          templateDiv.style.visibility = 'visible';
+          templateDiv.style.display = 'block';
+          templateDiv.style.opacity = '1';
+
+          // Forcer padding: 0 pendant la capture pour éviter la réduction de largeur
+          const root = (templateDiv.querySelector('.document-container') || templateDiv) as HTMLElement;
+          const prevPadding = root.style.padding;
+          const prevMargin = root.style.margin;
+          root.style.padding = '0';
+          root.style.margin = '0';
+
+          // Générer le canvas avec html2canvas (sans hauteur forcée)
+          const canvas = await html2canvas(templateDiv, { 
+            scale: 2,
+            width: 794, // A4 width in pixels at 96 DPI
+            useCORS: true,
+            allowTaint: true,
+            scrollY: 0,
+            scrollX: 0
+          });
+
+          // Restaurer les styles originaux
+          root.style.padding = prevPadding;
+          root.style.margin = prevMargin;
+
+          console.log(`Template ${templateName} - Canvas généré:`, canvas.width, 'x', canvas.height);
+
+          // Convertir le canvas en image et l'ajouter au PDF
+          const imgData = canvas.toDataURL('image/png');
+          const pdfWidth = pageWidth - (2 * margin);
+          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+          
+          // Gérer le contenu qui dépasse une page
+          if (pdfHeight > pageHeight - (2 * margin)) {
+                          // Diviser le contenu en plusieurs pages si nécessaire
+            const maxHeightPerPage = pageHeight - (2 * margin);
+            const numberOfPages = Math.ceil(pdfHeight / maxHeightPerPage);
+            
+            for (let pageIndex = 0; pageIndex < numberOfPages; pageIndex++) {
+              if (pageIndex > 0) {
+                pdf.addPage();
+              }
+              
+              const startY = pageIndex * maxHeightPerPage;
+              const currentPageHeight = Math.min(maxHeightPerPage, pdfHeight - startY);
+              
+              // Calculer les dimensions pour cette page
+              const sourceY = (startY * canvas.height) / pdfHeight;
+              const sourceHeight = (currentPageHeight * canvas.height) / pdfHeight;
+              
+              // Créer un canvas temporaire pour cette page
+              const tempCanvas = document.createElement('canvas');
+              const tempCtx = tempCanvas.getContext('2d');
+              tempCanvas.width = canvas.width;
+              tempCanvas.height = sourceHeight;
+              
+              if (tempCtx) {
+                tempCtx.drawImage(canvas, 0, sourceY, canvas.width, sourceHeight, 0, 0, canvas.width, sourceHeight);
+                const pageImgData = tempCanvas.toDataURL('image/png');
+                
+                // Ajouter l'image de cette page au PDF
+                pdf.addImage(pageImgData, 'PNG', margin, margin, pdfWidth, currentPageHeight);
+              }
+            }
+          } else {
+            // Sinon, dessiner l'image bord à bord pour maximiser l'espace
+            pdf.addImage(imgData, 'PNG', margin, margin, pdfWidth, pdfHeight);
+          }
+
+          // Nettoyer le container temporaire
+          document.body.removeChild(container);
+
+          // Émettre la progression pour chaque page traitée
+          const templateProgress = 25 + ((i + 1) * 15); // 25% + 15% par page
           this.progressEvent.emit({
             progress: Math.min(templateProgress, 90),
-            message: `Template ${templateName} traité et validé...`,
+            message: `Page ${templateName} traitée...`,
             currentStep: 3,
             totalSteps: 4
           });
 
         } catch (templateError) {
-          console.error(`Erreur lors du traitement du template ${templateName}:`, templateError);
+          console.error(`Erreur lors du traitement de la page ${templateName}:`, templateError);
           templateErrors.push({ name: templateName, error: templateError });
-          // Continuer avec le template suivant au lieu d'échouer complètement
+          // Continuer avec la page suivante au lieu d'échouer complètement
           continue;
         }
       }
@@ -268,19 +374,30 @@ export class PdfFicheService {
       if (templateErrors.length > 0) {
         console.warn('Erreurs rencontrées lors de la génération:', this.generateErrorReport(templateErrors));
         
-        // Si aucun template n'a été traité avec succès, lancer une erreur
+        // Si aucune page n'a été traitée avec succès, lancer une erreur
         if (templateErrors.length === templateEntries.length) {
-          throw new Error(`Aucun template n'a pu être traité. Erreurs: ${templateErrors.map(e => e.name).join(', ')}`);
+          throw new Error(`Aucune page n'a pu être traitée. Erreurs: ${templateErrors.map(e => e.name).join(', ')}`);
         }
       }
 
       // Émettre la progression finale
       this.progressEvent.emit({
         progress: 100,
-        message: 'Sauvegarde du PDF...',
+        message: 'Finalisation du document...',
         currentStep: 4,
         totalSteps: 4
       });
+
+      // Vérifier et supprimer les pages vides (problème classique html2canvas + jsPDF)
+      const totalPages = pdf.getNumberOfPages();
+      if (totalPages > 1) {
+        // Vérifier si la première page est vide en regardant le contenu du PDF
+        const pdfString = pdf.output('datauristring');
+        if (pdfString && pdfString.length < 2000) {
+          console.log('Page 1 détectée comme vide, suppression...');
+          pdf.deletePage(1);
+        }
+      }
 
       // Nom du fichier avec nom, matricule et date
       const nom = evaluation.agent?.lastName || evaluation.agent?.last_name || agentInfo?.lastName || '';
@@ -321,14 +438,20 @@ export class PdfFicheService {
         <meta charset="utf-8">
         <style>
           /* Styles de base optimisés pour jsPDF */
-          body {
-            font-family: Arial, sans-serif;
-            font-size: 10pt;
-            line-height: 1.3;
-            color: #333;
+          * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
+          }
+          
+          body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
             background: white;
+            width: 100%;
+            max-width: none;
           }
           
           /* Container principal */
@@ -336,8 +459,9 @@ export class PdfFicheService {
             width: 100%;
             max-width: none;
             margin: 0;
-            padding: 0;
+            padding: 10px;
             background: white;
+            font-size: 10pt;
           }
           
           /* Gestion des sauts de page améliorée */
@@ -366,41 +490,45 @@ export class PdfFicheService {
             page-break-inside: avoid;
             break-inside: avoid;
             margin: 10px 0;
+            width: 100%;
           }
           
-          .data-table {
+          table {
             page-break-inside: avoid;
             break-inside: avoid;
             width: 100%;
             border-collapse: collapse;
             font-size: 9pt;
+            margin: 10px 0;
           }
           
-          .data-table th,
-          .data-table td {
+          th, td {
             border: 1px solid #ddd;
-            padding: 8px;
+            padding: 6px 8px;
             page-break-inside: avoid;
             break-inside: avoid;
             vertical-align: top;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
           }
           
-          .data-table th {
+          th {
             background: #f8f9fa;
             font-weight: bold;
             text-align: center;
+            font-size: 9pt;
           }
           
           /* Colonnes spécifiques avec largeurs fixes */
           .criteria-col {
-            width: 25%;
+            width: 20%;
             vertical-align: top;
             text-align: center;
             font-weight: 500;
           }
           
           .expected-col {
-            width: 60%;
+            width: 65%;
             word-wrap: break-word;
             white-space: normal;
             text-align: left;
@@ -415,9 +543,10 @@ export class PdfFicheService {
           }
           
           /* Styles pour les rowspan */
-          .data-table td[rowspan] {
+          td[rowspan] {
             border-right: 2px solid #39B54A;
             background: #f8f9fa;
+            vertical-align: top;
           }
           
           /* En-têtes et sections */
@@ -444,9 +573,7 @@ export class PdfFicheService {
           
           /* Grille d'informations */
           .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            display: block;
             background: #f8f9fa;
             padding: 12px;
             border-radius: 4px;
@@ -455,8 +582,8 @@ export class PdfFicheService {
           }
           
           .info-row {
-            display: flex;
-            align-items: center;
+            display: block;
+            margin-bottom: 8px;
             min-height: 20px;
           }
           
@@ -464,11 +591,14 @@ export class PdfFicheService {
             font-weight: bold;
             margin-right: 8px;
             min-width: 80px;
+            display: inline-block;
+            color: #000000;
           }
           
           .info-value {
             color: #39B54A;
             font-weight: 500;
+            display: inline-block;
           }
           
           /* Résultats par catégorie */
@@ -491,10 +621,42 @@ export class PdfFicheService {
             font-weight: 500;
           }
           
+          /* Gestion des listes */
+          ul, ol {
+            margin: 10px 0;
+            padding-left: 20px;
+          }
+          
+          li {
+            margin-bottom: 5px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
+          
+          /* Gestion des paragraphes */
+          p {
+            margin: 8px 0;
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
+          
+          /* Gestion des titres */
+          h1, h2, h3, h4, h5, h6 {
+            margin: 15px 0 10px 0;
+            page-break-after: avoid;
+            break-after: avoid;
+            color: #2c3e50;
+          }
+          
+          h1 { font-size: 14pt; }
+          h2 { font-size: 12pt; }
+          h3 { font-size: 11pt; }
+          h4, h5, h6 { font-size: 10pt; }
+          
           /* Règles de page */
           @page {
             size: A4;
-            margin: 20mm;
+            margin: 15mm;
           }
           
           @media print {
@@ -503,6 +665,8 @@ export class PdfFicheService {
             .main-category { page-break-before: always; }
             .result-section { page-break-before: always; }
             .table-container { page-break-inside: avoid; }
+            table { page-break-inside: avoid; }
+            th, td { page-break-inside: avoid; }
           }
         </style>
       </head>
@@ -527,34 +691,122 @@ export class PdfFicheService {
     // Nettoyer les espaces multiples
     optimized = optimized.replace(/\s+/g, ' ');
     
-    // S'assurer que les tableaux ont des largeurs explicites
+    // S'assurer que les tableaux ont des largeurs explicites et des styles optimisés
     optimized = optimized.replace(
       /<table([^>]*)>/g,
-      '<table$1 style="width: 100%; border-collapse: collapse;">'
+      '<table$1 style="width: 100%; border-collapse: collapse; font-size: 9pt; margin: 10px 0;">'
     );
     
     // Optimiser les cellules de tableau
     optimized = optimized.replace(
       /<td([^>]*)>/g,
-      '<td$1 style="page-break-inside: avoid; break-inside: avoid;">'
+      '<td$1 style="border: 1px solid #ddd; padding: 6px 8px; vertical-align: top; word-wrap: break-word; page-break-inside: avoid;">'
+    );
+    
+    // Optimiser les en-têtes de tableau
+    optimized = optimized.replace(
+      /<th([^>]*)>/g,
+      '<th$1 style="border: 1px solid #ddd; padding: 6px 8px; background: #f8f9fa; font-weight: bold; text-align: center; font-size: 9pt; page-break-inside: avoid;">'
     );
     
     // S'assurer que les rowspan sont bien appliqués
     optimized = optimized.replace(
       /<td([^>]*rowspan="\d+"[^>]*)>/g,
-      '<td$1 style="page-break-inside: avoid; break-inside: avoid; vertical-align: top;">'
+      '<td$1 style="border: 1px solid #ddd; padding: 6px 8px; background: #f8f9fa; border-right: 2px solid #39B54A; vertical-align: top; page-break-inside: avoid;">'
+    );
+    
+    // Optimiser les divs avec des classes spécifiques
+    optimized = optimized.replace(
+      /<div class="info-grid">/g,
+      '<div class="info-grid" style="display: block; background: #f8f9fa; padding: 12px; border-radius: 4px; border-left: 4px solid #39B54A; margin-bottom: 15px;">'
+    );
+    
+    optimized = optimized.replace(
+      /<div class="info-row">/g,
+      '<div class="info-row" style="display: block; margin-bottom: 8px; min-height: 20px;">'
+    );
+    
+    optimized = optimized.replace(
+      /<div class="info-label">/g,
+      '<div class="info-label" style="font-weight: bold; margin-right: 8px; min-width: 80px; display: inline-block; color: #000000;">'
+    );
+    
+    optimized = optimized.replace(
+      /<div class="info-value">/g,
+      '<div class="info-value" style="color: #39B54A; font-weight: 500; display: inline-block;">'
+    );
+    
+    // Optimiser les sections de résultats
+    optimized = optimized.replace(
+      /<div class="category-result">/g,
+      '<div class="category-result" style="background: #e8f5e8; padding: 10px 15px; margin: 15px 0; border-radius: 4px; border-left: 4px solid #39B54A; page-break-inside: avoid;">'
+    );
+    
+    // Optimiser les en-têtes
+    optimized = optimized.replace(
+      /<h1([^>]*)>/g,
+      '<h1$1 style="font-size: 14pt; margin: 15px 0 10px 0; color: #2c3e50; page-break-after: avoid;">'
+    );
+    
+    optimized = optimized.replace(
+      /<h2([^>]*)>/g,
+      '<h2$1 style="font-size: 12pt; margin: 15px 0 10px 0; color: #2c3e50; page-break-after: avoid;">'
+    );
+    
+    optimized = optimized.replace(
+      /<h3([^>]*)>/g,
+      '<h3$1 style="font-size: 11pt; margin: 15px 0 10px 0; color: #2c3e50; page-break-after: avoid;">'
+    );
+    
+    // Optimiser les paragraphes
+    optimized = optimized.replace(
+      /<p([^>]*)>/g,
+      '<p$1 style="margin: 8px 0; page-break-inside: avoid;">'
+    );
+    
+    // Optimiser les listes
+    optimized = optimized.replace(
+      /<ul([^>]*)>/g,
+      '<ul$1 style="margin: 10px 0; padding-left: 20px;">'
+    );
+    
+    optimized = optimized.replace(
+      /<ol([^>]*)>/g,
+      '<ol$1 style="margin: 10px 0; padding-left: 20px;">'
+    );
+    
+    optimized = optimized.replace(
+      /<li([^>]*)>/g,
+      '<li$1 style="margin-bottom: 5px; page-break-inside: avoid;">'
     );
     
     // Nettoyer les styles inline redondants
     optimized = optimized.replace(/style="[^"]*"/g, (match) => {
-      // Supprimer les propriétés redondantes
-      return match
-        .replace(/margin:\s*0\s*;?\s*/g, '')
-        .replace(/padding:\s*0\s*;?\s*/g, '')
-        .replace(/border:\s*none\s*;?\s*/g, '');
+      // Supprimer les propriétés redondantes et garder seulement les essentielles
+      const essentialStyles = [
+        'width', 'height', 'border', 'padding', 'margin', 'background',
+        'color', 'font-size', 'font-weight', 'text-align', 'vertical-align',
+        'page-break-inside', 'page-break-after', 'break-inside', 'break-after'
+      ];
+      
+      const styles = match.match(/style="([^"]*)"/);
+      if (!styles) return match;
+      
+      const stylePairs = styles[1].split(';').filter(pair => {
+        const [property] = pair.split(':');
+        return essentialStyles.some(essential => property.trim().includes(essential));
+      });
+      
+      return `style="${stylePairs.join(';')}"`;
     });
     
-    return optimized.trim();
+    // S'assurer que les éléments ont des styles de base
+    optimized = optimized.replace(
+      /<body([^>]*)>/g,
+      '<body$1 style="font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.4; color: #333; background: white; margin: 0; padding: 0;">'
+    );
+    
+    return optimized;
   }
 
   private async generateFallbackPdf(evaluation: any, competencesData: any[], careerData: any, formationsData: any[], agentInfo?: any): Promise<void> {
@@ -563,22 +815,89 @@ export class PdfFicheService {
     // Émettre les événements de progression pour le fallback
     this.progressEvent.emit({
       progress: 25,
-      message: 'Génération du PDF de fallback...',
+      message: 'Génération du document de secours...',
       currentStep: 1,
       totalSteps: 3
     });
     
-    // Créer un HTML simple pour le fallback
+    // Créer un HTML simple mais optimisé pour le fallback
     const html = `
       <!DOCTYPE html>
       <html>
       <head>
         <style>
-          body { font-family: Arial, sans-serif; margin: 20px; }
-          .header { text-align: center; font-size: 24px; margin-bottom: 30px; }
-          .section { margin-bottom: 20px; }
-          .section-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
-          .info { margin-bottom: 5px; }
+          * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+          }
+          
+          body { 
+            font-family: Arial, Helvetica, sans-serif; 
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
+            background: white;
+            margin: 20px;
+          }
+          
+          .header { 
+            text-align: center; 
+            font-size: 18pt; 
+            font-weight: bold;
+            margin-bottom: 30px; 
+            color: #39B54A;
+            border-bottom: 2px solid #39B54A;
+            padding-bottom: 10px;
+          }
+          
+          .section { 
+            margin-bottom: 25px; 
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
+          
+          .section-title { 
+            font-size: 14pt; 
+            font-weight: bold; 
+            margin-bottom: 15px; 
+            color: #2c3e50;
+            border-left: 4px solid #39B54A;
+            padding-left: 10px;
+          }
+          
+          .info { 
+            margin-bottom: 8px; 
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+          }
+          
+          .info-label {
+            font-weight: bold;
+            color: #000000;
+            display: inline-block;
+            min-width: 120px;
+          }
+          
+          .info-value {
+            color: #39B54A;
+            font-weight: 500;
+          }
+          
+          .data-list {
+            margin: 10px 0;
+            padding-left: 20px;
+          }
+          
+          .data-item {
+            margin-bottom: 5px;
+            padding: 3px 0;
+          }
+          
+          @page {
+            size: A4;
+            margin: 15mm;
+          }
         </style>
       </head>
       <body>
@@ -586,88 +905,185 @@ export class PdfFicheService {
         
         <div class="section">
           <div class="section-title">Informations de l'agent</div>
-          <div class="info">Nom: ${evaluation.agent?.lastName || evaluation.agent?.last_name || 'Non renseigné'}</div>
-          <div class="info">Prénom: ${evaluation.agent?.firstName || evaluation.agent?.first_name || 'Non renseigné'}</div>
-          <div class="info">Matricule: ${evaluation.agent?.employeeId || evaluation.agent?.matricule || 'Non renseigné'}</div>
+          <div class="info">
+            <span class="info-label">Nom:</span> 
+            <span class="info-value">${evaluation.agent?.lastName || evaluation.agent?.last_name || 'Non renseigné'}</span>
+          </div>
+          <div class="info">
+            <span class="info-label">Prénom:</span> 
+                          <span class="info-value">${evaluation.agent?.firstName || evaluation.agent?.first_name || 'Non renseigné'}</span>
+          </div>
+          <div class="info">
+            <span class="info-label">Matricule:</span> 
+            <span class="info-value">${evaluation.agent?.employeeId || evaluation.agent?.matricule || 'Non renseigné'}</span>
+          </div>
         </div>
         
         <div class="section">
-          <div class="section-title">Évaluation</div>
-          <div class="info">Note globale: ${evaluation.globalScored || 'Non évalué'}</div>
-          <div class="info">Appréciation: ${evaluation.globalAppreciation || 'Non évalué'}</div>
+          <div class="section-title">Ã‰valuation</div>
+          <div class="info">
+            <span class="info-label">Note globale:</span> 
+            <span class="info-value">${evaluation.globalScored || 'Non évalué'}</span>
+          </div>
+          <div class="info">
+            <span class="info-label">Appréciation:</span> 
+                          <span class="info-value">${evaluation.globalAppreciation || 'Non évalué'}</span>
+          </div>
         </div>
         
         <div class="section">
           <div class="section-title">Compétences (${competencesData?.length || 0})</div>
-          ${competencesData?.map(comp => `
-            <div class="info">- ${comp.name || comp.nom || 'Compétence'}: ${comp.realLevelCode || 'Non évalué'}</div>
-          `).join('') || 'Aucune compétence évaluée'}
+          ${competencesData?.length > 0 ? 
+            `<ul class="data-list">
+              ${competencesData.map(comp => `
+                <li class="data-item">
+                  <span class="info-label">- ${comp.name || comp.nom || 'Compétence'}:</span> 
+                                      <span class="info-value">${comp.realLevelCode || 'Non évalué'}</span>
+                </li>
+              `).join('')}
+            </ul>` : 
+            '<div class="info">Aucune compétence évaluée</div>'
+          }
         </div>
         
         <div class="section">
           <div class="section-title">Formations (${formationsData?.length || 0})</div>
-          ${formationsData?.map(formation => `
-            <div class="info">- ${formation.name || formation.nom || 'Formation'}: ${formation.status || formation.statut || 'Non défini'}</div>
-          `).join('') || 'Aucune formation planifiée'}
+          ${formationsData?.length > 0 ? 
+            `<ul class="data-list">
+              ${formationsData.map(formation => `
+                <li class="data-item">
+                  <span class="info-label">- ${formation.name || formation.nom || 'Formation'}:</span> 
+                  <span class="info-value">${formation.status || formation.statut || 'Non défini'}</span>
+                </li>
+              `).join('')}
+            </ul>` : 
+            '<div class="info">Aucune formation planifiée</div>'
+          }
         </div>
+        
+        ${careerData ? `
+        <div class="section">
+          <div class="section-title">Carrière</div>
+          <div class="info">
+            <span class="info-label">Horizon:</span> 
+            <span class="info-value">${careerData.horizon || 'Non renseigné'}</span>
+          </div>
+          <div class="info">
+            <span class="info-label">Mobilité:</span> 
+                          <span class="info-value">${careerData.mobilite || 'Non renseigné'}</span>
+          </div>
+        </div>
+        ` : ''}
       </body>
       </html>
     `;
     
-    // Créer le conteneur
-    const container = document.createElement('div');
-    container.style.position = 'fixed';
-    container.style.left = '-9999px';
-    container.style.top = '-9999px';
-    container.style.width = '210mm';
-    container.style.height = 'auto';
-    container.style.opacity = '0';
-    container.style.pointerEvents = 'none';
-    container.style.zIndex = '-1';
-    container.innerHTML = html;
-    document.body.appendChild(container);
-    
     // Émettre la progression pour la conversion
     this.progressEvent.emit({
       progress: 75,
-      message: 'Conversion en PDF...',
+      message: 'Génération du document PDF...',
       currentStep: 2,
       totalSteps: 3
     });
     
-    // Générer le PDF
-    const canvas = await html2canvas(container, { 
-      scale: 2,
-      width: 794,
-      height: 1123,
-      useCORS: true,
-      allowTaint: true
-    });
-    
-    const imgData = canvas.toDataURL('image/png');
-    const pdf = new jsPDF('p', 'mm', 'a4');
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-    
-    // Émettre la progression finale
-    this.progressEvent.emit({
-      progress: 100,
-      message: 'Sauvegarde du PDF...',
-      currentStep: 3,
-      totalSteps: 3
-    });
-    
-    // Sauvegarder
-    const nom = evaluation.agent?.lastName || evaluation.agent?.last_name || '';
-    const matricule = evaluation.agent?.employeeId || evaluation.agent?.matricule || '';
-    const date = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
-    const fileName = `EIA_Fallback_${nom}_${matricule}_${date}.pdf`;
-    pdf.save(fileName);
-    
-    // Nettoyer
-    document.body.removeChild(container);
-    console.log('PDF de fallback généré avec succès!');
+    try {
+      // Utiliser html2canvas pour le fallback
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 5;
+      
+      // Créer un container temporaire pour le HTML
+      const container = document.createElement('div');
+      container.style.position = 'fixed';
+      container.style.left = '-9999px';
+      container.style.top = '-9999px';
+      container.style.width = '210mm';
+      container.style.height = 'auto';
+      container.style.opacity = '0';
+      container.style.pointerEvents = 'none';
+      container.style.zIndex = '-1';
+      container.innerHTML = html;
+      document.body.appendChild(container);
+
+      // Trouver l'élément principal
+      let templateDiv = container.querySelector('body') as HTMLElement;
+      if (!templateDiv) {
+        templateDiv = container.firstElementChild as HTMLElement;
+      }
+      if (!templateDiv) {
+        throw new Error('Aucun élément racine trouvé pour le fallback');
+      }
+
+      // Forcer padding: 0 pendant la capture pour éviter la réduction de largeur
+      const root = templateDiv.querySelector('.document-container') || templateDiv;
+      const prevPadding = (root as HTMLElement).style.padding;
+      const prevMargin = (root as HTMLElement).style.margin;
+      (root as HTMLElement).style.padding = '0';
+      (root as HTMLElement).style.margin = '0';
+
+      // Générer le canvas
+      const canvas = await html2canvas(templateDiv, { 
+        scale: 2,
+        width: 794, // A4 width in pixels at 96 DPI
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        removeContainer: true,
+        foreignObjectRendering: false,
+        imageTimeout: 30000,
+        scrollX: 0,
+        scrollY: 0
+      });
+
+      // Restaurer les styles originaux
+      (root as HTMLElement).style.padding = prevPadding;
+      (root as HTMLElement).style.margin = prevMargin;
+
+      // Convertir le canvas en image et l'ajouter au PDF
+      const imgData = canvas.toDataURL('image/png');
+      const pdfWidth = pageWidth - (2 * margin);
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      
+      // Vérifier si l'image dépasse la hauteur de la page
+      if (pdfHeight > pageHeight - (2 * margin)) {
+        // Si l'image est trop haute, l'ajuster à la hauteur de la page
+        const adjustedHeight = pageHeight - (2 * margin);
+        const adjustedWidth = (canvas.width * adjustedHeight) / canvas.height;
+        pdf.addImage(imgData, 'PNG', margin, margin, adjustedWidth, adjustedHeight);
+      } else {
+        // Sinon, dessiner bord à bord pour maximiser l'espace (padding déjà supprimé pendant la capture)
+        pdf.addImage(imgData, 'PNG', margin, margin, pdfWidth, pdfHeight);
+      }
+
+      // Nettoyer le container temporaire
+      document.body.removeChild(container);
+      
+      // Émettre la progression finale
+      this.progressEvent.emit({
+        progress: 100,
+        message: 'Finalisation du document...',
+        currentStep: 3,
+        totalSteps: 3
+      });
+      
+      // Nom du fichier
+      const nom = evaluation.agent?.lastName || evaluation.agent?.last_name || agentInfo?.lastName || '';
+      const matricule = evaluation.agent?.employeeId || evaluation.agent?.matricule || agentInfo?.matricule || '';
+      const date = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
+      const fileName = `EIA_Fallback_${nom}_${matricule}_${date}.pdf`;
+      
+      pdf.save(fileName);
+      console.log('PDF de fallback généré:', fileName);
+      
+    } catch (fallbackError) {
+      console.error('Erreur lors de la génération du PDF de fallback:', fallbackError);
+      
+      // En dernier recours, utiliser la méthode de secours
+      console.log('Tentative avec méthode de secours...');
+      await this.generateFallbackPdfWithHtml2Canvas(html, evaluation, agentInfo);
+    }
   }
 
   private async testTemplatesAccessibility(): Promise<void> {
@@ -677,14 +1093,14 @@ export class PdfFicheService {
       try {
         console.log(`Test du template ${key} (${url})...`);
         const response = await this.http.get(url, { responseType: 'text' }).toPromise();
-        console.log(`✅ Template ${key} accessible (${response?.length || 0} caractères)`);
+        console.log(`✓ Template ${key} accessible (${response?.length || 0} caractères)`);
       } catch (error: any) {
-        console.error(`❌ Template ${key} non accessible:`, error);
+        console.error(`âŒ Template ${key} non accessible:`, error);
         throw new Error(`Template ${key} non accessible: ${error.message}`);
       }
     }
     
-    console.log('✅ Tous les templates sont accessibles');
+    console.log('âœ… Tous les templates sont accessibles');
   }
 
   private async loadAllEiaTemplates(): Promise<{ [key: string]: string }> {
@@ -714,7 +1130,7 @@ export class PdfFicheService {
         templates[key] = html;
       });
       
-      console.log('Templates chargés:', Object.keys(templates));
+      console.log('Templates chargÃ©s:', Object.keys(templates));
       return templates;
     } catch (error: any) {
       console.error('Erreur lors du chargement des templates:', error);
@@ -729,19 +1145,13 @@ export class PdfFicheService {
     competencesData: any[], 
     careerData: any, 
     formationsData: any[],
-    agentInfo?: any
+    agentInfo?: any,
+    autresFormationsData: any[] = []
   ): Promise<{ [key: string]: string }> {
-    console.log('populateAllTemplates - Début de la population');
-    console.log('Templates reçus:', Object.keys(templates));
-    console.log('Données reçues:');
-    console.log('- evaluation:', evaluation);
-    console.log('- competencesData:', competencesData);
-    console.log('- careerData:', careerData);
-    console.log('- formationsData:', formationsData);
 
     const populatedTemplates: { [key: string]: string } = {};
 
-    // Données communes pour tous les templates
+          // Données communes pour tous les templates
     const agentName = agentInfo?.agentName || evaluation?.agent?.lastName || evaluation?.agent?.name || 'N/A';
     const agentFirstName = agentInfo?.agentFirstName || evaluation?.agent?.firstName || evaluation?.agent?.firstName || 'N/A';
     const agentMatricule = agentInfo?.agentMatricule || evaluation?.agent?.matricule || evaluation?.agent?.employeeId || 'N/A';
@@ -749,18 +1159,13 @@ export class PdfFicheService {
     const agentPosition = agentInfo?.agentPosition || evaluation?.agent?.position || evaluation?.agent?.poste || 'N/A';
     const agentCategory = agentInfo?.agentCategory || evaluation?.agent?.category || evaluation?.agent?.categoryCode || 'N/A';
 
-    console.log('Données communes préparées:');
-    console.log('- agentName:', agentName);
-    console.log('- agentFirstName:', agentFirstName);
-    console.log('- agentMatricule:', agentMatricule);
-
-    // Traitement de chaque template avec des contextes spécifiques
+          // Traitement de chaque template avec des contextes spécifiques
     for (const [templateName, templateContent] of Object.entries(templates)) {
       console.log(`\nTraitement du template: ${templateName}`);
 
       let populatedTemplate = templateContent;
 
-      // Création des contextes spécifiques pour chaque template
+              // Création des contextes spécifiques pour chaque template
       if (templateName === 'synthese') {
         const isSubmitted = evaluation?.typeSheet === 'submitted';
         const appreciation = evaluation?.globalAppreciation || evaluation?.appreciation || '';
@@ -805,31 +1210,109 @@ export class PdfFicheService {
           date_n2: evaluation?.nPlusTwo?.approvedAt || '',
           signature_n2: [evaluation?.nPlusTwo?.lastName, evaluation?.nPlusTwo?.firstName].filter(Boolean).join(' ') || ''
         };
-
-        console.log('Contexte synthèse créé:', ctxSynthese);
         populatedTemplate = this.renderTemplate(templateContent, ctxSynthese);
-        console.log('Template synthese: Rendu avec contexte spécifique');
-        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
 
       } else if (templateName === 'tenueDuPoste') {
+        console.log('\n=== DEBUG TENUE DU POSTE ===');
+        console.log('Evaluation complète:', evaluation);
+        console.log('Categories:', evaluation?.categories);
+        console.log('Workbooks:', evaluation?.workbooks);
+        
         // Recherche des catégories Savoir-faire et Savoir-être avec fallback sur workbooks
         const norm = (s: string) => s?.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-        const savoirFaire = evaluation?.categories?.find((c: any) => 
-          norm(c.title).includes('savoir') && norm(c.title).includes('faire')
-        ) || evaluation?.categories?.find((c: any) => 
-          norm(c.name).includes('savoir') && norm(c.name).includes('faire')
-        ) || evaluation?.workbooks?.find((w: any) => 
-          norm(w.title).includes('savoir') && norm(w.title).includes('faire')
-        );
-        const savoirEtre = evaluation?.categories?.find((c: any) => 
-          norm(c.title).includes('savoir') && (norm(c.title).includes('etre') || norm(c.title).includes('être'))
-        ) || evaluation?.categories?.find((c: any) => 
-          norm(c.name).includes('savoir') && (norm(c.name).includes('etre') || norm(c.name).includes('être'))
-        ) || evaluation?.workbooks?.find((w: any) => 
-          norm(w.title).includes('savoir') && (norm(w.title).includes('etre') || norm(w.title).includes('être'))
-        );
+        
+        // Recherche plus exhaustive des catégories
+        let savoirFaire = null;
+        let savoirEtre = null;
+        
+        // Essayer d'abord dans catégories
+        if (evaluation?.categories) {
+          savoirFaire = evaluation.categories.find((c: any) => 
+            norm(c.title).includes('savoir') && norm(c.title).includes('faire')
+          ) || evaluation.categories.find((c: any) => 
+            norm(c.name).includes('savoir') && norm(c.name).includes('faire')
+          );
+          
+          savoirEtre = evaluation.categories.find((c: any) => 
+            norm(c.title).includes('savoir') && (norm(c.title).includes('etre') || norm(c.title).includes('Ãªtre'))
+          ) || evaluation.categories.find((c: any) => 
+            norm(c.name).includes('savoir') && (norm(c.name).includes('etre') || norm(c.name).includes('Ãªtre'))
+          );
+        }
+        
+        // Fallback sur workbooks
+        if (!savoirFaire && evaluation?.workbooks) {
+          savoirFaire = evaluation.workbooks.find((w: any) => 
+            norm(w.title).includes('savoir') && norm(w.title).includes('faire')
+          );
+        }
+        
+        if (!savoirEtre && evaluation?.workbooks) {
+          savoirEtre = evaluation.workbooks.find((w: any) => 
+            norm(w.title).includes('savoir') && (norm(w.title).includes('etre') || norm(w.title).includes('Ãªtre'))
+          );
+        }
+        
+        // Fallback sur d'autres propriétés possibles
+        if (!savoirFaire && evaluation?.sections) {
+          savoirFaire = evaluation.sections.find((s: any) => 
+            norm(s.title).includes('savoir') && norm(s.title).includes('faire')
+          );
+        }
+        
+        if (!savoirEtre && evaluation?.sections) {
+          savoirEtre = evaluation.sections.find((s: any) => 
+            norm(s.title).includes('savoir') && (norm(s.title).includes('etre') || norm(s.title).includes('Ãªtre'))
+          );
+        }
+        
+        // Si toujours rien trouvé, essayer avec les propriétés directes
+        if (!savoirFaire && evaluation?.savoirFaire) {
+          savoirFaire = evaluation.savoirFaire;
+        }
+        
+        if (!savoirEtre && evaluation?.savoirEtre) {
+          savoirEtre = evaluation.savoirEtre;
+        }
 
-        console.log('Catégories trouvées:', { savoirFaire, savoirEtre });
+        console.log('Savoir-faire trouvé:', savoirFaire);
+        console.log('Savoir-être trouvé:', savoirEtre);
+        
+        if (savoirFaire) {
+          console.log('Savoir-faire sections:', savoirFaire.sections || savoirFaire.sheets);
+          if (savoirFaire.sections || savoirFaire.sheets) {
+            (savoirFaire.sections || savoirFaire.sheets).forEach((s: any, index: number) => {
+              console.log(`Section ${index}:`, s);
+              console.log(`- Title:`, s.title);
+              console.log(`- Indicators:`, s.indicators);
+              if (s.indicators) {
+                s.indicators.forEach((ind: any, indIndex: number) => {
+                  console.log(`  - Indicateur ${indIndex}:`, ind);
+                  console.log(`    - Label:`, ind.label);
+                  console.log(`    - Selected Score:`, ind.selectedScore);
+                  console.log(`    - Indicator Levels:`, ind.indicatorLevels);
+                });
+              }
+            });
+          }
+        }
+
+        // Debug de la structure des sections
+        console.log('Structure savoirFaire:', {
+          hasSections: !!savoirFaire?.sections,
+          hasSheets: !!savoirFaire?.sheets,
+          sections: savoirFaire?.sections,
+          sheets: savoirFaire?.sheets,
+          direct: savoirFaire
+        });
+        
+        console.log('Structure savoirEtre:', {
+          hasSections: !!savoirEtre?.sections,
+          hasSheets: !!savoirEtre?.sheets,
+          sections: savoirEtre?.sections,
+          sheets: savoirEtre?.sheets,
+          direct: savoirEtre
+        });
 
         const ctxTenue = {
           // Informations de l'agent
@@ -840,6 +1323,13 @@ export class PdfFicheService {
           agent_poste: agentPosition,
           agent_categorie: agentCategory,
 
+          // Titre de la campagne
+          campaign_title: this.getCampaignTitle(evaluation),
+
+          // Titres des catÃ©gories principales
+          savoir_faire_category_title: 'MAITRISE DU POSTE',
+          savoir_etre_category_title: 'LES VALEURS',
+
           // Sections Savoir-faire avec fallback sur sheets
           savoir_faire_sections: (savoirFaire?.sections || savoirFaire?.sheets || [])
             .map((s: any) => this.buildSectionHTML(s)).join(''),
@@ -847,7 +1337,7 @@ export class PdfFicheService {
           savoir_faire_score_max: this.calculateSavoirFaireScores(evaluation).max,
           savoir_faire_appreciation: this.calculateSavoirFaireScores(evaluation).appreciation,
 
-          // Sections Savoir-être avec fallback sur sheets
+          // Sections Savoir-Ãªtre avec fallback sur sheets
           savoir_etre_sections: (savoirEtre?.sections || savoirEtre?.sheets || [])
             .map((s: any) => this.buildSectionHTML(s)).join(''),
           savoir_etre_score_total: this.calculateSavoirEtreScores(evaluation).total,
@@ -860,10 +1350,10 @@ export class PdfFicheService {
           tenue_poste_appreciation: evaluation?.globalAppreciation || evaluation?.appreciation || ''
         };
 
-        console.log('Contexte tenue du poste créé:', ctxTenue);
+        console.log('Context Tenue généré:', ctxTenue);
+        console.log('=== FIN DEBUG TENUE DU POSTE ===\n');
+
         populatedTemplate = this.renderTemplate(templateContent, ctxTenue);
-        console.log('Template tenueDuPoste: Rendu avec contexte spécifique');
-        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
 
       } else if (templateName === 'competences') {
         // Calcul des statistiques des compétences
@@ -884,7 +1374,7 @@ export class PdfFicheService {
           agent_poste: agentPosition,
           agent_categorie: agentCategory,
 
-          // Indicateurs de compétences
+          // Indicateurs de compÃ©tences
           competences_indicators: this.buildCompetencesIndicators(competencesData),
           competences_count: competencesCount,
           competences_maitrisees: competencesMaitrisees,
@@ -892,12 +1382,12 @@ export class PdfFicheService {
           competences_appreciation: evaluation?.globalAppreciation || evaluation?.appreciation || ''
         };
 
-        console.log('Contexte compétences créé:', ctxCompetences);
         populatedTemplate = this.renderTemplate(templateContent, ctxCompetences);
-        console.log('Template competences: Rendu avec contexte spécifique');
-        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
 
       } else if (templateName === 'formations') {
+        // Séparer les données : formationsData = compétences à combler, autresFormationsData = autres formations
+        const competencesData = formationsData || [];
+        
         const ctxFormations = {
           // Informations de l'agent
           agent_last_name: agentName,
@@ -907,19 +1397,21 @@ export class PdfFicheService {
           agent_poste: agentPosition,
           agent_categorie: agentCategory,
 
-          // Indicateurs de formations
-          formations_indicators: this.buildFormationsIndicators(formationsData),
-          formations_count: formationsData?.length || 0,
-          formations_realisees: formationsData?.filter((f: any) => f.status === 'completed' || f.status === 'realisee').length || 0,
-          formations_en_cours: formationsData?.filter((f: any) => f.status === 'in_progress' || f.status === 'en_cours').length || 0,
-          formations_planifiees: formationsData?.filter((f: any) => f.status === 'planned' || f.status === 'planifiee').length || 0,
-          formations_budget: formationsData?.reduce((sum: number, f: any) => sum + (f.budget || 0), 0) || 0
+          // Compétences à combler
+          competences_a_combler_indicators: this.buildCompetencesAComblerIndicators(competencesData),
+          competences_a_combler_count: competencesData?.length || 0,
+
+          // Autres formations
+          autres_formations_indicators: this.buildAutresFormationsIndicators(autresFormationsData),
+          autres_formations_count: autresFormationsData?.length || 0,
+
+          // Totaux
+          total_formations_count: (competencesData?.length || 0) + (autresFormationsData?.length || 0),
+          formations_budget: (competencesData?.reduce((sum: number, f: any) => sum + (f.budget || 0), 0) || 0) + 
+                           (autresFormationsData?.reduce((sum: number, f: any) => sum + (f.budget || 0), 0) || 0)
         };
 
-        console.log('Contexte formations créé:', ctxFormations);
         populatedTemplate = this.renderTemplate(templateContent, ctxFormations);
-        console.log('Template formations: Rendu avec contexte spécifique');
-        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
 
       } else if (templateName === 'carriere') {
         const ctxCarriere = {
@@ -933,24 +1425,18 @@ export class PdfFicheService {
 
           // Questions et réponses de carrière
           carriere_questions_reponses: this.buildCareerQuestionsReponses(careerData),
-          carriere_objectifs: evaluation?.careerObjectives || '',
           carriere_horizon: evaluation?.careerHorizon || '',
           carriere_mobilite: evaluation?.mobilityType || '',
           carriere_domaine: evaluation?.interestDomain || '',
           carriere_actions: evaluation?.priorityActions || ''
         };
 
-        console.log('Contexte carrière créé:', ctxCarriere);
         populatedTemplate = this.renderTemplate(templateContent, ctxCarriere);
-        console.log('Template carriere: Rendu avec contexte spécifique');
-        console.log('Placeholders restants après rendu:', populatedTemplate.match(/\{\{[^}]+\}\}/g));
       }
 
-      console.log(`Template ${templateName}: Population terminée`);
       populatedTemplates[templateName] = populatedTemplate;
     }
 
-    console.log('populateAllTemplates - Fin de la population');
     return populatedTemplates;
   }
 
@@ -1029,7 +1515,7 @@ export class PdfFicheService {
     console.log('injectCompetencesData - competencesData:', competencesData);
     
     // Pour le template "Compétences", générer le contenu HTML des compétences
-    if (template.includes('Compétences') || template.includes('COMPETENCES')) {
+    if (template.includes('CompÃ©tences') || template.includes('COMPETENCES')) {
       const competencesHtml = this.generateCompetencesIndicators(competencesData);
       template = template.replace('{{competences_indicators}}', competencesHtml);
       
@@ -1052,7 +1538,7 @@ export class PdfFicheService {
         // Chercher et remplacer les données dans le template
         if (compName) {
           template = template.replace(
-            new RegExp(`Compétence ${index + 1}`, 'g'),
+            new RegExp(`CompÃ©tence ${index + 1}`, 'g'),
             compName
           );
         }
@@ -1066,7 +1552,7 @@ export class PdfFicheService {
         
         if (realLevel) {
           template = template.replace(
-            new RegExp(`Niveau réel ${index + 1}`, 'g'),
+            new RegExp(`Niveau rÃ©el ${index + 1}`, 'g'),
             realLevel
           );
         }
@@ -1076,78 +1562,20 @@ export class PdfFicheService {
     return template;
   }
 
-  private injectFormationsData(template: string, formationsData: any[]): string {
-    console.log('injectFormationsData - formationsData:', formationsData);
-    
-    // Pour le template "Formations", générer le contenu HTML des formations
-    if (template.includes('Formations') || template.includes('FORMATIONS')) {
-      const formationsHtml = this.generateFormationsIndicators(formationsData);
-      template = template.replace('{{formations_indicators}}', formationsHtml);
-      
-      // Injecter aussi les statistiques
-      const stats = this.calculateFormationsStats(formationsData);
-      template = template.replace('{{formations_count}}', stats.count.toString());
-      template = template.replace('{{formations_realisees}}', stats.realisees.toString());
-      template = template.replace('{{formations_en_cours}}', stats.enCours.toString());
-      template = template.replace('{{formations_planifiees}}', stats.planifiees.toString());
-      template = template.replace('{{formations_budget}}', stats.budget);
-    }
-    
-    // Pour les autres templates, remplacer les données de formations dans le template
-    if (formationsData && formationsData.length > 0) {
-      formationsData.forEach((formation: any, index: number) => {
-        // Remplacer les données de formations dans le template
-        const formationName = formation.name || formation.nom || '';
-        const formationType = formation.type || '';
-        const formationStatus = formation.status || formation.statut || '';
-        const formationDate = formation.date || '';
-        
-        // Chercher et remplacer les données dans le template
-        if (formationName) {
-          template = template.replace(
-            new RegExp(`Formation ${index + 1}`, 'g'),
-            formationName
-          );
-        }
-        
-        if (formationType) {
-          template = template.replace(
-            new RegExp(`Type ${index + 1}`, 'g'),
-            formationType
-          );
-        }
-        
-        if (formationStatus) {
-          template = template.replace(
-            new RegExp(`Statut ${index + 1}`, 'g'),
-            formationStatus
-          );
-        }
-        
-        if (formationDate) {
-          template = template.replace(
-            new RegExp(`Date ${index + 1}`, 'g'),
-            formationDate
-          );
-        }
-      });
-    }
-    
-    return template;
-  }
+
 
   private injectCareerData(template: string, careerData: any): string {
     console.log('injectCareerData - careerData:', careerData);
     
     // Pour le template "Carrière", générer le contenu HTML de la carrière
-    if (template.includes('Carrière') || template.includes('CARRIERE')) {
+    if (template.includes('CarriÃ¨re') || template.includes('CARRIERE')) {
       const questionsReponsesHtml = this.generateCareerQuestionsReponses(careerData);
       template = template.replace('{{carriere_questions_reponses}}', questionsReponsesHtml);
       
       const objectifsHtml = this.generateCareerObjectifs(careerData);
       template = template.replace('{{carriere_objectifs}}', objectifsHtml);
       
-      // Injecter aussi les synthèses
+      // Injecter aussi les synthÃ¨ses
       const synthese = this.calculateCareerSynthese(careerData);
       template = template.replace('{{carriere_horizon}}', synthese.horizon);
       template = template.replace('{{carriere_mobilite}}', synthese.mobilite);
@@ -1164,14 +1592,14 @@ export class PdfFicheService {
         // Remplacer les données de carrière dans le template
         if (question) {
           template = template.replace(
-            new RegExp(`Question carrière ${index + 1}`, 'g'),
+            new RegExp(`Question carriÃ¨re ${index + 1}`, 'g'),
             question
           );
         }
         
         if (response) {
           template = template.replace(
-            new RegExp(`Réponse carrière ${index + 1}`, 'g'),
+            new RegExp(`RÃ©ponse carriÃ¨re ${index + 1}`, 'g'),
             response
           );
         }
@@ -1209,7 +1637,7 @@ export class PdfFicheService {
         
         if (deadline) {
           template = template.replace(
-            new RegExp(`Échéance ${index + 1}`, 'g'),
+            new RegExp(`Ã‰chÃ©ance ${index + 1}`, 'g'),
             deadline
           );
         }
@@ -1261,7 +1689,15 @@ export class PdfFicheService {
   }
 
   private getScoreAppreciation(score: number | string): string {
+    if (score === null || score === undefined || score === '') {
+      return 'Non évalué';
+    }
+    
     const numScore = typeof score === 'string' ? parseFloat(score) : score;
+    
+    if (isNaN(numScore) || numScore === 0) {
+      return 'Non évalué';
+    }
     
     if (numScore >= 85) {
       return 'Exceptionnelle';
@@ -1285,6 +1721,30 @@ export class PdfFicheService {
     return 'Non défini';
   }
 
+  private getCampaignTitle(evaluation: any): string {
+    // Essayer de rÃ©cupÃ©rer le titre depuis l'objet campaign
+    if (evaluation?.campaign?.title) {
+      return evaluation.campaign.title;
+    }
+    if (evaluation?.campaign?.name) {
+      return evaluation.campaign.name;
+    }
+    
+    // Fallback : déterminer le titre basé sur l'URL ou le type de campagne
+          // Si on a accès à l'URL, on peut déterminer le type de campagne
+    if (typeof window !== 'undefined') {
+      const url = window.location.href;
+      if (url.includes('/halfway-campaign/')) {
+        return 'EIA Mi-Parcours';
+      } else if (url.includes('/final-campaign/')) {
+        return 'EIA Annuelle';
+      }
+    }
+    
+    // Fallback par défaut
+    return 'EIA - Évaluation Individuelle des Agents';
+  }
+
 
 
   private injectSyntheseVariables(html: string, syntheseData: any): string {
@@ -1292,7 +1752,7 @@ export class PdfFicheService {
     
     // Mapping des variables pour la synthèse globale avec les vraies données de l'API
     const variableMapping: { [key: string]: string } = {
-      // Informations agent - utiliser les mêmes noms que le template HTML
+              // Informations agent - utiliser les mêmes noms que le template HTML
       'last_name': syntheseData.agent?.lastName || syntheseData.agent?.last_name || '',
       'first_name': syntheseData.agent?.firstName || syntheseData.agent?.first_name || '',
       'matricule': syntheseData.agent?.employeeId || syntheseData.agent?.matricule || '',
@@ -1302,17 +1762,17 @@ export class PdfFicheService {
       'anciennete_poste': syntheseData.agent?.seniorityInPosition || syntheseData.agent?.anciennete_poste || '',
       'anciennete_categorie': syntheseData.agent?.seniorityInCategory || syntheseData.agent?.anciennete_categorie || '',
       
-      // Notes de synthèse - utiliser normalResult
+              // Notes de synthèse - utiliser normalResult
       'note_competences': this.getNormalResultValue(syntheseData.normalResult, 'note'),
-      'note_globale': syntheseData.normalScore ? this.getScoreAppreciation(syntheseData.normalScore) : 'Non évalué',
+              'note_globale': syntheseData.normalScore ? this.getScoreAppreciation(syntheseData.normalScore) : 'Non évalué',
       
-      // Appréciations - déterminer quelle appréciation est sélectionnée
+              // Appréciations - déterminer quelle appréciation est sélectionnée
       'appreciation_exceptionnelle': this.getAppreciationClass(syntheseData.normalScore, 'Exceptionnelle'),
       'appreciation_significative': this.getAppreciationClass(syntheseData.normalScore, 'Significative'),
       'appreciation_normale': this.getAppreciationClass(syntheseData.normalScore, 'Normale'),
       'appreciation_insuffisante': this.getAppreciationClass(syntheseData.normalScore, 'Insuffisante'),
       
-      // Mobilité
+              // Mobilité
       'mobilite_oui': syntheseData.mobilityProposal === true ? 'checked' : 'unchecked',
       'mobilite_non': syntheseData.mobilityProposal === false ? 'checked' : 'unchecked',
       
@@ -1385,7 +1845,7 @@ export class PdfFicheService {
     let result = html;
     // Mapping des variables vers les IDs du template
     const variableMapping: { [key: string]: string } = {
-      // Informations employé
+      // Informations employÃ©
       'nom': data.nom || data.lastName || '',
       'prenoms': data.prenoms || data.firstName || '',
       'matricule': data.matricule || data.employeeId || '',
@@ -1440,7 +1900,7 @@ export class PdfFicheService {
           workbook.sheets.forEach((sheet: any) => {
             if (sheet.indicators) {
               sheet.indicators.forEach((indicator: any) => {
-                // Générer les niveaux attendus
+                // GÃ©nÃ©rer les niveaux attendus
                 let expectedLevelsHtml = '';
                 if (indicator.indicatorLevels && indicator.indicatorLevels.length > 0) {
                   expectedLevelsHtml = '<ul class="expected-levels">';
@@ -1450,7 +1910,7 @@ export class PdfFicheService {
                   expectedLevelsHtml += '</ul>';
                 }
                 
-                // Trouver le niveau sélectionné
+                // Trouver le niveau sÃ©lectionnÃ©
                 const selectedLevel = indicator.indicatorLevels?.find((level: any) => 
                   indicator.selectedScore == level.score
                 );
@@ -1479,7 +1939,7 @@ export class PdfFicheService {
   private generateSavoirFaireSections(evaluation: any): string {
     let sectionsHtml = '';
     
-    // Chercher la catégorie "Savoir & Savoir Faire"
+    // Chercher la catÃ©gorie "Savoir & Savoir Faire"
     const savoirFaireCategory = this.findCategoryByTitle(evaluation, 'Savoir & Savoir Faire');
     
     if (savoirFaireCategory && savoirFaireCategory.sections) {
@@ -1494,12 +1954,12 @@ export class PdfFicheService {
   private generateSavoirEtreSections(evaluation: any): string {
     let sectionsHtml = '';
     
-    // Chercher la catégorie "Savoir Être"
-    const savoirEtreCategory = this.findCategoryByTitle(evaluation, 'Savoir Être');
+    // Chercher la catÃ©gorie "Savoir ÃŠtre"
+    const savoirEtreCategory = this.findCategoryByTitle(evaluation, 'Savoir ÃŠtre');
     
     if (savoirEtreCategory && savoirEtreCategory.sections) {
       savoirEtreCategory.sections.forEach((section: any) => {
-        sectionsHtml += this.generateSectionHtml(section, 'Savoir Être');
+        sectionsHtml += this.generateSectionHtml(section, 'Savoir ÃŠtre');
       });
     }
     
@@ -1507,7 +1967,7 @@ export class PdfFicheService {
   }
 
   private findCategoryByTitle(evaluation: any, title: string): any {
-    // Chercher dans evaluation.categories (structure mappée)
+    // Chercher dans evaluation.categories (structure mappÃ©e)
     if (evaluation.categories) {
       return evaluation.categories.find((cat: any) => 
         cat.title && cat.title.toLowerCase().includes(title.toLowerCase())
@@ -1528,14 +1988,11 @@ export class PdfFicheService {
     let sectionHtml = `
       <div class="section">
         <div class="section-title">${section.title || ''}</div>
-        <div class="notation-info">
-          Notation : 50 Insuffisant ; 75 Point à améliorer ; 100 Adéquat/Normal/Réalisé ; 125 Point fort ; 150 Exceptionnel
-        </div>
         <div class="table-container">
           <table class="data-table">
             <thead>
               <tr>
-                <th class="criteria-col">Critère</th>
+                <th class="criteria-col">Critères</th>
                 <th class="expected-col">Niveau attendu</th>
                 <th class="score-col">Score & Appréciation</th>
               </tr>
@@ -1543,7 +2000,7 @@ export class PdfFicheService {
             <tbody>
     `;
     
-    // Générer les lignes pour les indicateurs/blocks
+    // GÃ©nÃ©rer les lignes pour les indicateurs/blocks
     if (section.blocks) {
       section.blocks.forEach((block: any) => {
         sectionHtml += this.generateIndicatorRow(block);
@@ -1565,7 +2022,7 @@ export class PdfFicheService {
   }
 
   private generateIndicatorRow(indicator: any): string {
-    // Générer les niveaux attendus
+    // GÃ©nÃ©rer les niveaux attendus
     let expectedLevelsHtml = '';
     if (indicator.objectives) {
       expectedLevelsHtml = '<ul class="expected-levels">';
@@ -1581,7 +2038,7 @@ export class PdfFicheService {
       expectedLevelsHtml += '</ul>';
     }
     
-    // Trouver le niveau sélectionné
+    // Trouver le niveau sÃ©lectionnÃ©
     let selectedLevel = null;
     if (indicator.objectives) {
       selectedLevel = indicator.objectives.find((obj: any) => 
@@ -1610,6 +2067,7 @@ export class PdfFicheService {
     let totalScore = 0;
     let indicatorCount = 0;
     let maxPossibleScore = 0;
+    let evaluatedIndicators = 0;
 
     const savoirFaireCategory = this.findCategoryByTitle(evaluation, 'Savoir & Savoir Faire');
     
@@ -1618,25 +2076,33 @@ export class PdfFicheService {
         if (section.blocks) {
           section.blocks.forEach((block: any) => {
             indicatorCount++;
-            const score = block.selectedScore || 0;
-            totalScore += score;
             maxPossibleScore += 150;
+            if (block.selectedScore !== null && block.selectedScore !== undefined) {
+              const score = block.selectedScore || 0;
+              totalScore += score;
+              evaluatedIndicators++;
+            }
           });
         } else if (section.indicators) {
           section.indicators.forEach((indicator: any) => {
             indicatorCount++;
-            const score = indicator.selectedScore || 0;
-            totalScore += score;
             maxPossibleScore += 150;
+            if (indicator.selectedScore !== null && indicator.selectedScore !== undefined) {
+              const score = indicator.selectedScore || 0;
+              totalScore += score;
+              evaluatedIndicators++;
+            }
           });
         }
       });
     }
 
     let appreciation = 'Non évalué';
-    if (indicatorCount > 0) {
-      const averageScore = totalScore / indicatorCount;
+    if (evaluatedIndicators > 0) {
+      const averageScore = totalScore / evaluatedIndicators;
       appreciation = this.getScoreAppreciation(averageScore);
+    } else if (indicatorCount > 0) {
+      appreciation = 'Aucune évaluation';
     }
 
     return { 
@@ -1650,33 +2116,42 @@ export class PdfFicheService {
     let totalScore = 0;
     let indicatorCount = 0;
     let maxPossibleScore = 0;
+    let evaluatedIndicators = 0;
 
-    const savoirEtreCategory = this.findCategoryByTitle(evaluation, 'Savoir Être');
+    const savoirEtreCategory = this.findCategoryByTitle(evaluation, 'Savoir ÃŠtre');
     
     if (savoirEtreCategory && savoirEtreCategory.sections) {
       savoirEtreCategory.sections.forEach((section: any) => {
         if (section.blocks) {
           section.blocks.forEach((block: any) => {
             indicatorCount++;
-            const score = block.selectedScore || 0;
-            totalScore += score;
             maxPossibleScore += 150;
+            if (block.selectedScore !== null && block.selectedScore !== undefined) {
+              const score = block.selectedScore || 0;
+              totalScore += score;
+              evaluatedIndicators++;
+            }
           });
         } else if (section.indicators) {
           section.indicators.forEach((indicator: any) => {
             indicatorCount++;
-            const score = indicator.selectedScore || 0;
-            totalScore += score;
             maxPossibleScore += 150;
+            if (indicator.selectedScore !== null && indicator.selectedScore !== undefined) {
+              const score = indicator.selectedScore || 0;
+              totalScore += score;
+              evaluatedIndicators++;
+            }
           });
         }
       });
     }
 
     let appreciation = 'Non évalué';
-    if (indicatorCount > 0) {
-      const averageScore = totalScore / indicatorCount;
+    if (evaluatedIndicators > 0) {
+      const averageScore = totalScore / evaluatedIndicators;
       appreciation = this.getScoreAppreciation(averageScore);
+    } else if (indicatorCount > 0) {
+      appreciation = 'Aucune évaluation';
     }
 
     return { 
@@ -1690,6 +2165,7 @@ export class PdfFicheService {
     let totalScore = 0;
     let indicatorCount = 0;
     let maxPossibleScore = 0;
+    let evaluatedIndicators = 0;
 
     if (evaluation.workbooks) {
       evaluation.workbooks.forEach((workbook: any) => {
@@ -1698,11 +2174,12 @@ export class PdfFicheService {
             if (sheet.indicators) {
               sheet.indicators.forEach((indicator: any) => {
                 indicatorCount++;
-                const score = indicator.selectedScore || 0;
-                totalScore += score;
-                
-                // Calculer le score maximum possible (150 par indicateur)
                 maxPossibleScore += 150;
+                if (indicator.selectedScore !== null && indicator.selectedScore !== undefined) {
+                  const score = indicator.selectedScore || 0;
+                  totalScore += score;
+                  evaluatedIndicators++;
+                }
               });
             }
           });
@@ -1711,9 +2188,11 @@ export class PdfFicheService {
     }
 
     let appreciation = 'Non évalué';
-    if (indicatorCount > 0) {
-      const averageScore = totalScore / indicatorCount;
+    if (evaluatedIndicators > 0) {
+      const averageScore = totalScore / evaluatedIndicators;
       appreciation = this.getScoreAppreciation(averageScore);
+    } else if (indicatorCount > 0) {
+      appreciation = 'Aucune évaluation';
     }
 
     return { 
@@ -1724,32 +2203,20 @@ export class PdfFicheService {
   }
 
   private generateCompetencesIndicators(competencesData: any[]): string {
-    console.log('generateCompetencesIndicators - données reçues:', competencesData);
+    console.log('generateCompetencesIndicators - donnÃ©es reÃ§ues:', competencesData);
     
     let indicatorsHtml = '';
     
     if (competencesData && competencesData.length > 0) {
       competencesData.forEach((comp: any, index: number) => {
-        console.log(`Compétence ${index + 1}:`, comp);
+        console.log(`CompÃ©tence ${index + 1}:`, comp);
         
-        // Adapter aux différentes structures possibles des données
-        const compName = comp.name || comp.nom || comp.skillTitle || comp.title || `Compétence ${index + 1}`;
+        // Adapter aux diffÃ©rentes structures possibles des donnÃ©es
+        const compName = comp.name || comp.nom || comp.skillTitle || comp.title || `CompÃ©tence ${index + 1}`;
         const requiredLevel = comp.requiredLevel?.requiredLevelCode || comp.requiredLevel || comp.requiredLevelCode || 'N/A';
         const realLevel = comp.realLevelCode || comp.realLevel || comp.actualLevel || 'N/A';
         
-        // Calculer l'écart si possible
-        let gapText = 'N/A';
-        let gapClass = 'level-average';
-        
-        if (requiredLevel !== 'N/A' && realLevel !== 'N/A') {
-          const requiredScore = parseFloat(requiredLevel) || 0;
-          const realScore = parseFloat(realLevel) || 0;
-          const gap = realScore - requiredScore;
-          gapText = gap >= 0 ? `+${gap}` : gap.toString();
-          gapClass = gap >= 0 ? 'level-excellent' : 'level-poor';
-        }
-        
-        // Déterminer la classe du niveau réel
+        // DÃ©terminer la classe du niveau rÃ©el
         let realLevelClass = 'level-average';
         if (realLevel !== 'N/A') {
           const realScore = parseFloat(realLevel) || 0;
@@ -1767,16 +2234,13 @@ export class PdfFicheService {
             <td class="real-col">
               <span class="level-badge ${realLevelClass}">${realLevel}</span>
             </td>
-            <td class="gap-col">
-              <span class="level-badge ${gapClass}">${gapText}</span>
-            </td>
           </tr>
         `;
       });
     } else {
       indicatorsHtml = `
         <tr>
-          <td colspan="4" style="text-align: center; color: #666; font-style: italic;">
+          <td colspan="3" style="text-align: center; color: #666; font-style: italic;">
             Aucune compétence évaluée
           </td>
         </tr>
@@ -1824,91 +2288,29 @@ export class PdfFicheService {
   }
 
   private generateFormationsIndicators(formationsData: any[]): string {
-    console.log('generateFormationsIndicators - données reçues:', formationsData);
+    if (!formationsData || formationsData.length === 0) return '';
     
-    let indicatorsHtml = '';
-    
-    if (formationsData && formationsData.length > 0) {
-      formationsData.forEach((formation: any, index: number) => {
-        console.log(`Formation ${index + 1}:`, formation);
-        
-        // Adapter aux différentes structures possibles des données
-        const formationName = formation.name || formation.nom || formation.skillTitle || formation.title || `Formation ${index + 1}`;
-        const formationType = formation.type || formation.trainingType || 'N/A';
-        const formationDate = formation.date || formation.demandDate || 'N/A';
-        const formationStatus = formation.status || formation.statut || 'N/A';
-        const formationPriority = formation.priority || formation.priorite || 'Moyenne';
-        
-        // Déterminer la classe du statut
-        let statusClass = 'status-planned';
-        if (formationStatus.toLowerCase().includes('réalisée') || formationStatus.toLowerCase().includes('completed')) {
-          statusClass = 'status-completed';
-        } else if (formationStatus.toLowerCase().includes('en cours') || formationStatus.toLowerCase().includes('in progress')) {
-          statusClass = 'status-in-progress';
-        } else if (formationStatus.toLowerCase().includes('planifiée') || formationStatus.toLowerCase().includes('planned')) {
-          statusClass = 'status-planned';
-        }
-        
-        indicatorsHtml += `
-          <tr>
-            <td class="formation-col">${formationName}</td>
-            <td class="type-col">${formationType}</td>
-            <td class="date-col">${formationDate}</td>
-            <td class="status-col">
-              <span class="status-badge ${statusClass}">${formationStatus}</span>
-            </td>
-            <td class="priority-col">${formationPriority}</td>
-          </tr>
-        `;
-      });
-    } else {
-      indicatorsHtml = `
-        <tr>
-          <td colspan="5" style="text-align: center; color: #666; font-style: italic;">
-            Aucune formation planifiée
-          </td>
+    // GÃ©nÃ©rer seulement les lignes du tableau, pas l'en-tÃªte (dÃ©jÃ  prÃ©sent dans le template)
+    const tableRows = formationsData.map((formation: any) => {
+      const name = formation.name || formation.nom || formation.title || 'N/A';
+      const type = formation.type || formation.formationType || 'N/A';
+      const date = formation.date || formation.startDate || formation.formationDate || 'N/A';
+      const status = formation.status || formation.formationStatus || 'N/A';
+      
+      return `
+        <tr style="page-break-inside: avoid; break-inside: avoid;">
+          <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${type}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${date}</td>
+          <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${status}</td>
         </tr>
       `;
-    }
+    }).join('');
     
-    console.log('HTML généré pour les formations:', indicatorsHtml);
-    return indicatorsHtml;
+    return tableRows;
   }
 
-  private calculateFormationsStats(formationsData: any[]): { count: number; realisees: number; enCours: number; planifiees: number; budget: string } {
-    let count = 0;
-    let realisees = 0;
-    let enCours = 0;
-    let planifiees = 0;
-    let totalBudget = 0;
 
-    if (formationsData && formationsData.length > 0) {
-      formationsData.forEach((formation: any) => {
-        count++;
-        const formationStatus = formation.status || formation.statut || '';
-        const formationBudget = parseFloat(formation.budget || '0') || 0;
-        totalBudget += formationBudget;
-        
-        if (formationStatus.toLowerCase().includes('réalisée') || formationStatus.toLowerCase().includes('completed')) {
-          realisees++;
-        } else if (formationStatus.toLowerCase().includes('en cours') || formationStatus.toLowerCase().includes('in progress')) {
-          enCours++;
-        } else if (formationStatus.toLowerCase().includes('planifiée') || formationStatus.toLowerCase().includes('planned')) {
-          planifiees++;
-        }
-      });
-    }
-
-    const budget = totalBudget > 0 ? `${totalBudget.toLocaleString('fr-FR')} FCFA` : 'Non renseigné';
-
-    return {
-      count: count,
-      realisees: realisees,
-      enCours: enCours,
-      planifiees: planifiees,
-      budget: budget
-    };
-  }
 
   private generateCareerQuestionsReponses(careerData: any): string {
     if (!careerData || !careerData.questions || !careerData.answers) return '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune question de carrière</p>';
@@ -2041,227 +2443,230 @@ export class PdfFicheService {
   }
 
   private renderTemplate(template: string, data: Record<string, any>): string {
-    return template.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, key) => {
-      const v = this.get(data, key);
-      return (v === undefined || v === null) ? '' : String(v);
-    });
+    console.log('renderTemplate - Début du rendu');
+    console.log('Template reçu:', template.substring(0, 200) + '...');
+    console.log('Données reçues:', data);
+    
+    let result = template;
+    
+    // Remplacer tous les placeholders trouvés
+    const placeholders = template.match(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g);
+    if (placeholders) {
+      console.log('Placeholders trouvés:', placeholders);
+      
+      placeholders.forEach(placeholder => {
+        const key = placeholder.replace(/\{\{\s*|\s*\}\}/g, '');
+        const value = this.get(data, key);
+        const replacement = (value === undefined || value === null) ? '' : String(value);
+        
+        console.log(`Remplacement: ${placeholder} -> ${replacement}`);
+        result = result.replace(new RegExp(placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), replacement);
+      });
+    } else {
+      console.log('Aucun placeholder trouvé dans le template');
+    }
+    
+    console.log('renderTemplate - Rendu terminé');
+    console.log('Résultat final (200 premiers caractères):', result.substring(0, 200) + '...');
+    
+    return result;
   }
 
   // Construction des blocs HTML pour les sections
   private buildSectionHTML(section: any): string {
-    if (!section || !section.indicators) return '';
+    if (!section || !section.indicators) {
+      console.log('buildSectionHTML - Section ou indicateurs manquants:', section);
+      return '';
+    }
 
     console.log('buildSectionHTML - section:', section);
     console.log('buildSectionHTML - indicators:', section.indicators);
 
-    let html = `
-      <div class="section" style="page-break-before: always; page-break-inside: avoid; break-inside: avoid;">
-        <div class="section-title">${section.title || ''}</div>
-        <div class="table-container">
-          <table class="data-table" style="width:100%; border-collapse:collapse; page-break-inside: avoid; break-inside: avoid;">
-            <thead>
-              <tr>
-                <th class="criteria-col">Critères</th>
-                <th class="expected-col">Niveaux attendus</th>
-                <th class="score-col">Score Retenu</th>
-              </tr>
-            </thead>
-            <tbody>
-    `;
-
-    section.indicators.forEach((ind: any, indIndex: number) => {
-      const levels = Array.isArray(ind.indicatorLevels) ? ind.indicatorLevels : [];
-      const rowCount = Math.max(levels.length, 1);
-      const sel = levels.find((lvl: any) => String(lvl.score) === String(ind.selectedScore));
-      const scoreCell = sel ? `${sel.title || sel.appreciation || ''} (${sel.score ?? ''})` : '';
-      
-
-
-      console.log(`Indicateur ${indIndex}:`, ind);
-      console.log(`- Levels:`, levels);
-      console.log(`- RowCount:`, rowCount);
-      console.log(`- Selected:`, sel);
-      console.log(`- ScoreCell:`, scoreCell);
-      
-
-
-      if (levels.length === 0) {
-        html += `
+    // Récupérer le titre de la section
+    const sectionTitle = section.title || section.name || 'Section';
+    
+    let html = `<div class="section">
+      <div class="section-title">${sectionTitle}</div>
+      <table class="data-table">
+        <thead>
           <tr>
-            <td class="criteria-col">
-              <div style="font-weight:500; margin-bottom:4px;">${ind.label || ''}</div>
-              ${ind.detail ? `<div style="font-size:8pt; color:#666; font-style:italic;">${ind.detail}</div>` : ''}
-            </td>
-            <td class="expected-col" style="font-style:italic; color:#666;">(Aucun niveau défini)</td>
-            <td class="score-col">${scoreCell}</td>
+            <th class="criteria-col">Critères</th>
+            <th class="expected-col">Niveau attendu</th>
+            <th class="score-col">Score</th>
           </tr>
-        `;
+        </thead>
+        <tbody>`;
+
+    section.indicators.forEach((indicator: any, indicatorIndex: number) => {
+      console.log(`\n--- Indicateur ${indicatorIndex} ---`);
+      console.log('Indicateur complet:', indicator);
+      console.log('Selected Score:', indicator.selectedScore);
+      console.log('Levels:', indicator.indicatorLevels);
+      
+      // Vérifier que l'indicateur a des niveaux
+      if (!indicator.indicatorLevels || indicator.indicatorLevels.length === 0) {
+        console.log('Indicateur sans niveaux, passage au suivant');
         return;
       }
 
-      // Première ligne avec rowspan sur Critères et Score
-      const firstLevel = levels[0];
-      const isFirstSelected = String(firstLevel.score) === String(ind.selectedScore);
-      const firstExpectedText = (firstLevel.description ?? firstLevel.detail ?? firstLevel.text ?? firstLevel.title ?? '').toString();
-      
-      console.log(`- First level:`, firstLevel);
-      console.log(`- First expected text:`, firstExpectedText);
-      
-      // Test avec une approche plus simple pour le rowspan
-      html += `
-        <tr>
-          <td style="width: 25%; border: 1px solid #ddd; padding: 8px;" rowspan="${rowCount}">
-            <div style="font-weight:500; margin-bottom:4px;">${ind.label || ''}</div>
-            ${ind.detail ? `<div style="font-size:8pt; color:#666; font-style:italic;">${ind.detail}</div>` : ''}
-          </td>
-          <td style="width: 60%; border: 1px solid #ddd; padding: 8px;">
-            <div style="${isFirstSelected ? 'background:#f5f9f5; border-left:3px solid #39B54A; padding:6px 8px;' : 'padding:6px 8px;'}">
-              ${firstExpectedText}
-            </div>
-          </td>
-          <td style="width: 15%; text-align:center; border: 1px solid #ddd; padding: 8px;" rowspan="${rowCount}">
-            ${scoreCell}
-          </td>
-        </tr>
-      `;
+      // Utiliser les bonnes propriétés selon la structure des données
+      const indicatorTitle = indicator.title || indicator.label || indicator.name || `Indicateur ${indicatorIndex + 1}`;
+      const rowCount = indicator.indicatorLevels.length;
 
-      // Lignes suivantes (sans Critères et Score car ils sont fusionnés)
-      for (let i = 1; i < levels.length; i++) {
-        const lvl = levels[i];
-        const isSelected = String(lvl.score) === String(ind.selectedScore);
-        const expectedText = (lvl.description ?? lvl.detail ?? lvl.text ?? lvl.title ?? '').toString();
+      console.log(`ðŸš€ ROWSPAN APPLIQUÉ: ${indicatorTitle} avec rowspan="${rowCount}"`);
+
+      // Première ligne avec rowspan sur la colonne Critères
+      const firstLevel = indicator.indicatorLevels[0];
+      const isFirstSelected = indicator.selectedScore !== null && 
+                            indicator.selectedScore !== undefined && 
+                            String(firstLevel.score) === String(indicator.selectedScore);
+      
+      const firstLevelDescription = firstLevel.description || firstLevel.label || firstLevel.title || firstLevel.text || `Niveau ${firstLevel.score}`;
+      const firstLevelScore = firstLevel.score || 0;
+      const firstScoreAppreciation = this.getScoreAppreciation(firstLevelScore);
+      
+      const firstRowStyle = isFirstSelected ? 'background-color: #e3f2fd;' : '';
+      const firstScoreStyle = isFirstSelected ? 'color: #4caf50; font-weight: bold;' : 'color: #000000;';
+      
+      html += `
+        <tr style="${firstRowStyle}">
+          <td class="criteria-col" rowspan="${rowCount}">${indicatorTitle}</td>
+          <td class="expected-col">${firstLevelDescription}</td>
+          <td class="score-col" style="${firstScoreStyle}">${firstScoreAppreciation} (${firstLevelScore})</td>
+        </tr>`;
+
+      // Lignes suivantes (sans la colonne Critères car elle est fusionnée)
+      for (let i = 1; i < indicator.indicatorLevels.length; i++) {
+        const level = indicator.indicatorLevels[i];
+        const isSelected = indicator.selectedScore !== null && 
+                          indicator.selectedScore !== undefined && 
+                          String(level.score) === String(indicator.selectedScore);
         
-        console.log(`- Level ${i}:`, lvl);
-        console.log(`- Expected text:`, expectedText);
+        const rowStyle = isSelected ? 'background-color: #e3f2fd;' : '';
+        const scoreStyle = isSelected ? 'color: #4caf50; font-weight: bold;' : 'color: #000000;';
+        
+        const levelDescription = level.description || level.label || level.title || level.text || `Niveau ${level.score}`;
+        const levelScore = level.score || 0;
+        const scoreAppreciation = this.getScoreAppreciation(levelScore);
+        
+        console.log(`- Level ${i}:`, level);
+        console.log(`- Description:`, levelDescription);
+        console.log(`- Score:`, levelScore);
+        console.log(`- Is Selected:`, isSelected);
         
         html += `
-          <tr>
-            <td class="expected-col" style="border-left: 1px solid #ddd;">
-              <div style="${isSelected ? 'background:#f5f9f5; border-left:3px solid #39B54A; padding:6px 8px;' : 'padding:6px 8px;'}">
-                ${expectedText}
-              </div>
-            </td>
-          </tr>
-        `;
+          <tr style="${rowStyle}">
+            <td class="expected-col">${levelDescription}</td>
+            <td class="score-col" style="${scoreStyle}">${scoreAppreciation} (${levelScore})</td>
+          </tr>`;
       }
     });
 
     html += `
-            </tbody>
-          </table>
-        </div>
-        <div class="notation-info" style="margin-top:8px;">
-          Notation : 50 Insuffisant ; 75 Point à améliorer ; 100 Adéquat / Normal / Réalisé ; 125 Point fort ; 150 Exceptionnel
-        </div>
-      </div>
-    `;
+        </tbody>
+      </table>
+    </div>`;
 
-    console.log('Generated HTML:', html);
-    
-    // Vérification que le HTML contient bien les rowspan
-    const rowspanMatches = html.match(/rowspan="\d+"/g);
-    console.log('Rowspan trouvés:', rowspanMatches);
-    
-    // Vérification de la structure des tableaux
-    const tableMatches = html.match(/<table[^>]*>[\s\S]*?<\/table>/g);
-    console.log('Nombre de tableaux générés:', tableMatches?.length || 0);
-    
-    // Vérification que chaque <tr> a le bon nombre de <td>
-    const trMatches = html.match(/<tr[^>]*>[\s\S]*?<\/tr>/g);
-    if (trMatches) {
-      trMatches.forEach((tr, index) => {
-        const tdMatches = tr.match(/<td[^>]*>/g);
-        console.log(`TR ${index}: ${tdMatches?.length || 0} TD trouvés`);
-      });
-    }
-    
+    console.log('ðŸš€ HTML FINAL GÉNÉRÉ AVEC ROWSPAN:', html);
     return html;
   }
 
   private buildCompetencesIndicators(competencesData: any[]): string {
     if (!competencesData || competencesData.length === 0) return '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune compétence évaluée</p>';
     
-    return `
-      <div class="table-container" style="page-break-inside: avoid; break-inside: avoid;">
-        <table class="data-table" style="page-break-inside: avoid; break-inside: avoid;">
-          <thead>
-            <tr>
-              <th style="width: 40%; page-break-inside: avoid; break-inside: avoid;">Compétence</th>
-              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Niveau Requis</th>
-              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Niveau Réel</th>
-              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Écart</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${competencesData.map((comp: any) => {
-              const name = comp.name || comp.nom || comp.skillTitle || comp.requiredLevel?.skillLabel || 'N/A';
-              const requiredLevel = comp.requiredLevel?.requiredLevelLabel || comp.requiredLevelLabel || 'N/A';
-              const realLevel = comp.realLevelLabel || comp.realLevel?.label || 'N/A';
-              
-              // Calculer l'écart (simplifié)
-              let gap = 'N/A';
-              if (requiredLevel !== 'N/A' && realLevel !== 'N/A') {
-                // Logique simple pour déterminer l'écart
-                if (requiredLevel === realLevel) {
-                  gap = 'Conforme';
-                } else if (realLevel.includes('Supérieur') || realLevel.includes('Excellent')) {
-                  gap = 'Supérieur';
-                } else if (realLevel.includes('Inférieur') || realLevel.includes('Insuffisant')) {
-                  gap = 'Inférieur';
-                } else {
-                  gap = 'À évaluer';
-                }
-              }
-              
-              return `
-                <tr style="page-break-inside: avoid; break-inside: avoid;">
-                  <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
-                  <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${requiredLevel}</td>
-                  <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${realLevel}</td>
-                  <td style="text-align: center; padding: 8px 6px; font-weight: bold; page-break-inside: avoid; break-inside: avoid;">${gap}</td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
+    // Générer seulement les lignes du tableau, pas l'en-tête (déjà présent dans le template)
+    const tableRows = competencesData.map((comp: any) => {
+      const name = comp.name || comp.nom || comp.skillTitle || comp.requiredLevel?.skillLabel || 'N/A';
+      const requiredLevel = comp.requiredLevel?.requiredLevelLabel || comp.requiredLevelLabel || 'N/A';
+      const realLevel = comp.realLevelLabel || comp.realLevel?.label || 'N/A';
+      
+      return `
+        <tr style="page-break-inside: avoid; break-inside: avoid;">
+          <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${requiredLevel}</td>
+          <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${realLevel}</td>
+        </tr>
+      `;
+    }).join('');
+    
+    return tableRows;
+  }
+
+  private buildCompetencesAComblerIndicators(competencesData: any[]): string {
+    if (!competencesData || competencesData.length === 0) {
+      return '<tr><td colspan="5" style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune donnée disponible</td></tr>';
+    }
+    
+    // GÃ©nÃ©rer seulement les lignes du tableau, pas l'en-tÃªte (dÃ©jÃ  prÃ©sent dans le template)
+    const tableRows = competencesData.map((competence: any) => {
+      const code = competence.code || competence.skillCode || 'N/A';
+      const skillTitle = competence.skillTitle || competence.title || 'N/A';
+      const requiredLevel = competence.requiredLevel || 'N/A';
+      const actualLevel = competence.actualLevel || 'N/A';
+      const status = competence.status || 'N/A';
+      
+      return `
+        <tr style="page-break-inside: avoid; break-inside: avoid;">
+          <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${code}</td>
+          <td style="padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${skillTitle}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${requiredLevel}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${actualLevel}</td>
+          <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${status}</td>
+        </tr>
+      `;
+    }).join('');
+    
+    return tableRows;
+  }
+
+  private buildAutresFormationsIndicators(autresFormationsData: any[]): string {
+    if (!autresFormationsData || autresFormationsData.length === 0) {
+      return '<tr><td colspan="5" style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune donnée disponible</td></tr>';
+    }
+    
+    // GÃ©nÃ©rer seulement les lignes du tableau, pas l'en-tÃªte (dÃ©jÃ  prÃ©sent dans le template)
+    const tableRows = autresFormationsData.map((formation: any) => {
+      const name = formation.name || formation.nom || formation.title || 'N/A';
+      const type = formation.type || formation.formationType || 'N/A';
+      const date = formation.date || formation.startDate || formation.formationDate || 'N/A';
+      const status = formation.status || formation.formationStatus || 'N/A';
+      const priority = formation.priority || formation.priorite || 'N/A';
+      
+      return `
+        <tr style="page-break-inside: avoid; break-inside: avoid;">
+          <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${type}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${date}</td>
+          <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${status}</td>
+          <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${priority}</td>
+        </tr>
+      `;
+    }).join('');
+    
+    return tableRows;
   }
 
   private buildFormationsIndicators(formationsData: any[]): string {
-    if (!formationsData || formationsData.length === 0) return '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune formation enregistrée</p>';
+    if (!formationsData || formationsData.length === 0) return '';
     
-    return `
-      <div class="table-container" style="page-break-inside: avoid; break-inside: avoid;">
-        <table class="data-table" style="page-break-inside: avoid; break-inside: avoid;">
-          <thead>
-            <tr>
-              <th style="width: 35%; page-break-inside: avoid; break-inside: avoid;">Formation</th>
-              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Type</th>
-              <th style="width: 20%; page-break-inside: avoid; break-inside: avoid;">Date</th>
-              <th style="width: 25%; page-break-inside: avoid; break-inside: avoid;">Statut</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${formationsData.map((formation: any) => {
-              const name = formation.name || formation.nom || formation.title || 'N/A';
-              const type = formation.type || formation.formationType || 'N/A';
-              const date = formation.date || formation.startDate || formation.formationDate || 'N/A';
-              const status = formation.status || formation.formationStatus || 'N/A';
-              
-              return `
-                <tr style="page-break-inside: avoid; break-inside: avoid;">
-                  <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
-                  <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${type}</td>
-                  <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${date}</td>
-                  <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${status}</td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
+    // GÃ©nÃ©rer seulement les lignes du tableau, pas l'en-tÃªte (dÃ©jÃ  prÃ©sent dans le template)
+    const tableRows = formationsData.map((formation: any) => {
+      const name = formation.name || formation.nom || formation.title || 'N/A';
+      const type = formation.type || formation.formationType || 'N/A';
+      const date = formation.date || formation.startDate || formation.formationDate || 'N/A';
+      const status = formation.status || formation.formationStatus || 'N/A';
+      
+      return `
+        <tr style="page-break-inside: avoid; break-inside: avoid;">
+          <td style="font-weight: 500; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${name}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${type}</td>
+          <td style="text-align: center; padding: 8px 6px; page-break-inside: avoid; break-inside: avoid;">${date}</td>
+          <td style="text-align: center; padding: 8px 6px; font-weight: bold; color: #39B54A; page-break-inside: avoid; break-inside: avoid;">${status}</td>
+        </tr>
+      `;
+    }).join('');
+    
+    return tableRows;
   }
 
   private buildCareerQuestionsReponses(careerData: any): string {
@@ -2300,7 +2705,7 @@ export class PdfFicheService {
   }
 
   /**
-   * Valide que la génération PDF s'est bien déroulée
+   * Valide que la gÃ©nÃ©ration PDF s'est bien dÃ©roulÃ©e
    */
   private validatePdfGeneration(pdf: jsPDF, templateName: string): boolean {
     try {
@@ -2311,14 +2716,14 @@ export class PdfFicheService {
         return false;
       }
       
-      // Vérifier que le PDF n'est pas vide
+      // VÃ©rifier que le PDF n'est pas vide
       const pdfString = pdf.output('datauristring');
       if (!pdfString || pdfString.length < 1000) { // Taille minimale pour un PDF valide
-        console.error(`Template ${templateName}: PDF généré trop petit (${pdfString?.length || 0} caractères)`);
+        console.error(`Template ${templateName}: PDF gÃ©nÃ©rÃ© trop petit (${pdfString?.length || 0} caractÃ¨res)`);
         return false;
       }
       
-      console.log(`Template ${templateName}: PDF validé avec succès (${pageCount} pages)`);
+      console.log(`Template ${templateName}: PDF validÃ© avec succÃ¨s (${pageCount} pages)`);
       return true;
     } catch (error) {
       console.error(`Erreur lors de la validation du PDF pour ${templateName}:`, error);
@@ -2327,10 +2732,10 @@ export class PdfFicheService {
   }
 
   /**
-   * Génère un rapport détaillé des erreurs de génération
+   * GÃ©nÃ¨re un rapport dÃ©taillÃ© des erreurs de gÃ©nÃ©ration
    */
   private generateErrorReport(templateErrors: Array<{name: string, error: any}>): string {
-    let report = 'Rapport d\'erreurs de génération PDF:\n\n';
+    let report = 'Rapport d\'erreurs de gÃ©nÃ©ration PDF:\n\n';
     
     templateErrors.forEach(({name, error}, index) => {
       report += `${index + 1}. Template: ${name}\n`;
@@ -2344,5 +2749,73 @@ export class PdfFicheService {
     
     return report;
   }
+
+  /**
+   * MÃ©thode de fallback en dernier recours utilisant html2canvas
+   */
+  private async generateFallbackPdfWithHtml2Canvas(html: string, evaluation: any, agentInfo?: any): Promise<void> {
+    console.log('GÃ©nÃ©ration du PDF de fallback avec html2canvas...');
+    
+    // CrÃ©er le conteneur
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.left = '-9999px';
+    container.style.top = '-9999px';
+    container.style.width = '210mm';
+    container.style.height = 'auto';
+    container.style.opacity = '0';
+    container.style.pointerEvents = 'none';
+    container.style.zIndex = '-1';
+    container.innerHTML = html;
+    document.body.appendChild(container);
+    
+    try {
+      // Forcer padding: 0 pendant la capture pour éviter la réduction de largeur
+      const root = container.querySelector('.document-container') || container;
+      const prevPadding = (root as HTMLElement).style.padding;
+      const prevMargin = (root as HTMLElement).style.margin;
+      (root as HTMLElement).style.padding = '0';
+      (root as HTMLElement).style.margin = '0';
+
+      // GÃ©nÃ©rer le PDF avec html2canvas
+      const canvas = await html2canvas(container, { 
+        scale: 2,
+        width: 794,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff'
+      });
+
+      // Restaurer les styles originaux
+      (root as HTMLElement).style.padding = prevPadding;
+      (root as HTMLElement).style.margin = prevMargin;
+      
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      // Dessiner bord à bord pour maximiser l'espace (padding déjà supprimé pendant la capture)
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      
+      // Nom du fichier
+      const nom = evaluation.agent?.lastName || evaluation.agent?.last_name || agentInfo?.lastName || '';
+      const matricule = evaluation.agent?.employeeId || evaluation.agent?.matricule || agentInfo?.matricule || '';
+      const date = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
+      const fileName = `EIA_Fallback_Html2Canvas_${nom}_${matricule}_${date}.pdf`;
+      
+      pdf.save(fileName);
+      console.log('PDF de fallback html2canvas gÃ©nÃ©rÃ©:', fileName);
+      
+    } catch (error) {
+      console.error('Erreur lors de la gÃ©nÃ©ration du PDF de fallback avec html2canvas:', error);
+      throw new Error('Impossible de gÃ©nÃ©rer le PDF de fallback');
+    } finally {
+      // Nettoyer le DOM
+      if (document.body.contains(container)) {
+        document.body.removeChild(container);
+      }
+    }
+  }
+
 
 } 

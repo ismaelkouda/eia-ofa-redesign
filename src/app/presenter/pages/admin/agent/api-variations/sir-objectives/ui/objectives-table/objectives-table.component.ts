@@ -351,7 +351,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     };
     if (this.pdfObjectives.length > 0) {
       try {
-        await this.pdfFicheService.generatePdf(agent, this.pdfObjectives);
+        // await this.pdfFicheService.generatePdf(agent, this.pdfObjectives);
       } catch (error) {
         console.error('Erreur lors de la génération du PDF:', error);
       }

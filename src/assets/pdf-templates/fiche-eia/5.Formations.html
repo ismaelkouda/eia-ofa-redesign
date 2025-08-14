@@ -7,7 +7,7 @@
   <style>
     @page {
       size: A4;
-      margin: 20mm;
+      margin: 5mm;
     }
     
     * {
@@ -30,7 +30,7 @@
       max-width: none;
       margin: 0;
       background: white;
-      padding: 15px;
+      padding: 5px;
       min-height: auto;
       box-sizing: border-box;
     }
@@ -80,7 +80,7 @@
     
     .info-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
       background: #f8f9fa;
       padding: 10px;
@@ -96,7 +96,7 @@
     
     .info-label {
       font-weight: bold;
-      color: #555;
+      color: #000000;
       min-width: 95px;
       margin-right: 8px;
       font-size: 9pt;
@@ -310,7 +310,7 @@
     <div class="header">
       <img src="assets/images/logo/logo_sir.gif" class="header-logo" alt="Logo SIR" />
       <div class="header-content">
-        <h1 class="header-title">Plan de Formation</h1>
+        <h1 class="header-title">Formations</h1>
         <p class="header-subtitle">Formations planifiées et réalisées</p>
       </div>
     </div>
@@ -330,53 +330,54 @@
           <span class="info-label">Matricule :</span>
           <span class="info-value">{{agent_matricule}}</span>
         </div>
-        <div class="info-row">
-          <span class="info-label">Structure :</span>
-          <span class="info-value">{{agent_structure}}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Poste :</span>
-          <span class="info-value">{{agent_poste}}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Catégorie :</span>
-          <span class="info-value">{{agent_categorie}}</span>
-        </div>
       </div>
     </div>
 
-    <!-- Section Formations -->
+    <!-- Section Compétences à Combler -->
     <div class="section">
-      <div class="section-title">Formations Planifiées</div>
+      <div class="section-title">Compétences à Combler</div>
       <div class="table-container">
         <table class="data-table">
           <thead>
             <tr>
-              <th class="formation-col">Formation</th>
-              <th class="type-col">Type</th>
-              <th class="date-col">Date</th>
-              <th class="status-col">Statut</th>
-              <th class="priority-col">Priorité</th>
+              <th style="width: 15%;">Code</th>
+              <th style="width: 40%;">Compétence</th>
+              <th style="width: 15%;">Niveau Requis</th>
+              <th style="width: 15%;">Niveau Actuel</th>
+              <th style="width: 15%;">Statut</th>
             </tr>
           </thead>
           <tbody>
-            {{formations_indicators}}
+            {{competences_a_combler_indicators}}
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- Résultat -->
-    <div class="result-section" style="page-break-before: always;">
-      <div class="result-title">Synthèse des Formations</div>
-      <div class="result-content">
-        <p><strong>Nombre total de formations :</strong> {{formations_count}}</p>
-        <p><strong>Formations réalisées :</strong> {{formations_realisees}}</p>
-        <p><strong>Formations en cours :</strong> {{formations_en_cours}}</p>
-        <p><strong>Formations planifiées :</strong> {{formations_planifiees}}</p>
-        <p><strong>Budget estimé :</strong> {{formations_budget}}</p>
+    <!-- Section Autres Formations -->
+    <div class="section">
+      <div class="section-title">Autre demandes de formations</div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 30%;">Formation</th>
+              <th style="width: 20%;">Type</th>
+              <th style="width: 15%;">Date</th>
+              <th style="width: 15%;">Statut</th>
+              <th style="width: 20%;">Priorité</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{autres_formations_indicators}}
+          </tbody>
+        </table>
       </div>
     </div>
+
+
+
+
 
     <!-- Pied de page -->
     <div class="footer">

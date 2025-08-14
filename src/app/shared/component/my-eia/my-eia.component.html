@@ -27,7 +27,6 @@
           </div>
           <div class="header-actions">
             <button 
-              [hidden]="true"
               class="action-button export-complete-button" 
               [disabled]="isExportingPdf"
               (click)="exportCompleteEiaPdf()"
@@ -173,7 +172,7 @@
             </span>
           } @else {
             <strong>{{ evaluation?.agent?.lastName || 'N/A' }} {{ evaluation?.agent?.firstName || 'N/A' }}</strong>
-            | <strong>{{ evaluation?.agent?.position || 'N/A' }}</strong> | Matricule : <strong>{{ evaluation?.agent?.employeeId || 'N/A' }}</strong>
+            | <strong class="text-uppercase">{{ evaluation?.agent?.position || 'N/A' }}</strong> | Matricule : <strong>{{ evaluation?.agent?.employeeId || 'N/A' }}</strong>
           }
         </div>
       </div>
