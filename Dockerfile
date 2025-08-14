@@ -1,36 +1,29 @@
-FROM node:18 AS base
+# ---- Stage 1: Build Frontend ----
+FROM node:18-slim AS build
+
 WORKDIR /app
-COPY package.json .
-#COPY package.json pnpm-lock.yaml ./
-#RUN pnpm install --frozen-lockfile
 
-FROM base AS dependencies
-RUN npm install -g pnpm
-RUN pnpm install
-RUN pnpm install --frozen-lockfile
-
-# ---- Build ----
-FROM dependencies AS build
-
-ARG ENV=test  # ← Valeur par défaut
+COPY package.json pnpm-lock.yaml ./
+RUN npm install -g pnpm \
+    && pnpm install --frozen-lockfile
 
 COPY . .
-RUN pnpm run build:${ENV}
-RUN ls /app/dist/HrValue/browser
+ARG ENV=test
+RUN pnpm run build:${ENV} \
+    && ls -l /app/dist/HrValue/browser
+
+RUN echo ":80 {\n    root * /usr/share/caddy\n    try_files {path} /index.html\n    file_server\n}" > /Caddyfile
+
+# ---- Stage 2: Serve with Caddy ----
+FROM caddy:2-alpine
+
+# Copy SPA build output to Caddy's public directory
+COPY --from=build /app/dist/HrValue/browser /usr/share/caddy
+COPY --from=build /Caddyfile /etc/caddy/Caddyfile
+
+# Minimal Caddyfile for SPA fallback to index.html
 
 
-FROM php:8.2-apache
+EXPOSE 80
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
 
-# Installez les extensions PHP nécessaires pour PostgreSQL et LDAP
-RUN apt-get update && \
-    a2enmod rewrite && \
-    a2enmod ssl
-
-#COPY --from=build dist /var/www/html
-#RUN npm run test--from=build 
-COPY --from=build /app/dist/HrValue/browser /var/www/html
-RUN chmod -R 755 /var/www/html
-
-# Exposez le port Apache
-EXPOSE 80 
-CMD ["apache2-foreground"]
