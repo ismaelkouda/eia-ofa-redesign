@@ -1374,14 +1374,14 @@ export class PdfFicheService {
 
           // Sections Savoir-faire avec fallback sur sheets
           savoir_faire_sections: (savoirFaire?.sections || savoirFaire?.sheets || [])
-            .map((s: any) => this.buildSectionHTML(s)).join(''),
+            .map((s: any) => this.buildSectionHTMLWithScore(s, 'savoir_faire')).join(''),
           savoir_faire_score_total: this.calculateSavoirFaireScores(evaluation).total,
           savoir_faire_score_max: this.calculateSavoirFaireScores(evaluation).max,
           savoir_faire_appreciation: this.calculateSavoirFaireScores(evaluation).appreciation,
 
           // Sections Savoir-Ãªtre avec fallback sur sheets
           savoir_etre_sections: (savoirEtre?.sections || savoirEtre?.sheets || [])
-            .map((s: any) => this.buildSectionHTML(s)).join(''),
+            .map((s: any) => this.buildSectionHTMLWithScore(s, 'savoir_etre')).join(''),
           savoir_etre_score_total: this.calculateSavoirEtreScores(evaluation).total,
           savoir_etre_score_max: this.calculateSavoirEtreScores(evaluation).max,
           savoir_etre_appreciation: this.calculateSavoirEtreScores(evaluation).appreciation,
@@ -1972,12 +1972,42 @@ export class PdfFicheService {
     
     const results: Array<{title: string, total: number, max: number, appreciation: string, indicatorCount: number}> = [];
     
+    // Liste des rubriques à exclure
+    const excludedRubriques = [
+      'compétences requises',
+      'competences requises',
+      'formations',
+      'carrière',
+      'carriere',
+      'synthèse globale',
+      'synthese globale',
+      'synthèse',
+      'synthese'
+    ];
+    
+    // Fonction pour normaliser le titre
+    const normalizeTitle = (title: string): string => {
+      return title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    };
+    
     // Essayer d'abord avec categories
     if (evaluation?.categories && evaluation.categories.length > 0) {
       console.log('Calcul depuis categories:', evaluation.categories.length);
       
       evaluation.categories.forEach((category: any, index: number) => {
         const categoryTitle = category.title || category.name || `Rubrique ${index + 1}`;
+        const normalizedTitle = normalizeTitle(categoryTitle);
+        
+        // Vérifier si la rubrique doit être exclue
+        const shouldExclude = excludedRubriques.some(excluded => 
+          normalizedTitle.includes(excluded)
+        );
+        
+        if (shouldExclude) {
+          console.log(`Rubrique "${categoryTitle}" exclue (dans la liste d'exclusion)`);
+          return;
+        }
+        
         let totalScore = 0;
         let indicatorCount = 0;
         let evaluatedCount = 0;
@@ -2018,6 +2048,18 @@ export class PdfFicheService {
       
       evaluation.workbooks.forEach((workbook: any, index: number) => {
         const workbookTitle = workbook.title || workbook.name || `Rubrique ${index + 1}`;
+        const normalizedTitle = normalizeTitle(workbookTitle);
+        
+        // Vérifier si la rubrique doit être exclue
+        const shouldExclude = excludedRubriques.some(excluded => 
+          normalizedTitle.includes(excluded)
+        );
+        
+        if (shouldExclude) {
+          console.log(`Rubrique "${workbookTitle}" exclue (dans la liste d'exclusion)`);
+          return;
+        }
+        
         let totalScore = 0;
         let indicatorCount = 0;
         let evaluatedCount = 0;
@@ -2066,9 +2108,6 @@ export class PdfFicheService {
         <div class="rubrique-title">${rubrique.title}</div>
         <div class="rubrique-score">
           Score : ${rubrique.total} / ${rubrique.max} - ${rubrique.appreciation}
-        </div>
-        <div class="rubrique-indicators">
-          ${rubrique.indicatorCount} indicateurs évalués
         </div>
       </div>
     `).join('');
@@ -2875,6 +2914,158 @@ export class PdfFicheService {
     return html;
   }
 
+  private buildSectionHTMLWithScore(section: any, categoryType: string): string {
+    if (!section || !section.indicators) {
+      console.log('buildSectionHTMLWithScore - Section ou indicateurs manquants:', section);
+      return '';
+    }
+
+    console.log('buildSectionHTMLWithScore - section:', section);
+    console.log('buildSectionHTMLWithScore - categoryType:', categoryType);
+
+    // Récupérer le titre de la section
+    const sectionTitle = section.title || section.name || 'Section';
+    
+    // Calculer le score de cette section
+    let sectionScore = 0;
+    let sectionMaxScore = 0;
+    let evaluatedCount = 0;
+    
+    if (section.indicators) {
+      section.indicators.forEach((indicator: any) => {
+        sectionMaxScore += 150; // Chaque indicateur vaut 150 points max
+        if (indicator.selectedScore !== null && indicator.selectedScore !== undefined && indicator.selectedScore !== '') {
+          const score = parseFloat(indicator.selectedScore) || 0;
+          sectionScore += score;
+          evaluatedCount++;
+        }
+      });
+    }
+    
+    const sectionAppreciation = evaluatedCount > 0 ? this.getScoreAppreciation(sectionScore / evaluatedCount) : 'Non évalué';
+    
+    let html = `<div class="section">
+      <div class="section-title">
+        ${sectionTitle}
+        <div class="section-score">Score : ${sectionScore} / ${sectionMaxScore} - ${sectionAppreciation}</div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="criteria-col">Critères</th>
+              <th class="expected-col">Niveau attendu</th>
+              <th class="score-col">Score</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+    section.indicators.forEach((indicator: any, indicatorIndex: number) => {
+      console.log(`\n--- Indicateur ${indicatorIndex} ---`);
+      console.log('Indicateur complet:', indicator);
+      console.log('Selected Score:', indicator.selectedScore);
+      console.log('Levels:', indicator.indicatorLevels);
+      
+      // Vérifier que l'indicateur a des niveaux
+      if (!indicator.indicatorLevels || indicator.indicatorLevels.length === 0) {
+        console.log('Indicateur sans niveaux, passage au suivant');
+        return;
+      }
+
+      // Utiliser les bonnes propriétés selon la structure des données
+      const indicatorTitle = indicator.title || indicator.label || indicator.name || `Indicateur ${indicatorIndex + 1}`;
+      const rowCount = indicator.indicatorLevels.length;
+
+      console.log(`🚀 ROWSPAN APPLIQUÉ: ${indicatorTitle} avec rowspan="${rowCount}"`);
+
+      // Première ligne avec rowspan sur la colonne Critères
+      const firstLevel = indicator.indicatorLevels[0];
+      console.log(`Comparaison score - Selected: "${indicator.selectedScore}" (type: ${typeof indicator.selectedScore}), First Level: "${firstLevel.score}" (type: ${typeof firstLevel.score})`);
+      
+      // Normaliser les scores pour la comparaison (enlever les .00 si nécessaire)
+      const normalizedSelected = String(indicator.selectedScore).replace(/\.00$/, '');
+      const normalizedFirstLevel = String(firstLevel.score).replace(/\.00$/, '');
+      
+      console.log(`Scores normalisés - Selected: "${normalizedSelected}", First Level: "${normalizedFirstLevel}"`);
+      
+      const isFirstSelected = indicator.selectedScore !== null && 
+                            indicator.selectedScore !== undefined && 
+                            normalizedFirstLevel === normalizedSelected;
+      
+      console.log(`Première ligne sélectionnée: ${isFirstSelected}`);
+      
+      const firstLevelDescription = firstLevel.description || firstLevel.label || firstLevel.title || firstLevel.text || `Niveau ${firstLevel.score}`;
+      const firstLevelScore = firstLevel.score || 0;
+      const firstScoreAppreciation = this.getScoreAppreciation(firstLevelScore);
+      
+      const firstRowClass = isFirstSelected ? 'selected-row' : '';
+      const firstScoreStyle = isFirstSelected ? 'color: #4caf50; font-weight: bold;' : 'color: #000000;';
+      
+      html += `
+        <tr class="${firstRowClass}">
+          <td class="criteria-col" rowspan="${rowCount}">${indicatorTitle}</td>
+          <td class="expected-col">${firstLevelDescription}</td>
+          <td class="score-col" style="${firstScoreStyle}">${firstScoreAppreciation}</td>
+        </tr>`;
+      
+      console.log(`HTML première ligne généré avec classe: "${firstRowClass}"`);
+      console.log(`HTML première ligne complet:`, html.split('\n').slice(-1)[0]);
+
+      // Lignes suivantes (sans la colonne Critères car elle est fusionnée)
+      for (let i = 1; i < indicator.indicatorLevels.length; i++) {
+        const level = indicator.indicatorLevels[i];
+        console.log(`Comparaison score ligne ${i} - Selected: "${indicator.selectedScore}", Level: "${level.score}"`);
+        
+        // Normaliser les scores pour la comparaison
+        const normalizedLevel = String(level.score).replace(/\.00$/, '');
+        
+        console.log(`Score normalisé ligne ${i}: "${normalizedLevel}"`);
+        
+        const isSelected = indicator.selectedScore !== null && 
+                          indicator.selectedScore !== undefined && 
+                          normalizedLevel === normalizedSelected;
+        
+        console.log(`Ligne ${i} sélectionnée: ${isSelected}`);
+        
+        const rowClass = isSelected ? 'selected-row' : '';
+        const scoreStyle = isSelected ? 'color: #4caf50; font-weight: bold;' : 'color: #000000;';
+        
+        const levelDescription = level.description || level.label || level.title || level.text || `Niveau ${level.score}`;
+        const levelScore = level.score || 0;
+        const scoreAppreciation = this.getScoreAppreciation(levelScore);
+        
+        console.log(`- Level ${i}:`, level);
+        console.log(`- Description:`, levelDescription);
+        console.log(`- Score:`, levelScore);
+        console.log(`- Is Selected:`, isSelected);
+        
+        html += `
+          <tr class="${rowClass}">
+            <td class="expected-col">${levelDescription}</td>
+            <td class="score-col" style="${scoreStyle}">${scoreAppreciation}</td>
+          </tr>`;
+        
+        console.log(`HTML ligne ${i} généré avec classe: "${rowClass}"`);
+        console.log(`HTML ligne ${i} complet:`, html.split('\n').slice(-1)[0]);
+      }
+    });
+
+    html += `
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+    console.log('🚀 HTML FINAL GÉNÉRÉ AVEC ROWSPAN ET SCORE:', html);
+    console.log('🚀 Classes CSS appliquées dans le HTML:', html.includes('selected-row') ? 'OUI' : 'NON');
+    
+    // Compter le nombre de lignes avec selected-row
+    const selectedRowCount = (html.match(/selected-row/g) || []).length;
+    console.log(`🚀 Nombre de lignes avec selected-row: ${selectedRowCount}`);
+    
+    return html;
+  }
+
   private buildCompetencesIndicators(competencesData: any[]): string {
     if (!competencesData || competencesData.length === 0) return '<p style="text-align: center; color: #666; font-style: italic; padding: 20px;">Aucune compétence évaluée</p>';
     
@@ -2913,7 +3104,8 @@ export class PdfFicheService {
       const skillTitle = competence.skillTitle || competence.title || 'N/A';
       const requiredLevel = competence.requiredLevel || 'N/A';
       const actualLevel = competence.actualLevel || 'N/A';
-      const status = competence.status || 'N/A';
+      const rawStatus = competence.status || 'N/A';
+      const status = this.translateFormationStatus(rawStatus);
       
       return `
         <tr style="page-break-inside: avoid; break-inside: avoid;">
@@ -2939,7 +3131,8 @@ export class PdfFicheService {
       const name = formation.name || formation.nom || formation.title || 'N/A';
       const type = formation.type || formation.formationType || 'N/A';
       const date = formation.date || formation.startDate || formation.formationDate || 'N/A';
-      const status = formation.status || formation.formationStatus || 'N/A';
+      const rawStatus = formation.status || formation.formationStatus || 'N/A';
+      const status = this.translateFormationStatus(rawStatus);
       const priority = formation.priority || formation.priorite || 'N/A';
       
       return `
@@ -2956,6 +3149,34 @@ export class PdfFicheService {
     return tableRows;
   }
 
+  private translateFormationStatus(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'not-initialized': 'Non initialisé',
+      'initialized': 'Initialisé',
+      'in-progress': 'En cours',
+      'completed': 'Terminé',
+      'cancelled': 'Annulé',
+      'pending': 'En attente',
+      'approved': 'Approuvé',
+      'rejected': 'Rejeté',
+      'draft': 'Brouillon',
+      'submitted': 'Soumis',
+      'validated': 'Validé',
+      'closed': 'Clôturé',
+      'active': 'Actif',
+      'inactive': 'Inactif',
+      'scheduled': 'Programmé',
+      'ongoing': 'En cours',
+      'finished': 'Terminé',
+      'suspended': 'Suspendu',
+      'rescheduled': 'Reprogrammé',
+      'postponed': 'Reporté'
+    };
+    
+    const normalizedStatus = status.toLowerCase().trim();
+    return statusMap[normalizedStatus] || status;
+  }
+
   private buildFormationsIndicators(formationsData: any[]): string {
     if (!formationsData || formationsData.length === 0) return '';
     
@@ -2964,7 +3185,8 @@ export class PdfFicheService {
       const name = formation.name || formation.nom || formation.title || 'N/A';
       const type = formation.type || formation.formationType || 'N/A';
       const date = formation.date || formation.startDate || formation.formationDate || 'N/A';
-      const status = formation.status || formation.formationStatus || 'N/A';
+      const rawStatus = formation.status || formation.formationStatus || 'N/A';
+      const status = this.translateFormationStatus(rawStatus);
       
       // Vérifier si la formation est prioritaire
       const isPriority = formation.priority === 'Haute' || formation.priority === 'High' || 

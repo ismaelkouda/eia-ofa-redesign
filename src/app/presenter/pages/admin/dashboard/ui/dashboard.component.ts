@@ -5,7 +5,6 @@ import { Subscription, interval } from 'rxjs';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Application, ApplicationService } from '../data-access/services/dashboard.service';
-import { CAMPAIGN_STATUS } from '@core/constants/environment-config';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { DatabookComponent } from '../features/databook/databook.component';
@@ -14,9 +13,6 @@ import { StorageService } from '@core/services/storage.service';
 import { SignOutUseCase } from '@application/use-cases/auth';
 import { AUTH_REPOSITORY } from '@domain/services/auth.token';
 import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
-import { DIGITAL_SPACE_REPOSITORY } from '@core/tokens/digital-space-repository.token';
-import { DigitalSpaceRepositoryImpl } from '@data/repositories/digital-space.repository.impl';
-import { GetDigitalSpaceUseCase } from '@application/use-cases/dashboard/get-digital-space.usecase';
 import { RouteReuseStrategy } from '@angular/router';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../../../../../../environments/environment';
@@ -152,6 +148,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
     this.applicationsByCategory = {};
     this.notifications = [];
+
+    console.info(this.userProfile);
   }
 
   async loadUserInfo(): Promise<void> {
@@ -181,8 +179,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: (data) => {
         this.digitalSpaceData = data;
         
-        // Maintenant charger les applications
-        this.applicationsSubscription = this.applicationService.getApplicationsByCategory(this.userProfile).subscribe(
+        // Maintenant charger toutes les applications visibles selon l'API
+        this.applicationsSubscription = this.applicationService.getAllVisibleApplications().subscribe(
           (appsByCategory) => {
             this.applicationsByCategory = appsByCategory;
             this.isLoading = false;
@@ -199,7 +197,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       error: (error) => {
         console.error('Erreur lors du chargement des données digital space:', error);
         // En cas d'erreur, essayer de charger les applications quand même
-        this.applicationsSubscription = this.applicationService.getApplicationsByCategory(this.userProfile).subscribe(
+        this.applicationsSubscription = this.applicationService.getAllVisibleApplications().subscribe(
           (appsByCategory) => {
             this.applicationsByCategory = appsByCategory;
             this.isLoading = false;
@@ -272,8 +270,27 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   getDefaultPathForModule(moduleId: string): string {
-    // À adapter selon la logique de mapping moduleId -> route
+    // D'abord, essayer de trouver le module dans les données de l'API
+    if (this.digitalSpaceData?.modules) {
+      // Parcourir toutes les catégories pour trouver le module
+      for (const category of Object.values(this.digitalSpaceData.modules) as any[]) {
+        if (category.items && Array.isArray(category.items)) {
+          const module = category.items.find((item: any) => item.id === moduleId);
+          if (module && module.routes && module.routes.length > 0) {
+            // Retourner la première route active ou la première route disponible
+            const activeRoute = module.routes.find((route: any) => route.active === true);
+            if (activeRoute) {
+              return activeRoute.path;
+            }
+            return module.routes[0].path;
+          }
+        }
+      }
+    }
+    
+    // Si pas de route trouvée dans l'API, utiliser le mapping par défaut
     switch (moduleId) {
+      // Modules Exercice en cours
       case 'api-declinaison':
         return '/api-variations/employee/me';
       case 'eia-mi-parcours':
@@ -284,6 +301,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return '/halfway-campaign/api/employee/me';
       case 'api-eval-annuelle':
         return '/final-campaign/api/employee/me';
+      
+      // Modules Historiques
       case 'mon-databook':
         return '/databook/my-information';
       case 'mes-eia':
@@ -294,6 +313,45 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return '/databook/my-courses';
       case 'mes-feedback':
         return '/databook/my-feedback';
+      
+      // Modules Administration (VCH)
+      case 'agents':
+        return '/initialization/agents';
+      case 'agents-entities':
+        return '/initialization/agents-entities';
+      case 'structures':
+        return '/initialization/structures';
+      case 'job-skills':
+        return '/initialization/job-skills';
+      case 'agent-objectives':
+        return '/initialization/agent-objectives';
+      case 'exercises':
+        return '/initialization/exercises';
+      case 'evaluation-tracking':
+        return '/initialization/evaluation-tracking';
+      case 'hierarchy-assignment':
+        return '/initialization/hierarchy-assignment';
+      case 'transferred-agents':
+        return '/initialization/transferred-agents';
+      case 'interview-planner':
+        return '/initialization/interview-planner';
+      case 'reporting-campaign-execution':
+        return '/reporting/campaign-execution';
+      case 'reporting-objectives-declination':
+        return '/reporting/objectives-declination';
+      case 'reporting-contributive':
+        return '/reporting/contributive';
+      case 'reporting-execution':
+        return '/reporting/execution';
+      case 'reporting-reminders':
+        return '/reporting/reminders';
+      case 'extractions':
+        return '/extractions';
+      case 'campaign-parametrage':
+        return '/campaign/parametrage';
+      case 'profiles-authorizations':
+        return '/settings-security/profiles-authorizations';
+      
       default:
         return '/';
     }

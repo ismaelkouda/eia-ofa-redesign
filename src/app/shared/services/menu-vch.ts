@@ -11,86 +11,86 @@ export const MENUVCH: Menu[] = [
     active: true,
   },
   {
-    headTitle1: "GESTION DES CAMPAGNES",
+    headTitle1: "MODULES ADMINISTRATIFS",
   },
   {
     id: 2,
     level: 1,
-    title: "Initialisation",
-    icon: "widget",
+    title: "Référentiel Agents / Capital Humain",
+    icon: "users",
     type: "sub",
     active: false,
     children: [
-      { path: '/initialization/exercises', title: 'Exercices', type: 'link' },
-      { path: '/initialization/job-skills', title: 'Compétences emplois', type: 'link' },
-      { path: '/initialization/agent-objectives', title: 'Objectifs agents', type: 'link' },
-      { path: '/initialization/agents', title: 'Agents', type: 'link' },
-      { path: '/initialization/structures', title: 'Structures', type: 'link' },
-      { path: '/initialization/evaluation-tracking', title: 'Suivi évaluation', type: 'link' },
-      { path: '/initialization/hierarchy-assignment', title: 'Affectation hiérarchie', type: 'link' },
-      { path: '/initialization/transferred-agents', title: 'Agents mutés', type: 'link' },
-      { path: '/initialization/interview-planner', title: 'Planifier entretien', type: 'link' }
+      { path: '/agents', title: 'Agents', type: 'link' },
+      { path: '/agents-entities', title: 'Lien Agents–Entités', type: 'link' }
     ]
   },
   {
     id: 3,
     level: 1,
     title: "Reporting",
-    icon: "charts",
+    icon: "bar-chart-2",
     type: "sub",
     active: false,
     children: [
-      { path: '/reporting/triennial-analysis', title: 'Analyse triennale', type: 'link' },
-      { path: '/reporting/evaluation-tracking-tb', title: 'TB suivi évaluation', type: 'link' },
-      { path: '/reporting/evaluation-result-tb', title: 'TB résultat évaluation', type: 'link' },
-      { path: '/reporting/exceptional-agents', title: 'Agents Exceptionnels', type: 'link' },
-      { path: '/reporting/eia-analysis', title: 'Analyse EIA', type: 'link' },
-      { path: '/reporting/execution-rate', title: 'Taux execution', type: 'link' },
-      { path: '/reporting/execution-deadline', title: 'Delai execution', type: 'link' },
-      { path: '/reporting/structure-performance', title: 'Performances structures', type: 'link' },
-      { path: '/reporting/agent-performance', title: 'Performances agents', type: 'link' },
-      { path: '/reporting/agent-skills', title: 'Compétences agents', type: 'link' },
-      { path: '/reporting/top-flop', title: 'Top 10/Flop 10', type: 'link' },
-      { path: '/reporting/formations', title: 'Formations', type: 'link' }
+      { path: '/reporting/campaign-execution', title: 'Suivi exécution par rapport aux campagnes', type: 'link' },
+      { path: '/reporting/objectives-declination', title: 'Niveau de déclinaison des objectifs', type: 'link' },
+      { path: '/reporting/contributive', title: 'Reporting Contributif (EIA/API)', type: 'link' },
+      { path: '/reporting/execution', title: 'Reporting Exécution', type: 'link' },
+      { path: '/reporting/reminders', title: 'Suivi de relances', type: 'link' },
+      { path: '/extractions', title: 'Extraction', type: 'link' }
     ]
   },
   {
     id: 4,
     level: 1,
-    title: "Extractions",
-    icon: "to-do",
+    title: "Référentiel Campagne",
+    icon: "calendar",
     type: "sub",
     active: false,
     children: [
-      { path: '/extractions/competences', title: 'Compétences', type: 'link' },
-      { path: '/extractions/formations', title: 'Formations', type: 'link' },
-      { path: '/extractions/analyses', title: 'Analyses', type: 'link' }
+      { path: '/campaign/parametrage', title: 'Paramétrage', type: 'link' }
     ]
   },
   {
     id: 5,
     level: 1,
-    title: "Synthèse EIA",
-    icon: "file",
+    title: "Postes & Compétences",
+    icon: "briefcase",
     type: "sub",
     active: false,
     children: [
-      { path: '/synthesis-eia/objective', title: 'Objectif EIA', type: 'link' },
-      { path: '/synthesis-eia/know-being', title: 'Savoir être', type: 'link' },
-      { path: '/synthesis-eia/know-doing', title: 'Savoir faire', type: 'link' },
-      { path: '/synthesis-eia/global-appreciation', title: 'Appréciation globale', type: 'link' },
-      { path: '/synthesis-eia/realization', title: 'Réalisation', type: 'link' }
+      { path: '/positions/create', title: 'Création de postes', type: 'link' },
+      { path: '/positions/skills-assignment', title: 'Affecter compétences aux postes', type: 'link' },
+      { path: '/skills/create', title: 'Création de compétences', type: 'link' },
+      { path: '/positions/entity-assignment', title: 'Affecter postes aux entités', type: 'link' }
     ]
   },
   {
     id: 6,
     level: 1,
-    title: "Historique",
-    icon: "calendar",
+    title: "Entités Organisationnelles",
+    icon: "sitemap",
     type: "sub",
     active: false,
     children: [
-      { path: '/history/agents', title: 'Agents', type: 'link' }
+      { path: '/entities/list', title: 'Liste', type: 'link' },
+      { path: '/entities/hierarchy', title: 'Liens hiérarchiques', type: 'link' },
+      { path: '/entities/position-links', title: 'Liens postes–unités', type: 'link' },
+      { path: '/entities/org-chart', title: 'Organigramme', type: 'link' }
+    ]
+  },
+  {
+    id: 7,
+    level: 1,
+    title: "Paramètres & Sécurité",
+    icon: "settings",
+    type: "sub",
+    active: false,
+    children: [
+      { path: '/security/users', title: 'Utilisateurs', type: 'link' },
+      { path: '/security/profiles', title: 'Profils & Habilitations', type: 'link' },
+      { path: '/security/access-log', title: 'Journal des accès', type: 'link' }
     ]
   }
 ];

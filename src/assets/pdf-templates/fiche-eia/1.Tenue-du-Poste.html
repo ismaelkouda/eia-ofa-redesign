@@ -160,6 +160,21 @@
       border-radius: 4px 4px 0 0;
       text-transform: uppercase;
       letter-spacing: 0.3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .section-score {
+      font-size: 8pt;
+      font-weight: normal;
+      text-transform: none;
+      letter-spacing: normal;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 6px;
+      border-radius: 3px;
+      margin-left: 10px;
+      flex-shrink: 0;
     }
     
 
@@ -530,14 +545,6 @@
       
       <!-- Sections Savoir-faire -->
       {{savoir_faire_sections}}
-      
-      <!-- Résultat Savoir-faire -->
-      <div class="category-result">
-        <div class="category-result-title">Résultat Savoir-faire</div>
-        <div class="category-result-content">
-          Score : {{savoir_faire_score_total}} / {{savoir_faire_score_max}} - {{savoir_faire_appreciation}}
-        </div>
-      </div>
     </div>
 
     <!-- Catégorie Savoir-être -->
@@ -546,14 +553,6 @@
       
       <!-- Sections Savoir-être -->
       {{savoir_etre_sections}}
-      
-      <!-- Résultat Savoir-être -->
-      <div class="category-result">
-        <div class="category-result-title">Résultat Savoir-être</div>
-        <div class="category-result-content">
-          Score : {{savoir_etre_score_total}} / {{savoir_etre_score_max}} - {{savoir_etre_appreciation}}
-        </div>
-      </div>
     </div>
 
     <!-- Résultats par rubrique -->

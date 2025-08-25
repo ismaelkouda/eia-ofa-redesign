@@ -71,23 +71,32 @@ export class ApplicationService {
     const allModules: Application[] = [];
     
     // Extraire les modules de chaque catégorie
-    Object.values(data.modules).forEach((category: any) => {
-      if (category.items && Array.isArray(category.items)) {
-        category.items.forEach((module: DigitalSpaceModule) => {
-          allModules.push({
-            id: module.id,
-            name: module.name,
-            icon: module.icon,
-            description: module.description,
-            category: module.category,
-            profiles: module.profiles,
-            visible: module.visible,
-            active: module.active,
-            campaign_status: module.campaign_status
+    if (data.modules) {
+      Object.values(data.modules).forEach((category: any) => {
+        if (category.items && Array.isArray(category.items)) {
+          category.items.forEach((module: any) => {
+            // Créer l'application avec toutes les propriétés de l'API
+            const application: Application = {
+              id: module.id,
+              name: module.name,
+              icon: module.icon,
+              description: module.description,
+              category: module.category,
+              profiles: module.profiles || [],
+              visible: module.visible !== false,
+              active: module.active !== false,
+              campaign_status: module.campaign_status || 'active',
+              // Stocker les routes pour une utilisation future
+              settings: {
+                routes: module.routes || []
+              }
+            };
+            
+            allModules.push(application);
           });
-        });
-      }
-    });
+        }
+      });
+    }
     
     return allModules;
   }
@@ -137,6 +146,47 @@ export class ApplicationService {
         profiles: ['agent'],
         visible: true,
         active: true
+      },
+      // Applications par défaut pour la catégorie Administration (VCH)
+      {
+        id: 'agents',
+        name: 'Gestion des Agents',
+        icon: 'assets/icons/users.svg',
+        description: 'Gérer les agents et leurs informations',
+        category: 'Administration',
+        profiles: ['vch'],
+        visible: true,
+        active: true
+      },
+      {
+        id: 'structures',
+        name: 'Structures Organisationnelles',
+        icon: 'assets/icons/sitemap.svg',
+        description: 'Gérer les structures et hiérarchies',
+        category: 'Administration',
+        profiles: ['vch'],
+        visible: true,
+        active: true
+      },
+      {
+        id: 'reporting',
+        name: 'Reporting',
+        icon: 'assets/icons/bar-chart-2.svg',
+        description: 'Accéder aux rapports et statistiques',
+        category: 'Administration',
+        profiles: ['vch'],
+        visible: true,
+        active: true
+      },
+      {
+        id: 'campaign-parametrage',
+        name: 'Paramétrage Campagnes',
+        icon: 'assets/icons/settings.svg',
+        description: 'Configurer les campagnes d\'évaluation',
+        category: 'Administration',
+        profiles: ['vch'],
+        visible: true,
+        active: true
       }
     ];
     console.log('ApplicationService: Applications par défaut initialisées:', this.applications.length);
@@ -169,22 +219,147 @@ export class ApplicationService {
 
   // Récupérer les applications groupées par catégorie
   getApplicationsByCategory(profile: UserProfile): Observable<{[key: string]: Application[]}> {
-    const filteredApps = this.applications.filter(app => 
-      app.profiles.includes(profile) && (app.visible !== false)
-    );
+    // S'assurer que les données sont chargées avant de filtrer
+    if (this.applications.length === 0) {
+      this.loadDigitalSpaceData();
+    }
     
-    const groupedApps = filteredApps.reduce((acc, app) => {
-      let category = app.category || 'Autre';
-      // Mapper les catégories selon la structure de l'API
-      if (category === 'Exercice') category = 'Exercice en cours';
-      if (category === 'Historique') category = 'Historiques';
-      if (!acc[category]) {
-        acc[category] = [];
-      }
-      acc[category].push(app);
-      return acc;
-    }, {} as {[key: string]: Application[]});
-    return of(groupedApps);
+    // Retourner un observable qui attend que les données soient chargées
+    return new Observable(observer => {
+      const checkData = () => {
+        if (this.applications.length > 0 || this.digitalSpaceData) {
+          // Filtrer les applications selon le profil et la visibilité
+          const filteredApps = this.applications.filter(app => 
+            app.profiles.includes(profile) && (app.visible !== false)
+          );
+          
+          // Grouper par catégorie
+          const groupedApps = filteredApps.reduce((acc, app) => {
+            let category = app.category || 'Autre';
+            // Mapper les catégories selon la structure de l'API
+            if (category === 'Exercice') category = 'Exercice en cours';
+            if (category === 'Historique') category = 'Historiques';
+            if (category === 'admin' || category === 'Admin') category = 'Administration';
+            
+            if (!acc[category]) {
+              acc[category] = [];
+            }
+            acc[category].push(app);
+            return acc;
+          }, {} as {[key: string]: Application[]});
+          
+          // Filtrer les catégories selon leur visibilité dans l'API uniquement
+          let finalGroupedApps: {[key: string]: Application[]} = {};
+          
+          if (this.digitalSpaceData?.modules) {
+            Object.keys(groupedApps).forEach(categoryKey => {
+              // Mapper la clé de catégorie vers la clé de l'API
+              let apiCategoryKey = categoryKey;
+              if (categoryKey === 'Exercice en cours') apiCategoryKey = 'exercice_en_cours';
+              if (categoryKey === 'Historiques') apiCategoryKey = 'historiques';
+              if (categoryKey === 'Administration') apiCategoryKey = 'administration';
+              
+              const apiCategory = this.digitalSpaceData.modules[apiCategoryKey];
+              
+              // Vérifier uniquement si la catégorie est visible dans l'API
+              const isVisibleInAPI = apiCategory && apiCategory.visible === true;
+              
+              console.log(`Catégorie ${categoryKey}:`, {
+                visibleInAPI: isVisibleInAPI,
+                apiCategoryKey: apiCategoryKey
+              });
+              
+              if (isVisibleInAPI) {
+                finalGroupedApps[categoryKey] = groupedApps[categoryKey];
+              }
+            });
+          } else {
+            // Si pas de données API, utiliser les applications par défaut
+            finalGroupedApps = groupedApps;
+          }
+          
+          console.log('Applications finales groupées:', finalGroupedApps);
+          observer.next(finalGroupedApps);
+          observer.complete();
+        } else {
+          // Attendre un peu plus longtemps avant de réessayer
+          setTimeout(checkData, 200);
+        }
+      };
+      checkData();
+    });
+  }
+
+  // Récupérer toutes les applications visibles selon l'API (sans filtrage par profil)
+  getAllVisibleApplications(): Observable<{[key: string]: Application[]}> {
+    // S'assurer que les données sont chargées avant de filtrer
+    if (this.applications.length === 0) {
+      this.loadDigitalSpaceData();
+    }
+    
+    // Retourner un observable qui attend que les données soient chargées
+    return new Observable(observer => {
+      const checkData = () => {
+        if (this.applications.length > 0 || this.digitalSpaceData) {
+          // Récupérer toutes les applications visibles
+          const allVisibleApps = this.applications.filter(app => app.visible !== false);
+          
+          // Grouper par catégorie
+          const groupedApps = allVisibleApps.reduce((acc, app) => {
+            let category = app.category || 'Autre';
+            // Mapper les catégories selon la structure de l'API
+            if (category === 'Exercice') category = 'Exercice en cours';
+            if (category === 'Historique') category = 'Historiques';
+            if (category === 'admin' || category === 'Admin') category = 'Administration';
+            
+            if (!acc[category]) {
+              acc[category] = [];
+            }
+            acc[category].push(app);
+            return acc;
+          }, {} as {[key: string]: Application[]});
+          
+          // Filtrer les catégories selon leur visibilité dans l'API uniquement
+          let finalGroupedApps: {[key: string]: Application[]} = {};
+          
+          if (this.digitalSpaceData?.modules) {
+            Object.keys(groupedApps).forEach(categoryKey => {
+              // Mapper la clé de catégorie vers la clé de l'API
+              let apiCategoryKey = categoryKey;
+              if (categoryKey === 'Exercice en cours') apiCategoryKey = 'exercice_en_cours';
+              if (categoryKey === 'Historiques') apiCategoryKey = 'historiques';
+              if (categoryKey === 'Administration') apiCategoryKey = 'administration';
+              
+              const apiCategory = this.digitalSpaceData.modules[apiCategoryKey];
+              
+              // Vérifier uniquement si la catégorie est visible dans l'API
+              const isVisibleInAPI = apiCategory && apiCategory.visible === true;
+              
+              console.log(`Catégorie ${categoryKey}:`, {
+                visibleInAPI: isVisibleInAPI,
+                apiCategoryKey: apiCategoryKey,
+                itemsCount: groupedApps[categoryKey]?.length || 0
+              });
+              
+              if (isVisibleInAPI) {
+                finalGroupedApps[categoryKey] = groupedApps[categoryKey];
+              }
+            });
+          } else {
+            // Si pas de données API, utiliser les applications par défaut
+            finalGroupedApps = groupedApps;
+          }
+          
+          console.log('Applications finales groupées:', finalGroupedApps);
+          observer.next(finalGroupedApps);
+          observer.complete();
+        } else {
+          // Attendre un peu plus longtemps avant de réessayer
+          setTimeout(checkData, 200);
+        }
+      };
+      checkData();
+    });
   }
 
   /**
