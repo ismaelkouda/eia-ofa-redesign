@@ -2,6 +2,64 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.170](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.151...test.0.0.170) (2025-08-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* PDF generation now uses jsPDF().html() instead of html2canvas
+
+- Migrate from html2canvas to jsPDF().html() for better HTML/CSS support
+- Fix rowspan rendering issues in tables by using native HTML rendering
+- Implement proper page breaks with CSS page-break properties
+- Eliminate blank pages and content cut-off problems
+- Add comprehensive error handling and validation for PDF generation
+- Enhance progress tracking with detailed step-by-step feedback
+- Optimize HTML templates for better PDF rendering performance
+- Add PDF_IMPROVEMENTS.md documentation
+- Improve table layouts and styling consistency
+- Support proper CSS inheritance and media queries in PDF output
+
+Technical improvements:
+- Add validatePdfGeneration() for PDF quality checks
+- Implement generateErrorReport() for detailed error reporting
+- Add optimizeHtmlForPdf() for HTML preprocessing
+- Enhance CSS with page-break-inside: avoid for critical elements
+- Improve table column widths and rowspan styling
+- Add comprehensive inline styles for consistent rendering
+
+Files affected:
+- pdf-fiche.service.ts: Core PDF generation logic refactored
+- HTML templates: Enhanced styling and structure
+- my-eia.component: Updated PDF generation calls
+- PDF_IMPROVEMENTS.md: New documentation file
+
+This resolves long-standing issues with PDF export quality and reliability.
+
+### Features
+
+* Add Cloud Environment Configuration ([426e9cc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/426e9cce3d1ed541d8497482c75ebf8c51756344))
+* Add rubric results display in EIA PDF ([bd19049](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bd19049bcb221a09ac23c42081ad89bb41611c01))
+* Enhance training system and adapt user information context ([e65ef0f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e65ef0f16c8db4ca4b28e98526f97b56807779a3))
+* Enhance training system and adapt user information context ([a45b516](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a45b516e4a478b24f369714236ea2a7153230835))
+* Fix training history component and dropdown issues ([494574a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/494574a0f97b7d3a861ddae29dffdc3e72a44ae4))
+* Implement comprehensive EIA PDF export with progress tracking and improved templates ([8fb8555](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8fb8555420d5dc8a2fa815953e09d1fe28507f83))
+* implement typeSheet integration for training request modal ([5a45aa7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5a45aa78ca7bc82854d32278cca2cc7535dbb676))
+* implement user information display in Databook view ([190c0e7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/190c0e730879232733c1008b467bd2c7f7688bf6))
+* Improve menu management and module navigation ([4382a6b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4382a6bf15fbc0b670f858f47f27ccd140e66dc0))
+* integrate collaborator dashboard API and add campaign display ([a5437cc](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a5437cc378608277f5e09f345f08ac754f86caaf))
+* integrate collaborator dashboard API endpoint ([8546349](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8546349a9f8839213d42081a88d7caeda07dfbeb))
+* integrate skills API for training request modal ([28c7ffa](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/28c7ffac6ffa2cbbafe66d332d67189698c557ea))
+* optimize PDF width and layout for maximum content utilization ([924fdd2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/924fdd258900df3e961e5ec93c12f9865e50d449))
+* Refactor PDF generation from html2canvas to jsPDF.html() for improved EIA fiche export ([48bdb3d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/48bdb3ddf6e670025031bfdb9000728d90ec04a1))
+* remove mobile device restriction and enable access on all screen sizes ([f6ecd1d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f6ecd1df6a0f3f9b417022a8b0c4942673180c6c))
+* simplify dashboard administration cards display logic - Remove complex environment detection and profile filtering - Display cards based only on API visible property - Fix opacity issues for disabled/inactive cards - Maintain 3 cards per row layout with responsive design - Keep disabled/inactive classes for proper visual states ([44595d0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/44595d0a1a0e92c0ef58c63be6879ef235d91397))
+
+
+### Bug Fixes
+
+* resolve header dropdown visibility issue and improve module loading ([dbd0c80](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/dbd0c805d2754a1e4c8e3c0b3a3c67a38285f65b))
+
 ### [0.0.169](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/cloud.0.0.167...cloud.0.0.169) (2025-08-26)
 
 
