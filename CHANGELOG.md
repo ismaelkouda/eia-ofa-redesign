@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.171](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.168...dev.0.0.171) (2025-08-26)
+
+
+### Features
+
+* restructure agent-repository module with centralized routing ([ab6fa9b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/ab6fa9bb559d7fe39519a321c869e2329bebb374))
+
 ### [0.0.170](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.151...test.0.0.170) (2025-08-26)
 
 
