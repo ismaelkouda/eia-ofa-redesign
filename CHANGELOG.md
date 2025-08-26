@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.169](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/cloud.0.0.167...cloud.0.0.169) (2025-08-26)
+
+
+### Features
+
+* Add rubric results display in EIA PDF ([bd19049](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bd19049bcb221a09ac23c42081ad89bb41611c01))
+* Improve menu management and module navigation ([4382a6b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4382a6bf15fbc0b670f858f47f27ccd140e66dc0))
+* simplify dashboard administration cards display logic - Remove complex environment detection and profile filtering - Display cards based only on API visible property - Fix opacity issues for disabled/inactive cards - Maintain 3 cards per row layout with responsive design - Keep disabled/inactive classes for proper visual states ([44595d0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/44595d0a1a0e92c0ef58c63be6879ef235d91397))
+
 ### [0.0.168](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.166...dev.0.0.168) (2025-08-26)
 
 
