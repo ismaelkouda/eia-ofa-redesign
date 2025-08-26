@@ -333,9 +333,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
       
       // Modules Administration (VCH)
       case 'agents':
-        return '/initialization/agents';
+        return '/agent-repository/agents';
       case 'agents-entities':
-        return '/initialization/agents-entities';
+        return '/agent-repository/agents-entities';
       case 'structures':
         return '/initialization/structures';
       case 'job-skills':

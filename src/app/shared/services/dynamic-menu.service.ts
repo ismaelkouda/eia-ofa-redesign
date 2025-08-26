@@ -34,8 +34,8 @@ export class DynamicMenuService {
     { moduleId: 'mes-api', menuTitle: 'Mes API', defaultPath: '/history/api' },
     
     // Modules VCH - Applications par défaut (fallback)
-    { moduleId: 'agents', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agents' },
-    { moduleId: 'agents-entities', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agents-entities' },
+    { moduleId: 'agents', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agent-repository/agents' },
+    { moduleId: 'agents-entities', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agent-repository/agents-entities' },
     { moduleId: 'structures', menuTitle: 'Entités Organisationnelles', defaultPath: '/entities/list' },
     { moduleId: 'reporting', menuTitle: 'Reporting', defaultPath: '/reporting/campaign-execution' },
     { moduleId: 'campaign-parametrage', menuTitle: 'Référentiel Campagne', defaultPath: '/campaign/parametrage' },

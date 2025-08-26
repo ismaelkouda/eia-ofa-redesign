@@ -144,22 +144,13 @@ export const dashData: Routes = [
       import('@presenter/pages/admin-pvch/synthesis-eia/synthesis-eia-routing').then((r) => r.pages),
   },
   {
-    path: 'agents',
+    path: 'agent-repository',
     data: {
-      title: 'Agents - HrValue centralise la gestion des agents et du capital humain',
-      breadcrumb: 'Agents',
+      title: 'Référentiel Agents - HrValue centralise la gestion des agents et du capital humain',
+      breadcrumb: 'Référentiel Agents',
     },
     loadChildren: () =>
-      import('../../presenter/pages/admin-pvch/agents/agents-routing').then((r) => r.pages),
-  },
-  {
-    path: 'agents-entities',
-    data: {
-      title: 'Lien Agents–Entités - HrValue centralise les liens entre agents et entités',
-      breadcrumb: 'Lien Agents–Entités',
-    },
-    loadChildren: () =>
-      import('../../presenter/pages/admin-pvch/agents-entities/agents-entities-routing').then((r) => r.pages),
+      import('../../presenter/pages/admin-pvch/agent-repository/agent-repository-routing').then((r) => r.pages),
   },
   {
     path: 'campaign',

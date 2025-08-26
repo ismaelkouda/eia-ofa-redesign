@@ -631,8 +631,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/history/api': 'fas fa-history',
       
       // Modules Administration VCH
-      '/agents': 'fas fa-users',
-      '/agents-entities': 'fas fa-link',
+      '/agent-repository/agents': 'fas fa-users',
+      '/agent-repository/agents-entities': 'fas fa-link',
       '/structures': 'fas fa-sitemap',
       '/reporting': 'fas fa-chart-bar',
       '/campaign-parametrage': 'fas fa-cog',

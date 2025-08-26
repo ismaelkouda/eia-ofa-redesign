@@ -278,9 +278,9 @@ export class HeaderComponent {
       
       // Modules Administration VCH - Référentiel Agents / Capital Humain
       case 'agents':
-        return '/agents';
+        return '/agent-repository/agents';
       case 'agents-entities':
-        return '/agents-entities';
+        return '/agent-repository/agents-entities';
       
       // Modules Administration VCH - Reporting
       case 'reporting-campaign-execution':
@@ -434,8 +434,8 @@ export class HeaderComponent {
       '/history/api': 'mes-api',
       
       // Routes Administration VCH - Référentiel Agents / Capital Humain
-      '/agents': 'agents',
-      '/agents-entities': 'agents-entities',
+      '/agent-repository/agents': 'agents',
+      '/agent-repository/agents-entities': 'agents-entities',
       
       // Routes Administration VCH - Reporting
       '/reporting/campaign-execution': 'reporting-campaign-execution',
