@@ -2,56 +2,48 @@ import { Routes } from '@angular/router';
 
 export const pages: Routes = [
   {
-    path: 'execution-rate',
-    loadComponent: () => import('./execution-rate/execution-rate.component').then(m => m.ExecutionRateComponent)
+    path: 'campaign-execution',
+    data: {
+      title: 'Suivi exécution par rapport aux campagnes - HrValue centralise le suivi d\'exécution',
+      breadcrumb: 'Suivi exécution par rapport aux campagnes',
+    },
+    loadChildren: () =>
+      import('./campaign-execution/campaign-execution-routing').then((r) => r.pages),
   },
   {
-    path: 'agent-performance',
-    loadComponent: () => import('./agent-performance/agent-performance.component').then(m => m.AgentPerformanceComponent)
+    path: 'objectives-declination',
+    data: {
+      title: 'Niveau de déclinaison des objectifs - HrValue centralise la déclinaison des objectifs',
+      breadcrumb: 'Niveau de déclinaison des objectifs',
+    },
+    loadChildren: () =>
+      import('./objectives-declination/objectives-declination-routing').then((r) => r.pages),
   },
   {
-    path: 'structure-performance',
-    loadComponent: () => import('./structure-performance/structure-performance.component').then(m => m.StructurePerformanceComponent)
+    path: 'contributive',
+    data: {
+      title: 'Reporting Contributif (EIA/API) - HrValue centralise le reporting contributif',
+      breadcrumb: 'Reporting Contributif (EIA/API)',
+    },
+    loadChildren: () =>
+      import('./contributive/contributive-routing').then((r) => r.pages),
   },
   {
-    path: 'execution-deadline',
-    loadComponent: () => import('./execution-deadline/execution-deadline.component').then(m => m.ExecutionDeadlineComponent)
+    path: 'execution',
+    data: {
+      title: 'Reporting Exécution - HrValue centralise le reporting d\'exécution',
+      breadcrumb: 'Reporting Exécution',
+    },
+    loadChildren: () =>
+      import('./execution/execution-routing').then((r) => r.pages),
   },
   {
-    path: 'eia-analysis',
-    loadComponent: () => import('./eia-analysis/eia-analysis.component').then(m => m.EiaAnalysisComponent)
+    path: 'reminders',
+    data: {
+      title: 'Suivi de relances - HrValue centralise le suivi des relances',
+      breadcrumb: 'Suivi de relances',
+    },
+    loadChildren: () =>
+      import('./reminders/reminders-routing').then((r) => r.pages),
   },
-  {
-    path: 'exceptional-agents',
-    loadComponent: () => import('./exceptional-agents/exceptional-agents.component').then(m => m.ExceptionalAgentsComponent)
-  },
-  {
-    path: 'evaluation-result-tb',
-    loadComponent: () => import('./evaluation-result-tb/evaluation-result-tb.component').then(m => m.EvaluationResultTbComponent)
-  },
-  {
-    path: 'evaluation-tracking-tb',
-    loadComponent: () => import('./evaluation-tracking-tb/evaluation-tracking-tb.component').then(m => m.EvaluationTrackingTbComponent)
-  },
-  {
-    path: 'triennial-analysis',
-    loadComponent: () => import('./triennial-analysis/triennial-analysis.component').then(m => m.TriennialAnalysisComponent)
-  },
-  {
-    path: 'agent-skills',
-    loadComponent: () => import('./agent-skills/agent-skills.component').then(m => m.AgentSkillsComponent)
-  },
-  {
-    path: 'top-flop',
-    loadComponent: () => import('./top-flop/top-flop.component').then(m => m.TopFlopComponent)
-  },
-  {
-    path: 'formations',
-    loadComponent: () => import('./formations/formations.component').then(m => m.FormationsComponent)
-  },
-  {
-    path: '',
-    redirectTo: 'execution-rate',
-    pathMatch: 'full'
-  }
 ]; 

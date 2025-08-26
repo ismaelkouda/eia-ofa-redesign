@@ -51,6 +51,15 @@ export class ApplicationService {
       next: (response: DigitalSpaceResponse) => {
         clearTimeout(timeout);
         this.digitalSpaceData = response.data;
+        
+        // Stocker les données dans le localStorage pour la sidebar
+        try {
+          localStorage.setItem('digital-space-data', JSON.stringify(response.data));
+          console.log('ApplicationService: Données digital space stockées dans localStorage');
+        } catch (error) {
+          console.warn('ApplicationService: Erreur lors du stockage dans localStorage:', error);
+        }
+        
         // Convertir les modules de l'API en format Application
         this.applications = this.extractModulesFromResponse(response.data);
         console.log('ApplicationService: Modules chargés avec succès:', this.applications.length);

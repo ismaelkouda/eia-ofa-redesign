@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Menu } from './navmenu.service';
 import { MENUAGENT } from './menu-agent';
+import { MENUVCH } from './menu-vch';
+import { StorageService } from '@core/services/storage.service';
 
 export interface ModuleMapping {
   moduleId: string;
@@ -15,9 +17,13 @@ export interface ModuleMapping {
 export class DynamicMenuService {
   private currentModuleMenu = new BehaviorSubject<Menu[]>([]);
   public currentModuleMenu$ = this.currentModuleMenu.asObservable();
+  
+  // Écouter les changements dans le localStorage
+  private storageListener: any;
 
   // Mapping entre les IDs des modules du dashboard et les titres du menu
   private moduleMappings: ModuleMapping[] = [
+    // Modules Agent
     { moduleId: 'api-declinaison', menuTitle: 'Déclinaison API', defaultPath: '/api-variations/sir-objectives' },
     { moduleId: 'eia-mi-parcours', menuTitle: 'EIA Mi-Parcours', defaultPath: '/halfway-campaign/eia/auto-evaluation' },
     { moduleId: 'eia-annuelle', menuTitle: 'Evaluation EIA', defaultPath: '/final-campaign/eia/auto-evaluation' },
@@ -25,10 +31,103 @@ export class DynamicMenuService {
     { moduleId: 'api-eval-annuelle', menuTitle: 'Evaluation API', defaultPath: '/final-campaign/api/auto-evaluation' },
     { moduleId: 'mon-databook', menuTitle: 'Mon Databook', defaultPath: '/databook/my-information' },
     { moduleId: 'mes-eia', menuTitle: 'Mes EIA', defaultPath: '/history/eia' },
-    { moduleId: 'mes-api', menuTitle: 'Mes API', defaultPath: '/history/api' }
+    { moduleId: 'mes-api', menuTitle: 'Mes API', defaultPath: '/history/api' },
+    
+    // Modules VCH - Applications par défaut (fallback)
+    { moduleId: 'agents', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agents' },
+    { moduleId: 'agents-entities', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agents-entities' },
+    { moduleId: 'structures', menuTitle: 'Entités Organisationnelles', defaultPath: '/entities/list' },
+    { moduleId: 'reporting', menuTitle: 'Reporting', defaultPath: '/reporting/campaign-execution' },
+    { moduleId: 'campaign-parametrage', menuTitle: 'Référentiel Campagne', defaultPath: '/campaign/parametrage' },
+    { moduleId: 'job-skills', menuTitle: 'Postes & Compétences', defaultPath: '/positions/create' },
+    { moduleId: 'agent-objectives', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agents' },
+    { moduleId: 'exercises', menuTitle: 'Référentiel Campagne', defaultPath: '/campaign/exercises' },
+    { moduleId: 'evaluation-tracking', menuTitle: 'Reporting', defaultPath: '/reporting/campaign-execution' },
+    { moduleId: 'hierarchy-assignment', menuTitle: 'Entités Organisationnelles', defaultPath: '/entities/hierarchy' },
+    { moduleId: 'transferred-agents', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agents' },
+    { moduleId: 'interview-planner', menuTitle: 'Référentiel Campagne', defaultPath: '/campaign/parametrage' },
+    
+    // Modules VCH - API réels
+    { moduleId: 'referentiel-agents-capital-humain', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agents' },
+    { moduleId: 'referentiel-campagne', menuTitle: 'Référentiel Campagne', defaultPath: '/campaign/parametrage' },
+    { moduleId: 'postes-competences', menuTitle: 'Postes & Compétences', defaultPath: '/positions/create' },
+    { moduleId: 'entites-organisationnelles', menuTitle: 'Entités Organisationnelles', defaultPath: '/entities/list' },
+    { moduleId: 'parametres-securite', menuTitle: 'Paramètres & Sécurité', defaultPath: '/security/users' },
+    
+    // Modules de reporting individuels
+    { moduleId: 'reporting-campaign-execution', menuTitle: 'Reporting', defaultPath: '/reporting/campaign-execution' },
+    { moduleId: 'reporting-objectives-declination', menuTitle: 'Reporting', defaultPath: '/reporting/objectives-declination' },
+    { moduleId: 'reporting-contributive', menuTitle: 'Reporting', defaultPath: '/reporting/contributive' },
+    { moduleId: 'reporting-execution', menuTitle: 'Reporting', defaultPath: '/reporting/execution' },
+    { moduleId: 'reporting-reminders', menuTitle: 'Reporting', defaultPath: '/reporting/reminders' },
+    { moduleId: 'extractions', menuTitle: 'Reporting', defaultPath: '/extractions' },
+    { moduleId: 'profiles-authorizations', menuTitle: 'Paramètres & Sécurité', defaultPath: '/security/profiles' }
   ];
 
-  constructor() {}
+  constructor(private storage: StorageService) {
+    // Écouter les changements dans le localStorage
+    this.setupStorageListener();
+  }
+
+  /**
+   * Obtient le profil utilisateur depuis le localStorage
+   */
+  private async getUserProfile(): Promise<'agent' | 'vch'> {
+    try {
+      const user = await this.storage.getData('user');
+      console.info('DynamicMenuService: User from IDB:', user);
+  
+      if (!user) {
+        console.info('DynamicMenuService: Pas de données utilisateur.');
+        this.refreshMenuIfUserAvailable?.();
+        return 'agent';
+      }
+  
+      // user est déjà l'objet (pas besoin de JSON.parse)
+      const toBool = (v: any) =>
+        v === true || v === 1 || v === '1' || (typeof v === 'string' && v.toLowerCase() === 'true');
+  
+      const isAdmin =
+        toBool(user?.isAdmin) ||
+        toBool(user?.is_admin) ||
+        (typeof user?.profile === 'string' && /admin/i.test(user.profile));
+  
+      console.info('DynamicMenuService: isAdmin =', isAdmin, ' (raw:', user?.isAdmin, ')');
+      return isAdmin ? 'vch' : 'agent';
+    } catch (error) {
+      console.warn('DynamicMenuService: Erreur getUserProfile:', error);
+      return 'agent';
+    }
+  }
+  
+
+  /**
+   * Rafraîchit le menu si l'utilisateur est maintenant disponible
+   */
+  private refreshMenuIfUserAvailable(): void {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      console.info('DynamicMenuService: Utilisateur maintenant disponible, rafraîchissement du menu');
+      const user = JSON.parse(userData);
+      const newProfile = user?.isAdmin === true ? 'vch' : 'agent';
+      
+      // Mettre à jour le menu avec le bon profil
+      if (newProfile === 'vch') {
+        this.currentModuleMenu.next(MENUVCH);
+      } else {
+        this.currentModuleMenu.next(MENUAGENT);
+      }
+    }
+  }
+
+  /**
+   * Obtient le menu approprié selon le profil utilisateur
+   */
+  private async getMenuForProfile(): Promise<Menu[]> {
+    const userProfile = await this.getUserProfile();
+    console.info(userProfile)
+    return userProfile === 'vch' ? MENUVCH : MENUAGENT;
+  }
 
   /**
    * Obtient le chemin par défaut pour un module donné
@@ -41,7 +140,7 @@ export class DynamicMenuService {
   /**
    * Filtre le menu pour n'afficher que les éléments du module spécifié
    */
-  setCurrentModuleMenu(moduleId: string): void {
+  async setCurrentModuleMenu(moduleId: string): Promise<void> {
     console.log('DynamicMenuService: setCurrentModuleMenu appelé avec moduleId:', moduleId);
     
     const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
@@ -49,13 +148,18 @@ export class DynamicMenuService {
     
     if (!mapping) {
       console.warn('DynamicMenuService: Aucun mapping trouvé pour moduleId:', moduleId);
-      // Si aucun mapping trouvé, afficher le menu complet
-      this.currentModuleMenu.next(MENUAGENT);
+      // Si aucun mapping trouvé, afficher le menu complet selon le profil
+      const menuForProfile = await this.getMenuForProfile();
+      this.currentModuleMenu.next(menuForProfile);
       return;
     }
 
+    // Obtenir le menu approprié selon le profil utilisateur
+    const menuForProfile = await this.getMenuForProfile();
+    console.log('DynamicMenuService: Menu utilisé:', menuForProfile === MENUVCH ? 'MENUVCH' : 'MENUAGENT');
+
     // Filtrer le menu pour ne garder que le module correspondant
-    const filteredMenu = MENUAGENT.filter(item => {
+    const filteredMenu = menuForProfile.filter(item => {
       // Ne pas garder les titres de section s'il n'y a pas de contenu
       if (item.headTitle1) {
         return false;
@@ -80,8 +184,9 @@ export class DynamicMenuService {
   /**
    * Réinitialise le menu pour afficher tous les modules
    */
-  resetToFullMenu(): void {
-    this.currentModuleMenu.next(MENUAGENT);
+  async resetToFullMenu(): Promise<void> {
+    const menuForProfile = await this.getMenuForProfile();
+    this.currentModuleMenu.next(menuForProfile);
   }
 
   /**
@@ -188,35 +293,137 @@ export class DynamicMenuService {
   /**
    * Vérifie si un module a des sous-menus
    */
-  hasSubMenus(moduleId: string): boolean {
+  async hasSubMenus(moduleId: string): Promise<boolean> {
     const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
     if (!mapping) return false;
 
-    const menuItem = MENUAGENT.find(item => item.title === mapping.menuTitle);
+    const menuForProfile = await this.getMenuForProfile();
+    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
     return !!(menuItem && menuItem.children && menuItem.children.length > 0);
   }
 
   /**
    * Obtient les sous-menus d'un module
    */
-  getSubMenus(moduleId: string): Menu[] {
+  async getSubMenus(moduleId: string): Promise<Menu[]> {
     const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
     if (!mapping) return [];
 
-    const menuItem = MENUAGENT.find(item => item.title === mapping.menuTitle);
+    const menuForProfile = await this.getMenuForProfile();
+    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
     return menuItem && menuItem.children ? menuItem.children : [];
   }
 
   /**
    * Retourne le path du premier sous-menu du module, ou null si aucun sous-menu
    */
-  getFirstSubMenuPath(moduleId: string): string | null {
+  async getFirstSubMenuPath(moduleId: string): Promise<string | null> {
     const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
     if (!mapping) return null;
-    const menuItem = MENUAGENT.find(item => item.title === mapping.menuTitle);
+    const menuForProfile = await this.getMenuForProfile();
+    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
     if (menuItem && menuItem.children && menuItem.children.length > 0) {
       return menuItem.children[0].path ?? null;
     }
     return null;
+  }
+
+  /**
+   * Récupère les routes depuis l'API pour un module donné
+   */
+  getRoutesFromAPI(moduleId: string): any[] | null {
+    try {
+      const digitalSpaceData = localStorage.getItem('digital-space-data');
+      if (!digitalSpaceData) {
+        console.log('DynamicMenuService: Pas de données digital space disponibles');
+        return null;
+      }
+
+      const data = JSON.parse(digitalSpaceData);
+      console.log('DynamicMenuService: Données digital space récupérées:', data);
+
+      // Chercher le module dans les catégories
+      if (data.Administration) {
+        const module = data.Administration.find((m: any) => m.id === moduleId);
+        if (module && module.settings && module.settings.routes) {
+          console.log('DynamicMenuService: Module trouvé dans l\'API:', module.name);
+          console.log('DynamicMenuService: Routes du module:', module.settings.routes);
+          return module.settings.routes;
+        }
+      }
+
+      // Chercher dans d'autres catégories si nécessaire
+      for (const category of Object.keys(data)) {
+        if (data[category] && Array.isArray(data[category])) {
+          const module = data[category].find((m: any) => m.id === moduleId);
+          if (module && module.settings && module.settings.routes) {
+            console.log('DynamicMenuService: Module trouvé dans la catégorie', category, ':', module.name);
+            console.log('DynamicMenuService: Routes du module:', module.settings.routes);
+            return module.settings.routes;
+          }
+        }
+      }
+
+      console.log('DynamicMenuService: Module non trouvé dans les données API');
+      return null;
+    } catch (error) {
+      console.warn('DynamicMenuService: Erreur lors de la récupération des routes API:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Obtient les sous-menus d'un module en priorisant l'API
+   */
+  async getSubMenusWithAPI(moduleId: string): Promise<any[]> {
+    // Essayer d'abord de récupérer les routes depuis l'API
+    const apiRoutes = this.getRoutesFromAPI(moduleId);
+    if (apiRoutes && apiRoutes.length > 0) {
+      console.log('DynamicMenuService: Routes trouvées dans l\'API:', apiRoutes);
+      return apiRoutes;
+    }
+
+    // Fallback: utiliser les menus statiques
+    console.log('DynamicMenuService: Pas de routes API, utilisation du fallback statique');
+    return await this.getSubMenus(moduleId);
+  }
+
+  /**
+   * Force la mise à jour du menu selon le profil utilisateur actuel
+   */
+  public async refreshMenuForCurrentUser(): Promise<void> {
+    console.info('DynamicMenuService: Rafraîchissement forcé du menu');
+    const userProfile = await this.getUserProfile();
+    const menuForProfile = userProfile === 'vch' ? MENUVCH : MENUAGENT;
+    this.currentModuleMenu.next(menuForProfile);
+  }
+
+  /**
+   * Configure l'écouteur pour les changements dans le localStorage
+   */
+  private setupStorageListener(): void {
+    // Écouter les changements dans le localStorage
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'user') {
+        console.info('DynamicMenuService: Changement détecté dans localStorage user');
+        this.refreshMenuForCurrentUser();
+      }
+    });
+
+    // Écouter aussi les changements locaux (même fenêtre)
+    const originalSetItem = localStorage.setItem;
+    localStorage.setItem = function(key, value) {
+      originalSetItem.call(this, key, value);
+      if (key === 'user') {
+        // Déclencher un événement personnalisé
+        window.dispatchEvent(new CustomEvent('localStorageUserChanged', { detail: value }));
+      }
+    };
+
+    // Écouter l'événement personnalisé
+    window.addEventListener('localStorageUserChanged', () => {
+      console.info('DynamicMenuService: Événement localStorageUserChanged détecté');
+      this.refreshMenuForCurrentUser();
+    });
   }
 } 

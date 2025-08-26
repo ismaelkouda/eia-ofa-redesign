@@ -10,16 +10,14 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Router, RouteReuseStrategy } from '@angular/router';
 import { ApplicationService, Application } from 'src/app/presenter/pages/admin/dashboard/data-access/services/dashboard.service';
 import { DynamicMenuService } from '../../services/dynamic-menu.service';
+import { StorageService } from '@core/services/storage.service';
 import { TooltipModule } from 'primeng/tooltip';
 import { CustomRouteReuseStrategy } from '../../utils/custom-route-reuse-strategy';
 import { ModuleChangeService } from '../../services/module-change.service';
 import { HostListener } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { GetDigitalSpaceUseCase } from '@application/use-cases/dashboard/get-digital-space.usecase';
 import { AUTH_REPOSITORY } from '@domain/services/auth.token';
 import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
-import { DIGITAL_SPACE_REPOSITORY } from '@core/tokens/digital-space-repository.token';
-import { DigitalSpaceRepositoryImpl } from '@data/repositories/digital-space.repository.impl';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../../../../environments/environment';
 
@@ -33,7 +31,8 @@ import { environment } from '../../../../environments/environment';
   providers: [
     { provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl },
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
-    HttpClient
+    HttpClient,
+    StorageService
   ]
 })
 export class HeaderComponent {
@@ -56,17 +55,24 @@ export class HeaderComponent {
     private applicationService: ApplicationService,
     private dynamicMenuService: DynamicMenuService,
     private routeReuseStrategy: RouteReuseStrategy,
-    private moduleChangeService: ModuleChangeService
+    private moduleChangeService: ModuleChangeService,
+    private storageService: StorageService
   ) {
     this.navmenu.item.subscribe((menuItems: Menu[]) =>
       this.item = menuItems
     );
     
+    // Écouter les changements de localStorage pour détecter les changements de profil
+    this.setupStorageListener();
+    
     // Charger les modules avec un timeout de sécurité
     this.loadModules();
   }
 
-  private loadModules(): void {
+  private async loadModules(): Promise<void> {
+    // Détecter le profil utilisateur avant de charger les modules
+    await this.detectUserProfile();
+    
     // Timeout plus court pour un affichage plus rapide
     const safetyTimeout = setTimeout(() => {
       if (this.isLoadingModules) {
@@ -246,6 +252,7 @@ export class HeaderComponent {
 
   getDefaultPathForModule(moduleId: string): string {
     switch (moduleId) {
+      // Modules Agent - Exercice en cours
       case 'api-declinaison':
         return '/api-variations/employee/me';
       case 'eia-mi-parcours':
@@ -256,6 +263,8 @@ export class HeaderComponent {
         return '/halfway-campaign/api/employee/me';
       case 'api-eval-annuelle':
         return '/final-campaign/api/employee/me';
+      
+      // Modules Agent - Historiques
       case 'mon-databook':
         return '/databook/my-information';
       case 'mes-eia':
@@ -266,14 +275,130 @@ export class HeaderComponent {
         return '/databook/my-courses';
       case 'mes-feedback':
         return '/databook/my-feedback';
+      
+      // Modules Administration VCH - Référentiel Agents / Capital Humain
+      case 'agents':
+        return '/agents';
+      case 'agents-entities':
+        return '/agents-entities';
+      
+      // Modules Administration VCH - Reporting
+      case 'reporting-campaign-execution':
+        return '/reporting/campaign-execution';
+      case 'reporting-objectives-declination':
+        return '/reporting/objectives-declination';
+      case 'reporting-contributive':
+        return '/reporting/contributive';
+      case 'reporting-execution':
+        return '/reporting/execution';
+      case 'reporting-reminders':
+        return '/reporting/reminders';
+      case 'extractions':
+        return '/extractions';
+      
+      // Modules Administration VCH - Référentiel Campagne
+      case 'exercises':
+        return '/campaign/exercises';
+      
+      // Modules Administration VCH - Postes & Compétences
+      case 'positions-create':
+        return '/positions/create';
+      case 'positions-skills-assignment':
+        return '/positions/skills-assignment';
+      case 'skills-create':
+        return '/skills/create';
+      case 'positions-entity-assignment':
+        return '/positions/entity-assignment';
+      
+      // Modules Administration VCH - Entités Organisationnelles
+      case 'entities-list':
+        return '/entities/list';
+      case 'entities-hierarchy':
+        return '/entities/hierarchy';
+      case 'entities-position-links':
+        return '/entities/position-links';
+      case 'entities-org-chart':
+        return '/entities/org-chart';
+      
+      // Modules Administration VCH - Paramètres & Sécurité
+      case 'security-users':
+        return '/security/users';
+      case 'profiles-authorizations':
+        return '/security/profiles';
+      case 'access-log':
+        return '/security/access-log';
+      
       default:
         return '/';
     }
   }
 
   /**
-   * Détecte le module à partir du chemin de l'URL
+   * Configure l'écoute des changements de localStorage
    */
+  private setupStorageListener(): void {
+    // Écouter les changements cross-tab
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'user') {
+        console.log('Header: Changement de profil détecté (cross-tab)');
+        this.refreshModulesForNewProfile();
+      }
+    });
+
+    // Écouter les changements same-window en surchargeant localStorage.setItem
+    const originalSetItem = localStorage.setItem;
+    localStorage.setItem = (key: string, value: string) => {
+      originalSetItem.call(localStorage, key, value);
+      if (key === 'user') {
+        console.log('Header: Changement de profil détecté (same-window)');
+        // Dispatch un événement personnalisé
+        window.dispatchEvent(new CustomEvent('localStorageUserChanged'));
+      }
+    };
+
+    // Écouter l'événement personnalisé
+    window.addEventListener('localStorageUserChanged', () => {
+      this.refreshModulesForNewProfile();
+    });
+  }
+
+  /**
+   * Rafraîchit les modules pour le nouveau profil
+   */
+  private async refreshModulesForNewProfile(): Promise<void> {
+    await this.detectUserProfile();
+    this.isLoadingModules = true;
+    await this.loadModules();
+  }
+
+
+  private async detectUserProfile(): Promise<void> {
+    try {
+      const user = await this.storageService.getData('user');
+      console.info('Header: User from IDB:', user);
+
+      if (!user) {
+        console.info('Header: Pas de données utilisateur.');
+        return;
+      }
+
+      const toBool = (v: any) =>
+        v === true || v === 1 || v === '1' || (typeof v === 'string' && v.toLowerCase() === 'true');
+
+      const isAdmin =
+        toBool(user?.isAdmin) ||
+        toBool(user?.is_admin) ||
+        (typeof user?.profile === 'string' && /admin/i.test(user.profile));
+
+      console.info('Header: isAdmin =', isAdmin, ' (raw:', user?.isAdmin, ')');
+      this.userProfile = isAdmin ? 'vch' : 'agent';
+      console.log('Header: Profil détecté:', this.userProfile);
+    } catch (error) {
+      console.warn('Header: Erreur lors de la détection du profil utilisateur:', error);
+    }
+  }
+
+
   private detectModuleFromPath(path: string): string | null {
     // Mapping des chemins vers les moduleIds
     const pathToModuleMap: { [path: string]: string } = {
@@ -304,9 +429,41 @@ export class HeaderComponent {
       '/api-variations/employee/all-my-collaborators': 'api-declinaison',
       '/databook/my-information': 'mon-databook',
       '/databook/my-career': 'mon-databook',
-      '/databook/my-courses': 'mon-databook',
+      '/databook/my-courses': 'mes-formations',
       '/history/eia': 'mes-eia',
-      '/history/api': 'mes-api'
+      '/history/api': 'mes-api',
+      
+      // Routes Administration VCH - Référentiel Agents / Capital Humain
+      '/agents': 'agents',
+      '/agents-entities': 'agents-entities',
+      
+      // Routes Administration VCH - Reporting
+      '/reporting/campaign-execution': 'reporting-campaign-execution',
+      '/reporting/objectives-declination': 'reporting-objectives-declination',
+      '/reporting/contributive': 'reporting-contributive',
+      '/reporting/execution': 'reporting-execution',
+      '/reporting/reminders': 'reporting-reminders',
+      '/extractions': 'extractions',
+      
+      // Routes Administration VCH - Référentiel Campagne
+      '/campaign/exercises': 'exercises',
+      
+      // Routes Administration VCH - Postes & Compétences
+      '/positions/create': 'positions-create',
+      '/positions/skills-assignment': 'positions-skills-assignment',
+      '/skills/create': 'skills-create',
+      '/positions/entity-assignment': 'positions-entity-assignment',
+      
+      // Routes Administration VCH - Entités Organisationnelles
+      '/entities/list': 'entities-list',
+      '/entities/hierarchy': 'entities-hierarchy',
+      '/entities/position-links': 'entities-position-links',
+      '/entities/org-chart': 'entities-org-chart',
+      
+      // Routes Administration VCH - Paramètres & Sécurité
+      '/security/users': 'security-users',
+      '/security/profiles': 'profiles-authorizations',
+      '/security/access-log': 'access-log'
     };
 
     // Chercher une correspondance exacte ou partielle

@@ -82,7 +82,8 @@ export class SignInComponent implements OnInit {
         if (token && user) {
           await this.storageService.storeData('token', token);
           await this.storageService.storeData('user', user);
-          this.router.navigate(['/dashboard']);
+          
+          window.location.href = '/dashboard';
         } else {
           this.notificationService.error("Réponse invalide de l'API.");
         }

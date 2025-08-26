@@ -143,4 +143,67 @@ export const dashData: Routes = [
     loadChildren: () =>
       import('@presenter/pages/admin-pvch/synthesis-eia/synthesis-eia-routing').then((r) => r.pages),
   },
+  {
+    path: 'agents',
+    data: {
+      title: 'Agents - HrValue centralise la gestion des agents et du capital humain',
+      breadcrumb: 'Agents',
+    },
+    loadChildren: () =>
+      import('../../presenter/pages/admin-pvch/agents/agents-routing').then((r) => r.pages),
+  },
+  {
+    path: 'agents-entities',
+    data: {
+      title: 'Lien Agents–Entités - HrValue centralise les liens entre agents et entités',
+      breadcrumb: 'Lien Agents–Entités',
+    },
+    loadChildren: () =>
+      import('../../presenter/pages/admin-pvch/agents-entities/agents-entities-routing').then((r) => r.pages),
+  },
+  {
+    path: 'campaign',
+    data: {
+      title: 'Référentiel Campagne - HrValue centralise la gestion des campagnes',
+      breadcrumb: 'Référentiel Campagne',
+    },
+    loadChildren: () =>
+      import('../../presenter/pages/admin-pvch/campaign/campaign-routing').then((r) => r.pages),
+  },
+  {
+    path: 'positions',
+    data: {
+      title: 'Postes & Compétences - HrValue centralise la gestion des postes et compétences',
+      breadcrumb: 'Postes & Compétences',
+    },
+    loadChildren: () =>
+      import('../../presenter/pages/admin-pvch/positions/positions-routing').then((r) => r.pages),
+  },
+  {
+    path: 'skills',
+    data: {
+      title: 'Compétences - HrValue centralise la gestion des compétences',
+      breadcrumb: 'Compétences',
+    },
+    loadChildren: () =>
+      import('../../presenter/pages/admin-pvch/skills/skills-routing').then((r) => r.pages),
+  },
+  {
+    path: 'entities',
+    data: {
+      title: 'Entités Organisationnelles - HrValue centralise la gestion des entités',
+      breadcrumb: 'Entités Organisationnelles',
+    },
+    loadChildren: () =>
+      import('../../presenter/pages/admin-pvch/entities/entities-routing').then((r) => r.pages),
+  },
+  {
+    path: 'security',
+    data: {
+      title: 'Paramètres & Sécurité - HrValue centralise la sécurité et les paramètres',
+      breadcrumb: 'Paramètres & Sécurité',
+    },
+    loadChildren: () =>
+      import('../../presenter/pages/admin-pvch/security/security-routing').then((r) => r.pages),
+  },
 ];

@@ -1,7 +1,8 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
 import { Subscription, interval } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Application, ApplicationService } from '../data-access/services/dashboard.service';
@@ -125,6 +126,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     this.title.setTitle('Mon espace - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.')
+    
+    // Écouter les changements de route pour recharger les données utilisateur
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.reloadUserData();
+    });
+    
     await this.loadUserInfo();
     this.loadApplications();
     this.generateFakeNotifications();
@@ -158,12 +167,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (userData) {
         this.user = userData;
         this.cdr.detectChanges();
+        
+        // Forcer la mise à jour du menu une fois que l'utilisateur est chargé
+        console.log('Dashboard: Utilisateur chargé, profil:', this.user?.isAdmin ? 'vch' : 'agent');
       }
     } catch (error) {
       console.error('Error loading user info:', error);
     }
   }
 
+  reloadUserData(): void {
+    // Recharger les données utilisateur et les applications
+    this.loadUserInfo().then(() => {
+      this.loadApplications();
+      this.cdr.detectChanges();
+    });
+  }
 
 
   loadApplications(): void {
@@ -259,14 +278,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     event?.preventDefault();
     event?.stopPropagation();
         
-    // Obtenir le chemin par défaut pour ce module
-    const defaultPath = this.getDefaultPathForModule(app.id);
-    
     // Stocker le module actuel dans le localStorage
     localStorage.setItem('current-module-id', app.id);
 
-    
-    this.router.navigate([defaultPath]);
+    // Tous les éléments de l'espace digital redirigent vers /statistics
+    console.log('Dashboard: Redirection vers /statistics pour le module:', app.id);
+    this.router.navigate(['/statistics']);
   }
 
   getDefaultPathForModule(moduleId: string): string {

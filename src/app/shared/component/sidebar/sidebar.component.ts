@@ -1,18 +1,21 @@
-import { Component, OnInit, Input, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy, NgZone } from '@angular/core';
-import { Menu, NavmenuService } from '../../services/navmenu.service';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { LayoutService } from '../../services/layout.service';
+import { Component, OnInit, OnDestroy, Input, ChangeDetectionStrategy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FeathericonComponent } from '../feathericon/feathericon.component';
+import { Router, NavigationEnd } from '@angular/router';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { FeathericonComponent } from '../feathericon/feathericon.component';
 import { SvgIconComponent } from '../svg-icon/svg-icon.component';
+import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { filter, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import { WindowNavLinkComponent } from '../window/window-nav-link.component';
+import { NavmenuService, Menu } from '../../services/navmenu.service';
+import { LayoutService } from '../../services/layout.service';
 import { WindowNavigationService } from '../../services/window-navigation.service';
+import { Subscription, BehaviorSubject, debounceTime, distinctUntilChanged, filter } from 'rxjs';
 import { MENUAGENT } from '../../services/menu-agent';
+import { MENUVCH } from '../../services/menu-vch';
 import { ModuleChangeService } from '../../services/module-change.service';
+import { StorageService } from '@core/services/storage.service';
+import { DynamicMenuService } from '../../services/dynamic-menu.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -48,6 +51,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   private menuSubscription?: Subscription;
   private routerSubscription?: Subscription;
   private moduleChangeSubscription?: Subscription;
+  private moduleMenuSubscription?: Subscription;
   
   get isInWindow(): boolean {
     return this.windowNavigationService.getActiveWindow() !== null;
@@ -65,7 +69,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
     private windowNavigationService: WindowNavigationService,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
-    private moduleChangeService: ModuleChangeService
+    private moduleChangeService: ModuleChangeService,
+    private storageService: StorageService,
+    private dynamicMenuService: DynamicMenuService
   ) {
     if (window.innerWidth < 1185) {
       this.navServices.closeSidebar = true;
@@ -102,6 +108,26 @@ export class SidebarComponent implements OnInit, OnDestroy {
         this.lastModuleId = newModuleId;
       }
       
+      // Mettre à jour les sous-menus
+      this.updateSubMenus();
+      
+      this.ngZone.run(() => {
+        this.cdr.markForCheck();
+      });
+    });
+
+    // Écouter les changements de module via le DynamicMenuService
+    this.moduleMenuSubscription = this.dynamicMenuService.currentModuleMenu$.subscribe((menuItems: Menu[]) => {
+      console.log('Sidebar: Module changed, updating menu:', menuItems);
+      this.menuItems = menuItems;
+      this.menu = menuItems;
+      
+      // Vider le cache des sous-menus car le module a changé
+      this.clearSubMenusCache();
+      
+      // Mettre à jour les sous-menus pour le nouveau module
+      this.updateSubMenus();
+      
       this.ngZone.run(() => {
         this.cdr.markForCheck();
       });
@@ -116,6 +142,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
     if (this.menuItems) {
       this.setupNavigationListener(this.menuItems);
     }
+    
+    // Initialiser les sous-menus
+    this.updateSubMenus();
   }
 
   ngOnDestroy(): void {
@@ -124,6 +153,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
     }
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
+    }
+    if (this.moduleMenuSubscription) {
+      this.moduleMenuSubscription.unsubscribe();
     }
   }
 
@@ -447,87 +479,101 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   // Cache pour les sous-menus
   private subMenusCache: { [key: string]: any[] } = {};
+  
+  // Propriété observable pour les sous-menus actuels
+  public currentSubMenus: any[] = [];
+
+  // Méthode pour mettre à jour les sous-menus
+  private async updateSubMenus(): Promise<void> {
+    try {
+      const subMenus = await this.getCurrentModuleSubMenus();
+      this.currentSubMenus = subMenus;
+      this.cdr.markForCheck();
+    } catch (error) {
+      console.error('Sidebar: Erreur lors de la mise à jour des sous-menus:', error);
+      this.currentSubMenus = [];
+    }
+  }
 
   // Nouvelle méthode pour récupérer les sous-menus du module actif
-  getCurrentModuleSubMenus(): any[] {
+  async getCurrentModuleSubMenus(): Promise<any[]> {
     const currentPath = this.router.url;
     const currentModuleId = localStorage.getItem('current-module-id');
     
+    console.log('🔍 Sidebar: getCurrentModuleSubMenus() appelée');
+    console.log('📍 Current path:', currentPath);
+    console.log('🆔 Current module ID:', currentModuleId);
+    
     // Vérifier si on a déjà calculé les sous-menus pour ce module
     if (currentModuleId && this.subMenusCache[currentModuleId]) {
+      console.log('💾 Sidebar: Retourne les sous-menus du cache pour:', currentModuleId);
       return this.subMenusCache[currentModuleId];
     }
     
-    console.log('Sidebar: Current path:', currentPath, 'Current module ID:', currentModuleId);
-    
     // Si on est sur le dashboard et qu'aucun module n'est sélectionné, ne pas afficher de sous-menus
     if ((currentPath === '/dashboard' || currentPath === '/statistics') && !currentModuleId) {
-      console.log('Sidebar: On dashboard, no submenus');
+      console.log('❌ Sidebar: On dashboard, no submenus');
       return [];
     }
     
-    // Si un module est sélectionné, trouver ses sous-menus
+    // Si un module est sélectionné, utiliser le DynamicMenuService
     if (currentModuleId) {
-      // Mapping des IDs de module vers les titres dans MENUAGENT
-      const moduleMapping: { [key: string]: string } = {
-        'api-declinaison': 'Déclinaison API',
-        'eia-mi-parcours': 'EIA Mi-Parcours',
-        'eia-annuelle': 'Evaluation EIA',
-        'api-eval-mi-parcours': 'API Mi-Parcours',
-        'api-eval-annuelle': 'Evaluation API',
-        'mon-databook': 'Mon Databook'
-      };
+      console.log('Sidebar: Current module ID:', currentModuleId);
       
-      const moduleTitle = moduleMapping[currentModuleId];
-      console.log('Sidebar: Looking for module with title:', moduleTitle);
+      // Utiliser le DynamicMenuService pour récupérer les sous-menus
+      const subMenus = await this.dynamicMenuService.getSubMenusWithAPI(currentModuleId);
       
-      if (moduleTitle) {
-        const module = MENUAGENT.find(m => m.title === moduleTitle);
-        if (module && module.children) {
-          console.log('Sidebar: Found module:', module.title, 'with children:', module.children);
-          const subMenus = module.children.map(child => ({
-            ...child,
-            isNew: child.path ? this.isNewMenuItem(child.path) : false
-          }));
-          
-          // Mettre en cache les sous-menus
-          this.subMenusCache[currentModuleId] = subMenus;
-          return subMenus;
-        }
+      if (subMenus && subMenus.length > 0) {
+        console.log('✅ Sidebar: Sous-menus trouvés:', subMenus);
+        
+        // Ajouter la propriété isNew si nécessaire
+        const processedSubMenus = subMenus.map((item: any) => ({
+          ...item,
+          isNew: item.path ? this.isNewMenuItem(item.path) : false
+        }));
+        
+        // Mettre en cache les sous-menus
+        this.subMenusCache[currentModuleId] = processedSubMenus;
+        return processedSubMenus;
+      } else {
+        console.log('Sidebar: Aucun sous-menu trouvé pour le module:', currentModuleId);
       }
-    }
-    
-    // Fallback: essayer de trouver par le chemin actuel
-    const module = MENUAGENT.find(m => {
-      if (m.children) {
-        return m.children.some(child => {
-          if (!child.path) return false;
-          return currentPath === child.path || currentPath.startsWith(child.path);
-        });
-      }
-      return false;
-    });
-    
-    if (module && module.children) {
-      console.log('Sidebar: Found module by path:', module.title);
-      const subMenus = module.children.map(child => ({
-        ...child,
-        isNew: child.path ? this.isNewMenuItem(child.path) : false
-      }));
-      
-      // Mettre en cache les sous-menus
-      if (currentModuleId) {
-        this.subMenusCache[currentModuleId] = subMenus;
-      }
-      return subMenus;
     }
     
     console.log('Sidebar: No module found, returning empty array');
     return [];
   }
 
+
+
   private clearSubMenusCache(): void {
     this.subMenusCache = {};
+  }
+
+  // Méthode pour obtenir le profil utilisateur
+  private getUserProfile(): 'agent' | 'vch' {
+    try {
+      // Utiliser une méthode synchrone ou une valeur par défaut
+      const userData = localStorage.getItem('user');
+      console.log('Sidebar: User data from localStorage:', userData);
+      
+      if (userData) {
+        const user = JSON.parse(userData);
+        console.log('Sidebar: Parsed user object:', user);
+        console.log('Sidebar: User isAdmin:', user?.isAdmin);
+        
+        // Utiliser la propriété isAdmin pour déterminer le profil
+        const profile = user?.isAdmin === true ? 'vch' : 'agent';
+        console.log('Sidebar: Determined profile:', profile);
+        return profile;
+      }
+      
+      console.log('Sidebar: No user data found, defaulting to agent');
+      return 'agent'; // Par défaut
+    } catch (error) {
+      console.warn('Sidebar: Erreur lors de la récupération du profil utilisateur:', error);
+      return 'agent'; // Par défaut
+    }
   }
 
   private isNewMenuItem(path: string): boolean {
@@ -583,6 +629,30 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/databook/my-courses': 'fas fa-graduation-cap',
       '/history/eia': 'fas fa-history',
       '/history/api': 'fas fa-history',
+      
+      // Modules Administration VCH
+      '/agents': 'fas fa-users',
+      '/agents-entities': 'fas fa-link',
+      '/structures': 'fas fa-sitemap',
+      '/reporting': 'fas fa-chart-bar',
+      '/campaign-parametrage': 'fas fa-cog',
+      '/reporting/campaign-execution': 'fas fa-chart-line',
+      '/reporting/objectives-declination': 'fas fa-bullseye',
+      '/reporting/contributive': 'fas fa-chart-pie',
+      '/reporting/execution': 'fas fa-tasks',
+      '/reporting/reminders': 'fas fa-bell',
+      '/extractions': 'fas fa-download',
+      '/positions/create': 'fas fa-briefcase',
+      '/positions/skills-assignment': 'fas fa-tags',
+      '/skills/create': 'fas fa-star',
+      '/positions/entity-assignment': 'fas fa-building',
+      '/entities/list': 'fas fa-list',
+      '/entities/hierarchy': 'fas fa-sitemap',
+      '/entities/position-links': 'fas fa-link',
+      '/entities/org-chart': 'fas fa-project-diagram',
+      '/security/users': 'fas fa-user-shield',
+      '/security/profiles': 'fas fa-user-cog',
+      '/security/access-log': 'fas fa-clipboard-list',
     };
     
     return iconMap[path] || 'fas fa-circle';

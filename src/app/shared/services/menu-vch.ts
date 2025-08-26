@@ -18,7 +18,7 @@ export const MENUVCH: Menu[] = [
     level: 1,
     title: "Référentiel Agents / Capital Humain",
     icon: "users",
-    type: "sub",
+    type: "sub", 
     active: false,
     children: [
       { path: '/agents', title: 'Agents', type: 'link' },
@@ -49,7 +49,7 @@ export const MENUVCH: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/campaign/parametrage', title: 'Paramétrage', type: 'link' }
+      { path: '/campaign/exercises', title: 'Exercices', type: 'link' }
     ]
   },
   {
