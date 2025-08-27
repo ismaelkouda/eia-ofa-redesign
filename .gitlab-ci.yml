@@ -73,6 +73,7 @@ deploy-dev:
 
 deploy-cloud:
   stage: deploy
+  image: curlimages/curl:8.2.1
   script:
     - curl -X POST https://admin.paas.imako.digital/api/deploy/3R43PsaVPv02QTQeufmSW
   rules:
