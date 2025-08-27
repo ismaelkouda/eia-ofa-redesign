@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { AgentsComponent } from './agents/agents.component';
-import { AgentsEntitiesComponent } from './agents-entities/agents-entities.component';
 
 export const pages: Routes = [
   {
@@ -18,7 +17,7 @@ export const pages: Routes = [
   },
   {
     path: 'agents-entities',
-    component: AgentsEntitiesComponent,
+    component: AgentsComponent,
     data: {
       title: 'Lien Agents–Entités - HrValue centralise les liens entre agents et entités',
       breadcrumb: 'Lien Agents–Entités',
