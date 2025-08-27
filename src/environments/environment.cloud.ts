@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiBaseUrl: 'http://app.hrvalue.tech:20000/',
+  apiBaseUrl: 'https://hr-value-saas-service-api.paas.imako.digital/',
 }; 
