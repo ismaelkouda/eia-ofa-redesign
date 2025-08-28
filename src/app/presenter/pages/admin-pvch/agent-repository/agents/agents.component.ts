@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
+import { Router, ActivatedRoute } from '@angular/router';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -15,6 +16,7 @@ import { TabViewModule } from 'primeng/tabview';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { FileUploadModule } from 'primeng/fileupload';
+import { BulkUploadModalComponent, BulkUploadConfig } from '@shared/components/bulk-upload-modal';
 import { CourseStatus, CourseStatusInfo } from '@core/constants/status.enum';
 
 interface Agent {
@@ -51,6 +53,7 @@ interface DropdownOption {
     DialogModule,
     ButtonModule,
     FileUploadModule,
+    BulkUploadModalComponent,
   ],
   templateUrl: './agents.component.html',
   styleUrls: ['./agents.component.scss'],
@@ -99,9 +102,20 @@ export class AgentsComponent implements OnInit {
   selectedFile: File | null = null;
   fileName = 'Aucun fichier choisi';
   
+  // Configuration du modal d'ajout en masse
+  bulkUploadConfig: BulkUploadConfig = {
+    title: 'Ajouter agents en masse',
+    fileTypes: ['.xlsx', '.xls', '.csv'],
+    templateUrl: '/assets/templates/agents-template.xlsx',
+    instructions: 'Assurez-vous que votre fichier respecte le format du modèle téléchargé. <strong>Les colonnes doivent être dans l\'ordre exact</strong> et contenir toutes les informations requises.',
+    acceptExtensions: '.xlsx,.xls,.csv'
+  };
+  
   constructor(
     private exportService: ExportService,
-    private titleService: Title
+    private titleService: Title,
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
@@ -110,7 +124,7 @@ export class AgentsComponent implements OnInit {
     this.initFilterItems();
     this.updateDropdownData();
     this.loadAgents();
-    this.titleService.setTitle('Liste des Agents');
+    this.titleService.setTitle('Liste des Agents - HrValue centralise la gestion des agents et du capital humain');
   }
 
   onFilter() {
@@ -344,28 +358,26 @@ export class AgentsComponent implements OnInit {
 
   // Ajouter un agent
   addAgent() {
-    console.log('Ajouter un agent');
-    // TODO: Implémenter la logique pour ajouter un agent
-    // Par exemple : ouvrir un modal, naviguer vers une page de création, etc.
+    this.router.navigate(['add'], { relativeTo: this.route });
   }
 
   // Ajouter des agents en masse
   addBulkAgents() {
-    this.showBulkAddModal = true;
+    this.openBulkAddModal();
   }
 
   // Modifier un agent
   editAgent(agent: Agent) {
     console.log('Modifier l\'agent:', agent);
-    // TODO: Implémenter la logique pour modifier un agent
-    // Par exemple : ouvrir un modal d'édition, naviguer vers une page d'édition
+    // Navigation vers la page d'édition avec l'ID de l'agent
+    this.router.navigate(['edit', agent.id], { relativeTo: this.route });
   }
 
   // Visualiser un agent
   viewAgent(agent: Agent) {
     console.log('Visualiser l\'agent:', agent);
-    // TODO: Implémenter la logique pour visualiser un agent
-    // Par exemple : ouvrir un modal de visualisation, naviguer vers une page de détail
+    // Navigation vers la page de visualisation avec l'ID de l'agent
+    this.router.navigate(['view', agent.id], { relativeTo: this.route });
   }
 
   // Exporter les données par classification
@@ -429,18 +441,28 @@ export class AgentsComponent implements OnInit {
   }
 
   // Méthodes pour le modal d'ajout en masse
-  closeBulkAddModal() {
-    this.showBulkAddModal = false;
-    this.selectedFile = null;
-    this.fileName = 'Aucun fichier choisi';
+  openBulkAddModal(): void {
+    this.showBulkAddModal = true;
   }
 
-  onFileSelect(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
-      this.fileName = file.name;
-    }
+  closeBulkAddModal(): void {
+    this.showBulkAddModal = false;
+  }
+
+  onFileSelected(file: File): void {
+    this.selectedFile = file;
+    this.fileName = file.name;
+  }
+
+  saveBulkAgents(file: File): void {
+    // Logique pour sauvegarder les agents en masse
+    console.log('Sauvegarde des agents en masse avec le fichier:', file.name);
+    
+    // Ici vous pouvez ajouter votre logique de traitement du fichier
+    // Par exemple : appel à un service pour parser le fichier et sauvegarder les agents
+    
+    // Fermer le modal après traitement
+    this.closeBulkAddModal();
   }
 
   downloadTemplate() {
@@ -451,17 +473,5 @@ export class AgentsComponent implements OnInit {
     link.href = 'data:text/csv;charset=utf-8,Matricule,Nom,Prénoms,Catégorie,Sexe,Type Contrat,Structure,Direction,Classification';
     link.download = 'modele_agents.csv';
     link.click();
-  }
-
-  saveBulkAgents() {
-    if (this.selectedFile) {
-      // TODO: Implémenter la logique de sauvegarde
-      console.log('Sauvegarde du fichier:', this.selectedFile.name);
-      // Ici, vous pouvez implémenter la logique pour traiter le fichier
-      // Par exemple : upload vers le serveur, parsing du fichier, etc.
-      
-      // Fermer le modal après sauvegarde
-      this.closeBulkAddModal();
-    }
   }
 }

@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { Router, ActivatedRoute } from '@angular/router';
+import { BulkUploadModalComponent, BulkUploadConfig } from '@shared/components/bulk-upload-modal';
 
 @Component({
   selector: 'app-job-skills',
   templateUrl: './job-skills.component.html',
   styleUrls: ['./job-skills.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule]
+  imports: [CommonModule, FormsModule, DropdownModule, BulkUploadModalComponent]
 })
 export class JobSkillsComponent {
   postes = [
@@ -39,10 +40,18 @@ export class JobSkillsComponent {
   selectedPoste: string = '';
   searchTerm: string = '';
   showBulkAddModal = false;
-  bulkFile: File | null = null;
   uploading = false;
   uploadError = '';
   uploadSuccess = false;
+
+  // Configuration du modal d'ajout en masse pour les compétences
+  bulkUploadConfig: BulkUploadConfig = {
+    title: 'Ajouter compétences en masse',
+    fileTypes: ['.xlsx', '.xls', '.csv'],
+    templateUrl: '/assets/templates/competences-template.xlsx',
+    instructions: 'Assurez-vous que votre fichier respecte le format du modèle téléchargé. <strong>Les colonnes doivent être dans l\'ordre exact</strong> et contenir toutes les informations requises pour les compétences.',
+    acceptExtensions: '.xlsx,.xls,.csv'
+  };
 
   constructor(private router: Router, private route: ActivatedRoute) {}
 
@@ -69,27 +78,26 @@ export class JobSkillsComponent {
   onDownloadModel() {}
   onBulkAdd() {
     this.showBulkAddModal = true;
-    this.bulkFile = null;
     this.uploadError = '';
     this.uploadSuccess = false;
   }
+
   onExport() {}
+
   onVoir(row: any) {
     this.router.navigate(['../job-skills', row.code], { relativeTo: this.route });
   }
 
-  onBulkFileChange(event: any) {
-    const file = event.target.files && event.target.files[0];
-    this.bulkFile = file ? file : null;
-    this.uploadError = '';
-    this.uploadSuccess = false;
+  onFileSelected(file: File): void {
+    // Fichier sélectionné via le composant réutilisable
+    console.log('Fichier sélectionné:', file.name);
   }
 
-  async onBulkUpload() {
-    if (!this.bulkFile) return;
+  async onBulkUpload(file: File): Promise<void> {
     this.uploading = true;
     this.uploadError = '';
     this.uploadSuccess = false;
+    
     try {
       // Remplacer ce bloc par l'appel réel à un service d'upload
       await new Promise(res => setTimeout(res, 1200)); // Simule l'upload
@@ -105,7 +113,6 @@ export class JobSkillsComponent {
 
   closeBulkAddModal() {
     this.showBulkAddModal = false;
-    this.bulkFile = null;
     this.uploadError = '';
     this.uploadSuccess = false;
   }

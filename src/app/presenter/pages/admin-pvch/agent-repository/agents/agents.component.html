@@ -297,91 +297,11 @@
     </div>
   </div>
 
-  <!-- Modal Ajouter agents en masse - Design Custom -->
-  <div class="custom-modal-overlay" *ngIf="showBulkAddModal" (click)="closeBulkAddModal()">
-    <div class="custom-modal" (click)="$event.stopPropagation()">
-      <!-- Header du modal -->
-      <div class="modal-header">
-        <div class="header-content">
-          <div class="header-icon">
-            <i class="pi pi-upload"></i>
-          </div>
-          <h3 class="modal-title">Ajouter agents en masse</h3>
-        </div>
-        <button class="close-button" (click)="closeBulkAddModal()">
-          <i class="pi pi-times"></i>
-        </button>
-      </div>
-
-      <!-- Contenu du modal -->
-      <div class="modal-body">
-        <!-- Section Fichier -->
-        <div class="file-section">
-          <div class="section-header">
-            <i class="pi pi-file-excel section-icon"></i>
-            <h4>Fichier agents</h4>
-            <span class="required-badge">*</span>
-          </div>
-          
-          <div class="template-download">
-            <a href="#" class="download-link" (click)="downloadTemplate()">
-              <i class="pi pi-download"></i>
-              <span>Télécharger le modèle</span>
-            </a>
-            <small class="download-info">Format Excel (.xlsx) ou CSV (.csv)</small>
-          </div>
-
-          <div class="file-upload-area" 
-               [class.has-file]="selectedFile"
-               (click)="fileInput.click()">
-            <div class="upload-content">
-              <i class="pi pi-cloud-upload upload-icon"></i>
-              <div class="upload-text">
-                <span class="file-name">{{ fileName }}</span>
-                <span class="upload-hint" *ngIf="!selectedFile">
-                  Cliquez pour sélectionner un fichier
-                </span>
-              </div>
-            </div>
-            <div class="upload-button">
-              <i class="pi pi-folder-open"></i>
-              Parcourir
-            </div>
-          </div>
-          
-          <input 
-            #fileInput
-            type="file" 
-            class="hidden-file-input" 
-            (change)="onFileSelect($event)"
-            accept=".xlsx,.xls,.csv">
-        </div>
-
-        <!-- Section Informations -->
-        <div class="info-section">
-          <div class="info-item">
-            <i class="pi pi-info-circle info-icon"></i>
-            <div class="info-content">
-              <strong>Instructions :</strong>
-              <p>Assurez-vous que votre fichier respecte le format du modèle téléchargé. Les colonnes doivent être dans l'ordre exact.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Footer du modal -->
-      <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="closeBulkAddModal()">
-          <i class="pi pi-times"></i>
-          Annuler
-        </button>
-        <button class="btn btn-primary" 
-                [disabled]="!selectedFile"
-                (click)="saveBulkAgents()">
-          <i class="pi pi-check"></i>
-          Enregistrer
-        </button>
-      </div>
-    </div>
-  </div>
+  <!-- Modal Ajouter agents en masse - Composant réutilisable -->
+  <app-bulk-upload-modal
+    [(visible)]="showBulkAddModal"
+    [config]="bulkUploadConfig"
+    (fileSelected)="onFileSelected($event)"
+    (upload)="saveBulkAgents($event)"
+  ></app-bulk-upload-modal>
   

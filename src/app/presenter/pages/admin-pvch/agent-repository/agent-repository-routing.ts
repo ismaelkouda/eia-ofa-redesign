@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AgentsComponent } from './agents/agents.component';
+import { AddAgentComponent } from './agents/add-agent/add-agent.component';
 
 export const pages: Routes = [
   {
@@ -9,11 +10,40 @@ export const pages: Routes = [
   },
   {
     path: 'agents',
-    component: AgentsComponent,
-    data: {
-      title: 'Agents - HrValue centralise la gestion des agents et du capital humain',
-      breadcrumb: 'Agents',
-    },
+    children: [
+      {
+        path: '',
+        component: AgentsComponent,
+        data: {
+          title: 'Agents - HrValue centralise la gestion des agents et du capital humain',
+          breadcrumb: 'Agents',
+        },
+      },
+      {
+        path: 'add',
+        component: AddAgentComponent,
+        data: {
+          title: 'Ajouter un Agent - HrValue',
+          breadcrumb: 'Ajouter un Agent',
+        },
+      },
+      {
+        path: 'edit/:id',
+        component: AddAgentComponent,
+        data: {
+          title: 'Modifier un Agent - HrValue',
+          breadcrumb: 'Modifier un Agent',
+        },
+      },
+      {
+        path: 'view/:id',
+        component: AddAgentComponent,
+        data: {
+          title: 'Visualiser un Agent - HrValue',
+          breadcrumb: 'Visualiser un Agent',
+        },
+      },
+    ],
   },
   {
     path: 'agents-entities',

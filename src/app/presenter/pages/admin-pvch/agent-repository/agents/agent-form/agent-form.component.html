@@ -1,0 +1,394 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        <i class="pi pi-user-plus me-2"></i>
+        Ajouter un nouvel agent
+      </h2>
+    </div>
+
+    <div class="card-body">
+      <form [formGroup]="agentForm" (ngSubmit)="onSubmit()">
+        
+        <!-- SECTION 1 — Informations Personnelles -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-user me-2"></i>
+            Informations Personnelles
+          </h3>
+          
+          <!-- Ligne 1 (4 colonnes égales) -->
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <label for="nom" class="form-label">
+                Nom <span class="text-danger">*</span>
+              </label>
+              <input 
+                id="nom"
+                type="text" 
+                pInputText 
+                formControlName="nom"
+                placeholder="Nom"
+                class="form-control"
+                [class.is-invalid]="nom?.invalid && nom?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="nom?.invalid && nom?.touched">
+                <span *ngIf="nom?.errors?.['required']">Le nom est obligatoire</span>
+              </div>
+            </div>
+            
+            <div class="col-md-3">
+              <label for="prenoms" class="form-label">
+                Prénoms <span class="text-danger">*</span>
+              </label>
+              <input 
+                id="prenoms"
+                type="text" 
+                pInputText 
+                formControlName="prenoms"
+                placeholder="Prénoms"
+                class="form-control"
+                [class.is-invalid]="prenoms?.invalid && prenoms?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="prenoms?.invalid && prenoms?.touched">
+                <span *ngIf="prenoms?.errors?.['required']">Les prénoms sont obligatoires</span>
+              </div>
+            </div>
+            
+            <div class="col-md-3">
+              <label for="matricule" class="form-label">Matricule</label>
+              <input 
+                id="matricule"
+                type="text" 
+                pInputText 
+                formControlName="matricule"
+                placeholder="Matricule"
+                class="form-control"
+              />
+            </div>
+            
+            <div class="col-md-3">
+              <label for="dateNaissance" class="form-label">Date de naissance</label>
+              <p-calendar
+                id="dateNaissance"
+                formControlName="dateNaissance"
+                placeholder="jj/mm/aaaa"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [maxDate]="today"
+                class="w-100"
+                [class.is-invalid]="dateNaissance?.invalid && dateNaissance?.touched"
+              ></p-calendar>
+              <div class="invalid-feedback" *ngIf="dateNaissance?.invalid && dateNaissance?.touched">
+                <span *ngIf="dateNaissance?.errors?.['futureDate']">La date de naissance ne peut pas être dans le futur</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Ligne 2 -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="email" class="form-label">Email</label>
+              <input 
+                id="email"
+                type="email" 
+                pInputText 
+                formControlName="email"
+                placeholder="Email"
+                class="form-control"
+                [class.is-invalid]="email?.invalid && email?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="email?.invalid && email?.touched">
+                <span *ngIf="email?.errors?.['email']">Format d'email invalide</span>
+              </div>
+            </div>
+            
+            <div class="col-md-3">
+              <label for="situationFamiliale" class="form-label">Situation familiale</label>
+              <p-dropdown
+                id="situationFamiliale"
+                formControlName="situationFamiliale"
+                [options]="situationsFamiliales"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez la situation familiale"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+            
+            <div class="col-md-3">
+              <label for="sexe" class="form-label">Sexe</label>
+              <p-dropdown
+                id="sexe"
+                formControlName="sexe"
+                [options]="sexes"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez le sexe"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2 — Informations Professionnelles -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-briefcase me-2"></i>
+            Informations Professionnelles
+          </h3>
+          
+          <!-- Ligne 1 (6 colonnes x2) -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="dateEmbauche" class="form-label">Date embauche</label>
+              <p-calendar
+                id="dateEmbauche"
+                formControlName="dateEmbauche"
+                placeholder="jj/mm/aaaa"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [maxDate]="today"
+                class="w-100"
+                [class.is-invalid]="dateEmbauche?.invalid && dateEmbauche?.touched"
+              ></p-calendar>
+              <div class="invalid-feedback" *ngIf="dateEmbauche?.invalid && dateEmbauche?.touched">
+                <span *ngIf="dateEmbauche?.errors?.['futureDate']">La date d'embauche ne peut pas être dans le futur</span>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="datePoste" class="form-label">Date poste</label>
+              <p-calendar
+                id="datePoste"
+                formControlName="datePoste"
+                placeholder="jj/mm/aaaa"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [maxDate]="today"
+                class="w-100"
+                [class.is-invalid]="datePoste?.invalid && datePoste?.touched"
+              ></p-calendar>
+              <div class="invalid-feedback" *ngIf="datePoste?.invalid && datePoste?.touched">
+                <span *ngIf="datePoste?.errors?.['futureDate']">La date de poste ne peut pas être dans le futur</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Ligne 2 (6 colonnes x2) -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="classification" class="form-label">Classification</label>
+              <p-dropdown
+                id="classification"
+                formControlName="classification"
+                [options]="classifications"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Choisir une classification"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="typeContrat" class="form-label">Type contrat</label>
+              <p-dropdown
+                id="typeContrat"
+                formControlName="typeContrat"
+                [options]="typesContrat"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Choisir un type de contrat"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+          </div>
+          
+          <!-- Ligne 3 (6 colonnes x2) -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="categorie" class="form-label">Catégorie</label>
+              <p-dropdown
+                id="categorie"
+                formControlName="categorie"
+                [options]="categories"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Choisir une catégorie"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="debutCategorie" class="form-label">Début catégorie</label>
+              <p-calendar
+                id="debutCategorie"
+                formControlName="debutCategorie"
+                placeholder="jj/mm/aaaa"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [maxDate]="today"
+                class="w-100"
+                [class.is-invalid]="debutCategorie?.invalid && debutCategorie?.touched"
+              ></p-calendar>
+              <div class="invalid-feedback" *ngIf="debutCategorie?.invalid && debutCategorie?.touched">
+                <span *ngIf="debutCategorie?.errors?.['futureDate']">La date de début de catégorie ne peut pas être dans le futur</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Ligne 4 (6 colonnes x2) -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="direction" class="form-label">Direction</label>
+              <p-dropdown
+                id="direction"
+                formControlName="direction"
+                [options]="directions"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez une direction"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="structure" class="form-label">Structure</label>
+              <p-dropdown
+                id="structure"
+                formControlName="structure"
+                [options]="structures"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez une structure"
+                class="w-100"
+                [disabled]="!direction?.value"
+              ></p-dropdown>
+            </div>
+          </div>
+          
+          <!-- Ligne 5 (6 colonnes x2) -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="emploi" class="form-label">Emploi</label>
+              <p-dropdown
+                id="emploi"
+                formControlName="emploi"
+                [options]="emplois"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez un emploi"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="poste" class="form-label">Poste</label>
+              <p-dropdown
+                id="poste"
+                formControlName="poste"
+                [options]="postes"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez un poste"
+                class="w-100"
+                [disabled]="!emploi?.value"
+              ></p-dropdown>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3 — Informations évaluation EIA -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <i class="pi pi-chart-line me-2"></i>
+            Informations évaluation EIA
+          </h3>
+          
+          <!-- Ligne 1 (4 colonnes) -->
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <label for="typeAgent" class="form-label">Type agent</label>
+              <p-dropdown
+                id="typeAgent"
+                formControlName="typeAgent"
+                [options]="typesAgent"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez le type"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+            
+            <div class="col-md-3">
+              <label for="agentAEvaluer" class="form-label">Agent à évaluer</label>
+              <p-dropdown
+                id="agentAEvaluer"
+                formControlName="agentAEvaluer"
+                [options]="agentsAEvaluer"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez le statut"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+            
+            <div class="col-md-3">
+              <label for="nPlus1" class="form-label">N+1</label>
+              <p-dropdown
+                id="nPlus1"
+                formControlName="nPlus1"
+                [options]="nPlus1"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez N+1"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+            
+            <div class="col-md-3">
+              <label for="nPlus2" class="form-label">N+2</label>
+              <p-dropdown
+                id="nPlus2"
+                formControlName="nPlus2"
+                [options]="nPlus2"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Sélectionnez N+2"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+          </div>
+          
+          <!-- Ligne 2 -->
+          <div class="row mb-3">
+            <div class="col-12">
+              <label for="indicateurRH" class="form-label">Indicateur RH</label>
+              <textarea
+                id="indicateurRH"
+                pInputTextarea
+                formControlName="indicateurRH"
+                placeholder="Indicateur RH"
+                rows="4"
+                class="form-control"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barre d'actions -->
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            pButton 
+            label="Enregistrer" 
+            icon="pi pi-save"
+            class="p-button-success p-button-lg"
+            [loading]="isSaving"
+            [disabled]="isSaving"
+          ></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
