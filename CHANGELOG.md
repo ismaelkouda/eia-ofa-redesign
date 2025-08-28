@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.172](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.171...dev.0.0.172) (2025-08-28)
+
+
+### Features
+
+* **agents:** Add bulk import modal and optimize interface ([e31a558](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e31a5580745314dd215b8b8fbcfde8243b65c0c0))
+* Refactor agent form layout and styling ([cb18804](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cb188043718f82b4e1be04263e37cce246681c24))
+
 ### [0.0.171](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.168...dev.0.0.171) (2025-08-26)
 
 
