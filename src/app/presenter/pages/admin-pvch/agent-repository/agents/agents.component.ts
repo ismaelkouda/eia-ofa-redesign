@@ -16,6 +16,9 @@ import { TabViewModule } from 'primeng/tabview';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { FileUploadModule } from 'primeng/fileupload';
+import { TableModule } from 'primeng/table';
+import { InputTextModule } from 'primeng/inputtext';
+import { TooltipModule } from 'primeng/tooltip';
 import { BulkUploadModalComponent, BulkUploadConfig } from '@shared/components/bulk-upload-modal';
 import { CourseStatus, CourseStatusInfo } from '@core/constants/status.enum';
 
@@ -53,6 +56,9 @@ interface DropdownOption {
     DialogModule,
     ButtonModule,
     FileUploadModule,
+    TableModule,
+    InputTextModule,
+    TooltipModule,
     BulkUploadModalComponent,
   ],
   templateUrl: './agents.component.html',
@@ -101,8 +107,6 @@ export class AgentsComponent implements OnInit {
   showBulkAddModal = false;
   selectedFile: File | null = null;
   fileName = 'Aucun fichier choisi';
-  
-  // Configuration du modal d'ajout en masse
   bulkUploadConfig: BulkUploadConfig = {
     title: 'Ajouter agents en masse',
     fileTypes: ['.xlsx', '.xls', '.csv'],
@@ -110,6 +114,11 @@ export class AgentsComponent implements OnInit {
     instructions: 'Assurez-vous que votre fichier respecte le format du modèle téléchargé. <strong>Les colonnes doivent être dans l\'ordre exact</strong> et contenir toutes les informations requises.',
     acceptExtensions: '.xlsx,.xls,.csv'
   };
+
+  // Propriétés pour les tables PrimeNG
+  loading = false;
+  globalFilter = '';
+  selectedAgents: Agent[] = [];
   
   constructor(
     private exportService: ExportService,
@@ -473,5 +482,30 @@ export class AgentsComponent implements OnInit {
     link.href = 'data:text/csv;charset=utf-8,Matricule,Nom,Prénoms,Catégorie,Sexe,Type Contrat,Structure,Direction,Classification';
     link.download = 'modele_agents.csv';
     link.click();
+  }
+
+  // Méthodes utilitaires pour les tables PrimeNG
+  onRowSelect(event: any) {
+    console.log('Agent sélectionné:', event.data);
+  }
+
+  onRowUnselect(event: any) {
+    console.log('Agent désélectionné:', event.data);
+  }
+
+  onSelectionChange(event: any) {
+    this.selectedAgents = event;
+    console.log('Agents sélectionnés:', this.selectedAgents);
+  }
+
+  clearSelection() {
+    this.selectedAgents = [];
+  }
+
+  // Méthode pour appliquer le filtre global
+  applyGlobalFilter() {
+    // Le filtre global est automatiquement appliqué par PrimeNG
+    // Cette méthode peut être utilisée pour des logiques personnalisées
+    console.log('Filtre global appliqué:', this.globalFilter);
   }
 }

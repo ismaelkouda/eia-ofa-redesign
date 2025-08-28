@@ -35,10 +35,10 @@
       </div>
       
       <!-- Formulaire -->
-      <form [formGroup]="agentForm" (ngSubmit)="onSubmit()">
+      <form [formGroup]="agentForm" (ngSubmit)="onSubmit()" [class.view-mode-indicator]="isViewMode">
         
         <!-- SECTION 1 — Informations Personnelles -->
-        <fieldset class="form-fieldset">
+        <fieldset class="form-fieldset" [class.view-mode]="isViewMode">
           <legend class="fieldset-legend">
             <i class="pi pi-user me-2"></i>
             Informations Personnelles
@@ -95,7 +95,7 @@
           <!-- Ligne 2 : Date naissance, Email, Situation familiale, Sexe -->
           <div class="row mb-3">
             <div class="col-md-3">
-              <label for="dateNaissance" class="form-label">Date de naissance <span class="text-danger">*</span></label>
+              <label for="dateNaissance" class="form-label" [class.view-mode]="isViewMode">Date de naissance <span class="text-danger">*</span></label>
               <input 
                 id="dateNaissance"
                 type="date" 
@@ -184,7 +184,7 @@
         </fieldset>
 
         <!-- SECTION 2 — Informations Professionnelles -->
-        <fieldset class="form-fieldset">
+        <fieldset class="form-fieldset" [class.view-mode]="isViewMode">
           <legend class="fieldset-legend fieldset-legend-large">
             <i class="pi pi-briefcase me-2"></i>
             Informations Professionnelles
@@ -443,7 +443,7 @@
         </fieldset>
 
         <!-- SECTION 3 — Informations évaluation EIA -->
-        <fieldset class="form-fieldset">
+        <fieldset class="form-fieldset" [class.view-mode]="isViewMode">
           <legend class="fieldset-legend fieldset-legend-large">
             <i class="pi pi-chart-line me-2"></i>
             Informations évaluation EIA

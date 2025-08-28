@@ -163,6 +163,22 @@ private detectModeFromUrl(): void {
 }
 ```
 
+## 🎨 **Styles et Thème**
+
+### **Mode Visualisation (Lecture Seule)**
+- **Champs désactivés** : 
+  - Fond gris clair (`#f8f9fa`) pour indiquer l'état inactif
+  - Texte gris foncé (`#495057`) pour une bonne lisibilité
+  - Bordures grises (`#dee2e6`) pour un style discret
+  - Curseur "not-allowed" pour indiquer l'impossibilité de modification
+  - Aucun effet de focus pour éviter la confusion
+- **Labels** : Couleur grise avec poids de police réduit
+- **Fieldsets** : Fond gris clair avec bordures atténuées
+- **Indicateur visuel** : Badge "Mode lecture seule" en haut à droite
+- **Style naturel** : Apparence simple et professionnelle sans effets artificiels
+
+### **Boutons d'Actions**
+
 ## Évolutions Futures
 
 1. **Intégration API** : Remplacement des données mock par des appels API
