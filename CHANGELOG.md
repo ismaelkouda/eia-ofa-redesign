@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.174](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.173...dev.0.0.174) (2025-08-28)
+
+
+### Features
+
+* harmonize pagination style with Bootstrap design ([cfd540a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cfd540adba896b76d4454738d1bd0b4394a836e1)), closes [#0F8B3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/issues/0F8B3)
+
 ### [0.0.173](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.172...dev.0.0.173) (2025-08-28)
 
 
