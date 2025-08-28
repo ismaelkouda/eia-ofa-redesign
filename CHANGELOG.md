@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.173](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.172...dev.0.0.173) (2025-08-28)
+
+
+### Features
+
+* improve visibility of fields in view mode ([e913dff](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e913dff959f83763c1130f079dc7d92b005aa8a9))
+
 ### [0.0.172](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.171...dev.0.0.172) (2025-08-28)
 
 
