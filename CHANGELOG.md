@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.178](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.177...dev.0.0.178) (2025-08-29)
+
+
+### Features
+
+* Optimize objective evaluation toggle and accordion spacing ([088cac7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/088cac7bde6cd8030f06f6d4001f8db5c4f63bf0))
+
 ### [0.0.177](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.176...dev.0.0.177) (2025-08-29)
 
 
