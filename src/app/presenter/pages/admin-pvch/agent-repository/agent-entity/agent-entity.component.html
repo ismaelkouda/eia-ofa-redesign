@@ -1,72 +1,157 @@
+<style>
+  .custom-action-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
+  
+  .custom-action-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-action-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-action-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-confirm-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
+  
+  .custom-confirm-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-confirm-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-confirm-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-confirm-btn:disabled {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    color: white !important;
+    opacity: 0.65 !important;
+  }
+  
+  .custom-main-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-main-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+</style>
+
 <div class="container-fluid">
   <div class="card">
+    <!-- Header -->
     <div class="card-header">
       <div class="header-content">
-        <h2 class="courses-title">Gestion des Affectations Agents-Entités</h2>
+        <h2 class="courses-title">Liaison Agents-Entités</h2>
         <div class="header-actions">
           <div class="d-flex gap-2">
-                                                  <button 
-               type="button" 
-               class="btn btn-success btn-lg"
-               (click)="addAgentEntity()"
-             >
-               <i class="pi pi-plus me-2"></i>
-               Affecter un Agent
-             </button>
-
-
-           </div>
+                                                   <button 
+                type="button" 
+                class="btn btn-lg custom-main-btn"
+                (click)="addAgentEntity()"
+              >
+                <i class="pi pi-plus me-2"></i>
+                Lier un Agent
+              </button>
+          </div>
         </div>
       </div>
     </div>
 
+    <!-- Body -->
     <div class="card-body">
-                    <!-- Filtres -->
-       <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
-       
-       <hr />
+      <!-- Filtres -->
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+      
+      <hr />
  
-       <!-- Onglets -->
+      <!-- Onglets -->
       <p-tabView [(activeIndex)]="activeTabIndex">
-        
-                 <!-- Onglet 1: Affectations en Cours -->
-         <p-tabPanel header="Affectations en cours">
-           <div class="table-container">
-                           <p-table 
-                #dt
-                [value]="activeLinks"
-                [paginator]="true"
-                [rows]="10"
-                [rowsPerPageOptions]="[5, 10, 25, 50]"
-                [showCurrentPageReport]="true"
-                [globalFilterFields]="['agentName', 'agentMatricule', 'entityName', 'role']"
-                [scrollable]="true"
-                scrollHeight="400px"
-                [tableStyle]="{'min-width': '50rem'}"
-                currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} affectations"
-                [loading]="loading"
-                               styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
-                responsiveLayout="scroll"
-                dataKey="id"
-              >
-                               <!-- En-têtes de colonnes -->
-                <ng-template pTemplate="header">
-                                   <tr>
-                    <th style="width: 120px;">MATRICULE</th>
-                    <th style="width: 200px;">AGENT AFFECTÉ</th>
-                    <td style="width: 200px;">ENTITÉ D'AFFECTATION</td>
-                    <th style="width: 120px;">TYPE D'ENTITÉ</th>
-                    <th style="width: 120px;">RÔLE</th>
-                    <th style="width: 120px;">DÉBUT AFFECTATION</th>
-                  </tr>
-                </ng-template>
+        <!-- Onglet 1: Agents liés -->
+        <p-tabPanel header="Agents liés">
+          <div class="table-container">
+            <p-table 
+              #dt
+              [value]="activeLinks"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['agentName', 'agentMatricule', 'entityName', 'role']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} affectations"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+              dataKey="id"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 120px;">MATRICULE</th>
+                  <th style="width: 200px;">AGENT AFFECTÉ</th>
+                  <td style="width: 200px;">ENTITÉ D'AFFECTATION</td>
+                  <th style="width: 120px;">TYPE D'ENTITÉ</th>
+                  <th style="width: 120px;">RÔLE</th>
+                  <th style="width: 120px;">DÉBUT AFFECTATION</th>
+                </tr>
+              </ng-template>
 
               <!-- Corps du tableau -->
-                             <ng-template pTemplate="body" let-link>
-                 <tr [class.selected]="isAgentSelectedForReassignment(link)"
-                     (click)="selectAgentForReassignment(link)"
-                     style="cursor: pointer;">
-                   <td class="text-center">
+              <ng-template pTemplate="body" let-link>
+                <tr 
+                  [class.selected]="isAgentSelectedForReassignment(link)"
+                  (click)="selectAgentForReassignment(link)"
+                  style="cursor: pointer;"
+                >
+                  <td class="text-center">
                     <span class="badge bg-primary">{{ link.agentMatricule }}</span>
                   </td>
                   <td>{{ link.agentName }}</td>
@@ -76,29 +161,25 @@
                   </td>
                   <td>{{ getRoleLabel(link.role) }}</td>
                   <td>{{ link.startDate | date:'dd/MM/yyyy' }}</td>
-                 </tr>
-               </ng-template>
+                </tr>
+              </ng-template>
 
-                             <!-- Aucune donnée -->
-               <ng-template pTemplate="emptymessage">
-                 <tr>
-                   <td colspan="6" class="text-center p-4">
-                     <div class="d-flex flex-column align-items-center">
-                       <i class="pi pi-link text-muted" style="font-size: 3rem;"></i>
-                       <p class="text-muted mt-2">Aucune affectation en cours trouvée</p>
-                     </div>
-                   </td>
-                 </tr>
-               </ng-template>
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-link text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune affectation en cours trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
             </p-table>
           </div>
         </p-tabPanel>
 
-        
-
-
-
-        <!-- Onglet 3: Vue par Entité -->
+        <!-- Onglet 2: Vue par entité -->
         <p-tabPanel header="Vue par entité">
           <div class="table-container">
             <p-table 
@@ -123,7 +204,7 @@
                   <th style="width: 120px;">TYPE D'ENTITÉ</th>
                   <th style="width: 80px;">NIVEAU HIÉRARCHIQUE</th>
                   <th style="width: 100px;"># AFFECTATIONS</th>
-                  <th style="width: 150px;" class="text-center">ACTIONS</th>
+                  <th style="width: 100px;" class="text-center">ACTIONS</th>
                 </tr>
               </ng-template>
 
@@ -139,10 +220,15 @@
                     <span class="badge bg-primary">{{ entity.agentCount }}</span>
                   </td>
                   <td class="text-center">
-                                         <div class="d-flex gap-2 justify-content-center">
-                                              <button class="btn btn-dark btn-sm action-btn" (click)="viewEntityAgents(entity)" pTooltip="Voir les affectations" tooltipPosition="top">
-                         <i class="pi pi-users"></i>
-                       </button>
+                    <div class="d-flex gap-2 justify-content-center">
+                                                                  <button 
+                          class="btn btn-sm action-btn custom-action-btn" 
+                          (click)="viewEntityAgents(entity)" 
+                          pTooltip="Voir les affectations" 
+                          tooltipPosition="top"
+                        >
+                          <i class="pi pi-users"></i>
+                        </button>
                     </div>
                   </td>
                 </tr>
@@ -162,18 +248,16 @@
             </p-table>
           </div>
         </p-tabPanel>
-
-
-
-             </p-tabView>
-     </div>
-   </div>
- </div>
+      </p-tabView>
+    </div>
+  </div>
+</div>
 
 <!-- Modal pour affecter un agent -->
 <div class="modal fade" id="assignAgentModal" tabindex="-1" aria-labelledby="assignAgentModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
+      <!-- Header -->
       <div class="modal-header">
         <h5 class="modal-title text-white" id="assignAgentModalLabel">
           <i class="pi pi-user-plus me-2"></i>
@@ -181,8 +265,9 @@
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
+
+      <!-- Body -->
       <div class="modal-body">
-        <!-- Formulaire simple en une seule colonne -->
         <div class="row">
           <div class="col-12">
             <!-- Sélection de l'entité -->
@@ -191,9 +276,16 @@
                 <i class="pi pi-building me-2 text-primary"></i>
                 Entité d'affectation
               </label>
-              <select class="form-select form-select-lg" id="entitySelect" [(ngModel)]="selectedEntityForAssignment">
+              <select 
+                class="form-select form-select-lg" 
+                id="entitySelect" 
+                [(ngModel)]="selectedEntityForAssignment"
+              >
                 <option value="">Choisir une entité...</option>
-                <option *ngFor="let entity of entitiesWithAgents" [value]="entity">
+                <option 
+                  *ngFor="let entity of entitiesWithAgents" 
+                  [value]="entity"
+                >
                   {{ entity.entityName }} ({{ getEntityTypeLabel(entity.entityType) }})
                 </option>
               </select>
@@ -205,10 +297,14 @@
                 <i class="pi pi-users me-2 text-primary"></i>
                 Rechercher un agent
               </label>
-              <input type="text" class="form-control form-control-lg" id="agentSearch" 
-                     placeholder="Tapez le nom, matricule ou fonction de l'agent..." 
-                     [(ngModel)]="agentSearchTerm"
-                     (ngModelChange)="onAgentSearchChange()">
+              <input 
+                type="text" 
+                class="form-control form-control-lg" 
+                id="agentSearch" 
+                placeholder="Tapez le nom, matricule ou fonction de l'agent..." 
+                [(ngModel)]="agentSearchTerm"
+                (ngModelChange)="onAgentSearchChange()"
+              >
             </div>
 
             <!-- Liste des agents disponibles avec pagination -->
@@ -216,7 +312,10 @@
               <label class="form-label fw-bold">
                 <i class="pi pi-list me-2 text-primary"></i>
                 Agents disponibles ({{ filteredAvailableAgents.length }})
-                <span *ngIf="selectedAgentsForAssignment.length > 0" class="badge bg-success ms-2">
+                <span 
+                  *ngIf="selectedAgentsForAssignment.length > 0" 
+                  class="badge bg-success ms-2"
+                >
                   {{ selectedAgentsForAssignment.length }} sélectionné(s)
                 </span>
               </label>
@@ -228,14 +327,18 @@
                   sur {{ filteredAvailableAgents.length }} agents
                 </small>
                 <div class="btn-group btn-group-sm">
-                  <button class="btn btn-outline-secondary" 
-                          [disabled]="currentPage === 1"
-                          (click)="previousPage()">
+                  <button 
+                    class="btn btn-outline-secondary" 
+                    [disabled]="currentPage === 1"
+                    (click)="previousPage()"
+                  >
                     <i class="pi pi-chevron-left"></i>
                   </button>
-                  <button class="btn btn-outline-secondary" 
-                          [disabled]="currentPage >= totalPages"
-                          (click)="nextPage()">
+                  <button 
+                    class="btn btn-outline-secondary" 
+                    [disabled]="currentPage >= totalPages"
+                    (click)="nextPage()"
+                  >
                     <i class="pi pi-chevron-right"></i>
                   </button>
                 </div>
@@ -253,21 +356,27 @@
                     </tr>
                   </thead>
                   <tbody>
-                                         <tr *ngFor="let agent of paginatedAgents" 
-                         class="agent-row"
-                         [class.selected]="isAgentSelected(agent)">
-                       <td><span class="badge bg-primary">{{ agent.matricule }}</span></td>
-                       <td class="text-truncate" [title]="agent.nom">{{ agent.nom }}</td>
-                       <td class="text-truncate" [title]="agent.fonction">{{ agent.fonction }}</td>
-                       <td>
-                         <button class="btn btn-sm" 
-                                 [class]="getAgentButtonClass(agent)"
-                                 (click)="selectAgentForAssignment(agent)">
-                           <i class="pi" [class]="getAgentIconClass(agent)"></i>
-                           {{ getAgentButtonText(agent) }}
-                         </button>
-                       </td>
-                     </tr>
+                    <tr 
+                      *ngFor="let agent of paginatedAgents" 
+                      class="agent-row"
+                      [class.selected]="isAgentSelected(agent)"
+                    >
+                      <td>
+                        <span class="badge bg-primary">{{ agent.matricule }}</span>
+                      </td>
+                      <td class="text-truncate" [title]="agent.nom">{{ agent.nom }}</td>
+                      <td class="text-truncate" [title]="agent.fonction">{{ agent.fonction }}</td>
+                      <td>
+                        <button 
+                          class="btn btn-sm" 
+                          [class]="getAgentButtonClass(agent)"
+                          (click)="selectAgentForAssignment(agent)"
+                        >
+                          <i class="pi" [class]="getAgentIconClass(agent)"></i>
+                          {{ getAgentButtonText(agent) }}
+                        </button>
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -279,25 +388,25 @@
                 </small>
               </div>
             </div>
-
-
           </div>
         </div>
       </div>
+
+      <!-- Footer -->
       <div class="modal-footer">
-                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-           <i class="pi pi-times me-2"></i>
-           Annuler
-         </button>
-         <button 
-           type="button" 
-           class="btn btn-success btn-lg" 
-           [disabled]="selectedAgentsForAssignment.length === 0 || !selectedEntityForAssignment"
-           (click)="confirmAgentAssignment()"
-         >
-           <i class="pi pi-check me-2"></i>
-           Confirmer l'affectation ({{ selectedAgentsForAssignment.length }})
-         </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="pi pi-times me-2"></i>
+          Annuler
+        </button>
+                                   <button 
+            type="button" 
+            class="btn btn-lg custom-confirm-btn" 
+            [disabled]="selectedAgentsForAssignment.length === 0 || !selectedEntityForAssignment"
+            (click)="confirmAgentAssignment()"
+          >
+            <i class="pi pi-check me-2"></i>
+            Confirmer l'affectation ({{ selectedAgentsForAssignment.length }})
+          </button>
       </div>
     </div>
   </div>
@@ -307,6 +416,7 @@
 <div class="modal fade" id="viewAgentsModal" tabindex="-1" aria-labelledby="viewAgentsModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-centered">
     <div class="modal-content">
+      <!-- Header -->
       <div class="modal-header">
         <h5 class="modal-title text-white" id="viewAgentsModalLabel">
           <i class="pi pi-users me-2"></i>
@@ -314,6 +424,8 @@
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
+
+      <!-- Body -->
       <div class="modal-body">
         <!-- Informations sur l'entité -->
         <div class="alert alert-info mb-4">
@@ -352,7 +464,7 @@
               <table class="table table-hover table-sm mb-0">
                 <thead class="table-light sticky-top">
                   <tr>
-                    <th style="width: 100px;">MLE</th>
+                    <th style="width: 100px;">Matricule</th>
                     <th style="width: 300px;">Nom & Fonction</th>
                     <th style="width: 200px;">Rôle</th>
                     <th style="width: 200px;">Date d'affectation</th>
@@ -391,6 +503,8 @@
           <p class="text-muted mt-2">Aucun agent affecté à cette entité</p>
         </div>
       </div>
+
+      <!-- Footer -->
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
           <i class="pi pi-times me-2"></i>
@@ -401,141 +515,4 @@
   </div>
 </div>
 
-<!-- Modal de confirmation pour la réaffectation -->
-<div class="modal fade" id="reassignConfirmationModal" tabindex="-1" aria-labelledby="reassignConfirmationModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header bg-warning text-dark">
-        <h5 class="modal-title" id="reassignConfirmationModalLabel">
-          <i class="pi pi-exclamation-triangle me-2"></i>
-          Confirmation de réaffectation
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="alert alert-warning">
-          <h6 class="alert-heading">
-            <i class="pi pi-info-circle me-2"></i>
-            Attention !
-          </h6>
-                     <p class="mb-0">Vous êtes sur le point de réaffecter <strong>{{ selectedAgentsForReassignment.length }} agent(s)</strong> sélectionné(s).</p>
-        </div>
-        
-        <!-- Liste des agents à réaffecter -->
-        <div class="card">
-          <div class="card-header">
-            <h6 class="mb-0">
-              <i class="pi pi-users me-2"></i>
-              Agents sélectionnés pour la réaffectation
-            </h6>
-          </div>
-          <div class="card-body">
-            <div class="table-responsive" style="max-height: 300px;">
-              <table class="table table-sm">
-                <thead class="table-light">
-                  <tr>
-                    <th>MLE</th>
-                    <th>Nom</th>
-                    <th>Entité actuelle</th>
-                    <th>Rôle actuel</th>
-                  </tr>
-                </thead>
-                <tbody>
-                                     <tr *ngFor="let link of selectedAgentsForReassignment">
-                     <td>
-                       <span class="badge bg-primary">{{ link.agentMatricule }}</span>
-                     </td>
-                     <td>{{ link.agentName }}</td>
-                     <td>
-                       <span class="badge bg-info">{{ link.entityName }}</span>
-                     </td>
-                     <td>{{ getRoleLabel(link.role) }}</td>
-                   </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Sélection de la nouvelle entité -->
-        <div class="card mt-3">
-          <div class="card-header">
-            <h6 class="mb-0">
-              <i class="pi pi-building me-2"></i>
-              Nouvelle entité d'affectation
-            </h6>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-6">
-                <label for="newEntitySelect" class="form-label">Entité de destination</label>
-                <select class="form-select" id="newEntitySelect" [(ngModel)]="newEntityForReassignment">
-                  <option value="">Choisir une entité...</option>
-                  <option *ngFor="let entity of entitiesWithAgents" [value]="entity">
-                    {{ entity.entityName }} ({{ getEntityTypeLabel(entity.entityType) }})
-                  </option>
-                </select>
-              </div>
-              <div class="col-md-6">
-                <label for="newRoleSelect" class="form-label">Nouveau rôle</label>
-                <select class="form-select" id="newRoleSelect" [(ngModel)]="newRoleForReassignment">
-                  <option value="">Choisir un rôle...</option>
-                  <option *ngFor="let role of roleOptions" [value]="role.value">
-                    {{ role.label }}
-                  </option>
-                </select>
-              </div>
-            </div>
-            
-            <div *ngIf="newEntityForReassignment" class="mt-3">
-              <div class="alert alert-info">
-                <strong>Entité sélectionnée :</strong> {{ newEntityForReassignment.entityName }}
-                <br>
-                <strong>Type :</strong> {{ getEntityTypeLabel(newEntityForReassignment.entityType) }}
-                <br>
-                <strong>Agents actuels :</strong> {{ newEntityForReassignment.agentCount }}
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Résumé de la réaffectation -->
-        <div *ngIf="newEntityForReassignment && newRoleForReassignment" class="mt-3">
-          <div class="card border-warning">
-            <div class="card-header bg-warning text-dark">
-              <h6 class="mb-0">
-                <i class="pi pi-check-circle me-2"></i>
-                Résumé de la réaffectation
-              </h6>
-            </div>
-            <div class="card-body">
-              <div class="row">
-                                 <div class="col-md-4">
-                   <strong>Agents :</strong> {{ selectedAgentsForReassignment.length }} agent(s)
-                 </div>
-                <div class="col-md-4">
-                  <strong>Nouvelle entité :</strong> {{ newEntityForReassignment.entityName }}
-                </div>
-                <div class="col-md-4">
-                  <strong>Nouveau rôle :</strong> {{ getRoleLabel(newRoleForReassignment) }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-        <button 
-          type="button" 
-          class="btn btn-warning" 
-          [disabled]="!newEntityForReassignment || !newRoleForReassignment"
-          (click)="confirmBulkReassignment()"
-        >
-          <i class="pi pi-check me-2"></i>
-          Confirmer la réaffectation
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+
