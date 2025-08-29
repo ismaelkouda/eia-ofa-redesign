@@ -1,14 +1,348 @@
-<div class="campaign-execution-container">
-  <div class="page-header">
-    <h1>Suivi exécution par rapport aux campagnes</h1>
-    <p>Reporting de l'exécution des campagnes d'évaluation</p>
-  </div>
+<style>
+  .custom-action-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
   
-  <div class="content-area">
-    <div class="placeholder-content">
-      <i class="fas fa-chart-line"></i>
-      <h3>Module Campaign Execution</h3>
-      <p>Interface de suivi d'exécution des campagnes en cours de développement</p>
+  .custom-action-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-action-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-action-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-main-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="card">
+    <!-- Header -->
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="courses-title mb-0">Suivi exécution par rapport aux campagnes</h2>
+        <div class="d-flex gap-2">
+          <button 
+            type="button" 
+            class="btn btn-lg custom-main-btn"
+            (click)="exportReport()"
+          >
+            <i class="pi pi-download me-2"></i>
+            Exporter le rapport
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary btn-lg"
+            (click)="refreshData()"
+          >
+            <i class="pi pi-refresh me-2"></i>
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="card-body">
+      <!-- Filtres -->
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+      
+      <hr />
+ 
+      <!-- Onglets -->
+      <p-tabView [(activeIndex)]="activeTabIndex">
+        <!-- Onglet 1: Vue globale -->
+        <p-tabPanel header="Vue globale">
+          <div class="table-container">
+            <p-table 
+              #dt
+              [value]="campaignExecutionData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['campaignName', 'entityName', 'status', 'progress']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} campagnes"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+              dataKey="id"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 200px;">NOM DE LA CAMPAGNE</th>
+                  <th style="width: 150px;">ENTITÉ</th>
+                  <th style="width: 120px;">STATUT</th>
+                  <th style="width: 120px;">PROGRESSION</th>
+                  <th style="width: 120px;">DATE DÉBUT</th>
+                  <th style="width: 120px;">DATE FIN</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-campaign>
+                <tr>
+                  <td>
+                    <strong>{{ campaign.campaignName }}</strong>
+                    <br>
+                    <small class="text-muted">{{ campaign.campaignType }}</small>
+                  </td>
+                  <td>{{ campaign.entityName }}</td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(campaign.status)">
+                      {{ getStatusLabel(campaign.status) }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="progress" style="height: 20px;">
+                      <div 
+                        class="progress-bar" 
+                        [class]="getProgressBarClass(campaign.progress)"
+                        [style.width.%]="campaign.progress"
+                        role="progressbar"
+                      >
+                        {{ campaign.progress }}%
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ campaign.startDate | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ campaign.endDate | date:'dd/MM/yyyy' }}</td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-chart-bar text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune campagne trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 2: Détails par entité -->
+        <p-tabPanel header="Détails par entité">
+          <div class="table-container">
+            <p-table 
+              [value]="entityExecutionData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['entityName', 'campaignCount', 'averageProgress']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} entités"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 200px;">NOM DE L'ENTITÉ</th>
+                  <th style="width: 120px;">TYPE D'ENTITÉ</th>
+                  <th style="width: 100px;"># CAMPAGNES</th>
+                  <th style="width: 120px;">PROGRESSION MOYENNE</th>
+                  <th style="width: 120px;">STATUT GLOBAL</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-entity>
+                <tr>
+                  <td>{{ entity.entityName }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ getEntityTypeLabel(entity.entityType) }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ entity.campaignCount }}</span>
+                  </td>
+                  <td>
+                    <div class="progress" style="height: 20px;">
+                      <div 
+                        class="progress-bar" 
+                        [class]="getProgressBarClass(entity.averageProgress)"
+                        [style.width.%]="entity.averageProgress"
+                        role="progressbar"
+                      >
+                        {{ entity.averageProgress }}%
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(entity.globalStatus)">
+                      {{ getStatusLabel(entity.globalStatus) }}
+                    </span>
+                  </td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-building text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune entité trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour voir les détails d'une campagne -->
+<div class="modal fade" id="campaignDetailsModal" tabindex="-1" aria-labelledby="campaignDetailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title text-white" id="campaignDetailsModalLabel">
+          <i class="pi pi-chart-bar me-2"></i>
+          Détails de la campagne : {{ selectedCampaign?.campaignName }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <!-- Informations sur la campagne -->
+        <div class="alert alert-info mb-4">
+          <div class="row">
+            <div class="col-md-6">
+              <strong><i class="pi pi-calendar me-2"></i>Campagne :</strong><br>
+              <span class="text-muted">{{ selectedCampaign?.campaignName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-tag me-2"></i>Type :</strong><br>
+              <span class="badge bg-info">{{ selectedCampaign?.campaignType }}</span>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-6">
+              <strong><i class="pi pi-building me-2"></i>Entité :</strong><br>
+              <span class="text-muted">{{ selectedCampaign?.entityName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-percentage me-2"></i>Progression :</strong><br>
+              <span class="badge bg-primary">{{ selectedCampaign?.progress }}%</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tableau des détails -->
+        <div class="card">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">
+              <i class="pi pi-list me-2 text-primary"></i>
+              Détails d'exécution
+            </h6>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+              <table class="table table-hover table-sm mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th style="width: 150px;">Étape</th>
+                    <th style="width: 200px;">Description</th>
+                    <th style="width: 120px;">Statut</th>
+                    <th style="width: 150px;">Date prévue</th>
+                    <th style="width: 150px;">Date réelle</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let step of campaignSteps">
+                    <td>
+                      <strong>{{ step.stepName }}</strong>
+                    </td>
+                    <td>{{ step.description }}</td>
+                    <td>
+                      <span class="badge" [class]="getStatusBadgeClass(step.status)">
+                        {{ getStatusLabel(step.status) }}
+                      </span>
+                    </td>
+                    <td>
+                      <small class="text-muted">
+                        <i class="pi pi-calendar me-1"></i>
+                        {{ step.plannedDate | date:'dd/MM/yyyy' }}
+                      </small>
+                    </td>
+                    <td>
+                      <small class="text-muted">
+                        <i class="pi pi-calendar me-1"></i>
+                        {{ step.actualDate | date:'dd/MM/yyyy' }}
+                      </small>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="pi pi-times me-2"></i>
+          Fermer
+        </button>
+                            <button type="button" class="btn custom-main-btn" (click)="downloadCampaignReport(selectedCampaign!)" [disabled]="!selectedCampaign">
+                      <i class="pi pi-download me-2"></i>
+                      Télécharger le rapport
+                    </button>
+      </div>
     </div>
   </div>
 </div>

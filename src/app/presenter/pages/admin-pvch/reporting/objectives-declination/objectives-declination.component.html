@@ -1,14 +1,427 @@
-<div class="objectives-declination-container">
-  <div class="page-header">
-    <h1>Niveau de déclinaison des objectifs</h1>
-    <p>Reporting sur la déclinaison des objectifs organisationnels</p>
-  </div>
+<style>
+  .custom-action-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
   
-  <div class="content-area">
-    <div class="placeholder-content">
-      <i class="fas fa-bullseye"></i>
-      <h3>Module Objectives Declination</h3>
-      <p>Interface de suivi de déclinaison des objectifs en cours de développement</p>
+  .custom-action-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-action-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-action-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-main-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="card">
+    <!-- Header -->
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="courses-title mb-0">Niveau de déclinaison des objectifs</h2>
+        <div class="d-flex gap-2">
+          <button 
+            type="button" 
+            class="btn btn-lg custom-main-btn"
+            (click)="exportReport()"
+          >
+            <i class="pi pi-download me-2"></i>
+            Exporter le rapport
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary btn-lg"
+            (click)="refreshData()"
+          >
+            <i class="pi pi-refresh me-2"></i>
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="card-body">
+      <!-- Filtres -->
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+      
+      <hr />
+ 
+      <!-- Onglets -->
+      <p-tabView [(activeIndex)]="activeTabIndex">
+        <!-- Onglet 1: Vue par entité -->
+        <p-tabPanel header="Vue par entité">
+          <div class="table-container">
+            <p-table 
+              #dt
+              [value]="entityObjectivesData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['entityName', 'objectivesCount', 'declinationLevel']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} entités"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+              dataKey="id"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 200px;">NOM DE L'ENTITÉ</th>
+                  <th style="width: 120px;">TYPE D'ENTITÉ</th>
+                  <th style="width: 100px;"># OBJECTIFS</th>
+                  <th style="width: 120px;">NIVEAU DÉCLINAISON</th>
+                  <th style="width: 120px;">STATUT GLOBAL</th>
+                  <th style="width: 120px;">DERNIÈRE MISE À JOUR</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-entity>
+                <tr>
+                  <td>{{ entity.entityName }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ getEntityTypeLabel(entity.entityType) }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ entity.objectivesCount }}</span>
+                  </td>
+                  <td>
+                    <div class="progress" style="height: 20px;">
+                      <div 
+                        class="progress-bar" 
+                        [class]="getDeclinationLevelClass(entity.declinationLevel)"
+                        [style.width.%]="entity.declinationLevel"
+                        role="progressbar"
+                      >
+                        {{ entity.declinationLevel }}%
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(entity.globalStatus)">
+                      {{ getStatusLabel(entity.globalStatus) }}
+                    </span>
+                  </td>
+                  <td>{{ entity.lastUpdate | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-target text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune entité trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 2: Vue par objectif -->
+        <p-tabPanel header="Vue par objectif">
+          <div class="table-container">
+            <p-table 
+              [value]="objectivesData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['objectiveName', 'entityName', 'declinationLevel', 'status']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} objectifs"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 250px;">NOM DE L'OBJECTIF</th>
+                  <th style="width: 150px;">ENTITÉ</th>
+                  <th style="width: 120px;">NIVEAU DÉCLINAISON</th>
+                  <th style="width: 120px;">STATUT</th>
+                  <th style="width: 120px;">PRIORITÉ</th>
+                  <th style="width: 120px;">DATE LIMITE</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-objective>
+                <tr>
+                  <td>
+                    <strong>{{ objective.objectiveName }}</strong>
+                    <br>
+                    <small class="text-muted">{{ objective.description }}</small>
+                  </td>
+                  <td>{{ objective.entityName }}</td>
+                  <td>
+                    <div class="progress" style="height: 20px;">
+                      <div 
+                        class="progress-bar" 
+                        [class]="getDeclinationLevelClass(objective.declinationLevel)"
+                        [style.width.%]="objective.declinationLevel"
+                        role="progressbar"
+                      >
+                        {{ objective.declinationLevel }}%
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(objective.status)">
+                      {{ getStatusLabel(objective.status) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getPriorityBadgeClass(objective.priority)">
+                      {{ getPriorityLabel(objective.priority) }}
+                    </span>
+                  </td>
+                  <td>{{ objective.deadline | date:'dd/MM/yyyy' }}</td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-target text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucun objectif trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 3: Statistiques -->
+        <p-tabPanel header="Statistiques">
+          <div class="row">
+            <!-- Cartes de statistiques -->
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-target text-primary" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ totalObjectives }}</h4>
+                  <p class="text-muted mb-0">Total objectifs</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-check-circle text-success" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ completedObjectives }}</h4>
+                  <p class="text-muted mb-0">Objectifs complétés</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-clock text-warning" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ inProgressObjectives }}</h4>
+                  <p class="text-muted mb-0">En cours</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-exclamation-triangle text-danger" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ delayedObjectives }}</h4>
+                  <p class="text-muted mb-0">En retard</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graphique de progression -->
+          <div class="row">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h6 class="mb-0">
+                    <i class="pi pi-chart-line me-2 text-primary"></i>
+                    Progression globale de déclinaison
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="progress" style="height: 30px;">
+                    <div 
+                      class="progress-bar bg-success" 
+                      [style.width.%]="globalDeclinationLevel"
+                      role="progressbar"
+                    >
+                      {{ globalDeclinationLevel }}%
+                    </div>
+                  </div>
+                  <small class="text-muted mt-2 d-block">
+                    Niveau moyen de déclinaison des objectifs dans l'organisation
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour voir les objectifs d'une entité -->
+<div class="modal fade" id="entityObjectivesModal" tabindex="-1" aria-labelledby="entityObjectivesModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title text-white" id="entityObjectivesModalLabel">
+          <i class="pi pi-target me-2"></i>
+          Objectifs de l'entité : {{ selectedEntity?.entityName }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <!-- Informations sur l'entité -->
+        <div class="alert alert-info mb-4">
+          <div class="row">
+            <div class="col-md-6">
+              <strong><i class="pi pi-building me-2"></i>Entité :</strong><br>
+              <span class="text-muted">{{ selectedEntity?.entityName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-percentage me-2"></i>Niveau déclinaison :</strong><br>
+              <span class="badge bg-primary">{{ selectedEntity?.declinationLevel }}%</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tableau des objectifs -->
+        <div class="card">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">
+              <i class="pi pi-list me-2 text-primary"></i>
+              Liste des objectifs ({{ entityObjectives?.length || 0 }})
+            </h6>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+              <table class="table table-hover table-sm mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th style="width: 200px;">Objectif</th>
+                    <th style="width: 150px;">Description</th>
+                    <th style="width: 120px;">Niveau déclinaison</th>
+                    <th style="width: 120px;">Statut</th>
+                    <th style="width: 120px;">Priorité</th>
+                    <th style="width: 120px;">Date limite</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let objective of entityObjectives">
+                    <td>
+                      <strong>{{ objective.objectiveName }}</strong>
+                    </td>
+                    <td>{{ objective.description }}</td>
+                    <td>
+                      <div class="progress" style="height: 20px;">
+                        <div 
+                          class="progress-bar" 
+                          [class]="getDeclinationLevelClass(objective.declinationLevel)"
+                          [style.width.%]="objective.declinationLevel"
+                          role="progressbar"
+                        >
+                          {{ objective.declinationLevel }}%
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge" [class]="getStatusBadgeClass(objective.status)">
+                        {{ getStatusLabel(objective.status) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge" [class]="getPriorityBadgeClass(objective.priority)">
+                        {{ getPriorityLabel(objective.priority) }}
+                      </span>
+                    </td>
+                    <td>
+                      <small class="text-muted">
+                        <i class="pi pi-calendar me-1"></i>
+                        {{ objective.deadline | date:'dd/MM/yyyy' }}
+                      </small>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="pi pi-times me-2"></i>
+          Fermer
+        </button>
+        <button type="button" class="btn custom-main-btn" (click)="downloadEntityReport(selectedEntity!)" [disabled]="!selectedEntity">
+          <i class="pi pi-download me-2"></i>
+          Télécharger le rapport
+        </button>
+      </div>
     </div>
   </div>
 </div>

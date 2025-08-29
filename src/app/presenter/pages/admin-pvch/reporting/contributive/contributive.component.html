@@ -1,14 +1,570 @@
-<div class="contributive-container">
-  <div class="page-header">
-    <h1>Reporting Contributif (EIA/API)</h1>
-    <p>Reporting contributif pour les évaluations EIA et API</p>
-  </div>
+<style>
+  .custom-action-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
   
-  <div class="content-area">
-    <div class="placeholder-content">
-      <i class="fas fa-chart-pie"></i>
-      <h3>Module Contributive</h3>
-      <p>Interface de reporting contributif en cours de développement</p>
+  .custom-action-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-action-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-action-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-main-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="card">
+    <!-- Header -->
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="courses-title mb-0">Reporting Contributif (EIA/API)</h2>
+        <div class="d-flex gap-2">
+          <button 
+            type="button" 
+            class="btn btn-lg custom-main-btn"
+            (click)="exportReport()"
+          >
+            <i class="pi pi-download me-2"></i>
+            Exporter le rapport
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary btn-lg"
+            (click)="refreshData()"
+          >
+            <i class="pi pi-refresh me-2"></i>
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="card-body">
+      <!-- Filtres -->
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+       
+       <hr />
+ 
+      <!-- Onglets -->
+      <p-tabView [(activeIndex)]="activeTabIndex">
+        <!-- Onglet 1: Vue EIA -->
+        <p-tabPanel header="Évaluations Individuelles Annuelles (EIA)">
+          <div class="table-container">
+            <p-table 
+              #dt
+              [value]="eiaData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['agentName', 'entityName', 'evaluationType', 'status']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} évaluations EIA"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+              dataKey="id"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 120px;">MATRICULE</th>
+                  <th style="width: 200px;">AGENT</th>
+                  <th style="width: 150px;">ENTITÉ</th>
+                  <th style="width: 120px;">TYPE ÉVALUATION</th>
+                  <th style="width: 120px;">STATUT</th>
+                  <th style="width: 120px;">DATE ÉVALUATION</th>
+                  <th style="width: 120px;">SCORE GLOBAL</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-evaluation>
+                <tr>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ evaluation.agentMatricule }}</span>
+                  </td>
+                  <td>{{ evaluation.agentName }}</td>
+                  <td>{{ evaluation.entityName }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ getEvaluationTypeLabel(evaluation.evaluationType) }}</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(evaluation.status)">
+                      {{ getStatusLabel(evaluation.status) }}
+                    </span>
+                  </td>
+                  <td>{{ evaluation.evaluationDate | date:'dd/MM/yyyy' }}</td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="progress me-2" style="width: 60px; height: 20px;">
+                        <div 
+                          class="progress-bar" 
+                          [class]="getScoreClass(evaluation.globalScore)"
+                          [style.width.%]="evaluation.globalScore"
+                          role="progressbar"
+                        >
+                          {{ evaluation.globalScore }}%
+                        </div>
+                      </div>
+                      <span class="badge" [class]="getScoreBadgeClass(evaluation.globalScore)">
+                        {{ getScoreLabel(evaluation.globalScore) }}
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-user-check text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune évaluation EIA trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 2: Vue API -->
+        <p-tabPanel header="Accord de Performance Individuelle">
+          <div class="table-container">
+            <p-table 
+              [value]="apiData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['agentName', 'entityName', 'evaluationType', 'status']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} évaluations API"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 120px;">MATRICULE</th>
+                  <th style="width: 200px;">AGENT</th>
+                  <th style="width: 150px;">ENTITÉ</th>
+                  <th style="width: 120px;">TYPE ÉVALUATION</th>
+                  <th style="width: 120px;">STATUT</th>
+                  <th style="width: 120px;">DATE ÉVALUATION</th>
+                  <th style="width: 120px;">SCORE GLOBAL</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-evaluation>
+                <tr>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ evaluation.agentMatricule }}</span>
+                  </td>
+                  <td>{{ evaluation.agentName }}</td>
+                  <td>{{ evaluation.entityName }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ getEvaluationTypeLabel(evaluation.evaluationType) }}</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(evaluation.status)">
+                      {{ getStatusLabel(evaluation.status) }}
+                    </span>
+                  </td>
+                  <td>{{ evaluation.evaluationDate | date:'dd/MM/yyyy' }}</td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="progress me-2" style="width: 60px; height: 20px;">
+                        <div 
+                          class="progress-bar" 
+                          [class]="getScoreClass(evaluation.globalScore)"
+                          [style.width.%]="evaluation.globalScore"
+                          role="progressbar"
+                        >
+                          {{ evaluation.globalScore }}%
+                        </div>
+                      </div>
+                      <span class="badge" [class]="getScoreBadgeClass(evaluation.globalScore)">
+                        {{ getScoreLabel(evaluation.globalScore) }}
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-user-check text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune évaluation Accord de Performance Individuelle trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 3: Vue comparative -->
+        <p-tabPanel header="Comparaison EIA / API">
+          <div class="table-container">
+            <p-table 
+              [value]="comparativeData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['agentName', 'entityName', 'eiaScore', 'apiScore']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} comparaisons"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 120px;">MATRICULE</th>
+                  <th style="width: 200px;">AGENT</th>
+                  <th style="width: 150px;">ENTITÉ</th>
+                  <th style="width: 120px;">SCORE EIA</th>
+                  <th style="width: 120px;">SCORE ACCORD DE PERFORMANCE</th>
+                  <th style="width: 120px;">ÉCART</th>
+                  <th style="width: 120px;">TENDANCE</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-comparison>
+                <tr>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ comparison.agentMatricule }}</span>
+                  </td>
+                  <td>{{ comparison.agentName }}</td>
+                  <td>{{ comparison.entityName }}</td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="progress me-2" style="width: 60px; height: 20px;">
+                        <div 
+                          class="progress-bar bg-primary" 
+                          [style.width.%]="comparison.eiaScore"
+                          role="progressbar"
+                        >
+                          {{ comparison.eiaScore }}%
+                        </div>
+                      </div>
+                      <span class="badge" [class]="getScoreBadgeClass(comparison.eiaScore)">
+                        {{ getScoreLabel(comparison.eiaScore) }}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="progress me-2" style="width: 60px; height: 20px;">
+                        <div 
+                          class="progress-bar bg-success" 
+                          [style.width.%]="comparison.apiScore"
+                          role="progressbar"
+                        >
+                          {{ comparison.apiScore }}%
+                        </div>
+                      </div>
+                      <span class="badge" [class]="getScoreBadgeClass(comparison.apiScore)">
+                        {{ getScoreLabel(comparison.apiScore) }}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getGapBadgeClass(comparison.gap)">
+                      {{ comparison.gap > 0 ? '+' : '' }}{{ comparison.gap }}%
+                    </span>
+                  </td>
+                  <td>
+                    <i class="pi" [class]="getTrendIconClass(comparison.gap)"></i>
+                    <span class="ms-1">{{ getTrendLabel(comparison.gap) }}</span>
+                  </td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-chart-bar text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune comparaison trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 4: Statistiques -->
+        <p-tabPanel header="Statistiques">
+          <div class="row">
+            <!-- Cartes de statistiques EIA -->
+            <div class="col-md-6 mb-4">
+              <div class="card">
+                <div class="card-header">
+                  <h6 class="mb-0">
+                    <i class="pi pi-user-check me-2 text-primary"></i>
+                    Statistiques EIA
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="row text-center">
+                    <div class="col-4">
+                      <i class="pi pi-check-circle text-success" style="font-size: 1.5rem;"></i>
+                      <h5 class="mt-2">{{ eiaCompleted }}</h5>
+                      <small class="text-muted">Complétées</small>
+                    </div>
+                    <div class="col-4">
+                      <i class="pi pi-clock text-warning" style="font-size: 1.5rem;"></i>
+                      <h5 class="mt-2">{{ eiaInProgress }}</h5>
+                      <small class="text-muted">En cours</small>
+                    </div>
+                    <div class="col-4">
+                      <i class="pi pi-exclamation-triangle text-danger" style="font-size: 1.5rem;"></i>
+                      <h5 class="mt-2">{{ eiaPending }}</h5>
+                      <small class="text-muted">En attente</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cartes de statistiques API -->
+            <div class="col-md-6 mb-4">
+              <div class="card">
+                <div class="card-header">
+                  <h6 class="mb-0">
+                    <i class="pi pi-user-check me-2 text-success"></i>
+                    Statistiques API
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="row text-center">
+                    <div class="col-4">
+                      <i class="pi pi-check-circle text-success" style="font-size: 1.5rem;"></i>
+                      <h5 class="mt-2">{{ apiCompleted }}</h5>
+                      <small class="text-muted">Complétées</small>
+                    </div>
+                    <div class="col-4">
+                      <i class="pi pi-clock text-warning" style="font-size: 1.5rem;"></i>
+                      <h5 class="mt-2">{{ apiInProgress }}</h5>
+                      <small class="text-muted">En cours</small>
+                    </div>
+                    <div class="col-4">
+                      <i class="pi pi-exclamation-triangle text-danger" style="font-size: 1.5rem;"></i>
+                      <h5 class="mt-2">{{ apiPending }}</h5>
+                      <small class="text-muted">En attente</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graphique de progression -->
+          <div class="row">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h6 class="mb-0">
+                    <i class="pi pi-chart-line me-2 text-primary"></i>
+                    Progression globale des évaluations
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <h6>EIA</h6>
+                      <div class="progress mb-3" style="height: 25px;">
+                        <div 
+                          class="progress-bar bg-primary" 
+                          [style.width.%]="eiaProgress"
+                          role="progressbar"
+                        >
+                          {{ eiaProgress }}%
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <h6>API</h6>
+                      <div class="progress mb-3" style="height: 25px;">
+                        <div 
+                          class="progress-bar bg-success" 
+                          [style.width.%]="apiProgress"
+                          role="progressbar"
+                        >
+                          {{ apiProgress }}%
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour voir les détails d'une évaluation -->
+<div class="modal fade" id="evaluationDetailsModal" tabindex="-1" aria-labelledby="evaluationDetailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title text-white" id="evaluationDetailsModalLabel">
+          <i class="pi pi-user-check me-2"></i>
+          Détails de l'évaluation : {{ selectedEvaluation?.agentName }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <!-- Informations sur l'évaluation -->
+        <div class="alert alert-info mb-4">
+          <div class="row">
+            <div class="col-md-6">
+              <strong><i class="pi pi-user me-2"></i>Agent :</strong><br>
+              <span class="text-muted">{{ selectedEvaluation?.agentName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-tag me-2"></i>Type :</strong><br>
+              <span class="badge bg-info">{{ getEvaluationTypeLabel(selectedEvaluation?.evaluationType || '') }}</span>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-6">
+              <strong><i class="pi pi-building me-2"></i>Entité :</strong><br>
+              <span class="text-muted">{{ selectedEvaluation?.entityName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-percentage me-2"></i>Score global :</strong><br>
+              <span class="badge bg-primary">{{ selectedEvaluation?.globalScore }}%</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tableau des critères -->
+        <div class="card">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">
+              <i class="pi pi-list me-2 text-primary"></i>
+              Détail des critères d'évaluation
+            </h6>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+              <table class="table table-hover table-sm mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th style="width: 200px;">Critère</th>
+                    <th style="width: 150px;">Description</th>
+                    <th style="width: 120px;">Score</th>
+                    <th style="width: 120px;">Poids</th>
+                    <th style="width: 120px;">Score pondéré</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let criterion of evaluationCriteria">
+                    <td>
+                      <strong>{{ criterion.criterionName }}</strong>
+                    </td>
+                    <td>{{ criterion.description }}</td>
+                    <td>
+                      <div class="progress" style="height: 20px;">
+                        <div 
+                          class="progress-bar" 
+                          [class]="getScoreClass(criterion.score)"
+                          [style.width.%]="criterion.score"
+                          role="progressbar"
+                        >
+                          {{ criterion.score }}%
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ criterion.weight }}%</td>
+                    <td>
+                      <strong>{{ criterion.weightedScore }}%</strong>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="pi pi-times me-2"></i>
+          Fermer
+        </button>
+        <button type="button" class="btn custom-main-btn" (click)="downloadEvaluationReport(selectedEvaluation!)" [disabled]="!selectedEvaluation">
+          <i class="pi pi-download me-2"></i>
+          Télécharger le rapport
+        </button>
+      </div>
     </div>
   </div>
 </div>

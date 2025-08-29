@@ -86,19 +86,33 @@
   <div class="card">
     <!-- Header -->
     <div class="card-header">
-      <div class="header-content">
-        <h2 class="courses-title">Liaison Agents-Entités</h2>
-        <div class="header-actions">
-          <div class="d-flex gap-2">
-                                                   <button 
-                type="button" 
-                class="btn btn-lg custom-main-btn"
-                (click)="addAgentEntity()"
-              >
-                <i class="pi pi-plus me-2"></i>
-                Lier un Agent
-              </button>
-          </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="courses-title mb-0">Liaison Agents-Entités</h2>
+        <div class="d-flex gap-2">
+          <button 
+            type="button" 
+            class="btn btn-lg custom-main-btn"
+            (click)="addAgentEntity()"
+          >
+            <i class="pi pi-plus me-2"></i>
+            Lier un Agent
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary btn-lg"
+            (click)="refreshData()"
+          >
+            <i class="pi pi-refresh me-2"></i>
+            Actualiser
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-success btn-lg"
+            (click)="exportData()"
+          >
+            <i class="pi pi-download me-2"></i>
+            Exporter
+          </button>
         </div>
       </div>
     </div>

@@ -1,14 +1,499 @@
-<div class="execution-container">
-  <div class="page-header">
-    <h1>Reporting Exécution</h1>
-    <p>Suivi de l'exécution des évaluations</p>
-  </div>
+<style>
+  .custom-action-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
   
-  <div class="content-area">
-    <div class="placeholder-content">
-      <i class="fas fa-tasks"></i>
-      <h3>Module Execution</h3>
-      <p>Interface de reporting d'exécution en cours de développement</p>
+  .custom-action-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-action-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-action-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-main-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="card">
+    <!-- Header -->
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="courses-title mb-0">Reporting Exécution</h2>
+        <div class="d-flex gap-2">
+          <button 
+            type="button" 
+            class="btn btn-lg custom-main-btn"
+            (click)="exportReport()"
+          >
+            <i class="pi pi-download me-2"></i>
+            Exporter le rapport
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary btn-lg"
+            (click)="refreshData()"
+          >
+            <i class="pi pi-refresh me-2"></i>
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="card-body">
+      <!-- Filtres -->
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+      
+      <hr />
+ 
+      <!-- Onglets -->
+      <p-tabView [(activeIndex)]="activeTabIndex">
+        <!-- Onglet 1: Vue globale -->
+        <p-tabPanel header="Vue globale">
+          <div class="table-container">
+            <p-table 
+              #dt
+              [value]="executionData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['processName', 'entityName', 'status', 'progress']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} processus"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+              dataKey="id"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 200px;">NOM DU PROCESSUS</th>
+                  <th style="width: 150px;">ENTITÉ</th>
+                  <th style="width: 120px;">STATUT</th>
+                  <th style="width: 120px;">PROGRESSION</th>
+                  <th style="width: 120px;">DATE DÉBUT</th>
+                  <th style="width: 120px;">DATE FIN PRÉVUE</th>
+                  <th style="width: 120px;">RESPONSABLE</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-process>
+                <tr>
+                  <td>
+                    <strong>{{ process.processName }}</strong>
+                    <br>
+                    <small class="text-muted">{{ process.processType }}</small>
+                  </td>
+                  <td>{{ process.entityName }}</td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(process.status)">
+                      {{ getStatusLabel(process.status) }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="progress" style="height: 20px;">
+                      <div 
+                        class="progress-bar" 
+                        [class]="getProgressBarClass(process.progress)"
+                        [style.width.%]="process.progress"
+                        role="progressbar"
+                      >
+                        {{ process.progress }}%
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ process.startDate | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ process.expectedEndDate | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ process.responsible }}</td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-cog text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucun processus trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 2: Vue par entité -->
+        <p-tabPanel header="Vue par entité">
+          <div class="table-container">
+            <p-table 
+              [value]="entityExecutionData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['entityName', 'processCount', 'averageProgress']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} entités"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 200px;">NOM DE L'ENTITÉ</th>
+                  <th style="width: 150px;">TYPE</th>
+                  <th style="width: 100px;"># PROCESSUS</th>
+                  <th style="width: 120px;">PROGRESSION MOYENNE</th>
+                  <th style="width: 120px;">STATUT GLOBAL</th>
+                  <th style="width: 120px;">DERNIÈRE MISE À JOUR</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-entity>
+                <tr>
+                  <td>{{ entity.entityName }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ getEntityTypeLabel(entity.entityType) }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ entity.processCount }}</span>
+                  </td>
+                  <td>
+                    <div class="progress" style="height: 20px;">
+                      <div 
+                        class="progress-bar" 
+                        [class]="getProgressBarClass(entity.averageProgress)"
+                        [style.width.%]="entity.averageProgress"
+                        role="progressbar"
+                      >
+                        {{ entity.averageProgress }}%
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(entity.globalStatus)">
+                      {{ getStatusLabel(entity.globalStatus) }}
+                    </span>
+                  </td>
+                  <td>{{ entity.lastUpdate | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-building text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune entité trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 3: Vue par responsable -->
+        <p-tabPanel header="Vue par responsable">
+          <div class="table-container">
+            <p-table 
+              [value]="responsibleExecutionData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['responsibleName', 'processCount', 'averageProgress']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} responsables"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 200px;">NOM DU RESPONSABLE</th>
+                  <th style="width: 150px;">FONCTION</th>
+                  <th style="width: 100px;"># PROCESSUS</th>
+                  <th style="width: 120px;">PROGRESSION MOYENNE</th>
+                  <th style="width: 120px;">STATUT GLOBAL</th>
+                  <th style="width: 120px;">DERNIÈRE ACTIVITÉ</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-responsible>
+                <tr>
+                  <td>{{ responsible.responsibleName }}</td>
+                  <td>{{ responsible.function }}</td>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ responsible.processCount }}</span>
+                  </td>
+                  <td>
+                    <div class="progress" style="height: 20px;">
+                      <div 
+                        class="progress-bar" 
+                        [class]="getProgressBarClass(responsible.averageProgress)"
+                        [style.width.%]="responsible.averageProgress"
+                        role="progressbar"
+                      >
+                        {{ responsible.averageProgress }}%
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(responsible.globalStatus)">
+                      {{ getStatusLabel(responsible.globalStatus) }}
+                    </span>
+                  </td>
+                  <td>{{ responsible.lastActivity | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-users text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucun responsable trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 4: Statistiques -->
+        <p-tabPanel header="Statistiques">
+          <div class="row">
+            <!-- Cartes de statistiques -->
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-cog text-primary" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ totalProcesses }}</h4>
+                  <p class="text-muted mb-0">Total processus</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-check-circle text-success" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ completedProcesses }}</h4>
+                  <p class="text-muted mb-0">Processus terminés</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-clock text-warning" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ inProgressProcesses }}</h4>
+                  <p class="text-muted mb-0">En cours</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-exclamation-triangle text-danger" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ delayedProcesses }}</h4>
+                  <p class="text-muted mb-0">En retard</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graphique de progression -->
+          <div class="row">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h6 class="mb-0">
+                    <i class="pi pi-chart-line me-2 text-primary"></i>
+                    Progression globale d'exécution
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="progress" style="height: 30px;">
+                    <div 
+                      class="progress-bar bg-success" 
+                      [style.width.%]="globalExecutionProgress"
+                      role="progressbar"
+                    >
+                      {{ globalExecutionProgress }}%
+                    </div>
+                  </div>
+                  <small class="text-muted mt-2 d-block">
+                    Progression moyenne de tous les processus en cours
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour voir les détails d'un processus -->
+<div class="modal fade" id="processDetailsModal" tabindex="-1" aria-labelledby="processDetailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title text-white" id="processDetailsModalLabel">
+          <i class="pi pi-cog me-2"></i>
+          Détails du processus : {{ selectedProcess?.processName }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <!-- Informations sur le processus -->
+        <div class="alert alert-info mb-4">
+          <div class="row">
+            <div class="col-md-6">
+              <strong><i class="pi pi-cog me-2"></i>Processus :</strong><br>
+              <span class="text-muted">{{ selectedProcess?.processName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-tag me-2"></i>Type :</strong><br>
+              <span class="badge bg-info">{{ selectedProcess?.processType }}</span>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-6">
+              <strong><i class="pi pi-building me-2"></i>Entité :</strong><br>
+              <span class="text-muted">{{ selectedProcess?.entityName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-percentage me-2"></i>Progression :</strong><br>
+              <span class="badge bg-primary">{{ selectedProcess?.progress }}%</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tableau des étapes -->
+        <div class="card">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">
+              <i class="pi pi-list me-2 text-primary"></i>
+              Étapes du processus
+            </h6>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+              <table class="table table-hover table-sm mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th style="width: 150px;">Étape</th>
+                    <th style="width: 200px;">Description</th>
+                    <th style="width: 120px;">Statut</th>
+                    <th style="width: 150px;">Date prévue</th>
+                    <th style="width: 150px;">Date réelle</th>
+                    <th style="width: 120px;">Responsable</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let step of processSteps">
+                    <td>
+                      <strong>{{ step.stepName }}</strong>
+                    </td>
+                    <td>{{ step.description }}</td>
+                    <td>
+                      <span class="badge" [class]="getStatusBadgeClass(step.status)">
+                        {{ getStatusLabel(step.status) }}
+                      </span>
+                    </td>
+                    <td>
+                      <small class="text-muted">
+                        <i class="pi pi-calendar me-1"></i>
+                        {{ step.plannedDate | date:'dd/MM/yyyy' }}
+                      </small>
+                    </td>
+                    <td>
+                      <small class="text-muted">
+                        <i class="pi pi-calendar me-1"></i>
+                        {{ step.actualDate | date:'dd/MM/yyyy' }}
+                      </small>
+                    </td>
+                    <td>{{ step.responsible }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="pi pi-times me-2"></i>
+          Fermer
+        </button>
+                            <button type="button" class="btn custom-main-btn" (click)="downloadProcessReport(selectedProcess!)" [disabled]="!selectedProcess">
+                      <i class="pi pi-download me-2"></i>
+                      Télécharger le rapport
+                    </button>
+      </div>
     </div>
   </div>
 </div>

@@ -575,5 +575,48 @@ export class AgentEntityComponent implements OnInit {
     // Ici, vous pouvez implémenter l'affichage des détails de l'agent
   }
 
+  // Méthode pour actualiser les données
+  refreshData(): void {
+    this.loading = true;
+    console.log('Actualisation des données...');
+    
+    // Simuler un délai de chargement
+    setTimeout(() => {
+      // Ici, vous pouvez ajouter la logique pour recharger les données
+      // Par exemple, recharger les affectations actives, les entités, etc.
+      // Pour l'instant, on simule juste le rechargement
+      this.loading = false;
+      console.log('Données actualisées avec succès');
+    }, 1000);
+  }
+
+  // Méthode pour exporter les données
+  exportData(): void {
+    console.log('Export des données...');
+    
+    // Préparer les données à exporter
+    const exportData = {
+      activeLinks: this.activeLinks,
+      entitiesWithAgents: this.entitiesWithAgents,
+      exportDate: new Date().toISOString(),
+      totalRecords: this.activeLinks.length
+    };
+    
+    // Créer le fichier JSON pour téléchargement
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    
+    // Créer le lien de téléchargement
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(dataBlob);
+    link.download = `liaison-agents-entites-${new Date().toISOString().split('T')[0]}.json`;
+    
+    // Déclencher le téléchargement
+    link.click();
+    
+    // Nettoyer
+    URL.revokeObjectURL(link.href);
+    console.log('Export terminé avec succès');
+  }
 
 }

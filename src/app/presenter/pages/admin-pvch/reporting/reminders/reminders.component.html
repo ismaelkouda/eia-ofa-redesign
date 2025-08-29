@@ -1,14 +1,477 @@
-<div class="reminders-container">
-  <div class="page-header">
-    <h1>Suivi de relances</h1>
-    <p>Gestion et suivi des relances d'évaluation</p>
-  </div>
+<style>
+  .custom-action-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
   
-  <div class="content-area">
-    <div class="placeholder-content">
-      <i class="fas fa-bell"></i>
-      <h3>Module Reminders</h3>
-      <p>Interface de suivi des relances en cours de développement</p>
+  .custom-action-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-action-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-action-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  .custom-main-btn:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  .custom-main-btn:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="card">
+    <!-- Header -->
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="courses-title mb-0">Suivi de relances</h2>
+        <div class="d-flex gap-2">
+          <button 
+            type="button" 
+            class="btn btn-lg custom-main-btn"
+            (click)="exportReport()"
+          >
+            <i class="pi pi-download me-2"></i>
+            Exporter le rapport
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary btn-lg"
+            (click)="refreshData()"
+          >
+            <i class="pi pi-refresh me-2"></i>
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="card-body">
+      <!-- Filtres -->
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+      
+      <hr />
+ 
+      <!-- Onglets -->
+      <p-tabView [(activeIndex)]="activeTabIndex">
+        <!-- Onglet 1: Vue des relances -->
+        <p-tabPanel header="Vue des relances">
+          <div class="table-container">
+            <p-table 
+              #dt
+              [value]="remindersData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['recipientName', 'entityName', 'reminderType', 'status']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} relances"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+              dataKey="id"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 120px;">MATRICULE</th>
+                  <th style="width: 200px;">DESTINATAIRE</th>
+                  <th style="width: 150px;">ENTITÉ</th>
+                  <th style="width: 120px;">TYPE RELANCE</th>
+                  <th style="width: 120px;">STATUT</th>
+                  <th style="width: 120px;">DATE RELANCE</th>
+                  <th style="width: 120px;">NOMBRE RELANCES</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-reminder>
+                <tr>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ reminder.recipientMatricule }}</span>
+                  </td>
+                  <td>{{ reminder.recipientName }}</td>
+                  <td>{{ reminder.entityName }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ getReminderTypeLabel(reminder.reminderType) }}</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="getStatusBadgeClass(reminder.status)">
+                      {{ getStatusLabel(reminder.status) }}
+                    </span>
+                  </td>
+                  <td>{{ reminder.reminderDate | date:'dd/MM/yyyy' }}</td>
+                  <td class="text-center">
+                    <span class="badge" [class]="getReminderCountBadgeClass(reminder.reminderCount)">
+                      {{ reminder.reminderCount }}
+                    </span>
+                  </td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-bell text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune relance trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 2: Vue par entité -->
+        <p-tabPanel header="Vue par entité">
+          <div class="table-container">
+            <p-table 
+              [value]="entityRemindersData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['entityName', 'reminderCount', 'pendingCount']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} entités"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 200px;">NOM DE L'ENTITÉ</th>
+                  <th style="width: 120px;">TYPE D'ENTITÉ</th>
+                  <th style="width: 100px;"># RELANCES</th>
+                  <th style="width: 100px;">EN ATTENTE</th>
+                  <th style="width: 100px;">TRAITÉES</th>
+                  <th style="width: 120px;">DERNIÈRE RELANCE</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-entity>
+                <tr>
+                  <td>{{ entity.entityName }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ getEntityTypeLabel(entity.entityType) }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ entity.reminderCount }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-warning">{{ entity.pendingCount }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-success">{{ entity.completedCount }}</span>
+                  </td>
+                  <td>{{ entity.lastReminderDate | date:'dd/MM/yyyy' }}</td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-building text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucune entité trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 3: Vue par type -->
+        <p-tabPanel header="Vue par type de relance">
+          <div class="table-container">
+            <p-table 
+              [value]="typeRemindersData"
+              [paginator]="true"
+              [rows]="10"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [showCurrentPageReport]="true"
+              [globalFilterFields]="['reminderType', 'totalCount', 'pendingCount']"
+              [scrollable]="true"
+              scrollHeight="400px"
+              [tableStyle]="{'min-width': '50rem'}"
+              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} types"
+              [loading]="loading"
+              styleClass="p-datatable-sm p-datatable-gridlines custom-table-header"
+              responsiveLayout="scroll"
+            >
+              <!-- En-têtes de colonnes -->
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 200px;">TYPE DE RELANCE</th>
+                  <th style="width: 150px;">DESCRIPTION</th>
+                  <th style="width: 100px;">TOTAL</th>
+                  <th style="width: 100px;">EN ATTENTE</th>
+                  <th style="width: 100px;">TRAITÉES</th>
+                  <th style="width: 120px;">TAUX TRAITEMENT</th>
+                </tr>
+              </ng-template>
+
+              <!-- Corps du tableau -->
+              <ng-template pTemplate="body" let-type>
+                <tr>
+                  <td>
+                    <strong>{{ getReminderTypeLabel(type.reminderType) }}</strong>
+                  </td>
+                  <td>{{ type.description }}</td>
+                  <td class="text-center">
+                    <span class="badge bg-primary">{{ type.totalCount }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-warning">{{ type.pendingCount }}</span>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-success">{{ type.completedCount }}</span>
+                  </td>
+                  <td>
+                    <div class="progress" style="height: 20px;">
+                      <div 
+                        class="progress-bar bg-success" 
+                        [style.width.%]="type.completionRate"
+                        role="progressbar"
+                      >
+                        {{ type.completionRate }}%
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+
+              <!-- Aucune donnée -->
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-4">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="pi pi-tag text-muted" style="font-size: 3rem;"></i>
+                      <p class="text-muted mt-2">Aucun type de relance trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-tabPanel>
+
+        <!-- Onglet 4: Statistiques -->
+        <p-tabPanel header="Statistiques">
+          <div class="row">
+            <!-- Cartes de statistiques -->
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-bell text-primary" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ totalReminders }}</h4>
+                  <p class="text-muted mb-0">Total relances</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-clock text-warning" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ pendingReminders }}</h4>
+                  <p class="text-muted mb-0">En attente</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-check-circle text-success" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ completedReminders }}</h4>
+                  <p class="text-muted mb-0">Traitées</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="pi pi-exclamation-triangle text-danger" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2">{{ overdueReminders }}</h4>
+                  <p class="text-muted mb-0">En retard</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graphique de progression -->
+          <div class="row">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h6 class="mb-0">
+                    <i class="pi pi-chart-line me-2 text-primary"></i>
+                    Taux de traitement des relances
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="progress" style="height: 30px;">
+                    <div 
+                      class="progress-bar bg-success" 
+                      [style.width.%]="completionRate"
+                      role="progressbar"
+                    >
+                      {{ completionRate }}%
+                    </div>
+                  </div>
+                  <small class="text-muted mt-2 d-block">
+                    Pourcentage de relances traitées sur le total
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour voir les détails d'une relance -->
+<div class="modal fade" id="reminderDetailsModal" tabindex="-1" aria-labelledby="reminderDetailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title text-white" id="reminderDetailsModalLabel">
+          <i class="pi pi-bell me-2"></i>
+          Détails de la relance : {{ selectedReminder?.recipientName }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <!-- Informations sur la relance -->
+        <div class="alert alert-info mb-4">
+          <div class="row">
+            <div class="col-md-6">
+              <strong><i class="pi pi-user me-2"></i>Destinataire :</strong><br>
+              <span class="text-muted">{{ selectedReminder?.recipientName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-tag me-2"></i>Type :</strong><br>
+              <span class="badge bg-info">{{ getReminderTypeLabel(selectedReminder?.reminderType || '') }}</span>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-6">
+              <strong><i class="pi pi-building me-2"></i>Entité :</strong><br>
+              <span class="text-muted">{{ selectedReminder?.entityName }}</span>
+            </div>
+            <div class="col-md-6">
+              <strong><i class="pi pi-calendar me-2"></i>Date relance :</strong><br>
+              <span class="text-muted">{{ selectedReminder?.reminderDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tableau de l'historique -->
+        <div class="card">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">
+              <i class="pi pi-history me-2 text-primary"></i>
+              Historique des relances
+            </h6>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+              <table class="table table-hover table-sm mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th style="width: 150px;">Date</th>
+                    <th style="width: 200px;">Type</th>
+                    <th style="width: 150px;">Méthode</th>
+                    <th style="width: 200px;">Destinataire</th>
+                    <th style="width: 120px;">Statut</th>
+                    <th style="width: 150px;">Commentaire</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let history of reminderHistory">
+                    <td>
+                      <small class="text-muted">
+                        <i class="pi pi-calendar me-1"></i>
+                        {{ history.date | date:'dd/MM/yyyy HH:mm' }}
+                      </small>
+                    </td>
+                    <td>{{ history.type }}</td>
+                    <td>
+                      <span class="badge bg-secondary">{{ history.method }}</span>
+                    </td>
+                    <td>{{ history.recipient }}</td>
+                    <td>
+                      <span class="badge" [class]="getStatusBadgeClass(history.status)">
+                        {{ getStatusLabel(history.status) }}
+                      </span>
+                    </td>
+                    <td>{{ history.comment }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="pi pi-times me-2"></i>
+          Fermer
+        </button>
+        <button type="button" class="btn custom-main-btn" (click)="sendReminder(selectedReminder!)" [disabled]="!selectedReminder">
+          <i class="pi pi-send me-2"></i>
+          Envoyer une relance
+        </button>
+      </div>
     </div>
   </div>
 </div>
