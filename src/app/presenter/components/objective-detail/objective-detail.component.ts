@@ -40,6 +40,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   accordionState: { [key: string]: boolean } = {};
   @Output() commentChange = new EventEmitter<string>();
   comment: string = '';
+  isEvaluated: boolean = true; // Par défaut, l'objectif est évalué
 
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
@@ -69,12 +70,15 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   private setInitialAccordionState(): void {
+    // Déterminer si l'accordéon des critères doit être ouvert
+    const shouldOpenCriteria = this.isEvaluated && (this.mode === 'edit' || this.mode === 'view');
+    
     switch (this.mode) {
       case 'view':
         this.accordionState = {
           accordion1: true,
           accordion2: true,
-          accordion3: false,
+          accordion3: shouldOpenCriteria,
           accordion4: true, // Ouvrir l'accordéon commentaires par défaut en mode view
         };
         break;
@@ -90,7 +94,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         this.accordionState = {
           accordion1: true,
           accordion2: true,
-          accordion3: true,
+          accordion3: shouldOpenCriteria,
           accordion4: true, // Ouvrir l'accordéon commentaires par défaut en mode edit
         };
         break;
@@ -110,7 +114,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         this.accordionState = {
           accordion1: true, // Ouvrir le premier accordéon pour voir les détails de l'objectif
           accordion2: false,
-          accordion3: false,
+          accordion3: shouldOpenCriteria,
           accordion4: true, // Ouvrir l'accordéon commentaires par défaut pour les actions
         };
         break;
@@ -126,6 +130,9 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         delai: this.objective.deadline ? this.formatDateForDisplay(this.objective.deadline) : '',
         indicateurs: this.objective.indicator || '',
       };
+
+      // Initialiser isEvaluated
+      this.isEvaluated = this.objective.isEvaluated !== undefined ? this.objective.isEvaluated : true;
 
       // Initialiser l'objectif parent si disponible
       if (this.objective.parentObjective) {
@@ -278,16 +285,22 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       hasAtLeastOneOKR,
       hasCriteria,
       hasAtLeastOneLevel,
+      isEvaluated: this.isEvaluated,
       levelsOfAchievementArray: this.levelsOfAchievementArray,
       mode: this.mode
     });
+    
+    // Si l'objectif n'est pas évalué, ne pas exiger les critères et niveaux
+    if (!this.isEvaluated) {
+      return hasSmartFields && hasAtLeastOneOKR;
+    }
     
     // Pour le mode "edit", ne pas exiger les niveaux d'atteinte
     if (this.mode === 'edit') {
       return hasSmartFields && hasAtLeastOneOKR && hasCriteria;
     }
     
-    // Pour les autres modes, exiger tous les champs
+    // Pour les autres modes, exiger tous les champs si l'objectif est évalué
     return hasSmartFields && hasAtLeastOneOKR && hasCriteria && hasAtLeastOneLevel;
   }
 

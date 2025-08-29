@@ -331,6 +331,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     formData.append('type', type);
     formData.append('okrArray', JSON.stringify(okrArray));
     formData.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
+    formData.append('isEvaluated', this.objectiveDetailComponent.isEvaluated.toString());
     if (supportingDocument) {
       formData.append('supportingDocument', supportingDocument);
     }
@@ -390,6 +391,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     formData.append('type', type);
     formData.append('okrArray', JSON.stringify(okrArray));
     formData.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
+    formData.append('isEvaluated', this.objectiveDetailComponent.isEvaluated.toString());
     if (supportingDocument) {
       formData.append('supportingDocument', supportingDocument);
     }
@@ -414,6 +416,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       reviewPayload.append('type', type);
       reviewPayload.append('okrArray', JSON.stringify(okrArray));
       reviewPayload.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
+      reviewPayload.append('isEvaluated', this.objectiveDetailComponent.isEvaluated.toString());
       reviewPayload.append('reviewedComment', comment);
       if (supportingDocument) {
         reviewPayload.append('supportingDocument', supportingDocument);
