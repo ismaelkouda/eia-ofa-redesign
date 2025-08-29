@@ -1,0 +1,9 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 75 75" width="75" height="75">
+	<title>users</title>
+	<defs>
+		<image  width="75" height="63" id="img1" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEsAAAA/AQMAAACSM6d+AAAAAXNSR0IB2cksfwAAAAZQTFRFAAAA////pdmf3QAAAAJ0Uk5TAP9bkSK1AAABPUlEQVR4nK3SMU7DMBQG4PeSIBcxOBUHSFGHjr0AIs1JgCMwIiGSIHaOAByBkYkYcYGMnWjGTjRDRao6Nn6uW4UFgYSXfEOU9//PQQBUebYIzROANXV/HVhGs9W+Qsu40Hsyz4gaIJBi4nhzXQ0MURHr0NCXryfi5bJHXHvp+XhOZMsgfhwtA2Ldi8Rw5cirQ0tehbzqt96GbO5YDtg8VL/jty9s2RlhMuwGf3rbOL5ELU6nNq98O3bRO4WopqdsTUizXfm4aJlbSWdRrKmO3PpAI5w9bOjO38gaADOWaOaC9vjTBCkYQH5fhuhLImVHehWgHr97yBfE1cgwmhHb4QwxLqhIe9DkmF6Ym+YfvhKYJhOwt5Rgihn9BxjnqG0KjZHo0uzYnDTn5ZZ49zPj5F8oA0vBpnh1S4wq9vwFvWuxAD1m+pYAAAAASUVORK5CYII="/>
+	</defs>
+	<style>
+	</style>
+	<use id="Background" href="#img1" x="0" y="6"/>
+</svg>

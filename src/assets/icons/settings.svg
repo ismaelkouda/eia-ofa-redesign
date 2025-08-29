@@ -1,0 +1,9 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 75 75" width="75" height="75">
+	<title>settings</title>
+	<defs>
+		<image  width="75" height="75" id="img1" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEsAAABLAQMAAAACgOipAAAAAXNSR0IB2cksfwAAAAZQTFRFAAAA////pdmf3QAAAAJ0Uk5TAP9bkSK1AAABnklEQVR4nHWTQW6CQBSGZ4RGXDRgXHTnYLpw2SMAceHSI5geo4tmmBP0CNYj9ATMHIETwPQC4sIEEnX6HgKF2JJAPmB48//v/VACB49CuFI8r0evQetcOQ2Oy4t9j25hRn/g9+MNrdNTOp8cHUD3ME3ni2wEyHIvZaGkgIEkmhEiYkp4TPQuJiocoCE1ah9QhnorfQV4nRY6yBY1Tkq9PD6liCOjfcLwqaHBvkWxUz6BW8SPrxCdwhbR+i1uEZ1zChoCgWhQGduHUK3BFfShxkCswbwBvdZZbcAxf7epW6htTiiPKQ2kSCQRJhYtJlLhG/7KYJGiBj6JkmhTaGoqh9NErM6AoELAjkzR6+iGbvoP9taCQKwQXaHCxW7r9nbjcaehkyMoyzu947JzQYxegre6D0w9g2Mu0LzycZsGh43qt+8Xm1bHHWIk2rFAKrKXelgPlT0+zRCNV1CWTWv0c5AoF349ecVlPXnIg0ruooHZAcTssPwzYn6OE3ILCJd3wJxZ1Sxl9skZZnKQ1HHZwy7V1rmH3R9ATPdfNE5/AIaEBjvsTXkQAAAAAElFTkSuQmCC"/>
+	</defs>
+	<style>
+	</style>
+	<use id="Background" href="#img1" x="0" y="0"/>
+</svg>
