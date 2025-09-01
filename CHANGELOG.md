@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.179](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.178...dev.0.0.179) (2025-09-01)
+
+
+### Features
+
+* **admin:** implement exercise campaigns list with PrimeNG interface ([5b96620](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5b966209f86dcec38159605720e92a747dcc1084))
+
 ### [0.0.178](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.177...dev.0.0.178) (2025-08-29)
 
 
