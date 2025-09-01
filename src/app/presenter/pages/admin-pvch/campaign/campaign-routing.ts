@@ -1,5 +1,32 @@
 import { Routes } from '@angular/router';
+import { ExercisesComponent } from './exercises/exercises.component';
+import { CampaignsListComponent } from './exercises/campaigns-list.component';
 
 export const pages: Routes = [
-  // Module exercises supprimé - à créer plus tard si nécessaire
+  {
+    path: '',
+    redirectTo: 'exercises',
+    pathMatch: 'full',
+  },
+  {
+    path: 'exercises',
+    children: [
+      {
+        path: '',
+        component: ExercisesComponent,
+        data: {
+          title: 'Exercices - HrValue centralise la gestion des exercices et campagnes',
+          breadcrumb: 'Exercices',
+        },
+      },
+      {
+        path: ':exerciseId/campaigns',
+        component: CampaignsListComponent,
+        data: {
+          title: 'Campagnes - HrValue centralise la gestion des campagnes',
+          breadcrumb: 'Campagnes',
+        },
+      },
+    ],
+  },
 ];

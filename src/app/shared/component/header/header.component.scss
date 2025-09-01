@@ -53,3 +53,20 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
+.module-switcher-dropdown {
+  background: #23272f !important;
+  color: #fff !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+}
+
+.module-switcher-item {
+  background: #23272f !important;
+  color: #fff !important;
+  transition: background 0.18s;
+}
+
+.module-switcher-item:hover, .module-switcher-item.active-module {
+  background: #343a40 !important;
+  color: #fff !important;
+}

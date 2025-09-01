@@ -1,0 +1,135 @@
+<div class="container-fluid">
+  <div class="card courses-card">
+    <div class="card-header">
+      <div class="header-content d-flex justify-content-between align-items-center">
+        <h2 class="courses-title">
+          Campagnes de l'exercice : {{ exercise?.label }}
+        </h2>
+        
+        <button 
+          type="button" 
+          class="btn btn-outline-secondary btn-lg"
+          (click)="backToExercises()"
+        >
+          Fermer
+        </button>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+      
+      <hr />
+      
+      <!-- Ligne Liste des campagnes avec recherche et actions -->
+      <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+        <div class="col-auto mb-2 mb-sm-0">
+          <h2 class="mb-0">
+            <strong>
+              Liste des campagnes :
+              <span class="text-success">{{ campaigns.length }}</span>
+              [<span>
+                {{ 'GENERAL.PAGE' | translate }}
+                <span class="text-success">{{ campaignData.currentPage }}</span>
+                {{ 'GENERAL.OF_TOTAL' | translate }}
+                {{ campaignData.lastPage }}
+              </span>]
+            </strong>
+          </h2>
+        </div>
+      
+        <div class="col d-flex flex-wrap justify-content-end gap-3">
+          <div class="d-flex gap-2">
+            <button 
+              type="button" 
+              class="btn btn-lg custom-main-btn"
+              (click)="createCampaign()"
+            >
+              <i class="pi pi-plus me-2"></i>
+              Nouvelle campagne
+            </button>
+          </div>
+          
+          <app-search (search)="onSearch($event)"></app-search>
+        </div>
+      </div>
+      
+      <!-- Table PrimeNG pour les campagnes -->
+      <p-table 
+        [value]="campaigns" 
+        [paginator]="true" 
+        [rows]="10"
+        [showCurrentPageReport]="true"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="campaignFilterFields"
+        [sortMode]="'multiple'"
+        [scrollable]="true"
+        scrollHeight="400px"
+        [tableStyle]="{'min-width': '50rem'}"
+        currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} campagnes"
+        [loading]="isLoadingCampaigns"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+        responsiveLayout="scroll"
+      >
+        <!-- En-têtes de colonnes -->
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 200px;">NOM</th>
+            <th style="width: 100px;">ANNÉE</th>
+            <th style="width: 120px;">DATE DÉBUT</th>
+            <th style="width: 120px;">DATE FIN</th>
+            <th style="width: 120px;">STATUT</th>
+            <th style="width: 200px;" class="text-center">ACTIONS</th>
+          </tr>
+        </ng-template>
+
+        <!-- Corps du tableau -->
+        <ng-template pTemplate="body" let-campaign>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-flag me-2 text-primary"></i>
+                <strong>{{ campaign.name }}</strong>
+              </div>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-info">{{ campaign.year }}</span>
+            </td>
+            <td class="text-center">{{ campaign.startDate | date:'dd/MM/yyyy' }}</td>
+            <td class="text-center">{{ campaign.endDate | date:'dd/MM/yyyy' }}</td>
+            <td class="text-center">
+              <span [class]="getStatusBadgeClass(campaign.status)">
+                {{ getStatusLabel(campaign.status) }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="campaign-actions">
+                <button 
+                  *ngFor="let action of getCampaignActions(campaign)"
+                  [class]="action.styleClass + ' action-btn'"
+                  (click)="action.callback()" 
+                  [title]="action.label"
+                  type="button">
+                  <i [class]="'pi pi-' + action.icon"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <!-- Aucune donnée -->
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center p-4">
+              <div class="d-flex flex-column align-items-center">
+                <i class="pi pi-flag text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-2">Aucune campagne trouvée</p>
+                <p class="text-muted small">Cliquez sur "Nouvelle campagne" pour créer votre première campagne</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
