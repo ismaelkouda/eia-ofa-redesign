@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.183](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.182...dev.0.0.183) (2025-09-02)
+
+
+### Features
+
+* **databook:** add coming soon message for my-career component ([3992275](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/39922759810f09161e48ef1771f76276ea619cf9))
+* **databook:** integrate training history API for my-courses component ([69ea8c4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/69ea8c4ecfab06c342e39e4f290b70164869e65c))
+
 ### [0.0.182](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.181...dev.0.0.182) (2025-09-02)
 
 
