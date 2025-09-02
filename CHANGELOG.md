@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.181](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.180...dev.0.0.181) (2025-09-02)
+
+
+### Features
+
+* Harmonize modal titles and action buttons for assignment modifications ([234d8a7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/234d8a784219c11f32be538dfab157d083a3f658))
+
+
+### Bug Fixes
+
+* **table:** resolve duplicate action dropdown menus ([8b04400](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8b044009e09919e0cf857c4f9894ab76965aef4b))
+
 ### [0.0.180](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.179...dev.0.0.180) (2025-09-02)
 
 
