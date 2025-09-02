@@ -10,17 +10,22 @@ import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
 import { FilterComponent } from '@components/filter/filter.component';
 import { FilterItem } from '@core/interfaces/filter';
-import { CourseStatus, CourseStatusInfo } from '@core/constants/status.enum';
+
+import { DatabookService, TrainingHistoryResponse } from '../databook.service';
 
 interface Course {
-  id: number;
   year: string; // ANNEE
-  type: string; // TYPE FORMATION
-  title: string; // INTITULE FORMATION
-  location?: string; // LIEU FORMATION
+  employeeId: string; // ID EMPLOYÉ
+  lastName: string; // NOM
+  firstName: string; // PRÉNOM
+  trainingTitle: string; // INTITULÉ FORMATION
+  location: string; // LIEU FORMATION
+  category: string; // CATÉGORIE
+  trainingType: string; // TYPE FORMATION
   startDate: string; // DATE DEBUT
   endDate: string; // DATE FIN
-  status: CourseStatus; // Statut de la formation
+  createdAt: string; // DATE CRÉATION
+  updatedAt: string; // DATE MODIFICATION
 }
 
 @Component({
@@ -37,11 +42,12 @@ interface Course {
   ],
   templateUrl: './my-courses.component.html',
   styleUrls: ['./my-courses.component.scss'],
+  providers: [DatabookService]
 })
 export class MyCoursesComponent implements OnInit {
   courses: Course[] = [];
   columns: ColumnDefinition[] = [];
-  globalFilterFields = ['year', 'type', 'title', 'location', 'startDate', 'endDate', 'status'];
+  globalFilterFields = ['year', 'trainingType', 'trainingTitle', 'location', 'category', 'startDate', 'endDate'];
   searchTerm: string = '';
   data: Pagination = {
     count: 50,
@@ -53,28 +59,44 @@ export class MyCoursesComponent implements OnInit {
   filterItems: FilterItem[] = [];
   actionButtons: ActionButton[];
   actionButtonsTable: TableActionButton[];
-  constructor(private exportService: ExportService) {}
+  
+  // États de chargement et d'erreur
+  isLoading: boolean = true;
+  error: string | null = null;
+  selectedYear: string = '';
+
+  constructor(
+    private exportService: ExportService,
+    private databookService: DatabookService
+  ) {}
 
   ngOnInit(): void {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
-
     this.initFilterItems();
-    // Charger les données fictives
-    this.loadCourses();
+    
+    // Charger les données depuis l'API
+    this.loadTrainingHistory();
   }
 
-  onFilter() {}
+  onFilter() {
+    // Appliquer le filtre année
+    if (this.selectedYear) {
+      this.loadTrainingHistory(this.selectedYear);
+    } else {
+      this.loadTrainingHistory();
+    }
+  }
 
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'year', header: 'ANNEE', centerAlign: true, width: '130' },
-      { field: 'type', header: 'TYPE FORMATION' },
-      { field: 'title', header: 'INTITULE FORMATION' },
-      { field: 'location', header: 'LIEU FORMATION' },
-      { field: 'startDate', header: 'DATE DEBUT', centerAlign: true, width: '150' },
-      { field: 'endDate', header: 'DATE FIN', centerAlign: true, width: '150' },
-      { field: 'status', header: 'STATUT', isBadge: true, centerAlign: true },
+      { field: 'year', header: 'ANNEE', centerAlign: true, width: '100' },
+      { field: 'trainingType', header: 'TYPE FORMATION', width: '150' },
+      { field: 'trainingTitle', header: 'INTITULÉ FORMATION' },
+      { field: 'location', header: 'LIEU FORMATION', width: '200' },
+      { field: 'category', header: 'CATÉGORIE', centerAlign: true, width: '120' },
+      { field: 'startDate', header: 'DATE DEBUT', centerAlign: true, width: '120' },
+      { field: 'endDate', header: 'DATE FIN', centerAlign: true, width: '120' },
     ];
   }
 
@@ -104,102 +126,141 @@ export class MyCoursesComponent implements OnInit {
         value: '',
         placeholder: 'Ex : 2024',
         labelText: 'Année',
-      },
-      {
-        col: 2,
-        data: '',
-        optionFilterLabel: 'nom',
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Type formation',
-      },
+        callbackFunction: (value: any) => {
+          this.selectedYear = value;
+        }
+      }
     ];
   }
 
-  loadCourses(): void {
+  /**
+   * Charge l'historique des formations depuis l'API
+   */
+  loadTrainingHistory(year?: string): void {
+    this.isLoading = true;
+    this.error = null;
+    
+    console.log('🔄 Chargement de l\'historique des formations...', year ? `pour l'année ${year}` : '');
+    
+    this.databookService.getTrainingHistory(year).subscribe({
+      next: (response: TrainingHistoryResponse) => {
+        console.log('✅ Données des formations reçues:', response);
+        
+        if (!response.error && response.data) {
+          // Mapper les données de l'API vers notre interface
+          this.courses = response.data.data.map(item => ({
+            year: item.year,
+            employeeId: item.employeeId,
+            lastName: item.lastName,
+            firstName: item.firstName,
+            trainingTitle: item.trainingTitle,
+            location: item.location,
+            category: item.category,
+            trainingType: item.trainingType,
+            startDate: item.startDate,
+            endDate: item.endDate,
+            createdAt: item.createdAt,
+            updatedAt: item.updatedAt
+          }));
+          
+          // Mettre à jour la pagination avec les données de l'API
+          this.data.total = response.data.total;
+          this.data.count = response.data.count;
+          this.data.perPage = response.data.perPage;
+          this.data.currentPage = response.data.currentPage;
+          this.data.lastPage = response.data.lastPage;
+          
+          console.log('✅ Formations mises à jour avec succès:', this.courses.length);
+        } else {
+          this.error = response.message || 'Erreur lors du chargement des formations';
+          console.error('❌ Erreur API:', response.message);
+        }
+        
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('❌ Erreur lors du chargement des formations:', error);
+        this.error = 'Erreur de connexion au serveur. Veuillez réessayer plus tard.';
+        this.isLoading = false;
+        
+        // Fallback vers les données fictives en cas d'erreur
+        this.loadCoursesFallback();
+      }
+    });
+  }
+
+  /**
+   * Fallback vers les données fictives en cas d'erreur API
+   */
+  loadCoursesFallback(): void {
     this.courses = [
       {
-        id: 1,
         year: '2023',
-        type: 'FORMATION LOCALE',
-        title: "FORM. A L' IDENTIF. DES AES DS LE CADRE DE L'ANALYSE ENVIRO",
+        employeeId: '1561',
+        lastName: 'SORO',
+        firstName: 'TIOTIOHO',
+        trainingTitle: "FORM. A L' IDENTIF. DES AES DS LE CADRE DE L'ANALYSE ENVIRO",
         location: '2D CONSULTING',
+        category: 'LOCAL',
+        trainingType: 'FORMATION LOCALE',
         startDate: '2023-11-06',
         endDate: '2023-11-07',
-        status: CourseStatus.EFFECTUE,
+        createdAt: '2023-11-06T00:00:00.000000Z',
+        updatedAt: '2023-11-07T00:00:00.000000Z'
       },
       {
-        id: 2,
         year: '2023',
-        type: 'FORMATION LOCALE',
-        title: "FORM. A L' IDENTIF. DES AES DS LE CADRE DE L'ANALYSE ENVIRO",
-        location: '2D CONSULTING',
-        startDate: '2023-11-06',
-        endDate: '2023-11-07',
-        status: CourseStatus.EVALUE,
-      },
-      {
-        id: 3,
-        year: '2023',
-        type: "FORMATION A L'ETRANGER",
-        title: 'Mise à jour des process /matrice des risques et opportunités',
-        location: '',
+        employeeId: '1561',
+        lastName: 'SORO',
+        firstName: 'TIOTIOHO',
+        trainingTitle: 'Mise à jour des process /matrice des risques et opportunités',
+        location: 'SAP FRANCE',
+        category: 'ETRAN',
+        trainingType: 'FORMATION A L\'ETRANGER',
         startDate: '2023-05-23',
         endDate: '2023-06-15',
-        status: CourseStatus.EN_COURS,
+        createdAt: '2023-05-23T00:00:00.000000Z',
+        updatedAt: '2023-06-15T00:00:00.000000Z'
       },
       {
-        id: 4,
         year: '2022',
-        type: 'FORMATION LOCALE',
-        title: 'GRC: ELABORER ET PILOTER SON DISPOSITIF DE CONTROLE INTERNE',
+        employeeId: '1561',
+        lastName: 'SORO',
+        firstName: 'TIOTIOHO',
+        trainingTitle: 'GRC: ELABORER ET PILOTER SON DISPOSITIF DE CONTROLE INTERNE',
         location: 'CIAGE',
+        category: 'LOCAL',
+        trainingType: 'FORMATION LOCALE',
         startDate: '2022-09-27',
         endDate: '2022-09-30',
-        status: CourseStatus.EFFECTUE,
+        createdAt: '2022-09-27T00:00:00.000000Z',
+        updatedAt: '2022-09-30T00:00:00.000000Z'
       },
       {
-        id: 5,
         year: '2022',
-        type: "FORMATION A L'ETRANGER",
-        title: 'ETHIQUE DANS UN CONTEXTE DE GOUVERNANCE',
-        location: 'EXPERT INTERNATIONAL',
-        startDate: '2022-09-07',
-        endDate: '2022-09-07',
-        status: CourseStatus.EFFECTUE,
-      },
-      {
-        id: 6,
-        year: '2022',
-        type: 'FORMATION LOCALE',
-        title: 'SAP MIGRATION',
+        employeeId: '1561',
+        lastName: 'SORO',
+        firstName: 'TIOTIOHO',
+        trainingTitle: 'SAP MIGRATION',
         location: 'CONSEILS PLUS',
+        category: 'LOCAL',
+        trainingType: 'FORMATION LOCALE',
         startDate: '2022-03-09',
         endDate: '2022-03-09',
-        status: CourseStatus.PLANIFIE,
-      },
-      {
-        id: 7,
-        year: '2024',
-        type: 'FORMATION LOCALE',
-        title: 'GESTION DE PROJET AVANCÉE',
-        location: 'INSTITUT DE MANAGEMENT',
-        startDate: '2024-05-15',
-        endDate: '2024-06-30',
-        status: CourseStatus.ANNULE,
-      },
-      {
-        id: 8,
-        year: '2024',
-        type: "FORMATION A L'ETRANGER",
-        title: 'INTELLIGENCE ARTIFICIELLE POUR MANAGERS',
-        location: 'DIGITAL ACADEMY',
-        startDate: '2024-03-01',
-        endDate: '2024-04-15',
-        status: CourseStatus.ANNULE,
-      },
+        createdAt: '2022-03-09T00:00:00.000000Z',
+        updatedAt: '2022-03-09T00:00:00.000000Z'
+      }
     ];
+    
+    // Mettre à jour la pagination
+    this.data.total = this.courses.length;
+    this.data.count = this.courses.length;
+    this.data.perPage = 15;
+    this.data.currentPage = 1;
+    this.data.lastPage = 1;
   }
+
+
 
   onSearch(term: string) {
     this.searchTerm = term;
@@ -208,7 +269,7 @@ export class MyCoursesComponent implements OnInit {
   onActionTriggered(action: string) {
     switch (action) {
       case 'refresh':
-        this.loadCourses();
+        this.loadTrainingHistory(this.selectedYear);
         break;
       case 'export-xls':
         this.exportService.exportToExcel(this.courses, this.columns, 'Liste des formations');
@@ -219,6 +280,6 @@ export class MyCoursesComponent implements OnInit {
     }
   }
 
-  // Adapter l'affichage du badge dans le tableau (dans la colonne status)
-  // Si besoin, ajouter une méthode getCourseStatusInfo(status: CourseStatus) { return CourseStatusInfo[status]; }
+  // Le composant est maintenant adapté à la structure de l'API
+  // Les données incluent year, trainingType, trainingTitle, location, category, startDate, endDate
 }

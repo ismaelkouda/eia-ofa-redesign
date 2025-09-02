@@ -8,7 +8,7 @@ import { fr } from 'date-fns/locale';
 import { Application, ApplicationService } from '../data-access/services/dashboard.service';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { DatabookComponent } from '../features/databook/databook.component';
+
 import { EiaHistoryComponent } from '../features/eia-history/eia-history.component';
 import { StorageService } from '@core/services/storage.service';
 import { SignOutUseCase } from '@application/use-cases/auth';
@@ -31,7 +31,7 @@ function generateUUID() {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, DatabookComponent, EiaHistoryComponent],
+  imports: [CommonModule, EiaHistoryComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

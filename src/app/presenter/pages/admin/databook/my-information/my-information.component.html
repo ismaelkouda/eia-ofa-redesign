@@ -3,44 +3,67 @@
     <!-- Header -->
     <div class="card-header">
       <div class="header-content">
-        <h2 class="databook-title">MON DATABOOK</h2>
+        <h2 class="databook-title">Mon DataBook</h2>
       </div>
     </div>
 
     <!-- Body -->
     <div class="card-body">
-      <!-- Profile Header -->
-      <div class="profile-header-section">
-        <div class="user-avatar">
-          <div class="avatar-placeholder">
-            {{ getUserInitials() }}
-          </div>
-        </div>
-        <div class="user-role-info">
-          <h3 class="user-name">{{ getFieldValue('fullName') }}</h3>
-          <div class="role-badge">
-            <i class="fa fa-briefcase me-1"></i> {{ getFieldValue('position') }}
-          </div>
+      <!-- Loading State -->
+      <div class="loading-container" *ngIf="isLoading">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <p class="loading-text">Chargement de vos informations...</p>
         </div>
       </div>
 
-      <!-- Info Cards -->
-      <div class="row">
-        @for (field of userFields; track field.key) {
-          <div class="col-lg-3 col-md-6">
-            <div class="info-card-container">
-              <div class="info-card">
-                <div class="info-icon">
-                  <i class="fa {{ field.icon }}"></i>
-                </div>
-                <div class="info-details">
-                  <h6 class="info-label">{{ field.label }}</h6>
-                  <p class="info-value">{{ getFieldValue(field.key) }}</p>
+      <!-- Error State -->
+      <div class="error-container" *ngIf="error && !isLoading">
+        <div class="error-message">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span>{{ error }}</span>
+          <button class="retry-btn" (click)="refreshData()">
+            <i class="fas fa-redo"></i>
+            Réessayer
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div *ngIf="!isLoading && !error">
+        <!-- Profile Header -->
+        <div class="profile-header-section">
+          <div class="user-avatar">
+            <div class="avatar-placeholder">
+              {{ getUserInitials() }}
+            </div>
+          </div>
+          <div class="user-role-info">
+            <h3 class="user-name">{{ getFieldValue('fullName') }}</h3>
+            <div class="role-badge">
+              <i class="fa fa-briefcase me-1"></i> {{ getFieldValue('position') }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="row">
+          @for (field of userFields; track field.key) {
+            <div class="col-lg-3 col-md-6">
+              <div class="info-card-container">
+                <div class="info-card">
+                  <div class="info-icon">
+                    <i class="fa {{ field.icon }}"></i>
+                  </div>
+                  <div class="info-details">
+                    <h6 class="info-label">{{ field.label }}</h6>
+                    <p class="info-value">{{ getFieldValue(field.key) }}</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        }
+          }
+        </div>
       </div>
     </div>
   </div>

@@ -2,47 +2,70 @@
   <div class="card courses-card">
     <div class="card-header">
       <div class="header-content">
-        <h2 class="courses-title">MES FORMATIONS</h2>
+        <h2 class="courses-title">Mes formations</h2>
       </div>
     </div>
 
     <div class="card-body">
-      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
-      <hr />
-      <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
-        <div class="col-auto mb-2 mb-sm-0">
-          <h2 class="mb-0">
-            <strong>
-              Liste de mes formations :
-              <span class="text-success">{{ courses.length }}</span>
-              [<span>
-                {{ 'GENERAL.PAGE' | translate }}
-              <span class="text-success">{{ data.currentPage }}</span>
-              {{ 'GENERAL.OF_TOTAL' | translate }}
-              {{ data.lastPage }}
-              </span>]
-            </strong>
-          </h2>
-        </div>
-      
-        <div class="col d-flex flex-wrap justify-content-end gap-3">
-          <app-action-buttons
-            [buttons]="actionButtons"
-            (actionTriggered)="onActionTriggered($event)"
-          ></app-action-buttons>
-      
-          <app-search (search)="onSearch($event)"></app-search>
+      <!-- Loading State -->
+      <div class="loading-container" *ngIf="isLoading">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <p class="loading-text">Chargement de vos formations...</p>
         </div>
       </div>
-      <app-table
-        [columns]="columns"
-        [data]="courses"
-        [totalRecords]="courses.length"
-        [filterTerm]="searchTerm"
-        [paginationItems]="data"
-        [globalFilterFields]="globalFilterFields"
-        widthColumnAction="190"
-      ></app-table>
+
+      <!-- Error State -->
+      <div class="error-container" *ngIf="error && !isLoading">
+        <div class="error-message">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span>{{ error }}</span>
+          <button class="retry-btn" (click)="loadTrainingHistory(selectedYear)">
+            <i class="fas fa-redo"></i>
+            Réessayer
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div *ngIf="!isLoading && !error">
+        <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+        <hr />
+        <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+          <div class="col-auto mb-2 mb-sm-0">
+            <h2 class="mb-0">
+              <strong>
+                Liste de mes formations :
+                <span class="text-success">{{ courses.length }}</span>
+                [<span>
+                  {{ 'GENERAL.PAGE' | translate }}
+                <span class="text-success">{{ data.currentPage }}</span>
+                {{ 'GENERAL.OF_TOTAL' | translate }}
+                {{ data.lastPage }}
+                </span>]
+              </strong>
+            </h2>
+          </div>
+        
+          <div class="col d-flex flex-wrap justify-content-end gap-3">
+            <app-action-buttons
+              [buttons]="actionButtons"
+              (actionTriggered)="onActionTriggered($event)"
+            ></app-action-buttons>
+        
+            <app-search (search)="onSearch($event)"></app-search>
+          </div>
+        </div>
+        <app-table
+          [columns]="columns"
+          [data]="courses"
+          [totalRecords]="courses.length"
+          [filterTerm]="searchTerm"
+          [paginationItems]="data"
+          [globalFilterFields]="globalFilterFields"
+          widthColumnAction="190"
+        ></app-table>
+      </div>
     </div>
   </div>
 </div>
