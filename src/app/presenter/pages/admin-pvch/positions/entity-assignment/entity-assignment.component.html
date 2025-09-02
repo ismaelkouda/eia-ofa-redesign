@@ -145,12 +145,12 @@
   </div>
 </div>
 
-<!-- Modal de création d'affectation -->
+<!-- Modal de création/modification d'affectation -->
 <p-dialog 
   [(visible)]="showAssignmentModal" 
-  header="Nouvelle affectation poste-entité" 
+  [header]="selectedPositionEntity ? 'Modifier l\'affectation' : 'Nouvelle affectation poste-entité'" 
   [modal]="true" 
-  [style]="{width: '50rem'}"
+  [style]="{width: '60rem'}"
   [draggable]="false" 
   [resizable]="false"
 >
@@ -234,10 +234,10 @@
       <button 
         type="button" 
         class="btn btn-success" 
-        (click)="createAssignment()"
+        (click)="selectedPositionEntity ? updateAssignment() : createAssignment()"
         [disabled]="assignmentForm.invalid"
       >
-        Créer l'affectation
+        {{ selectedPositionEntity ? 'Mettre à jour' : 'Créer l\'affectation' }}
       </button>
     </div>
   </ng-template>

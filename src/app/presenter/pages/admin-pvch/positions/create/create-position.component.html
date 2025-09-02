@@ -274,7 +274,7 @@
   [(visible)]="showEditModal" 
   header="Modifier le poste" 
   [modal]="true" 
-  [style]="{width: '50rem'}"
+  [style]="{width: '60rem'}"
   [draggable]="false" 
   [resizable]="false"
 >
@@ -376,21 +376,23 @@
   </form>
   
   <ng-template pTemplate="footer">
-    <button 
-      type="button" 
-      class="btn btn-secondary" 
-      (click)="showEditModal = false"
-    >
-      Annuler
-    </button>
-    <button 
-      type="button" 
-      class="btn btn-success" 
-      (click)="updatePosition()"
-      [disabled]="editForm.invalid"
-    >
-      Mettre à jour
-    </button>
+    <div class="modal-footer">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="showEditModal = false"
+      >
+        Annuler
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-success" 
+        (click)="updatePosition()"
+        [disabled]="editForm.invalid"
+      >
+        Mettre à jour
+      </button>
+    </div>
   </ng-template>
 </p-dialog>
 

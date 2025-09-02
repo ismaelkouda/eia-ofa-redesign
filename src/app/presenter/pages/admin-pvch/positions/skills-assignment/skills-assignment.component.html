@@ -148,12 +148,12 @@
   </div>
 </div>
 
-<!-- Modal de création d'affectation -->
+<!-- Modal de création/modification d'affectation -->
 <p-dialog 
   [(visible)]="showAssignmentModal" 
-  header="Nouvelle affectation poste-compétence" 
+  [header]="selectedPositionSkill ? 'Modifier l\'affectation' : 'Nouvelle affectation compétence-poste'" 
   [modal]="true" 
-  [style]="{width: '50rem'}"
+  [style]="{width: '60rem'}"
   [draggable]="false" 
   [resizable]="false"
 >
@@ -251,10 +251,10 @@
       <button 
         type="button" 
         class="btn btn-success" 
-        (click)="createAssignment()"
+        (click)="selectedPositionSkill ? updateAssignment() : createAssignment()"
         [disabled]="assignmentForm.invalid"
       >
-        Créer l'affectation
+        {{ selectedPositionSkill ? 'Mettre à jour' : 'Créer l\'affectation' }}
       </button>
     </div>
   </ng-template>
