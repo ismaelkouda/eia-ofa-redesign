@@ -9,10 +9,6 @@
     </div>
     
     <div class="card-body">
-      <app-filter [items]="filterItems" (filterChange)="onFilterChange($event)"></app-filter>
-    
-      <hr />
-      
       <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
         <div class="col-auto mb-2 mb-sm-0">
           <h2 class="mb-0">
@@ -31,7 +27,6 @@
       
         <div class="col d-flex flex-wrap justify-content-end gap-3">
           <div class="d-flex gap-2">
-
             <button 
               type="button" 
               class="btn btn-lg custom-main-btn"
@@ -39,6 +34,17 @@
             >
               <i class="pi pi-plus me-2"></i>
               Nouveau poste
+            </button>
+            
+            <button 
+              type="button" 
+              class="btn btn-lg btn-outline-secondary"
+              (click)="refreshPositions()"
+              [disabled]="isLoading"
+              title="Rafraîchir la liste"
+            >
+              <i class="pi pi-refresh me-2" [class.pi-spin]="isLoading"></i>
+              Rafraîchir
             </button>
           </div>
           
@@ -53,7 +59,7 @@
         [rows]="10"
         [showCurrentPageReport]="true"
         [rowsPerPageOptions]="[10, 25, 50]"
-        [globalFilterFields]="['code', 'label', 'description', 'category', 'level']"
+        [globalFilterFields]="['code', 'name', 'nameString']"
         [sortMode]="'multiple'"
         [scrollable]="true"
         scrollHeight="400px"
@@ -66,13 +72,9 @@
         <!-- En-têtes de colonnes -->
         <ng-template pTemplate="header">
           <tr>
-            <th style="width: 120px;">CODE</th>
-            <th style="width: 200px;">INTITULÉ</th>
-            <th style="width: 250px;">DESCRIPTION</th>
-            <th style="width: 120px;">CATÉGORIE</th>
-            <th style="width: 100px;">NIVEAU</th>
-            <th style="width: 100px;">STATUT</th>
-            <th style="width: 120px;">CRÉÉ LE</th>
+            <th style="width: 150px;">CODE</th>
+            <th style="width: 300px;">NOM</th>
+            <th style="width: 150px;">CRÉÉ LE</th>
             <th style="width: 200px;" class="text-center">ACTIONS</th>
           </tr>
         </ng-template>
@@ -83,28 +85,14 @@
             <td>
               <div class="d-flex align-items-center">
                 <i class="pi pi-briefcase me-2 text-primary"></i>
-                <strong>{{ position.code }}</strong>
+                {{ position.code }}
               </div>
             </td>
             <td>
-              <strong>{{ position.label }}</strong>
-            </td>
-            <td>
-              <span class="text-muted">{{ position.description }}</span>
+              {{ position.nameString || position.name }}
             </td>
             <td class="text-center">
-              <span class="badge bg-info">{{ getCategoryLabel(position.category) }}</span>
-            </td>
-            <td class="text-center">
-              <span class="badge bg-warning">{{ getLevelLabel(position.level) }}</span>
-            </td>
-            <td class="text-center">
-              <span [class]="getStatusBadgeClass(position.isActive)">
-                {{ getStatusLabel(position.isActive) }}
-              </span>
-            </td>
-            <td class="text-center">
-              <small class="text-muted">{{ position.createdAt | date:'dd/MM/yyyy' }}</small>
+              {{ position.createdAt }}
             </td>
             <td class="text-center">
               <div class="d-flex gap-1 justify-content-center">
@@ -114,12 +102,6 @@
                   title="Modifier">
                   <i class="pi pi-pencil"></i>
                 </button>
-                <button 
-                  class="btn btn-danger btn-sm action-btn" 
-                  (click)="openDeleteModal(position)" 
-                  title="Supprimer">
-                  <i class="pi pi-trash"></i>
-                </button>
               </div>
             </td>
           </tr>
@@ -128,7 +110,7 @@
         <!-- Aucune donnée -->
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="8" class="text-center p-4">
+            <td colspan="4" class="text-center p-4">
               <div class="d-flex flex-column align-items-center">
                 <i class="pi pi-briefcase text-muted" style="font-size: 3rem;"></i>
                 <p class="text-muted mt-2">Aucun poste trouvé</p>
@@ -147,103 +129,38 @@
   [(visible)]="showCreateModal" 
   header="Créer un nouveau poste" 
   [modal]="true" 
-  [style]="{width: '50rem'}"
+  [style]="{width: '35rem'}"
   [draggable]="false" 
   [resizable]="false"
 >
   <form [formGroup]="createForm" (ngSubmit)="createPosition()">
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <label for="code" class="form-label">Code du poste *</label>
-        <input 
-          id="code"
-          type="text" 
-          class="form-control" 
-          formControlName="code"
-          placeholder="Ex: P001"
-        >
-        <div *ngIf="createForm.get('code')?.invalid && createForm.get('code')?.touched" class="text-danger small">
-          <span *ngIf="createForm.get('code')?.errors?.['required']">Le code est requis</span>
-          <span *ngIf="createForm.get('code')?.errors?.['minlength']">Le code doit contenir au moins 3 caractères</span>
-        </div>
-      </div>
-      
-      <div class="col-md-6 mb-3">
-        <label for="label" class="form-label">Intitulé du poste *</label>
-        <input 
-          id="label"
-          type="text" 
-          class="form-control" 
-          formControlName="label"
-          placeholder="Ex: Directeur Général"
-        >
-        <div *ngIf="createForm.get('label')?.invalid && createForm.get('label')?.touched" class="text-danger small">
-          <span *ngIf="createForm.get('label')?.errors?.['required']">L'intitulé est requis</span>
-          <span *ngIf="createForm.get('label')?.errors?.['minlength']">L'intitulé doit contenir au moins 5 caractères</span>
-        </div>
-      </div>
-    </div>
-    
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <label for="category" class="form-label">Catégorie *</label>
-        <p-dropdown 
-          id="category"
-          [options]="categories" 
-          optionLabel="label" 
-          optionValue="code"
-          formControlName="category"
-          placeholder="Sélectionner une catégorie"
-          styleClass="w-100">
-        </p-dropdown>
-        <div *ngIf="createForm.get('category')?.invalid && createForm.get('category')?.touched" class="text-danger small">
-          <span *ngIf="createForm.get('category')?.errors?.['required']">La catégorie est requise</span>
-        </div>
-      </div>
-      
-      <div class="col-md-6 mb-3">
-        <label for="level" class="form-label">Niveau *</label>
-        <p-dropdown 
-          id="level"
-          [options]="levels" 
-          optionLabel="label" 
-          optionValue="code"
-          formControlName="level"
-          placeholder="Sélectionner un niveau"
-          styleClass="w-100">
-        </p-dropdown>
-        <div *ngIf="createForm.get('level')?.invalid && createForm.get('level')?.touched" class="text-danger small">
-          <span *ngIf="createForm.get('level')?.errors?.['required']">Le niveau est requis</span>
-        </div>
-      </div>
-    </div>
-    
     <div class="mb-3">
-      <label for="description" class="form-label">Description *</label>
-      <textarea 
-        id="description"
+      <label for="code" class="form-label">Code du poste *</label>
+      <input 
+        id="code"
+        type="text" 
         class="form-control" 
-        rows="3"
-        formControlName="description"
-        placeholder="Description détaillée du poste..."
-      ></textarea>
-      <div *ngIf="createForm.get('description')?.invalid && createForm.get('description')?.touched" class="text-danger small">
-        <span *ngIf="createForm.get('description')?.errors?.['required']">La description est requise</span>
-        <span *ngIf="createForm.get('description')?.errors?.['minlength']">La description doit contenir au moins 10 caractères</span>
+        formControlName="code"
+        placeholder="Ex: TESTPOS"
+      >
+      <div *ngIf="createForm.get('code')?.invalid && createForm.get('code')?.touched" class="text-danger small">
+        <span *ngIf="createForm.get('code')?.errors?.['required']">Le code est requis</span>
+        <span *ngIf="createForm.get('code')?.errors?.['minlength']">Le code doit contenir au moins 3 caractères</span>
       </div>
     </div>
     
     <div class="mb-3">
-      <div class="form-check form-switch">
-        <input 
-          class="form-check-input" 
-          type="checkbox" 
-          id="isActive"
-          formControlName="isActive"
-        >
-        <label class="form-check-label" for="isActive">
-          Poste actif
-        </label>
+      <label for="name" class="form-label">Nom du poste *</label>
+      <input 
+        id="name"
+        type="text" 
+        class="form-control" 
+        formControlName="name"
+        placeholder="Ex: TEST NEW POSITION"
+      >
+      <div *ngIf="createForm.get('name')?.invalid && createForm.get('name')?.touched" class="text-danger small">
+        <span *ngIf="createForm.get('name')?.errors?.['required']">Le nom est requis</span>
+        <span *ngIf="createForm.get('name')?.errors?.['minlength']">Le nom doit contenir au moins 3 caractères</span>
       </div>
     </div>
   </form>
@@ -261,9 +178,10 @@
         type="button" 
         class="btn btn-success" 
         (click)="createPosition()"
-        [disabled]="createForm.invalid"
+        [disabled]="createForm.invalid || isLoading"
       >
-        Créer le poste
+        <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        {{ isLoading ? 'Création...' : 'Créer le poste' }}
       </button>
     </div>
   </ng-template>
@@ -274,103 +192,38 @@
   [(visible)]="showEditModal" 
   header="Modifier le poste" 
   [modal]="true" 
-  [style]="{width: '60rem'}"
+  [style]="{width: '35rem'}"
   [draggable]="false" 
   [resizable]="false"
 >
   <form [formGroup]="editForm" (ngSubmit)="updatePosition()">
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <label for="editCode" class="form-label">Code du poste *</label>
-        <input 
-          id="editCode"
-          type="text" 
-          class="form-control" 
-          formControlName="code"
-          placeholder="Ex: P001"
-        >
-        <div *ngIf="editForm.get('code')?.invalid && editForm.get('code')?.touched" class="text-danger small">
-          <span *ngIf="editForm.get('code')?.errors?.['required']">Le code est requis</span>
-          <span *ngIf="editForm.get('code')?.errors?.['minlength']">Le code doit contenir au moins 3 caractères</span>
-        </div>
-      </div>
-      
-      <div class="col-md-6 mb-3">
-        <label for="editLabel" class="form-label">Intitulé du poste *</label>
-        <input 
-          id="editLabel"
-          type="text" 
-          class="form-control" 
-          formControlName="label"
-          placeholder="Ex: Directeur Général"
-        >
-        <div *ngIf="editForm.get('label')?.invalid && editForm.get('label')?.touched" class="text-danger small">
-          <span *ngIf="editForm.get('label')?.errors?.['required']">L'intitulé est requis</span>
-          <span *ngIf="editForm.get('label')?.errors?.['minlength']">L'intitulé doit contenir au moins 5 caractères</span>
-        </div>
-      </div>
-    </div>
-    
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <label for="editCategory" class="form-label">Catégorie *</label>
-        <p-dropdown 
-          id="editCategory"
-          [options]="categories" 
-          optionLabel="label" 
-          optionValue="code"
-          formControlName="category"
-          placeholder="Sélectionner une catégorie"
-          styleClass="w-100">
-        </p-dropdown>
-        <div *ngIf="editForm.get('category')?.invalid && editForm.get('category')?.touched" class="text-danger small">
-          <span *ngIf="editForm.get('category')?.errors?.['required']">La catégorie est requise</span>
-        </div>
-      </div>
-      
-      <div class="col-md-6 mb-3">
-        <label for="editLevel" class="form-label">Niveau *</label>
-        <p-dropdown 
-          id="editLevel"
-          [options]="levels" 
-          optionLabel="label" 
-          optionValue="code"
-          formControlName="level"
-          placeholder="Sélectionner un niveau"
-          styleClass="w-100">
-        </p-dropdown>
-        <div *ngIf="editForm.get('level')?.invalid && editForm.get('level')?.touched" class="text-danger small">
-          <span *ngIf="editForm.get('level')?.errors?.['required']">Le niveau est requis</span>
-        </div>
-      </div>
-    </div>
-    
     <div class="mb-3">
-      <label for="editDescription" class="form-label">Description *</label>
-      <textarea 
-        id="editDescription"
+      <label for="editCode" class="form-label">Code du poste *</label>
+      <input 
+        id="editCode"
+        type="text" 
         class="form-control" 
-        rows="3"
-        formControlName="description"
-        placeholder="Description détaillée du poste..."
-      ></textarea>
-      <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched" class="text-danger small">
-        <span *ngIf="editForm.get('description')?.errors?.['required']">La description est requise</span>
-        <span *ngIf="editForm.get('description')?.errors?.['minlength']">La description doit contenir au moins 10 caractères</span>
+        formControlName="code"
+        placeholder="Ex: TESTPOS"
+      >
+      <div *ngIf="editForm.get('code')?.invalid && editForm.get('code')?.touched" class="text-danger small">
+        <span *ngIf="editForm.get('code')?.errors?.['required']">Le code est requis</span>
+        <span *ngIf="editForm.get('code')?.errors?.['minlength']">Le code doit contenir au moins 3 caractères</span>
       </div>
     </div>
     
     <div class="mb-3">
-      <div class="form-check form-switch">
-        <input 
-          class="form-check-input" 
-          type="checkbox" 
-          id="editIsActive"
-          formControlName="isActive"
-        >
-        <label class="form-check-label" for="editIsActive">
-          Poste actif
-        </label>
+      <label for="editName" class="form-label">Nom du poste *</label>
+      <input 
+        id="editName"
+        type="text" 
+        class="form-control" 
+        formControlName="name"
+        placeholder="Ex: TEST NEW POSITION"
+      >
+      <div *ngIf="editForm.get('name')?.invalid && editForm.get('name')?.touched" class="text-danger small">
+        <span *ngIf="editForm.get('name')?.errors?.['required']">Le nom est requis</span>
+        <span *ngIf="editForm.get('name')?.errors?.['minlength']">Le nom doit contenir au moins 3 caractères</span>
       </div>
     </div>
   </form>
@@ -388,9 +241,10 @@
         type="button" 
         class="btn btn-success" 
         (click)="updatePosition()"
-        [disabled]="editForm.invalid"
+        [disabled]="editForm.invalid || isLoading"
       >
-        Mettre à jour
+        <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        {{ isLoading ? 'Mise à jour...' : 'Mettre à jour' }}
       </button>
     </div>
   </ng-template>

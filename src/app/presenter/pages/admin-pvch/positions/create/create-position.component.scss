@@ -89,6 +89,19 @@
       border: 1px solid #dee2e6;
       padding: 12px 8px;
       vertical-align: middle;
+      font-size: 0.9rem;
+      font-family: inherit;
+      
+      // Uniformiser la police pour tous les éléments
+      span, small, strong {
+        font-size: inherit;
+        font-family: inherit;
+      }
+      
+      .text-muted {
+        color: #6c757d !important;
+        font-size: 0.9rem;
+      }
     }
   }
 }
@@ -280,6 +293,37 @@ hr {
     border-color: #1e7e34 !important;
     color: white !important;
   }
+}
+
+// Styles pour le bouton Rafraîchir
+.btn-outline-secondary {
+  border-color: #6c757d !important;
+  color: #6c757d !important;
+  
+  &:hover:not(:disabled) {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    color: white !important;
+  }
+  
+  &:focus {
+    box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25) !important;
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// Animation pour l'icône de rafraîchissement
+.pi-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* Dropdown actions in table */

@@ -59,7 +59,7 @@ export const MENUAGENT: Menu[] = [
     type: 'sub',
     active: false,
     children: [
-      { path: '/halfway-campaign/api/auto-evaluation', title: 'Auto-Evaluation', type: 'link' },
+      { path: '/halfway-campaign/api/auto-evaluation', title: 'API Réalisations', type: 'link' },
       { path: '/halfway-campaign/api/employee/me', title: 'Moi', type: 'link' },
       { path: '/halfway-campaign/api/employee/n1', title: 'Mes N-1', type: 'link' },
       { path: '/halfway-campaign/api/employee/n2', title: 'Mes N-2', type: 'link' },
@@ -97,7 +97,7 @@ export const MENUAGENT: Menu[] = [
     type: 'sub',
     active: false,
     children: [
-      { path: '/final-campaign/api/auto-evaluation', title: 'Auto-Evaluation', type: 'link' },
+      { path: '/final-campaign/api/auto-evaluation', title: 'API Réalisations', type: 'link' },
       { path: '/final-campaign/api/employee/me', title: 'Moi', type: 'link' },
       { path: '/final-campaign/api/employee/n1', title: 'Mes N-1', type: 'link' },
       { path: '/final-campaign/api/employee/n2', title: 'Mes N-2', type: 'link' },

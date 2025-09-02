@@ -21,7 +21,7 @@ export const MENUVCH: Menu[] = [
     type: "sub", 
     active: false,
     children: [
-          { path: '/agent-repository/agents', title: 'Agents', type: 'link' },
+    { path: '/agent-repository/agents', title: 'Agents', type: 'link' },
     { path: '/agent-repository/agents-entities', title: 'Lien Agents–Entités', type: 'link' }
     ]
   },

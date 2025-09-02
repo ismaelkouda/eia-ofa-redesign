@@ -5,44 +5,21 @@ import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { NotificationService } from '@core/services/notification.service';
+import { PositionService, CreatePositionRequest, UpdatePositionRequest, Position } from '@core/services/position.service';
 
 // PrimeNG Components
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { DropdownModule } from 'primeng/dropdown';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { InputSwitchModule } from 'primeng/inputswitch';
 
 // Shared Components
 import { SearchComponent } from '@presenter/components/table/search/search.component';
 import { FilterComponent } from '@components/filter/filter.component';
 
-// Models
-interface Position {
-  id: string;
-  code: string;
-  label: string;
-  description: string;
-  category: string;
-  level: string;
-  isActive: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-interface PositionCategory {
-  code: string;
-  label: string;
-}
-
-interface PositionLevel {
-  code: string;
-  label: string;
-}
+// Models - Interface Position importée du service
 
 @Component({
   selector: 'app-create-position',
@@ -57,13 +34,9 @@ interface PositionLevel {
     TableModule,
     ButtonModule,
     InputTextModule,
-    InputTextareaModule,
-    DropdownModule,
     DialogModule,
     ConfirmDialogModule,
-
     TooltipModule,
-    InputSwitchModule,
     FilterComponent,
     SearchComponent
   ],
@@ -72,8 +45,6 @@ interface PositionLevel {
 export class CreatePositionComponent implements OnInit {
   // Data
   positions: Position[] = [];
-  categories: PositionCategory[] = [];
-  levels: PositionLevel[] = [];
   
   // UI State
   isLoading = false;
@@ -118,25 +89,18 @@ export class CreatePositionComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private positionService: PositionService
   ) {
     this.createForm = this.fb.group({
       code: ['', [Validators.required, Validators.minLength(3)]],
-      label: ['', [Validators.required, Validators.minLength(5)]],
-      description: ['', [Validators.required, Validators.minLength(10)]],
-      category: ['', Validators.required],
-      level: ['', Validators.required],
-      isActive: [true]
+      name: ['', [Validators.required, Validators.minLength(3)]]
     });
 
     this.editForm = this.fb.group({
       id: [''],
       code: ['', [Validators.required, Validators.minLength(3)]],
-      label: ['', [Validators.required, Validators.minLength(5)]],
-      description: ['', [Validators.required, Validators.minLength(10)]],
-      category: ['', Validators.required],
-      level: ['', Validators.required],
-      isActive: [true]
+      name: ['', [Validators.required, Validators.minLength(3)]]
     });
   }
 
@@ -146,48 +110,21 @@ export class CreatePositionComponent implements OnInit {
   }
 
   loadInitialData(): void {
-    // Mock data - replace with actual API calls
-    this.categories = [
-      { code: 'MANAGEMENT', label: 'Management' },
-      { code: 'TECHNICAL', label: 'Technique' },
-      { code: 'BUSINESS', label: 'Métier' },
-      { code: 'SUPPORT', label: 'Support' }
-    ];
-
-    this.levels = [
-      { code: 'JUNIOR', label: 'Junior' },
-      { code: 'INTERMEDIATE', label: 'Intermédiaire' },
-      { code: 'SENIOR', label: 'Senior' },
-      { code: 'EXPERT', label: 'Expert' }
-    ];
-
-    // Initialize filter options
+    // Initialize simple filter options
     this.filterItems = [
       {
         col: 2,
-        data: [
-          { label: 'Toutes', value: '' },
-          { label: 'Management', value: 'MANAGEMENT' },
-          { label: 'Technique', value: 'TECHNICAL' },
-          { label: 'Métier', value: 'BUSINESS' },
-          { label: 'Support', value: 'SUPPORT' }
-        ],
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Catégorie'
+        data: [],
+        type: 'input',
+        placeholder: 'Rechercher par code...',
+        labelText: 'Code'
       },
       {
         col: 2,
-        data: [
-          { label: 'Tous', value: '' },
-          { label: 'Junior', value: 'JUNIOR' },
-          { label: 'Intermédiaire', value: 'INTERMEDIATE' },
-          { label: 'Senior', value: 'SENIOR' },
-          { label: 'Expert', value: 'EXPERT' }
-        ],
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Niveau'
+        data: [],
+        type: 'input',
+        placeholder: 'Rechercher par nom...',
+        labelText: 'Nom'
       }
     ];
   }
@@ -195,71 +132,68 @@ export class CreatePositionComponent implements OnInit {
   loadPositions(): void {
     this.isLoading = true;
     
-    // Mock data - replace with actual API call
-    setTimeout(() => {
-      this.positions = [
-        {
-          id: '1',
-          code: 'P001',
-          label: 'Directeur Général',
-          description: 'Responsable de la direction générale de l\'organisation',
-          category: 'MANAGEMENT',
-          level: 'EXPERT',
-          isActive: true,
-          createdAt: new Date('2024-01-01'),
-          updatedAt: new Date('2024-01-01')
-        },
-        {
-          id: '2',
-          code: 'P002',
-          label: 'Responsable RH',
-          description: 'Gestion des ressources humaines et du développement des compétences',
-          category: 'MANAGEMENT',
-          level: 'SENIOR',
-          isActive: true,
-          createdAt: new Date('2024-01-01'),
-          updatedAt: new Date('2024-01-01')
-        },
-        {
-          id: '3',
-          code: 'P003',
-          label: 'Ingénieur Qualité',
-          description: 'Gestion de la qualité et des processus',
-          category: 'TECHNICAL',
-          level: 'SENIOR',
-          isActive: true,
-          createdAt: new Date('2024-01-01'),
-          updatedAt: new Date('2024-01-01')
+    this.positionService.getPositions().subscribe({
+      next: (response) => {
+        this.isLoading = false;
+        
+        if (!response.error) {
+          this.positions = response.data;
+          this.totalItems = this.positions.length;
+        } else {
+          this.notificationService.error(response.message || 'Erreur lors du chargement des postes');
         }
-      ];
-      
-      this.totalItems = this.positions.length;
-      this.isLoading = false;
-    }, 1000);
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Erreur API Get Positions:', error);
+        this.notificationService.error('Erreur lors du chargement des postes. Veuillez réessayer.');
+      }
+    });
+  }
+
+  refreshPositions(): void {
+    this.loadPositions();
   }
 
   // Create Position
   openCreateModal(): void {
-    this.createForm.reset({ isActive: true });
+    this.createForm.reset();
     this.showCreateModal = true;
   }
 
   createPosition(): void {
     if (this.createForm.valid) {
-      const newPosition: Position = {
-        id: Date.now().toString(),
-        ...this.createForm.value,
-        createdAt: new Date(),
-        updatedAt: new Date()
+      this.isLoading = true;
+      
+      // Préparer les données pour l'API
+      const positionData: CreatePositionRequest = {
+        code: this.createForm.value.code,
+        name: this.createForm.value.name
       };
 
-      this.positions.unshift(newPosition);
-      this.totalItems = this.positions.length;
-      this.showCreateModal = false;
-      this.createForm.reset();
-      
-      // Show success message
-      this.notificationService.success('Position créée avec succès');
+      this.positionService.createPosition(positionData).subscribe({
+        next: (response) => {
+          this.isLoading = false;
+          
+          if (!response.error) {
+            this.showCreateModal = false;
+            this.createForm.reset();
+            
+            // Recharger la liste des postes
+            this.loadPositions();
+            
+            // Show success message
+            this.notificationService.success(response.message || 'Position créée avec succès');
+          } else {
+            this.notificationService.error(response.message || 'Erreur lors de la création du poste');
+          }
+        },
+        error: (error) => {
+          this.isLoading = false;
+          console.error('Erreur API Create Position:', error);
+          this.notificationService.error('Erreur lors de la création du poste. Veuillez réessayer.');
+        }
+      });
     }
   }
 
@@ -272,19 +206,37 @@ export class CreatePositionComponent implements OnInit {
 
   updatePosition(): void {
     if (this.editForm.valid && this.selectedPosition) {
-      const index = this.positions.findIndex(p => p.id === this.selectedPosition?.id);
-      if (index !== -1) {
-        this.positions[index] = {
-          ...this.positions[index],
-          ...this.editForm.value,
-          updatedAt: new Date()
-        };
-        this.showEditModal = false;
-        this.selectedPosition = null;
-        
-        // Show success message
-        this.notificationService.success('Position mise à jour avec succès');
-      }
+      this.isLoading = true;
+      
+      // Préparer les données pour l'API
+      const positionData: UpdatePositionRequest = {
+        code: this.editForm.value.code,
+        name: this.editForm.value.name
+      };
+
+      this.positionService.updatePosition(this.selectedPosition.id, positionData).subscribe({
+        next: (response) => {
+          this.isLoading = false;
+          
+          if (!response.error) {
+            this.showEditModal = false;
+            this.selectedPosition = null;
+            
+            // Recharger la liste des postes
+            this.loadPositions();
+            
+            // Show success message
+            this.notificationService.success(response.message || 'Position mise à jour avec succès');
+          } else {
+            this.notificationService.error(response.message || 'Erreur lors de la mise à jour du poste');
+          }
+        },
+        error: (error) => {
+          this.isLoading = false;
+          console.error('Erreur API Update Position:', error);
+          this.notificationService.error('Erreur lors de la mise à jour du poste. Veuillez réessayer.');
+        }
+      });
     }
   }
 
@@ -328,19 +280,5 @@ export class CreatePositionComponent implements OnInit {
   }
 
   // Utility methods
-  getCategoryLabel(code: string): string {
-    return this.categories.find(cat => cat.code === code)?.label || code;
-  }
-
-  getLevelLabel(code: string): string {
-    return this.levels.find(level => level.code === code)?.label || code;
-  }
-
-  getStatusBadgeClass(isActive: boolean): string {
-    return isActive ? 'badge bg-success' : 'badge bg-secondary';
-  }
-
-  getStatusLabel(isActive: boolean): string {
-    return isActive ? 'Actif' : 'Inactif';
-  }
+  // Supprimées car plus nécessaires avec le payload simplifié
 }
