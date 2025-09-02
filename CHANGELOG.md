@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.185](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.184...dev.0.0.185) (2025-09-02)
+
+
+### Features
+
+* **positions:** Complete positions management implementation with API integration ([0a3ff84](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0a3ff842484111234648b803e6ef5fb8867c90b9))
+
 ### [0.0.184](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.183...dev.0.0.184) (2025-09-02)
 
 
