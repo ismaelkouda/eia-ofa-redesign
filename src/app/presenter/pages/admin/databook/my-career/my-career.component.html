@@ -7,64 +7,25 @@
     </div>
 
     <div class="card-body">
-      <div class="timeline-container">
-        @for (experience of experiences; track experience.id) {
-          <div class="timeline-item" [class.current-position]="experience.isCurrentPosition">
-            <div class="timeline-date-marker">
-              <div class="date-container">
-                <div class="start-date">{{ formatDate(experience.startDate) }}</div>
-                <div class="end-date">{{ formatDate(experience.endDate) }}</div>
-                <div class="duration">{{ experience.duration }}</div>
-              </div>
-
-              <div class="timeline-dot-container">
-                <div class="dot"></div>
-                <div class="vertical-line"></div>
-              </div>
-            </div>
-
-            <div class="timeline-content">
-              <div class="experience-card">
-                <h3 class="experience-title">{{ experience.title }}</h3>
-
-                <div class="experience-details">
-                  <div class="detail-item">
-                    <i class="fa fa-building"></i>
-                    <span>{{ experience.company }}</span>
-                  </div>
-
-                  @if (experience.location) {
-                    <div class="detail-item">
-                      <i class="fa fa-map-marker-alt"></i>
-                      <span>{{ experience.location }}</span>
-                    </div>
-                  }
-                </div>
-
-                <p class="experience-description">{{ experience.description }}</p>
-
-                @if (experience.achievements && experience.achievements.length > 0) {
-                  <div class="experience-achievements">
-                    <h4>Réalisations principales</h4>
-                    <ul>
-                      @for (achievement of experience.achievements; track $index) {
-                        <li>{{ achievement }}</li>
-                      }
-                    </ul>
-                  </div>
-                }
-
-                @if (experience.skills && experience.skills.length > 0) {
-                  <div class="experience-skills">
-                    @for (skill of experience.skills; track $index) {
-                      <span class="skill-badge">{{ skill }}</span>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
+      <div class="coming-soon-container">
+        <div class="coming-soon-content">
+          <div class="coming-soon-icon">
+            <i class="fas fa-clock"></i>
           </div>
-        }
+          <h3 class="coming-soon-title">Bientôt disponible</h3>
+          <p class="coming-soon-message">
+            La fonctionnalité "Mon parcours" sera bientôt disponible. 
+          </p>
+                     <div class="coming-soon-features">
+             <h4>Fonctionnalités à venir :</h4>
+             <ul>
+               <li>Historique complet de votre parcours professionnel</li>
+               <li>Détails des expériences et réalisations</li>
+               <li>Compétences acquises au fil du temps</li>
+               <li>Timeline interactive de votre carrière</li>
+             </ul>
+           </div>
+        </div>
       </div>
     </div>
   </div>
