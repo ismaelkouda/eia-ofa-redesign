@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.180](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.179...dev.0.0.180) (2025-09-02)
+
+
+### Features
+
+* harmonize modal styles across Postes & Compétences module ([309542d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/309542d294f462c181953ed26330648dfc7ef526))
+
 ### [0.0.179](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.178...dev.0.0.179) (2025-09-01)
 
 
