@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.182](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.181...dev.0.0.182) (2025-09-02)
+
+
+### Features
+
+* Implement unified module switching behavior across dashboard and header ([9b18263](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9b18263f9ad82ef4c81090a9b2951105881edc94))
+
 ### [0.0.181](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.180...dev.0.0.181) (2025-09-02)
 
 
