@@ -14,7 +14,7 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { Pagination } from '@core/interfaces/pagination';
-import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+
 import { ColumnDefinition } from '@core/interfaces/table';
 import { EmptyDataComponent } from '../empty-data/empty-data.component';
 import { PlanificationDialogComponent } from '@components/table/planification-dialog/planification-dialog.component';
@@ -44,7 +44,7 @@ interface TableActionButton {
     DropdownModule,
     BadgeComponent,
     PaginationComponent,
-    NgbTooltipModule,
+
     OverlayPanelModule,
     EmptyDataComponent,
     PlanificationDialogComponent,
@@ -242,34 +242,6 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
     this.selectedRowActions = row.actions || [];
     console.log('SelectedRowActions:', this.selectedRowActions);
     console.log('SelectedRowActions length:', this.selectedRowActions.length);
-    
-    // TEST: Si pas d'actions, utiliser des actions de test
-    if (this.selectedRowActions.length === 0) {
-      console.log('No actions found, using test actions');
-      this.selectedRowActions = [
-        {
-          label: 'Test Action 1',
-          icon: 'pi pi-check',
-          styleClass: 'btn-success',
-          tooltipLabel: 'Action de test 1',
-          callback: () => {
-            console.log('Test action 1 clicked');
-            alert('Test action 1 clicked!');
-          }
-        },
-        {
-          label: 'Test Action 2',
-          icon: 'pi pi-times',
-          styleClass: 'btn-danger',
-          tooltipLabel: 'Action de test 2',
-          callback: () => {
-            console.log('Test action 2 clicked');
-            alert('Test action 2 clicked!');
-          }
-        }
-      ];
-      console.log('Test actions set:', this.selectedRowActions);
-    }
     
     // Utiliser un resolver pour s'assurer que l'overlay panel est initialisé
     this.resolveOverlayPanel().then(() => {
