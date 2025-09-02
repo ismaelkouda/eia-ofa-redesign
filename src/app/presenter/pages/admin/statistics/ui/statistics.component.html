@@ -3,18 +3,6 @@
          <div class="header-left">
        <div class="title-section">
          <h1 class="dashboard-title">Vue générale Plateforme HRValue</h1>
-         <div *ngIf="collaboratorDashboardData?.campaign" class="campaign-info">
-           <div class="campaign-badge">
-             <i class="fa fa-calendar-alt"></i>
-             <span class="campaign-name">{{ collaboratorDashboardData?.campaign?.name }}</span>
-             <span class="campaign-period">({{ collaboratorDashboardData?.campaign?.startDate | date: 'dd/MM/yyyy' }} - {{ collaboratorDashboardData?.campaign?.endDate | date: 'dd/MM/yyyy' }})</span>
-           </div>
-           <div class="campaign-status">
-             <span class="status-badge status-{{ collaboratorDashboardData?.campaign?.status }}">
-               {{ getCampaignStatusLabel(collaboratorDashboardData?.campaign?.status || '') }}
-             </span>
-           </div>
-         </div>
        </div>
      </div>
     <div class="header-actions">
@@ -28,6 +16,18 @@
   <div *ngIf="error" class="error-message">
     <i class="fa fa-exclamation-triangle"></i>
     <span>{{ error }}</span>
+    <div *ngIf="!hasActiveCampaign()" class="error-help">
+      <p>Pour afficher les statistiques, veuillez :</p>
+      <ol>
+        <li>Retourner au <a routerLink="/dashboard">Dashboard</a></li>
+        <li>Sélectionner un module (ex: API Déclinaison, EIA Annuelle, etc.)</li>
+        <li>Vous serez automatiquement redirigé vers cette page avec les bonnes données</li>
+      </ol>
+    </div>
+    <div *ngIf="error.includes('redirection')" class="error-help">
+      <p><strong>Redirection automatique en cours...</strong></p>
+      <p>Ce module ne dispose pas de campagne active. Vous allez être redirigé vers sa première route dans quelques instants.</p>
+    </div>
   </div>
 
   <div *ngIf="isLoading" class="loading-container">
@@ -136,59 +136,59 @@
       </div>
     </div>
 
-    <!-- Bloc 3: Mon EIA -->
+    <!-- Bloc 3: Section dynamique (myApi, myEia, etc.) -->
     <div class="statistics-section">
-      <div class="section-badge">Mon EIA</div>
+      <div class="section-badge">{{ getLastSectionLabel() }}</div>
       <div class="statistics-grid">
-        <div class="stat-card card-{{ statistics['executionEia']?.color }}">
+        <div class="stat-card card-{{ statistics['execution']?.color }}">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">
-                <i class="fa fa-{{ statistics['executionEia']?.icon }}"></i>
+                <i class="fa fa-{{ statistics['execution']?.icon }}"></i>
               </div>
-              <i class="stat-icon fa fa-{{ statistics['executionEia']?.icon }}"></i>
+              <i class="stat-icon fa fa-{{ statistics['execution']?.icon }}"></i>
             </div>
-            <div class="stat-label">{{ statistics['executionEia']?.label }}</div>
-            <div class="stat-subtitle">{{ statistics['executionEia']?.subtitle }}</div>
+            <div class="stat-label">{{ statistics['execution']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['execution']?.subtitle }}</div>
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['acceptationEia']?.color }}">
+        <div class="stat-card card-{{ statistics['acceptation']?.color }}">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">
-                <i class="fa fa-{{ statistics['acceptationEia']?.icon }}"></i>
+                <i class="fa fa-{{ statistics['acceptation']?.icon }}"></i>
               </div>
-              <i class="stat-icon fa fa-{{ statistics['acceptationEia']?.icon }}"></i>
+              <i class="stat-icon fa fa-{{ statistics['acceptation']?.icon }}"></i>
             </div>
-            <div class="stat-label">{{ statistics['acceptationEia']?.label }}</div>
-            <div class="stat-subtitle">{{ statistics['acceptationEia']?.subtitle }}</div>
+            <div class="stat-label">{{ statistics['acceptation']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['acceptation']?.subtitle }}</div>
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['validationEia']?.color }}">
+        <div class="stat-card card-{{ statistics['validation']?.color }}">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">
-                <i class="fa fa-{{ statistics['validationEia']?.icon }}"></i>
+                <i class="fa fa-{{ statistics['validation']?.icon }}"></i>
               </div>
-              <i class="stat-icon fa fa-{{ statistics['validationEia']?.icon }}"></i>
+              <i class="stat-icon fa fa-{{ statistics['validation']?.icon }}"></i>
             </div>
-            <div class="stat-label">{{ statistics['validationEia']?.label }}</div>
-            <div class="stat-subtitle">{{ statistics['validationEia']?.subtitle }}</div>
+            <div class="stat-label">{{ statistics['validation']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['validation']?.subtitle }}</div>
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['approbationEia']?.color }}">
+        <div class="stat-card card-{{ statistics['approbation']?.color }}">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">
-                <i class="fa fa-{{ statistics['approbationEia']?.icon }}"></i>
+                <i class="fa fa-{{ statistics['approbation']?.icon }}"></i>
               </div>
-              <i class="stat-icon fa fa-{{ statistics['approbationEia']?.icon }}"></i>
+              <i class="stat-icon fa fa-{{ statistics['approbation']?.icon }}"></i>
             </div>
-            <div class="stat-label">{{ statistics['approbationEia']?.label }}</div>
-            <div class="stat-subtitle">{{ statistics['approbationEia']?.subtitle }}</div>
+            <div class="stat-label">{{ statistics['approbation']?.label }}</div>
+            <div class="stat-subtitle">{{ statistics['approbation']?.subtitle }}</div>
           </div>
         </div>
       </div>

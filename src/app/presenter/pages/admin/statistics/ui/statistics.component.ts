@@ -1,11 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { DashboardRepository } from '@domain/services/dashboard.repository';
 import { DashboardRepositoryImpl } from '@data/repositories/dashboard.repository.impl';
 import { GetCollaboratorDashboardUseCase } from '@application/use-cases/dashboard/get-collaborator-dashboard.usecase';
 import { CollaboratorDashboardData } from '@domain/models/collaborator-dashboard.model';
+import { CampaignContextService } from '@core/services/campaign-context.service';
+import { StatisticsService } from '../data-access/services/statistics.service';
 
 type StatCard = {
   name: string;
@@ -43,17 +45,210 @@ export class StatisticsComponent implements OnInit {
     private route: ActivatedRoute,
     private title: Title,
     private getCollaboratorDashboardUseCase: GetCollaboratorDashboardUseCase,
+    private campaignContextService: CampaignContextService,
+    private statisticsService: StatisticsService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.loadCollaboratorDashboard();
+    // Vérification immédiate : si pas d'activeCampaign, redirection directe
+    const immediateCheck = this.performImmediateCheck();
+    if (immediateCheck.shouldRedirect) {
+      console.log('🔄 Statistics: Redirection immédiate nécessaire vers:', immediateCheck.redirectPath);
+      this.router.navigate([immediateCheck.redirectPath]);
+      return; // Arrêter l'initialisation
+    }
+
+    // S'abonner aux changements d'ID de campagne
+    this.campaignContextService.activeCampaignId$.subscribe(campaignId => {
+      console.log('🔄 Changement d\'ID de campagne détecté:', campaignId);
+      console.log('🕐 Timestamp du changement:', new Date().toISOString());
+      if (campaignId) {
+        this.loadCollaboratorDashboard();
+      }
+    });
+
+    // Écouter les changements de module depuis le header
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'current-module-id') {
+        console.log('🔄 Changement de module détecté dans statistics:', event.newValue);
+        this.handleModuleChange();
+      }
+    });
+
+    // Écouter les changements same-window
+    const originalSetItem = localStorage.setItem;
+    localStorage.setItem = (key: string, value: string) => {
+      originalSetItem.call(localStorage, key, value);
+      if (key === 'current-module-id') {
+        console.log('🔄 Changement de module détecté (same-window):', value);
+        setTimeout(() => this.handleModuleChange(), 100); // Petit délai pour laisser le temps au localStorage de se mettre à jour
+      }
+    };
+
+    // Vérifier l'ID de campagne au démarrage
+    const initialCampaignId = this.campaignContextService.getActiveCampaignId();
+    
+    // Vérifier le localStorage
+    const localStorageId = localStorage.getItem('activeCampaignId');
+
+    const checkInterval = setInterval(() => {
+      const currentId = localStorage.getItem('activeCampaignId');
+      if (currentId && currentId !== localStorageId) {
+        console.log('🔄 Nouvel ID de campagne détecté dans localStorage:', currentId);
+        console.log('🕐 Timestamp de la détection:', new Date().toISOString());
+        console.log('ℹ️ Changement détecté mais pas de rechargement automatique');
+        clearInterval(checkInterval);
+        // Ne pas appeler loadCollaboratorDashboard() ici pour éviter le double appel
+      }
+    }, 200); // Vérifier toutes les 200ms
+
+    if (localStorageId || initialCampaignId) {
+      console.log('✅ ID de campagne disponible au démarrage, chargement initial');
+      this.loadCollaboratorDashboard();
+    } else {
+      console.log('ℹ️ Aucun ID de campagne au démarrage, attente...');
+    }
+
     this.route.data.subscribe((data) => {
       const dynamicTitle = data['dynamicTitle'];
       this.title.setTitle(dynamicTitle);
     });
   }
 
+  /**
+   * Vérification immédiate au chargement
+   */
+  private performImmediateCheck(): { shouldRedirect: boolean; redirectPath: string } {
+    const currentModuleId = localStorage.getItem('current-module-id');
+    const activeCampaignId = localStorage.getItem('activeCampaignId');
+    
+    console.log('🔍 Statistics: Vérification immédiate - Module:', currentModuleId, 'CampaignId:', activeCampaignId);
+    
+    if (!activeCampaignId) {
+      const redirectPath = this.getDefaultPathForModule(currentModuleId);
+      return { shouldRedirect: true, redirectPath };
+    }
+    
+    return { shouldRedirect: false, redirectPath: '' };
+  }
 
+  /**
+   * Gère le changement de module
+   */
+  private handleModuleChange(): void {
+    console.log('🔄 Statistics: Gestion du changement de module');
+    
+    // Vérifier si le nouveau module a un activeCampaign
+    const currentModuleId = localStorage.getItem('current-module-id');
+    const activeCampaignId = localStorage.getItem('activeCampaignId');
+    
+    console.log('📊 Statistics: Module actuel:', currentModuleId);
+    console.log('📊 Statistics: ActiveCampaignId:', activeCampaignId);
+    
+    if (activeCampaignId) {
+      // Le module a un activeCampaign, on peut rester sur /statistics
+      console.log('✅ Statistics: Module avec activeCampaign, mise à jour des données');
+      this.loadCollaboratorDashboard();
+    } else {
+      // Le module n'a pas d'activeCampaign, on ne devrait pas être sur /statistics
+      console.log('⚠️ Statistics: Module sans activeCampaign, redirection nécessaire');
+      this.error = 'Ce module ne dispose pas de campagne active. Redirection vers la première route du module...';
+      
+      // Rediriger vers la première route du module immédiatement
+      const defaultPath = this.getDefaultPathForModule(currentModuleId);
+      console.log('🔄 Statistics: Redirection immédiate vers:', defaultPath);
+      this.router.navigate([defaultPath]);
+    }
+  }
+
+  /**
+   * Récupère le chemin par défaut pour un module
+   */
+  private getDefaultPathForModule(moduleId: string | null): string {
+    if (!moduleId) return '/dashboard';
+    
+    switch (moduleId) {
+      // Modules Agent - Exercice en cours
+      case 'api-declinaison':
+        return '/api-variations/employee/me';
+      case 'eia-mi-parcours':
+        return '/halfway-campaign/eia/me';
+      case 'eia-annuelle':
+        return '/final-campaign/eia/me';
+      case 'api-eval-mi-parcours':
+        return '/halfway-campaign/api/employee/me';
+      case 'api-eval-annuelle':
+        return '/final-campaign/api/employee/me';
+      
+      // Modules Agent - Historiques
+      case 'mon-databook':
+        return '/databook/my-information';
+      case 'mes-eia':
+        return '/history/eia';
+      case 'mes-api':
+        return '/history/api';
+      case 'mes-formations':
+        return '/databook/my-courses';
+      case 'mes-feedback':
+        return '/databook/my-feedback';
+      
+      // Modules Administration VCH - Référentiel Agents / Capital Humain
+      case 'agents':
+        return '/agent-repository/agents';
+      case 'agents-entities':
+        return '/agent-repository/agents-entities';
+      
+      // Modules Administration VCH - Reporting
+      case 'reporting-campaign-execution':
+        return '/reporting/campaign-execution';
+      case 'reporting-objectives-declination':
+        return '/reporting/objectives-declination';
+      case 'reporting-contributive':
+        return '/reporting/contributive';
+      case 'reporting-execution':
+        return '/reporting/execution';
+      case 'reporting-reminders':
+        return '/reporting/reminders';
+      case 'extractions':
+        return '/extractions';
+      
+      // Modules Administration VCH - Référentiel Campagne
+      case 'exercises':
+        return '/campaign/exercises';
+      
+      // Modules Administration VCH - Postes & Compétences
+      case 'positions-create':
+        return '/positions/create';
+      case 'positions-skills-assignment':
+        return '/positions/skills-assignment';
+      case 'skills-create':
+        return '/skills/create';
+      case 'positions-entity-assignment':
+        return '/positions/entity-assignment';
+      
+      // Modules Administration VCH - Entités Organisationnelles
+      case 'entities-list':
+        return '/entities/list';
+      case 'entities-hierarchy':
+        return '/entities/hierarchy';
+      case 'entities-position-links':
+        return '/entities/position-links';
+      case 'entities-org-chart':
+        return '/entities/org-chart';
+      
+      // Modules Administration VCH - Paramètres & Sécurité
+      case 'security-users':
+        return '/security/users';
+      case 'profiles-authorizations':
+        return '/security/profiles';
+      case 'access-log':
+        return '/security/access-log';
+      
+      default:
+        return '/dashboard';
+    }
+  }
 
   getIconClass(icon: string): string {
     return `fa fa-${icon}`;
@@ -64,18 +259,50 @@ export class StatisticsComponent implements OnInit {
   }
 
   loadCollaboratorDashboard(): void {
+    console.log('🔄 loadCollaboratorDashboard() appelé - Timestamp:', new Date().toISOString());
+    
+    // Protection contre les appels multiples simultanés
+    if (this.isLoadingCollaboratorDashboard) {
+      console.log('⚠️ Appel API déjà en cours, ignoré');
+      return;
+    }
+    
     this.isLoading = true;
     this.isLoadingCollaboratorDashboard = true;
     this.error = null;
     this.collaboratorDashboardError = null;
     
-    this.getCollaboratorDashboardUseCase.execute().subscribe({
+          // Récupérer l'ID de campagne active (priorité au localStorage)
+      let campaignId = localStorage.getItem('activeCampaignId');
+      
+      if (!campaignId) {
+        // Fallback vers le service
+        campaignId = this.campaignContextService.getActiveCampaignId();
+      }
+      
+      console.info('Campaign ID récupéré (localStorage):', localStorage.getItem('activeCampaignId'));
+      console.info('Campaign ID récupéré (service):', this.campaignContextService.getActiveCampaignId());
+      console.info('Campaign ID final utilisé:', campaignId);
+      
+      if (!campaignId) {
+        console.warn('Aucun ID de campagne active trouvé, attente...');
+        this.error = 'Aucune campagne active sélectionnée. Veuillez d\'abord sélectionner un module depuis le dashboard.';
+        this.isLoading = false;
+        this.isLoadingCollaboratorDashboard = false;
+        return;
+      }
+    
+    console.log('Chargement des statistiques pour la campagne:', campaignId);
+    
+    // Utiliser le nouveau service avec campaignId
+    this.statisticsService.getCollaboratorDashboardStatistics(campaignId).subscribe({
       next: (response) => {
         this.collaboratorDashboardData = response.data;
         this.statistics = this.mapDataToStatistics(response.data);
         this.isLoading = false;
         this.isLoadingCollaboratorDashboard = false;
         this.collaboratorDashboardError = null;
+        this.error = null; // Effacer l'erreur si succès
       },
       error: (error) => {
         console.error('Erreur lors du chargement du dashboard collaborateur:', error);
@@ -87,12 +314,23 @@ export class StatisticsComponent implements OnInit {
     });
   }
 
-  private mapDataToStatistics(data: CollaboratorDashboardData): { [key: string]: StatCard } {
+  private mapDataToStatistics(data: any): { [key: string]: StatCard } {
+    console.log('🔄 Mapping des données API:', data);
+    
+    // Déterminer le label de la dernière section dynamiquement
+    const lastSectionKey = Object.keys(data).find(key => key !== 'campaignInfo' && key !== 'myTasks');
+    const lastSectionLabel = lastSectionKey ? data[lastSectionKey]?.label || 'Mon Module' : 'Mon Module';
+    
+    // Vérifier que lastSectionKey existe avant de l'utiliser
+    if (!lastSectionKey) {
+      console.warn('⚠️ Aucune section dynamique trouvée dans les données API');
+    }
+    
     return {
       // Bloc 1: Infos Campagne
       totalAgents: {
         name: '',
-        count: data.total || 0,
+        count: data.campaignInfo?.totalAgentsEntity || 0,
         label: 'Nbre Agents Entité',
         subtitle: 'Total agents',
         color: 'dark-blue',
@@ -100,7 +338,7 @@ export class StatisticsComponent implements OnInit {
       },
       totalN1: {
         name: '',
-        count: data.totalN1 || 0,
+        count: data.campaignInfo?.n1Count || 0,
         label: 'Nbre N-1',
         subtitle: 'Agents N-1',
         color: 'dark-orange',
@@ -108,7 +346,7 @@ export class StatisticsComponent implements OnInit {
       },
       totalN2: {
         name: '',
-        count: data.totalN2 || 0,
+        count: data.campaignInfo?.n2Count || 0,
         label: 'Nbre N-2',
         subtitle: 'Agents N-2',
         color: 'dark-gray',
@@ -116,9 +354,9 @@ export class StatisticsComponent implements OnInit {
       },
       tauxEntite: {
         name: '',
-        count: data.totalCompletedPercent || 0,
-        label: 'Taux Entité',
-        subtitle: "d'exécution",
+        count: data.campaignInfo?.entityExecutionRatePct || 0,
+        label: 'Taux d\'exécution',
+        subtitle: "de l'entité",
         isPercentage: true,
         color: 'dark-purple',
         icon: 'percentage',
@@ -127,7 +365,7 @@ export class StatisticsComponent implements OnInit {
       // Bloc 2: Mes tâches
       planifiees: {
         name: '',
-        count: data.totalPlanned || 0,
+        count: data.myTasks?.FixedCount || 0,
         label: 'Nbre Planifiées',
         subtitle: 'Evaluations',
         color: 'dark-green',
@@ -135,7 +373,7 @@ export class StatisticsComponent implements OnInit {
       },
       executees: {
         name: '',
-        count: data.totalCompleted || 0,
+        count: data.myTasks?.ReviewedCount || 0,
         label: 'Nbre Exécutées',
         subtitle: 'Evaluations',
         color: 'dark-teal',
@@ -143,7 +381,7 @@ export class StatisticsComponent implements OnInit {
       },
       validees: {
         name: '',
-        count: data.totalValidated || 0,
+        count: data.myTasks?.ValidatedCount || 0,
         label: 'Nbre Validées',
         subtitle: 'Evaluations',
         color: 'dark-indigo',
@@ -151,46 +389,45 @@ export class StatisticsComponent implements OnInit {
       },
       tauxExecutees: {
         name: '',
-        count: data.totalCompletedPercent || 0,
-        label: 'Taux Exécutées',
-        subtitle: 'Pourcentage',
-        isPercentage: true,
+        count: data.myTasks?.ApprovedCount || 0,
+        label: 'Nbre Approuvées',
+        subtitle: 'Evaluations',
         color: 'dark-cyan',
-        icon: 'percentage',
+        icon: 'check-double',
       },
 
-      // Bloc 3: Mon EIA
-      executionEia: {
+      // Bloc 3: Section dynamique (myApi, myEia, etc.)
+      execution: {
         name: '',
-        count: data.myEia?.completed ? 1 : 0,
+        count: lastSectionKey && data[lastSectionKey]?.execution === 'OK' ? 1 : 0,
         label: 'Exécution',
-        subtitle: data.myEia?.completed ? 'Ok' : 'Non-Ok',
-        color: data.myEia?.completed ? 'success-dark' : 'warning-dark',
-        icon: data.myEia?.completed ? 'check-circle' : 'times-circle',
+        subtitle: lastSectionKey && data[lastSectionKey]?.execution === 'OK' ? 'Ok' : 'Non-Ok',
+        color: lastSectionKey && data[lastSectionKey]?.execution === 'OK' ? 'success-dark' : 'warning-dark',
+        icon: lastSectionKey && data[lastSectionKey]?.execution === 'OK' ? 'check-circle' : 'times-circle',
       },
-      acceptationEia: {
+      acceptation: {
         name: '',
-        count: data.myEia?.accepted ? 1 : 0,
+        count: lastSectionKey && data[lastSectionKey]?.acceptance === 'OK' ? 1 : 0,
         label: 'Acceptation',
-        subtitle: data.myEia?.accepted ? 'Ok' : 'Non-Ok',
-        color: data.myEia?.accepted ? 'success-dark' : 'warning-dark',
-        icon: data.myEia?.accepted ? 'check-circle' : 'times-circle',
+        subtitle: lastSectionKey && data[lastSectionKey]?.acceptance === 'OK' ? 'Ok' : 'Non-Ok',
+        color: lastSectionKey && data[lastSectionKey]?.acceptance === 'OK' ? 'success-dark' : 'warning-dark',
+        icon: lastSectionKey && data[lastSectionKey]?.acceptance === 'OK' ? 'check-circle' : 'times-circle',
       },
-      validationEia: {
+      validation: {
         name: '',
-        count: data.myEia?.validated ? 1 : 0,
+        count: lastSectionKey && data[lastSectionKey]?.validation === 'OK' ? 1 : 0,
         label: 'Validation',
-        subtitle: data.myEia?.validated ? 'Ok' : 'Non-Ok',
-        color: data.myEia?.validated ? 'success-dark' : 'warning-dark',
-        icon: data.myEia?.validated ? 'check-circle' : 'times-circle',
+        subtitle: lastSectionKey && data[lastSectionKey]?.validation === 'OK' ? 'Ok' : 'Non-Ok',
+        color: lastSectionKey && data[lastSectionKey]?.validation === 'OK' ? 'success-dark' : 'warning-dark',
+        icon: lastSectionKey && data[lastSectionKey]?.validation === 'OK' ? 'check-circle' : 'times-circle',
       },
-      approbationEia: {
+      approbation: {
         name: '',
-        count: data.myEia?.approved ? 1 : 0,
+        count: lastSectionKey && data[lastSectionKey]?.approval === 'OK' ? 1 : 0,
         label: 'Approbation',
-        subtitle: data.myEia?.approved ? 'Ok' : 'Non-Ok',
-        color: data.myEia?.approved ? 'success-dark' : 'warning-dark',
-        icon: data.myEia?.approved ? 'check-circle' : 'times-circle',
+        subtitle: lastSectionKey && data[lastSectionKey]?.approval === 'OK' ? 'Ok' : 'Non-Ok',
+        color: lastSectionKey && data[lastSectionKey]?.approval === 'OK' ? 'success-dark' : 'warning-dark',
+        icon: lastSectionKey && data[lastSectionKey]?.approval === 'OK' ? 'check-circle' : 'times-circle',
       },
     };
   }
@@ -249,5 +486,39 @@ export class StatisticsComponent implements OnInit {
       'draft': 'Brouillon'
     };
     return statusLabels[status] || status;
+  }
+
+  // Méthode pour récupérer l'ID de campagne active
+  getActiveCampaignId(): string | null {
+    return this.campaignContextService.getActiveCampaignId();
+  }
+
+  // Méthode pour vérifier si une campagne est active
+  hasActiveCampaign(): boolean {
+    return this.campaignContextService.hasActiveCampaign();
+  }
+
+  // Méthode pour afficher l'ID de campagne dans le template
+  getCampaignIdDisplay(): string {
+    const campaignId = this.getActiveCampaignId();
+    if (campaignId) {
+      return `Campagne ID: ${campaignId.substring(0, 8)}...`;
+    }
+    return 'Aucune campagne active';
+  }
+
+  // Méthode pour récupérer le label de la dernière section dynamiquement
+  getLastSectionLabel(): string {
+    if (!this.collaboratorDashboardData) return 'Mon Module';
+    
+    const lastSectionKey = Object.keys(this.collaboratorDashboardData).find(
+      key => key !== 'campaignInfo' && key !== 'myTasks'
+    );
+    
+    if (lastSectionKey && (this.collaboratorDashboardData as any)[lastSectionKey]?.label) {
+      return (this.collaboratorDashboardData as any)[lastSectionKey].label;
+    }
+    
+    return 'Mon Module';
   }
 }

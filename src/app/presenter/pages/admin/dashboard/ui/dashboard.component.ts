@@ -17,6 +17,7 @@ import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
 import { RouteReuseStrategy } from '@angular/router';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../../../../../../environments/environment';
+import { CampaignContextService } from '@core/services/campaign-context.service';
 
 type UserProfile = 'agent' | 'vch';
 
@@ -39,7 +40,8 @@ function generateUUID() {
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     SignOutUseCase,
     HttpClient,
-    StorageService
+    StorageService,
+    CampaignContextService
   ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -121,7 +123,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private routeReuseStrategy: RouteReuseStrategy,
     private title: Title,
     private storageService: StorageService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private campaignContextService: CampaignContextService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -157,6 +160,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
     this.applicationsByCategory = {};
     this.notifications = [];
+    // Ne pas effacer l'ID de campagne lors de la navigation
+    // L'ID doit persister pour le composant Statistics
+    // this.campaignContextService.clearActiveCampaignId(); // Commenté pour éviter la perte d'ID
 
     console.info(this.userProfile);
   }
@@ -278,12 +284,82 @@ export class DashboardComponent implements OnInit, OnDestroy {
     event?.preventDefault();
     event?.stopPropagation();
         
+    console.log('=== DEBUG openApplication ===');
+    console.log('Application:', app);
+    console.log('activeCampaign:', app.activeCampaign);
+    
     // Stocker le module actuel dans le localStorage
     localStorage.setItem('current-module-id', app.id);
 
-    // Tous les éléments de l'espace digital redirigent vers /statistics
-    console.log('Dashboard: Redirection vers /statistics pour le module:', app.id);
-    this.router.navigate(['/statistics']);
+    // Stocker l'ID de campagne active si disponible
+    if (app.activeCampaign && app.activeCampaign.id) {
+      // Sauvegarder dans le service ET directement dans le localStorage
+      this.campaignContextService.setActiveCampaignId(app.activeCampaign.id);
+      localStorage.setItem('activeCampaignId', app.activeCampaign.id);
+      
+      console.log('✅ Campaign ID stored successfully:', app.activeCampaign.id);
+      console.log('✅ Campaign ID saved in localStorage:', app.activeCampaign.id);
+      
+      // Vérifier que l'ID est bien sauvegardé
+      const storedId = this.campaignContextService.getActiveCampaignId();
+      console.log('✅ Campaign ID verified in service:', storedId);
+      
+      // Vérifier le localStorage
+      const localStorageId = localStorage.getItem('activeCampaignId');
+      console.log('✅ Campaign ID in localStorage:', localStorageId);
+      
+      // Rediriger seulement si l'ID est bien sauvegardé
+      if (localStorageId === app.activeCampaign.id) {
+        console.log('✅ Campaign ID confirmé, redirection vers /statistics');
+        console.log('🔄 AVANT navigation - localStorage:', localStorage.getItem('activeCampaignId'));
+        this.router.navigate(['/statistics']);
+      } else {
+        console.error('❌ Erreur: Campaign ID non sauvegardé correctement');
+        // Vérification immédiate et redirection
+        this.ensureCampaignIdAndRedirect(app.activeCampaign.id, app.id);
+      }
+    } else {
+      // Module sans campagne active (historiques, administration)
+      this.campaignContextService.clearActiveCampaignId();
+      localStorage.removeItem('activeCampaignId');
+      console.log('ℹ️ Module sans campagne active, redirection vers la première route');
+      
+      // Rediriger vers la première route du module au lieu de /statistics
+      const firstRoute = this.getDefaultPathForModule(app.id);
+      if (firstRoute) {
+        console.log('🔄 Redirection vers la première route du module:', firstRoute);
+        this.router.navigate([firstRoute]);
+      } else {
+        console.log('⚠️ Aucune route trouvée, redirection vers /statistics par défaut');
+        this.router.navigate(['/statistics']);
+      }
+    }
+  }
+
+  private ensureCampaignIdAndRedirect(campaignId: string, moduleId: string): void {
+    // Vérification immédiate
+    const currentId = localStorage.getItem('activeCampaignId');
+    
+    if (currentId === campaignId) {
+      console.log('✅ Campaign ID confirmé après vérification immédiate');
+      this.router.navigate(['/statistics']);
+    } else {
+      // Forcer la sauvegarde et rediriger
+      console.log('🔄 Forçage de la sauvegarde du Campaign ID');
+      this.campaignContextService.setActiveCampaignId(campaignId);
+      localStorage.setItem('activeCampaignId', campaignId);
+      
+      // Vérification finale
+      const finalId = localStorage.getItem('activeCampaignId');
+      if (finalId === campaignId) {
+        console.log('✅ Campaign ID confirmé après forçage, redirection vers /statistics');
+        this.router.navigate(['/statistics']);
+      } else {
+        console.error('❌ Échec critique de sauvegarde du Campaign ID');
+        // Redirection d'urgence
+        this.router.navigate(['/statistics']);
+      }
+    }
   }
 
   getDefaultPathForModule(moduleId: string): string {
@@ -418,6 +494,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   getStatusColor(status: string): string {
     return this.digitalSpaceData?.campaign_status?.[status]?.color || 'gray';
+  }
+
+  // Méthode pour récupérer l'ID de campagne active
+  getActiveCampaignId(): string | null {
+    return this.campaignContextService.getActiveCampaignId();
+  }
+
+  // Méthode pour vérifier si une campagne est active
+  hasActiveCampaign(): boolean {
+    return this.campaignContextService.hasActiveCampaign();
   }
 
 

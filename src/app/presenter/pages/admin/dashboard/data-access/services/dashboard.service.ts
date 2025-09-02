@@ -15,6 +15,7 @@ export interface Application {
   visible?: boolean; // Contrôle la visibilité selon l'environnement
   active?: boolean; // Indique si le module est actif
   campaign_status?: 'active' | 'inactive' | 'disabled' | 'pending'; // Statut de la campagne
+  activeCampaign?: any; // Campagne active associée au module
 }
 
 type UserProfile = 'agent' | 'vch';
@@ -95,6 +96,7 @@ export class ApplicationService {
               visible: module.visible !== false,
               active: module.active !== false,
               campaign_status: module.campaign_status || 'active',
+              activeCampaign: module.activeCampaign || null, // Ajouter la campagne active
               // Stocker les routes pour une utilisation future
               settings: {
                 routes: module.routes || []
@@ -124,7 +126,8 @@ export class ApplicationService {
         category: 'Historiques',
         profiles: ['agent'],
         visible: true,
-        active: true
+        active: true,
+        activeCampaign: null // Pas de campagne pour les historiques
       },
       {
         id: 'eia-mi-parcours',
@@ -134,7 +137,14 @@ export class ApplicationService {
         category: 'Exercice en cours',
         profiles: ['agent'],
         visible: true,
-        active: true
+        active: true,
+        activeCampaign: {
+          id: 'default-eia-mi-parcours-id',
+          name: 'EIA Mi-Parcours 2025',
+          type: 'mi-parcours',
+          year: '2025',
+          status: 'started'
+        }
       },
       {
         id: 'eia-annuelle',
@@ -144,7 +154,14 @@ export class ApplicationService {
         category: 'Exercice en cours',
         profiles: ['agent'],
         visible: true,
-        active: true
+        active: true,
+        activeCampaign: {
+          id: 'default-eia-annuelle-id',
+          name: 'EIA Annuelle 2025',
+          type: 'annuelle',
+          year: '2025',
+          status: 'started'
+        }
       },
       {
         id: 'mes-eia',
@@ -154,7 +171,8 @@ export class ApplicationService {
         category: 'Historiques',
         profiles: ['agent'],
         visible: true,
-        active: true
+        active: true,
+        activeCampaign: null // Pas de campagne pour les historiques
       },
       // Applications par défaut pour la catégorie Administration (VCH)
       {
@@ -165,7 +183,8 @@ export class ApplicationService {
         category: 'Administration',
         profiles: ['vch'],
         visible: true,
-        active: true
+        active: true,
+        activeCampaign: null // Pas de campagne pour l'administration
       },
       {
         id: 'structures',
@@ -175,7 +194,8 @@ export class ApplicationService {
         category: 'Administration',
         profiles: ['vch'],
         visible: true,
-        active: true
+        active: true,
+        activeCampaign: null // Pas de campagne pour l'administration
       },
       {
         id: 'reporting',

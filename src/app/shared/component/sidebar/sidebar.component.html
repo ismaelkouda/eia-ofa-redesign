@@ -22,7 +22,8 @@
         </div>
       </li>
       
-      <li class="sidebar-list">
+      <!-- Afficher "Tableau de bord" seulement si le module a un activeCampaign -->
+      <li class="sidebar-list" *ngIf="shouldShowDashboard()">
         <a class="sidebar-link sidebar-title" 
            [routerLink]="['/statistics']" 
            routerLinkActive="active"

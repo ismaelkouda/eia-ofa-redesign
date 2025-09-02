@@ -540,10 +540,29 @@ export class SidebarComponent implements OnInit, OnDestroy {
       }
     }
     
-    console.log('Sidebar: No module found, returning empty array');
+    console.log('Sidebar: Aucun module actif, retourne un tableau vide');
     return [];
   }
 
+  // Méthode pour déterminer si "Tableau de bord" doit être affiché
+  shouldShowDashboard(): boolean {
+    const currentModuleId = localStorage.getItem('current-module-id');
+    const activeCampaignId = localStorage.getItem('activeCampaignId');
+    
+    // Si aucun module n'est sélectionné, ne pas afficher le tableau de bord
+    if (!currentModuleId) {
+      return false;
+    }
+    
+    // Si le module a un activeCampaignId, afficher le tableau de bord
+    if (activeCampaignId) {
+      return true;
+    }
+    
+    // Vérifier si le module actuel a un activeCampaign dans les données du dashboard
+    // Cette logique peut être étendue selon vos besoins
+    return false;
+  }
 
 
   private clearSubMenusCache(): void {

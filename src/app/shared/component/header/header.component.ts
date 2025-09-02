@@ -20,6 +20,7 @@ import { AUTH_REPOSITORY } from '@domain/services/auth.token';
 import { AuthRepositoryImpl } from '@data/repositories/auth.repository.impl';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../../../../environments/environment';
+import { CampaignContextService } from '@core/services/campaign-context.service';
 
 @Component({
   selector: 'app-header',
@@ -167,6 +168,7 @@ export class HeaderComponent {
     this.showModuleDropdown = false;
     
     console.log('Header: Changement de module vers:', module.id);
+    console.log('Header: Module activeCampaign:', module.activeCampaign);
     
     // Mettre à jour le localStorage
     localStorage.setItem('current-module-id', module.id);
@@ -174,10 +176,20 @@ export class HeaderComponent {
     // Configurer le menu dynamique pour ce module
     this.dynamicMenuService.setCurrentModuleMenu(module.id);
     
-    // Naviguer vers le chemin par défaut du module
-    const defaultPath = this.getDefaultPathForModule(module.id);
-    console.log('Header: Navigation vers:', defaultPath);
-    this.router.navigate([defaultPath]);
+    // Logique de redirection selon activeCampaign
+    if (module.activeCampaign && module.activeCampaign.id) {
+      // Module avec activeCampaign - rediriger vers statistics
+      console.log('Header: Module avec activeCampaign, redirection vers /statistics');
+      localStorage.setItem('activeCampaignId', module.activeCampaign.id);
+      this.router.navigate(['/statistics']);
+    } else {
+      // Module sans activeCampaign - rediriger vers la première route du module
+      console.log('Header: Module sans activeCampaign, redirection vers la première route');
+      localStorage.removeItem('activeCampaignId');
+      const defaultPath = this.getDefaultPathForModule(module.id);
+      console.log('Header: Navigation vers:', defaultPath);
+      this.router.navigate([defaultPath]);
+    }
     
     // Notifier le service de changement de module
     this.moduleChangeService.changeModule(module);
