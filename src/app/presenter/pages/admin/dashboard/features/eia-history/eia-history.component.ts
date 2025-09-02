@@ -1,23 +1,33 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
-import { InputTextModule } from 'primeng/inputtext';
-import { TableModule } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
+import { FormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
+import { SearchComponent } from '@components/table/search/search.component';
+import { TableComponent } from '@components/table/table.component';
+import { TranslateModule } from '@ngx-translate/core';
+import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
+import { ActionButton, ColumnDefinition, TableActionButton } from '@core/interfaces/table';
+import { Pagination } from '@core/interfaces/pagination';
+import { ExportService } from '@core/services/export.service';
+import { FilterComponent } from '@components/filter/filter.component';
+import { FilterItem } from '@core/interfaces/filter';
+import { EiaHistoryService, EiaHistoryItem, EiaHistoryResponse } from '@core/services/eia-history.service';
 
+// Interface locale pour compatibilité avec l'ancien code
 interface EiaHistory {
   id: number;
-  promotionDate: string;
-  promotion: string;
-  increaseDate: string;
-  increaseAmount: string;
-  monthlySalary: string;
-  actualSalary: string;
-  bonusDate: string;
-  bonusRate: string;
-  eiaAppreciation: string;
+  eiaNumber: string;
+  fullName: string;
+  organizationalEntity: string;
+  position: string;
+  classification: string;
+  campaignName: string;
+  campaignYear: string;
+  status: string;
+  normalScore: string;
+  normalAppreciation: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface Campaign {
@@ -35,8 +45,15 @@ interface YearOption {
   selector: 'app-eia-history',
   templateUrl: './eia-history.component.html',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, 
-    TableModule, TagModule, ButtonModule, InputTextModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    SearchComponent,
+    TableComponent,
+    TranslateModule,
+    FilterComponent,
+    ActionButtonsComponent,
+  ],
   styleUrls: ['./eia-history.component.scss']
 })
 export class EiaHistoryComponent implements OnInit {
@@ -45,6 +62,21 @@ export class EiaHistoryComponent implements OnInit {
   campaignOptions: Campaign[] = [];
   historiqueRecords: EiaHistory[] = [];
   
+  // Configuration du tableau
+  columns: ColumnDefinition[] = [];
+  globalFilterFields = ['eiaNumber', 'fullName', 'organizationalEntity', 'position', 'classification', 'normalAppreciation'];
+  searchTerm: string = '';
+  data: Pagination = {
+    count: 50,
+    currentPage: 1,
+    lastPage: 0,
+    perPage: 0,
+    total: 0,
+  };
+  filterItems: FilterItem[] = [];
+  actionButtons: ActionButton[];
+  actionButtonsTable: TableActionButton[];
+  
   // Filtres sélectionnés
   selectedYear: number | null = null;
   selectedCampaign: Campaign | null = null;
@@ -52,145 +84,176 @@ export class EiaHistoryComponent implements OnInit {
   // Données filtrées
   filteredRecords: EiaHistory[] = [];
   
-  // État de chargement
-  loading: boolean = false;
+  // États de chargement et d'erreur
+  isLoading: boolean = true;
+  error: string | null = null;
   
-  // Configuration de P-Table
-  globalFilterFields: string[] = ['promotion', 'increaseAmount', 'monthlySalary', 'eiaAppreciation'];
-  
-  constructor() { }
+  constructor(
+    private titleService: Title,
+    private exportService: ExportService,
+    private eiaHistoryService: EiaHistoryService
+  ) { }
 
   ngOnInit(): void {
-    // Chargement des années disponibles
-    const currentYear = new Date().getFullYear();
-    for (let i = 0; i < 5; i++) {
-      const year = currentYear - i;
-      this.yearOptions.push({ name: year.toString(), value: year });
-    }
+    this.titleService.setTitle('Historique des évaluations annuelles individuelles - EIA OFA');
+    this.columns = this.initColumns();
+    this.actionButtons = this.initActionButtons();
+    this.initFilterItems();
     
-    // Préchargement des campagnes
-    this.campaignOptions = [
-      { id: 1, name: 'Campagne EIA Annuelle', year: 2025 },
-      { id: 2, name: 'Campagne EIA Semestrielle', year: 2025 },
-      { id: 3, name: 'Campagne EIA Annuelle', year: 2024 },
-      { id: 4, name: 'Campagne EIA Semestrielle', year: 2024 },
-      { id: 5, name: 'Campagne EIA Annuelle', year: 2023 },
-      { id: 6, name: 'Campagne EIA Semestrielle', year: 2023 }
+    // Charger les données par défaut sans filtre d'année
+    this.loadEiaHistory();
+  }
+  
+  // Initialiser les colonnes du tableau
+  private initColumns(): ColumnDefinition[] {
+    return [
+      { field: 'eiaNumber', header: 'N° EIA', width: '150' },
+      { field: 'fullName', header: 'NOM', width: '180' },
+      { field: 'organizationalEntity', header: 'ENTITE', width: '180' },
+      { field: 'position', header: 'POSTE', width: '160' },
+      { field: 'classification', header: 'CLASS', centerAlign: true, width: '100' },
+      { field: 'campaignName', header: 'CAMPAGNE', width: '130' },
+      { field: 'campaignYear', header: 'ANNEE', centerAlign: true, width: '80' },
+      { field: 'status', header: 'STATUT', centerAlign: true, width: '100', isBadge: true },
+      { field: 'normalScore', header: 'SCORE', centerAlign: true, width: '80' },
+      { field: 'normalAppreciation', header: 'APPRECIATION', centerAlign: true, width: '130', isBadge: true },
+      { field: 'createdAt', header: 'CREATION', centerAlign: true, width: '120' },
     ];
-    
-    // Initialiser avec l'année actuelle
-    this.selectedYear = currentYear;
-    
-    // Données d'exemple pour historique (plus de données pour démontrer le tableau)
-    this.historiqueRecords = [
+  }
+
+  // Initialiser les boutons d'action
+  private initActionButtons() {
+    return [
       {
-        id: 1,
-        promotionDate: '01/01/2025',
-        promotion: 'Manager',
-        increaseDate: '01/01/2025',
-        increaseAmount: '500 000',
-        monthlySalary: '3 500 000',
-        actualSalary: '3 500 000',
-        bonusDate: '01/03/2025',
-        bonusRate: '5%',
-        eiaAppreciation: 'EXCELLENT'
+        label: 'Rafraichir',
+        icon: 'pi pi-refresh',
+        styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
+        action: 'refresh',
       },
       {
-        id: 2,
-        promotionDate: '01/07/2024',
-        promotion: 'Chef de projet',
-        increaseDate: '01/07/2024',
-        increaseAmount: '500 000',
-        monthlySalary: '3 500 000',
-        actualSalary: '3 500 000',
-        bonusDate: '01/09/2024',
-        bonusRate: '4%',
-        eiaAppreciation: 'BIEN'
+        label: 'Exporter',
+        icon: 'pi pi-file-excel',
+        styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
+        action: 'export-xls',
       },
+    ];
+  }
+
+  // Initialiser les filtres
+  private initFilterItems() {
+    this.filterItems = [
       {
-        id: 3,
-        promotionDate: '01/01/2024',
-        promotion: 'Développeur Senior',
-        increaseDate: '01/01/2024',
-        increaseAmount: '500 000',
-        monthlySalary: '3 500 000',
-        actualSalary: '3 500 000',
-        bonusDate: '01/03/2024',
-        bonusRate: '3%',
-        eiaAppreciation: 'MOYEN'
+        col: 2,
+        data: [],
+        type: 'input',
+        value: '',
+        placeholder: 'Ex : 2025',
+        labelText: 'Année',
+        callbackFunction: (value: any) => {
+          this.selectedYear = parseInt(value) || null;
+        }
       }
     ];
+  }
+
+  // Charger l'historique EIA
+  loadEiaHistory(): void {
+    this.isLoading = true;
+    this.error = null;
     
-    // Initialiser les données filtrées
-    this.filteredRecords = [...this.historiqueRecords];
+    // Appel API avec ou sans année selon la sélection
+    const year = this.selectedYear ? this.selectedYear.toString() : undefined;
+    
+    this.eiaHistoryService.getEiaHistory(year).subscribe({
+       next: (response: EiaHistoryResponse) => {
+         try {
+           // Vérifier si la réponse contient des erreurs
+           if (response.error) {
+             this.error = response.message || 'Erreur lors du chargement de l\'historique EIA';
+             this.isLoading = false;
+             return;
+           }
+           
+                         // Mapper les données de l'API vers notre interface locale
+             this.historiqueRecords = response.data.data.map((item: EiaHistoryItem, index: number) => {
+               return {
+                 id: index + 1, // Générer un ID local
+                 eiaNumber: item.eiaNumber,
+                 fullName: item.fullName,
+                 organizationalEntity: item.organizationalEntity,
+                 position: item.position,
+                 classification: item.classification,
+                 campaignName: item.campaign.name,
+                 campaignYear: item.campaign.year,
+                 status: item.status,
+                 normalScore: item.normalScore,
+                 normalAppreciation: item.normalAppreciation,
+                 createdAt: this.formatDate(item.createdAt),
+                 updatedAt: this.formatDate(item.updatedAt)
+               };
+             });
+           
+           // Initialiser les données filtrées
+           this.filteredRecords = [...this.historiqueRecords];
+           
+           // Mettre à jour la pagination depuis la réponse API
+           this.data.total = response.data.total;
+           this.data.count = response.data.count;
+           this.data.perPage = response.data.perPage;
+           this.data.currentPage = response.data.currentPage;
+           this.data.lastPage = response.data.lastPage;
+           
+           this.isLoading = false;
+         } catch (error) {
+           this.error = 'Erreur lors du traitement des données de l\'historique EIA';
+           this.isLoading = false;
+         }
+       },
+      error: (error) => {
+        console.error('Erreur API EIA History:', error);
+        this.error = 'Erreur lors du chargement de l\'historique EIA. Veuillez réessayer.';
+        this.isLoading = false;
+      }
+    });
   }
-  
-  // Mettre à jour les options de campagne en fonction de l'année sélectionnée
-  onYearChange(event: any): void {
-    this.selectedCampaign = null;
-    this.applyFilters();
-  }
-  
+
   // Appliquer les filtres
-  applyFilters(): void {
-    this.loading = true;
-    
-    // Simuler un délai d'API
-    setTimeout(() => {
-      // Dans une application réelle, vous appelleriez votre API ici
-      // this.loadHistoriqueFromAPI(this.selectedYear, this.selectedCampaign);
-      
-      // Pour l'exemple, nous filtrons simplement les données locales
-      this.filteredRecords = this.historiqueRecords.filter(record => {
-        // Filtrer par année si sélectionnée
-        if (this.selectedYear) {
-          // Logique simplifiée: vérifier si l'année dans promotionDate correspond
-          const recordYear = parseInt(record.promotionDate.split('/')[2]);
-          if (recordYear !== this.selectedYear) return false;
-        }
-        
-        // Filtrer par campagne si sélectionnée
-        if (this.selectedCampaign) {
-          // Logique simplifiée pour l'exemple
-          // Dans une vraie application, vous auriez un champ de campagne dans vos données
-          return true;
-        }
-        
-        return true;
+  onFilter(): void {
+    // Recharger les données avec le nouveau filtre
+    this.loadEiaHistory();
+  }
+
+  // Gérer la recherche
+  onSearch(term: string): void {
+    this.searchTerm = term;
+  }
+
+  // Formater une date ISO en format français
+  private formatDate(dateString: string): string {
+    if (!dateString) return '';
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
       });
-      
-      this.loading = false;
-    }, 500);
-  }
-  
-  // Réinitialiser les filtres
-  resetFilters(): void {
-    this.selectedYear = null;
-    this.selectedCampaign = null;
-    this.filteredRecords = [...this.historiqueRecords];
-  }
-  
-  // Obtenir la classe CSS pour l'appréciation EIA
-  getAppreciationSeverity(appreciation: string): string {
-    switch(appreciation?.toUpperCase()) {
-      case 'EXCELLENT':
-        return 'secondary';
-      case 'BIEN':
-        return 'secondary';
-      case 'MOYEN':
-        return 'secondary';
-      case 'A AMELIORER':
-        return 'secondary';
-      default:
-        return 'secondary';
+    } catch (error) {
+      return dateString;
     }
   }
-  
-  // Obtenir les campagnes disponibles pour l'année sélectionnée
-  get filteredCampaigns(): Campaign[] {
-    if (!this.selectedYear) {
-      return this.campaignOptions;
+
+
+
+  // Gérer les actions des boutons
+  onActionTriggered(action: string): void {
+    switch (action) {
+      case 'refresh':
+        this.loadEiaHistory();
+        break;
+      case 'export-xls':
+        this.exportService.exportToExcel(this.filteredRecords, this.columns, 'Historique EIA');
+        break;
     }
-    return this.campaignOptions.filter(campaign => campaign.year === this.selectedYear);
   }
 }

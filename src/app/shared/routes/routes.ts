@@ -74,6 +74,24 @@ export const dashData: Routes = [
       import('@presenter/pages/admin-pvch/history/history-routing').then((r) => r.pages),
   },
   {
+    path: 'history/eia',
+    data: {
+      title: 'Historique EIA - HrValue centralise l\'historique des évaluations individuelles annuelles',
+      breadcrumb: 'Historique EIA',
+    },
+    loadComponent: () =>
+      import('@presenter/pages/admin/dashboard/features/eia-history/eia-history.component').then((r) => r.EiaHistoryComponent),
+  },
+  {
+    path: 'history/api',
+    data: {
+      title: 'Historique API - HrValue centralise l\'historique des accords de performance individuels',
+      breadcrumb: 'Historique API',
+    },
+    loadComponent: () =>
+      import('@presenter/pages/admin/dashboard/features/api-history/api-history.component').then((r) => r.ApiHistoryComponent),
+  },
+  {
     path: 'fixation-campaign',
     data: {
       title:

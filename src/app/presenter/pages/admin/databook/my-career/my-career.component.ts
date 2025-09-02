@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Title } from '@angular/platform-browser';
 
 interface CareerExperience {
   id: number;
@@ -99,9 +100,10 @@ export class MyCareerComponent implements OnInit {
     }
   ];
 
-  constructor() { }
+  constructor(private titleService: Title) { }
 
   ngOnInit(): void {
+    this.titleService.setTitle('Mon parcours - EIA OFA');
     // Tri des expériences par date (la plus récente en premier)
     this.experiences.sort((a, b) => {
       const dateA = a.endDate ? new Date(a.endDate) : new Date();

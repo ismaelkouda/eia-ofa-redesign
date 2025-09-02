@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Title } from '@angular/platform-browser';
 
 import { StorageService } from '@core/services/storage.service';
 import { DatabookService, DatabookHistoryResponse } from '../databook.service';
@@ -81,10 +82,12 @@ export class MyInformationComponent implements OnInit {
 
   constructor(
     private storageService: StorageService,
-    private databookService: DatabookService
+    private databookService: DatabookService,
+    private titleService: Title
   ) {}
 
   ngOnInit() {
+    this.titleService.setTitle('Mon DataBook - EIA OFA');
     this.loadDatabookData();
   }
 

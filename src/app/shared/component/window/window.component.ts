@@ -16,6 +16,7 @@ import { EmployeeHalfwayEiaComponent } from '@presenter/pages/admin/agent/halfwa
 import { EmployeeFinalEiaComponent } from '@presenter/pages/admin/agent/final-campaign/eia/employee/ui/employee-final.component';
 import { EmployeeHalfwayComponent } from '@presenter/pages/admin/agent/halfway-campaign/api/employee/ui/employee-halfway.component';
 import { EiaHistoryComponent } from '@presenter/pages/admin/dashboard/features/eia-history/eia-history.component';
+import { ApiHistoryComponent } from '@presenter/pages/admin/dashboard/features/api-history/api-history.component';
 import { ComponentWrapperComponent } from './component-wrapper.component';
 import { MyInformationComponent } from '@pages/admin/databook/my-information/my-information.component';
 import { MyCareerComponent } from '@pages/admin/databook/my-career/my-career.component';
@@ -323,7 +324,7 @@ export class WindowComponent implements OnInit, OnDestroy {
     '/databook/my-career': MyCareerComponent,
     '/databook/my-courses': MyCoursesComponent,
     '/history/eia': EiaHistoryComponent,
-    '/history/api': EiaHistoryComponent,
+    '/history/api': ApiHistoryComponent,
   };
 
   ngOnInit(): void {

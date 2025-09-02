@@ -129,17 +129,21 @@ export const MENUAGENT: Menu[] = [
     level: 1,
     title: 'Mes EIA',
     icon: 'search',
-    path: '/history/eia',
-    type: 'link',
+    type: 'sub',
     active: false,
+    children: [
+      { path: '/history/eia', title: 'Historique EIA', type: 'link' }
+    ]
   },
   {
     id: 3,
     level: 1,
     title: 'Mes API',
     icon: 'search',
-    path: '/history/api',
-    type: 'link',
+    type: 'sub',
     active: false,
+    children: [
+      { path: '/history/api', title: 'Historique API', type: 'link' }
+    ]
   },
 ];

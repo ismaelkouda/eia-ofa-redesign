@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -67,10 +68,12 @@ export class MyCoursesComponent implements OnInit {
 
   constructor(
     private exportService: ExportService,
-    private databookService: DatabookService
+    private databookService: DatabookService,
+    private titleService: Title
   ) {}
 
   ngOnInit(): void {
+    this.titleService.setTitle('Mes formations - EIA OFA');
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.initFilterItems();

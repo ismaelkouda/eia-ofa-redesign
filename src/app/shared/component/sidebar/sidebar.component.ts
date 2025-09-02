@@ -647,7 +647,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/databook/my-career': 'fas fa-briefcase',
       '/databook/my-courses': 'fas fa-graduation-cap',
       '/history/eia': 'fas fa-history',
-      '/history/api': 'fas fa-history',
+      '/history/api': 'fas fa-chart-line',
       
       // Modules Administration VCH
       '/agent-repository/agents': 'fas fa-users',

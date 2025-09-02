@@ -18,6 +18,19 @@ export enum Status {
   PENDING = 'pending',
   ACTIVE = 'active',
   CLOSED = 'closed',
+
+  // Statuts pour les évaluations EIA
+  IN_PROGRESS = 'in_progress',
+  CANCELLED = 'cancelled',
+
+  // Appréciations pour les évaluations EIA
+  EXCELLENT = 'excellent',
+  VERY_GOOD = 'very_good',
+  GOOD = 'good',
+  AVERAGE = 'average',
+  BELOW_AVERAGE = 'below_average',
+  NOT_EVALUATED = 'not_evaluated',
+  NOT_EVALUATED_ALT = 'not-evaluated',
 }
 
 export const StatusInfo: Record<Status, { color: string; label: string }> = {
@@ -40,6 +53,19 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.PENDING]: { color: '#ff9800', label: 'En attente' },
   [Status.ACTIVE]: { color: '#4caf50', label: 'Actif' },
   [Status.CLOSED]: { color: '#f44336', label: 'Clôturé' },
+
+  // Statuts pour les évaluations EIA
+  [Status.IN_PROGRESS]: { color: '#ff9800', label: 'En cours' },
+  [Status.CANCELLED]: { color: '#f44336', label: 'Annulé' },
+
+  // Appréciations pour les évaluations EIA
+  [Status.EXCELLENT]: { color: '#4caf50', label: 'Excellent' },
+  [Status.VERY_GOOD]: { color: '#00bcd4', label: 'Très bien' },
+  [Status.GOOD]: { color: '#42a5f5', label: 'Bien' },
+  [Status.AVERAGE]: { color: '#ff9800', label: 'Moyen' },
+  [Status.BELOW_AVERAGE]: { color: '#f44336', label: 'En dessous de la moyenne' },
+  [Status.NOT_EVALUATED]: { color: '#6c757d', label: 'Non évalué' },
+  [Status.NOT_EVALUATED_ALT]: { color: '#6c757d', label: 'Non évalué' },
 };
 
 // === Statuts pour les formations ===
