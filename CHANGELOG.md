@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.184](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.183...dev.0.0.184) (2025-09-02)
+
+
+### Features
+
+* Add API History component replicating EIA History structure ([4cad07b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4cad07bdcf6c4c013b0649b5edc124ccdd2794c8))
+
 ### [0.0.183](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.182...dev.0.0.183) (2025-09-02)
 
 
