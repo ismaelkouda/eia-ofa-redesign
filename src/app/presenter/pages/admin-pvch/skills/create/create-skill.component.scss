@@ -1,0 +1,417 @@
+@import '../../positions/shared/modal-styles.scss';
+
+// Styles pour le composant de création de compétences
+.courses-card {
+  border: none;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.card-header {
+  background-color: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 20px 25px;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.courses-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+  position: relative;
+  padding-left: 15px;
+
+  &:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px;
+    height: 25px;
+    background-color: #009432;
+    border-radius: 3px;
+  }
+}
+
+.card-body {
+  padding: 20px;
+  background-color: #fff;
+}
+
+// Styles pour les tables PrimeNG
+::ng-deep .p-datatable {
+  .p-datatable-thead > tr > th {
+    background: #667eea;
+    border: 1px solid #dee2e6;
+    font-weight: 600;
+    color: white;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    padding: 12px 8px;
+    vertical-align: middle;
+    
+    &:hover {
+      background: #5a6fd8;
+      color: white;
+    }
+    
+    &.p-sortable-column {
+      cursor: pointer;
+      
+      &:hover {
+        background: #5a6fd8;
+        color: white;
+      }
+      
+      &.p-highlight {
+        background: #007bff;
+        color: white;
+      }
+    }
+  }
+  
+  .p-datatable-tbody > tr {
+    &:hover {
+      background: #f8f9fa;
+    }
+    
+    > td {
+      border: 1px solid #dee2e6;
+      padding: 12px 8px;
+      vertical-align: middle;
+    }
+  }
+}
+
+// Styles pour les badges
+.badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  
+  &.bg-success {
+    background: #28a745 !important;
+  }
+  
+  &.bg-secondary {
+    background: #6c757d !important;
+  }
+  
+  &.bg-info {
+    background: #17a2b8 !important;
+  }
+  
+  &.bg-warning {
+    background: #ffc107 !important;
+    color: #212529 !important;
+  }
+  
+  &.bg-danger {
+    background: #dc3545 !important;
+  }
+}
+
+// Styles pour les boutons d'action
+.btn {
+  &.btn-sm {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    border: none;
+    
+    // Styles spécifiques pour les boutons d'action
+    &.action-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+      min-width: auto;
+      padding: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 0.25rem;
+      
+      i {
+        font-size: 1rem;
+        margin: 0;
+      }
+      
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+  }
+  
+  &.btn-warning {
+    background: #ffc107;
+    border: none;
+    color: #212529;
+    
+    &:hover {
+      background: #ffca2c;
+      color: #212529;
+    }
+    
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+    }
+  }
+  
+  &.btn-danger {
+    background: #dc3545;
+    border: none;
+    color: white;
+    
+    &:hover {
+      background: #c82333;
+      color: white;
+    }
+    
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+  }
+}
+
+// Styles spécifiques pour les boutons d'action des compétences
+.skill-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Styles pour les icônes
+.pi {
+  &.text-primary {
+    color: #009432 !important;
+  }
+  
+  &.text-muted {
+    color: #6c757d !important;
+  }
+}
+
+// Styles pour les en-têtes de section
+h2.mb-0 {
+  strong {
+    color: #333;
+    
+    .text-success {
+      color: #009432 !important;
+    }
+  }
+}
+
+// Styles pour les séparateurs
+hr {
+  border-color: #dee2e6;
+  margin: 1.5rem 0;
+  opacity: 0.5;
+}
+
+// Styles pour les filtres
+:host ::ng-deep app-filter {
+  margin-bottom: 1rem;
+}
+
+// Styles pour la barre de recherche
+:host ::ng-deep app-search {
+  .form-control {
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+    
+    &:focus {
+      border-color: #009432;
+      box-shadow: 0 0 0 0.2rem rgba(0, 148, 50, 0.25);
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .card-body {
+    padding: 15px;
+  }
+  
+  .row.mb-4 {
+    .col-auto {
+      margin-bottom: 1rem;
+    }
+    
+    .col {
+      justify-content: center;
+    }
+  }
+}
+
+.custom-main-btn {
+  background-color: #218838 !important;
+  border-color: #218838 !important;
+  color: white !important;
+  
+  &:hover {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+  
+  &:focus {
+    background-color: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.2rem rgba(33, 136, 56, 0.25) !important;
+  }
+  
+  &:active {
+    background-color: #1e7e34 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+  }
+}
+
+/* Dropdown actions in table */
+.dropdown {
+  display: inline-block;
+}
+
+.dropdown-menu {
+  min-width: 160px;
+  font-size: 0.95rem;
+  z-index: 1000;
+}
+
+.dropdown-item {
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.dropdown-item:active {
+  background: #f0f0f0;
+}
+
+.btn-link.p-0 {
+  border: none;
+  background: none;
+  padding: 8px 16px;
+  width: 100%;
+  text-align: left;
+  color: #333;
+  
+  &:hover {
+    background-color: #f8f9fa;
+    text-decoration: none;
+  }
+  
+  &:focus {
+    box-shadow: none;
+  }
+}
+
+// Styles harmonisés pour les modals - Même style que l'exercise-modal
+
+.modal-footer {
+  padding: 1.5rem 2rem;
+  border-top: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  align-items: center;
+}
+
+.btn {
+  font-size: 1rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  line-height: 1.5;
+}
+
+.btn:focus {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: #fff;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #5a6268;
+  border-color: #545b62;
+}
+
+.btn-success {
+  background-color: #28a745;
+  border-color: #28a745;
+  color: #fff;
+}
+
+.btn-success:hover:not(:disabled) {
+  background-color: #218838;
+  border-color: #1e7e34;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  border-color: #007bff;
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #0069d9;
+  border-color: #0062cc;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #c82333;
+  border-color: #bd2130;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .modal-footer {
+    padding: 1rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .btn {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+}

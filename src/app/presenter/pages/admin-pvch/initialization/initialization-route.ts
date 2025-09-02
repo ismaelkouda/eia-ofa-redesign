@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { ExercisesComponent } from './exercises/exercises.component';
 import { JobSkillsComponent } from './job-skills/job-skills.component';
 import { JobSkillsDetailComponent } from './job-skills/job-skills-detail.component';
 import { AgentObjectivesComponent } from './agent-objectives/agent-objectives.component';
@@ -11,7 +10,6 @@ import { TransferredAgentsComponent } from './transferred-agents/transferred-age
 import { InterviewPlannerComponent } from './interview-planner/interview-planner.component';
 
 export const pages: Routes = [
-  { path: 'exercises', component: ExercisesComponent },
   { path: 'job-skills', component: JobSkillsComponent },
   { path: 'job-skills/:code', component: JobSkillsDetailComponent },
   { path: 'agent-objectives', component: AgentObjectivesComponent },

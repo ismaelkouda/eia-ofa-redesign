@@ -1,0 +1,352 @@
+<div class="container-fluid">
+  <div class="card courses-card">
+    <div class="card-header">
+      <div class="header-content d-flex justify-content-between align-items-center">
+        <h2 class="courses-title">
+          Affectation des postes aux entités
+        </h2>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <app-filter [items]="filterItems" (filterChange)="onFilterChange($event)"></app-filter>
+    
+      <hr />
+      
+      <!-- Ligne Liste des affectations avec recherche et actions -->
+      <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+        <div class="col-auto mb-2 mb-sm-0">
+          <h2 class="mb-0">
+            <strong>
+              Liste des affectations :
+              <span class="text-success">{{ positionEntities.length }}</span>
+              [<span>
+                Page
+                <span class="text-success">{{ currentPage }}</span>
+                sur
+                {{ getTotalPages() }}
+              </span>]
+            </strong>
+          </h2>
+        </div>
+      
+        <div class="col d-flex flex-wrap justify-content-end gap-3">
+          <div class="d-flex gap-2">
+            <button 
+              type="button" 
+              class="btn btn-lg custom-main-btn"
+              (click)="openAssignmentModal()"
+            >
+              <i class="pi pi-plus me-2"></i>
+              Nouvelle affectation
+            </button>
+          </div>
+          
+          <app-search (search)="onSearch($event)"></app-search>
+        </div>
+      </div>
+      
+      <!-- Table PrimeNG pour les affectations -->
+      <p-table 
+        [value]="positionEntities" 
+        [paginator]="true" 
+        [rows]="10"
+        [showCurrentPageReport]="true"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="['entityCode', 'entityLabel', 'positionCode', 'positionLabel', 'headcount']"
+        [sortMode]="'multiple'"
+        [scrollable]="true"
+        scrollHeight="400px"
+        [tableStyle]="{'min-width': '50rem'}"
+        currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} affectations"
+        [loading]="isLoading"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+        responsiveLayout="scroll"
+      >
+        <!-- En-têtes de colonnes -->
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 150px;">ENTITÉ</th>
+            <th style="width: 200px;">POSTE</th>
+            <th style="width: 100px;">EFFECTIF</th>
+            <th style="width: 120px;">DATE AFFECTATION</th>
+            <th style="width: 100px;">STATUT</th>
+            <th style="width: 200px;" class="text-center">ACTIONS</th>
+          </tr>
+        </ng-template>
+
+        <!-- Corps du tableau -->
+        <ng-template pTemplate="body" let-assignment>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-building me-2 text-primary"></i>
+                <div>
+                  <strong>{{ assignment.entityCode }}</strong>
+                  <br>
+                  <small class="text-muted">{{ assignment.entityLabel }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-briefcase me-2 text-warning"></i>
+                <div>
+                  <strong>{{ assignment.positionCode }}</strong>
+                  <br>
+                  <small class="text-muted">{{ assignment.positionLabel }}</small>
+                </div>
+              </div>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-success">{{ assignment.headcount }}</span>
+            </td>
+            <td class="text-center">
+              <small class="text-muted">{{ assignment.assignedAt | date:'dd/MM/yyyy' }}</small>
+            </td>
+            <td class="text-center">
+              <span [class]="getStatusBadgeClass(assignment.isActive)">
+                {{ getStatusLabel(assignment.isActive) }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex gap-1 justify-content-center">
+                <button 
+                  class="btn btn-warning btn-sm action-btn" 
+                  (click)="openEditModal(assignment)" 
+                  title="Modifier">
+                  <i class="pi pi-pencil"></i>
+                </button>
+                <button 
+                  class="btn btn-danger btn-sm action-btn" 
+                  (click)="openDeleteModal(assignment)" 
+                  title="Supprimer">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <!-- Aucune donnée -->
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center p-4">
+              <div class="d-flex flex-column align-items-center">
+                <i class="pi pi-building text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-2">Aucune affectation trouvée</p>
+                <p class="text-muted small">Cliquez sur "Nouvelle affectation" pour créer votre première affectation</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de création d'affectation -->
+<p-dialog 
+  [(visible)]="showAssignmentModal" 
+  header="Nouvelle affectation poste-entité" 
+  [modal]="true" 
+  [style]="{width: '50rem'}"
+  [draggable]="false" 
+  [resizable]="false"
+>
+  <form [formGroup]="assignmentForm" (ngSubmit)="createAssignment()">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="entityId" class="form-label">Entité *</label>
+        <p-dropdown 
+          id="entityId"
+          [options]="entities" 
+          optionLabel="label" 
+          optionValue="id"
+          formControlName="entityId"
+          placeholder="Sélectionner une entité"
+          styleClass="w-100">
+        </p-dropdown>
+        <div *ngIf="assignmentForm.get('entityId')?.invalid && assignmentForm.get('entityId')?.touched" class="text-danger small">
+          <span *ngIf="assignmentForm.get('entityId')?.errors?.['required']">L'entité est requise</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="positionId" class="form-label">Poste *</label>
+        <p-dropdown 
+          id="positionId"
+          [options]="positions" 
+          optionLabel="label" 
+          optionValue="id"
+          formControlName="positionId"
+          placeholder="Sélectionner un poste"
+          styleClass="w-100">
+        </p-dropdown>
+        <div *ngIf="assignmentForm.get('positionId')?.invalid && assignmentForm.get('positionId')?.touched" class="text-danger small">
+          <span *ngIf="assignmentForm.get('positionId')?.errors?.['required']">Le poste est requis</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="headcount" class="form-label">Effectif *</label>
+        <input 
+          id="headcount"
+          type="number" 
+          class="form-control" 
+          formControlName="headcount"
+          placeholder="Ex: 1"
+          min="1"
+        >
+        <div *ngIf="assignmentForm.get('headcount')?.invalid && assignmentForm.get('headcount')?.touched" class="text-danger small">
+          <span *ngIf="assignmentForm.get('headcount')?.errors?.['required']">L'effectif est requis</span>
+          <span *ngIf="assignmentForm.get('headcount')?.errors?.['min']">L'effectif doit être au moins de 1</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <div class="form-check form-switch mt-4">
+          <input 
+            class="form-check-input" 
+            type="checkbox" 
+            id="isActive"
+            formControlName="isActive"
+          >
+          <label class="form-check-label" for="isActive">
+            Affectation active
+          </label>
+        </div>
+      </div>
+    </div>
+  </form>
+  
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="showAssignmentModal = false"
+      >
+        Annuler
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-success" 
+        (click)="createAssignment()"
+        [disabled]="assignmentForm.invalid"
+      >
+        Créer l'affectation
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Modal d'affectation en masse -->
+<p-dialog 
+  [(visible)]="showBulkAssignmentModal" 
+  header="Affectation en masse" 
+  [modal]="true" 
+  [style]="{width: '60rem'}"
+  [draggable]="false" 
+  [resizable]="false"
+>
+  <form [formGroup]="bulkAssignmentForm" (ngSubmit)="createBulkAssignment()">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="bulkPositionId" class="form-label">Poste *</label>
+        <p-dropdown 
+          id="bulkPositionId"
+          [options]="positions" 
+          optionLabel="label" 
+          optionValue="id"
+          formControlName="positionId"
+          placeholder="Sélectionner un poste"
+          styleClass="w-100">
+        </p-dropdown>
+        <div *ngIf="bulkAssignmentForm.get('positionId')?.invalid && bulkAssignmentForm.get('positionId')?.touched" class="text-danger small">
+          <span *ngIf="bulkAssignmentForm.get('positionId')?.errors?.['required']">Le poste est requis</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="defaultHeadcount" class="form-label">Effectif par défaut *</label>
+        <input 
+          id="defaultHeadcount"
+          type="number" 
+          class="form-control" 
+          formControlName="defaultHeadcount"
+          placeholder="Ex: 1"
+          min="1"
+        >
+        <div *ngIf="bulkAssignmentForm.get('defaultHeadcount')?.invalid && bulkAssignmentForm.get('defaultHeadcount')?.touched" class="text-danger small">
+          <span *ngIf="bulkAssignmentForm.get('defaultHeadcount')?.errors?.['required']">L'effectif est requis</span>
+          <span *ngIf="bulkAssignmentForm.get('defaultHeadcount')?.errors?.['min']">L'effectif doit être au moins de 1</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="mb-3">
+      <label for="entityIds" class="form-label">Entités à affecter *</label>
+      <p-multiSelect 
+        id="entityIds"
+        [options]="entities" 
+        optionLabel="label" 
+        optionValue="id"
+        formControlName="entityIds"
+        placeholder="Sélectionner les entités"
+        styleClass="w-100">
+      </p-multiSelect>
+      <div *ngIf="bulkAssignmentForm.get('entityIds')?.invalid && bulkAssignmentForm.get('entityIds')?.touched" class="text-danger small">
+        <span *ngIf="bulkAssignmentForm.get('entityIds')?.errors?.['required']">Au moins une entité est requise</span>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <div class="form-check form-switch">
+          <input 
+            class="form-check-input" 
+            type="checkbox" 
+            id="bulkIsActive"
+            formControlName="isActive"
+          >
+          <label class="form-check-label" for="bulkIsActive">
+            Affectations actives
+          </label>
+        </div>
+      </div>
+    </div>
+  </form>
+  
+  <ng-template pTemplate="footer">
+    <button 
+      type="button" 
+      class="btn btn-secondary" 
+      (click)="showBulkAssignmentModal = false"
+    >
+      Annuler
+    </button>
+    <button 
+      type="button" 
+      class="btn btn-success" 
+      (click)="createBulkAssignment()"
+      [disabled]="bulkAssignmentForm.invalid"
+    >
+      Créer les affectations
+    </button>
+  </ng-template>
+</p-dialog>
+
+<!-- Modal de confirmation de suppression -->
+<p-confirmDialog 
+  header="Confirmation de suppression"
+  message="Êtes-vous sûr de vouloir supprimer cette affectation ? Cette action est irréversible."
+  acceptLabel="Supprimer"
+  rejectLabel="Annuler"
+  acceptButtonStyleClass="p-button-danger"
+  rejectButtonStyleClass="p-button-secondary"
+  (accept)="deleteAssignment()"
+  (reject)="showDeleteModal = false"
+></p-confirmDialog>

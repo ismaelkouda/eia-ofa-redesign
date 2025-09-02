@@ -1,0 +1,448 @@
+<div class="container-fluid">
+  <div class="card courses-card">
+    <div class="card-header">
+      <div class="header-content d-flex justify-content-between align-items-center">
+        <h2 class="courses-title">
+          Gestion des compétences
+        </h2>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <app-filter [items]="filterItems" (filterChange)="onFilterChange($event)"></app-filter>
+    
+      <hr />
+      
+      <!-- Ligne Liste des compétences avec recherche et actions -->
+      <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+        <div class="col-auto mb-2 mb-sm-0">
+          <h2 class="mb-0">
+            <strong>
+              Liste des compétences :
+              <span class="text-success">{{ skills.length }}</span>
+              [<span>
+                Page
+                <span class="text-success">{{ currentPage }}</span>
+                sur
+                {{ getTotalPages() }}
+              </span>]
+            </strong>
+          </h2>
+        </div>
+      
+        <div class="col d-flex flex-wrap justify-content-end gap-3">
+          <div class="d-flex gap-2">
+            <button 
+              type="button" 
+              class="btn btn-lg custom-main-btn"
+              (click)="openCreateModal()"
+            >
+              <i class="pi pi-plus me-2"></i>
+              Nouvelle compétence
+            </button>
+          
+          </div>
+          
+          <app-search (search)="onSearch($event)"></app-search>
+        </div>
+      </div>
+      
+      <!-- Table PrimeNG pour les compétences -->
+      <p-table 
+        [value]="skills" 
+        [paginator]="true" 
+        [rows]="10"
+        [showCurrentPageReport]="true"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="['code', 'label', 'description', 'category', 'subcategory', 'difficulty']"
+        [sortMode]="'multiple'"
+        [scrollable]="true"
+        scrollHeight="400px"
+        [tableStyle]="{'min-width': '50rem'}"
+        currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} compétences"
+        [loading]="isLoading"
+        styleClass="p-datatable-sm p-datatable-gridlines"
+        responsiveLayout="scroll"
+      >
+        <!-- En-têtes de colonnes -->
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 120px;">CODE</th>
+            <th style="width: 200px;">LIBELLÉ</th>
+            <th style="width: 250px;">DESCRIPTION</th>
+            <th style="width: 120px;">CATÉGORIE</th>
+            <th style="width: 120px;">SOUS-CATÉGORIE</th>
+            <th style="width: 100px;">DIFFICULTÉ</th>
+            <th style="width: 100px;">STATUT</th>
+            <th style="width: 200px;" class="text-center">ACTIONS</th>
+          </tr>
+        </ng-template>
+
+        <!-- Corps du tableau -->
+        <ng-template pTemplate="body" let-skill>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="pi pi-star me-2 text-warning"></i>
+                <strong>{{ skill.code }}</strong>
+              </div>
+            </td>
+            <td>
+              <strong>{{ skill.label }}</strong>
+            </td>
+            <td>
+              <span class="text-muted">{{ skill.description }}</span>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-info">{{ getCategoryLabel(skill.category) }}</span>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-secondary">{{ getSubcategoryLabel(skill.subcategory) }}</span>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-warning">{{ getDifficultyLabel(skill.difficulty) }}</span>
+            </td>
+            <td class="text-center">
+              <span [class]="getStatusBadgeClass(skill.isActive)">
+                {{ getStatusLabel(skill.isActive) }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex gap-1 justify-content-center">
+                <button 
+                  class="btn btn-warning btn-sm action-btn" 
+                  (click)="openEditModal(skill)" 
+                  title="Modifier">
+                  <i class="pi pi-pencil"></i>
+                </button>
+                <button 
+                  class="btn btn-danger btn-sm action-btn" 
+                  (click)="openDeleteModal(skill)" 
+                  title="Supprimer">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <!-- Aucune donnée -->
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="8" class="text-center p-4">
+              <div class="d-flex flex-column align-items-center">
+                <i class="pi pi-star text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-2">Aucune compétence trouvée</p>
+                <p class="text-muted small">Cliquez sur "Nouvelle compétence" pour créer votre première compétence</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de création de compétence -->
+<p-dialog 
+  [(visible)]="showCreateModal" 
+  header="Créer une nouvelle compétence" 
+  [modal]="true" 
+  [style]="{width: '60rem'}"
+  [draggable]="false" 
+  [resizable]="false"
+>
+  <form [formGroup]="createForm" (ngSubmit)="createSkill()">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="code" class="form-label">Code de la compétence *</label>
+        <input 
+          id="code"
+          type="text" 
+          class="form-control" 
+          formControlName="code"
+          placeholder="Ex: C001"
+        >
+        <div *ngIf="createForm.get('code')?.invalid && createForm.get('code')?.touched" class="text-danger small">
+          <span *ngIf="createForm.get('code')?.errors?.['required']">Le code est requis</span>
+          <span *ngIf="createForm.get('code')?.errors?.['minlength']">Le code doit contenir au moins 3 caractères</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="label" class="form-label">Libellé de la compétence *</label>
+        <input 
+          id="label"
+          type="text" 
+          class="form-control" 
+          formControlName="label"
+          placeholder="Ex: Communication"
+        >
+        <div *ngIf="createForm.get('label')?.invalid && createForm.get('label')?.touched" class="text-danger small">
+          <span *ngIf="createForm.get('label')?.errors?.['required']">Le libellé est requis</span>
+          <span *ngIf="createForm.get('label')?.errors?.['minlength']">Le libellé doit contenir au moins 5 caractères</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="category" class="form-label">Catégorie *</label>
+        <p-dropdown 
+          id="category"
+          [options]="categories" 
+          optionLabel="label" 
+          optionValue="code"
+          formControlName="category"
+          placeholder="Sélectionner une catégorie"
+          styleClass="w-100"
+          (onChange)="onCategoryChange($event)">
+        </p-dropdown>
+        <div *ngIf="createForm.get('category')?.invalid && createForm.get('category')?.touched" class="text-danger small">
+          <span *ngIf="createForm.get('category')?.errors?.['required']">La catégorie est requise</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="subcategory" class="form-label">Sous-catégorie *</label>
+        <p-dropdown 
+          id="subcategory"
+          [options]="filteredSubcategories" 
+          optionLabel="label" 
+          optionValue="code"
+          formControlName="subcategory"
+          placeholder="Sélectionner une sous-catégorie"
+          styleClass="w-100">
+        </p-dropdown>
+        <div *ngIf="createForm.get('subcategory')?.invalid && createForm.get('subcategory')?.touched" class="text-danger small">
+          <span *ngIf="createForm.get('subcategory')?.errors?.['required']">La sous-catégorie est requise</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="difficulty" class="form-label">Niveau de difficulté *</label>
+        <p-dropdown 
+          id="difficulty"
+          [options]="difficulties" 
+          optionLabel="label" 
+          optionValue="code"
+          formControlName="difficulty"
+          placeholder="Sélectionner un niveau"
+          styleClass="w-100">
+        </p-dropdown>
+        <div *ngIf="createForm.get('difficulty')?.invalid && createForm.get('difficulty')?.touched" class="text-danger small">
+          <span *ngIf="createForm.get('difficulty')?.errors?.['required']">Le niveau de difficulté est requis</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <div class="form-check form-switch mt-4">
+          <input 
+            class="form-check-input" 
+            type="checkbox" 
+            id="isActive"
+            formControlName="isActive"
+          >
+          <label class="form-check-label" for="isActive">
+            Compétence active
+          </label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="mb-3">
+      <label for="description" class="form-label">Description *</label>
+      <textarea 
+        id="description"
+        class="form-control" 
+        rows="3"
+        formControlName="description"
+        placeholder="Description détaillée de la compétence..."
+      ></textarea>
+      <div *ngIf="createForm.get('description')?.invalid && createForm.get('description')?.touched" class="text-danger small">
+        <span *ngIf="createForm.get('description')?.errors?.['required']">La description est requise</span>
+        <span *ngIf="createForm.get('description')?.errors?.['minlength']">La description doit contenir au moins 10 caractères</span>
+      </div>
+    </div>
+  </form>
+  
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="showCreateModal = false"
+      >
+        Annuler
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-success" 
+        (click)="createSkill()"
+        [disabled]="createForm.invalid"
+      >
+        Créer la compétence
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Modal de modification de compétence -->
+<p-dialog 
+  [(visible)]="showEditModal" 
+  header="Modifier la compétence" 
+  [modal]="true" 
+  [style]="{width: '60rem'}"
+  [draggable]="false" 
+  [resizable]="false"
+>
+  <form [formGroup]="editForm" (ngSubmit)="updateSkill()">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="editCode" class="form-label">Code de la compétence *</label>
+        <input 
+          id="editCode"
+          type="text" 
+          class="form-control" 
+          formControlName="code"
+          placeholder="Ex: C001"
+        >
+        <div *ngIf="editForm.get('code')?.invalid && editForm.get('code')?.touched" class="text-danger small">
+          <span *ngIf="editForm.get('code')?.errors?.['required']">Le code est requis</span>
+          <span *ngIf="editForm.get('code')?.errors?.['minlength']">Le code doit contenir au moins 3 caractères</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="editLabel" class="form-label">Libellé de la compétence *</label>
+        <input 
+          id="editLabel"
+          type="text" 
+          class="form-control" 
+          formControlName="label"
+          placeholder="Ex: Communication"
+        >
+        <div *ngIf="editForm.get('label')?.invalid && editForm.get('label')?.touched" class="text-danger small">
+          <span *ngIf="editForm.get('label')?.errors?.['required']">Le libellé est requis</span>
+          <span *ngIf="editForm.get('label')?.errors?.['minlength']">Le libellé doit contenir au moins 5 caractères</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="editCategory" class="form-label">Catégorie *</label>
+        <p-dropdown 
+          id="editCategory"
+          [options]="categories" 
+          optionLabel="label" 
+          optionValue="code"
+          formControlName="category"
+          placeholder="Sélectionner une catégorie"
+          styleClass="w-100"
+          (onChange)="onEditCategoryChange($event)">
+        </p-dropdown>
+        <div *ngIf="editForm.get('category')?.invalid && editForm.get('category')?.touched" class="text-danger small">
+          <span *ngIf="editForm.get('category')?.errors?.['required']">La catégorie est requise</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="editSubcategory" class="form-label">Sous-catégorie *</label>
+        <p-dropdown 
+          id="editSubcategory"
+          [options]="filteredEditSubcategories" 
+          optionLabel="label" 
+          optionValue="code"
+          formControlName="subcategory"
+          placeholder="Sélectionner une sous-catégorie"
+          styleClass="w-100">
+        </p-dropdown>
+        <div *ngIf="editForm.get('subcategory')?.invalid && editForm.get('subcategory')?.touched" class="text-danger small">
+          <span *ngIf="editForm.get('subcategory')?.errors?.['required']">La sous-catégorie est requise</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="editDifficulty" class="form-label">Niveau de difficulté *</label>
+        <p-dropdown 
+          id="editDifficulty"
+          [options]="difficulties" 
+          optionLabel="label" 
+          optionValue="code"
+          formControlName="difficulty"
+          placeholder="Sélectionner un niveau"
+          styleClass="w-100">
+        </p-dropdown>
+        <div *ngIf="editForm.get('difficulty')?.invalid && editForm.get('difficulty')?.touched" class="text-danger small">
+          <span *ngIf="editForm.get('difficulty')?.errors?.['required']">Le niveau de difficulté est requis</span>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <div class="form-check form-switch mt-4">
+          <input 
+            class="form-check-input" 
+            type="checkbox" 
+            id="editIsActive"
+            formControlName="isActive"
+          >
+          <label class="form-check-label" for="editIsActive">
+            Compétence active
+          </label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="mb-3">
+      <label for="editDescription" class="form-label">Description *</label>
+      <textarea 
+        id="editDescription"
+        class="form-control" 
+        rows="3"
+        formControlName="description"
+        placeholder="Description détaillée de la compétence..."
+      ></textarea>
+      <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched" class="text-danger small">
+        <span *ngIf="editForm.get('description')?.errors?.['required']">La description est requise</span>
+        <span *ngIf="editForm.get('description')?.errors?.['minlength']">La description doit contenir au moins 10 caractères</span>
+      </div>
+    </div>
+  </form>
+  
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="showEditModal = false"
+      >
+        Annuler
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-success" 
+        (click)="updateSkill()"
+        [disabled]="editForm.invalid"
+      >
+        Mettre à jour
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Modal de confirmation de suppression -->
+<p-confirmDialog 
+  header="Confirmation de suppression"
+  message="Êtes-vous sûr de vouloir supprimer cette compétence ? Cette action est irréversible."
+  acceptLabel="Supprimer"
+  rejectLabel="Annuler"
+  acceptButtonStyleClass="p-button-danger"
+  rejectButtonStyleClass="p-button-secondary"
+  (accept)="deleteSkill()"
+  (reject)="showDeleteModal = false"
+></p-confirmDialog>
