@@ -1,9 +1,8 @@
-feat: simplify modal title for SIR objectives view
+feat: adapt dashboard task section subtitle based on module
 
-- Remove redundant "[SIR 2025]" prefix from modal title
-- Use "Détails objectif" only for view mode
-- Use action-specific titles for other modes (Modifier, Fixer, Accepter, etc.)
-- Keep "CAMPAGNE SIR 2025" badge for context
-- Maintain existing behavior for non-SIR views
+- Change "Evaluations" to "Déclinaisons" for API Déclinaison module
+- Keep "Evaluations" as default for all other modules
+- Dynamic subtitle based on current-module-id from localStorage
+- Applied to all task cards: Planifiées, Exécutées, Validées, Approuvées
 
-This improves readability and reduces title redundancy in the SIR objectives modal.
+This provides more accurate terminology for the API Déclinaison module context.

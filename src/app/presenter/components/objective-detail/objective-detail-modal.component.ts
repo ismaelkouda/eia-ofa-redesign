@@ -20,7 +20,7 @@ import Swal from 'sweetalert2';
       </h4>
 
       <div class="campaign-title-wrapper position-absolute start-50 translate-middle-x">
-        <span class="campaign-title"> {{ isSirView ? 'CAMPAGNE SIR' : 'CAMPAGNE API' }} {{ annee }} </span>
+        <span class="campaign-title"> {{ 'CAMPAGNE API' }} {{ annee }} </span>
       </div>
 
       <button

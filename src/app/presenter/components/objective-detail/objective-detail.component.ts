@@ -320,17 +320,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Retourne le payload formaté avec name et headingEvaluationId
     // Vérifier que le composant est initialisé et que les critères sont chargés
     if (!this.evaluationCriteriaComponent || this.evaluationCriteriaComponent.isLoading) {
-      console.log('EvaluationCriteriaComponent not ready or still loading');
       return [];
     }
     
     const payload = this.evaluationCriteriaComponent.getCriteriaPayload();
     const displayedCriteria = this.evaluationCriteriaComponent.displayedCriteria;
     
-    console.log('levelsOfAchievementArray payload:', payload);
-    console.log('displayedCriteria:', displayedCriteria);
-    console.log('Criteria with levels:', displayedCriteria.filter(crit => crit.level && crit.level.trim() !== ''));
-    console.log('Criteria without levels:', displayedCriteria.filter(crit => !crit.level || crit.level.trim() === ''));
     
     return payload || [];
   }

@@ -326,6 +326,10 @@ export class StatisticsComponent implements OnInit {
       console.warn('⚠️ Aucune section dynamique trouvée dans les données API');
     }
     
+    // Déterminer le texte du subtitle pour la section "Mes tâches"
+    const currentModuleId = localStorage.getItem('current-module-id');
+    const taskSubtitle = currentModuleId === 'api-declinaison' ? 'Déclinaisons' : 'Evaluations';
+    
     return {
       // Bloc 1: Infos Campagne
       totalAgents: {
@@ -367,7 +371,7 @@ export class StatisticsComponent implements OnInit {
         name: '',
         count: data.myTasks?.FixedCount || 0,
         label: 'Nbre Planifiées',
-        subtitle: 'Evaluations',
+        subtitle: taskSubtitle,
         color: 'dark-green',
         icon: 'calendar-check',
       },
@@ -375,7 +379,7 @@ export class StatisticsComponent implements OnInit {
         name: '',
         count: data.myTasks?.ReviewedCount || 0,
         label: 'Nbre Exécutées',
-        subtitle: 'Evaluations',
+        subtitle: taskSubtitle,
         color: 'dark-teal',
         icon: 'clipboard-check',
       },
@@ -383,7 +387,7 @@ export class StatisticsComponent implements OnInit {
         name: '',
         count: data.myTasks?.ValidatedCount || 0,
         label: 'Nbre Validées',
-        subtitle: 'Evaluations',
+        subtitle: taskSubtitle,
         color: 'dark-indigo',
         icon: 'check-circle',
       },
@@ -391,7 +395,7 @@ export class StatisticsComponent implements OnInit {
         name: '',
         count: data.myTasks?.ApprovedCount || 0,
         label: 'Nbre Approuvées',
-        subtitle: 'Evaluations',
+        subtitle: taskSubtitle,
         color: 'dark-cyan',
         icon: 'check-double',
       },
