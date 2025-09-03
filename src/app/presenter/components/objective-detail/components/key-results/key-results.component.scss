@@ -3,9 +3,10 @@
   font-weight: 600;
   color: #495057;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .kr-title p {
@@ -14,14 +15,16 @@
   color: #6c757d;
   margin: 0;
   flex: 1;
+  min-width: 0; /* Permet au flex item de se rétrécir */
 }
 
 .kr-description {
   font-size: 0.75rem;
   line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  max-width: 100%;
 }
 
 .kr-counter {

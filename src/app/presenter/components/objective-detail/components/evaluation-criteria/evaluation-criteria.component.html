@@ -16,19 +16,19 @@
   <!-- En-tête des colonnes -->
   <div class="evaluation-header">
     <div class="row align-items-center no-gutters">
-      <div class="col-md-5">
-        <div class="cell header-title">
-         Niveau de réalisation
-        </div>
-      </div>
-      <div class="col-md-5">
-        <div class="cell header-title">
-          Appréciation
-        </div>
-      </div>
-      <div class="col-md-2 text-end">
+      <div class="col-md-1">
         <div class="cell header-title">
           Note
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="cell header-title">
+          Description de l'appréciation
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="cell header-title">
+          Description du niveau de réalisation
         </div>
       </div>
     </div>
@@ -38,7 +38,24 @@
     <div class="evaluation-criterion">
       <div class="row align-items-center no-gutters">
         
+        <div class="col-md-1 text-center">
+          <div class="cell">
+            <span class="badge note-badge" [ngClass]="getNoteColor(crit.value)">
+              {{ crit.value }}
+            </span>
+          </div>
+        </div>
+  
         <div class="col-md-5">
+          <div class="cell">
+            <div class="appreciation-content">
+              <div class="appreciation-name">{{ crit.name }}</div>
+              <div class="appreciation-description">{{ crit.description }}</div>
+            </div>
+          </div>
+        </div>
+  
+        <div class="col-md-6">
           <div class="cell">
             <input
               type="text"
@@ -46,26 +63,8 @@
               [(ngModel)]="crit.level"
               (ngModelChange)="onLevelChange(crit)"
               [disabled]="isViewMode"
-              placeholder="Saisir niveau de réalisation"
+              placeholder="Ex: Décrivez ici le niveau de réalisation pour la note {{ crit.value }}..."
             />
-          </div>
-        </div>
-  
-        <div class="col-md-5">
-          <div class="cell">
-            <input
-              class="form-control bg-light"
-              disabled
-              [value]="crit.name"
-            />
-          </div>
-        </div>
-  
-        <div class="col-md-2 text-end">
-          <div class="cell">
-            <span class="badge note-badge" [ngClass]="getNoteColor(crit.value)">
-              {{ crit.value }}%
-            </span>
           </div>
         </div>
   

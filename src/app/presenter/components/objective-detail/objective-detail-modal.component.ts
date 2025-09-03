@@ -376,7 +376,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     const formData = new FormData();
     formData.append('description', smart.description || '');
     formData.append('target', smart.cible || '');
-    formData.append('deadline', smart.delai || '');
+    formData.append('deadline', this.objectiveDetailComponent.deadlineForAPI);
     formData.append('indicator', smart.indicateurs || '');
     formData.append('employeeId', this.employee?.employeeId || '');
     formData.append('strategicAxisUniqId', this.category?.uniqId || '');
@@ -434,7 +434,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     const formData = new FormData();
     formData.append('description', smart.description || '');
     formData.append('target', smart.cible || '');
-    formData.append('deadline', smart.delai || '');
+    formData.append('deadline', this.objectiveDetailComponent.deadlineForAPI);
     formData.append('indicator', smart.indicateurs || '');
     formData.append('employeeId', this.employee?.employeeId || '');
     formData.append('strategicAxisUniqId', this.category?.uniqId || '');

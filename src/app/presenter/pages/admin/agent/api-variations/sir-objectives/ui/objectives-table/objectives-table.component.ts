@@ -418,6 +418,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = objective;
     modalRef.componentInstance.isSirView = false;
+    
+    // Gérer le résultat du modal pour rafraîchir la liste
+    modalRef.result.then((result: any) => {
+      if (result) {
+        this.loadObjectivesByTab();
+      }
+    }).catch(() => {
+      // Modal fermé sans action
+    });
   }
 
   private openSirObjectiveModal(objective: any): void {
@@ -441,6 +450,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       if (modalContent) modalContent.classList.add('sir-view');
       if (modalBody) modalBody.classList.add('sir-view');
     }, 0);
+    
+    // Gérer le résultat du modal pour rafraîchir la liste
+    modalRef.result.then((result: any) => {
+      if (result) {
+        this.loadObjectivesByTab();
+      }
+    }).catch(() => {
+      // Modal fermé sans action
+    });
   }
 
   onViewJournal(row: any): void {

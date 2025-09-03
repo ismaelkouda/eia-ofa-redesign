@@ -29,6 +29,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
           id: item.id,
           name: item.name,
           value: item.value,
+          description: item.description,
           level: ''
         }));
         this.isLoading = false;
@@ -82,10 +83,21 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   getNoteColor(value: string | number): string {
-    const val = typeof value === 'string' ? parseFloat(value) : value;
-    if (val >= 100) return 'note-green';
-    if (val >= 60) return 'note-orange';
-    return 'note-red';
+    const val = typeof value === 'string' ? parseInt(value) : value;
+    
+    // Couleurs selon les niveaux 1-4 comme dans la grille d'évaluation
+    switch (val) {
+      case 1:
+        return 'note-red';      // Insuffisante
+      case 2:
+        return 'note-orange';   // Normal/Adéquat
+      case 3:
+        return 'note-green';    // Significatif
+      case 4:
+        return 'note-blue';     // Exceptionnelle
+      default:
+        return 'note-orange';
+    }
   }
   
 

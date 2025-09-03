@@ -1,10 +1,12 @@
-fix: adapt databook component to new API structure and fix compilation errors
+fix: resolve table refresh and deadline format issues
 
-- Update DatabookHistoryResponse interface to match new API structure
-- Change from nested employeeData to direct data properties
-- Add new fields: maritalStatus, contractType, civility, gender, seniorityInPosition, etc.
-- Fix response validation logic (use !response.error instead of response.success)
-- Remove unnecessary optional chaining operators in statistics template
-- Fix TypeScript compilation errors for databook component
+- Fix table not refreshing after objective fixation by adding result handling in openStandardObjectiveModal() and openSirObjectiveModal()
+- Fix deadline format issue where dates with slashes (DD/MM/YYYY) were sent to API instead of ISO format (YYYY-MM-DD)
+- Add formatDateForAPI() method to convert display format to API format
+- Add deadlineForAPI getter to expose properly formatted deadline for API calls
+- Update modal to use deadlineForAPI instead of raw smart.delai value
+- Ensure consistent table refresh behavior across all modal interactions
 
-This ensures compatibility with the updated API response format and resolves build warnings.
+Fixes:
+- Table refresh after objective fixation
+- Deadline format compatibility with API expectations

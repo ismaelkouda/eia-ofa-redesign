@@ -220,6 +220,31 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
   }
 
+  private formatDateForAPI(dateString: string): string {
+    if (!dateString) return '';
+    
+    try {
+      // Si la date contient des slashes, la convertir en format ISO
+      if (dateString.includes('/')) {
+        const parts = dateString.split('/');
+        if (parts.length === 3) {
+          const day = parts[0];
+          const month = parts[1];
+          const year = parts[2];
+          return `${year}-${month}-${day}`;
+        }
+      }
+      
+      // Si c'est déjà au format ISO ou autre, essayer de le convertir
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return dateString;
+      
+      return date.toISOString().split('T')[0]; // Format YYYY-MM-DD
+    } catch (error) {
+      return dateString;
+    }
+  }
+
   toggleAccordion(id: string): void {
     // Inverse l'état de l'accordéon cliqué
     this.accordionState[id] = !this.accordionState[id];
@@ -314,6 +339,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     
     // Pour les autres modes, exiger tous les champs si l'objectif est évalué
     return hasSmartFields && hasAtLeastOneOKR && hasCriteria && hasAtLeastOneLevel;
+  }
+
+  get deadlineForAPI(): string {
+    return this.formatDateForAPI(this.smartDefinition.delai || '');
   }
 
   get levelsOfAchievementArray(): any[] {
