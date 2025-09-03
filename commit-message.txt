@@ -1,8 +1,10 @@
-feat: adapt dashboard task section subtitle based on module
+fix: adapt databook component to new API structure and fix compilation errors
 
-- Change "Evaluations" to "Déclinaisons" for API Déclinaison module
-- Keep "Evaluations" as default for all other modules
-- Dynamic subtitle based on current-module-id from localStorage
-- Applied to all task cards: Planifiées, Exécutées, Validées, Approuvées
+- Update DatabookHistoryResponse interface to match new API structure
+- Change from nested employeeData to direct data properties
+- Add new fields: maritalStatus, contractType, civility, gender, seniorityInPosition, etc.
+- Fix response validation logic (use !response.error instead of response.success)
+- Remove unnecessary optional chaining operators in statistics template
+- Fix TypeScript compilation errors for databook component
 
-This provides more accurate terminology for the API Déclinaison module context.
+This ensures compatibility with the updated API response format and resolves build warnings.

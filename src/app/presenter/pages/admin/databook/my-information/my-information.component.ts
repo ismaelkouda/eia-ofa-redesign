@@ -18,6 +18,7 @@ interface UserData {
   direction: string;
   birthDate: string;
   hireDate: string;
+  entryDate: string;
   position: string;
   category: string;
   structure1: string;
@@ -25,9 +26,13 @@ interface UserData {
   structure3: string;
   matricule: string;
   age: string;
-  seniority: string;
-  since: string;
-  since2: string;
+  seniorityInPosition: string;
+  seniorityInCategory: string;
+  seniorityInCompany: string;
+  maritalStatus: string;
+  contractType: string;
+  civility: string;
+  gender: string;
   [key: string]: string;
 }
 
@@ -52,6 +57,7 @@ export class MyInformationComponent implements OnInit {
     direction: '',
     birthDate: '',
     hireDate: '',
+    entryDate: '',
     position: '',
     category: '',
     structure1: '',
@@ -59,9 +65,13 @@ export class MyInformationComponent implements OnInit {
     structure3: '',
     matricule: '',
     age: '',
-    seniority: '',
-    since: '',
-    since2: ''
+    seniorityInPosition: '',
+    seniorityInCategory: '',
+    seniorityInCompany: '',
+    maritalStatus: '',
+    contractType: '',
+    civility: '',
+    gender: ''
   };
 
   // Définir les champs à afficher avec leurs icônes et labels
@@ -69,15 +79,19 @@ export class MyInformationComponent implements OnInit {
     { key: 'direction', label: 'Direction', icon: 'fa-building' },
     { key: 'fullName', label: 'Nom & Prénoms', icon: 'fa-user' },
     { key: 'birthDate', label: 'Date de naissance', icon: 'fa-calendar' },
-    { key: 'hireDate', label: 'Date d\'embauche', icon: 'fa-calendar-check' },
+    { key: 'entryDate', label: 'Date d\'entrée', icon: 'fa-calendar-check' },
     { key: 'position', label: 'Fonction actuelle', icon: 'fa-id-badge' },
     { key: 'category', label: 'Catégorie actuelle', icon: 'fa-layer-group' },
     { key: 'structure1', label: 'Structure 1', icon: 'fa-sitemap' },
     { key: 'structure2', label: 'Structure 2', icon: 'fa-sitemap' },
     { key: 'structure3', label: 'Structure 3', icon: 'fa-sitemap' },
     { key: 'matricule', label: 'Matricule', icon: 'fa-id-card' },
-    { key: 'since', label: 'Depuis le', icon: 'fa-clock' },
-    { key: 'seniority', label: 'Ancienneté', icon: 'fa-history' }
+    { key: 'age', label: 'Âge', icon: 'fa-birthday-cake' },
+    { key: 'seniorityInPosition', label: 'Ancienneté dans le poste', icon: 'fa-clock' },
+    { key: 'seniorityInCategory', label: 'Ancienneté dans la catégorie', icon: 'fa-layer-group' },
+    { key: 'seniorityInCompany', label: 'Ancienneté dans l\'entreprise', icon: 'fa-history' },
+    { key: 'maritalStatus', label: 'Situation matrimoniale', icon: 'fa-heart' },
+    { key: 'contractType', label: 'Type de contrat', icon: 'fa-file-contract' }
   ];
 
   constructor(
@@ -104,25 +118,30 @@ export class MyInformationComponent implements OnInit {
       next: (response: DatabookHistoryResponse) => {
         console.log('✅ Données du databook reçues:', response);
         
-        if (response.success && response.data) {
+        if (!response.error && response.data) {
           // Mapper les données de l'API vers notre interface
           this.userData = {
-            firstName: response.data.employeeData.fullName?.split(' ')[0] || '',
-            lastName: response.data.employeeData.fullName?.split(' ').slice(1).join(' ') || '',
-            fullName: response.data.employeeData.fullName || '',
-            direction: response.data.employeeData.direction || '',
-            birthDate: response.data.employeeData.birthDate || '',
-            hireDate: response.data.employeeData.hireDate || '',
-            position: response.data.employeeData.currentPosition || '',
-            category: response.data.employeeData.currentCategory || '',
-            structure1: response.data.employeeData.structure1 || '',
-            structure2: response.data.employeeData.structure2 || '',
-            structure3: response.data.employeeData.structure3 || '',
-            matricule: response.data.employeeData.employeeId || '',
-            age: response.data.employeeData.age || '',
-            seniority: response.data.employeeData.seniority || '',
-            since: response.data.employeeData.positionSince || '',
-            since2: response.data.employeeData.categorySince || ''
+            firstName: response.data.firstName || '',
+            lastName: response.data.lastName || '',
+            fullName: response.data.fullName || '',
+            direction: response.data.direction || '',
+            birthDate: response.data.birthDate || '',
+            hireDate: response.data.hireDate || '',
+            entryDate: response.data.entryDate || '',
+            position: response.data.position || '',
+            category: response.data.category || '',
+            structure1: response.data.structure1 || '',
+            structure2: response.data.structure2 || '',
+            structure3: response.data.structure3 || '',
+            matricule: response.data.employeeId || '',
+            age: response.data.age || '',
+            seniorityInPosition: response.data.seniorityInPosition || '',
+            seniorityInCategory: response.data.seniorityInCategory || '',
+            seniorityInCompany: response.data.seniorityInCompany || '',
+            maritalStatus: response.data.maritalStatus || '',
+            contractType: response.data.contractType || '',
+            civility: response.data.civility || '',
+            gender: response.data.gender || ''
           };
           
           console.log('✅ Données mises à jour avec succès');
@@ -163,6 +182,7 @@ export class MyInformationComponent implements OnInit {
           direction: userDataFromStorage.orgEntity?.name || '',
           birthDate: '', // Pas disponible dans l'API
           hireDate: '', // Pas disponible dans l'API
+          entryDate: '', // Pas disponible dans l'API
           position: userDataFromStorage.position?.name || '',
           category: '', // Pas disponible dans l'API
           structure1: userDataFromStorage.orgEntity?.code || '',
@@ -170,9 +190,13 @@ export class MyInformationComponent implements OnInit {
           structure3: userDataFromStorage.orgEntity?.fullName || '',
           matricule: userDataFromStorage.employeeId || '',
           age: '', // Pas disponible dans l'API
-          seniority: '', // Pas disponible dans l'API
-          since: '', // Pas disponible dans l'API
-          since2: '' // Pas disponible dans l'API
+          seniorityInPosition: '', // Pas disponible dans l'API
+          seniorityInCategory: '', // Pas disponible dans l'API
+          seniorityInCompany: '', // Pas disponible dans l'API
+          maritalStatus: '', // Pas disponible dans l'API
+          contractType: '', // Pas disponible dans l'API
+          civility: '', // Pas disponible dans l'API
+          gender: '' // Pas disponible dans l'API
         };
       }
     } catch (error) {

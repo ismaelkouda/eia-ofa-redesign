@@ -5,77 +5,32 @@ import { environment } from 'src/environments/environment';
 import { DatabookEndpoints } from '@core/constants/modules/databook/databook.endpoints';
 
 export interface DatabookHistoryResponse {
-  success: boolean;
+  error: boolean;
+  statusCode: number;
+  message: string;
   data: {
-    employeeData: {
-      direction: string;
-      structure1: string;
-      structure2: string;
-      structure3: string;
-      fullName: string;
-      birthDate: string;
-      hireDate: string;
-      employeeId: string;
-      currentPosition: string;
-      currentCategory: string;
-      age: string;
-      seniority: string;
-      positionSince: string;
-      categorySince: string;
-    };
-    personalData: {
-      firstName: string;
-      lastName: string;
-      birthDate: string;
-      ssn: string;
-      address: string;
-      email: string;
-      phone: string;
-      maritalStatus: string;
-      children: string;
-    };
-    historyRecordsOFA: Array<{
-      promotionDate: string;
-      promotion: string;
-      increaseDate: string;
-      increaseAmount: string;
-      monthlySalary: string;
-      actualSalary: string;
-      bonusDate: string;
-      bonusRate: string;
-      eiaAppreciation: string;
-    }>;
-    historyRecordsHorsOFA: Array<{
-      promotionDate: string;
-      promotion: string;
-      increaseDate: string;
-      increaseAmount: string;
-      monthlySalary: string;
-      actualSalary: string;
-      bonusDate: string;
-      bonusRate: string;
-      eiaAppreciation: string;
-    }>;
-    experiences: Array<{
-      period: string;
-      title: string;
-      company: string;
-      description: string;
-    }>;
-    trainings: Array<{
-      id: number;
-      title: string;
-      provider: string;
-      startDate: string;
-      endDate: string;
-      duration: string;
-      status: 'completed' | 'in-progress' | 'planned';
-      certificationObtained: boolean;
-      skills: string[];
-      description: string;
-    }>;
+    employeeId: string;
+    firstName: string;
+    lastName: string;
+    fullName: string;
+    maritalStatus: string;
+    contractType: string;
+    civility: string;
+    gender: string;
+    direction: string;
+    birthDate: string;
+    hireDate: string | null;
+    entryDate: string;
+    position: string;
+    category: string;
+    structure1: string;
+    structure2: string;
+    structure3: string;
+    age: string;
+    seniorityInPosition: string;
+    seniorityInCategory: string;
+    seniorityInCompany: string;
   };
-  message?: string;
 }
 
 export interface TrainingHistoryResponse {
