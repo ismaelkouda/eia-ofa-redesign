@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.186](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.185...dev.0.0.186) (2025-09-03)
+
+
+### Features
+
+* simplify modal title for SIR objectives view ([ea5337e](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/ea5337e9705f5382a467b5d6a5de462e5661cb40))
+
 ### [0.0.185](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.184...dev.0.0.185) (2025-09-02)
 
 
