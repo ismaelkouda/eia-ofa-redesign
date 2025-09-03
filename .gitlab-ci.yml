@@ -30,7 +30,8 @@ build-dev:
   script:
     - echo "🚀 Build de l'image frontend DEV"
     - export ENV=dev
-    - docker build -t hr_value_frontend_saas:${CI_COMMIT_REF_NAME} .
+    #- docker build -t hr_value_frontend_saas:${CI_COMMIT_REF_NAME} .
+    - docker build --build-arg ENV=dev -t hr_value_frontend_saas:${CI_COMMIT_REF_NAME} .
 
 deploy-dev:
   stage: deploy
