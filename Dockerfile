@@ -8,7 +8,7 @@ RUN npm install -g pnpm \
     && pnpm install --frozen-lockfile
 
 COPY . .
-#ARG ENV=test
+ARG ENV=test
 RUN pnpm run build:${ENV} \
     && ls -l /app/dist/HrValue/browser
 
