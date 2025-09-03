@@ -50,7 +50,7 @@ deploy-dev:
 build-test:
   stage: build
   tags:
-    - vm-sir-hrvalue-local
+    - vm-sir-hrvalue-test
   script:
     - echo "🚀 Build de l'image frontend TEST"
     - export ENV=test
@@ -59,7 +59,7 @@ build-test:
 deploy-test:
   stage: deploy
   tags:
-    - vm-sir-hrvalue-local
+    - vm-sir-hrvalue-test
   script:
     - export ENV=test
     - echo "🛑 Arrêt du conteneur existant"
