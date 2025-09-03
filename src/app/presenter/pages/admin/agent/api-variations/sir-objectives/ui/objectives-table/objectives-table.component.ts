@@ -30,7 +30,7 @@ export interface Objectif {
   description: string;
   cible: string;
   indicateur: string;
-  objectiveCode: string;
+  objectiveCode: string; 
   date: string;
   statut: Status;
 }
@@ -66,7 +66,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   objectives: any[] = [];
   pdfObjectives: any[] = [];
   columns: ColumnDefinition[] = [];
-  globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
+  globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at'];
   categories: any;
   searchTerm: string = '';
   data: Pagination = {
@@ -121,6 +121,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     console.log('[ObjectivesTableComponent] ngOnInit', { tab: this.tab, selectedCategory: this.selectedCategory });
     await this.loadConnectedAgent();
     this.columns = this.initColumns();
+    this.initGlobalFilterFields();
     this.actionButtons = this.initActionButtons();
     this.loadCategories();
   }
@@ -181,15 +182,39 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   
 
   private initColumns(): ColumnDefinition[] {
-    return [
+    const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
+    
+    const baseColumns = [
       { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '120' },
       { field: 'description', width: '380', header: 'Description objectif' },
       { field: 'target', header: 'Cibles' },
       { field: 'deadline', header: 'Délais' },
       { field: 'indicator', header: 'Indicateurs de mesure' },
       { field: 'updatedAt', header: 'Date MAJ', centerAlign: true, width: '180' },
+    ];
+    
+    // Pour la vue SIR, ne pas inclure la colonne statut
+    if (isSirView) {
+      return baseColumns;
+    }
+    
+    // Pour les autres vues, inclure la colonne statut
+    return [
+      ...baseColumns,
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
     ];
+  }
+
+  private initGlobalFilterFields(): void {
+    const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
+    
+    if (isSirView) {
+      // Pour la vue SIR, ne pas inclure le champ 'status' dans les filtres
+      this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at'];
+    } else {
+      // Pour les autres vues, inclure tous les champs
+      this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
+    }
   }
 
   onSearch(term: string) {
@@ -366,13 +391,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
     this.apiVariations.findOne(row.objectiveCode).subscribe({
       next: (response) => {
-        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
-          backdrop: 'static',
-          fullscreen: true,
-          scrollable: true,
-        });
-        modalRef.componentInstance.mode = 'view';
-        modalRef.componentInstance.objective = response['data'];
+        const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
+        
+        if (isSirView) {
+          // Ouvrir un modal spécifique pour la vue SIR
+          this.openSirObjectiveModal(response['data']);
+        } else {
+          // Ouvrir le modal standard pour les autres vues
+          this.openStandardObjectiveModal(response['data']);
+        }
       },
       error: () => {
       },
@@ -380,6 +407,40 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         this.loadingObjectiveCode = null;
       }
     });
+  }
+
+  private openStandardObjectiveModal(objective: any): void {
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: true,
+      scrollable: true,
+    });
+    modalRef.componentInstance.mode = 'view';
+    modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.isSirView = false;
+  }
+
+  private openSirObjectiveModal(objective: any): void {
+    // Ouvrir le modal avec une taille optimisée pour la vue SIR
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      size: 'xl', // Utiliser une taille plus petite que fullscreen
+      scrollable: true,
+      centered: true,
+    });
+    modalRef.componentInstance.mode = 'view';
+    modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.isSirView = true;
+    
+    // Appliquer les classes CSS spécifiques à la vue SIR
+    setTimeout(() => {
+      const modalDialog = document.querySelector('.modal-dialog');
+      const modalContent = document.querySelector('.modal-content');
+      const modalBody = document.querySelector('.modal-body');
+      if (modalDialog) modalDialog.classList.add('sir-view');
+      if (modalContent) modalContent.classList.add('sir-view');
+      if (modalBody) modalBody.classList.add('sir-view');
+    }, 0);
   }
 
   onViewJournal(row: any): void {
@@ -455,6 +516,13 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     if (this.currentStatus === 'reviewed' || this.currentStatus === 'revu') {
       bulkActions = this.actionResolver.getObjectiveBulkActions(this.objectives, this);
     }
+    
+    // Pour la vue SIR, on n'affiche que les boutons de base
+    const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
+    if (isSirView) {
+      return baseButtons;
+    }
+    
     return [...baseButtons, ...bulkActions];
   }
 

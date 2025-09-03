@@ -8,6 +8,14 @@
   flex-direction: row;
   width: 100%;
   height: 100%;
+  
+  &.no-sidebar {
+    .main-content {
+      width: 100%;
+      flex: none;
+      padding: 0.5rem 1rem; // Réduire le padding pour la vue SIR
+    }
+  }
 }
 
 .sidebar {
@@ -304,6 +312,11 @@ textarea.form-control {
   margin-bottom: 20px;
   overflow: hidden;
   cursor: pointer;
+  
+  // Optimisation pour la vue SIR
+  :host-context(.no-sidebar) & {
+    margin-bottom: 10px; // Réduire l'espacement entre les accordéons
+  }
 }
 
 .accordion-content {
@@ -318,6 +331,11 @@ textarea.form-control {
 
 .accordion-body {
   padding: 25px;
+  
+  // Optimisation pour la vue SIR
+  :host-context(.no-sidebar) & {
+    padding: 15px 20px; // Réduire le padding interne
+  }
 }
 
 .accordion-icon {
@@ -567,6 +585,48 @@ textarea.form-control {
       background: white;
       border-radius: 4px;
       border-left: 3px solid #fd7e14;
+    }
+  }
+}
+
+// Styles spécifiques pour la vue SIR
+:host-context(.no-sidebar) {
+  .main-content {
+    max-width: 1200px; // Limiter la largeur maximale
+    margin: 0 auto; // Centrer le contenu
+    padding-bottom: 0; // Éliminer le padding en bas
+  }
+  
+  .accordion {
+    max-width: 100%;
+    margin-bottom: 10px; // Réduire l'espacement en bas
+    
+    &:last-child {
+      margin-bottom: 0; // Pas de marge en bas pour le dernier accordéon
+    }
+    
+    .accordion-header {
+      padding: 0.5rem 1rem; // Réduire le padding du header
+      font-size: 1.1rem; // Légèrement réduire la taille de police
+    }
+    
+    .accordion-body {
+      padding: 1rem 1.5rem; // Padding plus compact
+      padding-bottom: 1rem; // Assurer un padding cohérent en bas
+    }
+  }
+  
+  // Optimiser l'espacement des éléments dans l'accordéon SMART
+  .smart-summary-box {
+    margin: 0.5rem 0; // Réduire les marges
+    padding: 0.5rem 0.75rem; // Réduire le padding
+    
+    .smart-summary-item {
+      margin-bottom: 0.5rem; // Réduire l'espacement entre les éléments
+      
+      &:last-child {
+        margin-bottom: 0; // Pas de marge en bas pour le dernier élément
+      }
     }
   }
 }

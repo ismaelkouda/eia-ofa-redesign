@@ -1,18 +1,9 @@
-feat: Implement comprehensive EIA PDF export with progress tracking and improved templates
+feat: simplify modal title for SIR objectives view
 
-- Add progress bar with real-time updates during PDF generation
-- Restructure "Tenue du Poste" section to properly separate "Savoir & Savoir Faire" and "Savoir Être" categories
-- Implement dynamic HTML generation for evaluation data with proper table structures
-- Add score calculations for individual categories and global evaluation
-- Update loader styling to use green color scheme instead of blue
-- Clean up empty template files and update service configuration
-- Enhance PDF generation process with individual template processing to avoid html2canvas issues
-- Add comprehensive error handling and fallback mechanisms
-- Implement proper data injection for all EIA sections (Synthèse, Tenue du Poste, Compétences, Formations, Carrière)
+- Remove redundant "[SIR 2025]" prefix from modal title
+- Use "Détails objectif" only for view mode
+- Use action-specific titles for other modes (Modifier, Fixer, Accepter, etc.)
+- Keep "CAMPAGNE SIR 2025" badge for context
+- Maintain existing behavior for non-SIR views
 
-Technical improvements:
-- Add EventEmitter for progress tracking in PdfFicheService
-- Implement template display names and step-by-step progress updates
-- Add methods for generating HTML sections and calculating scores
-- Enhance data mapping to handle both API response and mapped structures
-- Improve visual presentation with proper table layouts and styling 
+This improves readability and reduces title redundancy in the SIR objectives modal.

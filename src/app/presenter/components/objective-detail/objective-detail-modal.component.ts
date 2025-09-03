@@ -20,7 +20,7 @@ import Swal from 'sweetalert2';
       </h4>
 
       <div class="campaign-title-wrapper position-absolute start-50 translate-middle-x">
-        <span class="campaign-title"> CAMPAGNE API {{ annee }} </span>
+        <span class="campaign-title"> {{ isSirView ? 'CAMPAGNE SIR' : 'CAMPAGNE API' }} {{ annee }} </span>
       </div>
 
       <button
@@ -37,6 +37,7 @@ import Swal from 'sweetalert2';
         [objective]="objective"
         [employee]="employee"
         [category]="category"
+        [isSirView]="isSirView"
       ></app-objective-detail>
     </div>
 
@@ -165,6 +166,30 @@ import Swal from 'sweetalert2';
         padding: 0;
         overflow: hidden;
       }
+      
+      // Optimisation pour la vue SIR
+      ::ng-deep .modal-dialog.sir-view {
+        max-width: 1200px;
+        width: 90vw;
+        margin: 1vh auto;
+        height: auto;
+        max-height: 90vh;
+      }
+      
+      ::ng-deep .modal-content.sir-view {
+        height: auto;
+        max-height: 90vh;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+      }
+      
+      ::ng-deep .modal-body.sir-view {
+        height: auto;
+        max-height: calc(90vh - 120px);
+        overflow-y: auto;
+        flex: 1;
+      }
 
       .fw-800 {
         font-weight: 800;
@@ -212,6 +237,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   @Input() actionTitle?: string;
   @Input() isBulkAction: boolean = false;
   @Input() isBulkLoading: boolean = false;
+  @Input() isSirView: boolean = false;
   @Output() bulkActionConfirmed = new EventEmitter<string>();
   public annee: string = '2025';
   
@@ -250,7 +276,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     if (this.objective && this.objective.year) {
       this.annee = this.objective.year.toString();
     } else {
-      // Fallback sur l'année courante si pas d'année dans l'objectif
       this.annee = new Date().getFullYear().toString();
     }
   }
@@ -261,8 +286,36 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     const code = this.objective?.objectiveCode || this.objective?.reference || '';
     const codeDisplay = code ? ` ${code}` : '';
     
+    // Pour la vue SIR, simplifier le titre
+    if (this.isSirView) {
+      switch (this.mode) {
+        case 'view':
+          return `Détails objectif${codeDisplay}`;
+        case 'create':
+          return 'Nouvel objectif SIR';
+        case 'edit':
+          return `Modifier l'objectif${codeDisplay}`;
+        case 'fix':
+          return `Fixer l'objectif${codeDisplay}`;
+        case 'comment':
+          return `Commenter l'objectif${codeDisplay}`;
+        case 'accept':
+          return `Accepter l'objectif${codeDisplay}`;
+        case 'approve':
+          return `Approuver l'objectif${codeDisplay}`;
+        case 'validateReview':
+          return `Valider la revue${codeDisplay}`;
+        case 'validate':
+          return `Valider l'objectif${codeDisplay}`;
+        default:
+          return `Détails de l'objectif${codeDisplay}`;
+      }
+    }
+    
+    // Pour les autres vues, garder le comportement existant
+    const sirPrefix = this.isSirView ? '[SIR 2025] ' : '';
+    
     if (this.mode === 'comment' && this.objective) {
-      // Déterminer l'action selon le contexte
       let action = 'Ajouter un commentaire';
       if (this.objective.status === 'reviewed' || this.objective.status === 'REVU') {
         action = 'Accepter';
@@ -271,28 +324,28 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       } else if (this.objective.status === 'fixed' || this.objective.status === 'FIXE') {
         action = 'Valider';
       }
-      return `${action} l'objectif${codeDisplay}`;
+      return `${sirPrefix}${action} l'objectif${codeDisplay}`;
     }
     
     switch (this.mode) {
       case 'fix':
-        return `Fixer l'objectif${codeDisplay}`;
+        return `${sirPrefix}Fixer l'objectif${codeDisplay}`;
       case 'edit':
-        return `Modification de l'objectif${codeDisplay}`;
+        return `${sirPrefix}Modification de l'objectif${codeDisplay}`;
       case 'create':
-        return "Création d'un objectif";
+        return `${sirPrefix}Création d'un objectif`;
       case 'view':
-        return `Détails de l'objectif${codeDisplay}`;
+        return `${sirPrefix}Détails de l'objectif${codeDisplay}`;
       case 'comment':
-        return `Ajouter un commentaire${codeDisplay}`;
+        return `${sirPrefix}Ajouter un commentaire${codeDisplay}`;
       case 'accept':
-        return `Accepter l'objectif${codeDisplay}`;
+        return `${sirPrefix}Accepter l'objectif${codeDisplay}`;
       case 'approve':
-        return `Approuver l'objectif${codeDisplay}`;
+        return `${sirPrefix}Approuver l'objectif${codeDisplay}`;
       case 'validateReview':
-        return `Valider la revue de l'objectif${codeDisplay}`;
+        return `${sirPrefix}Valider la revue de l'objectif${codeDisplay}`;
       case 'validate':
-        return `Valider l'objectif${codeDisplay}`;
+        return `${sirPrefix}Valider l'objectif${codeDisplay}`;
       default:
         return '';
     }
@@ -338,7 +391,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     const code = this.objective?.objectiveCode;
     
     if (this.mode === 'fix') {
-      // Utiliser l'API fixObjective pour la fixation
       this.apiVariationsUseCases.fixObjective(code, formData)
         .subscribe({
           next: () => {
@@ -350,7 +402,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
           error: () => { this.isSaving = false; }
         });
     } else {
-      // Utiliser l'API create pour la création
       this.apiVariationsUseCases.create(formData)
         .subscribe({
           next: () => {
@@ -396,7 +447,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       formData.append('supportingDocument', supportingDocument);
     }
     
-    // Si c'est une validation de revue (détecté par le titre d'action), utiliser l'API review
     if (this.actionTitle && this.actionTitle.includes('Valider la revue')) {
       if (!comment || comment.trim() === '') {
         this.isUpdating = false;
@@ -404,7 +454,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         return;
       }
       
-      // Pour la validation de revue, envoyer toutes les données modifiées + le commentaire
       const reviewPayload = new FormData();
       reviewPayload.append('description', smart.description || '');
       reviewPayload.append('target', smart.cible || '');
@@ -433,11 +482,9 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
           error: (error) => {
             this.isUpdating = false;
             this.notificationService.error('Erreur lors de la validation de la revue');
-            console.error('Erreur lors de la validation de la revue:', error);
           }
         });
     } else {
-      // Mise à jour normale - ajouter le commentaire s'il existe
       if (comment && comment.trim() !== '') {
         formData.append('reviewedComment', comment);
       }
@@ -478,7 +525,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     }
 
     if (this.isBulkAction) {
-      // Action en masse : activer le loading et fermer le modal avec le commentaire
+
       this.isBulkProcessing = true;
       this.activeModal.close({ 
         action: 'accept', 
@@ -486,7 +533,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         objectiveCode: this.objective?.objectiveCode 
       });
     } else {
-      // Action individuelle : confirmation avec SweetAlert2 et appel API direct
+
       this.isAccepting = true;
       Swal.fire({
         title: 'Confirmation',
@@ -512,7 +559,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
               return { success: true };
             })
             .catch((error) => {
-              // Ne pas afficher l'erreur dans SweetAlert, juste la relancer
+
               throw error;
             });
         },
@@ -526,9 +573,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         }
       }).catch((error) => {
         this.isAccepting = false;
-        // En cas d'erreur, on ne ferme pas le modal et on affiche une notification d'erreur
         this.notificationService.error('Erreur lors de l\'acceptation');
-        console.error('Erreur lors de l\'acceptation:', error);
       });
     }
   }
@@ -540,7 +585,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     }
 
     if (this.isBulkAction) {
-      // Action en masse : activer le loading et fermer le modal avec le commentaire
+
       this.isBulkProcessing = true;
       this.activeModal.close({ 
         action: 'approve', 
@@ -548,7 +593,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         objectiveCode: this.objective?.objectiveCode 
       });
     } else {
-      // Action individuelle : confirmation avec SweetAlert2 et appel API direct
+
       this.isApproving = true;
       Swal.fire({
         title: 'Confirmation',
@@ -574,7 +619,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
               return { success: true };
             })
             .catch((error) => {
-              // Ne pas afficher l'erreur dans SweetAlert, juste la relancer
+
               throw error;
             });
         },
@@ -588,9 +633,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         }
       }).catch((error) => {
         this.isApproving = false;
-        // En cas d'erreur, on ne ferme pas le modal et on affiche une notification d'erreur
         this.notificationService.error('Erreur lors de l\'approbation');
-        console.error('Erreur lors de l\'approbation:', error);
       });
     }
   }
@@ -602,7 +645,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     }
 
     if (this.isBulkAction) {
-      // Action en masse : activer le loading et fermer le modal avec le commentaire
+
       this.isBulkProcessing = true;
       this.activeModal.close({ 
         action: 'validateReview', 
@@ -610,7 +653,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         objectiveCode: this.objective?.objectiveCode 
       });
     } else {
-      // Action individuelle : confirmation avec SweetAlert2 et appel API direct
+
       this.isValidatingReview = true;
       Swal.fire({
         title: 'Confirmation',
@@ -636,7 +679,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
               return { success: true };
             })
             .catch((error) => {
-              // Ne pas afficher l'erreur dans SweetAlert, juste la relancer
+
               throw error;
             });
         },
@@ -650,9 +693,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         }
       }).catch((error) => {
         this.isValidatingReview = false;
-        // En cas d'erreur, on ne ferme pas le modal et on affiche une notification d'erreur
         this.notificationService.error('Erreur lors de la validation de la revue');
-        console.error('Erreur lors de la validation de la revue:', error);
       });
     }
   }
@@ -717,11 +758,9 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       if (result.isConfirmed) {
         this.bulkActionConfirmed.emit(comment);
       } else {
-        // Si l'utilisateur annule, désactiver le loading
         this.isBulkProcessing = false;
       }
     }).catch(() => {
-      // En cas d'erreur, désactiver le loading
       this.isBulkProcessing = false;
     });
   }
@@ -733,7 +772,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     }
 
     if (this.isBulkAction) {
-      // Action en masse : activer le loading et fermer le modal avec le commentaire
+
       this.isBulkProcessing = true;
       this.activeModal.close({ 
         action: 'validate', 
@@ -741,7 +780,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         objectiveCode: this.objective?.objectiveCode 
       });
     } else {
-      // Action individuelle : confirmation avec SweetAlert2 et appel API direct
+
       this.isValidating = true;
       Swal.fire({
         title: 'Confirmation',
@@ -767,7 +806,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
               return { success: true };
             })
             .catch((error) => {
-              // Ne pas afficher l'erreur dans SweetAlert, juste la relancer
+
               throw error;
             });
         },
@@ -781,9 +820,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         }
       }).catch((error) => {
         this.isValidating = false;
-        // En cas d'erreur, on ne ferme pas le modal et on affiche une notification d'erreur
         this.notificationService.error('Erreur lors de la validation');
-        console.error('Erreur lors de la validation:', error);
       });
     }
   }

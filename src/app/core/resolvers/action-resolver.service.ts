@@ -972,7 +972,12 @@ export class ActionResolverService {
       callback: () => context?.onViewObjective?.(row),
     });
 
-    // Action journal toujours disponible
+    // Pour la vue SIR, on n'affiche que l'action de visualisation
+    if (userRole === 'sir') {
+      return actions;
+    }
+
+    // Action journal toujours disponible (sauf pour la vue SIR)
     actions.push({
       label: '',
       icon: isLoadingJournal ? 'pi pi-spin pi-spinner' : 'pi pi-book',
@@ -1089,6 +1094,12 @@ export class ActionResolverService {
 
   getObjectiveBulkActions(objectives: any[], context?: any): any[] {
     const userRole = this.getUserRole();
+    
+    // Pour la vue SIR, aucune action en masse n'est disponible
+    if (userRole === 'sir') {
+      return [];
+    }
+    
     let actions: any[] = [];
 
     if (userRole === 'me') {

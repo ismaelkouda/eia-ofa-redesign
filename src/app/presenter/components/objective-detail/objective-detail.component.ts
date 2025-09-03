@@ -26,6 +26,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
+  @Input() isSirView: boolean = false;
 
   krCount = 0;
   maxKrs = 5;
@@ -70,6 +71,17 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   private setInitialAccordionState(): void {
+    // Pour la vue SIR, ne montrer que l'accordéon 1 (Définition SMART)
+    if (this.isSirView) {
+      this.accordionState = {
+        accordion1: true,
+        accordion2: false,
+        accordion3: false,
+        accordion4: false,
+      };
+      return;
+    }
+    
     // Déterminer si l'accordéon des critères doit être ouvert
     const shouldOpenCriteria = this.isEvaluated && (this.mode === 'edit' || this.mode === 'view');
     

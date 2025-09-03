@@ -1,5 +1,5 @@
-<div class="main-container">
-  <div class="sidebar">
+<div class="main-container" [class.no-sidebar]="isSirView">
+  <div class="sidebar" *ngIf="!isSirView">
     <div class="sidebar-section">
       <div class="sidebar-header">Agent</div>
       <div class="sidebar-content">
@@ -29,7 +29,7 @@
   </div>
 
   <div class="main-content">
-    <div class="status-bar">
+    <div class="status-bar" *ngIf="!isSirView">
       <span>Fixé : [{{ objective?.fixedAt ? (objective.fixedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
       <span>Révu : [{{ objective?.reviewedAt ? (objective.reviewedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
       <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
@@ -51,28 +51,28 @@
         [style]="{ width: '350px' }"
       ></p-dropdown>
 
-      <!-- Section d'évaluation alignée avec le dropdown -->
-      <div class="evaluation-row" *ngIf="mode === 'create' || mode === 'fix'">
-        <div class="evaluation-question">
-          <i class="pi pi-chart-line me-2"></i>
-          <span>Cet objectif doit-il être évalué ?</span>
-        </div>
-        <div class="evaluation-toggle">
-          <div class="form-check form-switch">
-            <input 
-              class="form-check-input" 
-              type="checkbox" 
-              id="isEvaluatedToggle" 
-              [(ngModel)]="isEvaluated"
-              [checked]="isEvaluated"
-            >
-            <label class="form-check-label" for="isEvaluatedToggle">
-              {{ isEvaluated ? 'Oui' : 'Non' }}
-            </label>
+      <!-- Section d'évaluation alignée avec le dropdown
+        <div class="evaluation-row" *ngIf="mode === 'create' || mode === 'fix'">
+          <div class="evaluation-question">
+            <i class="pi pi-chart-line me-2"></i>
+            <span>Cet objectif doit-il être évalué ?</span>
+          </div>
+          <div class="evaluation-toggle">
+            <div class="form-check form-switch">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                id="isEvaluatedToggle" 
+                [(ngModel)]="isEvaluated"
+                [checked]="isEvaluated"
+              >
+              <label class="form-check-label" for="isEvaluatedToggle">
+                {{ isEvaluated ? 'Oui' : 'Non' }}
+              </label>
+            </div>
           </div>
         </div>
-      </div>
-
+      -->
       <div class="parent-objective-container"
            *ngIf="selectedParentObjective">
         <span class="parent-objective-badge">
@@ -107,7 +107,7 @@
       </div>
     </div>
 
-    <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2">
+    <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2" *ngIf="!isSirView">
       <div class="accordion-header" (click)="toggleAccordion('accordion2')">
         <div class="header-left">
           <span>Détermination des Résultats Clés OKR</span>
@@ -124,7 +124,7 @@
       </div>
     </div>
 
-    <div class="accordion" [class.active]="accordionState['accordion3']" id="accordion3">
+    <div class="accordion" [class.active]="accordionState['accordion3']" id="accordion3" *ngIf="!isSirView">
       <div class="accordion-header" (click)="toggleAccordion('accordion3')">
         <div class="header-left">
           <span>Critères d'évaluation</span>
@@ -143,7 +143,7 @@
     </div>
 
     <!-- Nouvel accordéon pour les commentaires -->
-    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="(isCommentMode || mode === 'view') && commentsToDisplay.length > 0">
+    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirView && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0">
       <div class="accordion-header" (click)="toggleAccordion('accordion4')">
         <div class="header-left">
           <span>Commentaires</span>
@@ -168,7 +168,7 @@
       </div>
     </div>
 
-    <div *ngIf="isCommentMode" class="comment-section">
+    <div *ngIf="!isSirView && isCommentMode" class="comment-section">
       <div class="comment-input-container">
         <div class="comment-header">
           <i class="pi pi-comment me-2"></i>
