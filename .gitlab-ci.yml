@@ -67,7 +67,6 @@ deploy-dev:
   tags:
     - docker
   script:
-    - echo "Arrêt du conteneur existant"
     - docker stop hr-value-saas_web_hr_frontend || true
     - docker rm hr-value-saas_web_hr_frontend || true
 
