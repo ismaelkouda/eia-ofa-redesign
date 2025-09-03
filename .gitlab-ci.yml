@@ -29,6 +29,7 @@ build-dev:
     - vm-sir-hrvalue-local
   script:
     - echo "🚀 Build de l'image frontend DEV"
+    - export ENV=dev
     - docker build -t hr_value_frontend_saas:${CI_COMMIT_REF_NAME} .
 
 deploy-dev:
@@ -49,48 +50,72 @@ deploy-dev:
 build-test:
   stage: build
   tags:
-    - vm-sir-hrvalue-test
+    - vm-sir-hrvalue-local
   script:
+    - echo "🚀 Build de l'image frontend TEST"
     - export ENV=test
-    - echo "Building for TEST"
-  rules:
-    - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
-
-docker-test:
-  stage: image
-  tags:
-    - vm-sir-hrvalue-test
-  script:
-    - export ENV=test
-    - touch .env.${ENV}
-    - cp .env.${ENV} .env
-    - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
-    # - docker build -t ${CI_REGISTRY_IMAGE} .
-    - docker build --build-arg BUILD_ENV=test -t ${CI_REGISTRY_IMAGE} .
-  rules:
-    - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
+    - docker build -t hr_value_frontend_saas:${CI_COMMIT_REF_NAME} .
 
 deploy-test:
   stage: deploy
   tags:
-    - vm-sir-hrvalue-test
+    - vm-sir-hrvalue-local
   script:
     - export ENV=test
-    - docker stop ${APP_NAME} || true
-    - docker rm ${APP_NAME} || true
-    - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
-    - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${CI_REGISTRY_IMAGE}
-    #- docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
-    #- docker cp ${APP_NAME}:/var/www/html/. d007ed8decc8:/var/www/html/
-    # Étape 1 : Copier du premier conteneur vers l’hôte
-    - docker cp ${APP_NAME}:/var/www/html/. ./temp_html
-    # Étape 2 : Copier de l’hôte vers le second conteneur
-    - docker cp ./temp_html/. d007ed8decc8:/var/www/html/
-    - rm -rf ./temp_html
-    - docker stop ${APP_NAME} || true
-    - docker rm ${APP_NAME} || true
+    - echo "🛑 Arrêt du conteneur existant"
+    - docker stop hr_value_frontend_saas || true
+    - docker rm hr_value_frontend_saas || true
+    - echo "🚀 Lancement du nouveau conteneur"
+    - docker run -d --name hr_value_frontend_saas --restart=always -p 80:80 hr_value_frontend_saas:${CI_COMMIT_REF_NAME}
+    
   rules:
     - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
+
+# build-test:
+#   stage: build
+#   tags:
+#     - vm-sir-hrvalue-test
+#   script:
+#     - export ENV=test
+#     - echo "Building for TEST"
+#   rules:
+#     - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
+
+# docker-test:
+#   stage: image
+#   tags:
+#     - vm-sir-hrvalue-test
+#   script:
+#     - export ENV=test
+#     - touch .env.${ENV}
+#     - cp .env.${ENV} .env
+#     - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+#     # - docker build -t ${CI_REGISTRY_IMAGE} .
+#     - docker build --build-arg BUILD_ENV=test -t ${CI_REGISTRY_IMAGE} .
+#   rules:
+#     - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
+
+# deploy-test:
+#   stage: deploy
+#   tags:
+#     - vm-sir-hrvalue-test
+#   script:
+#     - export ENV=test
+#     - docker stop ${APP_NAME} || true
+#     - docker rm ${APP_NAME} || true
+#     - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
+#     - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${CI_REGISTRY_IMAGE}
+#     #- docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value/frontend/
+#     #- docker cp ${APP_NAME}:/var/www/html/. d007ed8decc8:/var/www/html/
+#     # Étape 1 : Copier du premier conteneur vers l’hôte
+#     - docker cp ${APP_NAME}:/var/www/html/. ./temp_html
+#     # Étape 2 : Copier de l’hôte vers le second conteneur
+#     - docker cp ./temp_html/. d007ed8decc8:/var/www/html/
+#     - rm -rf ./temp_html
+#     - docker stop ${APP_NAME} || true
+#     - docker rm ${APP_NAME} || true
+#   rules:
+#     - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
 
 build-prod:
   stage: build
