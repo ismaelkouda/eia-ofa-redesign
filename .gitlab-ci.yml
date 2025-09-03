@@ -37,6 +37,20 @@ build-dev:
   rules:
     - if: '$CI_COMMIT_TAG =~ /^dev\.\d+\.\d+\.\d+$/'
 
+deploy-dev:
+  stage: deploy
+  tags:
+    - vm-sir-hrvalue-local   # <= utilise le runner déjà installé sur ton serveur
+  script:
+    - echo "Deploying $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME:$CI_COMMIT_REF_NAME"
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker pull $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME:$CI_COMMIT_REF_NAME
+    - docker stop hr-value-saas_web_hr_frontend || true
+    - docker rm hr-value-saas_web_hr_frontend || true
+    - docker run -d --name hr-value-saas_web_hr_frontend -p 80:80 $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME:$CI_COMMIT_REF_NAME
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^dev\.\d+\.\d+\.\d+$/'
+
 # build-dev:
 #   stage: build
 #   tags:
