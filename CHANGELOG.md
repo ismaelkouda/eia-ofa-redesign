@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.187](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.186...dev.0.0.187) (2025-09-03)
+
+
+### Features
+
+* adapt dashboard task section subtitle based on module ([1e044e7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1e044e76ec78cd8cd38b7adcc16161169cd10bb3))
+
+### [0.0.192](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.191...dev.0.0.192) (2025-09-03)
+
+### [0.0.191](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.190...dev.0.0.191) (2025-09-03)
+
+### [0.0.190](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.189...dev.0.0.190) (2025-09-03)
+
+### [0.0.189](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.188...dev.0.0.189) (2025-09-03)
+
+### [0.0.188](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.187...dev.0.0.188) (2025-09-03)
+
+### [0.0.187](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.185...dev.0.0.187) (2025-09-03)
+
 ### [0.0.186](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.185...dev.0.0.186) (2025-09-03)
 
 
