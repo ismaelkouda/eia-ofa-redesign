@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.196](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.197...dev.0.0.196) (2025-09-03)
+
+
+### Features
+
+* adapt dashboard task section subtitle based on module ([1e044e7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1e044e76ec78cd8cd38b7adcc16161169cd10bb3))
+
+
+### Bug Fixes
+
+* adapt databook component to new API structure and fix compilation errors ([4a97213](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4a97213d45bbbef1b5c09ef59cf0ce9c105b4c00))
+
 ### [0.0.195](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.197...dev.0.0.195) (2025-09-03)
 
 
