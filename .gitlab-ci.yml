@@ -21,10 +21,8 @@ before_script:
   - echo ${APP_NAME}
   - export CI_REGISTRY_IMAGE=${APP_NAME}:${CI_COMMIT_REF_NAME}
   - echo ${CI_REGISTRY_IMAGE}
-  - export TAG=${CI_COMMIT_REF_NAME}
-  - export IMAGE="$CI_REGISTRY/$CI_PROJECT_NAMESPACE/$APP_NAME:$TAG"
 
-# Étape de build (on construit l'image en local sur le serveur via le runner)
+
 build-dev:
   stage: build
   tags:
@@ -47,55 +45,6 @@ deploy-dev:
     
   rules:
     - if: '$CI_COMMIT_TAG =~ /^dev\.\d+\.\d+\.\d+$/'
-
-# build-dev:
-#   stage: build
-#   tags:
-#     - vm-sir-hrvalue-local
-#   script:
-#     - export ENV=dev
-#     - echo "Building for DEV"
-#   rules:
-#     - if: '$CI_COMMIT_TAG =~ /^dev\.\d+\.\d+\.\d+$/'
-
-# docker-dev:
-#   stage: image
-#   image: nodejs
-#   tags:
-#     - vm-sir-hrvalue-local
-#   script:
-#     - npm install -g pnpm
-#     - pnpm install --frozen-lockfile
-#     - export ENV=dev
-#     - touch .env.${ENV}
-#     - cp .env.${ENV} .env
-#     - pnpm run build:${ENV} 
-#     # - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE")
-#     # - echo ${CI_REGISTRY_IMAGE}
-#     # - docker build -t ${CI_REGISTRY_IMAGE} .
-#     # - docker build --build-arg BUILD_ENV=dev -t ${CI_REGISTRY_IMAGE} .
-#   artifacts:
-#     paths:
-#       - dist/HrValue/browser
-#   rules:
-#     - if: '$CI_COMMIT_TAG =~ /^dev\.\d+\.\d+\.\d+$/'
-
-# deploy-dev:
-#   stage: deploy
-#   tags:
-#     - vm-sir-hrvalue-local
-#   script:
-#     - export ENV=dev
-#     # - docker stop ${APP_NAME} || true
-#     # - docker rm ${APP_NAME} || true
-#     # - CI_REGISTRY_IMAGE=$(echo "$CI_REGISTRY_IMAGE" )
-#     # - docker run --restart unless-stopped --network ${DOCKER_NETWORK} -d -p ${APP_PORT}:${DOCKER_PORT} --name ${APP_NAME} ${CI_REGISTRY_IMAGE}
-#     # - docker cp ${APP_NAME}:/var/www/html/. /cateli/data/hr-value-saas/frontend/
-#     # - docker stop ${APP_NAME} || true
-#     # - docker rm ${APP_NAME} || true
-#     - cp -raf  dist/HrValue/browser/* /cateli/data/hr-value-saas/frontend/
-#   rules:
-#     - if: '$CI_COMMIT_TAG =~ /^dev\.\d+\.\d+\.\d+$/'
 
 build-test:
   stage: build
