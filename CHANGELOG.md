@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.201](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.200...dev.0.0.201) (2025-09-05)
+
+
+### Bug Fixes
+
+* Fix unstable navigation for "Suivi des réalisations" module ([9f4c98b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9f4c98b477dfe59c60ba9c0aed053219dbafd8e4))
+
 ### [0.0.200](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.199...dev.0.0.200) (2025-09-05)
 
 
