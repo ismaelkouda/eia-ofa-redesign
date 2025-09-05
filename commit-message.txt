@@ -1,12 +1,20 @@
-fix: resolve table refresh and deadline format issues
+feat: Redesign Monitoring Achievements overview with statistics cards and quick navigation
 
-- Fix table not refreshing after objective fixation by adding result handling in openStandardObjectiveModal() and openSirObjectiveModal()
-- Fix deadline format issue where dates with slashes (DD/MM/YYYY) were sent to API instead of ISO format (YYYY-MM-DD)
-- Add formatDateForAPI() method to convert display format to API format
-- Add deadlineForAPI getter to expose properly formatted deadline for API calls
-- Update modal to use deadlineForAPI instead of raw smart.delai value
-- Ensure consistent table refresh behavior across all modal interactions
+- Replace gradient backgrounds with solid colors for better readability
+- Align design with statistics.component for consistency
+- Move quick navigation to header for better UX and space optimization
+- Add visual indicators for clickable navigation buttons
+- Implement Angular Router navigation instead of window.location
+- Add pulse animation and hover effects for better user feedback
+- Optimize card layout with proper color contrast
+- Add responsive design for mobile devices
+- Improve loading states and error handling
 
-Fixes:
-- Table refresh after objective fixation
-- Deadline format compatibility with API expectations
+Key Changes:
+- Statistics cards now use solid colors matching the statistics component
+- Quick navigation moved from body to header for immediate access
+- Added "Navigation rapide" label with pulsing cursor icon
+- Implemented proper Angular routing with Router.navigate()
+- Enhanced button interactions with scale, shadow, and shine effects
+- Improved responsive design for all screen sizes
+- Better visual hierarchy and user experience

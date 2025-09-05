@@ -593,7 +593,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         
         // Gérer le résultat du modal
         modalRef.result.then((result: any) => {
-          if (result && result.success) {
+          if (result) {
             // Afficher le message de succès
             const action = isFix ? 'fixé' : 'modifié';
             this.notificationService.success(`L'objectif a été ${action} avec succès`);
@@ -617,6 +617,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     modalRef.componentInstance.objective = objective;
     modalRef.componentInstance.category = this.selectedCategory;
     modalRef.componentInstance.employee = this.employee;
+    
+    // Gérer le résultat du modal
+    modalRef.result.then((result: any) => {
+      if (result) {
+        this.loadObjectivesByTab();
+      }
+    }).catch(() => {
+      // Modal fermé sans action
+    });
   }
 
   onAcceptObjective(objective: any): void {
@@ -633,7 +642,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.employee = this.employee;
         
         modalRef.result.then((result: any) => {
-          if (result && result.success) {
+          if (result) {
             this.loadObjectivesByTab();
           }
         }).catch(() => {});
@@ -655,7 +664,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.employee = this.employee;
         
         modalRef.result.then((result: any) => {
-          if (result && result.success) {
+          if (result) {
             this.loadObjectivesByTab();
           }
         }).catch(() => {});
@@ -677,7 +686,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.employee = this.employee;
         
         modalRef.result.then((result: any) => {
-          if (result && result.success) {
+          if (result) {
             this.loadObjectivesByTab();
           }
         }).catch(() => {});
@@ -702,7 +711,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.actionTitle = 'Valider la revue de l\'objectif';
         
         modalRef.result.then((result: any) => {
-          if (result && result.success) {
+          if (result) {
             this.loadObjectivesByTab();
           }
         }).catch(() => {});
@@ -729,7 +738,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     modalRef.componentInstance.employee = this.employee;
     
     modalRef.result.then((result: any) => {
-      if (result && result.success) {
+      if (result) {
         this.notificationService.success('Tous les objectifs ont été fixés avec succès');
         this.loadObjectivesByTab();
       }
