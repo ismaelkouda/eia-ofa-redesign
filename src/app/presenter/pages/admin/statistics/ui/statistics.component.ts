@@ -152,13 +152,11 @@ export class StatisticsComponent implements OnInit {
       this.loadCollaboratorDashboard();
     } else {
       // Le module n'a pas d'activeCampaign, on ne devrait pas être sur /statistics
-      console.log('⚠️ Statistics: Module sans activeCampaign, redirection nécessaire');
-      this.error = 'Ce module ne dispose pas de campagne active. Redirection vers la première route du module...';
+      console.log('⚠️ Statistics: Module sans activeCampaign, affichage du message d\'erreur');
+      this.error = 'Ce module ne dispose pas de campagne active. Veuillez utiliser le menu de navigation pour accéder aux fonctionnalités du module.';
       
-      // Rediriger vers la première route du module immédiatement
-      const defaultPath = this.getDefaultPathForModule(currentModuleId);
-      console.log('🔄 Statistics: Redirection immédiate vers:', defaultPath);
-      this.router.navigate([defaultPath]);
+      // NE PAS rediriger automatiquement - laisser l'utilisateur choisir
+      console.log('ℹ️ Statistics: Aucune redirection automatique, laisser l\'utilisateur naviguer');
     }
   }
 

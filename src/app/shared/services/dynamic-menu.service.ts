@@ -32,6 +32,7 @@ export class DynamicMenuService {
     { moduleId: 'mon-databook', menuTitle: 'Mon Databook', defaultPath: '/databook/my-information' },
     { moduleId: 'mes-eia', menuTitle: 'Mes EIA', defaultPath: '/history/eia' },
     { moduleId: 'mes-api', menuTitle: 'Mes API', defaultPath: '/history/api' },
+          { moduleId: 'suivi-des-realisations', menuTitle: 'Suivi des réalisations', defaultPath: '/monitoring-achievements/overview' },
     
     // Modules VCH - Applications par défaut (fallback)
     { moduleId: 'agents', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agent-repository/agents' },
@@ -159,6 +160,9 @@ export class DynamicMenuService {
     console.log('DynamicMenuService: Menu utilisé:', menuForProfile === MENUVCH ? 'MENUVCH' : 'MENUAGENT');
 
     // Filtrer le menu pour ne garder que le module correspondant
+    console.log('DynamicMenuService: Recherche du module avec menuTitle:', mapping.menuTitle);
+    console.log('DynamicMenuService: Menu complet:', menuForProfile.map(item => ({ title: item.title, type: item.type })));
+    
     const filteredMenu = menuForProfile.filter(item => {
       // Ne pas garder les titres de section s'il n'y a pas de contenu
       if (item.headTitle1) {
@@ -167,6 +171,7 @@ export class DynamicMenuService {
       
       // Garder le module correspondant
       if (item.title === mapping.menuTitle) {
+        console.log('DynamicMenuService: Module trouvé avec sous-menus:', item);
         return true;
       }
       
@@ -177,7 +182,10 @@ export class DynamicMenuService {
       
       return false;
     });
+    
+    console.log('DynamicMenuService: Menu filtré:', filteredMenu);
 
+    console.log('DynamicMenuService: Menu filtré:', filteredMenu);
     this.currentModuleMenu.next(filteredMenu);
   }
 
@@ -244,7 +252,13 @@ export class DynamicMenuService {
       '/databook/my-career': 'mon-databook',
       '/databook/my-courses': 'mon-databook',
       '/history/eia': 'mes-eia',
-      '/history/api': 'mes-api'
+      '/history/api': 'mes-api',
+      '/monitoring-achievements/overview': 'suivi-des-realisations',
+      '/monitoring-achievements/q1': 'suivi-des-realisations',
+      '/monitoring-achievements/q2': 'suivi-des-realisations',
+      '/monitoring-achievements/q3': 'suivi-des-realisations',
+      '/monitoring-achievements/q4': 'suivi-des-realisations',
+      '/monitoring-achievements/annual': 'suivi-des-realisations'
     };
 
     // Chercher une correspondance exacte ou partielle
@@ -306,12 +320,18 @@ export class DynamicMenuService {
    * Obtient les sous-menus d'un module
    */
   async getSubMenus(moduleId: string): Promise<Menu[]> {
+    console.log('DynamicMenuService: getSubMenus appelé pour moduleId:', moduleId);
     const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
+    console.log('DynamicMenuService: Mapping trouvé:', mapping);
     if (!mapping) return [];
 
     const menuForProfile = await this.getMenuForProfile();
+    console.log('DynamicMenuService: Menu pour profil:', menuForProfile);
     const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
-    return menuItem && menuItem.children ? menuItem.children : [];
+    console.log('DynamicMenuService: MenuItem trouvé:', menuItem);
+    const children = menuItem && menuItem.children ? menuItem.children : [];
+    console.log('DynamicMenuService: Children trouvés:', children);
+    return children;
   }
 
   /**

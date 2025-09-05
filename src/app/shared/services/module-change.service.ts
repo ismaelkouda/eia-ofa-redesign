@@ -40,9 +40,8 @@ export class ModuleChangeService {
       this.navmenu.forceRefresh();
     }, 100);
     
-    // Rediriger vers /statistics pour forcer la reconstruction
-    console.log('ModuleChangeService: Navigation vers /statistics');
-    this.router.navigate(['/statistics']);
+    // NE PAS faire de redirection ici - laisser le Header Component gérer cela
+    console.log('ModuleChangeService: Module configuré, redirection gérée par le Header Component');
   }
 
   /**
@@ -55,4 +54,5 @@ export class ModuleChangeService {
       this.routeReuseStrategy.setCurrentModule(moduleId);
     }
   }
+
 } 

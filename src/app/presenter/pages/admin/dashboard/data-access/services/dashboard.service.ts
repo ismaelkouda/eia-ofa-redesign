@@ -16,6 +16,7 @@ export interface Application {
   active?: boolean; // Indique si le module est actif
   campaign_status?: 'active' | 'inactive' | 'disabled' | 'pending'; // Statut de la campagne
   activeCampaign?: any; // Campagne active associée au module
+  defaultPath?: string; // Chemin par défaut pour rediriger vers le module
 }
 
 type UserProfile = 'agent' | 'vch';
@@ -173,6 +174,18 @@ export class ApplicationService {
         visible: true,
         active: true,
         activeCampaign: null // Pas de campagne pour les historiques
+      },
+      {
+        id: 'suivi-des-realisations',
+        name: 'Suivi des réalisations',
+        icon: 'assets/icons/suivi-des-realisations.svg',
+        description: 'Suivi des réalisations par trimestre',
+        category: 'Historiques',
+        profiles: ['agent'],
+        visible: true,
+        active: true,
+        activeCampaign: null, // Pas de campagne pour le suivi des réalisations
+        defaultPath: '/monitoring-achievements/overview'
       },
       // Applications par défaut pour la catégorie Administration (VCH)
       {

@@ -649,6 +649,14 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/history/eia': 'fas fa-history',
       '/history/api': 'fas fa-chart-line',
       
+      // Suivi des réalisations
+      '/monitoring-achievements/overview': 'fas fa-chart-pie',
+      '/monitoring-achievements/q1': 'fas fa-calendar-check',
+      '/monitoring-achievements/q2': 'fas fa-calendar-check',
+      '/monitoring-achievements/q3': 'fas fa-calendar-check',
+      '/monitoring-achievements/q4': 'fas fa-calendar-check',
+      '/monitoring-achievements/annual': 'fas fa-chart-bar',
+      
       // Modules Administration VCH
       '/agent-repository/agents': 'fas fa-users',
       '/agent-repository/agents-entities': 'fas fa-link',

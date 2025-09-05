@@ -91,6 +91,10 @@ export class HeaderComponent {
         const currentPath = window.location.pathname;
         const detectedModuleId = this.detectModuleFromPath(currentPath);
         
+        console.log('Header: Chemin actuel:', currentPath);
+        console.log('Header: Module détecté depuis URL:', detectedModuleId);
+        console.log('Header: Liste des modules disponibles:', this.moduleList.map(m => ({ id: m.id, name: m.name })));
+        
         // Priorité : 1. localStorage, 2. détection depuis URL, 3. premier module
         const currentModuleId = localStorage.getItem('current-module-id');
         let targetModuleId = currentModuleId;
@@ -176,6 +180,9 @@ export class HeaderComponent {
     // Configurer le menu dynamique pour ce module
     this.dynamicMenuService.setCurrentModuleMenu(module.id);
     
+    // Notifier le service de changement de module (sans redirection)
+    this.moduleChangeService.changeModule(module);
+    
     // Logique de redirection selon activeCampaign
     if (module.activeCampaign && module.activeCampaign.id) {
       // Module avec activeCampaign - rediriger vers statistics
@@ -188,11 +195,15 @@ export class HeaderComponent {
       localStorage.removeItem('activeCampaignId');
       const defaultPath = this.getDefaultPathForModule(module.id);
       console.log('Header: Navigation vers:', defaultPath);
-      this.router.navigate([defaultPath]);
+      console.log('Header: URL actuelle avant navigation:', this.router.url);
+      
+      this.router.navigateByUrl(defaultPath).then(success => {
+        console.log('Header: Navigation réussie:', success);
+        console.log('Header: URL après navigation:', this.router.url);
+      }).catch(error => {
+        console.error('Header: Erreur de navigation:', error);
+      });
     }
-    
-    // Notifier le service de changement de module
-    this.moduleChangeService.changeModule(module);
   }
 
   searchTerm(term: any) {
@@ -287,6 +298,22 @@ export class HeaderComponent {
         return '/databook/my-courses';
       case 'mes-feedback':
         return '/databook/my-feedback';
+      
+      // Modules Agent - Suivi des réalisations
+      case 'suivi-des-realisations':
+        return '/monitoring-achievements/overview';
+      case 'suivi-des-realisations-overview':
+        return '/monitoring-achievements/overview';
+      case 'suivi-des-realisations-q1':
+        return '/monitoring-achievements/q1';
+      case 'suivi-des-realisations-q2':
+        return '/monitoring-achievements/q2';
+      case 'suivi-des-realisations-q3':
+        return '/monitoring-achievements/q3';
+      case 'suivi-des-realisations-q4':
+        return '/monitoring-achievements/q4';
+      case 'suivi-des-realisations-annual':
+        return '/monitoring-achievements/annual';
       
       // Modules Administration VCH - Référentiel Agents / Capital Humain
       case 'agents':
@@ -412,6 +439,8 @@ export class HeaderComponent {
 
 
   private detectModuleFromPath(path: string): string | null {
+    console.log('Header: detectModuleFromPath appelé avec le chemin:', path);
+    
     // Mapping des chemins vers les moduleIds
     const pathToModuleMap: { [path: string]: string } = {
       '/halfway-campaign/eia/me': 'eia-mi-parcours',
@@ -444,6 +473,14 @@ export class HeaderComponent {
       '/databook/my-courses': 'mes-formations',
       '/history/eia': 'mes-eia',
       '/history/api': 'mes-api',
+      
+      // Suivi des réalisations
+      '/monitoring-achievements/overview': 'suivi-des-realisations',
+      '/monitoring-achievements/q1': 'suivi-des-realisations',
+      '/monitoring-achievements/q2': 'suivi-des-realisations',
+      '/monitoring-achievements/q3': 'suivi-des-realisations',
+      '/monitoring-achievements/q4': 'suivi-des-realisations',
+      '/monitoring-achievements/annual': 'suivi-des-realisations',
       
       // Routes Administration VCH - Référentiel Agents / Capital Humain
       '/agent-repository/agents': 'agents',
@@ -481,10 +518,12 @@ export class HeaderComponent {
     // Chercher une correspondance exacte ou partielle
     for (const [routePath, moduleId] of Object.entries(pathToModuleMap)) {
       if (path === routePath || path.startsWith(routePath + '/')) {
+        console.log('Header: Correspondance trouvée:', routePath, '->', moduleId);
         return moduleId;
       }
     }
 
+    console.log('Header: Aucune correspondance trouvée pour le chemin:', path);
     return null;
   }
 

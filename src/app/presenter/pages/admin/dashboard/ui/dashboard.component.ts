@@ -406,6 +406,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return '/databook/my-courses';
       case 'mes-feedback':
         return '/databook/my-feedback';
+      case 'suivi-des-realisations':
+        return '/monitoring-achievements/overview';
       
       // Modules Administration (VCH)
       case 'agents':
