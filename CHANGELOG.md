@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.205](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.204...dev.0.0.205) (2025-09-05)
+
+
+### Bug Fixes
+
+* Correct evaluationType for simulation mode in EIA component ([2ee49b0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2ee49b0bf69c6d6e45868e6fb0b43ab9061c6b00))
+
 ### [0.0.204](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.203...dev.0.0.204) (2025-09-05)
 
 
