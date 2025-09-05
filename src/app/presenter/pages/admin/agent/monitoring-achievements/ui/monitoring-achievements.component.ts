@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
@@ -41,7 +41,8 @@ export class MonitoringAchievementsComponent implements OnInit {
   constructor(
     private title: Title,
     private storageService: StorageService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.title.setTitle(
       'Suivi des réalisations - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
@@ -120,70 +121,86 @@ export class MonitoringAchievementsComponent implements OnInit {
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       this.overviewStats = {
-        // Métriques globales
-        totalObjectives: {
-          count: 12,
-          label: 'Objectifs totaux',
-          subtitle: 'Tous trimestres',
-          color: 'dark-blue',
-          icon: 'target'
-        },
-        globalProgress: {
-          count: 78,
-          label: 'Progression globale',
-          subtitle: 'Tous objectifs',
-          color: 'dark-green',
-          icon: 'chart-line'
-        },
-        completedQ1: {
-          count: 8,
-          label: 'Réalisés Q1',
-          subtitle: 'Sur 10 objectifs',
-          color: 'dark-teal',
-          icon: 'check-circle'
-        },
-        completedQ2: {
-          count: 6,
-          label: 'Réalisés Q2',
-          subtitle: 'Sur 10 objectifs',
-          color: 'dark-indigo',
-          icon: 'check-circle'
-        },
-        completedQ3: {
-          count: 4,
-          label: 'Réalisés Q3',
-          subtitle: 'Sur 10 objectifs',
-          color: 'dark-purple',
-          icon: 'check-circle'
-        },
-        completedQ4: {
-          count: 2,
-          label: 'Réalisés Q4',
-          subtitle: 'Sur 10 objectifs',
-          color: 'dark-cyan',
-          icon: 'check-circle'
-        },
-        // Alertes
-        overdueObjectives: {
-          count: 3,
-          label: 'En retard',
-          subtitle: 'Nécessitent attention',
-          color: 'dark-red',
-          icon: 'exclamation-triangle'
-        },
-        notStarted: {
-          count: 2,
-          label: 'Non commencés',
-          subtitle: 'En fin de trimestre',
-          color: 'dark-orange',
-          icon: 'clock'
-        }
+                    // Métriques principales
+            totalObjectives: {
+              count: 12,
+              label: 'Objectifs',
+              subtitle: 'Total assignés',
+              color: 'blue',
+              icon: 'target'
+            },
+            totalOkrs: {
+              count: 36,
+              label: 'OKR',
+              subtitle: 'Résultats clés',
+              color: 'green',
+              icon: 'list-check'
+            },
+            completedOkrs: {
+              count: 28,
+              label: 'OKR Renseignés',
+              subtitle: 'Réalisations définies',
+              color: 'cyan',
+              icon: 'check-circle'
+            },
+            // Métriques par trimestre
+            completedQ1: {
+              count: 8,
+              label: 'Réalisés Q1',
+              subtitle: 'Sur 10 objectifs',
+              color: 'orange',
+              icon: 'check-circle'
+            },
+            completedQ2: {
+              count: 6,
+              label: 'Réalisés Q2',
+              subtitle: 'Sur 10 objectifs',
+              color: 'gray',
+              icon: 'check-circle'
+            },
+            completedQ3: {
+              count: 4,
+              label: 'Réalisés Q3',
+              subtitle: 'Sur 10 objectifs',
+              color: 'dark',
+              icon: 'check-circle'
+            },
+            completedQ4: {
+              count: 2,
+              label: 'Réalisés Q4',
+              subtitle: 'Sur 10 objectifs',
+              color: 'orange',
+              icon: 'check-circle'
+            },
+            // Alertes
+            overdueObjectives: {
+              count: 3,
+              label: 'En retard',
+              subtitle: 'Nécessitent attention',
+              color: 'red',
+              icon: 'exclamation-triangle'
+            },
+            notStarted: {
+              count: 2,
+              label: 'Non commencés',
+              subtitle: 'En fin de trimestre',
+              color: 'orange',
+              icon: 'clock'
+            }
       };
     } catch (error) {
       console.error('Erreur lors du chargement des statistiques:', error);
     } finally {
       this.isLoadingStats = false;
     }
+  }
+
+  getMainStats(): any[] {
+    return [
+      this.overviewStats['totalObjectives'],
+      this.overviewStats['totalOkrs'],
+      this.overviewStats['completedOkrs']
+    ];
   }
 
   getQuarterStats(): any[] {
@@ -204,5 +221,10 @@ export class MonitoringAchievementsComponent implements OnInit {
       alerts.push(this.overviewStats['notStarted']);
     }
     return alerts;
+  }
+
+  navigateToQuarter(quarter: string): void {
+    // Navigation vers le trimestre spécifique
+    this.router.navigate(['/monitoring-achievements', quarter]);
   }
 } 

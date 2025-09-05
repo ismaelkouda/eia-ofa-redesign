@@ -4,6 +4,7 @@ import { ObjectiveDetailComponent } from '@components/objective-detail/objective
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { SaveAchievementsRequest, OkrAchievement } from '@core/interfaces/achievements.interface';
 import { CommonModule } from '@angular/common';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { NotificationService } from '@core/services/notification.service';
@@ -949,13 +950,33 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       return;
     }
     
-    // TODO: Implémenter l'appel API pour sauvegarder les réalisations
-    // Pour l'instant, on simule une sauvegarde
-    setTimeout(() => {
-      this.isSavingAchievements = false;
-      this.notificationService.success('Réalisations enregistrées avec succès');
-      this.activeModal.close(true);
-      this.refreshList.emit();
-    }, 1000);
+    // Préparer les données pour l'API
+    const okrAchievements: OkrAchievement[] = achievements
+      .filter(okr => okr.achievement && okr.achievement.trim() !== '')
+      .map(okr => ({
+        okrId: okr.uniqId,
+        achievement: okr.achievement.trim()
+      }));
+    
+    const request: SaveAchievementsRequest = {
+      objectiveCode: this.objective?.objectiveCode || '',
+      quarter: this.quarter,
+      achievements: okrAchievements
+    };
+    
+    // Appeler l'API pour sauvegarder les réalisations
+    this.apiVariationsUseCases.saveAchievements(request).subscribe({
+      next: (response) => {
+        this.isSavingAchievements = false;
+        this.notificationService.success('Réalisations enregistrées avec succès');
+        this.activeModal.close(true);
+        this.refreshList.emit();
+      },
+      error: (error) => {
+        this.isSavingAchievements = false;
+        console.error('Erreur lors de la sauvegarde des réalisations:', error);
+        this.notificationService.error('Erreur lors de la sauvegarde des réalisations');
+      }
+    });
   }
 }

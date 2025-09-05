@@ -66,5 +66,8 @@ export const ApiVariationsEndpoints = {
   SAVE_TRAINING_SKILL_TO_DEVELOP: 'evaluations/v1.0/trainings/demands/save-training-skill-to-develop',
   CANCEL_TRAINING_DEMAND: 'evaluations/v1.0/trainings/demands/{trainingDemandId}/cancel',
   DELETE_TRAINING_DEMAND: 'evaluations/v1.0/trainings/demands/{trainingDemandId}/delete',
-  GET_TRAINING_DEMAND_DETAILS: 'evaluations/v1.0/trainings/demands/details'
+  GET_TRAINING_DEMAND_DETAILS: 'evaluations/v1.0/trainings/demands/details',
+  
+  // Achievements Endpoints
+  SAVE_ACHIEVEMENTS: 'goal-setting/v1.0/objectives/{code}/save-achievements'
 };

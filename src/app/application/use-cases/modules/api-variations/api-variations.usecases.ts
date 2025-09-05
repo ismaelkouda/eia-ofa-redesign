@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { ApiVariationsRepository } from '@domain/modules/api-variations/repositories/api-variations.repository';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariation } from '@domain/modules/api-variations/models/api-variations.model';
+import { SaveAchievementsRequest, SaveAchievementsResponse } from '@core/interfaces/achievements.interface';
 
 @Injectable()
 export class ApiVariationsUseCases {
@@ -251,5 +252,9 @@ export class ApiVariationsUseCases {
   
   getSkillLevelReferences(): Observable<any> {
     return this.apiVariationRepo.getSkillLevelReferences();
+  }
+
+  saveAchievements(request: SaveAchievementsRequest): Observable<SaveAchievementsResponse> {
+    return this.apiVariationRepo.saveAchievements(request);
   }
 }

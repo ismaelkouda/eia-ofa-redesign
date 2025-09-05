@@ -7,6 +7,8 @@ import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { ApiVariation } from '@domain/modules/api-variations/models/api-variations.model';
 import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/api-variations.endpoints';
 import { StorageService } from '@core/services/storage.service';
+import { SaveAchievementsRequest, SaveAchievementsResponse } from '@core/interfaces/achievements.interface';
+import { QUARTER_FIELD_MAPPING } from '@core/constants/quarter.enum';
 
 @Injectable()
 export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
@@ -474,5 +476,22 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   
   getSkillLevelReferences(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_SKILL_LEVEL_REFERENCES}`);
+  }
+
+  saveAchievements(request: SaveAchievementsRequest): Observable<SaveAchievementsResponse> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.SAVE_ACHIEVEMENTS.replace('{code}', request.objectiveCode)}`;
+    
+    // Créer le FormData selon la structure demandée
+    const formData = new FormData();
+    
+    // Mapper les réalisations selon le format attendu
+    request.achievements.forEach(achievement => {
+      const fieldName = QUARTER_FIELD_MAPPING[request.quarter];
+      if (fieldName) {
+        formData.append(`okrAchievements[${achievement.okrId}][${fieldName}]`, achievement.achievement);
+      }
+    });
+    
+    return this.http.post<SaveAchievementsResponse>(url, formData);
   }
 }

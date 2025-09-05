@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
 import { ApiVariation } from '@domain/modules/api-variations/models/api-variations.model';
+import { SaveAchievementsRequest, SaveAchievementsResponse } from '@core/interfaces/achievements.interface';
 
 export interface ApiVariationsRepository {
   getAllStrategicAxis(): Observable<any>;
@@ -71,4 +72,7 @@ export interface ApiVariationsRepository {
   
   // Skills Methods
   getSkillLevelReferences(): Observable<any>;
+  
+  // Achievements Methods
+  saveAchievements(request: SaveAchievementsRequest): Observable<SaveAchievementsResponse>;
 }
