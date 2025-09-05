@@ -594,10 +594,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         // Gérer le résultat du modal
         modalRef.result.then((result: any) => {
           if (result) {
-            // Afficher le message de succès
-            const action = isFix ? 'fixé' : 'modifié';
-            this.notificationService.success(`L'objectif a été ${action} avec succès`);
-            // Rafraîchir le tableau
+            // Rafraîchir le tableau (le message de succès est déjà affiché par le modal)
             this.loadObjectivesByTab();
           }
         }).catch(() => {
@@ -739,7 +736,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     
     modalRef.result.then((result: any) => {
       if (result) {
-        this.notificationService.success('Tous les objectifs ont été fixés avec succès');
+        // Rafraîchir le tableau (le message de succès est déjà affiché par le modal)
         this.loadObjectivesByTab();
       }
     }).catch(() => {
