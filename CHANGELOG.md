@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.203](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.202...dev.0.0.203) (2025-09-05)
+
+
+### Features
+
+* Redesign Monitoring Achievements overview with statistics cards and quick navigation ([860e0b6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/860e0b698159c5e362d9f98e6f388c4fbe78807f))
+
 ### [0.0.202](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.201...dev.0.0.202) (2025-09-05)
 
 
