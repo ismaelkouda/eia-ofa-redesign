@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.200](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.199...dev.0.0.200) (2025-09-05)
+
+
+### Features
+
+* refactor auto-evaluation to monitoring-achievements module and improve dashboard responsive ([110d573](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/110d57317eaf8d4d0190ed3289a16c82f9a8d224))
+
 ### [0.0.199](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.198...dev.0.0.199) (2025-09-03)
 
 
