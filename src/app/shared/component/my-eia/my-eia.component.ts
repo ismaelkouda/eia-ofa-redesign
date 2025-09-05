@@ -659,9 +659,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
       eiaNumber: this.getEiaNumber(),
       sheetId: section.sheetId,
       evaluatedSheets,
-      evaluationType: 'normal', // Sauvegarder en "normal"
+      evaluationType: this.getEvaluationType(), // Utiliser la méthode pour déterminer le bon type
       commentRecommandation: commentRecommandation,
-      typeSheet: 'normal' // Sauvegarder en "normal"
+      typeSheet: this.currentTypeSheet // Utiliser le typeSheet actuel
     };
 
     this.saveEvaluationSheetUseCase.execute(payload).subscribe({
@@ -710,7 +710,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     const payload: CompetenceEvaluationPayload = {
       eiaNumber: this.getEiaNumber(),
-      evaluationType: 'normal', // Sauvegarder en "normal"
+      evaluationType: this.getEvaluationType(), // Utiliser la méthode pour déterminer le bon type
       evaluationCompetence: this.competencesData
         .filter(comp => comp.realLevelCode)
         .map(comp => ({
@@ -749,7 +749,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     const payload: CareerEvaluationPayload = {
       eiaNumber: this.getEiaNumber(),
-      evaluationType: 'normal', // Sauvegarder en "normal"
+      evaluationType: this.getEvaluationType(), // Utiliser la méthode pour déterminer le bon type
       responses: this.careerData.answers.map((answer: any) => ({
         questionId: answer.questionId || answer.id || '',
         response: answer.response || answer.answer || ''
@@ -2013,7 +2013,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
       eiaNumber: this.getEiaNumber(),
       sheetId: section.sheetId,
       evaluatedSheets,
-      evaluationType: 'normal', // Forcer la sauvegarde en "normal" pour validation
+      evaluationType: this.getEvaluationType(), // Utiliser la méthode pour déterminer le bon type
       commentRecommandation: commentRecommandation,
       typeSheet: 'normal' // Forcer la sauvegarde en "normal"
     };
@@ -2067,7 +2067,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     const payload: CompetenceEvaluationPayload = {
       eiaNumber: this.getEiaNumber(),
-      evaluationType: 'normal', // Sauvegarder en "normal"
+      evaluationType: this.getEvaluationType(), // Utiliser la méthode pour déterminer le bon type
       evaluationCompetence: this.competencesData
         .filter(comp => comp.realLevelCode)
         .map(comp => ({
@@ -2105,7 +2105,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     const payload: CareerEvaluationPayload = {
       eiaNumber: this.getEiaNumber(),
-      evaluationType: 'normal', // Sauvegarder en "normal"
+      evaluationType: this.getEvaluationType(), // Utiliser la méthode pour déterminer le bon type
       responses: this.careerData.answers.map((answer: any) => ({
         questionId: answer.questionId || answer.id || '',
         response: answer.response || answer.answer || ''
@@ -2763,19 +2763,19 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   // Méthode pour déterminer l'evaluationType basé sur le currentTypeSheet
-  // Pour les actions (sauvegarde, soumission, etc.), on utilise toujours 'normal'
   private getEvaluationType(): string {
     // En mode auto-évaluation, utiliser 'submitted' au lieu de 'normal'
     if (this.isAutoEvaluation) {
-      const evaluationType = 'submitted';
-      
-      return evaluationType;
+      return 'submitted';
     }
     
-    // Pour toutes les autres actions, on utilise toujours 'normal' même si on est sur un autre typeSheet
-    const evaluationType = 'normal';
+    // Si on est en mode simulation, utiliser 'simulated'
+    if (this.currentTypeSheet === 'simulated') {
+      return 'simulated';
+    }
     
-    return evaluationType;
+    // Pour toutes les autres actions, utiliser 'normal'
+    return 'normal';
   }
 
   onCompetenceSelectionChange(allSelected: boolean) {

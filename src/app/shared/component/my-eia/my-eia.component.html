@@ -25,16 +25,6 @@
               }
             </span>
           </div>
-          <div class="header-actions">
-            <button 
-              class="action-button export-complete-button" 
-              [disabled]="isExportingPdf"
-              (click)="exportCompleteEiaPdf()"
-              title="Exporter la fiche EIA complète">
-              <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-download'"></i> 
-              {{ isExportingPdf ? 'Export...' : 'Exporter Fiche Complète' }}
-            </button>
-          </div>
           <div class="header-status">            
             @if (isViewOnly) {
               @if (shouldShowAcceptButtonInViewOnly()) {
@@ -66,6 +56,7 @@
                   </button>
                 }
               }
+              
             } @else {
               @if (!isViewOnly && typeSheet !== 'simulated') {
                 <div class="submit-button-container">
@@ -388,6 +379,10 @@
               <button class="export-button" (click)="exportSynthesePdf()" [disabled]="isExportingPdf">
                 <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-upload'"></i> 
                 {{ isExportingPdf ? 'Génération...' : 'Exporter' }}
+              </button>
+              <button class="export-complete-button" (click)="exportCompleteEiaPdf()" [disabled]="isExportingPdf">
+                <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-download'"></i> 
+                {{ isExportingPdf ? 'Génération...' : 'Exporter fiche complète' }}
               </button>
               <button class="recalculate-button" (click)="calculateSyntheseGlobale()">
                 <i class="pi pi-calculator"></i> Recalculer
