@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.204](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.203...dev.0.0.204) (2025-09-05)
+
+
+### Bug Fixes
+
+* Correct modal result handling for objective table refresh ([18d3cc3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/18d3cc372257fdbfe26556ecff8cec6350f89826))
+* Remove duplicate success notifications in objective table ([6e31337](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6e3133746705d74b648ced077730548593ff8394))
+
 ### [0.0.203](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.202...dev.0.0.203) (2025-09-05)
 
 
