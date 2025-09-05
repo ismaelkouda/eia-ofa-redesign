@@ -3,17 +3,6 @@ import { Routes } from '@angular/router';
 export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
   // API Module Routes
   {
-    path: 'api/auto-evaluation',
-    loadComponent: () =>
-      import('./api/auto-evaluation/ui/auto-evaluation.component').then(
-        (m) => m.AutoEvaluationComponent
-      ),
-    data: {
-      reuseComponent: true,
-      title: "Auto-Evaluation API Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
-    }
-  },
-  {
     path: 'api/employee/:type',
     loadComponent: () =>
       import('./api/employee/ui/employee-halfway.component').then(

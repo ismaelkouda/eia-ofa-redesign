@@ -35,6 +35,22 @@ export const MENUAGENT: Menu[] = [
   {
     id: 1,
     level: 1,
+    title: 'Suivi des réalisations',
+    icon: 'bar-chart-2',
+    type: 'sub',
+    active: false,
+    children: [
+      { path: '/monitoring-achievements/overview', title: 'Vue d\'ensemble', type: 'link' },
+      { path: '/monitoring-achievements/q1', title: 'Réalisations Q1', type: 'link' },
+      { path: '/monitoring-achievements/q2', title: 'Réalisations Q2', type: 'link' },
+      { path: '/monitoring-achievements/q3', title: 'Réalisations Q3', type: 'link' },
+      { path: '/monitoring-achievements/q4', title: 'Réalisations Q4', type: 'link' },
+      { path: '/monitoring-achievements/annual', title: 'Synthèse annuelle', type: 'link' }
+    ]
+  },
+  {
+    id: 1,
+    level: 1,
     title: 'EIA Mi-Parcours',
     icon: 'calendar',
     type: 'sub',
@@ -59,7 +75,6 @@ export const MENUAGENT: Menu[] = [
     type: 'sub',
     active: false,
     children: [
-      { path: '/halfway-campaign/api/auto-evaluation', title: 'API Réalisations', type: 'link' },
       { path: '/halfway-campaign/api/employee/me', title: 'Moi', type: 'link' },
       { path: '/halfway-campaign/api/employee/n1', title: 'Mes N-1', type: 'link' },
       { path: '/halfway-campaign/api/employee/n2', title: 'Mes N-2', type: 'link' },
@@ -97,7 +112,6 @@ export const MENUAGENT: Menu[] = [
     type: 'sub',
     active: false,
     children: [
-      { path: '/final-campaign/api/auto-evaluation', title: 'API Réalisations', type: 'link' },
       { path: '/final-campaign/api/employee/me', title: 'Moi', type: 'link' },
       { path: '/final-campaign/api/employee/n1', title: 'Mes N-1', type: 'link' },
       { path: '/final-campaign/api/employee/n2', title: 'Mes N-2', type: 'link' },

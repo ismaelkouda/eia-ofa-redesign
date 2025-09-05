@@ -31,6 +31,18 @@ export const dashData: Routes = [
       ),
   },
   {
+    path: 'monitoring-achievements',
+    data: {
+      title:
+        "Suivi des réalisations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      breadcrumb: 'Suivi des réalisations',
+    },
+    loadChildren: () =>
+      import('@presenter/pages/admin/agent/monitoring-achievements/monitoring-achievements.routes').then(
+        (r) => r.MONITORING_ACHIEVEMENTS_ROUTES,
+      ),
+  },
+  {
     path: 'halfway-campaign',
     data: {
       title:

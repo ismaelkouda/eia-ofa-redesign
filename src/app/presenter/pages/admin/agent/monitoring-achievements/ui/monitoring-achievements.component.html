@@ -1,0 +1,147 @@
+<div class="container-fluid">
+  <div class="card campaign-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h2 class="campaign-title">{{ pageTitle }}</h2>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="employee-me-container">
+        <app-user-info-card 
+          [user]="user" 
+          [isLoading]="isLoadingUser">
+        </app-user-info-card>
+
+        @if (currentQuarter === 'overview') {
+          <!-- Vue d'ensemble avec statistiques -->
+          <div class="overview-container">
+            @if (isLoadingStats) {
+              <div class="text-center my-4 w-100">
+                <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
+                <p class="mt-2">Chargement des statistiques...</p>
+              </div>
+            } @else {
+              <!-- Bloc 1: Métriques globales -->
+              <div class="statistics-section">
+                <div class="section-badge">Métriques globales</div>
+                <div class="statistics-grid">
+                  <div class="stat-card card-{{ overviewStats['totalObjectives']?.color }}">
+                    <div class="card-content">
+                      <div class="stat-header">
+                        <div class="stat-value">{{ overviewStats['totalObjectives']?.count || 0 }}</div>
+                        <i class="stat-icon fa fa-{{ overviewStats['totalObjectives']?.icon }}"></i>
+                      </div>
+                      <div class="stat-label">{{ overviewStats['totalObjectives']?.label }}</div>
+                      <div class="stat-subtitle">{{ overviewStats['totalObjectives']?.subtitle }}</div>
+                    </div>
+                  </div>
+
+                  <div class="stat-card card-{{ overviewStats['globalProgress']?.color }}">
+                    <div class="card-content">
+                      <div class="stat-header">
+                        <div class="stat-value">{{ overviewStats['globalProgress']?.count || 0 }}%</div>
+                        <i class="stat-icon fa fa-{{ overviewStats['globalProgress']?.icon }}"></i>
+                      </div>
+                      <div class="stat-label">{{ overviewStats['globalProgress']?.label }}</div>
+                      <div class="stat-subtitle">{{ overviewStats['globalProgress']?.subtitle }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bloc 2: Réalisations par trimestre -->
+              <div class="statistics-section">
+                <div class="section-badge">Réalisations par trimestre</div>
+                <div class="statistics-grid">
+                  @for (stat of getQuarterStats(); track stat.label) {
+                    <div class="stat-card card-{{ stat.color }}">
+                      <div class="card-content">
+                        <div class="stat-header">
+                          <div class="stat-value">{{ stat.count || 0 }}</div>
+                          <i class="stat-icon fa fa-{{ stat.icon }}"></i>
+                        </div>
+                        <div class="stat-label">{{ stat.label }}</div>
+                        <div class="stat-subtitle">{{ stat.subtitle }}</div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Bloc 3: Alertes et notifications -->
+              <div class="statistics-section">
+                <div class="section-badge">Alertes et notifications</div>
+                <div class="statistics-grid">
+                  @for (stat of getAlertStats(); track stat.label) {
+                    <div class="stat-card card-{{ stat.color }}">
+                      <div class="card-content">
+                        <div class="stat-header">
+                          <div class="stat-value">{{ stat.count || 0 }}</div>
+                          <i class="stat-icon fa fa-{{ stat.icon }}"></i>
+                        </div>
+                        <div class="stat-label">{{ stat.label }}</div>
+                        <div class="stat-subtitle">{{ stat.subtitle }}</div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Navigation rapide vers les trimestres -->
+              <div class="quick-navigation mb-4">
+                <h4 class="mb-3">Navigation rapide</h4>
+                <div class="row">
+                  <div class="col-md-3 mb-2">
+                    <a href="/monitoring-achievements/q1" class="btn btn-outline-primary w-100">
+                      <i class="fa fa-calendar me-2"></i>Q1
+                    </a>
+                  </div>
+                  <div class="col-md-3 mb-2">
+                    <a href="/monitoring-achievements/q2" class="btn btn-outline-primary w-100">
+                      <i class="fa fa-calendar me-2"></i>Q2
+                    </a>
+                  </div>
+                  <div class="col-md-3 mb-2">
+                    <a href="/monitoring-achievements/q3" class="btn btn-outline-primary w-100">
+                      <i class="fa fa-calendar me-2"></i>Q3
+                    </a>
+                  </div>
+                  <div class="col-md-3 mb-2">
+                    <a href="/monitoring-achievements/q4" class="btn btn-outline-primary w-100">
+                      <i class="fa fa-calendar me-2"></i>Q4
+                    </a>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <!-- Section Onglets pour les trimestres individuels -->
+          <div class="employee-me-tabs">
+            <ul class="nav nav-tabs main-tabs mb-4">
+              @for (tab of mainTabs; track tab.key) {
+                <li class="nav-item">
+                  <a
+                    class="nav-link"
+                    [class.active]="selectedMainTab === tab.key"
+                    (click)="selectMainTab(tab.key)"
+                    href="javascript:void(0);"
+                  >
+                    {{ tab.label }}
+                  </a>
+                </li>
+              }
+            </ul>
+
+            <app-objectives-table
+              [tab]="selectedMainTab"
+              [title]="getTabTitle(selectedMainTab)"
+              [currentStatus]="currentStatus"
+            ></app-objectives-table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
