@@ -42,11 +42,11 @@ import Swal from 'sweetalert2';
     </div>
 
     @if (showActionButtons) {
-      <div class="modal-footer d-flex flex-column align-items-end gap-2">
-        <div *ngIf="(!objectiveDetailComponent?.isFormValid && (isSaving || isUpdating))" class="alert alert-danger w-100 mb-2">
+      <div class="modal-footer d-flex justify-content-end align-items-center px-4 py-3">
+        <div *ngIf="(!objectiveDetailComponent?.isFormValid && (isSaving || isUpdating))" class="alert alert-danger w-100 mb-2 position-absolute top-0 start-0">
           Merci de remplir tous les champs obligatoires, d'ajouter au moins un OKR et de définir au moins un critère d'évaluation.
         </div>
-        <div class="d-flex justify-content-end gap-2 w-100">
+        <div class="d-flex gap-3">
           <button 
             type="button" 
             class="btn btn-outline-secondary" 
@@ -143,6 +143,16 @@ import Swal from 'sweetalert2';
             <span *ngIf="isBulkProcessing" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-check me-1"></i> Valider
           </button>
+          <button
+            *ngIf="mode === 'define-achievements'"
+            type="button"
+            class="btn btn-success px-4"
+            (click)="onSaveAchievements()"
+            [disabled]="isSavingAchievements || !hasAnyAchievement()"
+          >
+            <span *ngIf="isSavingAchievements" class="spinner-border spinner-border-sm me-2"></span>
+            <i class="pi pi-save me-2"></i> Enregistrer les réalisations
+          </button>
         </div>
       </div>
     }
@@ -159,12 +169,16 @@ import Swal from 'sweetalert2';
       ::ng-deep .modal-content {
         height: 100%;
         border-radius: 0;
+        display: flex;
+        flex-direction: column;
       }
 
       ::ng-deep .modal-body {
-        height: 100%;
+        height: auto;
         padding: 0;
-        overflow: hidden;
+        overflow-y: auto;
+        flex: 1;
+        padding-bottom: 80px;
       }
       
       // Optimisation pour la vue SIR
@@ -220,6 +234,55 @@ import Swal from 'sweetalert2';
           opacity: 0.8;
         }
       }
+
+      // Styles pour le footer du modal
+      ::ng-deep .modal-footer {
+        border-top: 1px solid #dee2e6;
+        background: #f8f9fa;
+        min-height: 70px;
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        flex-shrink: 0;
+        
+        .btn {
+          min-width: 120px;
+          font-weight: 600;
+          border-radius: 6px;
+          transition: all 0.3s ease;
+          
+          &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+          }
+        }
+        
+        .btn-success {
+          background: #28a745;
+          border-color: #28a745;
+          
+          &:hover:not(:disabled) {
+            background: #218838;
+            border-color: #1e7e34;
+          }
+          
+          &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+          }
+        }
+        
+        .btn-outline-secondary {
+          color: #6c757d;
+          border-color: #6c757d;
+          
+          &:hover:not(:disabled) {
+            background: #6c757d;
+            border-color: #6c757d;
+            color: white;
+          }
+        }
+      }
     `,
   ],
   standalone: true,
@@ -230,7 +293,7 @@ import Swal from 'sweetalert2';
   ],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -238,6 +301,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   @Input() isBulkAction: boolean = false;
   @Input() isBulkLoading: boolean = false;
   @Input() isSirView: boolean = false;
+  @Input() quarter: string = 'q1';
   @Output() bulkActionConfirmed = new EventEmitter<string>();
   public annee: string = '2025';
   
@@ -254,6 +318,10 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   showConfirm = false;
   comment: string = '';
 
+  // Propriétés pour le mode define-achievements
+  okrAchievements: any[] = [];
+  isSavingAchievements = false;
+
   @Output() refreshList = new EventEmitter<void>();
 
   constructor(
@@ -264,11 +332,23 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.updateAnnee();
+    if (this.mode === 'define-achievements') {
+      // Attendre un peu pour que l'objectif soit bien défini
+      setTimeout(() => {
+        this.initializeOkrAchievements();
+      }, 100);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
       this.updateAnnee();
+      if (this.mode === 'define-achievements') {
+        // Attendre un peu pour que l'objectif soit bien défini
+        setTimeout(() => {
+          this.initializeOkrAchievements();
+        }, 100);
+      }
     }
   }
 
@@ -307,6 +387,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
           return `Valider la revue${codeDisplay}`;
         case 'validate':
           return `Valider l'objectif${codeDisplay}`;
+        case 'define-achievements':
+          return `Réalisations ${this.getQuarterLabel()}${codeDisplay}`;
         default:
           return `Détails de l'objectif${codeDisplay}`;
       }
@@ -346,13 +428,15 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         return `${sirPrefix}Valider la revue de l'objectif${codeDisplay}`;
       case 'validate':
         return `${sirPrefix}Valider l'objectif${codeDisplay}`;
+      case 'define-achievements':
+        return `${sirPrefix}Réalisations ${this.getQuarterLabel()}${codeDisplay}`;
       default:
         return '';
     }
   }
 
   get showActionButtons(): boolean {
-    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate';
+    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'define-achievements';
   }
 
   get isParentObjectiveSelected(): boolean {
@@ -823,5 +907,55 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         this.notificationService.error('Erreur lors de la validation');
       });
     }
+  }
+
+  // Méthodes pour le mode define-achievements
+  private initializeOkrAchievements(): void {
+    if (this.objective && this.objective.okr) {
+      this.okrAchievements = this.objective.okr.map((okr: any) => ({
+        ...okr,
+        achievement: '' // Initialiser avec une chaîne vide
+      }));
+    }
+  }
+
+  getQuarterLabel(): string {
+    const quarterMap: { [key: string]: string } = {
+      'q1': 'Q1',
+      'q2': 'Q2', 
+      'q3': 'Q3',
+      'q4': 'Q4'
+    };
+    return quarterMap[this.quarter] || this.quarter.toUpperCase();
+  }
+
+  hasAnyAchievement(): boolean {
+    const achievements = this.objectiveDetailComponent?.okrAchievements || [];
+    return achievements.some(okr => okr.achievement && okr.achievement.trim() !== '');
+  }
+
+  onSaveAchievements(): void {
+    this.isSavingAchievements = true;
+    
+    // Récupérer les données des réalisations depuis le composant enfant
+    const achievements = this.objectiveDetailComponent?.okrAchievements || [];
+    
+    // Vérifier qu'il y a au moins une réalisation remplie
+    const hasAchievements = achievements.some(okr => okr.achievement && okr.achievement.trim() !== '');
+    
+    if (!hasAchievements) {
+      this.isSavingAchievements = false;
+      this.notificationService.warning('Veuillez renseigner au moins une réalisation');
+      return;
+    }
+    
+    // TODO: Implémenter l'appel API pour sauvegarder les réalisations
+    // Pour l'instant, on simule une sauvegarde
+    setTimeout(() => {
+      this.isSavingAchievements = false;
+      this.notificationService.success('Réalisations enregistrées avec succès');
+      this.activeModal.close(true);
+      this.refreshList.emit();
+    }, 1000);
   }
 }

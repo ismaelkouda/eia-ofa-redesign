@@ -44,8 +44,7 @@ export const MENUAGENT: Menu[] = [
       { path: '/monitoring-achievements/q1', title: 'Réalisations Q1', type: 'link' },
       { path: '/monitoring-achievements/q2', title: 'Réalisations Q2', type: 'link' },
       { path: '/monitoring-achievements/q3', title: 'Réalisations Q3', type: 'link' },
-      { path: '/monitoring-achievements/q4', title: 'Réalisations Q4', type: 'link' },
-      { path: '/monitoring-achievements/annual', title: 'Synthèse annuelle', type: 'link' }
+      { path: '/monitoring-achievements/q4', title: 'Réalisations Q4', type: 'link' }
     ]
   },
   {

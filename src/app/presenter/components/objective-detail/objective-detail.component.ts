@@ -22,11 +22,12 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
   @Input() isSirView: boolean = false;
+  @Input() quarter: string = 'q1';
 
   krCount = 0;
   maxKrs = 5;
@@ -43,6 +44,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   comment: string = '';
   isEvaluated: boolean = true; // Par défaut, l'objectif est évalué
 
+  // Propriétés pour le mode define-achievements
+  okrAchievements: any[] = [];
+  okrAccordionState: { [key: number]: boolean } = {};
+
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
   @ViewChild(ObjectiveDefinitionComponent) objectiveDefinitionComponent!: ObjectiveDefinitionComponent;
@@ -56,6 +61,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     if (this.mode === 'create' || this.mode === 'fix') {
       this.loadParentObjectives();
     }
+    if (this.mode === 'define-achievements') {
+      // Attendre un peu pour que l'objectif soit bien défini
+      setTimeout(() => {
+        this.initializeOkrAchievements();
+      }, 100);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -67,10 +78,27 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       if (changes['mode'].currentValue === 'create' || changes['mode'].currentValue === 'fix') {
         this.loadParentObjectives();
       }
+      if (changes['mode'].currentValue === 'define-achievements') {
+        // Attendre un peu pour que l'objectif soit bien défini
+        setTimeout(() => {
+          this.initializeOkrAchievements();
+        }, 100);
+      }
     }
   }
 
   private setInitialAccordionState(): void {
+    // Pour le mode define-achievements, ouvrir seulement l'accordéon des réalisations
+    if (this.mode === 'define-achievements') {
+      this.accordionState = {
+        accordion1: false, // Fermer la définition de l'objectif
+        accordion2: false,
+        accordion3: true, // Ouvrir l'accordéon des réalisations
+        accordion4: false,
+      };
+      return;
+    }
+    
     // Pour la vue SIR, ne montrer que l'accordéon 1 (Définition SMART)
     if (this.isSirView) {
       this.accordionState = {
@@ -523,5 +551,34 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     
     console.log('Comments to display for mode', this.mode, ':', comments);
     return comments;
+  }
+
+  // Méthodes pour le mode define-achievements
+  private initializeOkrAchievements(): void {
+    if (this.objective && this.objective.okr) {
+      this.okrAchievements = this.objective.okr.map((okr: any) => ({
+        ...okr,
+        achievement: '' // Initialiser avec une chaîne vide
+      }));
+      // Initialiser l'état de l'accordion (tous fermés par défaut)
+      this.okrAccordionState = {};
+      this.okrAchievements.forEach((_, index) => {
+        this.okrAccordionState[index] = false;
+      });
+    }
+  }
+
+  toggleOkrAccordion(index: number): void {
+    this.okrAccordionState[index] = !this.okrAccordionState[index];
+  }
+
+  getQuarterLabel(): string {
+    const quarterMap: { [key: string]: string } = {
+      'q1': 'Q1',
+      'q2': 'Q2', 
+      'q3': 'Q3',
+      'q4': 'Q4'
+    };
+    return quarterMap[this.quarter] || this.quarter.toUpperCase();
   }
 }

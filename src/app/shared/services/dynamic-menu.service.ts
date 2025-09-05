@@ -258,7 +258,7 @@ export class DynamicMenuService {
       '/monitoring-achievements/q2': 'suivi-des-realisations',
       '/monitoring-achievements/q3': 'suivi-des-realisations',
       '/monitoring-achievements/q4': 'suivi-des-realisations',
-      '/monitoring-achievements/annual': 'suivi-des-realisations'
+      '/monitoring-achievements/annual': 'suivi-des-realisations',
     };
 
     // Chercher une correspondance exacte ou partielle

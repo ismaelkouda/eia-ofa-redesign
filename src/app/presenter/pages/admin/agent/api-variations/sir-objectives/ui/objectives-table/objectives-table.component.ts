@@ -1,4 +1,5 @@
 import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges } from '@angular/core';
+import { Router } from '@angular/router';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
@@ -23,6 +24,7 @@ import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporti
 import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/reporting/reporting.repository.impl';
 import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
 import { ComponentCacheService } from '@shared/services/component-cache.service';
+// import { DefineAchievementsModalComponent } from '../../../../monitoring-achievements/ui/define-achievements-modal.component';
 
 export interface Objectif {
   id: number;
@@ -105,6 +107,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   private lastLoadedCategory: any = null;
 
   constructor(
+    private router: Router,
     private exportService: ExportService,
     private modalService: NgbModal,
     private apiVariations: ApiVariationsUseCases,
@@ -862,5 +865,59 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   openConfirmValidateReviewBulk() {
     this.onValidateReviewObjectives();
+  }
+
+  onDefineAchievements(objective: any) {
+    console.log('Définir les réalisations pour l\'objectif:', objective);
+    // Déterminer le trimestre actuel basé sur l'URL
+    const currentPath = window.location.pathname;
+    let quarter = 'q1'; // Par défaut
+    
+    if (currentPath.includes('/monitoring-achievements/q1')) {
+      quarter = 'q1';
+    } else if (currentPath.includes('/monitoring-achievements/q2')) {
+      quarter = 'q2';
+    } else if (currentPath.includes('/monitoring-achievements/q3')) {
+      quarter = 'q3';
+    } else if (currentPath.includes('/monitoring-achievements/q4')) {
+      quarter = 'q4';
+    }
+    
+    // Charger les détails complets de l'objectif via l'API
+    this.loadingObjectiveCode = objective.objectiveCode;
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response: any) => {
+        this.loadingObjectiveCode = null;
+        if (response && response.data) {
+          // Ouvrir le modal de définition des réalisations
+          const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+            size: 'xl',
+            backdrop: 'static',
+            keyboard: false
+          });
+          
+          modalRef.componentInstance.mode = 'define-achievements';
+          modalRef.componentInstance.objective = response.data; // Utiliser response.data
+          modalRef.componentInstance.employee = this.employee;
+          modalRef.componentInstance.quarter = quarter;
+          
+          // Gérer le résultat du modal
+          modalRef.result.then((result: any) => {
+            if (result) {
+              this.loadObjectivesByTab();
+            }
+          }).catch(() => {
+            // Modal fermé sans action
+          });
+        } else {
+          this.notificationService.error('Erreur lors du chargement de l\'objectif');
+        }
+      },
+      error: (error: any) => {
+        this.loadingObjectiveCode = null;
+        this.notificationService.error('Erreur lors du chargement de l\'objectif');
+        console.error('Error loading objective:', error);
+      }
+    });
   }
 }

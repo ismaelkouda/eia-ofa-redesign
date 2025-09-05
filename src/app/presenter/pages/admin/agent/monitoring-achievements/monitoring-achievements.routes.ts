@@ -82,5 +82,5 @@ export const MONITORING_ACHIEVEMENTS_ROUTES: Routes = [
       breadcrumb: 'Synthèse annuelle',
       quarter: 'ANNUAL'
     }
-  }
+  },
 ];

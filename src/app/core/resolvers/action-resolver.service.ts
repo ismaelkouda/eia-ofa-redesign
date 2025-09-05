@@ -962,7 +962,39 @@ export class ActionResolverService {
     const isLoading = context?.loadingObjectiveCode === row.objectiveCode;
     const isLoadingJournal = context?.loadingJournalCode === row.objectiveCode;
 
-    // Action de visualisation toujours disponible
+    // Vérifier si on est dans le module Suivi des réalisations
+    const isMonitoringAchievements = window.location.pathname.includes('/monitoring-achievements');
+    
+    if (isMonitoringAchievements) {
+      // Vérifier l'onglet actuel dans le module Suivi des réalisations
+      const currentTab = context?.tab || 'api';
+      
+      if (currentTab === 'structure') {
+        // Pour l'onglet "Objectifs entité", afficher seulement l'action "Visualiser"
+        actions.push({
+          label: '',
+          icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+          tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+          styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+          disabled: isLoading,
+          callback: () => context?.onViewObjective?.(row),
+        });
+        return actions;
+      } else {
+        // Pour les autres onglets (Mon API), afficher l'action "Définir les réalisations"
+        actions.push({
+          label: '',
+          icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-chart-line',
+          tooltipLabel: isLoading ? 'Chargement...' : 'Définir les réalisations',
+          styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+          disabled: isLoading,
+          callback: () => context?.onDefineAchievements?.(row),
+        });
+        return actions;
+      }
+    }
+
+    // Action de visualisation toujours disponible (pour les autres modules)
     actions.push({
       label: '',
       icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',

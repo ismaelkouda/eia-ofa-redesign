@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
@@ -10,7 +10,7 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
 @Component({
   selector: 'app-monitoring-achievements',
   standalone: true,
-  imports: [ObjectivesTableComponent, UserInfoCardComponent],
+  imports: [ObjectivesTableComponent, UserInfoCardComponent, RouterModule],
   providers: [
     ReportingUseCases,
     ...REPORTING_PROVIDERS
