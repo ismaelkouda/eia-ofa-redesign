@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.1](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.153...test.0.1.1) (2025-09-08)
+
+
+### Features
+
+* adapt dashboard task section subtitle based on module ([1e044e7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1e044e76ec78cd8cd38b7adcc16161169cd10bb3))
+* Improve Monitoring Achievements module ([1aef76b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1aef76bee8fb797e6e984ac1d38d298e950d4d27))
+* Redesign Monitoring Achievements overview with statistics cards and quick navigation ([860e0b6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/860e0b698159c5e362d9f98e6f388c4fbe78807f))
+* refactor auto-evaluation to monitoring-achievements module and improve dashboard responsive ([110d573](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/110d57317eaf8d4d0190ed3289a16c82f9a8d224))
+
+
+### Bug Fixes
+
+* adapt databook component to new API structure and fix compilation errors ([4a97213](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4a97213d45bbbef1b5c09ef59cf0ce9c105b4c00))
+* Correct evaluationType for simulation mode in EIA component ([2ee49b0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2ee49b0bf69c6d6e45868e6fb0b43ab9061c6b00))
+* Correct modal result handling for objective table refresh ([18d3cc3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/18d3cc372257fdbfe26556ecff8cec6350f89826))
+* Fix unstable navigation for "Suivi des réalisations" module ([9f4c98b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9f4c98b477dfe59c60ba9c0aed053219dbafd8e4))
+* Remove duplicate success notifications in objective table ([6e31337](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6e3133746705d74b648ced077730548593ff8394))
+* resolve table refresh and deadline format issues ([761b1f3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/761b1f350f1ebab64707508e431937e28da82f66))
+
 ## [0.1.0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/v0.0.39...v0.1.0) (2025-09-08)
 
 
