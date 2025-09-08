@@ -193,6 +193,8 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   get isEmployeeN1Route(): boolean {
     return this.router.url.includes('api-variations/employee/n1') || 
            this.router.url.includes('halfway-campaign/eia/employee/n1') || 
+           this.router.url.includes('halfway-campaign/api/employee/n1') || 
+           this.router.url.includes('final-campaign/api/employee/n1') || 
            this.router.url.includes('final-campaign/eia/employee/n1');
   }
 

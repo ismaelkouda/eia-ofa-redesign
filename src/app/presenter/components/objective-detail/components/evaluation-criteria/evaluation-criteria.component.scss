@@ -268,6 +268,282 @@ input.form-control {
   }
 }
 
+/* 3 columns: Point | Appréciation | Niveau (mode normal) */
+.eval-table {
+  display: grid;
+  grid-template-columns: 80px 1.6fr 1.3fr;
+  align-items: stretch;
+}
+
+/* 6 columns: Point | Appréciation | Niveau | Eval | Comment | Justif (mode évaluation) */
+.eval-table.eval-mode {
+  grid-template-columns: 80px 1.6fr 1.3fr 120px 1.2fr 100px;
+}
+
+.eval-header {
+  border: 1px solid #158031; 
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  
+  .cell { 
+    background: #1a8a39; 
+    color: #fff; 
+    font-weight: 800; 
+    padding: .55rem .6rem; 
+    border-right: 1px solid #158031; 
+  }
+  .cell:first-child { 
+    border-top-left-radius: 8px; 
+  }
+  .cell:last-child { 
+    border-right: none; 
+    border-top-right-radius: 8px; 
+  }
+}
+
+.eval-body {
+  border: 1px solid #cfe6cf; 
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  grid-auto-rows: minmax(56px, auto); /* each criterion row height */
+
+  .cell {
+    border-right: 1px solid #e1efe1; 
+    border-bottom: 1px solid #e1efe1;
+    padding: .5rem .6rem; 
+    background: #fff;
+  }
+  
+  /* Dernière ligne - bords arrondis en bas */
+  .cell:last-child {
+    border-bottom-left-radius: 8px;
+  }
+  
+  /* Mode normal: last column and bottom border */
+  .cell:nth-child(3n) { 
+    border-right: none; 
+  }
+  
+  /* Mode évaluation: last column and bottom border */
+  &.eval-mode .cell:nth-child(6n) { 
+    border-right: none; 
+  }
+  
+  /* Dernière cellule en mode évaluation - bord arrondi en bas à droite */
+  &.eval-mode .cell:last-child {
+    border-bottom-right-radius: 8px;
+  }
+
+  .cell-center { 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+  }
+
+  .comment-span, .justif-span {
+    /* place them in columns 5 and 6 */
+    grid-column: 5; /* will be overridden by .justif-span below */
+    align-self: stretch; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: stretch;
+  }
+  .justif-span { 
+    grid-column: 6; 
+  }
+
+  .comment-input { 
+    height: 100%; 
+    min-height: 120px; 
+    resize: none;
+    border: 2px solid #e9ecef; /* Bordure grise claire */
+    border-radius: 8px; /* Coins arrondis */
+    background: #f8f9fa; /* Fond gris très clair */
+    padding: 12px 16px; /* Padding interne */
+    font-size: 0.9rem;
+    line-height: 1.5;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    
+    &::placeholder { 
+      color: #6c757d; /* Gris moyen pour le placeholder */
+      font-style: italic; 
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    
+    &:focus { 
+      border-color: #28a745; /* Vert de l'app au focus */
+      background: #fff; /* Fond blanc au focus */
+      outline: none;
+      box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.15); /* Ombre verte subtile */
+    }
+    
+    &:hover {
+      border-color: #28a745; /* Vert au hover */
+      background: #fff; /* Fond blanc au hover */
+    }
+  }
+
+  .justif { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: .35rem; 
+    width: 100%; 
+  }
+  .justif-btn{
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    width: 48px; 
+    height: 48px;
+    border: 2px dashed #28a745; /* Vert de l'app */
+    border-radius: 8px; 
+    background: #f8fff8; /* Fond vert très clair */
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      border-color: #fd7e14; /* Orange de l'app au hover */
+      background: #fff8f0; /* Fond orange très clair */
+    }
+    
+    i { 
+      font-size: 1.5rem; 
+      color: #28a745; /* Vert de l'app */
+      transition: color 0.2s ease;
+    }
+    i.has-file { 
+      color: #fd7e14; /* Orange de l'app quand fichier présent */
+    }
+    
+    &:hover i {
+      color: #fd7e14; /* Orange de l'app au hover */
+    }
+  }
+  .file-name{
+    max-width: 90px; 
+    font-size: .75rem; 
+    color: #28a745; /* Vert de l'app */
+    text-align: center; 
+    word-break: break-word;
+    background: #f8fff8; /* Fond vert très clair */
+    border: 1px solid #28a745; /* Bordure verte */
+    font-weight: 500; 
+    border-radius: 4px; 
+    padding: 2px 4px;
+  }
+}
+
+/* Badges etc. */
+.note-badge{ 
+  min-width: 36px; 
+  text-align: center; 
+  border-radius: 4px; 
+  padding: 4px 6px; 
+  font-weight: 800; 
+  color: #fff;
+  
+  &.note-green{ 
+    background: #28a745; 
+  } 
+  &.note-orange{ 
+    background: #ffc107; 
+    color: #212529; 
+  }
+  &.note-red{ 
+    background: #dc3545; 
+  } 
+  &.note-blue{ 
+    background: #0d6efd; 
+  }
+}
+
+.appreciation-name{ 
+  font-weight: 700; 
+  font-size: .92rem; 
+  color: #143b14; 
+}
+.appreciation-description{ 
+  font-size: .82rem; 
+  color: #4f6b4f; 
+  font-style: italic; 
+}
+.level-input{ 
+  font-weight: 600; 
+  border: 1px solid #d7e6d7; 
+  background: #f7fbf7;
+  
+  &:focus{ 
+    background: #fff; 
+    border-color: #8dc98d; 
+    box-shadow: 0 0 0 .15rem rgba(26,138,57,.15); 
+  }
+}
+
+/* Checkbox avec sélection unique et couleurs de l'app */
+.checkbox-ctn{ 
+  position: relative; 
+  display: inline-flex; 
+  align-items: center; 
+  justify-content: center;
+  
+  input{ 
+    position: absolute; 
+    opacity: 0; 
+    inset: 0; 
+    cursor: pointer; 
+  }
+  .box{ 
+    width: 26px; 
+    height: 26px; 
+    border: 2px solid #28a745; /* Vert de l'app */
+    border-radius: 4px; 
+    background: #fff; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    transition: all 0.2s ease;
+  }
+  .tick{ 
+    width: 10px; 
+    height: 18px; 
+    border: solid #fff; 
+    border-width: 0 3px 3px 0; 
+    transform: rotate(45deg); 
+    opacity: 0; 
+    transition: opacity 0.2s ease;
+  }
+  input:checked + .box{ 
+    background: #28a745; /* Vert de l'app */
+    border-color: #28a745; 
+    
+    .tick{ 
+      opacity: 1; 
+    } 
+  }
+  
+  /* Hover effect */
+  input:hover + .box {
+    border-color: #fd7e14; /* Orange de l'app au hover */
+  }
+  
+  input:checked:hover + .box {
+    background: #fd7e14; /* Orange de l'app quand sélectionné et hover */
+    border-color: #fd7e14;
+  }
+}
+
+// Ajustements pour les colonnes d'évaluation
+.evaluation-criterion {
+  .col-md-1 {
+    .cell {
+      padding: 0.5rem 0.25rem;
+    }
+  }
+}
+
 .evaluation-criterion:last-child {
   border-bottom: none;
   margin-bottom: 0;

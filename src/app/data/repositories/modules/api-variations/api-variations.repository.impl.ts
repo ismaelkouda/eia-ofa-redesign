@@ -194,6 +194,20 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
+  bulkCompleteObjectives(apiEvalNumber: string, payload: FormData): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/complete/${apiEvalNumber}`,
+      payload
+    );
+  }
+
+  completeObjective(objectiveId: string, payload: FormData): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/complete/${objectiveId}`,
+      payload
+    );
+  }
+
   acceptObjective(code: string, payload: any): Observable<any> {
     return this.http.post<any>(
       `${this.baseUrl}${ApiVariationsEndpoints.ACCEPT_OBJECTIVE.replace('{code}', code)}`,
@@ -493,5 +507,34 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     });
     
     return this.http.post<SaveAchievementsResponse>(url, formData);
+  }
+
+  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
+    const url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/evaluate/${objectiveCode}`;
+    
+    // Convertir le payload en FormData pour gérer l'upload de fichier
+    const formData = new FormData();
+    
+    // Ajouter tous les champs du payload au FormData
+    Object.keys(payload).forEach(key => {
+      if (payload[key] !== null && payload[key] !== undefined) {
+        formData.append(key, payload[key]);
+      }
+    });
+    
+    return this.http.post<any>(url, formData);
+  }
+
+  getEmployeeJournal(apiNumber: string): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_EMPLOYEE_JOURNAL.replace('{apiNumber}', apiNumber)}`;
+    return this.http.get<any>(url);
+  }
+
+  planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
+    const payload = {
+      apiEvalNumber: employeeId,
+      planForDate
+    };
+    return this.http.post(`${this.baseUrl}api-variations/plan`, payload);
   }
 }

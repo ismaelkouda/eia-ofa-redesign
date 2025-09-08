@@ -15,6 +15,7 @@ import { MeHalfwayEiaComponent } from '@presenter/pages/admin/agent/halfway-camp
 import { EmployeeHalfwayEiaComponent } from '@presenter/pages/admin/agent/halfway-campaign/eia/employee/ui/employee-halfway.component';
 import { EmployeeFinalEiaComponent } from '@presenter/pages/admin/agent/final-campaign/eia/employee/ui/employee-final.component';
 import { EmployeeHalfwayComponent } from '@presenter/pages/admin/agent/halfway-campaign/api/employee/ui/employee-halfway.component';
+import { EmployeeFinalApiComponent } from '@presenter/pages/admin/agent/final-campaign/api/employee/ui/employee-final.component';
 import { EiaHistoryComponent } from '@presenter/pages/admin/dashboard/features/eia-history/eia-history.component';
 import { ApiHistoryComponent } from '@presenter/pages/admin/dashboard/features/api-history/api-history.component';
 import { ComponentWrapperComponent } from './component-wrapper.component';
@@ -299,10 +300,10 @@ export class WindowComponent implements OnInit, OnDestroy {
     
     // API Mi-Parcours
     '/halfway-campaign/api/auto-evaluation': AutoEvaluationApiHalfwayComponent,
-    '/halfway-campaign/api/employee/me': AutoEvaluationApiHalfwayComponent,
-    '/halfway-campaign/api/employee/n1': EmployeeHalfwayComponent,
-    '/halfway-campaign/api/employee/n2': EmployeeHalfwayComponent,
-    '/halfway-campaign/api/employee/all-my-collaborators': EmployeeHalfwayComponent,
+    '/halfway-campaign/api/employee/me': EmployeeHalfwayComponent,
+    '/halfway-campaign/api/employee/n1': EmployeeListComponent,
+    '/halfway-campaign/api/employee/n2': EmployeeListComponent,
+    '/halfway-campaign/api/employee/all-my-collaborators': EmployeeListComponent,
     
     // EIA Finale
     '/final-campaign/eia/auto-evaluation': AutoEvaluationEiaFinalComponent,
@@ -314,10 +315,10 @@ export class WindowComponent implements OnInit, OnDestroy {
     
     // API Finale
     '/final-campaign/api/auto-evaluation': AutoEvaluationFinalApiComponent,
-    '/final-campaign/api/employee/me': AutoEvaluationFinalApiComponent,
-    '/final-campaign/api/employee/n1': AutoEvaluationFinalApiComponent,
-    '/final-campaign/api/employee/n2': AutoEvaluationFinalApiComponent,
-    '/final-campaign/api/employee/all-my-collaborators': AutoEvaluationFinalApiComponent,
+    '/final-campaign/api/employee/me': EmployeeFinalApiComponent,
+    '/final-campaign/api/employee/n1': EmployeeListComponent,
+    '/final-campaign/api/employee/n2': EmployeeListComponent,
+    '/final-campaign/api/employee/all-my-collaborators': EmployeeListComponent,
     
     // Historiques
     '/databook/my-information': MyInformationComponent,

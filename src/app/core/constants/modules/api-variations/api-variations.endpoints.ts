@@ -69,5 +69,8 @@ export const ApiVariationsEndpoints = {
   GET_TRAINING_DEMAND_DETAILS: 'evaluations/v1.0/trainings/demands/details',
   
   // Achievements Endpoints
-  SAVE_ACHIEVEMENTS: 'goal-setting/v1.0/objectives/{code}/save-achievements'
+  SAVE_ACHIEVEMENTS: 'goal-setting/v1.0/objectives/{code}/save-achievements',
+  
+  // Employee Journal Endpoints
+  GET_EMPLOYEE_JOURNAL: 'goal-setting/v1.0/employee-journal/{apiNumber}'
 };

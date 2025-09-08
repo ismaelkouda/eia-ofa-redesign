@@ -1,0 +1,43 @@
+import { Injectable, Inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { FinalCampaignRepository } from '@domain/modules/final-campaign/repositories/final-campaign.repository';
+import { EmployeeListUseCases } from '@core/interfaces/employee-list-use-cases.interface';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FinalCampaignUseCases implements EmployeeListUseCases {
+  constructor(
+    @Inject(FINAL_CAMPAIGN_REPOSITORY)
+    private finalCampaignRepository: FinalCampaignRepository
+  ) {}
+
+  // Employee list endpoints
+  getAllCollaborators(): Observable<any> {
+    return this.finalCampaignRepository.getAllCollaborators();
+  }
+
+  getMyN1(): Observable<any> {
+    return this.finalCampaignRepository.getMyN1();
+  }
+
+  getMyN2(): Observable<any> {
+    return this.finalCampaignRepository.getMyN2();
+  }
+
+  // Objective evaluation endpoint
+  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
+    return this.finalCampaignRepository.evaluateObjective(objectiveCode, payload);
+  }
+
+  // Employee journal endpoint
+  getEmployeeJournal(apiNumber: string): Observable<any> {
+    return this.finalCampaignRepository.getEmployeeJournal(apiNumber);
+  }
+
+  // Planification endpoint
+  planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
+    return this.finalCampaignRepository.planifyEmployee(employeeId, planForDate);
+  }
+}

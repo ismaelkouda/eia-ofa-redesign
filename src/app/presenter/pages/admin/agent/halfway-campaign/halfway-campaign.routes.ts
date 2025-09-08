@@ -3,7 +3,18 @@ import { Routes } from '@angular/router';
 export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
   // API Module Routes
   {
-    path: 'api/employee/:type',
+    path: 'api/auto-evaluation',
+    loadComponent: () =>
+      import('./api/auto-evaluation/ui/auto-evaluation.component').then(
+        (m) => m.AutoEvaluationComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Auto-Evaluation API Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'api/employee/me',
     loadComponent: () =>
       import('./api/employee/ui/employee-halfway.component').then(
         (m) => m.EmployeeHalfwayComponent
@@ -14,7 +25,25 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
     }
   },
   {
+    path: 'api/employee',
+    loadChildren: () =>
+      import('./api/employee/employee-halfway-routing.module').then(
+        (m) => m.EmployeeHalfwayRoutingModule
+      ),
+  },
+  {
     path: 'api/employee/:type/details/:id',
+    loadComponent: () =>
+      import('./api/employee/ui/employee-halfway-details/employee-halfway-details.component').then(
+        (m) => m.EmployeeHalfwayDetailsComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Détails API Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'api/employee/:type/details/:id/:mode',
     loadComponent: () =>
       import('./api/employee/ui/employee-halfway-details/employee-halfway-details.component').then(
         (m) => m.EmployeeHalfwayDetailsComponent

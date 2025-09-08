@@ -22,7 +22,7 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -95,6 +95,28 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         accordion2: false,
         accordion3: true, // Ouvrir l'accordéon des réalisations
         accordion4: false,
+      };
+      return;
+    }
+
+    // Pour le mode evaluate, ouvrir seulement l'accordéon des critères d'évaluation
+    if (this.mode === 'evaluate') {
+      this.accordionState = {
+        accordion1: false, // Fermer la définition de l'objectif
+        accordion2: false, // Fermer les OKR
+        accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
+        accordion4: false, // Fermer les commentaires
+      };
+      return;
+    }
+
+    // Pour le mode simulate, ouvrir seulement l'accordéon des critères d'évaluation
+    if (this.mode === 'simulate') {
+      this.accordionState = {
+        accordion1: false, // Fermer la définition de l'objectif
+        accordion2: false, // Fermer les OKR
+        accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
+        accordion4: false, // Fermer l'accordéon des commentaires
       };
       return;
     }
@@ -327,7 +349,34 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'approve':
       case 'validateReview':
       case 'validate':
+      case 'evaluate':
         return 'view';
+      default:
+        return 'view';
+    }
+  }
+
+  // Méthode spécifique pour le composant evaluation-criteria
+  getEvaluationCriteriaMode(): 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' {
+    switch (this.mode) {
+      case 'view':
+        return 'view';
+      case 'create':
+        return 'create';
+      case 'edit':
+        return 'create';
+      case 'fix':
+        return 'create';
+      case 'comment':
+      case 'accept':
+      case 'approve':
+      case 'validateReview':
+      case 'validate':
+        return 'view';
+      case 'evaluate':
+        return 'evaluate';
+      case 'simulate':
+        return 'simulate';
       default:
         return 'view';
     }
@@ -580,5 +629,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       'q4': 'Q4'
     };
     return quarterMap[this.quarter] || this.quarter.toUpperCase();
+  }
+
+  getEvaluationData(): any {
+    // Cette méthode sera appelée par le composant evaluation-criteria
+    // Elle retourne les données d'évaluation collectées
+    return this.evaluationCriteriaComponent?.getEvaluationData?.() || null;
   }
 }

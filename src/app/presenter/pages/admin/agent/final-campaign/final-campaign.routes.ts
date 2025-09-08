@@ -3,7 +3,18 @@ import { Routes } from '@angular/router';
 export const FINAL_CAMPAIGN_ROUTES: Routes = [
   // API Module Routes
   {
-    path: 'api/employee/:type',
+    path: 'api/auto-evaluation',
+    loadComponent: () =>
+      import('./api/auto-evaluation/ui/auto-evaluation.component').then(
+        (m) => m.AutoEvaluationFinalApiComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Auto-Evaluation API Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'api/employee/me',
     loadComponent: () =>
       import('./api/employee/ui/employee-final.component').then(
         (m) => m.EmployeeFinalApiComponent
@@ -14,7 +25,25 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
     }
   },
   {
+    path: 'api/employee',
+    loadChildren: () =>
+      import('./api/employee/employee-final-routing.module').then(
+        (m) => m.EmployeeFinalRoutingModule
+      ),
+  },
+  {
     path: 'api/employee/:type/details/:id',
+    loadComponent: () =>
+      import('./api/employee/ui/employee-final-details/employee-final-details.component').then(
+        (m) => m.EmployeeFinalDetailsApiComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Détails API Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'api/employee/:type/details/:id/:mode',
     loadComponent: () =>
       import('./api/employee/ui/employee-final-details/employee-final-details.component').then(
         (m) => m.EmployeeFinalDetailsApiComponent

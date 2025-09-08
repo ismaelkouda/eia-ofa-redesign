@@ -13,63 +13,82 @@
 </div>
 
 <ng-container *ngIf="!isLoading">
-  <!-- En-tête des colonnes -->
-  <div class="evaluation-header">
-    <div class="row align-items-center no-gutters">
-      <div class="col-md-1">
-        <div class="cell header-title">
-          Point
-        </div>
-      </div>
-      <div class="col-md-5">
-        <div class="cell header-title">
-          Description de l'appréciation
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="cell header-title">
-          Description du niveau de réalisation
-        </div>
-      </div>
-    </div>
+  <!-- HEADER -->
+  <div class="eval-table eval-header" [class.eval-mode]="isEvaluateMode">
+    <div class="cell">Point</div>
+    <div class="cell">Description de l'appréciation</div>
+    <div class="cell">Description du niveau de réalisation</div>
+    @if (isEvaluateMode) {
+      <div class="cell">Evaluation</div>
+      <div class="cell">Commentaires</div>
+      <div class="cell">Justif.</div>
+    }
   </div>
 
-  @for (crit of displayedCriteria; track crit.id) {
-    <div class="evaluation-criterion">
-      <div class="row align-items-center no-gutters">
-        
-        <div class="col-md-1 text-center">
-          <div class="cell">
-            <span class="badge note-badge" [ngClass]="getNoteColor(crit.value)">
-              {{ crit.value }}
-            </span>
-          </div>
-        </div>
-  
-        <div class="col-md-5">
-          <div class="cell">
-            <div class="appreciation-content">
-              <div class="appreciation-name">{{ crit.name }}</div>
-              <div class="appreciation-description">{{ crit.description }}</div>
-            </div>
-          </div>
-        </div>
-  
-        <div class="col-md-6">
-          <div class="cell">
-            <input
-              type="text"
-              class="form-control level-input"
-              [(ngModel)]="crit.level"
-              (ngModelChange)="onLevelChange(crit)"
-              [disabled]="isViewMode"
-              placeholder="Ex: Décrivez ici le niveau de réalisation pour la note {{ crit.value }}..."
-            />
-          </div>
-        </div>
-  
+  <!-- BODY GRID -->
+  <div class="eval-table eval-body" [class.eval-mode]="isEvaluateMode">
+    <!-- LEFT SIDE: rows for each criterion -->
+    @for (crit of displayedCriteria; track crit.id) {
+      <!-- Point -->
+      <div class="cell cell-center">
+        <span class="note-badge" [ngClass]="getNoteColor(crit.value)">{{ crit.value }}</span>
       </div>
-    </div>
-  }
-  
+
+      <!-- Appréciation -->
+      <div class="cell">
+        <div class="appreciation-name">{{ crit.name }}</div>
+        <div class="appreciation-description">{{ crit.description }}</div>
+      </div>
+
+      <!-- Niveau de réalisation -->
+      <div class="cell">
+        <input type="text"
+               class="form-control level-input"
+               [(ngModel)]="crit.level"
+               (ngModelChange)="onLevelChange(crit)"
+               [disabled]="isViewMode"
+               placeholder="Ex : Décrivez ici le niveau de réalisation pour la note {{ crit.value }}…"/>
+      </div>
+
+      @if (isEvaluateMode) {
+        <!-- Evaluation -->
+        <div class="cell cell-center">
+          <label class="checkbox-ctn">
+            <input type="checkbox"
+                   [checked]="selectedEvaluation === crit.id"
+                   (change)="onEvaluationChange(crit.id, $event)"/>
+            <span class="box"><i class="tick"></i></span>
+          </label>
+        </div>
+      }
+    }
+
+    @if (isEvaluateMode) {
+      <!-- RIGHT SIDE: ONE comment cell spanning ALL rows -->
+      <div class="cell comment-span"
+           [style.gridRow]="'1 / span ' + displayedCriteria.length">
+        <textarea rows="8"
+                  class="comment-input w-100"
+                  [value]="globalComment || ''"
+                  (input)="onGlobalCommentChange($event)"
+                  placeholder="…  Saisir ici le commentaire  …"></textarea>
+      </div>
+
+      <!-- RIGHT SIDE: ONE justification cell spanning ALL rows -->
+      <div class="cell justif-span cell-center"
+           [style.gridRow]="'1 / span ' + displayedCriteria.length">
+        <div class="justif">
+          <input type="file"
+                 class="d-none"
+                 id="global-justif"
+                 (change)="onGlobalJustificationChange($event)"
+                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
+          <label for="global-justif" class="justif-btn">
+            <i class="pi pi-file" [class.has-file]="globalJustifName"></i>
+          </label>
+          @if (globalJustifName) { <div class="file-name">{{ globalJustifName }}</div> }
+        </div>
+      </div>
+    }
+  </div>
 </ng-container>

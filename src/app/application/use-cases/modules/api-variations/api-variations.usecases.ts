@@ -4,9 +4,10 @@ import { ApiVariationsRepository } from '@domain/modules/api-variations/reposito
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariation } from '@domain/modules/api-variations/models/api-variations.model';
 import { SaveAchievementsRequest, SaveAchievementsResponse } from '@core/interfaces/achievements.interface';
+import { EmployeeListUseCases } from '@core/interfaces/employee-list-use-cases.interface';
 
 @Injectable()
-export class ApiVariationsUseCases {
+export class ApiVariationsUseCases implements EmployeeListUseCases {
   constructor(
     @Inject(API_VARIATIONS_REPOSITORY)
     private readonly apiVariationRepo: ApiVariationsRepository,
@@ -28,8 +29,20 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.getAllN2(page, filters);
   }
 
-  getAllCollaborators(page: number, filters?: any): Observable<any> {
-    return this.apiVariationRepo.getAllCollaborators(page, filters);
+  getAllCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getAllCollaborators(page || 1, filters);
+  }
+
+  getMyN1(): Observable<any> {
+    return this.apiVariationRepo.getAllN1(1);
+  }
+
+  getMyN2(): Observable<any> {
+    return this.apiVariationRepo.getAllN2(1);
+  }
+
+  getEmployeeJournal(apiNumber: string): Observable<any> {
+    return this.apiVariationRepo.getEmployeeJournal(apiNumber);
   }
 
   planApi(page: number): Observable<any> {
@@ -112,6 +125,14 @@ export class ApiVariationsUseCases {
     return this.apiVariationRepo.bulkApproveObjectives(payload);
   }
 
+  bulkCompleteObjectives(apiEvalNumber: string, payload: FormData): Observable<any> {
+    return this.apiVariationRepo.bulkCompleteObjectives(apiEvalNumber, payload);
+  }
+
+  completeObjective(objectiveId: string, payload: FormData): Observable<any> {
+    return this.apiVariationRepo.completeObjective(objectiveId, payload);
+  }
+
   acceptObjective(code: string, payload: any): Observable<any> {
     return this.apiVariationRepo.acceptObjective(code, payload);
   }
@@ -130,6 +151,10 @@ export class ApiVariationsUseCases {
 
   getMyApiStatus(): Observable<any> {
     return this.apiVariationRepo.getMyApiStatus();
+  }
+
+  planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
+    return this.apiVariationRepo.planifyEmployee(employeeId, planForDate);
   }
 
   // EIA Methods
@@ -256,5 +281,9 @@ export class ApiVariationsUseCases {
 
   saveAchievements(request: SaveAchievementsRequest): Observable<SaveAchievementsResponse> {
     return this.apiVariationRepo.saveAchievements(request);
+  }
+
+  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.evaluateObjective(objectiveCode, payload);
   }
 }

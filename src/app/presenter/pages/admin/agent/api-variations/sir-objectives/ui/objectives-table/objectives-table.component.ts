@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { SearchComponent } from '@components/table/search/search.component';
@@ -64,6 +64,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   @Input() selectedCategory: any;
   @Input() hidePlannedLegend: boolean = false;
   @Input() currentStatus: string = '';
+  @Input() isSimulationMode: boolean = false;
+  @Output() objectivesUpdated = new EventEmitter<any[]>();
   context: any;
   objectives: any[] = [];
   pdfObjectives: any[] = [];
@@ -126,6 +128,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     this.columns = this.initColumns();
     this.initGlobalFilterFields();
     this.actionButtons = this.initActionButtons();
+    this.initContext();
     this.loadCategories();
   }
 
@@ -138,6 +141,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.cacheService.clearCacheByType(`objectives-${this.tab}`);
       this.loadObjectivesByTab();
       this.updateTitle();
+      this.initContext(); // Mettre à jour le contexte avec le nouveau tab
     }
   
     if (changes['selectedCategory'] && !changes['selectedCategory'].firstChange) {
@@ -156,6 +160,26 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       sir: 'Liste des objectifs SIR 2025',
     };
     this.title = titles[this.tab] || 'Liste de mes objectifs';
+  }
+
+  private initContext(): void {
+    this.context = {
+      tab: this.tab,
+      loadingObjectiveCode: this.loadingObjectiveCode,
+      loadingJournalCode: this.loadingJournalCode,
+      onViewObjective: (row: any) => this.onViewObjective(row),
+      onViewJournal: (row: any) => this.onViewJournal(row),
+      onEditObjective: (row: any) => this.onEditObjective(row),
+      onEvaluateObjective: (row: any) => this.onEvaluateObjective(row),
+      onAcceptObjective: (row: any) => this.onAcceptObjective(row),
+      onValidateObjective: (row: any) => this.onValidateObjective(row),
+      onApproveObjective: (row: any) => this.onApproveObjective(row),
+      onValidateReviewObjective: (row: any) => this.onValidateReviewObjective(row),
+      onDefineAchievements: (row: any) => this.onDefineAchievements(row),
+      onValidateReviewObjectives: () => this.onValidateReviewObjectives(),
+      onApproveAllObjectivesWithComment: () => this.onApproveAllObjectivesWithComment(),
+      onValidateAllObjectivesWithComment: () => this.onValidateAllObjectivesWithComment(),
+    };
   }
   
   private async loadConnectedAgent(): Promise<void> {
@@ -298,7 +322,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       const objectives = stats?.data || [];
       this.objectives = objectives.map((item: any) => ({
         ...item,
-        actions: this.actionResolver.getObjectiveActions(item, this),
+        actions: this.actionResolver.getObjectiveActions(item, this, this.isSimulationMode),
       }));
       this.data.currentPage = pagination.currentPage ?? 1;
       this.data.lastPage = pagination.lastPage ?? 1;
@@ -307,6 +331,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.updateActionButtons();
       this.isLoadingObjectives = false;
       this.isDataLoading = false;
+      
+      // Émettre les objectifs vers le composant parent
+      this.objectivesUpdated.emit(this.objectives);
     };
 
     const handleApiError = (error: any) => {
@@ -315,6 +342,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.isLoadingObjectives = false;
       this.isDataLoading = false;
       this.updateActionButtons();
+      
+      // Émettre un tableau vide vers le composant parent
+      this.objectivesUpdated.emit([]);
     };
 
     if (this.tab === 'direction') {
@@ -604,6 +634,39 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     });
   }
 
+  onEvaluateObjective(objective: any): void {
+    // Appel de l'API pour récupérer les détails à jour avant d'ouvrir la modale
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: true,
+          scrollable: true,
+        });
+        modalRef.componentInstance.mode = this.isSimulationMode ? 'simulate' : 'evaluate';
+        modalRef.componentInstance.actionTitle = `${this.isSimulationMode ? 'Simulation' : 'Évaluation'} de l'objectif - ${response['data'].objectiveCode}`;
+        modalRef.componentInstance.objective = response['data'];
+        modalRef.componentInstance.category = this.selectedCategory;
+        modalRef.componentInstance.employee = this.employee;
+        
+        // Écouter l'événement de rafraîchissement
+        modalRef.componentInstance.refreshList.subscribe(() => {
+          this.loadObjectivesByTab();
+        });
+        
+        // Gérer le résultat du modal
+        modalRef.result.then((result: any) => {
+          if (result) {
+            // Rafraîchir le tableau (le message de succès est déjà affiché par le modal)
+            this.loadObjectivesByTab();
+          }
+        }).catch(() => {
+          // Modal fermé sans action
+        });
+      }
+    });
+  }
+
   onAddComment(objective: any): void {
     const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
       backdrop: 'static',
@@ -813,13 +876,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     const isApiTab = this.tab === 'api';
     const isInitialized = this.employee?.status === Status.INITIALISE;
     const isFixed = this.employee?.status === Status.FIXE;
+    const isCampaignApiDetails = path.includes('/final-campaign/api/employee/') || path.includes('/halfway-campaign/api/employee/');
     const buttons = [
       {
         label: 'Ajouter un objectif',
         icon: 'pi pi-plus',
         styleClass: 'btn btn-success text-white',
         action: 'create-objective',
-        show: isN1 && isApiTab && (isInitialized || isFixed),
+        show: isN1 && isApiTab && (isInitialized || isFixed) && !isCampaignApiDetails,
       },
       {
         label: 'Rafraîchir',

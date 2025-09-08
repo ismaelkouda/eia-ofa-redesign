@@ -27,6 +27,8 @@ export interface ApiVariationsRepository {
   bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
   bulkValidateObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
   bulkApproveObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
+  bulkCompleteObjectives(apiEvalNumber: string, payload: FormData): Observable<any>;
+  completeObjective(objectiveId: string, payload: FormData): Observable<any>;
   acceptObjective(code: string, payload: any): Observable<any>;
   validateObjective(code: string, payload: any): Observable<any>;
   approveObjective(code: string, payload: any): Observable<any>;
@@ -75,4 +77,13 @@ export interface ApiVariationsRepository {
   
   // Achievements Methods
   saveAchievements(request: SaveAchievementsRequest): Observable<SaveAchievementsResponse>;
+  
+  // Evaluation Methods
+  evaluateObjective(objectiveCode: string, payload: any): Observable<any>;
+  
+  // Employee Journal Methods
+  getEmployeeJournal(apiNumber: string): Observable<any>;
+  
+  // Planification Methods
+  planifyEmployee(employeeId: string, planForDate: string): Observable<any>;
 }

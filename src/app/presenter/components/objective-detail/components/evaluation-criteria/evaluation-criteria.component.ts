@@ -12,12 +12,20 @@ import { HeadingEvaluationUseCases } from '@application/use-cases/heading-evalua
   styleUrls: ['./evaluation-criteria.component.scss'],
 })
 export class EvaluationCriteriaComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' = 'view';
   @Input() levelsOfAchievement: any[] = [];
   @Output() levelsChange = new EventEmitter<any[]>();
   
   criteriaRefValues: any[] = [];
   isLoading = true;
+  
+  // Propriétés pour les nouvelles colonnes - un seul critère peut être sélectionné
+  selectedEvaluation: string | null = null;
+  
+  // Propriétés pour les zones globales (rowspan)
+  globalComment = '';
+  globalJustifName = '';
+  globalJustifFile: File | null = null;
 
   constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) {}
 
@@ -108,5 +116,48 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   get displayedCriteria(): any[] {
     // Retourner directement criteriaRefValues pour que les modifications soient persistées
     return this.criteriaRefValues;
+  }
+
+  // Méthodes pour les nouvelles colonnes
+  onEvaluationChange(criteriaId: string, event: Event): void {
+    const target = event.target as HTMLInputElement;
+    
+    // Si on décoche, on désélectionne
+    if (!target.checked) {
+      this.selectedEvaluation = null;
+    } else {
+      // Si on coche, on sélectionne ce critère et on désélectionne les autres
+      this.selectedEvaluation = criteriaId;
+    }
+    
+    console.log(`Evaluation changed for ${criteriaId}: selected=${this.selectedEvaluation}`);
+  }
+
+  onGlobalCommentChange(event: Event): void {
+    const target = event.target as HTMLTextAreaElement;
+    this.globalComment = target.value;
+    console.log('Global comment changed:', this.globalComment);
+  }
+
+  onGlobalJustificationChange(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.globalJustifName = file ? file.name : '';
+    this.globalJustifFile = file || null;
+    console.log('Global justification changed:', file);
+  }
+
+  get isEvaluateMode(): boolean {
+    return this.mode === 'evaluate' || this.mode === 'simulate';
+  }
+
+  // Méthode pour obtenir les données d'évaluation complètes
+  getEvaluationData(): any {
+    return {
+      selectedEvaluation: this.selectedEvaluation,
+      globalComment: this.globalComment,
+      globalJustifName: this.globalJustifName,
+      globalJustifFile: this.globalJustifFile
+    };
   }
 }

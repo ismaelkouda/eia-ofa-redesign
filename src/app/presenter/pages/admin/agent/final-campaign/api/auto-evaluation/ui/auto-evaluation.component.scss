@@ -1,0 +1,135 @@
+.card-header {
+  background-color: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 20px 25px;
+}
+
+.campaign-card {
+  border: none;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.campaign-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+  position: relative;
+  padding-left: 15px;
+
+  &:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px;
+    height: 25px;
+    background-color: #009432;
+    border-radius: 3px;
+  }
+}
+
+.card-body {
+  padding: 25px;
+  background-color: #fff;
+}
+
+.auto-evaluation-container {
+  
+  .auto-evaluation-tabs {
+    .nav-tabs .nav-link {
+      cursor: pointer;
+    }
+
+    .nav-tabs {
+      border-bottom: 2px solid #e9ecef;
+      
+      .nav-item {
+        .nav-link {
+          border: none;
+          color: #6c757d;
+          font-weight: 500;
+          padding: 12px 20px;
+          border-radius: 0;
+          transition: all 0.3s ease;
+          
+          &:hover {
+            color: #009432;
+            background-color: #f8f9fa;
+          }
+          
+          &.active {
+            color: #009432;
+            background-color: transparent;
+            border-bottom: 2px solid #009432;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+
+    .objective-card {
+      background: #f9f9f9;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .objective-content {
+        flex-grow: 1;
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .auto-evaluation-container {
+    .user-info-section {
+      .user-info-card {
+        padding: 12px;
+        
+        .user-info-content {
+          gap: 12px;
+          
+          .user-avatar {
+            width: 40px;
+            height: 40px;
+            
+            i {
+              font-size: 1.2rem;
+            }
+          }
+          
+          .user-details {
+            .user-name {
+              font-size: 1rem;
+              margin-bottom: 4px;
+            }
+            
+            .user-meta {
+              gap: 8px;
+              
+              .meta-item {
+                font-size: 0.8rem;
+                padding: 3px 6px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

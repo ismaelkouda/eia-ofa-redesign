@@ -56,7 +56,7 @@ build-test:
   script:
     - echo "🚀 Build de l'image frontend TEST"
     - export ENV=test
-    - docker build -t hr_value_frontend_saas:${CI_COMMIT_REF_NAME} .
+    - docker build --build-arg ENV=test -t hr_value_frontend_saas:${CI_COMMIT_REF_NAME} .
   rules:
     - if: '$CI_COMMIT_TAG =~ /^test\.\d+\.\d+\.\d+$/'
 

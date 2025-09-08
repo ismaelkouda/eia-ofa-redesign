@@ -1,77 +1,75 @@
 <div class="container-fluid">
-  <div class="row">
-    <div class="col-12">
-      <div class="card">
-        <div class="card-header">
-          <h4 class="card-title">
-            <i class="pi pi-user text-primary me-2"></i>
-            Employee Details - {{ matricule }}
-          </h4>
-          <p class="card-subtitle text-muted">
-            Mid-year evaluation details for employee {{ matricule }} ({{ type }})
-          </p>
+  <div class="card employee-card">
+    <div class="card-header">
+      <div class="header-content">
+                  <div class="header-title-section d-flex justify-content-between align-items-center mb-3">
+            <h3 class="module-title">
+              {{ isSimulationMode ? 'Simulation' : 'Évaluation' }} API Mi-Parcours - <span class="api-status-badge" [class]="'status-' + (employee?.status || 'inconnu')">
+                {{ getApiStatusText(employee?.status) }}
+              </span>
+            </h3>
+          
+          <div class="d-flex gap-2 align-items-center">
+            <ng-container *ngIf="bulkActionButton">
+              <button [ngClass]="bulkActionButton.styleClass" (click)="onBulkAction(bulkActionButton.action)">
+                <i [class]="bulkActionButton.icon"></i> {{ bulkActionButton.label }}
+              </button>
+            </ng-container>
+            <button class="btn btn-danger btn-sm" (click)="goBack()">
+              <i class="pi pi-times"></i> Fermer
+            </button>
+          </div>
         </div>
-        <div class="card-body">
-          <div class="row">
-            <div class="col-md-6">
-              <h5>Employee Information</h5>
-              <div class="info-section">
-                <div class="info-item">
-                  <strong>Employee ID:</strong> {{ matricule }}
-                </div>
-                <div class="info-item">
-                  <strong>Type:</strong> {{ type }}
-                </div>
-                <div class="info-item">
-                  <strong>Full Name:</strong> John Doe
-                </div>
-                <div class="info-item">
-                  <strong>Position:</strong> Senior Developer
-                </div>
-                <div class="info-item">
-                  <strong>Department:</strong> IT Department
-                </div>
-              </div>
-            </div>
-            
-            <div class="col-md-6">
-              <h5>Evaluation Status</h5>
-              <div class="status-section">
-                <div class="status-item">
-                  <span class="badge bg-warning">In Progress</span>
-                  <span class="ms-2">Self-Evaluation</span>
-                </div>
-                <div class="status-item">
-                  <span class="badge bg-secondary">Pending</span>
-                  <span class="ms-2">Manager Review</span>
-                </div>
-                <div class="status-item">
-                  <span class="badge bg-secondary">Pending</span>
-                  <span class="ms-2">HR Validation</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <hr />
-          
-          <div class="row mt-4">
-            <div class="col-12">
-              <h5>Mid-Year Evaluation Details</h5>
-              <div class="evaluation-details">
-                <p>This page will contain detailed information about the employee's mid-year evaluation, including:</p>
-                <ul>
-                  <li>Performance objectives and achievements</li>
-                  <li>Skills assessment</li>
-                  <li>Development goals</li>
-                  <li>Manager feedback</li>
-                  <li>Action plans</li>
-                </ul>
-              </div>
-            </div>
-          </div>
+
+        <app-user-info-card 
+          [user]="employee" 
+          [isLoading]="false">
+        </app-user-info-card>
+      </div>
+
+      <div class="card-body">
+        <div class="employee-me-tabs">
+
+          @if (selectedMainTab === 'direction') {
+            <app-objectives-table
+              [employee]="employee"
+              [title]="'Liste ' + (selectedCategory?.libelle || '')"
+              [tab]="selectedMainTab"
+              [selectedCategory]="selectedCategory"
+              [hidePlannedLegend]="hidePlannedLegend"
+              [isSimulationMode]="isSimulationMode"
+              (objectivesUpdated)="updateBulkActions($event)"
+            >
+            </app-objectives-table>
+          }
+
+          @if (selectedMainTab === 'structure') {
+            <app-objectives-table
+              [employee]="employee"
+              [title]="'Liste ' + (selectedCategory?.libelle || '')"
+              [tab]="selectedMainTab"
+              [selectedCategory]="selectedCategory"
+              [hidePlannedLegend]="hidePlannedLegend"
+              [isSimulationMode]="isSimulationMode"
+              (objectivesUpdated)="updateBulkActions($event)"
+            >
+            </app-objectives-table>
+          }
+
+          @if (selectedMainTab === 'api') {
+            <app-objectives-table
+              [employee]="employee"
+              [title]="'Liste ' + (selectedCategory?.libelle || '')"
+              [tab]="selectedMainTab"
+              [selectedCategory]="selectedCategory"
+              [hidePlannedLegend]="hidePlannedLegend"
+              [isSimulationMode]="isSimulationMode"
+              (objectivesUpdated)="updateBulkActions($event)"
+            >
+            </app-objectives-table>
+          }
         </div>
       </div>
     </div>
   </div>
-</div> 
+</div>

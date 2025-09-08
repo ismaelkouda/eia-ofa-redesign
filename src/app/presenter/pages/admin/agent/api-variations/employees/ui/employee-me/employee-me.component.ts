@@ -48,7 +48,13 @@ export class EmployeeMeComponent implements OnInit {
     try {
       const userData = await this.storageService.getData('user');
       if (userData) {
-        this.user = userData;
+        // S'assurer que l'objet position a la bonne structure pour éviter "object object"
+        this.user = {
+          ...userData,
+          position: userData.position ? {
+            fullName: userData.position.fullName || userData.position.name || userData.position.title || userData.poste || userData.role || 'Non spécifié'
+          } : null
+        };
       }
     } catch (error) {
       console.error('Erreur lors du chargement des informations utilisateur:', error);

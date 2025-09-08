@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, Inject, Optional } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
@@ -6,8 +6,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { EmployeeMeComponent } from '@pages/admin/agent/api-variations/employees/ui/employee-me/employee-me.component';
 import { EvaluationStepperComponent } from '@pages/admin/agent/api-variations/employees/ui/evaluation-stepper/evaluation-stepper.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
-import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
-import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
@@ -25,8 +25,7 @@ import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.
     EvaluationStepperComponent,
   ],
   providers: [
-    ApiVariationsUseCases,
-    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    // No providers here - use the ones from routing modules
   ],
 })
 export class EmployeeComponent implements OnInit {
@@ -38,9 +37,12 @@ export class EmployeeComponent implements OnInit {
   isAcceptingAll: boolean = false;
   
   @ViewChild(EmployeeMeComponent) employeeMeComponent!: EmployeeMeComponent;
+  
   constructor(
     private route: ActivatedRoute,
-    private apiVariations: ApiVariationsUseCases,
+    @Optional() @Inject('FinalCampaignUseCases') private finalCampaignUseCases: FinalCampaignUseCases,
+    @Optional() @Inject('HalfwayCampaignUseCases') private halfwayCampaignUseCases: HalfwayCampaignUseCases,
+    @Optional() private apiVariations: ApiVariationsUseCases,
     private modalService: NgbModal,
     private notificationService: NotificationService
   ) {}
@@ -57,13 +59,53 @@ export class EmployeeComponent implements OnInit {
   }
 
   private getCurrentStatus(): void {
-    this.apiVariations.getMyApiStatus().subscribe({
-      next: (res) => {
+    const useCases = this.getUseCases();
+    if (!useCases) {
+      console.error('Cannot get current status: no use cases available');
+      return;
+    }
+    useCases.getMyApiStatus().subscribe({
+      next: (res: any) => {
         this.currentStatus = res?.data?.status || '';
         this.apiNumber = res?.data?.apiNumber || '';
         this.currentStep = this.currentStatus;
       }
     });
+  }
+
+  private getUseCases(): any {
+    // Détecter le contexte selon l'URL complète
+    const fullUrl = this.route.snapshot.url.map(segment => segment.path).join('/');
+    // Essayer de remonter dans la hiérarchie des routes pour obtenir l'URL complète
+    let currentRoute: ActivatedRoute | null = this.route;
+    let fullPath = '';
+    while (currentRoute) {
+      if (currentRoute.snapshot.url.length > 0) {
+        fullPath = currentRoute.snapshot.url.map(segment => segment.path).join('/') + (fullPath ? '/' + fullPath : '');
+      }
+      currentRoute = currentRoute.parent;
+    }
+    
+    console.log('EmployeeComponent - Route segments:', this.route.snapshot.url);
+    console.log('EmployeeComponent - Full path:', fullPath);
+    
+    if (fullPath.includes('final-campaign') && this.finalCampaignUseCases) {
+      console.log('EmployeeComponent - Using FinalCampaignUseCases');
+      return this.finalCampaignUseCases;
+    } else if (fullPath.includes('halfway-campaign') && this.halfwayCampaignUseCases) {
+      console.log('EmployeeComponent - Using HalfwayCampaignUseCases');
+      return this.halfwayCampaignUseCases;
+    }
+    
+    // Fallback to API variations use cases
+    if (this.apiVariations) {
+      console.log('EmployeeComponent - Using ApiVariationsUseCases');
+      return this.apiVariations;
+    }
+    
+    // Si aucun use case n'est disponible, retourner null
+    console.error('No use cases available for the current context');
+    return null;
   }
 
   onAcceptAllObjectives(): void {
@@ -87,7 +129,14 @@ export class EmployeeComponent implements OnInit {
           year: new Date().getFullYear().toString(),
           acceptedComment: comment
         };
-        this.apiVariations.bulkAcceptObjectives(payload).subscribe({
+        const useCases = this.getUseCases();
+        if (!useCases) {
+          console.error('Cannot accept objectives: no use cases available');
+          this.isAcceptingAll = false;
+          modalRef.componentInstance.isLoading = false;
+          return;
+        }
+        useCases.bulkAcceptObjectives(payload).subscribe({
           next: () => {
             this.isAcceptingAll = false;
             this.notificationService.success('Tous les objectifs ont été acceptés avec succès');

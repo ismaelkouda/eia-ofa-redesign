@@ -8,6 +8,7 @@ import { SaveAchievementsRequest, OkrAchievement } from '@core/interfaces/achiev
 import { CommonModule } from '@angular/common';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { NotificationService } from '@core/services/notification.service';
+import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -154,6 +155,26 @@ import Swal from 'sweetalert2';
             <span *ngIf="isSavingAchievements" class="spinner-border spinner-border-sm me-2"></span>
             <i class="pi pi-save me-2"></i> Enregistrer les réalisations
           </button>
+          <button
+            *ngIf="mode === 'evaluate'"
+            type="button"
+            class="btn btn-success px-4"
+            (click)="onSaveEvaluation()"
+            [disabled]="isSavingEvaluation || !hasEvaluationData()"
+          >
+            <span *ngIf="isSavingEvaluation" class="spinner-border spinner-border-sm me-2"></span>
+            <i class="pi pi-save me-2"></i> Enregistrer l'évaluation
+          </button>
+          <button
+            *ngIf="mode === 'simulate'"
+            type="button"
+            class="btn btn-success px-4"
+            (click)="onSaveEvaluation()"
+            [disabled]="isSavingEvaluation || !hasEvaluationData()"
+          >
+            <span *ngIf="isSavingEvaluation" class="spinner-border spinner-border-sm me-2"></span>
+            <i class="pi pi-save me-2"></i> Enregistrer la simulation
+          </button>
         </div>
       </div>
     }
@@ -294,7 +315,7 @@ import Swal from 'sweetalert2';
   ],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -323,12 +344,17 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   okrAchievements: any[] = [];
   isSavingAchievements = false;
 
+  // Propriétés pour le mode evaluate
+  isSavingEvaluation = false;
+
   @Output() refreshList = new EventEmitter<void>();
 
   constructor(
     public activeModal: NgbActiveModal,
-    private apiVariationsUseCases: ApiVariationsUseCases, private notificationService: NotificationService,
-    private modalService: NgbModal
+    private apiVariationsUseCases: ApiVariationsUseCases, 
+    private notificationService: NotificationService,
+    private modalService: NgbModal,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -437,7 +463,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   get showActionButtons(): boolean {
-    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'define-achievements';
+    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'define-achievements' || this.mode === 'evaluate' || this.mode === 'simulate';
   }
 
   get isParentObjectiveSelected(): boolean {
@@ -935,6 +961,14 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     return achievements.some(okr => okr.achievement && okr.achievement.trim() !== '');
   }
 
+  hasEvaluationData(): boolean {
+    // Vérifier qu'un critère d'évaluation est sélectionné
+    const evaluationData = this.objectiveDetailComponent?.getEvaluationData?.();
+    if (!evaluationData) return false;
+    
+    return evaluationData.selectedEvaluation !== null && evaluationData.selectedEvaluation !== undefined;
+  }
+
   onSaveAchievements(): void {
     this.isSavingAchievements = true;
     
@@ -979,4 +1013,66 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       }
     });
   }
+
+  onSaveEvaluation(): void {
+    this.isSavingEvaluation = true;
+    
+    // Récupérer les données d'évaluation depuis le composant enfant
+    const evaluationData = this.objectiveDetailComponent?.getEvaluationData?.();
+    
+    if (!evaluationData) {
+      this.isSavingEvaluation = false;
+      this.notificationService.error('Aucune donnée d\'évaluation trouvée');
+      return;
+    }
+
+    // Vérifier qu'un critère d'évaluation est sélectionné
+    if (!evaluationData.selectedEvaluation) {
+      this.isSavingEvaluation = false;
+      this.notificationService.warning('Veuillez sélectionner un critère d\'évaluation');
+      return;
+    }
+
+    // Déterminer le type d'évaluation selon le mode et le contexte :
+    // - Mode 'simulate' : 'simulated'
+    // - Auto-évaluation (/auto-evaluation) : 'submitted'
+    // - Évaluation normale (autres cas) : 'normal'
+    let evaluationType = 'normal'; // Type par défaut pour évaluation normale
+    
+    if (this.mode === 'simulate') {
+      // Mode simulation : type 'simulated'
+      evaluationType = 'simulated';
+    } else if (this.router.url.includes('/auto-evaluation')) {
+      // Auto-évaluation : type 'submitted'
+      evaluationType = 'submitted';
+    }
+    // Sinon, garder 'normal' pour les évaluations normales
+
+    // Préparer le payload selon la structure fournie
+    const payload = {
+      apiEvalNumber: `API-EVAL${this.objective?.objectiveCode?.split('-')[1] || '2109'}-2025`,
+      evaluationType: evaluationType,
+      isEvaluated: true,
+      levelOfAchievementId: evaluationData.selectedEvaluation, // Utiliser directement l'ID sélectionné
+      supportingDocument: evaluationData.globalJustifFile || null, // Utiliser le fichier réel, pas le nom
+      comment: evaluationData.globalComment || '',
+      recommendations: evaluationData.globalComment || ''
+    };
+
+    // Appeler l'API pour sauvegarder l'évaluation
+    this.apiVariationsUseCases.evaluateObjective(this.objective?.objectiveCode, payload).subscribe({
+      next: (response) => {
+        this.isSavingEvaluation = false;
+        this.notificationService.success('Évaluation enregistrée avec succès');
+        this.activeModal.close(true);
+        this.refreshList.emit();
+      },
+      error: (error) => {
+        this.isSavingEvaluation = false;
+        console.error('Erreur lors de la sauvegarde de l\'évaluation:', error);
+        this.notificationService.error('Erreur lors de la sauvegarde de l\'évaluation');
+      }
+    });
+  }
+
 }

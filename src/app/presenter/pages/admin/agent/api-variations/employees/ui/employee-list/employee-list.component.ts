@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, Inject, Optional } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Inject, Optional, Injector } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { FilterComponent } from '@components/filter/filter.component';
@@ -18,6 +18,13 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
 import { Observable, Subscription } from 'rxjs';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { EmployeeListUseCases } from '@core/interfaces/employee-list-use-cases.interface';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
 import { MenuItem } from 'primeng/api';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -46,8 +53,14 @@ import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campa
     ObjectiveJournalModalComponent,
   ],
   providers: [
+    // Default providers for API variations
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    // Campaign providers
+    FinalCampaignUseCases,
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    HalfwayCampaignUseCases,
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     ReportingUseCases,
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
     CampaignSettingsUseCases,
@@ -96,6 +109,42 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   selectedEmployee: any = null;
   loadingJournalCode: string | null = null;
 
+  private getEmployeeUseCases(): EmployeeListUseCases {
+    // Détecter le contexte selon l'URL complète
+    const fullUrl = this.router.url;
+    
+    console.log('EmployeeListComponent - Full URL:', fullUrl);
+    console.log('EmployeeListComponent - Route segments:', this.route.snapshot.url);
+    
+    if (fullUrl.includes('final-campaign')) {
+      console.log('EmployeeListComponent - Using FinalCampaignUseCases');
+      // Try to get final campaign use cases
+      try {
+        const finalCampaignUseCases = this.injector.get(FinalCampaignUseCases, null);
+        if (finalCampaignUseCases) {
+          return finalCampaignUseCases;
+        }
+      } catch (e) {
+        console.error('EmployeeListComponent - Error getting FinalCampaignUseCases:', e);
+      }
+    } else if (fullUrl.includes('halfway-campaign')) {
+      console.log('EmployeeListComponent - Using HalfwayCampaignUseCases');
+      // Try to get halfway campaign use cases
+      try {
+        const halfwayCampaignUseCases = this.injector.get(HalfwayCampaignUseCases, null);
+        if (halfwayCampaignUseCases) {
+          return halfwayCampaignUseCases;
+        }
+      } catch (e) {
+        console.error('EmployeeListComponent - Error getting HalfwayCampaignUseCases:', e);
+      }
+    }
+
+    console.log('EmployeeListComponent - Fallback to ApiVariationsUseCases');
+    // Fallback to API variations use cases
+    return this.apiVariations;
+  }
+
   constructor(
     private title: Title,
     private route: ActivatedRoute,
@@ -108,6 +157,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     private modalService: NgbModal,
     private dynamicMenuService: DynamicMenuService,
     private filterDataService: FilterDataService,
+    private injector: Injector,
     @Optional() @Inject('type') injectedType?: string
   ) {
     if (injectedType && !this.type) {
@@ -193,33 +243,24 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       positionCode
     });
 
+    const employeeUseCases = this.getEmployeeUseCases();
+    console.log('EmployeeListComponent - Using use cases:', employeeUseCases.constructor.name);
+    
     switch (this.type) {
       case 'n1':
+        console.log('EmployeeListComponent - Calling getMyN1()');
         // getAllN1 accepte un paramètre filters optionnel
-        request$ = this.apiVariations.getAllN1(currentPage, {
-          classificationCode,
-          categoryCode,
-          positionCode,
-          organizationalEntityCode
-        });
+        request$ = employeeUseCases.getMyN1();
         break;
       case 'n2':
+        console.log('EmployeeListComponent - Calling getMyN2()');
         // getAllN2 accepte maintenant les paramètres de filtres
-        request$ = this.apiVariations.getAllN2(currentPage, {
-          classificationCode,
-          categoryCode,
-          positionCode,
-          organizationalEntityCode
-        });
+        request$ = employeeUseCases.getMyN2();
         break;
       case 'all-my-collaborators':
+        console.log('EmployeeListComponent - Calling getAllCollaborators()');
         // getAllCollaborators accepte maintenant les paramètres de filtres
-        request$ = this.apiVariations.getAllCollaborators(currentPage, {
-          classificationCode,
-          categoryCode,
-          positionCode,
-          organizationalEntityCode
-        });
+        request$ = employeeUseCases.getAllCollaborators();
         break;
       default:
         this.isLoadingObjectives = false;
@@ -231,16 +272,38 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         console.log('API response:', response);
         this.mapStatisticsToCards(response?.data);
         const pagination = response?.data?.data;
-        this.employees = response?.data?.data?.data.map((item: any, index: number) => ({
-          ...item,
-          index: index + 1,
-          actions: this.actionResolver.getActionsByStatutAndView(
-            item,
+        this.employees = response?.data?.data?.data.map((item: any, index: number) => {
+          // Debug: Log des propriétés de planification
+          console.log('Employee item properties:', {
+            employeeId: item.employeeId,
+            apiEvalNumber: item.apiEvalNumber,
+            isPlanned: item.isPlanned,
+            planForDate: item.planForDate,
+            plannedDate: item.plannedDate,
+            scheduledDate: item.scheduledDate,
+            allProperties: Object.keys(item)
+          });
+          
+          // Créer l'objet employé mappé
+          const mappedEmployee = {
+            ...item,
+            index: index + 1,
+            // Mapping explicite des propriétés de planification
+            // isPlanned est déterminé par la présence de planForDate
+            isPlanned: !!(item.planForDate && item.planForDate.trim() !== ''),
+            planForDate: item.planForDate || null,
+          };
+          
+          // Générer les actions avec l'objet mappé
+          mappedEmployee.actions = this.actionResolver.getActionsByStatutAndView(
+            mappedEmployee,
             this.currentView,
             this.type,
             this
-          ),
-        })) || [];
+          );
+          
+          return mappedEmployee;
+        }) || [];
         this.data.currentPage = pagination?.currentPage ?? 1;
         this.data.lastPage = pagination?.lastPage ?? 1;
         this.data.total = pagination?.total ?? this.employees.length;
@@ -550,56 +613,90 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   handlePlanSubmit(date: string) {
+    // Le modal gère maintenant la logique de planification
+    // Cette méthode est appelée après le succès de la planification
     this.showPlanModal = false;
+    this.selectedRow = null;
+    // Recharger les données
     this.loadObjectivesByCategory();
   }
 
-  handlePlanSuccess(response: any) {
-    console.log('Planification réussie:', response);
-    this.notificationService.success('La planification a été effectuée avec succès.');
-  }
-
-  handlePlanError(errorMessage: string) {
-    console.error('Erreur de planification:', errorMessage);
-    this.notificationService.error(errorMessage);
-  }
 
   closePlanModal() {
     this.showPlanModal = false;
     this.selectedRow = null;
   }
 
+  getPlanificationContext(): 'api' | 'eia' | 'campaign' {
+    const fullUrl = this.router.url;
+    if (fullUrl.includes('final-campaign/api/') || fullUrl.includes('halfway-campaign/api/')) {
+      return 'campaign';
+    } else if (fullUrl.includes('/eia/')) {
+      return 'eia';
+    } else {
+      return 'api';
+    }
+  }
+
   private mapStatisticsToCards(response: any): void {
-    this.statisticsCards = [
-      { legend: 'Total', count: response.total, hideTaux: true, cardBgColor: '#ffffff', cardBorderColor: '#000000', legendColor: '#000000', countColor: '#000000' },
-      { legend: 'Initialisés', count: response.totalInitialized, taux: response.totalInitializedPercent, cardBgColor: '#2d3436', cardBorderColor: '#9e9e9e', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Fixés', count: response.totalFixed, taux: response.totalFixedPercent, cardBgColor: '#42A5F5', cardBorderColor: '#42A5F5', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Revus', count: response.totalReviewed, taux: response.totalReviewedPercent, cardBgColor: '#7986cb', cardBorderColor: '#5c6bc0', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Acceptés', count: response.totalAccepted, taux: response.totalAcceptedPercent, cardBgColor: '#048C04', cardBorderColor: '#048C04', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Validés', count: response.totalValidated, taux: response.totalValidatedPercent, cardBgColor: '#00936e', cardBorderColor: '#00936e', legendColor: '#ffffff', countColor: '#ffffff' },
-      { legend: 'Approuvés', count: response.totalApproved, taux: response.totalApprovedPercent, cardBgColor: '#673ab7', cardBorderColor: '#673ab7', legendColor: '#ffffff', countColor: '#ffffff' },
-    ];
+    // Détecter le contexte pour adapter les cartes selon le type de campagne
+    const fullUrl = this.router.url;
+    const isCampaignContext = fullUrl.includes('final-campaign') || fullUrl.includes('halfway-campaign');
+    
+    if (isCampaignContext) {
+      // Structure pour les campagnes finales et mi-parcours
+      this.statisticsCards = [
+        { legend: 'Total', count: response.total, hideTaux: true, cardBgColor: '#ffffff', cardBorderColor: '#000000', legendColor: '#000000', countColor: '#000000' },
+        { legend: 'Initialisés', count: response.totalInitialized, taux: response.totalInitializedPercent, cardBgColor: '#2d3436', cardBorderColor: '#9e9e9e', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Soumis', count: response.totalSubmited, taux: response.totalSubmitedPercent, cardBgColor: '#42A5F5', cardBorderColor: '#42A5F5', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Complétés', count: response.totalCompleted, taux: response.totalCompletedPercent, cardBgColor: '#7986cb', cardBorderColor: '#5c6bc0', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Acceptés', count: response.totalAccepted, taux: response.totalAcceptedPercent, cardBgColor: '#048C04', cardBorderColor: '#048C04', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Validés', count: response.totalValidated, taux: response.totalValidatedPercent, cardBgColor: '#00936e', cardBorderColor: '#00936e', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Approuvés', count: response.totalApproved, taux: response.totalApprovedPercent, cardBgColor: '#673ab7', cardBorderColor: '#673ab7', legendColor: '#ffffff', countColor: '#ffffff' },
+      ];
+    } else {
+      // Structure pour les API variations (structure originale)
+      this.statisticsCards = [
+        { legend: 'Total', count: response.total, hideTaux: true, cardBgColor: '#ffffff', cardBorderColor: '#000000', legendColor: '#000000', countColor: '#000000' },
+        { legend: 'Initialisés', count: response.totalInitialized, taux: response.totalInitializedPercent, cardBgColor: '#2d3436', cardBorderColor: '#9e9e9e', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Fixés', count: response.totalFixed || 0, taux: response.totalFixedPercent || 0, cardBgColor: '#42A5F5', cardBorderColor: '#42A5F5', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Revus', count: response.totalReviewed || 0, taux: response.totalReviewedPercent || 0, cardBgColor: '#7986cb', cardBorderColor: '#5c6bc0', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Acceptés', count: response.totalAccepted, taux: response.totalAcceptedPercent, cardBgColor: '#048C04', cardBorderColor: '#048C04', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Validés', count: response.totalValidated, taux: response.totalValidatedPercent, cardBgColor: '#00936e', cardBorderColor: '#00936e', legendColor: '#ffffff', countColor: '#ffffff' },
+        { legend: 'Approuvés', count: response.totalApproved, taux: response.totalApprovedPercent, cardBgColor: '#673ab7', cardBorderColor: '#673ab7', legendColor: '#ffffff', countColor: '#ffffff' },
+      ];
+    }
     this.isLoadingStatistics = false;
   }
 
   getPlannedInterviews(): any[] {
-    return this.employees
-      .filter((emp: any) => emp.isPlanned && emp.planForDate)
-      .map((emp: any, idx: number) => ({
-        id: emp.employeeId || String(idx),
-        date: new Date(emp.planForDate),
-        time: emp.planForDate ? new Date(emp.planForDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
-        employee: {
-          matricule: emp.matricule,
-          fullName: emp.fullName,
-          poste: emp.positionString,
-          structure: emp.orgEntity?.fullName || '',
-        },
-        type: 'entretien_annuel',
-        status: 'planifie',
-        location: emp.location || '',
-        notes: emp.notes || '',
-      }));
+    console.log('getPlannedInterviews - Total employees:', this.employees.length);
+    console.log('getPlannedInterviews - Employees with planning data:', this.employees.map((emp: any) => ({
+      employeeId: emp.employeeId,
+      fullName: emp.fullName,
+      isPlanned: emp.isPlanned,
+      planForDate: emp.planForDate,
+      hasPlanningData: emp.planForDate && emp.planForDate.trim() !== ''
+    })));
+    
+    const plannedEmployees = this.employees.filter((emp: any) => emp.planForDate && emp.planForDate.trim() !== '');
+    console.log('getPlannedInterviews - Filtered planned employees:', plannedEmployees.length);
+    
+    return plannedEmployees.map((emp: any, idx: number) => ({
+      id: emp.employeeId || String(idx),
+      date: new Date(emp.planForDate),
+      time: emp.planForDate ? new Date(emp.planForDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+      employee: {
+        matricule: emp.matricule,
+        fullName: emp.fullName,
+        poste: emp.positionString,
+        structure: emp.orgEntity?.fullName || '',
+      },
+      type: 'entretien_annuel',
+      status: 'planifie',
+      location: emp.location || '',
+      notes: emp.notes || '',
+    }));
   }
 
   onFixObjective(row: any): void {
@@ -656,7 +753,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     const year = row.year || row.apiYear || new Date().getFullYear();
     const apiNumber = `API-${row.employeeId}-${year}`;
     
-    this.reportingUseCases.getEmployeeJournal(apiNumber).subscribe({
+    const useCases = this.getEmployeeUseCases();
+    useCases.getEmployeeJournal(apiNumber).subscribe({
       next: (entries) => {
         this.journalEntries = entries;
         this.showJournalModal = true;

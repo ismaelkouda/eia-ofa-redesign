@@ -23,6 +23,13 @@ export class ActionResolverService {
       return this.getEIAActions(row, currentView, context, actions, baseClass);
     }
 
+    // Si c'est un contexte API de campagne, utiliser la logique API de campagne
+    if (this.isCampaignApiContext()) {
+      console.log('ActionResolver: Using campaign API actions for URL:', window.location.pathname);
+      console.log('ActionResolver: Row data:', { status: row.status, isPlanned: row.isPlanned, planForDate: row.planForDate });
+      return this.getCampaignApiActions(row, currentView, context, actions, baseClass);
+    }
+
     // Sinon, utiliser la logique API existante
     switch (statut) {
       case 'initialized':
@@ -38,9 +45,12 @@ export class ActionResolverService {
                 localStorage.setItem('employee', JSON.stringify(row));
               }
               if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
-                  ['details', row.employeeId],
-                  { relativeTo: context.route, state: { employee: row } }
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
                 );
               }
             },
@@ -70,10 +80,13 @@ export class ActionResolverService {
                   localStorage.setItem('employee', JSON.stringify(row));
                 }
                 if (context?.route) {
-                  this.router.navigate(
-                    ['details', row.employeeId],
-                    { relativeTo: context.route, state: { employee: row } }
-                  );
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
                 }
               },
             });
@@ -112,9 +125,12 @@ export class ActionResolverService {
                 localStorage.setItem('employee', JSON.stringify(row));
               }
               if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
-                  ['details', row.employeeId],
-                  { relativeTo: context.route, state: { employee: row } }
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
                 );
               }
             },
@@ -954,7 +970,7 @@ export class ActionResolverService {
     return actions;
   }
 
-  getObjectiveActions(row: any, context?: any): TableActionButton[] {
+  getObjectiveActions(row: any, context?: any, isSimulationMode?: boolean): TableActionButton[] {
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
     const userRole = this.getUserRole();
     const actions: TableActionButton[] = [];
@@ -962,6 +978,10 @@ export class ActionResolverService {
     const isLoading = context?.loadingObjectiveCode === row.objectiveCode;
     const isLoadingJournal = context?.loadingJournalCode === row.objectiveCode;
 
+        // Vérifier si on est dans le contexte final-campaign API ou halfway-campaign API
+        const isFinalCampaignApi = this.isFinalCampaignApiContext();
+        const isHalfwayCampaignApi = this.isHalfwayCampaignApiContext();
+    
     // Vérifier si on est dans le module Suivi des réalisations
     const isMonitoringAchievements = window.location.pathname.includes('/monitoring-achievements');
     
@@ -992,6 +1012,78 @@ export class ActionResolverService {
         });
         return actions;
       }
+    }
+
+        // Actions spécifiques pour le contexte final-campaign API ou halfway-campaign API
+        if (isFinalCampaignApi || isHalfwayCampaignApi) {
+      // Pour final-campaign API ou halfway-campaign API, afficher des actions différentes selon le statut
+      const currentTab = context?.tab || 'api';
+      
+      if (currentTab === 'structure') {
+        // Pour l'onglet "Objectifs entité", afficher seulement "Visualiser"
+        actions.push({
+          label: '',
+          icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+          tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+          styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+          disabled: isLoading,
+          callback: () => context?.onViewObjective?.(row),
+        });
+      } else {
+        // Pour l'onglet "Mon API", afficher l'action appropriée selon le mode
+        if (currentTab === 'api') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-chart-line',
+            tooltipLabel: isSimulationMode ? 'Simuler' : 'Évaluer',
+            styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onEvaluateObjective?.(row),
+          });
+        } else {
+          // Pour les autres onglets, afficher les actions normales
+          actions.push({
+            label: '',
+            icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+            tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+            styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+            disabled: isLoading,
+            callback: () => context?.onViewObjective?.(row),
+          });
+
+          // Ajouter l'action "Journal" pour les campagnes
+          actions.push({
+            label: '',
+            icon: isLoadingJournal ? 'pi pi-spin pi-spinner' : 'pi pi-book',
+            tooltipLabel: isLoadingJournal ? 'Chargement...' : 'Journal',
+            styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+            disabled: isLoadingJournal,
+            callback: () => context?.onViewJournal?.(row),
+          });
+
+          // Actions conditionnelles selon le statut pour les campagnes
+          if (row.status === 'initialized' || row.status === 'initialise') {
+            actions.push({
+              label: '',
+              icon: 'pi pi-edit',
+              tooltipLabel: 'Modifier',
+              styleClass: `p-button-warning ${baseClass} p-button-sm mr-10`,
+              callback: () => context?.onEditObjective?.(row),
+            });
+          }
+
+          if (row.status === 'fixed' || row.status === 'fixe') {
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Accepter',
+              styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+              callback: () => context?.onAcceptObjective?.(row),
+            });
+          }
+        }
+      }
+      
+      return actions;
     }
 
     // Action de visualisation toujours disponible (pour les autres modules)
@@ -1227,9 +1319,315 @@ export class ActionResolverService {
     return path.includes('/halfway-campaign/eia/') || path.includes('/final-campaign/eia/');
   }
 
+  private isFinalCampaignApiContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/final-campaign/api/');
+  }
+  
+  private isHalfwayCampaignApiContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/halfway-campaign/api/');
+  }
+
+  private isCampaignApiContext(): boolean {
+    return this.isFinalCampaignApiContext() || this.isHalfwayCampaignApiContext();
+  }
+
+  
   private isFinalCampaignContext(): boolean {
     const path = window.location.pathname;
     return path.includes('/final-campaign/eia/');
+  }
+
+  private getCampaignApiActions(
+    row: any,
+    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'me',
+    context?: any,
+    baseActions?: TableActionButton[],
+    baseClass?: string
+  ): TableActionButton[] {
+    const statut = row.status;
+    const actions: TableActionButton[] = baseActions || [];
+    const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
+    
+    console.log('getCampaignApiActions: Processing status:', statut, 'currentView:', currentView);
+    
+    switch (statut) {
+      case 'initialized':
+      case Status.INITIALISE:
+        if (currentView === 'n1') {
+          // N+1 : Peut planifier et évaluer selon la date de planification
+          const isPlanned = row.isPlanned;
+          const planForDate = row.planForDate;
+          const now = new Date();
+          let planDateReached = false;
+          
+          console.log('Campaign API N1 - Planning data:', {
+            isPlanned,
+            planForDate,
+            now: now.toISOString(),
+            rowKeys: Object.keys(row)
+          });
+          
+          if (isPlanned && planForDate) {
+            const planDate = new Date(planForDate.replace(' ', 'T'));
+            planDateReached = planDate <= now;
+            console.log('Campaign API N1 - Date comparison:', {
+              planDate: planDate.toISOString(),
+              now: now.toISOString(),
+              planDateReached
+            });
+          }
+          
+          // Toujours possible de planifier
+          actions.push({
+            label: '',
+            icon: 'pi pi-calendar',
+            tooltipLabel: 'Planifier',
+            styleClass: `p-button-warning ${baseClassValue}`,
+            callback: () => context?.openPlanification?.(row),
+          });
+          
+          if (isPlanned && planDateReached) {
+            // Date atteinte : Évaluer
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Évaluer',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => {
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
+                }
+              },
+            });
+          } else if (isPlanned && !planDateReached) {
+            // Date pas encore atteinte : Simuler
+            actions.push({
+              label: '',
+              icon: 'pi pi-play',
+              tooltipLabel: 'Simuler',
+              styleClass: `p-button-info ${baseClassValue}`,
+              callback: () => {
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'simulate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
+                }
+              },
+            });
+          }
+        }
+        break;
+        
+      case 'submitted':
+      case Status.SOUMIS:
+        if (currentView === 'n1') {
+          // N+1 : Peut planifier et évaluer selon la date de planification
+          const isPlanned = row.isPlanned;
+          const planForDate = row.planForDate;
+          const now = new Date();
+          let planDateReached = false;
+          
+          console.log('Campaign API N1 SUBMITTED - Planning data:', {
+            isPlanned,
+            planForDate,
+            now: now.toISOString(),
+            rowKeys: Object.keys(row)
+          });
+          
+          if (isPlanned && planForDate) {
+            const planDate = new Date(planForDate.replace(' ', 'T'));
+            planDateReached = planDate <= now;
+            console.log('Campaign API N1 SUBMITTED - Date comparison:', {
+              planDate: planDate.toISOString(),
+              now: now.toISOString(),
+              planDateReached
+            });
+          }
+          
+          // Toujours possible de planifier
+          actions.push({
+            label: '',
+            icon: 'pi pi-calendar',
+            tooltipLabel: 'Planifier',
+            styleClass: `p-button-warning ${baseClassValue}`,
+            callback: () => context?.openPlanification?.(row),
+          });
+          
+          if (isPlanned && planDateReached) {
+            // Date atteinte : Évaluer
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Évaluer',
+              styleClass: `p-button-success ${baseClassValue}`,
+              callback: () => {
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
+                }
+              },
+            });
+          } else if (isPlanned && !planDateReached) {
+            // Date pas encore atteinte : Simuler
+            actions.push({
+              label: '',
+              icon: 'pi pi-play',
+              tooltipLabel: 'Simuler',
+              styleClass: `p-button-info ${baseClassValue}`,
+              callback: () => {
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'simulate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
+                }
+              },
+            });
+          }
+        }
+        break;
+        
+      case 'completed':
+      case Status.TERMINE:
+        if (currentView === 'n1') {
+          // N+1 : Consultation uniquement
+          actions.push({
+            label: '',
+            icon: 'pi pi-eye',
+            tooltipLabel: 'Visualiser',
+            styleClass: `p-button-info ${baseClassValue}`,
+            callback: () => {
+              if (row) {
+                localStorage.setItem('employee', JSON.stringify(row));
+              }
+              if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
+              }
+            },
+          });
+        }
+        break;
+        
+      case 'accepted':
+      case Status.ACCEPTE_OBJECTIF:
+        if (currentView === 'n1') {
+          // N+1 : Valider l'évaluation acceptée par l'agent
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Valider',
+            styleClass: `p-button-success ${baseClassValue}`,
+            callback: () => {
+              if (row) {
+                localStorage.setItem('employee', JSON.stringify(row));
+              }
+              if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
+              }
+            },
+          });
+        }
+        break;
+        
+      case 'validated':
+      case Status.VALIDE:
+        if (currentView === 'n2') {
+          // N+2 : Approuver l'évaluation validée
+          actions.push({
+            label: '',
+            icon: 'pi pi-check-circle',
+            tooltipLabel: 'Approuver',
+            styleClass: `p-button-success ${baseClassValue}`,
+            callback: () => {
+              if (row) {
+                localStorage.setItem('employee', JSON.stringify(row));
+              }
+              if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
+              }
+            },
+          });
+        }
+        break;
+        
+      case 'approved':
+      case Status.APPROUVE:
+        // Consultation uniquement pour tous les rôles
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Visualiser',
+          styleClass: `p-button-info ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            if (context?.route) {
+                // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                const cleanEmployee = { ...row };
+                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                this.router.navigate(
+                  ['details', row.employeeId, 'evaluate'],
+                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                );
+            }
+          },
+        });
+        break;
+    }
+    
+    console.log('getCampaignApiActions: Returning actions:', actions.map(a => ({ tooltipLabel: a.tooltipLabel, icon: a.icon })));
+    return actions;
   }
 
   private addReassignmentAction(actions: TableActionButton[], row: any, context: any, baseClassValue: string): void {

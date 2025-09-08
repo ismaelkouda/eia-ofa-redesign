@@ -1,9 +1,16 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, Inject, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-planification-modal',
@@ -12,6 +19,10 @@ import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-vari
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    FinalCampaignUseCases,
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    HalfwayCampaignUseCases,
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
   ],
   templateUrl: './planification-modal.component.html',
   styleUrls: ['./planification-modal.component.scss'],
@@ -21,7 +32,7 @@ export class PlanificationModalComponent {
   @Input() apiNumber: string = '';
   @Input() eiaNumber: string = ''; // Nouveau paramètre pour EIA
   @Input() existingPlanDate: string = '';
-  @Input() context: 'api' | 'eia' = 'api'; // Nouveau paramètre pour distinguer le contexte
+  @Input() context: 'api' | 'eia' | 'campaign' = 'api'; // Nouveau paramètre pour distinguer le contexte
   @Output() close = new EventEmitter<void>();
   @Output() submit = new EventEmitter<string>();
   @Output() success = new EventEmitter<any>();
@@ -33,7 +44,12 @@ export class PlanificationModalComponent {
   minDateTime: string = '';
   isRescheduling: boolean = false;
 
-  constructor(private apiVariations: ApiVariationsUseCases) {
+  constructor(
+    private apiVariations: ApiVariationsUseCases,
+    @Optional() private finalCampaignUseCases: FinalCampaignUseCases,
+    @Optional() private halfwayCampaignUseCases: HalfwayCampaignUseCases,
+    private notificationService: NotificationService
+  ) {
     this.setMinDateTime();
   }
 
@@ -140,6 +156,7 @@ export class PlanificationModalComponent {
       this.apiVariations.scheduleEIA(identifier, formattedDate).subscribe({
         next: (response) => {
           this.isLoading = false;
+          this.notificationService.success('Planification EIA effectuée avec succès');
           this.success.emit(response);
           this.submit.emit(this.planForDate);
           this.resetForm();
@@ -147,15 +164,41 @@ export class PlanificationModalComponent {
         error: (err) => {
           this.isLoading = false;
           const errorMessage = err?.error?.message || 'Erreur lors de la planification EIA';
+          this.notificationService.error(errorMessage);
           this.error.emit(errorMessage);
           console.error(errorMessage);
         }
       });
+    } else if (this.context === 'campaign') {
+      // Pour les campagnes (final-campaign/halfway-campaign), utiliser les bons use cases
+      const useCase = this.getCampaignUseCase();
+      if (useCase) {
+        useCase.planifyEmployee(identifier, formattedDate).subscribe({
+          next: (response: any) => {
+            this.isLoading = false;
+            this.notificationService.success('Planification effectuée avec succès');
+            this.success.emit(response);
+            this.submit.emit(this.planForDate);
+            this.resetForm();
+          },
+          error: (err: any) => {
+            this.isLoading = false;
+            const errorMessage = err?.error?.message || 'Erreur lors de la planification';
+            this.notificationService.error(errorMessage);
+            this.error.emit(errorMessage);
+            console.error(errorMessage);
+          }
+        });
+      } else {
+        this.isLoading = false;
+        this.error.emit('Service de planification non disponible');
+      }
     } else {
       // Pour API, utiliser le service existant avec apiNumber
       this.apiVariations.scheduleAPI(identifier, formattedDate).subscribe({
         next: (response) => {
           this.isLoading = false;
+          this.notificationService.success('Planification API effectuée avec succès');
           this.success.emit(response);
           this.submit.emit(this.planForDate);
           this.resetForm();
@@ -163,6 +206,7 @@ export class PlanificationModalComponent {
         error: (err) => {
           this.isLoading = false;
           const errorMessage = err?.error?.message || 'Erreur lors de la planification';
+          this.notificationService.error(errorMessage);
           this.error.emit(errorMessage);
           console.error(errorMessage);
         }
@@ -200,6 +244,17 @@ export class PlanificationModalComponent {
     const minutes = String(date.getMinutes()).padStart(2, '0');
     
     return `${day}-${month}-${year} ${hours}:${minutes}`;
+  }
+
+  private getCampaignUseCase(): any {
+    // Détecter le contexte selon l'URL
+    const currentUrl = window.location.pathname;
+    if (currentUrl.includes('final-campaign')) {
+      return this.finalCampaignUseCases;
+    } else if (currentUrl.includes('halfway-campaign')) {
+      return this.halfwayCampaignUseCases;
+    }
+    return null;
   }
 
   getFormattedExistingDate(): string {

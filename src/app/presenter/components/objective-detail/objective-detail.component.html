@@ -181,7 +181,7 @@
       <div class="accordion-content">
         <div class="accordion-body">
           <app-evaluation-criteria 
-            [mode]="getChildMode()"
+            [mode]="getEvaluationCriteriaMode()"
             [levelsOfAchievement]="objective?.levelsOfAchievement || []"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
@@ -190,7 +190,7 @@
     </div>
 
     <!-- Nouvel accordéon pour les commentaires -->
-    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirView && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0">
+    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirView && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate'">
       <div class="accordion-header" (click)="toggleAccordion('accordion4')">
         <div class="header-left">
           <span>Commentaires</span>

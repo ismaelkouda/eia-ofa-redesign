@@ -1,0 +1,43 @@
+import { Injectable, Inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { HalfwayCampaignRepository } from '@domain/modules/halfway-campaign/repositories/halfway-campaign.repository';
+import { EmployeeListUseCases } from '@core/interfaces/employee-list-use-cases.interface';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class HalfwayCampaignUseCases implements EmployeeListUseCases {
+  constructor(
+    @Inject(HALFWAY_CAMPAIGN_REPOSITORY)
+    private halfwayCampaignRepository: HalfwayCampaignRepository
+  ) {}
+
+  // Employee list endpoints
+  getAllCollaborators(): Observable<any> {
+    return this.halfwayCampaignRepository.getAllCollaborators();
+  }
+
+  getMyN1(): Observable<any> {
+    return this.halfwayCampaignRepository.getMyN1();
+  }
+
+  getMyN2(): Observable<any> {
+    return this.halfwayCampaignRepository.getMyN2();
+  }
+
+  // Objective evaluation endpoint
+  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
+    return this.halfwayCampaignRepository.evaluateObjective(objectiveCode, payload);
+  }
+
+  // Employee journal endpoint
+  getEmployeeJournal(apiNumber: string): Observable<any> {
+    return this.halfwayCampaignRepository.getEmployeeJournal(apiNumber);
+  }
+
+  // Planification endpoint
+  planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
+    return this.halfwayCampaignRepository.planifyEmployee(employeeId, planForDate);
+  }
+}
