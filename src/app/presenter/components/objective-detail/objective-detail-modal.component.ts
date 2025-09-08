@@ -592,7 +592,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
           },
           error: (error) => {
             this.isUpdating = false;
-            this.notificationService.error('Erreur lors de la validation de la revue');
+            console.error('Erreur lors de la validation de la revue:', error);
           }
         });
     } else {
@@ -684,7 +684,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         }
       }).catch((error) => {
         this.isAccepting = false;
-        this.notificationService.error('Erreur lors de l\'acceptation');
+        console.error('Erreur lors de l\'acceptation:', error);
       });
     }
   }
@@ -744,7 +744,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         }
       }).catch((error) => {
         this.isApproving = false;
-        this.notificationService.error('Erreur lors de l\'approbation');
+        console.error('Erreur lors de l\'approbation:', error);
       });
     }
   }
@@ -804,7 +804,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         }
       }).catch((error) => {
         this.isValidatingReview = false;
-        this.notificationService.error('Erreur lors de la validation de la revue');
+        console.error('Erreur lors de la validation de la revue:', error);
       });
     }
   }
@@ -931,7 +931,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         }
       }).catch((error) => {
         this.isValidating = false;
-        this.notificationService.error('Erreur lors de la validation');
+        console.error('Erreur lors de la validation:', error);
       });
     }
   }
@@ -1009,7 +1009,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       error: (error) => {
         this.isSavingAchievements = false;
         console.error('Erreur lors de la sauvegarde des réalisations:', error);
-        this.notificationService.error('Erreur lors de la sauvegarde des réalisations');
       }
     });
   }
@@ -1070,7 +1069,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       error: (error) => {
         this.isSavingEvaluation = false;
         console.error('Erreur lors de la sauvegarde de l\'évaluation:', error);
-        this.notificationService.error('Erreur lors de la sauvegarde de l\'évaluation');
       }
     });
   }

@@ -484,7 +484,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       })
       .catch((error) => {
         modalRef.instance.isLoading = false;
-        this.notificationService.error('Erreur lors de l\'évaluation des objectifs');
         console.error('Erreur bulk evaluation:', error);
       });
   }
