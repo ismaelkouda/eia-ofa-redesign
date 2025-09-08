@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.205...dev.0.1.2) (2025-09-08)
+
+
+### Features
+
+* Add mode parameter to campaign API routes for evaluate/simulate distinction ([adda183](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/adda183f34137963086f3151a44fe4bf8fa03c81))
+
 ### [0.1.1](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.0.153...test.0.1.1) (2025-09-08)
 
 
