@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.2...dev.0.1.3) (2025-09-08)
+
+
+### Bug Fixes
+
+* Remove duplicate error toasts in validation flows ([a4bf6a6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a4bf6a6ded3f8c8d9bb2685e5987cd303e5b8c25))
+
 ### [0.1.2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.0.205...dev.0.1.2) (2025-09-08)
 
 
