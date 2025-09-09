@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.3...dev.0.1.4) (2025-09-09)
+
+
+### Features
+
+* Add simulation mode support and fix evaluation API endpoints ([8fccdc1](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8fccdc1cc59b0b2e9eb2e12187da4aa9feb43d31))
+* add Visualiser action for evaluation mode and update evaluation payload ([cbfc8fd](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cbfc8fd10149fab6e8ffaa5b17715e9d55919a16))
+
 ### [0.1.3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.2...dev.0.1.3) (2025-09-08)
 
 
