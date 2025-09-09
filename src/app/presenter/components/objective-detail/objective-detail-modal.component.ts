@@ -14,6 +14,7 @@ import { SaveAchievementsRequest, OkrAchievement } from '@core/interfaces/achiev
 import { CommonModule } from '@angular/common';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { NotificationService } from '@core/services/notification.service';
+import { StorageService } from '@core/services/storage.service';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 
@@ -367,7 +368,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     private notificationService: NotificationService,
     private modalService: NgbModal,
     private router: Router,
-    private injector: Injector
+    private injector: Injector,
+    private storageService: StorageService
   ) {}
 
   ngOnInit(): void {
@@ -1064,7 +1066,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     });
   }
 
-  onSaveEvaluation(): void {
+  async onSaveEvaluation(): Promise<void> {
     this.isSavingEvaluation = true;
     
     // Récupérer les données d'évaluation depuis le composant enfant
@@ -1092,9 +1094,34 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       evaluationType = 'simulated';
     }
     
+    // Récupérer l'apiEvalNumber selon le contexte
+    let apiEvalNumber = '';
+    
+    if (this.router.url.includes('/auto-evaluation')) {
+      // En auto-évaluation, récupérer depuis les données de l'utilisateur connecté
+      try {
+        const user = await this.storageService.getData('user');
+        apiEvalNumber = user?.apiEvalNumber || user?.campaign?.apiEvalNumber || '';
+        
+        if (!apiEvalNumber) {
+          this.isSavingEvaluation = false;
+          this.notificationService.error('Numéro d\'évaluation API manquant pour l\'auto-évaluation');
+          return;
+        }
+      } catch (error) {
+        console.error('Erreur lors de la récupération des données utilisateur:', error);
+        this.isSavingEvaluation = false;
+        this.notificationService.error('Erreur lors de la récupération des données utilisateur');
+        return;
+      }
+    } else {
+      // Pour les autres contextes, utiliser la construction actuelle
+      apiEvalNumber = `API-EVAL${this.objective?.objectiveCode?.split('-')[1] || '2109'}-2025`;
+    }
+    
     // Utiliser l'API evaluate pour tous les types d'évaluation
     const payload = {
-      apiEvalNumber: `API-EVAL${this.objective?.objectiveCode?.split('-')[1] || '2109'}-2025`,
+      apiEvalNumber: apiEvalNumber,
       evaluationType: evaluationType,
       isEvaluated: true,
       headingEvaluationId: evaluationData.selectedEvaluation,
