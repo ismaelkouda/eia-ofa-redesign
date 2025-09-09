@@ -986,7 +986,7 @@ export class ActionResolverService {
     console.log('isDetailsEvaluatePage:', isDetailsEvaluatePage, 'currentPath:', currentPath);
     
     if (isDetailsEvaluatePage) {
-      // Sur une page de détails en mode evaluate, afficher le bouton "Évaluer"
+      // Sur une page de détails en mode evaluate, afficher "Évaluer" et "Visualiser"
       actions.push({
         label: '',
         icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-check',
@@ -995,6 +995,17 @@ export class ActionResolverService {
         disabled: isLoading,
         callback: () => context?.onEvaluateObjective?.(row),
       });
+      
+      // Ajouter l'action "Visualiser"
+      actions.push({
+        label: '',
+        icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+        tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+        styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+        disabled: isLoading,
+        callback: () => context?.onViewObjective?.(row),
+      });
+      
       return actions;
     }
 
@@ -1038,6 +1049,16 @@ export class ActionResolverService {
         console.log('isFinalCampaignApi:', isFinalCampaignApi, 'isHalfwayCampaignApi:', isHalfwayCampaignApi);
         if (isFinalCampaignApi || isHalfwayCampaignApi) {
           console.log('Entering final-campaign/halfway-campaign API context');
+          
+          // Vérifier si on est en mode simulation ou évaluation
+          const currentPath = window.location.pathname;
+          const isEvaluationMode = currentPath.includes('/evaluate');
+          const isSimulationModeFromPath = currentPath.includes('/simulate');
+          
+          console.log('currentPath:', currentPath);
+          console.log('isEvaluationMode:', isEvaluationMode);
+          console.log('isSimulationModeFromPath:', isSimulationModeFromPath);
+          
       // Pour final-campaign API ou halfway-campaign API, afficher des actions différentes selon le statut
       const currentTab = context?.tab || 'api';
       
@@ -1056,6 +1077,7 @@ export class ActionResolverService {
         if (currentTab === 'api') {
           // Vérifier le contexte et afficher l'action appropriée
           if (this.isEmployeeMeApiContext()) {
+            console.log('*** ENTERING isEmployeeMeApiContext ***');
             // Pour /api/employee/me, afficher "Accepter" seulement pour certains statuts
             const status = row.status;
             if (status === 'complete' || status === Status.COMPLETE || 
@@ -1079,13 +1101,35 @@ export class ActionResolverService {
               });
             }
           } else if (this.isEmployeeN1ApiContext()) {
-            // Vérifier si on est en mode simulation
-            if (isSimulationMode) {
+            console.log('*** ENTERING isEmployeeN1ApiContext ***');
+            console.log('isEmployeeN1ApiContext - currentPath:', currentPath);
+            console.log('isEvaluationMode:', isEvaluationMode);
+            console.log('isSimulationModeFromPath:', isSimulationModeFromPath);
+            
+            if (isSimulationModeFromPath) {
               // Pour le mode simulation, afficher "Simuler" et "Visualiser"
               actions.push({
                 label: '',
                 icon: 'pi pi-chart-line',
                 tooltipLabel: 'Simuler',
+                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+                callback: () => context?.onEvaluateObjective?.(row),
+              });
+              
+              actions.push({
+                label: '',
+                icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+                tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+                styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+                disabled: isLoading,
+                callback: () => context?.onViewObjective?.(row),
+              });
+            } else if (isEvaluationMode) {
+              // Pour le mode évaluation, afficher "Évaluer" et "Visualiser"
+              actions.push({
+                label: '',
+                icon: 'pi pi-chart-line',
+                tooltipLabel: 'Évaluer',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
                 callback: () => context?.onEvaluateObjective?.(row),
               });

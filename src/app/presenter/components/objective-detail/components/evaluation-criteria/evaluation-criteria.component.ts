@@ -153,9 +153,31 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     console.log('Global justification changed:', file);
   }
 
+  downloadJustificationFile(): void {
+    if (this.globalJustifFile) {
+      // Créer un lien de téléchargement pour le fichier
+      const url = URL.createObjectURL(this.globalJustifFile);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = this.globalJustifName || 'justification.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } else if (this.globalJustifName) {
+      // Si on a seulement le nom du fichier, essayer de télécharger depuis l'API
+      console.log('Téléchargement du fichier:', this.globalJustifName);
+      // TODO: Implémenter le téléchargement depuis l'API si nécessaire
+    }
+  }
+
   get isEvaluateMode(): boolean {
     // En mode 'accept', afficher les colonnes d'évaluation seulement si c'est le contexte 'evaluation'
     if (this.mode === 'accept') {
+      return this.context === 'evaluation';
+    }
+    // En mode 'view', afficher les colonnes d'évaluation seulement si c'est le contexte 'evaluation'
+    if (this.mode === 'view') {
       return this.context === 'evaluation';
     }
     return this.mode === 'evaluate' || this.mode === 'simulate';

@@ -46,6 +46,7 @@
                   [(ngModel)]="crit.level"
                   (ngModelChange)="onLevelChange(crit)"
                   [disabled]="isViewMode"
+                  [class.disabled]="isViewMode"
                   placeholder="Ex : Décrivez ici le niveau de réalisation pour la note {{ crit.value }}…"
                   rows="2"></textarea>
       </div>
@@ -53,11 +54,11 @@
       @if (isEvaluateMode) {
         <!-- Evaluation -->
         <div class="cell cell-center">
-          <label class="checkbox-ctn">
+          <label class="checkbox-ctn" [class.disabled]="isViewMode">
             <input type="checkbox"
                    [checked]="selectedEvaluation === crit.id"
                    (change)="onEvaluationChange(crit.id, $event)"
-                   [disabled]="mode === 'accept'"/>
+                   [disabled]="mode === 'accept' || isViewMode"/>
             <span class="box"><i class="tick"></i></span>
           </label>
         </div>
@@ -72,7 +73,8 @@
                   class="comment-input w-100"
                   [value]="globalComment || ''"
                   (input)="onGlobalCommentChange($event)"
-                  [disabled]="mode === 'accept'"
+                  [disabled]="mode === 'accept' || isViewMode"
+                  [class.disabled]="isViewMode"
                   placeholder="…  Saisir ici le commentaire  …"></textarea>
       </div>
 
@@ -80,16 +82,29 @@
       <div class="cell justif-span cell-center"
            [style.gridRow]="'1 / span ' + displayedCriteria.length">
         <div class="justif">
-          <input type="file"
-                 class="d-none"
-                 id="global-justif"
-                 (change)="onGlobalJustificationChange($event)"
-                 [disabled]="mode === 'accept'"
-                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
-          <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept'">
-            <i class="pi pi-file" [class.has-file]="globalJustifName"></i>
-          </label>
-          @if (globalJustifName) { <div class="file-name">{{ globalJustifName }}</div> }
+          @if (isViewMode) {
+            <!-- Mode view : afficher le bouton de téléchargement -->
+            <button type="button" 
+                    class="justif-btn download-btn" 
+                    (click)="downloadJustificationFile()"
+                    title="Télécharger le document"
+                    [disabled]="!globalJustifName">
+              <i class="pi pi-download"></i>
+            </button>
+            @if (globalJustifName) { <div class="file-name">{{ globalJustifName }}</div> }
+          } @else {
+            <!-- Mode edit : afficher l'input file -->
+            <input type="file"
+                   class="d-none"
+                   id="global-justif"
+                   (change)="onGlobalJustificationChange($event)"
+                   [disabled]="mode === 'accept'"
+                   accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
+            <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept'">
+              <i class="pi pi-upload" [class.has-file]="globalJustifName"></i>
+            </label>
+            @if (globalJustifName) { <div class="file-name">{{ globalJustifName }}</div> }
+          }
         </div>
       </div>
     }

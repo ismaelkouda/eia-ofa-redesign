@@ -451,10 +451,23 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       fullscreen: true,
       scrollable: true,
     });
+    
+    // Déterminer le contexte selon l'URL
+    const currentPath = window.location.pathname;
+    let context: 'evaluation' | 'declination' = 'evaluation';
+    
+    // Si l'URL contient 'simulate' ou 'evaluate', c'est le contexte évaluation
+    if (currentPath.includes('/simulate') || currentPath.includes('/evaluate')) {
+      context = 'evaluation';
+    } else if (currentPath.includes('/decline') || currentPath.includes('/declinaison')) {
+      context = 'declination';
+    }
+    
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = objective;
     modalRef.componentInstance.employee = objective.employee;
     modalRef.componentInstance.isSirView = false;
+    modalRef.componentInstance.context = context;
     
     // Gérer le résultat du modal pour rafraîchir la liste
     modalRef.result.then((result: any) => {
@@ -474,10 +487,23 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       scrollable: true,
       centered: true,
     });
+    
+    // Déterminer le contexte selon l'URL
+    const currentPath = window.location.pathname;
+    let context: 'evaluation' | 'declination' = 'evaluation';
+    
+    // Si l'URL contient 'simulate' ou 'evaluate', c'est le contexte évaluation
+    if (currentPath.includes('/simulate') || currentPath.includes('/evaluate')) {
+      context = 'evaluation';
+    } else if (currentPath.includes('/decline') || currentPath.includes('/declinaison')) {
+      context = 'declination';
+    }
+    
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = objective;
     modalRef.componentInstance.employee = objective.employee;
     modalRef.componentInstance.isSirView = true;
+    modalRef.componentInstance.context = context;
     
     // Appliquer les classes CSS spécifiques à la vue SIR
     setTimeout(() => {

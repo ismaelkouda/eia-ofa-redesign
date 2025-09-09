@@ -1097,7 +1097,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       apiEvalNumber: `API-EVAL${this.objective?.objectiveCode?.split('-')[1] || '2109'}-2025`,
       evaluationType: evaluationType,
       isEvaluated: true,
-      levelOfAchievementId: evaluationData.selectedEvaluation,
+      headingEvaluationId: evaluationData.selectedEvaluation,
       supportingDocument: evaluationData.globalJustifFile || null,
       comment: evaluationData.globalComment || ''
     };

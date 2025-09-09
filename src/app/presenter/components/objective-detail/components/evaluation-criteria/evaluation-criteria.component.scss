@@ -669,3 +669,52 @@ input.form-control {
     }
   }
 }
+
+/* Styles pour les éléments grisés en mode view */
+.disabled {
+  background: #e9ecef !important;
+  color: #6c757d !important;
+  cursor: not-allowed !important;
+  opacity: 0.6 !important;
+}
+
+/* Styles spécifiques pour les checkboxes grisées */
+.checkbox-ctn.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  
+  .box {
+    background: #e9ecef !important;
+    border-color: #ced4da !important;
+  }
+  
+  input[type="checkbox"]:checked + .box {
+    background: #6c757d !important;
+    border-color: #6c757d !important;
+  }
+}
+
+/* Styles pour le bouton de téléchargement */
+.download-btn {
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+
+  &:hover {
+    background: #218838;
+    transform: translateY(-1px);
+  }
+
+  i {
+    font-size: 1.2rem;
+  }
+}
