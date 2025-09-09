@@ -183,6 +183,7 @@
           <app-evaluation-criteria 
             [mode]="getEvaluationCriteriaMode()"
             [levelsOfAchievement]="objective?.levelsOfAchievement || []"
+            [context]="context"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>
@@ -215,7 +216,7 @@
       </div>
     </div>
 
-    <div *ngIf="!isSirView && isCommentMode" class="comment-section">
+    <div *ngIf="!isSirView && isCommentMode && !(mode === 'accept' && context === 'evaluation')" class="comment-section">
       <div class="comment-input-container">
         <div class="comment-header">
           <i class="pi pi-comment me-2"></i>

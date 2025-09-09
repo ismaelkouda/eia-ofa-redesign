@@ -12,6 +12,8 @@ export interface ApiVariationsRepository {
   getMyStructure(data: any): Observable<ApiVariation[]>;
   getMyAPI(): Observable<ApiVariation[]>;
   findOne(code: string): Observable<ApiVariation>;
+  findOneForEvaluation(code: string, context?: 'submitted' | 'normal' | 'simulated'): Observable<ApiVariation>;
+  evaluateObjectiveAutoEvaluation(code: string, payload: any): Observable<any>;
   enable(code: string): Observable<void>;
   disable(code: string): Observable<void>;
   create(payload: FormData): Observable<ApiVariation>;
@@ -79,7 +81,9 @@ export interface ApiVariationsRepository {
   saveAchievements(request: SaveAchievementsRequest): Observable<SaveAchievementsResponse>;
   
   // Evaluation Methods
-  evaluateObjective(objectiveCode: string, payload: any): Observable<any>;
+  evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
+  acceptEvaluation(payload: any): Observable<any>;
+  acceptEvaluation(objectiveCode: string, payload: { acceptedComment: string }): Observable<any>;
   
   // Employee Journal Methods
   getEmployeeJournal(apiNumber: string): Observable<any>;

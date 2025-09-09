@@ -23,6 +23,10 @@ export const pages: Routes = [
         path: 'employee/:type/details/:matricule',
         component: EmployeeDetailsComponent,
       },
+      {
+        path: 'employee/:type/details/:matricule/:mode',
+        component: EmployeeDetailsComponent,
+      },
     ],
   },
 ];

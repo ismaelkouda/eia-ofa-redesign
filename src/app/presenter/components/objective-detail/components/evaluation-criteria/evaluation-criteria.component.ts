@@ -14,6 +14,7 @@ import { HeadingEvaluationUseCases } from '@application/use-cases/heading-evalua
 export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' = 'view';
   @Input() levelsOfAchievement: any[] = [];
+  @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
   @Output() levelsChange = new EventEmitter<any[]>();
   
   criteriaRefValues: any[] = [];
@@ -55,6 +56,11 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue && !this.isLoading) {
       console.log('levelsOfAchievement changed:', this.levelsOfAchievement);
       this.applyExistingLevels();
+    }
+    
+    // Charger les données d'évaluation existantes en mode 'accept'
+    if (changes['mode'] && this.mode === 'accept' && this.levelsOfAchievement?.length > 0) {
+      this.loadExistingEvaluationData();
     }
   }
 
@@ -148,7 +154,34 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   get isEvaluateMode(): boolean {
+    // En mode 'accept', afficher les colonnes d'évaluation seulement si c'est le contexte 'evaluation'
+    if (this.mode === 'accept') {
+      return this.context === 'evaluation';
+    }
     return this.mode === 'evaluate' || this.mode === 'simulate';
+  }
+
+  // Méthode pour charger les données d'évaluation existantes en mode 'accept'
+  private loadExistingEvaluationData(): void {
+    if (!this.levelsOfAchievement || this.levelsOfAchievement.length === 0) return;
+    
+    // Charger l'évaluation sélectionnée
+    const evaluation = this.levelsOfAchievement.find(level => level.isSelected);
+    if (evaluation) {
+      this.selectedEvaluation = evaluation.criteriaId;
+    }
+    
+    // Charger le commentaire global
+    const commentLevel = this.levelsOfAchievement.find(level => level.comment);
+    if (commentLevel) {
+      this.globalComment = commentLevel.comment;
+    }
+    
+    // Charger la justification
+    const justifLevel = this.levelsOfAchievement.find(level => level.justification);
+    if (justifLevel) {
+      this.globalJustifName = justifLevel.justification;
+    }
   }
 
   // Méthode pour obtenir les données d'évaluation complètes

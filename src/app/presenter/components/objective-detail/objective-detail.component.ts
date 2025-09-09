@@ -28,6 +28,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   @Input() employee: any;
   @Input() isSirView: boolean = false;
   @Input() quarter: string = 'q1';
+  @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
 
   krCount = 0;
   maxKrs = 5;
@@ -120,6 +121,17 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       };
       return;
     }
+
+    // Pour le mode accept, ouvrir seulement l'accordéon des critères d'évaluation
+    if (this.mode === 'accept') {
+      this.accordionState = {
+        accordion1: false, // Fermer la définition de l'objectif
+        accordion2: false, // Fermer les OKR
+        accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
+        accordion4: false, // Fermer l'accordéon des commentaires
+      };
+      return;
+    }
     
     // Pour la vue SIR, ne montrer que l'accordéon 1 (Définition SMART)
     if (this.isSirView) {
@@ -169,7 +181,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         };
         break;
       case 'comment':
-      case 'accept':
       case 'approve':
       case 'validateReview':
       case 'validate':
@@ -334,7 +345,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   // Méthode pour mapper les modes vers les modes acceptés par les composants enfants
-  getChildMode(): 'view' | 'create' {
+  getChildMode(): 'view' | 'create' | 'accept' {
     switch (this.mode) {
       case 'view':
         return 'view';
@@ -345,7 +356,9 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'fix':
         return 'create';
       case 'comment':
+        return 'view';
       case 'accept':
+        return 'accept';
       case 'approve':
       case 'validateReview':
       case 'validate':
@@ -368,7 +381,9 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'fix':
         return 'create';
       case 'comment':
+        return 'view';
       case 'accept':
+        return 'accept';
       case 'approve':
       case 'validateReview':
       case 'validate':

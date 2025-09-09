@@ -97,6 +97,25 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
+  findOneForEvaluation(code: string, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<ApiVariation> {
+    return this.http.get<ApiVariation>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/${code}/${context}`,
+    );
+  }
+
+  evaluateObjectiveAutoEvaluation(code: string, payload: any): Observable<any> {
+    const formData = new FormData();
+    Object.keys(payload).forEach(key => {
+      if (payload[key] !== null && payload[key] !== undefined) {
+        formData.append(key, payload[key]);
+      }
+    });
+    return this.http.post<any>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/evaluate/${code}`,
+      formData
+    );
+  }
+
   enable(code: string): Observable<void> {
     return this.http.get<void>(
       `${this.baseUrl}${ApiVariationsEndpoints.ENABLE.replace('{code}', code)}`,
@@ -195,8 +214,10 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   bulkCompleteObjectives(apiEvalNumber: string, payload: FormData): Observable<any> {
+    // Ajouter l'apiEvalNumber au payload au lieu de l'URL
+    payload.append('apiEvalNumber', apiEvalNumber);
     return this.http.post<any>(
-      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/complete/${apiEvalNumber}`,
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/complete`,
       payload
     );
   }
@@ -348,10 +369,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
 
   completeEvaluation(payload: any): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.COMPLETE_EVALUATION}`, payload);
-  }
-
-  acceptEvaluation(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.ACCEPT_EVALUATION}`, payload);
   }
 
   validateEvaluation(payload: any): Observable<any> {
@@ -509,8 +526,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.post<SaveAchievementsResponse>(url, formData);
   }
 
-  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
-    const url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/evaluate/${objectiveCode}`;
+  evaluateObjective(objectiveCode: string, payload: any, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<any> {
+    const url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/${objectiveCode}/${context}`;
     
     // Convertir le payload en FormData pour gérer l'upload de fichier
     const formData = new FormData();
@@ -536,5 +553,26 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       planForDate
     };
     return this.http.post(`${this.baseUrl}api-variations/plan`, payload);
+  }
+
+  acceptEvaluation(payload: any): Observable<any>;
+  acceptEvaluation(objectiveCode: string, payload: { acceptedComment: string }): Observable<any>;
+  acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }): Observable<any> {
+    // Si le premier paramètre est un string, c'est la nouvelle signature
+    if (typeof objectiveCodeOrPayload === 'string') {
+      return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/accept/${objectiveCodeOrPayload}`, payload!);
+    }
+    
+    // Sinon, c'est l'ancienne signature pour la compatibilité
+    const oldPayload = objectiveCodeOrPayload;
+    if (oldPayload.eiaNumber) {
+      const newPayload = {
+        apiEvalNumber: oldPayload.eiaNumber,
+        acceptedComment: oldPayload.acceptedComment || oldPayload.comment || ''
+      };
+      return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, newPayload);
+    }
+    
+    return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, oldPayload);
   }
 }

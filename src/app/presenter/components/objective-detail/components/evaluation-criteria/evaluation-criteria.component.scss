@@ -271,13 +271,13 @@ input.form-control {
 /* 3 columns: Point | Appréciation | Niveau (mode normal) */
 .eval-table {
   display: grid;
-  grid-template-columns: 80px 1.6fr 1.3fr;
+  grid-template-columns: 80px 1.2fr 1.5fr;
   align-items: stretch;
 }
 
 /* 6 columns: Point | Appréciation | Niveau | Eval | Comment | Justif (mode évaluation) */
 .eval-table.eval-mode {
-  grid-template-columns: 80px 1.6fr 1.3fr 120px 1.2fr 100px;
+  grid-template-columns: 80px 1.1fr 1.8fr 120px 0.8fr 100px;
 }
 
 .eval-header {
@@ -305,13 +305,16 @@ input.form-control {
   border: 1px solid #cfe6cf; 
   border-top: none;
   border-radius: 0 0 8px 8px;
-  grid-auto-rows: minmax(56px, auto); /* each criterion row height */
+  grid-auto-rows: minmax(70px, auto); /* Augmentation de la hauteur minimale pour plus de visibilité */
 
   .cell {
     border-right: 1px solid #e1efe1; 
     border-bottom: 1px solid #e1efe1;
-    padding: .5rem .6rem; 
+    padding: .75rem .6rem; 
     background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   
   /* Dernière ligne - bords arrondis en bas */
@@ -339,6 +342,18 @@ input.form-control {
     align-items: center; 
     justify-content: center; 
   }
+  
+  /* Amélioration de la visibilité pour les cellules avec beaucoup de contenu */
+  .cell:has(.level-input:not(:placeholder-shown)) {
+    background: #f8fff8;
+    border-left: 3px solid #28a745;
+  }
+  
+  .cell:has(.level-input:focus) {
+    background: #fff;
+    border-left: 3px solid #fd7e14;
+    box-shadow: inset 0 0 0 1px rgba(253, 126, 20, 0.2);
+  }
 
   .comment-span, .justif-span {
     /* place them in columns 5 and 6 */
@@ -354,14 +369,14 @@ input.form-control {
 
   .comment-input { 
     height: 100%; 
-    min-height: 120px; 
+    min-height: 100px; 
     resize: none;
     border: 2px solid #e9ecef; /* Bordure grise claire */
-    border-radius: 8px; /* Coins arrondis */
+    border-radius: 6px; /* Coins arrondis */
     background: #f8f9fa; /* Fond gris très clair */
-    padding: 12px 16px; /* Padding interne */
-    font-size: 0.9rem;
-    line-height: 1.5;
+    padding: 8px 12px; /* Padding interne réduit */
+    font-size: 0.85rem;
+    line-height: 1.4;
     transition: all 0.3s ease;
     font-family: inherit;
     
@@ -369,7 +384,7 @@ input.form-control {
       color: #6c757d; /* Gris moyen pour le placeholder */
       font-style: italic; 
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
     
     &:focus { 
@@ -462,23 +477,73 @@ input.form-control {
 
 .appreciation-name{ 
   font-weight: 700; 
-  font-size: .92rem; 
+  font-size: .88rem; 
   color: #143b14; 
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
 }
 .appreciation-description{ 
-  font-size: .82rem; 
+  font-size: .75rem; 
   color: #4f6b4f; 
   font-style: italic; 
+  line-height: 1.3;
+  max-height: 2.6rem; /* Limite la hauteur à environ 2 lignes */
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
 }
 .level-input{ 
   font-weight: 600; 
   border: 1px solid #d7e6d7; 
   background: #f7fbf7;
+  min-height: 60px;
+  max-height: 120px;
+  resize: none;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  padding: 0.6rem 0.8rem;
+  transition: all 0.2s ease;
+  width: 100%;
+  border-radius: 6px;
   
   &:focus{ 
     background: #fff; 
     border-color: #8dc98d; 
-    box-shadow: 0 0 0 .15rem rgba(26,138,57,.15); 
+    box-shadow: 0 0 0 .15rem rgba(26,138,57,.15);
+    outline: none;
+  }
+  
+  &:not(:placeholder-shown) {
+    background: #fff;
+    border-color: #28a745;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.1);
+  }
+  
+  &::placeholder {
+    color: #6c757d;
+    font-style: italic;
+    font-size: 0.8rem;
+  }
+  
+  /* Amélioration pour le textarea */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #28a745;
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: #218838;
   }
 }
 
@@ -585,5 +650,22 @@ input.form-control {
     color: #666;
     line-height: 1.3;
     font-style: italic;
+  }
+}
+
+/* Amélioration de la zone d'appréciation */
+.cell:has(.appreciation-name) {
+  .appreciation-name {
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 30px;
+      height: 2px;
+      background: linear-gradient(90deg, #28a745, transparent);
+    }
   }
 }

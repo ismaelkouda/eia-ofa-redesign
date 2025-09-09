@@ -27,8 +27,8 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
   }
 
   // Objective evaluation endpoint
-  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
-    return this.finalCampaignRepository.evaluateObjective(objectiveCode, payload);
+  evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
+    return this.finalCampaignRepository.evaluateObjective(objectiveCode, payload, context);
   }
 
   // Employee journal endpoint

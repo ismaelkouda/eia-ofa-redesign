@@ -1,9 +1,15 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild, Output, EventEmitter, Injector } from '@angular/core';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ObjectiveDetailComponent } from '@components/objective-detail/objective-detail.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
 import { SaveAchievementsRequest, OkrAchievement } from '@core/interfaces/achievements.interface';
 import { CommonModule } from '@angular/common';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
@@ -40,6 +46,7 @@ import Swal from 'sweetalert2';
         [employee]="employee"
         [category]="category"
         [isSirView]="isSirView"
+        [context]="context"
       ></app-objective-detail>
     </div>
 
@@ -100,7 +107,7 @@ import Swal from 'sweetalert2';
             type="button"
             class="btn btn-success"
             (click)="onAcceptObjective()"
-            [disabled]="!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '' || isAccepting"
+            [disabled]="(context === 'evaluation' ? false : (!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '')) || isAccepting"
           >
             <span *ngIf="isAccepting" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-thumbs-up me-1"></i> Accepter
@@ -311,7 +318,11 @@ import Swal from 'sweetalert2';
   imports: [ObjectiveDetailComponent, CommonModule, ModalConfirmComponent],
   providers: [
     ApiVariationsUseCases,
-    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl }
+    FinalCampaignUseCases,
+    HalfwayCampaignUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl }
   ],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
@@ -322,6 +333,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   @Input() actionTitle?: string;
   @Input() isBulkAction: boolean = false;
   @Input() isBulkLoading: boolean = false;
+  @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
   @Input() isSirView: boolean = false;
   @Input() quarter: string = 'q1';
   @Output() bulkActionConfirmed = new EventEmitter<string>();
@@ -354,7 +366,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     private apiVariationsUseCases: ApiVariationsUseCases, 
     private notificationService: NotificationService,
     private modalService: NgbModal,
-    private router: Router
+    private router: Router,
+    private injector: Injector
   ) {}
 
   ngOnInit(): void {
@@ -630,13 +643,19 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   onAcceptObjective(): void {
+    // Pour le contexte évaluation, le commentaire sera saisi dans le SweetAlert
+    if (this.context === 'evaluation') {
+      this.acceptWithSweetAlertInput();
+      return;
+    }
+
+    // Pour les autres contextes, utiliser le commentaire du modal
     const comment = this.objectiveDetailComponent?.comment;
     if (!comment || comment.trim() === '') {
       return;
     }
 
     if (this.isBulkAction) {
-
       this.isBulkProcessing = true;
       this.activeModal.close({ 
         action: 'accept', 
@@ -644,49 +663,81 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         objectiveCode: this.objective?.objectiveCode 
       });
     } else {
-
-      this.isAccepting = true;
-      Swal.fire({
-        title: 'Confirmation',
-        text: 'Êtes-vous sûr de vouloir accepter cet objectif ?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#28a745',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Oui, accepter',
-        cancelButtonText: 'Annuler',
-        reverseButtons: true,
-        showLoaderOnConfirm: true,
-        preConfirm: () => {
-          const payload = {
-            apiNumber: this.objective?.objectiveCode,
-            employeeId: this.employee?.employeeId || this.employee?.matricule,
-            year: this.objective?.year,
-            acceptedComment: comment
-          };
-          
-          return this.apiVariationsUseCases.acceptObjective(this.objective?.objectiveCode, payload).toPromise()
-            .then(() => {
-              return { success: true };
-            })
-            .catch((error) => {
-
-              throw error;
-            });
-        },
-        allowOutsideClick: () => !Swal.isLoading()
-      }).then((result) => {
-        this.isAccepting = false;
-        if (result.isConfirmed && result.value?.success) {
-          this.notificationService.success('Objectif accepté avec succès');
-          this.activeModal.close({ success: true });
-          this.refreshList.emit();
-        }
-      }).catch((error) => {
-        this.isAccepting = false;
-        console.error('Erreur lors de l\'acceptation:', error);
-      });
+      this.acceptWithComment(comment);
     }
+  }
+
+  private acceptWithSweetAlertInput(): void {
+    Swal.fire({
+      title: 'Accepter l\'objectif',
+      text: 'Veuillez saisir un commentaire pour l\'acceptation :',
+      input: 'textarea',
+      inputPlaceholder: 'Saisir votre commentaire...',
+      inputValidator: (value) => {
+        if (!value || value.trim() === '') {
+          return 'Le commentaire est obligatoire !';
+        }
+        return null;
+      },
+      showCancelButton: true,
+      confirmButtonColor: '#28a745',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Accepter',
+      cancelButtonText: 'Annuler',
+      reverseButtons: true,
+      allowOutsideClick: false
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.executeAcceptWithComment(result.value);
+      }
+    });
+  }
+
+  private executeAcceptWithComment(comment: string): void {
+    console.log('executeAcceptWithComment - Début');
+    this.isAccepting = true;
+    const objectiveCode = this.objective?.objectiveCode || this.objective?.apiEvalNumber;
+    const payload = {
+      acceptedComment: comment
+    };
+    
+    console.log('executeAcceptWithComment - Appel API avec:', { objectiveCode, payload });
+    
+    this.apiVariationsUseCases.acceptEvaluation(objectiveCode, payload).subscribe({
+      next: (response) => {
+        console.log('executeAcceptWithComment - Succès:', response);
+        this.isAccepting = false;
+        this.notificationService.success('Objectif accepté avec succès');
+        this.activeModal.close({ success: true });
+        this.refreshList.emit();
+      },
+      error: (error) => {
+        console.log('executeAcceptWithComment - Erreur:', error);
+        this.isAccepting = false;
+        this.notificationService.error('Erreur lors de l\'acceptation de l\'objectif');
+        console.log('executeAcceptWithComment - Modal devrait rester ouvert');
+        // Le modal reste ouvert en cas d'erreur - ne pas appeler activeModal.close()
+      }
+    });
+  }
+
+  private acceptWithComment(comment: string): void {
+    Swal.fire({
+      title: 'Confirmation',
+      text: 'Êtes-vous sûr de vouloir accepter cet objectif ?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#28a745',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Oui, accepter',
+      cancelButtonText: 'Annuler',
+      reverseButtons: true,
+      allowOutsideClick: false
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.executeAcceptWithComment(comment);
+      }
+    });
   }
 
   onApproveObjective(): void {
@@ -1032,45 +1083,71 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       return;
     }
 
-    // Déterminer le type d'évaluation selon le mode et le contexte :
-    // - Mode 'simulate' : 'simulated'
-    // - Auto-évaluation (/auto-evaluation) : 'submitted'
-    // - Évaluation normale (autres cas) : 'normal'
-    let evaluationType = 'normal'; // Type par défaut pour évaluation normale
+    // Déterminer le type d'évaluation selon le contexte
+    let evaluationType = 'normal';
     
-    if (this.mode === 'simulate') {
-      // Mode simulation : type 'simulated'
-      evaluationType = 'simulated';
-    } else if (this.router.url.includes('/auto-evaluation')) {
-      // Auto-évaluation : type 'submitted'
+    if (this.router.url.includes('/auto-evaluation')) {
       evaluationType = 'submitted';
+    } else if (this.router.url.includes('/simulate')) {
+      evaluationType = 'simulated';
     }
-    // Sinon, garder 'normal' pour les évaluations normales
-
-    // Préparer le payload selon la structure fournie
+    
+    // Utiliser l'API evaluate pour tous les types d'évaluation
     const payload = {
       apiEvalNumber: `API-EVAL${this.objective?.objectiveCode?.split('-')[1] || '2109'}-2025`,
       evaluationType: evaluationType,
       isEvaluated: true,
-      levelOfAchievementId: evaluationData.selectedEvaluation, // Utiliser directement l'ID sélectionné
-      supportingDocument: evaluationData.globalJustifFile || null, // Utiliser le fichier réel, pas le nom
-      comment: evaluationData.globalComment || '',
-      recommendations: evaluationData.globalComment || ''
+      levelOfAchievementId: evaluationData.selectedEvaluation,
+      supportingDocument: evaluationData.globalJustifFile || null,
+      comment: evaluationData.globalComment || ''
     };
-
-    // Appeler l'API pour sauvegarder l'évaluation
-    this.apiVariationsUseCases.evaluateObjective(this.objective?.objectiveCode, payload).subscribe({
-      next: (response) => {
+    
+    this.apiVariationsUseCases.evaluateObjectiveAutoEvaluation(this.objective?.objectiveCode, payload).subscribe({
+      next: (response: any) => {
         this.isSavingEvaluation = false;
         this.notificationService.success('Évaluation enregistrée avec succès');
         this.activeModal.close(true);
         this.refreshList.emit();
       },
-      error: (error) => {
+      error: (error: any) => {
         this.isSavingEvaluation = false;
         console.error('Erreur lors de la sauvegarde de l\'évaluation:', error);
       }
     });
+  }
+
+  private determineEvaluationContext(): 'submitted' | 'normal' | 'simulated' {
+    const currentPath = window.location.pathname;
+    
+    // Si c'est une auto-évaluation (URL contient /auto-evaluation)
+    if (currentPath.includes('/auto-evaluation')) {
+      return 'submitted';
+    }
+    
+    // Si c'est une simulation (URL contient /simulate)
+    if (currentPath.includes('/simulate')) {
+      return 'simulated';
+    }
+    
+    // Par défaut, c'est une évaluation normale (N1)
+    return 'normal';
+  }
+
+  private getEvaluationService(): any {
+    const currentPath = window.location.pathname;
+    
+    // Si c'est final-campaign, utiliser FinalCampaignUseCases
+    if (currentPath.includes('final-campaign')) {
+      return this.injector.get(FinalCampaignUseCases);
+    }
+    
+    // Si c'est halfway-campaign, utiliser HalfwayCampaignUseCases
+    if (currentPath.includes('halfway-campaign')) {
+      return this.injector.get(HalfwayCampaignUseCases);
+    }
+    
+    // Par défaut, utiliser ApiVariationsUseCases
+    return this.apiVariationsUseCases;
   }
 
 }

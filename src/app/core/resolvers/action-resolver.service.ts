@@ -971,12 +971,32 @@ export class ActionResolverService {
   }
 
   getObjectiveActions(row: any, context?: any, isSimulationMode?: boolean): TableActionButton[] {
+    console.log('getObjectiveActions called with isSimulationMode:', isSimulationMode);
+    console.log('Current URL:', window.location.pathname);
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
     const userRole = this.getUserRole();
     const actions: TableActionButton[] = [];
 
     const isLoading = context?.loadingObjectiveCode === row.objectiveCode;
     const isLoadingJournal = context?.loadingJournalCode === row.objectiveCode;
+
+    // Vérifier si on est sur une page de détails avec le mode "evaluate"
+    const currentPath = window.location.pathname;
+    const isDetailsEvaluatePage = currentPath.includes('/details/') && currentPath.includes('/evaluate');
+    console.log('isDetailsEvaluatePage:', isDetailsEvaluatePage, 'currentPath:', currentPath);
+    
+    if (isDetailsEvaluatePage) {
+      // Sur une page de détails en mode evaluate, afficher le bouton "Évaluer"
+      actions.push({
+        label: '',
+        icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-check',
+        tooltipLabel: isLoading ? 'Chargement...' : 'Évaluer',
+        styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+        disabled: isLoading,
+        callback: () => context?.onEvaluateObjective?.(row),
+      });
+      return actions;
+    }
 
         // Vérifier si on est dans le contexte final-campaign API ou halfway-campaign API
         const isFinalCampaignApi = this.isFinalCampaignApiContext();
@@ -1015,7 +1035,9 @@ export class ActionResolverService {
     }
 
         // Actions spécifiques pour le contexte final-campaign API ou halfway-campaign API
+        console.log('isFinalCampaignApi:', isFinalCampaignApi, 'isHalfwayCampaignApi:', isHalfwayCampaignApi);
         if (isFinalCampaignApi || isHalfwayCampaignApi) {
+          console.log('Entering final-campaign/halfway-campaign API context');
       // Pour final-campaign API ou halfway-campaign API, afficher des actions différentes selon le statut
       const currentTab = context?.tab || 'api';
       
@@ -1032,13 +1054,158 @@ export class ActionResolverService {
       } else {
         // Pour l'onglet "Mon API", afficher l'action appropriée selon le mode
         if (currentTab === 'api') {
-          actions.push({
-            label: '',
-            icon: 'pi pi-chart-line',
-            tooltipLabel: isSimulationMode ? 'Simuler' : 'Évaluer',
-            styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-            callback: () => context?.onEvaluateObjective?.(row),
-          });
+          // Vérifier le contexte et afficher l'action appropriée
+          if (this.isEmployeeMeApiContext()) {
+            // Pour /api/employee/me, afficher "Accepter" seulement pour certains statuts
+            const status = row.status;
+            if (status === 'complete' || status === Status.COMPLETE || 
+                status === 'submitted' || status === Status.SOUMIS ||
+                status === 'reviewed' || status === Status.REVU) {
+              actions.push({
+                label: '',
+                icon: 'pi pi-check',
+                tooltipLabel: 'Accepter',
+                styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+                callback: () => context?.openAcceptModal?.(row),
+              });
+            } else {
+              // Pour les autres statuts, afficher "Visualiser"
+              actions.push({
+                label: '',
+                icon: 'pi pi-eye',
+                tooltipLabel: 'Visualiser',
+                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+                callback: () => context?.onViewObjective?.(row),
+              });
+            }
+          } else if (this.isEmployeeN1ApiContext()) {
+            // Vérifier si on est en mode simulation
+            if (isSimulationMode) {
+              // Pour le mode simulation, afficher "Simuler" et "Visualiser"
+              actions.push({
+                label: '',
+                icon: 'pi pi-chart-line',
+                tooltipLabel: 'Simuler',
+                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+                callback: () => context?.onEvaluateObjective?.(row),
+              });
+              
+              actions.push({
+                label: '',
+                icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+                tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+                styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+                disabled: isLoading,
+                callback: () => context?.onViewObjective?.(row),
+              });
+            } else {
+              // Pour /api/employee/n1, gérer les actions selon le statut
+              const status = row.status;
+            if (status === 'complete' || status === Status.COMPLETE) {
+              // Visualiser pour complete
+              actions.push({
+                label: '',
+                icon: 'pi pi-eye',
+                tooltipLabel: 'Visualiser',
+                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+                callback: () => this.navigateToDetails(row, 'view'),
+              });
+            } else if (status === 'accepted' || status === Status.ACCEPTE_OBJECTIF) {
+              // Valider pour accepted
+              actions.push({
+                label: '',
+                icon: 'pi pi-check',
+                tooltipLabel: 'Valider',
+                styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+                callback: () => this.navigateToDetails(row, 'validate'),
+              });
+            } else if (status === 'validated' || status === Status.VALIDE) {
+              // Visualiser pour validated
+              actions.push({
+                label: '',
+                icon: 'pi pi-eye',
+                tooltipLabel: 'Visualiser',
+                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+                callback: () => this.navigateToDetails(row, 'view'),
+              });
+            } else {
+              // Visualiser par défaut
+              actions.push({
+                label: '',
+                icon: 'pi pi-eye',
+                tooltipLabel: 'Visualiser',
+                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+                callback: () => this.navigateToDetails(row, 'view'),
+              });
+            }
+            }
+          } else if (this.isEmployeeN2ApiContext()) {
+            // Pour /api/employee/n2, gérer les actions selon le statut
+            const status = row.status;
+            if (status === 'validated' || status === Status.VALIDE) {
+              // Approuver pour validated
+              actions.push({
+                label: '',
+                icon: 'pi pi-check-circle',
+                tooltipLabel: 'Approuver',
+                styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+                callback: () => this.navigateToDetails(row, 'approve'),
+              });
+            } else {
+              // Visualiser par défaut
+              actions.push({
+                label: '',
+                icon: 'pi pi-eye',
+                tooltipLabel: 'Visualiser',
+                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+                callback: () => this.navigateToDetails(row, 'view'),
+              });
+            }
+          } else if (this.isEmployeeAllCollaboratorsApiContext()) {
+            // Pour /api/employee/all-my-collaborators, toujours afficher "Visualiser"
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Visualiser',
+              styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+              callback: () => this.navigateToDetails(row, 'view'),
+            });
+          } else if (row.status === 'complete' || row.status === Status.COMPLETE) {
+            // Pour les autres contextes API avec statut 'complete', afficher "Accepter"
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Accepter',
+              styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+              callback: () => context?.openAcceptModal?.(row),
+            });
+          } else {
+            // Pour les autres contextes API, afficher "Évaluer" ou "Simuler"
+            actions.push({
+              label: '',
+              icon: 'pi pi-chart-line',
+              tooltipLabel: isSimulationMode ? 'Simuler' : 'Évaluer',
+              styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+              callback: () => context?.onEvaluateObjective?.(row),
+            });
+            
+            // Ajouter l'action "Visualiser" pour le mode simulation
+            if (isSimulationMode) {
+              console.log('Adding Visualiser action for simulation mode');
+              actions.push({
+                label: '',
+                icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+                tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+                styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+                disabled: isLoading,
+                callback: () => {
+                  console.log('Visualiser callback called for simulation mode, row:', row);
+                  console.log('Context onViewObjective:', context?.onViewObjective);
+                  context?.onViewObjective?.(row);
+                },
+              });
+            }
+          }
         } else {
           // Pour les autres onglets, afficher les actions normales
           actions.push({
@@ -1213,6 +1380,7 @@ export class ActionResolverService {
       }
     }
 
+    console.log('Final actions generated:', actions.map(a => a.tooltipLabel));
     return actions;
   }
 
@@ -1333,6 +1501,70 @@ export class ActionResolverService {
     return this.isFinalCampaignApiContext() || this.isHalfwayCampaignApiContext();
   }
 
+  private isEmployeeMeApiContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/api/employee/me');
+  }
+
+  private isEmployeeN1ApiContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/api/employee/n1');
+  }
+
+  private isEmployeeN2ApiContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/api/employee/n2');
+  }
+
+  private isEmployeeAllCollaboratorsApiContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/api/employee/all-my-collaborators');
+  }
+
+  private navigateToDetails(row: any, action: string): void {
+    if (row && row.objectiveCode) {
+      const currentPath = window.location.pathname;
+      const basePath = currentPath.replace(/\/api\/employee\/(n1|n2|all-my-collaborators)$/, '');
+      const userType = this.getCurrentUserType();
+      
+      // Utiliser l'ID de l'employé depuis la ligne de données ou depuis le contexte
+      const employeeId = row.employeeId || row.employee?.employeeId || this.getEmployeeIdFromContext();
+      
+      if (employeeId) {
+        const targetPath = `${basePath}/api/employee/${userType}/details/${employeeId}/${action}`;
+        this.router.navigate([targetPath]);
+      } else {
+        console.warn('Employee ID not found for navigation');
+      }
+    }
+  }
+
+  private getEmployeeIdFromContext(): string | null {
+    // Essayer de récupérer l'ID de l'employé depuis le localStorage ou d'autres sources
+    const employeeData = localStorage.getItem('employee');
+    if (employeeData) {
+      try {
+        const employee = JSON.parse(employeeData);
+        return employee.employeeId || employee.id;
+      } catch (e) {
+        console.warn('Error parsing employee data from localStorage');
+      }
+    }
+    return null;
+  }
+
+  private getCurrentUserType(): string {
+    const path = window.location.pathname;
+    if (path.includes('/api/employee/n1')) {
+      return 'n1';
+    } else if (path.includes('/api/employee/n2')) {
+      return 'n2';
+    } else if (path.includes('/api/employee/all-my-collaborators')) {
+      return 'all-my-collaborators';
+    }
+    return 'n1'; // fallback
+  }
+
   
   private isFinalCampaignContext(): boolean {
     const path = window.location.pathname;
@@ -1351,6 +1583,11 @@ export class ActionResolverService {
     const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
     
     console.log('getCampaignApiActions: Processing status:', statut, 'currentView:', currentView);
+    
+    // Logique spéciale pour les endpoints /api/employee/me
+    if (this.isEmployeeMeApiContext()) {
+      return this.getEmployeeMeApiActions(row, currentView, context, actions, baseClassValue);
+    }
     
     switch (statut) {
       case 'initialized':
@@ -1626,7 +1863,91 @@ export class ActionResolverService {
         break;
     }
     
+    // Logique pour all-my-collaborators : toujours afficher "Visualiser"
+    if (currentView === 'all-my-collaborators') {
+      actions.push({
+        label: '',
+        icon: 'pi pi-eye',
+        tooltipLabel: 'Visualiser',
+        styleClass: `p-button-info ${baseClassValue}`,
+        callback: () => {
+          if (row) {
+            localStorage.setItem('employee', JSON.stringify(row));
+          }
+          if (context?.route) {
+            // Créer un objet propre sans les fonctions pour éviter DataCloneError
+            const cleanEmployee = { ...row };
+            delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+            this.router.navigate(
+              ['details', row.employeeId, 'view'],
+              { relativeTo: context.route, state: { employee: cleanEmployee } }
+            );
+          }
+        },
+      });
+    }
+    
     console.log('getCampaignApiActions: Returning actions:', actions.map(a => ({ tooltipLabel: a.tooltipLabel, icon: a.icon })));
+    return actions;
+  }
+
+  private getEmployeeMeApiActions(
+    row: any,
+    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'me',
+    context?: any,
+    baseActions?: TableActionButton[],
+    baseClass?: string
+  ): TableActionButton[] {
+    const statut = row.status;
+    const actions: TableActionButton[] = baseActions || [];
+    const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
+    
+    console.log('getEmployeeMeApiActions: Processing status:', statut, 'currentView:', currentView);
+    
+    // Pour les endpoints /api/employee/me, on affiche toujours "Accepter" au lieu de "Évaluer"
+    switch (statut) {
+      case 'initialized':
+      case Status.INITIALISE:
+      case 'submitted':
+      case Status.SOUMIS:
+        // Afficher le bouton "Accepter" pour ces statuts
+        actions.push({
+          label: '',
+          icon: 'pi pi-check',
+          tooltipLabel: 'Accepter',
+          styleClass: `p-button-success ${baseClassValue}`,
+          callback: () => {
+            if (context?.openAcceptModal) {
+              context.openAcceptModal(row);
+            }
+          },
+        });
+        break;
+        
+      case 'completed':
+      case Status.TERMINE:
+      case 'accepted':
+      case Status.ACCEPTE_OBJECTIF:
+      case 'validated':
+      case Status.VALIDE:
+      case 'approved':
+      case Status.APPROUVE:
+        // Pour les autres statuts, afficher "Visualiser"
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Visualiser',
+          styleClass: `p-button-info ${baseClassValue}`,
+          callback: () => {
+            if (context?.openAcceptModal) {
+              context.openAcceptModal(row);
+            }
+          },
+        });
+        break;
+    }
+    
+    console.log('getEmployeeMeApiActions: Returning actions:', actions.map(a => ({ tooltipLabel: a.tooltipLabel, icon: a.icon })));
     return actions;
   }
 

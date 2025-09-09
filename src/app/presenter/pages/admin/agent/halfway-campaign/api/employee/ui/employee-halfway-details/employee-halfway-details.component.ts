@@ -100,7 +100,11 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     
     // Détecter si nous sommes en mode simulation via le paramètre de route ou le state
     const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
+    console.log('Route mode detected:', routeMode);
+    console.log('Current URL:', this.router.url);
+    console.log('Navigation state:', navigation?.extras?.state);
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
+    console.log('isSimulationMode set to:', this.isSimulationMode);
   }
 
   async ngOnInit(): Promise<void> {

@@ -27,8 +27,8 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
   }
 
   // Objective evaluation endpoint
-  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
-    return this.halfwayCampaignRepository.evaluateObjective(objectiveCode, payload);
+  evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
+    return this.halfwayCampaignRepository.evaluateObjective(objectiveCode, payload, context);
   }
 
   // Employee journal endpoint

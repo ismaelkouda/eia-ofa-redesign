@@ -69,6 +69,14 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.findOne(code);
   }
 
+  findOneForEvaluation(code: string, context?: 'submitted' | 'normal' | 'simulated'): Observable<ApiVariation> {
+    return this.apiVariationRepo.findOneForEvaluation(code, context);
+  }
+
+  evaluateObjectiveAutoEvaluation(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.evaluateObjectiveAutoEvaluation(code, payload);
+  }
+
   enable(code: string): Observable<void> {
     return this.apiVariationRepo.enable(code);
   }
@@ -190,10 +198,6 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.completeEvaluation(payload);
   }
 
-  acceptEvaluation(payload: any): Observable<any> {
-    return this.apiVariationRepo.acceptEvaluation(payload);
-  }
-
   validateEvaluation(payload: any): Observable<any> {
     return this.apiVariationRepo.validateEvaluation(payload);
   }
@@ -283,7 +287,13 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.saveAchievements(request);
   }
 
-  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
-    return this.apiVariationRepo.evaluateObjective(objectiveCode, payload);
+  evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
+    return this.apiVariationRepo.evaluateObjective(objectiveCode, payload, context);
+  }
+
+  acceptEvaluation(payload: any): Observable<any>;
+  acceptEvaluation(objectiveCode: string, payload: { acceptedComment: string }): Observable<any>;
+  acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }): Observable<any> {
+    return this.apiVariationRepo.acceptEvaluation(objectiveCodeOrPayload, payload!);
   }
 }

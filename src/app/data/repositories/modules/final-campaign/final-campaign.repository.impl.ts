@@ -24,7 +24,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
     return this.http.get(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators/my-n2`);
   }
 
-  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
+  evaluateObjective(objectiveCode: string, payload: any, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<any> {
     const formData = new FormData();
     
     // Add all payload properties to FormData
@@ -35,7 +35,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
     });
 
     return this.http.post(
-      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/evaluate/${objectiveCode}`,
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/${objectiveCode}/${context}`,
       formData
     );
   }

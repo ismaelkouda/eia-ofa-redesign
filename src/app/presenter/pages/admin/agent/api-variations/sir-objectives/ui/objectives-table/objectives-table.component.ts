@@ -91,6 +91,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   isLoadingCategories = false;
   initialCategorySet = false;
 
+
   connectedAgent: any = null;
 
   isExportingPdf = false;
@@ -320,6 +321,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       const stats = response?.data || {};
       const pagination = stats.data || {};
       const objectives = stats?.data || [];
+      console.log('Mapping objectives with isSimulationMode:', this.isSimulationMode);
       this.objectives = objectives.map((item: any) => ({
         ...item,
         actions: this.actionResolver.getObjectiveActions(item, this, this.isSimulationMode),
@@ -420,6 +422,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   onViewObjective(row: any): void {
+    console.log('onViewObjective called with row:', row);
     this.loadingObjectiveCode = row.objectiveCode;
 
     this.apiVariations.findOne(row.objectiveCode).subscribe({
@@ -450,6 +453,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     });
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.employee = objective.employee;
     modalRef.componentInstance.isSirView = false;
     
     // Gérer le résultat du modal pour rafraîchir la liste
@@ -472,6 +476,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     });
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = objective;
+    modalRef.componentInstance.employee = objective.employee;
     modalRef.componentInstance.isSirView = true;
     
     // Appliquer les classes CSS spécifiques à la vue SIR
@@ -619,7 +624,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.actionTitle = isFix ? "Fixer l'objectif" : "Modification de l'objectif";
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
-        modalRef.componentInstance.employee = this.employee;
+        modalRef.componentInstance.employee = response['data'].employee;
         
         // Gérer le résultat du modal
         modalRef.result.then((result: any) => {
@@ -635,8 +640,18 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   onEvaluateObjective(objective: any): void {
+    // Déterminer le contexte d'évaluation basé sur l'URL actuelle
+    const currentPath = window.location.pathname;
+    let evaluationContext: 'submitted' | 'normal' | 'simulated' = 'normal';
+    
+    if (currentPath.includes('/auto-evaluation')) {
+      evaluationContext = 'submitted';
+    } else if (currentPath.includes('/simulate')) {
+      evaluationContext = 'simulated';
+    }
+    
     // Appel de l'API pour récupérer les détails à jour avant d'ouvrir la modale
-    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+    this.apiVariations.findOneForEvaluation(objective.objectiveCode, evaluationContext).subscribe({
       next: (response) => {
         const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
           backdrop: 'static',
@@ -647,7 +662,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.actionTitle = `${this.isSimulationMode ? 'Simulation' : 'Évaluation'} de l'objectif - ${response['data'].objectiveCode}`;
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
-        modalRef.componentInstance.employee = this.employee;
+        modalRef.componentInstance.employee = response['data'].employee;
         
         // Écouter l'événement de rafraîchissement
         modalRef.componentInstance.refreshList.subscribe(() => {
@@ -699,7 +714,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.mode = 'accept';
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
-        modalRef.componentInstance.employee = this.employee;
+        modalRef.componentInstance.employee = response['data'].employee;
         
         modalRef.result.then((result: any) => {
           if (result) {
@@ -721,7 +736,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.mode = 'validate';
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
-        modalRef.componentInstance.employee = this.employee;
+        modalRef.componentInstance.employee = response['data'].employee;
         
         modalRef.result.then((result: any) => {
           if (result) {
@@ -743,7 +758,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.mode = 'approve';
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
-        modalRef.componentInstance.employee = this.employee;
+        modalRef.componentInstance.employee = response['data'].employee;
         
         modalRef.result.then((result: any) => {
           if (result) {
@@ -767,7 +782,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.mode = 'validateReview';
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
-        modalRef.componentInstance.employee = this.employee;
+        modalRef.componentInstance.employee = response['data'].employee;
         modalRef.componentInstance.actionTitle = 'Valider la revue de l\'objectif';
         
         modalRef.result.then((result: any) => {
@@ -968,7 +983,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           
           modalRef.componentInstance.mode = 'define-achievements';
           modalRef.componentInstance.objective = response.data; // Utiliser response.data
-          modalRef.componentInstance.employee = this.employee;
+          modalRef.componentInstance.employee = response.data.employee;
           modalRef.componentInstance.quarter = quarter;
           
           // Gérer le résultat du modal
@@ -990,4 +1005,34 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       }
     });
   }
+
+  // Méthode pour ouvrir le modal d'acceptation
+  openAcceptModal(evaluationData: any): void {
+    // Ouvrir le modal objective-detail-modal en mode acceptation
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: true,
+      scrollable: true,
+    });
+    
+    modalRef.componentInstance.mode = 'accept';
+    modalRef.componentInstance.objective = evaluationData;
+    modalRef.componentInstance.isSirView = false;
+    modalRef.componentInstance.context = 'evaluation'; // Contexte évaluation pour les objectifs API
+    
+    // Écouter l'événement de rafraîchissement
+    modalRef.componentInstance.refreshList.subscribe(() => {
+      this.loadObjectivesByTab();
+    });
+    
+    // Gérer le résultat du modal
+    modalRef.result.then((result: any) => {
+      if (result) {
+        this.loadObjectivesByTab();
+      }
+    }).catch(() => {
+      // Modal fermé sans action
+    });
+  }
+
 }

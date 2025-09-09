@@ -42,12 +42,12 @@
 
       <!-- Niveau de réalisation -->
       <div class="cell">
-        <input type="text"
-               class="form-control level-input"
-               [(ngModel)]="crit.level"
-               (ngModelChange)="onLevelChange(crit)"
-               [disabled]="isViewMode"
-               placeholder="Ex : Décrivez ici le niveau de réalisation pour la note {{ crit.value }}…"/>
+        <textarea class="form-control level-input"
+                  [(ngModel)]="crit.level"
+                  (ngModelChange)="onLevelChange(crit)"
+                  [disabled]="isViewMode"
+                  placeholder="Ex : Décrivez ici le niveau de réalisation pour la note {{ crit.value }}…"
+                  rows="2"></textarea>
       </div>
 
       @if (isEvaluateMode) {
@@ -56,7 +56,8 @@
           <label class="checkbox-ctn">
             <input type="checkbox"
                    [checked]="selectedEvaluation === crit.id"
-                   (change)="onEvaluationChange(crit.id, $event)"/>
+                   (change)="onEvaluationChange(crit.id, $event)"
+                   [disabled]="mode === 'accept'"/>
             <span class="box"><i class="tick"></i></span>
           </label>
         </div>
@@ -71,6 +72,7 @@
                   class="comment-input w-100"
                   [value]="globalComment || ''"
                   (input)="onGlobalCommentChange($event)"
+                  [disabled]="mode === 'accept'"
                   placeholder="…  Saisir ici le commentaire  …"></textarea>
       </div>
 
@@ -82,8 +84,9 @@
                  class="d-none"
                  id="global-justif"
                  (change)="onGlobalJustificationChange($event)"
+                 [disabled]="mode === 'accept'"
                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
-          <label for="global-justif" class="justif-btn">
+          <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept'">
             <i class="pi pi-file" [class.has-file]="globalJustifName"></i>
           </label>
           @if (globalJustifName) { <div class="file-name">{{ globalJustifName }}</div> }
