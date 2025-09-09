@@ -40,4 +40,9 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
   planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
     return this.halfwayCampaignRepository.planifyEmployee(employeeId, planForDate);
   }
+
+  // Objectives endpoint
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any> {
+    return this.halfwayCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType);
+  }
 }

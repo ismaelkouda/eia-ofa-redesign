@@ -40,4 +40,9 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
   planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
     return this.finalCampaignRepository.planifyEmployee(employeeId, planForDate);
   }
+
+  // Objectives endpoint
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any> {
+    return this.finalCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType);
+  }
 }

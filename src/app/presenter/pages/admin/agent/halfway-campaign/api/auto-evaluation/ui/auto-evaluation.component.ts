@@ -2,6 +2,10 @@ import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
+import { HALFWAY_CAMPAIGN_PROVIDERS } from '@core/tokens/modules/halfway-campaign/halfway-campaign-providers.token';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { FINAL_CAMPAIGN_PROVIDERS } from '@core/tokens/modules/final-campaign/final-campaign-providers.token';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
 import { StorageService } from '@core/services/storage.service';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
@@ -12,7 +16,11 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
   imports: [ObjectivesTableComponent, UserInfoCardComponent],
   providers: [
     ReportingUseCases,
-    ...REPORTING_PROVIDERS
+    ...REPORTING_PROVIDERS,
+    HalfwayCampaignUseCases,
+    ...HALFWAY_CAMPAIGN_PROVIDERS,
+    FinalCampaignUseCases,
+    ...FINAL_CAMPAIGN_PROVIDERS
   ],
   templateUrl: './auto-evaluation.component.html',
   styleUrl: './auto-evaluation.component.scss'

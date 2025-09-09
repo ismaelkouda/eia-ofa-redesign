@@ -8,6 +8,10 @@ import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
+import { HALFWAY_CAMPAIGN_PROVIDERS } from '@core/tokens/modules/halfway-campaign/halfway-campaign-providers.token';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { FINAL_CAMPAIGN_PROVIDERS } from '@core/tokens/modules/final-campaign/final-campaign-providers.token';
 
 @Component({
   selector: 'app-employee-halfway',
@@ -19,7 +23,11 @@ import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provid
   ],
   providers: [
     ReportingUseCases,
-    ...REPORTING_PROVIDERS
+    ...REPORTING_PROVIDERS,
+    HalfwayCampaignUseCases,
+    ...HALFWAY_CAMPAIGN_PROVIDERS,
+    FinalCampaignUseCases,
+    ...FINAL_CAMPAIGN_PROVIDERS
   ],
   templateUrl: './employee-halfway.component.html',
   styleUrl: './employee-halfway.component.scss',

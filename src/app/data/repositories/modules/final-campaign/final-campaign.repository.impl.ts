@@ -51,4 +51,12 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
     };
     return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/plan`, payload);
   }
+
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType: string = 'normal'): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/my-objectives`, {
+      strategicAxisUniqId,
+      employeeId,
+      evaluationType,
+    });
+  }
 }

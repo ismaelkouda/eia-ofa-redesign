@@ -13,6 +13,8 @@ import { DialogModule } from 'primeng/dialog';
 import { ObjectiveDetailModalComponent } from '@components/objective-detail/objective-detail-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { StorageService } from '@core/services/storage.service';
@@ -51,6 +53,8 @@ export interface Objectif {
   ],
   providers: [
     ApiVariationsUseCases,
+    FinalCampaignUseCases,
+    HalfwayCampaignUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl }
   ],
@@ -114,6 +118,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     private exportService: ExportService,
     private modalService: NgbModal,
     private apiVariations: ApiVariationsUseCases,
+    private finalCampaignUseCases: FinalCampaignUseCases,
+    private halfwayCampaignUseCases: HalfwayCampaignUseCases,
     private actionResolver: ActionResolverService,
     private storageService: StorageService,
     private pdfFicheService: PdfFicheService,
@@ -314,6 +320,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     this.connectedAgent?.structureCode ||
     this.connectedAgent?.organizationnalEntityCode ||
     null;
+    
+    // Déterminer l'evaluationType selon le contexte
+    const currentPath = window.location.pathname;
+    let evaluationType = 'normal';
+    if (currentPath.includes('/auto-evaluation')) {
+      evaluationType = 'submitted';
+    } else if (currentPath.includes('/simulate')) {
+      evaluationType = 'simulated';
+    }
+    
     const payload = { strategicAxisUniqId, organizationnalEntityCode };
     
     const handleApiResponse = (data: any) => {
@@ -360,10 +376,30 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         error: handleApiError
       });
     } else if (this.tab === 'me' || this.tab === 'api') {
-      this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode).subscribe({
-        next: handleApiResponse,
-        error: handleApiError
-      });
+      // Détecter si on est en mode évaluation (final-campaign ou halfway-campaign)
+      const currentPath = window.location.pathname;
+      const isFinalCampaign = currentPath.includes('/final-campaign/');
+      const isHalfwayCampaign = currentPath.includes('/halfway-campaign/');
+      
+      if (isFinalCampaign) {
+        // En mode final-campaign, utiliser FinalCampaignUseCases
+        this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType).subscribe({
+          next: handleApiResponse,
+          error: handleApiError
+        });
+      } else if (isHalfwayCampaign) {
+        // En mode halfway-campaign, utiliser HalfwayCampaignUseCases
+        this.halfwayCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType).subscribe({
+          next: handleApiResponse,
+          error: handleApiError
+        });
+      } else {
+        // En mode normal, utiliser l'API standard
+        this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode).subscribe({
+          next: handleApiResponse,
+          error: handleApiError
+        });
+      }
     }  else if (this.tab === 'sir') {
       this.apiVariations.getAll(strategicAxisUniqId).subscribe({
         next: handleApiResponse,
