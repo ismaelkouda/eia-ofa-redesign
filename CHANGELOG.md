@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.10](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.9...dev.0.1.10) (2025-09-10)
+
+
+### Bug Fixes
+
+* resolve independent OKR accordions per quarter and data display ([4340393](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4340393e918a39398362d32883a10852ce0b1ad8))
+
 ### [0.1.9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.8...dev.0.1.9) (2025-09-10)
 
 
