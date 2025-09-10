@@ -161,6 +161,7 @@
                             class="achievement-textarea"
                             [ngModel]="okr.achievement"
                             (ngModelChange)="okr.saveAchievement($event)"
+                            [disabled]="quarter !== this.quarter"
                             rows="3"
                             [placeholder]="'Décrivez les réalisations concrètes pour ' + getQuarterLabel(quarter) + '...'"
                           ></textarea>

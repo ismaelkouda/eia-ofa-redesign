@@ -1,27 +1,6 @@
-feat: Add OKR status column, fix status mapping and add dynamic modal titles
+feat: disable achievement textareas for non-current quarters in define-achievements mode
 
-- Add new "OKR Défini" column to objectives table for monitoring-achievements context
-- Add OUI/NON status values to Status enum with green/red badge colors
-- Add new status values: WAITING and IN_PROGRESS_DASH for API compatibility
-- Implement API status mapping from English to French enum values
-- Fix NullInjectorError for FINAL_CAMPAIGN_REPOSITORY and HALFWAY_CAMPAIGN_REPOSITORY
-- Add conditional action buttons based on hasOKR property:
-  - Show "Définir les réalisations" button when hasOKR is true
-  - Show normal action buttons (filtered) when hasOKR is false
-- Add "Étape" column to display step property
-- Implement new API endpoint call: goal-setting/v1.0/objectives/my-objectives-achievements
-- Add period parameter (1-4) based on quarter route (q1-q4)
-- Update table column configuration and filtering for monitoring-achievements context
-- Fix column display logic: exclude "Étape" and "OKR Défini" columns from "Objectifs entité" tab
-- Reorder condition priority to check tab type before monitoring-achievements context
-- Add column recalculation on tab change in ngOnChanges
-- Add dynamic modal titles for "Définir les réalisations" based on quarter (Q1, Q2, Q3, Q4)
-- Pass quarter parameter to ObjectiveDetailComponent in modal
-
-Files modified:
-- src/app/core/constants/status.enum.ts
-- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
-- src/app/presenter/components/objective-detail/objective-detail-modal.component.ts
-- src/app/application/use-cases/modules/api-variations/api-variations.usecases.ts
-- src/app/domain/modules/api-variations/repositories/api-variations.repository.ts
-- src/app/data/repositories/modules/api-variations/api-variations.repository.impl.ts
+- Added [disabled]="quarter !== this.quarter" to achievement textareas
+- Only the current quarter's textareas are editable, others are read-only
+- Added visual styling for disabled textareas (grayed out, not-allowed cursor)
+- This prevents users from editing achievements for quarters they're not working on

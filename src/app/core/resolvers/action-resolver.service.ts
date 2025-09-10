@@ -84,7 +84,7 @@ export class ActionResolverService {
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
-                  ['details', row.employeeId, 'evaluate'],
+                  ['details', row.employeeId, 'review'],
                   { relativeTo: context.route, state: { employee: cleanEmployee } }
                 );
                 }
