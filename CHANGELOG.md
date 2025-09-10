@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.12](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.11...dev.0.1.12) (2025-09-10)
+
+
+### Bug Fixes
+
+* update evaluation criteria points colors and remove unnecessary points section ([6b566a9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6b566a986d2c322b73dd4df82c941cd99c699193)), closes [#ffc107](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/issues/ffc107) [#212529](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/issues/212529)
+
 ### [0.1.11](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.10...dev.0.1.11) (2025-09-10)
 
 
