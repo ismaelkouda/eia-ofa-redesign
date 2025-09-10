@@ -19,4 +19,8 @@ export class ReportingUseCases {
   getEmployeeJournal(apiNumber: string): Observable<JournalEntry[]> {
     return this.reportingRepository.getEmployeeJournal(apiNumber);
   }
+
+  getApiAchievementsDashboard(): Observable<any> {
+    return this.reportingRepository.getApiAchievementsDashboard();
+  }
 }

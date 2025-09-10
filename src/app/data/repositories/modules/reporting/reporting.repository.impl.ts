@@ -28,4 +28,8 @@ export class ReportingRepositoryImpl extends ReportingRepository {
       map(response => response?.data?.data || [])
     );
   }
+
+  override getApiAchievementsDashboard(): Observable<any> {
+    return this.http.get(`${this.baseUrl}reporting/v1.0/api-achievements/dashboard`);
+  }
 }

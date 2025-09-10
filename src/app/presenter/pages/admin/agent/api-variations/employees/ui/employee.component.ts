@@ -162,12 +162,10 @@ export class EmployeeComponent implements OnInit {
             this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
             modalRef.close();
             this.getCurrentStatus();
-            // Déclencher le rafraîchissement du tableau
             this.refreshObjectivesTable();
           },
           error: () => {
             this.isAcceptingAll = false;
-            // Désactiver le loading en cas d'erreur et garder le modal ouvert
             modalRef.componentInstance.isLoading = false;
           }
         });

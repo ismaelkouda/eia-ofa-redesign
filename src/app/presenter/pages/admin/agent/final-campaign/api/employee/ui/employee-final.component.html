@@ -3,7 +3,21 @@
   <div class="card campaign-card">
     <div class="card-header">
       <div class="header-content">
-        <h2 class="campaign-title">Moi</h2>
+        <h2 class="module-title">Moi</h2>
+
+        <div class="d-flex align-items-center gap-3">
+          <app-evaluation-stepper [activeStep]="stepperStatus" />
+          <div *ngIf="showAcceptButton">
+            <button 
+              class="btn btn-success"
+              (click)="onAcceptAll()"
+              [disabled]="isAccepting">
+              <span *ngIf="isAccepting" class="spinner-border spinner-border-sm me-1"></span>
+              <i class="pi pi-thumbs-up me-2"></i>
+              Accepter tous
+            </button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="card-body">

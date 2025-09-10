@@ -8,4 +8,5 @@ export interface HalfwayCampaignRepository {
   getEmployeeJournal(apiNumber: string): Observable<any>;
   planifyEmployee(employeeId: string, planForDate: string): Observable<any>;
   getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any>;
+  getMyApiEvalStatus(): Observable<any>;
 }

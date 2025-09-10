@@ -46,12 +46,12 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.CLOTURE]: { color: 'gray', label: 'Clôturé' },
   [Status.ACCEPTE]: { color: '#048C04', label: 'Accepté' },
 
-  [Status.INITIALISE]: { color: '#2d3436', label: 'Initialisé' },
+  [Status.INITIALISE]: { color: '#6c757d', label: 'Initialisé' },
   [Status.FIXE]: { color: '#42a5f5', label: 'Fixé' },
   [Status.PLANIFIE]: { color: '#00bcd4', label: 'Planifié' },
   [Status.SOUMIS]: { color: '#ff9800', label: 'Soumis' },
-  [Status.TERMINE]: { color: '#4caf50', label: 'Effectué' },
-  [Status.COMPLETE]: { color: '#4caf50', label: 'Effectué' },
+  [Status.TERMINE]: { color: '#28a745', label: 'Effectué' },
+  [Status.COMPLETE]: { color: '#28a745', label: 'Effectué' },
   [Status.REVU]: { color: '#5c6bc0', label: 'Revu' },
   [Status.ACCEPTE_OBJECTIF]: { color: '#048C04', label: 'Accepté' },
   [Status.VALIDE]: { color: '#00936e', label: 'Validé' },
@@ -106,6 +106,6 @@ export enum CompetenceFormationStatus {
 }
 
 export const CompetenceFormationStatusInfo: Record<CompetenceFormationStatus, { color: string; label: string }> = {
-  [CompetenceFormationStatus.INITIALIZED]: { color: '#4caf50', label: 'Initié' },
+  [CompetenceFormationStatus.INITIALIZED]: { color: '#17a2b8', label: 'Initié' },
   [CompetenceFormationStatus.NOT_INITIALIZED]: { color: '#ff9800', label: 'Non-initié' },
 };

@@ -45,4 +45,14 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
   getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any> {
     return this.finalCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType);
   }
+
+  // API evaluation status endpoint
+  getMyApiEvalStatus(): Observable<any> {
+    return this.finalCampaignRepository.getMyApiEvalStatus();
+  }
+
+  // Bulk accept objectives endpoint
+  bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.finalCampaignRepository.bulkAcceptObjectives(payload);
+  }
 }

@@ -59,4 +59,8 @@ export class HalfwayCampaignRepositoryImpl implements HalfwayCampaignRepository 
       evaluationType,
     });
   }
+
+  getMyApiEvalStatus(): Observable<any> {
+    return this.http.get(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/my-api-eval-status`);
+  }
 }

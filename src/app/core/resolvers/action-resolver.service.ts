@@ -25,8 +25,6 @@ export class ActionResolverService {
 
     // Si c'est un contexte API de campagne, utiliser la logique API de campagne
     if (this.isCampaignApiContext()) {
-      console.log('ActionResolver: Using campaign API actions for URL:', window.location.pathname);
-      console.log('ActionResolver: Row data:', { status: row.status, isPlanned: row.isPlanned, planForDate: row.planForDate });
       return this.getCampaignApiActions(row, currentView, context, actions, baseClass);
     }
 
@@ -148,6 +146,31 @@ export class ActionResolverService {
             callback: () => context?.onApproveObjective?.(row),
           });
         }
+        break;
+      case 'completed':
+      case Status.TERMINE:
+      case Status.COMPLETE:
+        // Pour le statut "Effectué", toujours afficher "Visualiser"
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Visualiser',
+          styleClass: `p-button-info ${baseClass}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            if (context?.route) {
+              // Créer un objet propre sans les fonctions pour éviter DataCloneError
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+              this.router.navigate(
+                ['details', row.employeeId, 'view'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            }
+          },
+        });
         break;
     }
     return actions;
@@ -1080,7 +1103,7 @@ export class ActionResolverService {
             console.log('*** ENTERING isEmployeeMeApiContext ***');
             // Pour /api/employee/me, afficher "Accepter" seulement pour certains statuts
             const status = row.status;
-            if (status === 'complete' || status === Status.COMPLETE || 
+            if (status === 'completed' || status === Status.TERMINE || status === Status.COMPLETE || 
                 status === 'submitted' || status === Status.SOUMIS ||
                 status === 'reviewed' || status === Status.REVU) {
               actions.push({
@@ -1145,7 +1168,7 @@ export class ActionResolverService {
             } else {
               // Pour /api/employee/n1, gérer les actions selon le statut
               const status = row.status;
-            if (status === 'complete' || status === Status.COMPLETE) {
+            if (status === 'completed' || status === Status.TERMINE || status === Status.COMPLETE) {
               // Visualiser pour complete
               actions.push({
                 label: '',
@@ -1214,7 +1237,7 @@ export class ActionResolverService {
               styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
               callback: () => this.navigateToDetails(row, 'view'),
             });
-          } else if (row.status === 'complete' || row.status === Status.COMPLETE) {
+          } else if (row.status === 'completed' || row.status === Status.TERMINE || row.status === Status.COMPLETE) {
             // Pour les autres contextes API avec statut 'complete', afficher "Accepter"
             actions.push({
               label: '',
@@ -1810,17 +1833,20 @@ export class ActionResolverService {
             tooltipLabel: 'Visualiser',
             styleClass: `p-button-info ${baseClassValue}`,
             callback: () => {
-              if (row) {
-                localStorage.setItem('employee', JSON.stringify(row));
-              }
-              if (context?.route) {
-                // Créer un objet propre sans les fonctions pour éviter DataCloneError
-                const cleanEmployee = { ...row };
-                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                this.router.navigate(
-                  ['details', row.employeeId, 'evaluate'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
-                );
+              // Pour les campagnes, utiliser la méthode onViewObjective du composant
+              if (context?.onViewObjective) {
+                context.onViewObjective(row);
+              } else {
+                // Fallback pour les autres contextes - navigation absolue
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                // Navigation absolue pour éviter la duplication d'URL
+                const currentPath = window.location.pathname;
+                const basePath = currentPath.replace(/\/api\/employee\/(n1|n2|all-my-collaborators)$/, '');
+                const userType = this.getCurrentUserType();
+                const targetPath = `${basePath}/api/employee/${userType}/details/${row.employeeId}/view`;
+                this.router.navigate([targetPath]);
               }
             },
           });

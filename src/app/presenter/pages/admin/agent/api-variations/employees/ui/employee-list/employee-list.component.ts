@@ -701,35 +701,35 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   onFixObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId], { state: { employee: row } });
+      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'fix']);
     }
   }
 
   // Méthode pour valider la revue d'un objectif (N+1)
   onValidateReviewObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId], { state: { employee: row } });
+      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'review']);
     }
   }
 
   // Méthode pour accepter un objectif (Agent)
   onAcceptObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/me/details', row.employeeId], { state: { employee: row } });
+      this.router.navigate(['/api-variations/employee/me/details', row.employeeId, 'accept']);
     }
   }
 
   // Méthode pour approuver un objectif (N+2)
   onApproveObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/n2/details', row.employeeId], { state: { employee: row } });
+      this.router.navigate(['/api-variations/employee/n2/details', row.employeeId, 'approve']);
     }
   }
 
   // Méthode pour valider un objectif (N+1)
   onValidateObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId], { state: { employee: row } });
+      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'validate']);
     }
   }
 
@@ -738,7 +738,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     // Pour l'instant, on navigue vers la page de détails
     if (this.employees.length > 0) {
       const firstEmployee = this.employees[0];
-      this.router.navigate(['/api-variations/employee/n1/details', firstEmployee.employeeId], { state: { employee: firstEmployee } });
+      this.router.navigate(['/api-variations/employee/n1/details', firstEmployee.employeeId, 'validate']);
     }
   }
 

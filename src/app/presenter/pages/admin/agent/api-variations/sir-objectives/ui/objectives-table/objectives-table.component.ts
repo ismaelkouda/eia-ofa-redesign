@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
@@ -75,6 +75,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   @Input() hidePlannedLegend: boolean = false;
   @Input() currentStatus: string = '';
   @Input() isSimulationMode: boolean = false;
+  @Input() currentMode: string = 'view';
   @Output() objectivesUpdated = new EventEmitter<any[]>();
   context: any;
   objectives: any[] = [];
@@ -121,6 +122,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   constructor(
     private router: Router,
+    private activatedRoute: ActivatedRoute,
     private exportService: ExportService,
     private modalService: NgbModal,
     private apiVariations: ApiVariationsUseCases,
@@ -137,6 +139,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   async ngOnInit(): Promise<void> {
     console.log('[ObjectivesTableComponent] ngOnInit', { tab: this.tab, selectedCategory: this.selectedCategory });
+    
+    // Détecter le mode depuis l'URL si isSimulationMode n'est pas défini
+    if (this.isSimulationMode === false) {
+      const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
+      console.log('Route mode detected in ObjectivesTableComponent:', routeMode);
+      this.isSimulationMode = routeMode === 'simulate';
+    }
+    
     await this.loadConnectedAgent();
     this.columns = this.initColumns();
     this.initGlobalFilterFields();
@@ -166,6 +176,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.cacheService.clearCacheByType(`objectives-${this.tab}`);
       this.loadObjectivesByTab();
     }
+
+    if (changes['currentMode'] && !changes['currentMode'].firstChange) {
+      this.initContext(); // Mettre à jour le contexte avec le nouveau mode
+      this.actionButtons = this.initActionButtons(); // Mettre à jour les boutons d'action
+    }
   }
   
 
@@ -185,19 +200,31 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       tab: this.tab,
       loadingObjectiveCode: this.loadingObjectiveCode,
       loadingJournalCode: this.loadingJournalCode,
+    };
+
+    // Toujours ajouter onViewObjective et onViewJournal (pour les modals)
+    this.context = {
+      ...this.context,
       onViewObjective: (row: any) => this.onViewObjective(row),
       onViewJournal: (row: any) => this.onViewJournal(row),
-      onEditObjective: (row: any) => this.onEditObjective(row),
-      onEvaluateObjective: (row: any) => this.onEvaluateObjective(row),
-      onAcceptObjective: (row: any) => this.onAcceptObjective(row),
-      onValidateObjective: (row: any) => this.onValidateObjective(row),
-      onApproveObjective: (row: any) => this.onApproveObjective(row),
-      onValidateReviewObjective: (row: any) => this.onValidateReviewObjective(row),
-      onDefineAchievements: (row: any) => this.onDefineAchievements(row),
-      onValidateReviewObjectives: () => this.onValidateReviewObjectives(),
-      onApproveAllObjectivesWithComment: () => this.onApproveAllObjectivesWithComment(),
-      onValidateAllObjectivesWithComment: () => this.onValidateAllObjectivesWithComment(),
     };
+
+    // En mode view, ne pas ajouter les autres actions
+    if (this.currentMode !== 'view') {
+      this.context = {
+        ...this.context,
+        onEditObjective: (row: any) => this.onEditObjective(row),
+        onEvaluateObjective: (row: any) => this.onEvaluateObjective(row),
+        onAcceptObjective: (row: any) => this.onAcceptObjective(row),
+        onValidateObjective: (row: any) => this.onValidateObjective(row),
+        onApproveObjective: (row: any) => this.onApproveObjective(row),
+        onValidateReviewObjective: (row: any) => this.onValidateReviewObjective(row),
+        onDefineAchievements: (row: any) => this.onDefineAchievements(row),
+        onValidateReviewObjectives: () => this.onValidateReviewObjectives(),
+        onApproveAllObjectivesWithComment: () => this.onApproveAllObjectivesWithComment(),
+        onValidateAllObjectivesWithComment: () => this.onValidateAllObjectivesWithComment(),
+      };
+    }
   }
 
   private mapApiStatusToEnum(apiStatus: string): Status {
@@ -598,24 +625,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   onViewObjective(row: any): void {
     console.log('onViewObjective called with row:', row);
-    this.loadingObjectiveCode = row.objectiveCode;
-
+    
+    // Charger les détails de l'objectif et ouvrir le modal
     this.apiVariations.findOne(row.objectiveCode).subscribe({
       next: (response) => {
-        const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
-        
-        if (isSirView) {
-          // Ouvrir un modal spécifique pour la vue SIR
-          this.openSirObjectiveModal(response['data']);
-        } else {
-          // Ouvrir le modal standard pour les autres vues
-          this.openStandardObjectiveModal(response['data']);
-        }
+        this.openStandardObjectiveModal(response['data']);
       },
-      error: () => {
-      },
-      complete: () => {
-        this.loadingObjectiveCode = null;
+      error: (error) => {
+        console.error('Erreur lors du chargement de l\'objectif:', error);
+        this.notificationService.error('Erreur lors du chargement de l\'objectif');
       }
     });
   }
@@ -751,6 +769,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   private initActionButtons() {
+    // En mode view, ne pas afficher d'actions
+    if (this.currentMode === 'view') {
+      return [];
+    }
+
     const baseButtons = [
       {
         label: 'Rafraichir',

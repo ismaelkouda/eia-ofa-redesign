@@ -2495,7 +2495,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         platformEvaluationRatingByAgent: evaluationData.platformEvaluationRatingByAgent
       };
 
-      this.apiVariations.acceptEvaluation(payload).subscribe({
+      this.apiVariations.acceptEiaEvaluation(payload).subscribe({
         next: (response: any) => {
           this.notificationService.success('Fiche d\'évaluation acceptée avec succès !');
           modalRef.close();

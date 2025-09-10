@@ -588,4 +588,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     
     return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, oldPayload);
   }
+
+  acceptEiaEvaluation(payload: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}evaluations/v1.0/individual-annual-eval/accept`, payload);
+  }
 }

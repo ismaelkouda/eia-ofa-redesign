@@ -75,6 +75,7 @@ export class EmployeeDetailsComponent implements OnInit {
   };
   
   isSimulationMode = false;
+  currentMode: string = 'view';
   
   constructor(
     private router: Router,
@@ -92,12 +93,15 @@ export class EmployeeDetailsComponent implements OnInit {
     }
     this.hidePlannedLegend = this.router.url.startsWith('/api-variations/employee/n1/details/');
     
-    // Détecter si nous sommes en mode simulation via le paramètre de route ou le state
+    // Détecter le mode depuis l'URL
     const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
     console.log('Route mode detected:', routeMode);
     console.log('Current URL:', this.router.url);
     console.log('Navigation state:', navigation?.extras?.state);
+    
+    this.currentMode = routeMode || 'view';
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
+    console.log('currentMode set to:', this.currentMode);
     console.log('isSimulationMode set to:', this.isSimulationMode);
   }
 

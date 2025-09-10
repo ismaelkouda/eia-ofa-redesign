@@ -300,4 +300,8 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
   acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }): Observable<any> {
     return this.apiVariationRepo.acceptEvaluation(objectiveCodeOrPayload, payload!);
   }
+
+  acceptEiaEvaluation(payload: any): Observable<any> {
+    return this.apiVariationRepo.acceptEiaEvaluation(payload);
+  }
 }

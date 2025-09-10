@@ -59,4 +59,15 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
       evaluationType,
     });
   }
+
+  getMyApiEvalStatus(): Observable<any> {
+    return this.http.get(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/my-api-eval-status`);
+  }
+
+  bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}goal-setting/v1.0/individual-perfs-agree/accept`,
+      payload
+    );
+  }
 }

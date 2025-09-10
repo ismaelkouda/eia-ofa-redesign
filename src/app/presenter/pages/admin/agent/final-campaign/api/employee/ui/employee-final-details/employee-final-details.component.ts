@@ -78,6 +78,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   };
   
   isSimulationMode = false;
+  currentMode: string = 'view';
   objectives: any[] = [];
 
   constructor(
@@ -104,7 +105,9 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     console.log('Current URL:', this.router.url);
     console.log('Navigation state:', navigation?.extras?.state);
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
+    this.currentMode = routeMode || 'view';
     console.log('isSimulationMode set to:', this.isSimulationMode);
+    console.log('currentMode set to:', this.currentMode);
   }
 
   async ngOnInit(): Promise<void> {
@@ -188,8 +191,8 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     console.log('updateBulkActions called with:', objectives);
     this.objectives = Array.isArray(objectives) ? objectives : [];
     // Pour les campagnes API, créer une action personnalisée selon le mode
-    if (this.isSimulationMode) {
-      // En mode simulation, ne pas afficher de bouton d'action globale
+    if (this.isSimulationMode || this.currentMode === 'view') {
+      // En mode simulation ou view, ne pas afficher de bouton d'action globale
       this.bulkActionButton = null;
     } else {
       this.bulkActionButton = {
@@ -386,6 +389,10 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       case 'closed':
       case 'clôturé':
         return 'Clôturé';
+      case 'completed':
+      case 'terminé':
+      case 'effectué':
+        return 'Effectué';
       default:
         return 'Non défini';
     }

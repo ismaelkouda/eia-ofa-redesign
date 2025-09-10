@@ -8,4 +8,6 @@ export interface FinalCampaignRepository {
   getEmployeeJournal(apiNumber: string): Observable<any>;
   planifyEmployee(employeeId: string, planForDate: string): Observable<any>;
   getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any>;
+  getMyApiEvalStatus(): Observable<any>;
+  bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
 }
