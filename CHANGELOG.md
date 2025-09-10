@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.5...dev.0.1.6) (2025-09-10)
+
+
+### Features
+
+* Add OKR status column and fix status mapping in monitoring-achievements table ([7a1ce8f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7a1ce8fe659e3e5a709250679c89ade628a6b714))
+* Add OKR status column, fix status mapping and add new status values ([c584216](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c584216fad9db357d2e4b3e36681466d03260120))
+* enhance evaluation mode with proper API routing and payload ([a212044](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a212044761eacf9370b21ef169a64f843e0ef03f))
+
 ### [0.1.5](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.4...dev.0.1.5) (2025-09-09)
 
 
