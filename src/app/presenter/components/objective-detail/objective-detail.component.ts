@@ -48,6 +48,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   // Propriétés pour le mode define-achievements
   okrAchievements: any[] = [];
   okrAccordionState: { [key: number]: boolean } = {};
+  
+  // Propriétés pour les accordéons par trimestre
+  quartersWithData: string[] = [];
+  quarterAccordionState: { [key: string]: boolean } = {};
 
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
@@ -94,7 +98,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       this.accordionState = {
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false,
-        accordion3: true, // Ouvrir l'accordéon des réalisations
+        accordion3: false, // Les accordéons de réalisations sont gérés par quarterAccordionState
         accordion4: false,
       };
       return;
@@ -629,22 +633,64 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       this.okrAchievements.forEach((_, index) => {
         this.okrAccordionState[index] = false;
       });
+      
+      // Déterminer quels trimestres ont des données
+      this.determineQuartersWithData();
     }
+  }
+
+  private determineQuartersWithData(): void {
+    this.quartersWithData = [];
+    this.quarterAccordionState = {};
+    
+    if (!this.objective || !this.objective.okr) return;
+    
+    const quarters = ['q1', 'q2', 'q3', 'q4'];
+    
+    quarters.forEach(quarter => {
+      const hasData = this.objective.okr.some((okr: any) => {
+        const achievementField = `achievement${quarter.charAt(1).toUpperCase() + quarter.slice(2)}`;
+        return okr[achievementField] && okr[achievementField].trim() !== '';
+      });
+      
+      // Inclure le trimestre s'il a des données OU s'il s'agit du trimestre actuel
+      if (hasData || quarter === this.quarter) {
+        this.quartersWithData.push(quarter);
+        // Ouvrir par défaut le trimestre actuel, fermer les autres
+        this.quarterAccordionState[quarter] = quarter === this.quarter;
+      }
+    });
   }
 
   toggleOkrAccordion(index: number): void {
     this.okrAccordionState[index] = !this.okrAccordionState[index];
   }
 
-  getQuarterLabel(): string {
+  toggleQuarterAccordion(quarter: string): void {
+    this.quarterAccordionState[quarter] = !this.quarterAccordionState[quarter];
+  }
+
+  getOkrsForQuarter(quarter: string): any[] {
+    if (!this.objective || !this.objective.okr) return [];
+    
+    const achievementField = `achievement${quarter.charAt(1).toUpperCase() + quarter.slice(2)}`;
+    
+    return this.objective.okr.map((okr: any) => ({
+      ...okr,
+      achievement: okr[achievementField] || ''
+    }));
+  }
+
+  getQuarterLabel(quarter: string): string {
     const quarterMap: { [key: string]: string } = {
       'q1': 'Q1',
       'q2': 'Q2', 
       'q3': 'Q3',
       'q4': 'Q4'
     };
-    return quarterMap[this.quarter] || this.quarter.toUpperCase();
+    return quarterMap[quarter] || quarter.toUpperCase();
   }
+
 
   getEvaluationData(): any {
     // Cette méthode sera appelée par le composant evaluation-criteria
