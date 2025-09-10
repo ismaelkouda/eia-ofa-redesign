@@ -1011,8 +1011,22 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   hasAnyAchievement(): boolean {
-    const achievements = this.objectiveDetailComponent?.okrAchievements || [];
-    return achievements.some(okr => okr.achievement && okr.achievement.trim() !== '');
+    if (!this.objectiveDetailComponent || !this.objectiveDetailComponent.objective?.okr) {
+      return false;
+    }
+    
+    // Vérifier les données de tous les trimestres
+    const quarters = ['q1', 'q2', 'q3', 'q4'];
+    
+    for (const quarter of quarters) {
+      const okrsForQuarter = this.objectiveDetailComponent.getOkrsForQuarter(quarter);
+      const hasData = okrsForQuarter.some(okr => okr.achievement && okr.achievement.trim() !== '');
+      if (hasData) {
+        return true;
+      }
+    }
+    
+    return false;
   }
 
   hasEvaluationData(): boolean {
@@ -1026,8 +1040,14 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   onSaveAchievements(): void {
     this.isSavingAchievements = true;
     
-    // Récupérer les données des réalisations depuis le composant enfant
-    const achievements = this.objectiveDetailComponent?.okrAchievements || [];
+    if (!this.objectiveDetailComponent || !this.objectiveDetailComponent.objective?.okr) {
+      this.isSavingAchievements = false;
+      this.notificationService.warning('Aucune donnée d\'objectif disponible');
+      return;
+    }
+    
+    // Récupérer les données des réalisations pour le trimestre actuel
+    const achievements = this.objectiveDetailComponent.getOkrsForQuarter(this.quarter);
     
     // Vérifier qu'il y a au moins une réalisation remplie
     const hasAchievements = achievements.some(okr => okr.achievement && okr.achievement.trim() !== '');
@@ -1052,6 +1072,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       achievements: okrAchievements
     };
     
+    console.log('Saving achievements for quarter:', this.quarter, 'with data:', request);
+    
     // Appeler l'API pour sauvegarder les réalisations
     this.apiVariationsUseCases.saveAchievements(request).subscribe({
       next: (response) => {
@@ -1063,6 +1085,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       error: (error) => {
         this.isSavingAchievements = false;
         console.error('Erreur lors de la sauvegarde des réalisations:', error);
+        this.notificationService.error('Erreur lors de la sauvegarde des réalisations');
       }
     });
   }

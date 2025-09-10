@@ -11,6 +11,12 @@ import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
 
 @Component({
   selector: 'app-employee',
@@ -25,7 +31,14 @@ import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.
     EvaluationStepperComponent,
   ],
   providers: [
-    // No providers here - use the ones from routing modules
+    // Default providers for API variations
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    // Campaign providers
+    FinalCampaignUseCases,
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    HalfwayCampaignUseCases,
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
   ],
 })
 export class EmployeeComponent implements OnInit {
@@ -59,16 +72,23 @@ export class EmployeeComponent implements OnInit {
   }
 
   private getCurrentStatus(): void {
+    console.log('EmployeeComponent: Getting current status...');
     const useCases = this.getUseCases();
     if (!useCases) {
       console.error('Cannot get current status: no use cases available');
       return;
     }
+    console.log('EmployeeComponent: Calling getMyApiStatus API...');
     useCases.getMyApiStatus().subscribe({
       next: (res: any) => {
+        console.log('EmployeeComponent: API response received:', res);
         this.currentStatus = res?.data?.status || '';
         this.apiNumber = res?.data?.apiNumber || '';
         this.currentStep = this.currentStatus;
+        console.log('EmployeeComponent: Status set to:', this.currentStatus);
+      },
+      error: (error: any) => {
+        console.error('EmployeeComponent: Error getting API status:', error);
       }
     });
   }

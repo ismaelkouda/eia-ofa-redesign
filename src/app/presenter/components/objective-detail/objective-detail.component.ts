@@ -675,10 +675,19 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     
     const achievementField = `achievement${quarter.charAt(1).toUpperCase() + quarter.slice(2)}`;
     
-    return this.objective.okr.map((okr: any) => ({
-      ...okr,
-      achievement: okr[achievementField] || ''
-    }));
+    return this.objective.okr.map((okr: any) => {
+      // Créer un objet avec une propriété achievement qui pointe vers le champ original
+      const okrWithAchievement = {
+        ...okr,
+        get achievement() {
+          return okr[achievementField] || '';
+        },
+        set achievement(value: string) {
+          okr[achievementField] = value;
+        }
+      };
+      return okrWithAchievement;
+    });
   }
 
   getQuarterLabel(quarter: string): string {
