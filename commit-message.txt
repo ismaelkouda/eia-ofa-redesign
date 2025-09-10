@@ -1,7 +1,8 @@
-feat: Add OKR status column and fix status mapping in monitoring-achievements table
+feat: Add OKR status column, fix status mapping and add new status values
 
 - Add new "OKR Défini" column to objectives table for monitoring-achievements context
 - Add OUI/NON status values to Status enum with green/red badge colors
+- Add new status values: WAITING and IN_PROGRESS_DASH for API compatibility
 - Implement API status mapping from English to French enum values
 - Fix NullInjectorError for FINAL_CAMPAIGN_REPOSITORY and HALFWAY_CAMPAIGN_REPOSITORY
 - Add conditional action buttons based on hasOKR property:

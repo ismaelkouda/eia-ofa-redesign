@@ -22,7 +22,9 @@ export enum Status {
 
   // Statuts pour les évaluations EIA
   IN_PROGRESS = 'in_progress',
+  IN_PROGRESS_DASH = 'in-progress',
   CANCELLED = 'cancelled',
+  WAITING = 'waiting',
 
   // Appréciations pour les évaluations EIA
   EXCELLENT = 'excellent',
@@ -62,7 +64,9 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
 
   // Statuts pour les évaluations EIA
   [Status.IN_PROGRESS]: { color: '#ff9800', label: 'En cours' },
+  [Status.IN_PROGRESS_DASH]: { color: '#ff9800', label: 'En cours' },
   [Status.CANCELLED]: { color: '#f44336', label: 'Annulé' },
+  [Status.WAITING]: { color: '#ffc107', label: 'En attente' },
 
   // Appréciations pour les évaluations EIA
   [Status.EXCELLENT]: { color: '#4caf50', label: 'Excellent' },

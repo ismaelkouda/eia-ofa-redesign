@@ -211,7 +211,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       'active': Status.ACTIVE,
       'closed': Status.CLOSED,
       'in_progress': Status.IN_PROGRESS,
+      'in-progress': Status.IN_PROGRESS_DASH,
       'cancelled': Status.CANCELLED,
+      'waiting': Status.WAITING,
     };
     
     return statusMap[apiStatus] || Status.INCONNU;
