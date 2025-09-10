@@ -152,6 +152,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.lastLoadedTab = null;
       this.lastLoadedCategory = null;
       this.cacheService.clearCacheByType(`objectives-${this.tab}`);
+      
+      // Recalculer les colonnes et filtres pour le nouvel onglet
+      this.columns = this.initColumns();
+      this.initGlobalFilterFields();
+      
       this.loadObjectivesByTab();
       this.updateTitle();
       this.initContext(); // Mettre à jour le contexte avec le nouveau tab
@@ -230,9 +235,12 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         return [
           {
             label: 'Définir les réalisations',
+            tooltipLabel: 'Définir les réalisations',
             icon: 'pi pi-check-circle',
             styleClass: 'btn btn-success',
-            action: 'define-achievements'
+            action: 'define-achievements',
+            disabled: false,
+            callback: (row: any) => this.onDefineAchievements(row)
           }
         ];
       } else {
@@ -280,6 +288,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   private initColumns(): ColumnDefinition[] {
     const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
     const isMonitoringAchievements = window.location.pathname.includes('/monitoring-achievements/');
+    const isStructureTab = this.tab === 'structure';
+    
+    console.log('DEBUG - initColumns:', {
+      tab: this.tab,
+      isSirView,
+      isMonitoringAchievements,
+      isStructureTab,
+      currentPath: window.location.pathname
+    });
     
     const baseColumns = [
       { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '100' },
@@ -292,11 +309,23 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     
     // Pour la vue SIR, ne pas inclure la colonne statut
     if (isSirView) {
+      console.log('DEBUG - Using SIR view columns');
       return baseColumns;
+    }
+    
+    // Pour l'onglet "structure" (Objectifs entité), ne pas inclure les colonnes Étape et OKR Défini
+    // Cette condition doit être vérifiée AVANT monitoring-achievements
+    if (isStructureTab) {
+      console.log('DEBUG - Using structure tab columns (without Étape and OKR Défini)');
+      return [
+        ...baseColumns,
+        { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
+      ];
     }
     
     // Pour monitoring-achievements, ajouter les colonnes Étape et OKR Défini
     if (isMonitoringAchievements) {
+      console.log('DEBUG - Using monitoring-achievements columns');
       return [
         ...baseColumns,
         { field: 'step', header: 'Étape', centerAlign: true, width: '100' },
@@ -306,6 +335,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     }
     
     // Pour les autres vues, inclure la colonne statut
+    console.log('DEBUG - Using default columns');
     return [
       ...baseColumns,
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
@@ -315,6 +345,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   private initGlobalFilterFields(): void {
     const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
     const isMonitoringAchievements = window.location.pathname.includes('/monitoring-achievements/');
+    const isStructureTab = this.tab === 'structure';
     
     if (isSirView) {
       // Pour la vue SIR, ne pas inclure le champ 'status' dans les filtres
@@ -322,6 +353,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     } else if (isMonitoringAchievements) {
       // Pour monitoring-achievements, inclure les champs 'step' et 'hasOKR'
       this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'step', 'hasOKRDisplay', 'created_at', 'updated_at', 'status'];
+    } else if (isStructureTab) {
+      // Pour l'onglet "structure" (Objectifs entité), ne pas inclure les champs 'step' et 'hasOKR'
+      this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
     } else {
       // Pour les autres vues, inclure tous les champs
       this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];

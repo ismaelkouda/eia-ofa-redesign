@@ -12,6 +12,9 @@ feat: Add OKR status column, fix status mapping and add new status values
 - Implement new API endpoint call: goal-setting/v1.0/objectives/my-objectives-achievements
 - Add period parameter (1-4) based on quarter route (q1-q4)
 - Update table column configuration and filtering for monitoring-achievements context
+- Fix column display logic: exclude "Étape" and "OKR Défini" columns from "Objectifs entité" tab
+- Reorder condition priority to check tab type before monitoring-achievements context
+- Add column recalculation on tab change in ngOnChanges
 
 Files modified:
 - src/app/core/constants/status.enum.ts
