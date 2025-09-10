@@ -1,4 +1,4 @@
-feat: Add OKR status column, fix status mapping and add new status values
+feat: Add OKR status column, fix status mapping and add dynamic modal titles
 
 - Add new "OKR Défini" column to objectives table for monitoring-achievements context
 - Add OUI/NON status values to Status enum with green/red badge colors
@@ -15,10 +15,13 @@ feat: Add OKR status column, fix status mapping and add new status values
 - Fix column display logic: exclude "Étape" and "OKR Défini" columns from "Objectifs entité" tab
 - Reorder condition priority to check tab type before monitoring-achievements context
 - Add column recalculation on tab change in ngOnChanges
+- Add dynamic modal titles for "Définir les réalisations" based on quarter (Q1, Q2, Q3, Q4)
+- Pass quarter parameter to ObjectiveDetailComponent in modal
 
 Files modified:
 - src/app/core/constants/status.enum.ts
 - src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+- src/app/presenter/components/objective-detail/objective-detail-modal.component.ts
 - src/app/application/use-cases/modules/api-variations/api-variations.usecases.ts
 - src/app/domain/modules/api-variations/repositories/api-variations.repository.ts
 - src/app/data/repositories/modules/api-variations/api-variations.repository.impl.ts

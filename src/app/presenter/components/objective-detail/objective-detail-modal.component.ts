@@ -48,6 +48,7 @@ import Swal from 'sweetalert2';
         [category]="category"
         [isSirView]="isSirView"
         [context]="context"
+        [quarter]="quarter"
       ></app-objective-detail>
     </div>
 
@@ -430,7 +431,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         case 'validate':
           return `Valider l'objectif${codeDisplay}`;
         case 'define-achievements':
-          return `Réalisations ${this.getQuarterLabel()}${codeDisplay}`;
+          return `Définition des réalisations ${this.getQuarterLabel()}${codeDisplay}`;
         default:
           return `Détails de l'objectif${codeDisplay}`;
       }
@@ -471,7 +472,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       case 'validate':
         return `${sirPrefix}Valider l'objectif${codeDisplay}`;
       case 'define-achievements':
-        return `${sirPrefix}Réalisations ${this.getQuarterLabel()}${codeDisplay}`;
+        return `${sirPrefix}Définition des réalisations ${this.getQuarterLabel()}${codeDisplay}`;
       default:
         return '';
     }
