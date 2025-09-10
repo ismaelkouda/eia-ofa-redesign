@@ -1,20 +1,20 @@
-feat: Redesign Monitoring Achievements overview with statistics cards and quick navigation
+feat: Add OKR status column and fix status mapping in monitoring-achievements table
 
-- Replace gradient backgrounds with solid colors for better readability
-- Align design with statistics.component for consistency
-- Move quick navigation to header for better UX and space optimization
-- Add visual indicators for clickable navigation buttons
-- Implement Angular Router navigation instead of window.location
-- Add pulse animation and hover effects for better user feedback
-- Optimize card layout with proper color contrast
-- Add responsive design for mobile devices
-- Improve loading states and error handling
+- Add new "OKR Défini" column to objectives table for monitoring-achievements context
+- Add OUI/NON status values to Status enum with green/red badge colors
+- Implement API status mapping from English to French enum values
+- Fix NullInjectorError for FINAL_CAMPAIGN_REPOSITORY and HALFWAY_CAMPAIGN_REPOSITORY
+- Add conditional action buttons based on hasOKR property:
+  - Show "Définir les réalisations" button when hasOKR is true
+  - Show normal action buttons (filtered) when hasOKR is false
+- Add "Étape" column to display step property
+- Implement new API endpoint call: goal-setting/v1.0/objectives/my-objectives-achievements
+- Add period parameter (1-4) based on quarter route (q1-q4)
+- Update table column configuration and filtering for monitoring-achievements context
 
-Key Changes:
-- Statistics cards now use solid colors matching the statistics component
-- Quick navigation moved from body to header for immediate access
-- Added "Navigation rapide" label with pulsing cursor icon
-- Implemented proper Angular routing with Router.navigate()
-- Enhanced button interactions with scale, shadow, and shine effects
-- Improved responsive design for all screen sizes
-- Better visual hierarchy and user experience
+Files modified:
+- src/app/core/constants/status.enum.ts
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+- src/app/application/use-cases/modules/api-variations/api-variations.usecases.ts
+- src/app/domain/modules/api-variations/repositories/api-variations.repository.ts
+- src/app/data/repositories/modules/api-variations/api-variations.repository.impl.ts

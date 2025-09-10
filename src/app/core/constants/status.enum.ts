@@ -32,6 +32,10 @@ export enum Status {
   BELOW_AVERAGE = 'below_average',
   NOT_EVALUATED = 'not_evaluated',
   NOT_EVALUATED_ALT = 'not-evaluated',
+  
+  // Statuts pour OKR
+  OUI = 'oui',
+  NON = 'non',
 }
 
 export const StatusInfo: Record<Status, { color: string; label: string }> = {
@@ -68,6 +72,10 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.BELOW_AVERAGE]: { color: '#f44336', label: 'En dessous de la moyenne' },
   [Status.NOT_EVALUATED]: { color: '#6c757d', label: 'Non évalué' },
   [Status.NOT_EVALUATED_ALT]: { color: '#6c757d', label: 'Non évalué' },
+  
+  // Statuts pour OKR
+  [Status.OUI]: { color: '#4caf50', label: 'Oui' },
+  [Status.NON]: { color: '#f44336', label: 'Non' },
 };
 
 // === Statuts pour les formations ===

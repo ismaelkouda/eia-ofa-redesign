@@ -153,6 +153,14 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     });
   }
 
+  getMyObjectivesAchievements(strategicAxisUniqId: string, employeeId: string, period: number): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}goal-setting/v1.0/objectives/my-objectives-achievements`, {
+      strategicAxisUniqId,
+      employeeId,
+      period,
+    });
+  }
+
   fixObjective(code: string, payload: any): Observable<any> {
     return this.http.post<any>(
       `${this.baseUrl}${ApiVariationsEndpoints.FIX_OBJECTIVE.replace('{code}', code)}`,

@@ -20,6 +20,7 @@ export interface ApiVariationsRepository {
   update(code: string, payload: Partial<ApiVariation>): Observable<ApiVariation>;
   scheduleAPI(apiNumber: string, planForDate: string): Observable<any>;
   getMyObjectives(strategicAxisUniqId: string, employeeId: string): Observable<any>;
+  getMyObjectivesAchievements(strategicAxisUniqId: string, employeeId: string, period: number): Observable<any>;
   fixObjective(code: string, payload: any): Observable<any>;
   storeObjective(payload: any): Observable<any>;
   updateObjective(code: string, payload: any): Observable<any>;

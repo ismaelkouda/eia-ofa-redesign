@@ -97,6 +97,10 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.getMyObjectives(strategicAxisUniqId, employeeId);
   }
 
+  getMyObjectivesAchievements(strategicAxisUniqId: string, employeeId: string, period: number): Observable<any> {
+    return this.apiVariationRepo.getMyObjectivesAchievements(strategicAxisUniqId, employeeId, period);
+  }
+
   fixObjective(code: string, payload: any): Observable<any> {
     return this.apiVariationRepo.fixObjective(code, payload);
   }

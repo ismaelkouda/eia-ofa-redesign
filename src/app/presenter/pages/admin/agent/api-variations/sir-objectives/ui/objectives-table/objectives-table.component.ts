@@ -16,7 +16,11 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
 import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
 import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
 import { StorageService } from '@core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -56,6 +60,8 @@ export interface Objectif {
     FinalCampaignUseCases,
     HalfwayCampaignUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl }
   ],
   templateUrl: './objectives-table.component.html',
@@ -188,6 +194,60 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       onValidateAllObjectivesWithComment: () => this.onValidateAllObjectivesWithComment(),
     };
   }
+
+  private mapApiStatusToEnum(apiStatus: string): Status {
+    // Mapper les statuts de l'API vers l'énumération Status
+    const statusMap: Record<string, Status> = {
+      'completed': Status.TERMINE,
+      'initialized': Status.INITIALISE,
+      'fixed': Status.FIXE,
+      'planned': Status.PLANIFIE,
+      'submitted': Status.SOUMIS,
+      'reviewed': Status.REVU,
+      'accepted': Status.ACCEPTE_OBJECTIF,
+      'validated': Status.VALIDE,
+      'approved': Status.APPROUVE,
+      'pending': Status.PENDING,
+      'active': Status.ACTIVE,
+      'closed': Status.CLOSED,
+      'in_progress': Status.IN_PROGRESS,
+      'cancelled': Status.CANCELLED,
+    };
+    
+    return statusMap[apiStatus] || Status.INCONNU;
+  }
+
+  private getObjectiveActionsForMonitoring(item: any): any[] {
+    const currentPath = window.location.pathname;
+    const isMonitoringAchievements = currentPath.includes('/monitoring-achievements/');
+    
+    if (isMonitoringAchievements) {
+      // Pour monitoring-achievements, logique basée sur hasOKR (API retourne "hasOKR" avec K majuscule)
+      if (item.hasOKR === true) {
+        // Si hasOKR est true, afficher seulement le bouton "Définir les réalisations"
+        return [
+          {
+            label: 'Définir les réalisations',
+            icon: 'pi pi-check-circle',
+            styleClass: 'btn btn-success',
+            action: 'define-achievements'
+          }
+        ];
+      } else {
+        // Si hasOKR est false, undefined ou toute autre valeur, afficher les boutons d'actions normaux
+        const actions = this.actionResolver.getObjectiveActions(item, this, this.isSimulationMode);
+        // Filtrer pour supprimer le bouton "Définir les réalisations" quand hasOKR est false
+        const filteredActions = actions.filter(action => 
+          action.tooltipLabel !== 'Définir les réalisations' && 
+          action.label !== 'Définir les réalisations'
+        );
+        return filteredActions;
+      }
+    }
+    
+    // Pour les autres contextes, utiliser la logique normale
+    return this.actionResolver.getObjectiveActions(item, this, this.isSimulationMode);
+  }
   
   private async loadConnectedAgent(): Promise<void> {
     try {
@@ -217,19 +277,30 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   private initColumns(): ColumnDefinition[] {
     const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
+    const isMonitoringAchievements = window.location.pathname.includes('/monitoring-achievements/');
     
     const baseColumns = [
-      { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '120' },
-      { field: 'description', width: '380', header: 'Description objectif' },
-      { field: 'target', header: 'Cibles' },
-      { field: 'deadline', header: 'Délais' },
-      { field: 'indicator', header: 'Indicateurs de mesure' },
-      { field: 'updatedAt', header: 'Date MAJ', centerAlign: true, width: '180' },
+      { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '100' },
+      { field: 'description', width: '300', header: 'Description objectif' },
+      { field: 'target', header: 'Cibles', width: '150' },
+      { field: 'deadline', header: 'Délais', width: '120' },
+      { field: 'indicator', header: 'Indicateurs de mesure', width: '200' },
+      { field: 'updatedAt', header: 'Date MAJ', centerAlign: true, width: '150' },
     ];
     
     // Pour la vue SIR, ne pas inclure la colonne statut
     if (isSirView) {
       return baseColumns;
+    }
+    
+    // Pour monitoring-achievements, ajouter les colonnes Étape et OKR Défini
+    if (isMonitoringAchievements) {
+      return [
+        ...baseColumns,
+        { field: 'step', header: 'Étape', centerAlign: true, width: '100' },
+        { field: 'hasOKRDisplay', header: 'OKR Défini', isBadge: true, centerAlign: true, width: '100' },
+        { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '100' },
+      ];
     }
     
     // Pour les autres vues, inclure la colonne statut
@@ -241,10 +312,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   private initGlobalFilterFields(): void {
     const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
+    const isMonitoringAchievements = window.location.pathname.includes('/monitoring-achievements/');
     
     if (isSirView) {
       // Pour la vue SIR, ne pas inclure le champ 'status' dans les filtres
       this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at'];
+    } else if (isMonitoringAchievements) {
+      // Pour monitoring-achievements, inclure les champs 'step' et 'hasOKR'
+      this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'step', 'hasOKRDisplay', 'created_at', 'updated_at', 'status'];
     } else {
       // Pour les autres vues, inclure tous les champs
       this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
@@ -330,17 +405,39 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       evaluationType = 'simulated';
     }
     
-    const payload = { strategicAxisUniqId, organizationnalEntityCode };
+    // Détecter si on est dans le contexte monitoring-achievements
+    const isMonitoringAchievements = currentPath.includes('/monitoring-achievements/');
+    let period: number | undefined;
+    
+    if (isMonitoringAchievements) {
+      // Déterminer le period basé sur l'URL
+      if (currentPath.includes('/q1')) {
+        period = 1;
+      } else if (currentPath.includes('/q2')) {
+        period = 2;
+      } else if (currentPath.includes('/q3')) {
+        period = 3;
+      } else if (currentPath.includes('/q4')) {
+        period = 4;
+      }
+    }
+    
+    const payload = { strategicAxisUniqId, organizationnalEntityCode, ...(period && { period }) };
     
     const handleApiResponse = (data: any) => {
       const response = data;
       const stats = response?.data || {};
       const pagination = stats.data || {};
       const objectives = stats?.data || [];
-      console.log('Mapping objectives with isSimulationMode:', this.isSimulationMode);
       this.objectives = objectives.map((item: any) => ({
         ...item,
-        actions: this.actionResolver.getObjectiveActions(item, this, this.isSimulationMode),
+        // Transformer hasOKR boolean en statut pour l'affichage en badge
+        hasOKRDisplay: item.hasOKR ? Status.OUI : Status.NON,
+        // Mapper le statut de l'API vers l'énumération Status
+        status: this.mapApiStatusToEnum(item.status),
+        // Conserver la valeur originale hasOKR pour la logique des actions
+        hasOKR: item.hasOKR,
+        actions: this.getObjectiveActionsForMonitoring(item),
       }));
       this.data.currentPage = pagination.currentPage ?? 1;
       this.data.lastPage = pagination.lastPage ?? 1;
@@ -390,6 +487,12 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       } else if (isHalfwayCampaign) {
         // En mode halfway-campaign, utiliser HalfwayCampaignUseCases
         this.halfwayCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType).subscribe({
+          next: handleApiResponse,
+          error: handleApiError
+        });
+      } else if (isMonitoringAchievements && period) {
+        // En mode monitoring-achievements, utiliser l'API des achievements avec period
+        this.apiVariations.getMyObjectivesAchievements(strategicAxisUniqId, employeeCode, period).subscribe({
           next: handleApiResponse,
           error: handleApiError
         });
