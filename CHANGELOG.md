@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.7...dev.0.1.8) (2025-09-10)
+
+
+### Features
+
+* Add OKR status column, fix status mapping and add dynamic modal titles ([008ae14](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/008ae14bc4f07bd89d206909d6a4c93c998d4eb8))
+* implement dynamic quarter accordions for achievements definition ([9ed1164](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9ed11644350893b6408fc1b44be4f84906b826e0))
+
 ### [0.1.7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.6...dev.0.1.7) (2025-09-10)
 
 
