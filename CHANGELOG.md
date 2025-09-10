@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.11](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.10...dev.0.1.11) (2025-09-10)
+
+
+### Features
+
+* disable achievement textareas for non-current quarters in define-achievements mode ([5ea8ef0](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5ea8ef09965bfabfc1a84d9b8971f7176e09966c))
+* implement complete API achievements dashboard with real data integration ([7b80fc8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7b80fc8292af59388ab0a91d092617d3de122278)), closes [#fde68](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/issues/fde68) [#92400](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/issues/92400)
+
 ### [0.1.10](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.9...dev.0.1.10) (2025-09-10)
 
 
