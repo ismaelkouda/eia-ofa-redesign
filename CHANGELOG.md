@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.8...dev.0.1.9) (2025-09-10)
+
+
+### Bug Fixes
+
+* resolve disabled "Save achievements" button with quarter accordions ([6ef460f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6ef460f08e4206f282233795b147ff2a6c10b76f))
+
 ### [0.1.8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.7...dev.0.1.8) (2025-09-10)
 
 
