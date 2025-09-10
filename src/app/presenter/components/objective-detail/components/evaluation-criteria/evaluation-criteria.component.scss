@@ -265,6 +265,11 @@ input.form-control {
       background-color: #007bff;
       color: white;
     }
+
+    &.note-yellow {
+      background-color: #ffc107;
+      color: #212529;
+    }
   }
 }
 
@@ -472,6 +477,10 @@ input.form-control {
   } 
   &.note-blue{ 
     background: #0d6efd; 
+  }
+  &.note-yellow{ 
+    background: #ffc107; 
+    color: #212529; 
   }
 }
 

@@ -99,16 +99,27 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   getNoteColor(value: string | number): string {
     const val = typeof value === 'string' ? parseInt(value) : value;
     
-    // Couleurs selon les niveaux 1-4 comme dans la grille d'évaluation
+    // Couleurs selon les points 50, 75, 100, 125, 150
     switch (val) {
+      case 50:
+        return 'note-red';      // 50 points - Rouge
+      case 75:
+        return 'note-orange';   // 75 points - Orange
+      case 100:
+        return 'note-yellow';   // 100 points - Jaune
+      case 125:
+        return 'note-green';    // 125 points - Vert
+      case 150:
+        return 'note-blue';     // 150 points - Bleu
+      // Fallback pour les anciens niveaux 1-4
       case 1:
-        return 'note-red';      // Insuffisante
+        return 'note-red';
       case 2:
-        return 'note-orange';   // Normal/Adéquat
+        return 'note-orange';
       case 3:
-        return 'note-green';    // Significatif
+        return 'note-green';
       case 4:
-        return 'note-blue';     // Exceptionnelle
+        return 'note-blue';
       default:
         return 'note-orange';
     }

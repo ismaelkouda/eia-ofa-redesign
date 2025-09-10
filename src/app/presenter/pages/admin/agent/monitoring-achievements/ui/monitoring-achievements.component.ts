@@ -37,6 +37,7 @@ export class MonitoringAchievementsComponent implements OnInit {
   // Données pour la vue d'ensemble
   overviewStats: { [key: string]: any } = {};
   isLoadingStats = true;
+  
 
   constructor(
     private title: Title,
