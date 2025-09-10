@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.6...dev.0.1.7) (2025-09-10)
+
+
+### Features
+
+* Add OKR status column, fix status mapping and add new status values ([4313e40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4313e4015d7af9a74dab912f22848dc584f69598))
+
 ### [0.1.6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.5...dev.0.1.6) (2025-09-10)
 
 
