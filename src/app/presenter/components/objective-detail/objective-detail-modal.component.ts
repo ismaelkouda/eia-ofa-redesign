@@ -1066,9 +1066,19 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         achievement: okr.achievement.trim()
       }));
     
+    // Convertir le quarter en period (q1 -> 1, q2 -> 2, etc.)
+    const quarterToPeriod: { [key: string]: number } = {
+      'q1': 1,
+      'q2': 2,
+      'q3': 3,
+      'q4': 4
+    };
+    const period = quarterToPeriod[this.quarter] || 1;
+
     const request: SaveAchievementsRequest = {
       objectiveCode: this.objective?.objectiveCode || '',
       quarter: this.quarter,
+      period: period,
       achievements: okrAchievements
     };
     

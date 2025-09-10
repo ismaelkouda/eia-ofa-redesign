@@ -140,7 +140,7 @@
                 <div class="okr-accordion">
                   @for (okr of getOkrsForQuarter(quarter); track okr.uniqId; let i = $index) {
                     <div class="okr-accordion-item">
-                      <div class="okr-accordion-header" (click)="toggleOkrAccordion(i)">
+                      <div class="okr-accordion-header" (click)="toggleOkrAccordionForQuarter(quarter, i)">
                         <div class="okr-title-section">
                           <span class="okr-number">OKR {{ i + 1 }}</span>
                           <span class="okr-separator">-</span>
@@ -151,15 +151,16 @@
                             <i class="pi pi-circle-fill" [class.text-success]="okr.achievement && okr.achievement.trim() !== ''" 
                                [class.text-muted]="!okr.achievement || okr.achievement.trim() === ''"></i>
                           </div>
-                          <span class="okr-accordion-icon" [class.expanded]="okrAccordionState[i]">&#9660;</span>
+                          <span class="okr-accordion-icon" [class.expanded]="isOkrAccordionOpenForQuarter(quarter, i)">&#9660;</span>
                         </div>
                       </div>
                       
-                      <div class="okr-accordion-content" [class.expanded]="okrAccordionState[i]">
+                      <div class="okr-accordion-content" [class.expanded]="isOkrAccordionOpenForQuarter(quarter, i)">
                         <div class="achievement-section">
                           <textarea 
                             class="achievement-textarea"
-                            [(ngModel)]="okr.achievement"
+                            [ngModel]="okr.achievement"
+                            (ngModelChange)="okr.saveAchievement($event)"
                             rows="3"
                             [placeholder]="'Décrivez les réalisations concrètes pour ' + getQuarterLabel(quarter) + '...'"
                           ></textarea>

@@ -52,6 +52,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   // Propriétés pour les accordéons par trimestre
   quartersWithData: string[] = [];
   quarterAccordionState: { [key: string]: boolean } = {};
+  
+  // Cache pour les données des trimestres
+  quarterDataCache: { [quarter: string]: any[] } = {};
+  
+  // État des accordéons OKR par trimestre
+  okrAccordionStateByQuarter: { [quarter: string]: { [key: number]: boolean } } = {};
 
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
@@ -77,6 +83,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
       this.initializeFromObjective();
+      // Si on est en mode define-achievements, initialiser les données
+      if (this.mode === 'define-achievements') {
+        this.initializeOkrAchievements();
+      }
     }
     if (changes['mode'] && !changes['mode'].firstChange) {
       this.setInitialAccordionState();
@@ -624,18 +634,17 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   // Méthodes pour le mode define-achievements
   private initializeOkrAchievements(): void {
     if (this.objective && this.objective.okr) {
-      this.okrAchievements = this.objective.okr.map((okr: any) => ({
-        ...okr,
-        achievement: '' // Initialiser avec une chaîne vide
-      }));
+      // Vider le cache pour forcer la relecture des données
+      this.quarterDataCache = {};
+      
       // Initialiser l'état de l'accordion (tous fermés par défaut)
       this.okrAccordionState = {};
-      this.okrAchievements.forEach((_, index) => {
-        this.okrAccordionState[index] = false;
-      });
       
       // Déterminer quels trimestres ont des données
       this.determineQuartersWithData();
+      
+      console.log('Initializing OKR achievements for objective:', this.objective.objectiveCode);
+      console.log('OKR data:', this.objective.okr);
     }
   }
 
@@ -645,11 +654,19 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     
     if (!this.objective || !this.objective.okr) return;
     
+    // Mapping correct des trimestres vers les champs
+    const quarterFieldMap: { [key: string]: string } = {
+      'q1': 'achievementOne',
+      'q2': 'achievementTwo', 
+      'q3': 'achievementThree',
+      'q4': 'achievementFour'
+    };
+    
     const quarters = ['q1', 'q2', 'q3', 'q4'];
     
     quarters.forEach(quarter => {
+      const achievementField = quarterFieldMap[quarter];
       const hasData = this.objective.okr.some((okr: any) => {
-        const achievementField = `achievement${quarter.charAt(1).toUpperCase() + quarter.slice(2)}`;
         return okr[achievementField] && okr[achievementField].trim() !== '';
       });
       
@@ -666,6 +683,17 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     this.okrAccordionState[index] = !this.okrAccordionState[index];
   }
 
+  toggleOkrAccordionForQuarter(quarter: string, index: number): void {
+    if (!this.okrAccordionStateByQuarter[quarter]) {
+      this.okrAccordionStateByQuarter[quarter] = {};
+    }
+    this.okrAccordionStateByQuarter[quarter][index] = !this.okrAccordionStateByQuarter[quarter][index];
+  }
+
+  isOkrAccordionOpenForQuarter(quarter: string, index: number): boolean {
+    return this.okrAccordionStateByQuarter[quarter]?.[index] || false;
+  }
+
   toggleQuarterAccordion(quarter: string): void {
     this.quarterAccordionState[quarter] = !this.quarterAccordionState[quarter];
   }
@@ -673,21 +701,58 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   getOkrsForQuarter(quarter: string): any[] {
     if (!this.objective || !this.objective.okr) return [];
     
-    const achievementField = `achievement${quarter.charAt(1).toUpperCase() + quarter.slice(2)}`;
+    // Mapping correct des trimestres vers les champs
+    const quarterFieldMap: { [key: string]: string } = {
+      'q1': 'achievementOne',
+      'q2': 'achievementTwo', 
+      'q3': 'achievementThree',
+      'q4': 'achievementFour'
+    };
     
-    return this.objective.okr.map((okr: any) => {
-      // Créer un objet avec une propriété achievement qui pointe vers le champ original
+    const achievementField = quarterFieldMap[quarter];
+    if (!achievementField) return [];
+    
+    console.log(`Getting OKRs for quarter ${quarter}, field: ${achievementField}`);
+    
+    // Vérifier le cache d'abord
+    if (this.quarterDataCache[quarter]) {
+      console.log(`Using cached data for quarter ${quarter}:`, this.quarterDataCache[quarter]);
+      return this.quarterDataCache[quarter];
+    }
+    
+    // Créer les données pour ce trimestre
+    const quarterData = this.objective.okr.map((okr: any, index: number) => {
+      const achievementValue = okr[achievementField] || '';
+      console.log(`OKR ${okr.name}: ${achievementField} = "${achievementValue}"`);
+      
+      // Initialiser l'état de l'accordéon pour ce trimestre si nécessaire
+      if (!this.okrAccordionStateByQuarter[quarter]) {
+        this.okrAccordionStateByQuarter[quarter] = {};
+      }
+      if (this.okrAccordionStateByQuarter[quarter][index] === undefined) {
+        this.okrAccordionStateByQuarter[quarter][index] = false;
+      }
+      
       const okrWithAchievement = {
         ...okr,
-        get achievement() {
-          return okr[achievementField] || '';
-        },
-        set achievement(value: string) {
+        achievement: achievementValue,
+        // Méthode pour sauvegarder la valeur
+        saveAchievement: (value: string) => {
           okr[achievementField] = value;
+          // Mettre à jour la propriété achievement aussi
+          okrWithAchievement.achievement = value;
         }
       };
+      
       return okrWithAchievement;
     });
+    
+    console.log(`Created quarter data for ${quarter}:`, quarterData);
+    
+    // Mettre en cache
+    this.quarterDataCache[quarter] = quarterData;
+    
+    return quarterData;
   }
 
   getQuarterLabel(quarter: string): string {

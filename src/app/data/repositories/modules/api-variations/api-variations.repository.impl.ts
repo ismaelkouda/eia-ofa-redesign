@@ -523,6 +523,9 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     // Créer le FormData selon la structure demandée
     const formData = new FormData();
     
+    // Ajouter la period au FormData
+    formData.append('period', request.period.toString());
+    
     // Mapper les réalisations selon le format attendu
     request.achievements.forEach(achievement => {
       const fieldName = QUARTER_FIELD_MAPPING[request.quarter];
@@ -530,6 +533,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
         formData.append(`okrAchievements[${achievement.okrId}][${fieldName}]`, achievement.achievement);
       }
     });
+    
+    console.log('Sending FormData with period:', request.period, 'and quarter:', request.quarter);
     
     return this.http.post<SaveAchievementsResponse>(url, formData);
   }
