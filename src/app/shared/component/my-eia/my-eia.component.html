@@ -189,9 +189,7 @@
           }
         </div>
         
-        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && 
-             (evaluation?.isSimulated || evaluation?.isSubmitted) &&
-             (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('savoir'))) {
+        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated') {
           <button 
             class="recover-evaluation-btn"
             (click)="openRecoverEvaluationModal()"
@@ -241,6 +239,7 @@
           [currentUser]="currentUser"
           [selectedAgent]="selectedAgent"
           [isAutoEvaluation]="isAutoEvaluation"
+          [dashboardGrafanaUrl]="dashboardGrafanaUrl"
           (selectionChange)="onFormationSelectionChange($event)"
           (refreshRequested)="onFormationsRefreshRequested()"
           (autresFormationsRefreshRequested)="onAutresFormationsRefreshRequested()"

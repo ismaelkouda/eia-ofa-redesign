@@ -87,6 +87,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   currentView: any;
   tableTitle: string = '';
   showPlanModal = false;
+  matriculeFilter: string = '';
   selectedRow: any = null;
   showCalendarModal = false;
   isLoadingObjectives = false;
@@ -234,48 +235,30 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     const categoryCode = this.extractFilterValue(categoryFilter?.value);
     const positionCode = this.extractFilterValue(positionFilter?.value);
 
-    console.log('Paramètres de filtres extraits:', {
+    // Construire l'objet de filtres avec le matricule
+    const filters = {
       organizationalEntityCode,
       classificationCode,
       categoryCode,
-      positionCode
-    });
+      positionCode,
+      employeeId: this.matriculeFilter || undefined
+    };
+
+    console.log('MatriculeFilter actuel:', this.matriculeFilter);
+    console.log('Paramètres de filtres extraits:', filters);
 
     switch (this.type) {
-      case 'me':
-        request$ = this.apiVariations.getAllN1(currentPage, {
-          classificationCode,
-          categoryCode,
-          positionCode,
-          organizationalEntityCode
-        });
-        break;
       case 'n1':
         console.log('Calling EIA Final N1 API');
-        request$ = this.apiVariations.getEiaN1(currentPage, {
-          classificationCode,
-          categoryCode,
-          positionCode,
-          organizationalEntityCode
-        });
+        request$ = this.apiVariations.getEiaMyN1(currentPage, filters);
         break;
       case 'n2':
         console.log('Calling EIA Final N2 API');
-        request$ = this.apiVariations.getEiaN2(currentPage, {
-          classificationCode,
-          categoryCode,
-          positionCode,
-          organizationalEntityCode
-        });
+        request$ = this.apiVariations.getEiaMyN2(currentPage, filters);
         break;
       case 'all-my-collaborators':
         console.log('Calling EIA Final All Collaborators API');
-        request$ = this.apiVariations.getEiaAllCollaborators(currentPage, {
-          classificationCode,
-          categoryCode,
-          positionCode,
-          organizationalEntityCode
-        });
+        request$ = this.apiVariations.getEiaAllCollaborators(currentPage, filters);
         break;
       default:
         this.isLoadingObjectives = false;
@@ -364,6 +347,16 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
 
   private initFilterItems() {
     return [
+      {
+        col: 2,
+        type: 'input' as const,
+        labelText: 'Matricule',
+        placeholder: 'Ex : 4567',
+        data: [],
+        value: null,
+        optionFilterLabel: 'label',
+        callbackFunction: (value: any) => this.onMatriculeChange(value),
+      },
       {
         col: 2,
         type: 'dropdown' as const,
@@ -496,6 +489,34 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     });
   }
 
+  onMatriculeChange(value: any): void {
+    console.log('Matricule saisi:', value);
+    
+    // Valider que le matricule contient exactement 4 chiffres
+    if (value && typeof value === 'string') {
+      const numericValue = value.replace(/\D/g, ''); // Garder seulement les chiffres
+      
+      // Limiter à 4 chiffres maximum
+      if (numericValue.length > 4) {
+        this.matriculeFilter = numericValue.substring(0, 4);
+      } else {
+        this.matriculeFilter = numericValue;
+      }
+      
+      console.log('MatriculeFilter mis à jour:', this.matriculeFilter);
+      
+      // Mettre à jour la valeur dans le filtre
+      const matriculeFilter = this.filterItems.find(item => item.labelText === 'Matricule');
+      if (matriculeFilter) {
+        matriculeFilter.value = this.matriculeFilter;
+        console.log('Filtre matricule mis à jour:', matriculeFilter.value);
+      }
+    } else {
+      this.matriculeFilter = '';
+      console.log('MatriculeFilter vidé');
+    }
+  }
+
   onCurrentPageChanged(page: number): void {
     this.data.currentPage = page;
     this.loadObjectivesByCategory();
@@ -585,7 +606,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
 
   handlePlanSuccess(response: any) {
     console.log('Planning successful:', response);
-    this.notificationService.success('Planification effectuée avec succès.');
+    // Le message de succès sera affiché par l'API response
   }
 
   handlePlanError(errorMessage: string) {
@@ -610,8 +631,18 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   getPlannedInterviews(): any[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
+    
     return this.employees
-      .filter((emp: any) => emp.isPlanned && emp.planForDate)
+      .filter((emp: any) => {
+        if (!emp.isPlanned || !emp.planForDate) return false;
+        
+        const planDate = new Date(emp.planForDate);
+        planDate.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
+        
+        return planDate >= today; // Garder seulement les dates >= aujourd'hui
+      })
       .map((emp: any, idx: number) => ({
         id: emp.employeeId || emp.eiaNumber || String(idx),
         date: new Date(emp.planForDate),

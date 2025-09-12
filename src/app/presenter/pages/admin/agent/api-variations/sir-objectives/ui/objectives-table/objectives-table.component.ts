@@ -340,14 +340,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       return baseColumns;
     }
     
-    // Pour l'onglet "structure" (Objectifs entité), ne pas inclure les colonnes Étape et OKR Défini
+    // Pour l'onglet "structure" (Objectifs entité), ne pas inclure les colonnes Étape, OKR Défini et Statut
     // Cette condition doit être vérifiée AVANT monitoring-achievements
     if (isStructureTab) {
-      console.log('DEBUG - Using structure tab columns (without Étape and OKR Défini)');
-      return [
-        ...baseColumns,
-        { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
-      ];
+      console.log('DEBUG - Using structure tab columns (without Étape, OKR Défini and Statut)');
+      return baseColumns;
     }
     
     // Pour monitoring-achievements, ajouter les colonnes Étape et OKR Défini

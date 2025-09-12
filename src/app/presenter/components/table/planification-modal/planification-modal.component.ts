@@ -156,7 +156,6 @@ export class PlanificationModalComponent {
       this.apiVariations.scheduleEIA(identifier, formattedDate).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.notificationService.success('Planification EIA effectuée avec succès');
           this.success.emit(response);
           this.submit.emit(this.planForDate);
           this.resetForm();
@@ -164,7 +163,6 @@ export class PlanificationModalComponent {
         error: (err) => {
           this.isLoading = false;
           const errorMessage = err?.error?.message || 'Erreur lors de la planification EIA';
-          this.notificationService.error(errorMessage);
           this.error.emit(errorMessage);
           console.error(errorMessage);
         }
@@ -176,7 +174,6 @@ export class PlanificationModalComponent {
         useCase.planifyEmployee(identifier, formattedDate).subscribe({
           next: (response: any) => {
             this.isLoading = false;
-            this.notificationService.success('Planification effectuée avec succès');
             this.success.emit(response);
             this.submit.emit(this.planForDate);
             this.resetForm();
@@ -184,7 +181,6 @@ export class PlanificationModalComponent {
           error: (err: any) => {
             this.isLoading = false;
             const errorMessage = err?.error?.message || 'Erreur lors de la planification';
-            this.notificationService.error(errorMessage);
             this.error.emit(errorMessage);
             console.error(errorMessage);
           }
@@ -198,7 +194,6 @@ export class PlanificationModalComponent {
       this.apiVariations.scheduleAPI(identifier, formattedDate).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.notificationService.success('Planification API effectuée avec succès');
           this.success.emit(response);
           this.submit.emit(this.planForDate);
           this.resetForm();
@@ -206,7 +201,6 @@ export class PlanificationModalComponent {
         error: (err) => {
           this.isLoading = false;
           const errorMessage = err?.error?.message || 'Erreur lors de la planification';
-          this.notificationService.error(errorMessage);
           this.error.emit(errorMessage);
           console.error(errorMessage);
         }

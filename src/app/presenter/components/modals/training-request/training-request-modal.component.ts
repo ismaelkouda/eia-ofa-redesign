@@ -1030,12 +1030,12 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private loadCompetencies(): void {
-    if (!this.eiaNumber || !this.typeSheet) {
+    if (!this.eiaNumber) {
       this.competencies = [];
       return;
     }
 
-    this.apiVariations.getTrainingDemandsSkillsToDevelop(this.eiaNumber, this.typeSheet).subscribe({
+    this.apiVariations.getTrainingDemandsEmployeeSkill(this.eiaNumber).subscribe({
       next: (response: any) => {
         if (response && response.data && response.data.data && Array.isArray(response.data.data)) {
           // Mapper les données de l'API vers le format attendu par le modal

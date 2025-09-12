@@ -1,14 +1,20 @@
-fix: update evaluation criteria points colors and remove unnecessary points section
+feat: implement API differentiation, employee filtering and UI improvements
 
-- Updated getNoteColor method in evaluation-criteria component to handle point values 50, 75, 100, 125, 150
-- Added note-yellow CSS class for 100 points with yellow background (#ffc107) and dark text (#212529)
-- Mapped point values to distinct colors:
-  - 50 points: red (note-red)
-  - 75 points: orange (note-orange) 
-  - 100 points: yellow (note-yellow)
-  - 125 points: green (note-green)
-  - 150 points: blue (note-blue)
-- Maintained backward compatibility for existing 1-4 level values
-- Removed unnecessary points section from monitoring-achievements dashboard
-- Cleaned up unused points data and CSS styles from monitoring-achievements component
-- Fixed point color display in evaluation criteria table column
+- Add matricule filter (4-digit numeric input) to all employee tables
+- Implement proper API endpoint differentiation for different campaign types
+- Create dedicated EIA methods in ApiVariationsUseCases
+- Fix pagination logic with automatic hiding for single page
+- Disable radio buttons in appreciation table while maintaining visual selection
+- Improve data recovery handling for null responses with statusCode 200
+- Add dynamic Grafana dashboard URL integration
+- Update planning modal text from "entretien" to "évaluation"
+- Filter calendar to show only future planned evaluations
+- Remove duplicate custom toasts to prevent double notifications with API responses
+- Remove status column from "Objectifs entité" tab
+
+Technical changes:
+- Modified employee components and repositories
+- Enhanced input validation and pagination logic
+- Updated planification-modal and my-eia components
+- Preserved API response messages as single source of truth
+- Removed status column from structure tab in objectives table

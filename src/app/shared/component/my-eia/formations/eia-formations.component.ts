@@ -79,7 +79,8 @@ import { EiaFormationsTableauComponent } from './tableau/eia-formations-tableau.
           [eiaNumber]="eiaNumber"
           [typeSheet]="typeSheet"
           [isViewOnly]="isViewOnly"
-          [employeeId]="employeeId">
+          [employeeId]="employeeId"
+          [dashboardGrafanaUrl]="dashboardGrafanaUrl">
         </app-eia-formations-tableau>
       }
     </div>
@@ -110,6 +111,7 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
   @Input() currentUser: any = null; // Informations de l'utilisateur connecté
   @Input() selectedAgent: any = null; // Informations de l'agent sélectionné
   @Input() isAutoEvaluation: boolean = false; // Mode auto-évaluation
+  @Input() dashboardGrafanaUrl: string = ''; // URL du dashboard Grafana
   
   @Output() selectionChange = new EventEmitter<boolean>();
   @Output() refreshRequested = new EventEmitter<void>();

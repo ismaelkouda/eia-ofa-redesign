@@ -8,7 +8,8 @@
     pInputText
     class="form-control"
     [placeholder]="placeholder"
-    (ngModelChange)="triggerFunction()"
+    (input)="onInput($event)"
+    (keypress)="onKeyPress($event)"
     [(ngModel)]="value"
     [disabled]="disabled"
   />

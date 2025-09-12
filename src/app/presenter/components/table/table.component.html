@@ -143,13 +143,15 @@
   </ng-template>
 
   <ng-template pTemplate="summary">
-    <app-pagination
-      [itemsPerPage]="paginationItems.perPage"
-      [currentPage]="paginationItems.currentPage"
-      [totalPages]="totalPages"
-      (currentPageChange)="onCurrentPageChange($event)"
-      [data]="data"
-    ></app-pagination>
+    @if (shouldShowPagination) {
+      <app-pagination
+        [itemsPerPage]="hasServerSidePagination ? paginationItems.perPage : itemsPerPage"
+        [currentPage]="hasServerSidePagination ? paginationItems.currentPage : currentPage"
+        [totalPages]="hasServerSidePagination ? paginationItems.lastPage : undefined"
+        (currentPageChange)="onCurrentPageChange($event)"
+        [data]="data"
+      ></app-pagination>
+    }
   </ng-template>
 </p-table>
 }  @else {

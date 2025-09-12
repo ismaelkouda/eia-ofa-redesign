@@ -18,9 +18,16 @@ export class PaginationComponent {
   
   constructor() { }
 
+  get calculatedTotalPages(): number {
+    if (this.totalPages) {
+      return this.totalPages;
+    }
+    return Math.ceil(this.data.length / this.itemsPerPage);
+  }
+
   goToPage(page: number | string) {
     if (typeof page === 'number') {
-      if (page >= 1 && page <= this.totalPages) {
+      if (page >= 1 && page <= this.calculatedTotalPages) {
         this.currentPage = page;
         this.currentPageChange.emit(this.currentPage);
       }
@@ -43,7 +50,7 @@ export class PaginationComponent {
   }
 
   goToNextPage() {
-    if (this.currentPage < this.totalPages) {
+    if (this.currentPage < this.calculatedTotalPages) {
       this.currentPage++;
       this.currentPageChange.emit(this.currentPage);
     }
@@ -51,9 +58,10 @@ export class PaginationComponent {
   
   getPagesToShow(): (number | string)[] {
     const pagesToShow: (number | string)[] = [];
+    const totalPages = this.calculatedTotalPages;
 
-    if (this.totalPages <= 10) {
-      for (let i = 1; i <= this.totalPages; i++) {
+    if (totalPages <= 10) {
+      for (let i = 1; i <= totalPages; i++) {
         pagesToShow.push(i);
       }
     } else {
@@ -62,11 +70,11 @@ export class PaginationComponent {
           pagesToShow.push(i);
         }
         pagesToShow.push('...');
-        pagesToShow.push(this.totalPages);
-      } else if (this.currentPage >= this.totalPages - 4) {
+        pagesToShow.push(totalPages);
+      } else if (this.currentPage >= totalPages - 4) {
         pagesToShow.push(1);
         pagesToShow.push('...');
-        for (let i = this.totalPages - 6; i <= this.totalPages; i++) {
+        for (let i = totalPages - 6; i <= totalPages; i++) {
           pagesToShow.push(i);
         }
       } else {
@@ -76,7 +84,7 @@ export class PaginationComponent {
           pagesToShow.push(i);
         }
         pagesToShow.push('...');
-        pagesToShow.push(this.totalPages);
+        pagesToShow.push(totalPages);
       }
     }
 

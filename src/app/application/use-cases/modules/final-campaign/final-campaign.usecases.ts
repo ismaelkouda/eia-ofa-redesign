@@ -14,16 +14,16 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
   ) {}
 
   // Employee list endpoints
-  getAllCollaborators(): Observable<any> {
-    return this.finalCampaignRepository.getAllCollaborators();
+  getAllCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.finalCampaignRepository.getAllCollaborators(page, filters);
   }
 
-  getMyN1(): Observable<any> {
-    return this.finalCampaignRepository.getMyN1();
+  getMyN1(page?: number, filters?: any): Observable<any> {
+    return this.finalCampaignRepository.getMyN1(page, filters);
   }
 
-  getMyN2(): Observable<any> {
-    return this.finalCampaignRepository.getMyN2();
+  getMyN2(page?: number, filters?: any): Observable<any> {
+    return this.finalCampaignRepository.getMyN2(page, filters);
   }
 
   // Objective evaluation endpoint
