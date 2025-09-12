@@ -46,7 +46,7 @@ export class EmployeeDetailsComponent implements OnInit {
   connectedUser: any;
   isLoadingCategories = false;
   hidePlannedLegend: boolean = false;
-  bulkActionButton: any = null;
+  bulkActionButtons: any[] = [];
   showConfirmFixAll = false;
   isFixingAll = false;
   showConfirmBulkReview = false;
@@ -182,12 +182,22 @@ export class EmployeeDetailsComponent implements OnInit {
     }
   }
 
+  refreshObjectives(): void {
+    // Recharger les objectifs de manière plus robuste
+    if (this.selectedCategory?.uniqId && this.selectedMainTab) {
+      this.loadObjectives();
+    } else {
+      // Si les données ne sont pas disponibles, recharger les catégories d'abord
+      this.loadCategories();
+    }
+  }
+
   updateBulkActions(objectives: any[]) {
     const actions = this.actionResolver.getObjectiveBulkActions(objectives || [], { 
       employee: this.employee,
       employeeStatus: this.employee?.status 
     });
-    this.bulkActionButton = actions.length > 0 ? actions[0] : null;
+    this.bulkActionButtons = actions || [];
   }
 
   onBulkAction(action: string) {
@@ -201,6 +211,18 @@ export class EmployeeDetailsComponent implements OnInit {
       case 'fix-all-objectives':
         message = 'Voulez-vous vraiment fixer tous les objectifs ?';
         confirmText = 'Oui, fixer';
+        break;
+      case 'fix-api':
+        message = 'Voulez-vous vraiment fixer l\'API ?';
+        confirmText = 'Oui, fixer l\'API';
+        break;
+      case 'review-all-objectives':
+        message = 'Voulez-vous vraiment faire la revue en masse ?';
+        confirmText = 'Oui, revue en masse';
+        break;
+      case 'review-api':
+        message = 'Voulez-vous vraiment faire la revue de l\'API ?';
+        confirmText = 'Oui, revue de l\'API';
         break;
       case 'validate-review-bulk':
         message = 'Merci de saisir un commentaire pour la validation de la revue en masse :';
@@ -230,13 +252,16 @@ export class EmployeeDetailsComponent implements OnInit {
 
     // Écouter l'événement de confirmation
     modalRef.componentInstance.confirmAction.subscribe((comment: string) => {
-      this.confirmBulkAction(this.getBulkTypeFromAction(action), comment, modalRef);
+      this.confirmBulkAction(this.getBulkTypeFromAction(action), comment, modalRef, action);
     });
   }
 
   getBulkTypeFromAction(action: string): 'fix' | 'review' | 'accept' | 'validate' | 'approve' {
     switch (action) {
       case 'fix-all-objectives': return 'fix';
+      case 'fix-api': return 'fix';
+      case 'review-all-objectives': return 'review';
+      case 'review-api': return 'review';
       case 'validate-review-bulk': return 'review';
       case 'validate-all-objectives': return 'validate';
       case 'approve-all-objectives': return 'approve';
@@ -244,7 +269,7 @@ export class EmployeeDetailsComponent implements OnInit {
     }
   }
 
-  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve', comment: string = '', modalRef?: any) {
+  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve', comment: string = '', modalRef?: any, action?: string) {
     // Activer le loading sur le modal
     if (modalRef) {
       modalRef.componentInstance.isLoading = true;
@@ -255,6 +280,13 @@ export class EmployeeDetailsComponent implements OnInit {
       employeeId: this.employee?.employeeId,
       year: this.employee?.year
     };
+
+    // Ajouter la propriété canClose pour les actions de fix et review
+    if (type === 'fix') {
+      payload.canClose = action === 'fix-api';
+    } else if (type === 'review') {
+      payload.canClose = action === 'review-api';
+    }
 
     // Ajouter le commentaire au payload selon le type d'action
     if (type === 'validate' && comment) {
@@ -267,13 +299,22 @@ export class EmployeeDetailsComponent implements OnInit {
 
     this.bulkActionMap[type](payload).subscribe({
       next: () => {
-        // Fermer le modal et naviguer seulement après succès de l'API
+        // Fermer le modal après succès de l'API
         if (modalRef) {
           modalRef.close();
         }
-        // Détecter le type d'utilisateur actuel pour la redirection
-        const currentType = this.getCurrentUserType();
-        this.router.navigate([`/api-variations/employee/${currentType}`]);
+        
+        // Si c'est "Fixer tous les objectifs" ou "Revue en masse" (canClose = false), rafraîchir juste le tableau
+        if ((type === 'fix' && action === 'fix-all-objectives') || (type === 'review' && action === 'review-all-objectives')) {
+          // Rafraîchir les objectifs sans fermer la vue avec un petit délai
+          setTimeout(() => {
+            this.refreshObjectives();
+          }, 500);
+        } else {
+          // Pour "Fixer l'API", "Revue de l'API" et autres actions, naviguer vers la liste
+          const currentType = this.getCurrentUserType();
+          this.router.navigate([`/api-variations/employee/${currentType}`]);
+        }
       },
       error: () => {
         // Désactiver le loading en cas d'erreur et garder le modal ouvert
@@ -386,5 +427,10 @@ export class EmployeeDetailsComponent implements OnInit {
       default:
         return 'status-card status-unknown';
     }
+  }
+
+  onReviewAllObjectives(canClose: boolean = false): void {
+    // Cette méthode sera appelée depuis le modal
+    console.log('onReviewAllObjectives called with canClose:', canClose);
   }
 }

@@ -100,9 +100,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }, 100);
       }
     }
+    if (changes['isSirView'] && !changes['isSirView'].firstChange) {
+      this.setInitialAccordionState();
+    }
   }
 
-  private setInitialAccordionState(): void {
+  setInitialAccordionState(): void {
     // Pour le mode define-achievements, ouvrir seulement l'accordéon des réalisations
     if (this.mode === 'define-achievements') {
       this.accordionState = {
@@ -385,6 +388,13 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
   // Méthode spécifique pour le composant evaluation-criteria
   getEvaluationCriteriaMode(): 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' {
+    console.log('🔍 Evaluation Criteria Mode Debug:', {
+      mode: this.mode,
+      context: this.context,
+      isSirView: this.isSirView,
+      url: window.location.pathname
+    });
+    
     switch (this.mode) {
       case 'view':
         return 'view';

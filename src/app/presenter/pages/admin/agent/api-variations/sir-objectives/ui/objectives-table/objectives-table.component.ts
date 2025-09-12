@@ -227,6 +227,28 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     }
   }
 
+  private detectContext(): 'evaluation' | 'declination' {
+    const currentPath = window.location.pathname;
+    let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
+    
+    console.log('🔍 Context Detection Debug:', {
+      currentPath,
+      includesFinalCampaign: currentPath.includes('final-campaign'),
+      includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
+      includesApiVariations: currentPath.includes('api-variations')
+    });
+    
+    // Si l'URL contient 'final-campaign' ou 'halfway-campaign', c'est le contexte évaluation
+    if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      context = 'evaluation';
+    } else if (currentPath.includes('api-variations')) {
+      context = 'declination';
+    }
+    
+    console.log('🎯 Final Context:', context);
+    return context;
+  }
+
   private mapApiStatusToEnum(apiStatus: string): Status {
     // Mapper les statuts de l'API vers l'énumération Status
     const statusMap: Record<string, Status> = {
@@ -644,14 +666,23 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     
     // Déterminer le contexte selon l'URL
     const currentPath = window.location.pathname;
-    let context: 'evaluation' | 'declination' = 'evaluation';
+    let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
     
-    // Si l'URL contient 'simulate' ou 'evaluate', c'est le contexte évaluation
-    if (currentPath.includes('/simulate') || currentPath.includes('/evaluate')) {
+    console.log('🔍 Context Detection Debug (Standard):', {
+      currentPath,
+      includesFinalCampaign: currentPath.includes('final-campaign'),
+      includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
+      includesApiVariations: currentPath.includes('api-variations')
+    });
+    
+    // Si l'URL contient 'final-campaign' ou 'halfway-campaign', c'est le contexte évaluation
+    if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
       context = 'evaluation';
-    } else if (currentPath.includes('/decline') || currentPath.includes('/declinaison')) {
+    } else if (currentPath.includes('api-variations')) {
       context = 'declination';
     }
+    
+    console.log('🎯 Final Context (Standard):', context);
     
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = objective;
@@ -680,20 +711,34 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     
     // Déterminer le contexte selon l'URL
     const currentPath = window.location.pathname;
-    let context: 'evaluation' | 'declination' = 'evaluation';
+    let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
     
-    // Si l'URL contient 'simulate' ou 'evaluate', c'est le contexte évaluation
-    if (currentPath.includes('/simulate') || currentPath.includes('/evaluate')) {
+    console.log('🔍 Context Detection Debug (SIR):', {
+      currentPath,
+      includesFinalCampaign: currentPath.includes('final-campaign'),
+      includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
+      includesApiVariations: currentPath.includes('api-variations')
+    });
+    
+    // Si l'URL contient 'final-campaign' ou 'halfway-campaign', c'est le contexte évaluation
+    if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
       context = 'evaluation';
-    } else if (currentPath.includes('/decline') || currentPath.includes('/declinaison')) {
+    } else if (currentPath.includes('api-variations')) {
       context = 'declination';
     }
+    
+    console.log('🎯 Final Context (SIR):', context);
     
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = objective;
     modalRef.componentInstance.employee = objective.employee;
     modalRef.componentInstance.isSirView = true;
     modalRef.componentInstance.context = context;
+    
+    // S'assurer que l'état des accordéons est mis à jour après que toutes les propriétés soient définies
+    setTimeout(() => {
+      modalRef.componentInstance.setInitialAccordionState();
+    }, 0);
     
     // Appliquer les classes CSS spécifiques à la vue SIR
     setTimeout(() => {
@@ -932,10 +977,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
           fullscreen: false,
           scrollable: true,
         });
+        
+        // Déterminer le contexte selon l'URL
+        const context = this.detectContext();
+        
         modalRef.componentInstance.mode = 'accept';
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
         modalRef.componentInstance.employee = response['data'].employee;
+        modalRef.componentInstance.context = context;
         
         modalRef.result.then((result: any) => {
           if (result) {
@@ -1023,7 +1073,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   }
 
   // Ajout : Fixer tous les objectifs (N+1)
-  onFixAllObjectives(): void {
+  onFixAllObjectives(canClose: boolean = false): void {
     const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
       backdrop: 'static',
       fullscreen: true,
@@ -1032,6 +1082,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     modalRef.componentInstance.mode = 'fixAll';
     modalRef.componentInstance.category = this.selectedCategory;
     modalRef.componentInstance.employee = this.employee;
+    modalRef.componentInstance.canClose = canClose;
     
     modalRef.result.then((result: any) => {
       if (result) {
@@ -1236,10 +1287,30 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       scrollable: true,
     });
     
+    // Déterminer le contexte selon l'URL
+    const currentPath = window.location.pathname;
+    let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
+    
+    console.log('🔍 Context Detection Debug (Accept):', {
+      currentPath,
+      includesFinalCampaign: currentPath.includes('final-campaign'),
+      includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
+      includesApiVariations: currentPath.includes('api-variations')
+    });
+    
+    // Si l'URL contient 'final-campaign' ou 'halfway-campaign', c'est le contexte évaluation
+    if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      context = 'evaluation';
+    } else if (currentPath.includes('api-variations')) {
+      context = 'declination';
+    }
+    
+    console.log('🎯 Final Context (Accept):', context);
+    
     modalRef.componentInstance.mode = 'accept';
     modalRef.componentInstance.objective = evaluationData;
     modalRef.componentInstance.isSirView = false;
-    modalRef.componentInstance.context = 'evaluation'; // Contexte évaluation pour les objectifs API
+    modalRef.componentInstance.context = context;
     
     // Écouter l'événement de rafraîchissement
     modalRef.componentInstance.refreshList.subscribe(() => {

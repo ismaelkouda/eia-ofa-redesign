@@ -1,5 +1,6 @@
 <div class="main-container" [class.no-sidebar]="isSirView">
   <div class="sidebar" *ngIf="!isSirView">
+    <!-- Section Agent (commune aux deux contextes) -->
     <div class="sidebar-section">
       <div class="sidebar-header">Agent</div>
       <div class="sidebar-content">
@@ -9,31 +10,87 @@
       </div>
     </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-header">Fixé par</div>
-      <div class="sidebar-content">
-        <p><strong>Matricule :</strong> {{ objective?.fixedBy?.employeeId || objective?.fixedBy?.matricule || '—' }}</p>
-        <p><strong>Nom complet :</strong> {{ objective?.fixedBy?.fullName || '—' }}</p>
-        <p><strong>Email :</strong> {{ objective?.fixedBy?.email || '—' }}</p>
+    <!-- Sections pour la déclinaison -->
+    <ng-container *ngIf="context === 'declination'">
+      <div class="sidebar-section">
+        <div class="sidebar-header">Fixé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.fixedBy?.employeeId || objective?.fixedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.fixedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.fixedBy?.email || '—' }}</p>
+        </div>
       </div>
-    </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-header">Révu par</div>
-      <div class="sidebar-content">
-        <p><strong>Matricule :</strong> {{ objective?.reviewedBy?.employeeId || objective?.reviewedBy?.matricule || '—' }}</p>
-        <p><strong>Nom complet :</strong> {{ objective?.reviewedBy?.fullName || '—' }}</p>
-        <p><strong>Email :</strong> {{ objective?.reviewedBy?.email || '—' }}</p>
+      <div class="sidebar-section">
+        <div class="sidebar-header">Révu par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.reviewedBy?.employeeId || objective?.reviewedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.reviewedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.reviewedBy?.email || '—' }}</p>
+        </div>
       </div>
-    </div>
+    </ng-container>
+
+    <!-- Sections pour l'évaluation -->
+    <ng-container *ngIf="context === 'evaluation'">
+      <div class="sidebar-section">
+        <div class="sidebar-header">Effectué par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.performedBy?.employeeId || objective?.performedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.performedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.performedBy?.email || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Accepté par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.acceptedBy?.employeeId || objective?.acceptedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.acceptedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.acceptedBy?.email || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Validé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.validatedBy?.employeeId || objective?.validatedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.validatedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.validatedBy?.email || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Approuvé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.approvedBy?.employeeId || objective?.approvedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.approvedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.approvedBy?.email || '—' }}</p>
+        </div>
+      </div>
+    </ng-container>
   </div>
 
   <div class="main-content">
-    <div class="status-bar" *ngIf="!isSirView">
-      <span>Fixé : [{{ objective?.fixedAt ? (objective.fixedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
-      <span>Révu : [{{ objective?.reviewedAt ? (objective.reviewedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
-      <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
-      <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+    
+    <!-- Status bar -->
+    <div class="status-bar" [class.sir-status-bar]="isSirView">
+      <!-- Status bar pour la déclinaison -->
+      <ng-container *ngIf="context === 'declination'">
+        <span>Fixé : [{{ objective?.fixedAt ? (objective.fixedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Révu : [{{ objective?.reviewedAt ? (objective.reviewedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+      </ng-container>
+
+      <!-- Status bar pour l'évaluation -->
+      <ng-container *ngIf="context === 'evaluation'">
+        <span>Soumis : [{{ objective?.submittedAt ? (objective.submittedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Effectué : [{{ objective?.performedAt ? (objective.performedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Approuvé : [{{ objective?.approvedAt ? (objective.approvedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+      </ng-container>
     </div>
 
 

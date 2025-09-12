@@ -631,6 +631,31 @@ textarea.form-control {
   }
 }
 
+// Styles pour le status bar en vue SIR
+.sir-status-bar {
+  background: linear-gradient(90deg, #e3f2fd, #bbdefb);
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  color: #1565c0;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #90caf9;
+  margin-bottom: 0.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+  
+  span {
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+
 // Styles pour la section des réalisations
 .realizations-container {
       .okr-accordion {

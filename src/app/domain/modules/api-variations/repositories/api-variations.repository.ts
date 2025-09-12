@@ -51,7 +51,7 @@ export interface ApiVariationsRepository {
   getEvaluationSheetByType(eiaNumber: string, typeSheet: string): Observable<any>;
   submitEvaluation(payload: any): Observable<any>;
   completeEvaluation(payload: any): Observable<any>;
-  acceptEvaluation(payload: any): Observable<any>;
+  acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }, context?: 'evaluation' | 'declination'): Observable<any>;
   validateEvaluation(payload: any): Observable<any>;
   approveEvaluation(payload: any): Observable<any>;
   scheduleEIA(eiaNumber: string, planForDate: string): Observable<any>;
@@ -88,8 +88,7 @@ export interface ApiVariationsRepository {
   
   // Evaluation Methods
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
-  acceptEvaluation(payload: any): Observable<any>;
-  acceptEvaluation(objectiveCode: string, payload: { acceptedComment: string }): Observable<any>;
+  acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }, context?: 'evaluation' | 'declination'): Observable<any>;
   acceptEiaEvaluation(payload: any): Observable<any>;
   
   // Employee Journal Methods

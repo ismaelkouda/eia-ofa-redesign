@@ -563,25 +563,39 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.post(`${this.baseUrl}api-variations/plan`, payload);
   }
 
-  acceptEvaluation(payload: any): Observable<any>;
-  acceptEvaluation(objectiveCode: string, payload: { acceptedComment: string }): Observable<any>;
-  acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }): Observable<any> {
+  acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }, context?: 'evaluation' | 'declination'): Observable<any> {
     // Si le premier paramètre est un string, c'est la nouvelle signature
     if (typeof objectiveCodeOrPayload === 'string') {
-      return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/accept/${objectiveCodeOrPayload}`, payload!);
+      // Choisir l'endpoint selon le contexte (par défaut évaluation pour compatibilité)
+      const endpoint = context === 'declination' 
+        ? `goal-setting/v1.0/objectives/accept/${objectiveCodeOrPayload}`
+        : `goal-setting/v1.0/ipa-evaluations/objectives/accept/${objectiveCodeOrPayload}`;
+      
+      console.log('🔗 API Endpoint Selection:', {
+        objectiveCode: objectiveCodeOrPayload,
+        context: context || 'evaluation (default)',
+        endpoint: endpoint
+      });
+      
+      return this.http.post(`${this.baseUrl}${endpoint}`, payload!);
     }
     
-    // Sinon, c'est l'ancienne signature pour la compatibilité
-    const oldPayload = objectiveCodeOrPayload;
-    if (oldPayload.eiaNumber) {
-      const newPayload = {
-        apiEvalNumber: oldPayload.eiaNumber,
-        acceptedComment: oldPayload.acceptedComment || oldPayload.comment || ''
-      };
-      return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, newPayload);
+    // Si c'est un appel avec un seul paramètre (ancienne signature), utiliser l'endpoint par défaut
+    if (payload === undefined && context === undefined) {
+      const oldPayload = objectiveCodeOrPayload;
+      if (oldPayload.eiaNumber) {
+        const newPayload = {
+          apiEvalNumber: oldPayload.eiaNumber,
+          acceptedComment: oldPayload.acceptedComment || oldPayload.comment || ''
+        };
+        return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, newPayload);
+      }
+      
+      return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, oldPayload);
     }
     
-    return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, oldPayload);
+    // Fallback pour les autres cas (ne devrait pas arriver)
+    return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, objectiveCodeOrPayload);
   }
 
   acceptEiaEvaluation(payload: any): Observable<any> {

@@ -47,7 +47,7 @@ export class ActionResolverService {
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
-                  ['details', row.employeeId, 'evaluate'],
+                  ['details', row.employeeId, 'fix'],
                   { relativeTo: context.route, state: { employee: cleanEmployee } }
                 );
               }
@@ -1460,6 +1460,9 @@ export class ActionResolverService {
     }
     
     let actions: any[] = [];
+    
+    // Détecter si on est sur une page de revue
+    const isReviewPage = window.location.pathname.includes('/review');
 
     if (userRole === 'me') {
       // Pour l'agent (me) : utiliser le status global de l'API
@@ -1477,14 +1480,41 @@ export class ActionResolverService {
     } else {
       // Pour N+1 et N+2 : utiliser le status de l'objectif individuel
       const employeeStatus = context?.employeeStatus || context?.employee?.status || objectives[0]?.status;
+      
+      // Si on est sur une page de revue, afficher les boutons de revue
+      if (isReviewPage && userRole === 'n1') {
+        actions.push({
+          label: 'Revue en masse',
+          icon: '',
+          styleClass: 'btn btn-primary mr-2',
+          action: 'review-all-objectives',
+          callback: () => context?.onReviewAllObjectives?.(false), // canClose = false
+        });
+        actions.push({
+          label: 'Revue de l\'API',
+          icon: '',
+          styleClass: 'btn btn-info',
+          action: 'review-api',
+          callback: () => context?.onReviewAllObjectives?.(true), // canClose = true
+        });
+        return actions;
+      }
+      
       if (userRole === 'n1') {
         if (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE') {
           actions.push({
             label: 'Fixer tous les objectifs',
             icon: '',
-            styleClass: 'btn btn-primary',
+            styleClass: 'btn btn-primary mr-2',
             action: 'fix-all-objectives',
-            callback: () => context?.onFixAllObjectives?.(),
+            callback: () => context?.onFixAllObjectives?.(false), // canClose = false
+          });
+          actions.push({
+            label: 'Fixer l\'API',
+            icon: '',
+            styleClass: 'btn btn-info',
+            action: 'fix-api',
+            callback: () => context?.onFixAllObjectives?.(true), // canClose = true
           });
         } else if (employeeStatus === Status.FIXE || employeeStatus === 'FIXE') {
           const isPlannedRaw = context?.employee?.isPlanned;
@@ -1506,12 +1536,20 @@ export class ActionResolverService {
               callback: () => context?.onValidateReviewObjectives?.(),
             });
           } else {
+            // Boutons pour la revue (quand la date n'est pas encore atteinte)
             actions.push({
-              label: 'Fixer tous les objectifs',
+              label: 'Revue en masse',
               icon: '',
-              styleClass: 'btn btn-primary',
-              action: 'fix-all-objectives',
-              callback: () => context?.onFixAllObjectives?.(),
+              styleClass: 'btn btn-primary mr-2',
+              action: 'review-all-objectives',
+              callback: () => context?.onReviewAllObjectives?.(false), // canClose = false
+            });
+            actions.push({
+              label: 'Revue de l\'API',
+              icon: '',
+              styleClass: 'btn btn-info',
+              action: 'review-api',
+              callback: () => context?.onReviewAllObjectives?.(true), // canClose = true
             });
           }
         } else if (employeeStatus === Status.ACCEPTE_OBJECTIF || employeeStatus === 'accepted') {

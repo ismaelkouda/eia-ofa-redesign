@@ -338,6 +338,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
   @Input() isSirView: boolean = false;
   @Input() quarter: string = 'q1';
+  @Input() canClose: boolean = false; // Nouveau: propriété pour déterminer si l'API peut être fermée
   @Output() bulkActionConfirmed = new EventEmitter<string>();
   public annee: string = '2025';
   
@@ -706,7 +707,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     
     console.log('executeAcceptWithComment - Appel API avec:', { objectiveCode, payload });
     
-    this.apiVariationsUseCases.acceptEvaluation(objectiveCode, payload).subscribe({
+    this.apiVariationsUseCases.acceptEvaluation(objectiveCode, payload, this.context).subscribe({
       next: (response) => {
         console.log('executeAcceptWithComment - Succès:', response);
         this.isAccepting = false;
@@ -888,6 +889,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       apiNumber: this.objective?.objectiveCode || '',
       employeeId: this.employee.employeeId || this.employee.matricule,
       year: this.objective?.year?.toString() || new Date().getFullYear().toString(),
+      canClose: this.canClose,
     };
     this.apiVariationsUseCases.fixAllObjectives(payload).subscribe({
       next: () => {

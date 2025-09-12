@@ -183,15 +183,37 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   get isEvaluateMode(): boolean {
-    // En mode 'accept', afficher les colonnes d'évaluation seulement si c'est le contexte 'evaluation'
-    if (this.mode === 'accept') {
-      return this.context === 'evaluation';
-    }
-    // En mode 'view', afficher les colonnes d'évaluation seulement si c'est le contexte 'evaluation'
-    if (this.mode === 'view') {
-      return this.context === 'evaluation';
-    }
-    return this.mode === 'evaluate' || this.mode === 'simulate';
+    const result = this.context === 'declination' 
+      ? (this.mode === 'evaluate' || this.mode === 'simulate')
+      : this.context === 'evaluation' 
+        ? (this.mode !== 'view')
+        : (this.mode === 'evaluate' || this.mode === 'simulate');
+    
+    console.log('🎯 Evaluation Criteria isEvaluateMode:', {
+      mode: this.mode,
+      context: this.context,
+      isEvaluateMode: result,
+      willShowEvaluationColumns: result
+    });
+    
+    return result;
+  }
+
+  get isLevelInputDisabled(): boolean {
+    const result = this.context === 'declination' 
+      ? (this.mode !== 'evaluate' && this.mode !== 'simulate')
+      : this.context === 'evaluation' 
+        ? (this.mode === 'view')
+        : (this.mode === 'view');
+    
+    console.log('🔒 Level Input Disabled:', {
+      mode: this.mode,
+      context: this.context,
+      isLevelInputDisabled: result,
+      willDisableLevelInput: result
+    });
+    
+    return result;
   }
 
   // Méthode pour charger les données d'évaluation existantes en mode 'accept'

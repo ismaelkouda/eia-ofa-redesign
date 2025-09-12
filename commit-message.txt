@@ -1,20 +1,16 @@
-feat: implement API differentiation, employee filtering and UI improvements
+feat: Adapt evaluation criteria display based on context
 
-- Add matricule filter (4-digit numeric input) to all employee tables
-- Implement proper API endpoint differentiation for different campaign types
-- Create dedicated EIA methods in ApiVariationsUseCases
-- Fix pagination logic with automatic hiding for single page
-- Disable radio buttons in appreciation table while maintaining visual selection
-- Improve data recovery handling for null responses with statusCode 200
-- Add dynamic Grafana dashboard URL integration
-- Update planning modal text from "entretien" to "évaluation"
-- Filter calendar to show only future planned evaluations
-- Remove duplicate custom toasts to prevent double notifications with API responses
-- Remove status column from "Objectifs entité" tab
+- In declination mode: show only 3 columns (Point, Appreciation Description, Achievement Level Description) for actions (Accept, Approve, etc.)
+- In evaluation mode: show all evaluation columns for actions
+- Sidebar and status bar already display correct information based on context (declination vs evaluation)
+- Improved isEvaluateMode logic to differentiate contexts
+- Disabled "Achievement Level Description" textarea in declination mode for actions (except evaluate/simulate)
+- Fixed API call for "Accept" action based on context:
+  - Declination mode: goal-setting/v1.0/objectives/accept/{code}
+  - Evaluation mode: goal-setting/v1.0/ipa-evaluations/objectives/accept/{code}
+- Added console.log for context and evaluation mode debugging
+- Fixed context detection in onAcceptObjective
+- Refactored acceptEvaluation method signatures to support context parameter
+- Fixed TypeScript signature compatibility errors
 
-Technical changes:
-- Modified employee components and repositories
-- Enhanced input validation and pagination logic
-- Updated planification-modal and my-eia components
-- Preserved API response messages as single source of truth
-- Removed status column from structure tab in objectives table
+Fixes: Inappropriate evaluation columns display in declination mode
