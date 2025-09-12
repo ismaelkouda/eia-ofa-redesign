@@ -730,8 +730,18 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       hasPlanningData: emp.planForDate && emp.planForDate.trim() !== ''
     })));
     
-    const plannedEmployees = this.employees.filter((emp: any) => emp.planForDate && emp.planForDate.trim() !== '');
-    console.log('getPlannedInterviews - Filtered planned employees:', plannedEmployees.length);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
+    
+    const plannedEmployees = this.employees.filter((emp: any) => {
+      if (!emp.planForDate || emp.planForDate.trim() === '') return false;
+      
+      const planDate = new Date(emp.planForDate);
+      planDate.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
+      
+      return planDate >= today; // Garder seulement les dates >= aujourd'hui
+    });
+    console.log('getPlannedInterviews - Filtered planned employees (future dates only):', plannedEmployees.length);
     
     return plannedEmployees.map((emp: any, idx: number) => ({
       id: emp.employeeId || String(idx),

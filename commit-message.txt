@@ -14,6 +14,8 @@ feat: implement comprehensive API differentiation and employee filtering system
 - Ensure employeeId filter is sent as URL parameter across all campaign types
 - Remove duplicate method implementations and fix compilation errors
 - Maintain backward compatibility with existing API variations functionality
+- Update planning modal text from "entretien" to "évaluation" for better context
+- Filter calendar interviews to show only future planned evaluations (date >= today)
 
 Technical changes:
 - Modified employee-list, employee-final, and employee-halfway components
@@ -21,3 +23,5 @@ Technical changes:
 - Corrected FinalCampaignRepositoryImpl and HalfwayCampaignRepositoryImpl endpoints
 - Enhanced InputTypeComponent with numeric validation and trigger function calls
 - Improved TableComponent pagination logic and display conditions
+- Updated planification-modal component text for better user experience
+- Enhanced calendar filtering logic to show only future planned evaluations

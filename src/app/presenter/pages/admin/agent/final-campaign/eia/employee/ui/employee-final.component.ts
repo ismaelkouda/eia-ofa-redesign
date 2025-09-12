@@ -631,8 +631,18 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   getPlannedInterviews(): any[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
+    
     return this.employees
-      .filter((emp: any) => emp.isPlanned && emp.planForDate)
+      .filter((emp: any) => {
+        if (!emp.isPlanned || !emp.planForDate) return false;
+        
+        const planDate = new Date(emp.planForDate);
+        planDate.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
+        
+        return planDate >= today; // Garder seulement les dates >= aujourd'hui
+      })
       .map((emp: any, idx: number) => ({
         id: emp.employeeId || emp.eiaNumber || String(idx),
         date: new Date(emp.planForDate),
