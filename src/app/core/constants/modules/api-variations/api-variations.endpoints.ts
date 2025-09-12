@@ -57,6 +57,7 @@ export const ApiVariationsEndpoints = {
   
   // Training Endpoints
   GET_TRAINING_DEMANDS_SKILLS_TO_DEVELOP: 'evaluations/v1.0/trainings/demands/skills-to-develop/{eiaNumber}/{typeSheet}',
+  GET_TRAINING_DEMANDS_EMPLOYEE_SKILL: 'evaluations/v1.0/trainings/demands/employee-skill/{eiaNumber}',
   GET_TRAINING_DEMANDS_OTHER: 'evaluations/v1.0/trainings/demands/{eiaNumber}/{typeSheet}',
   GET_TRAINING_CATALOG_TYPES: 'evaluations/v1.0/trainings/catalogs/get-all-types',
   GET_TRAINING_CATALOGS: 'evaluations/v1.0/trainings/catalogs',

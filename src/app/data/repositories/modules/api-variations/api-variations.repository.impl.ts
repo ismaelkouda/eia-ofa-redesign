@@ -459,6 +459,12 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(url);
   }
 
+  getTrainingDemandsEmployeeSkill(eiaNumber: string): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DEMANDS_EMPLOYEE_SKILL
+      .replace('{eiaNumber}', eiaNumber)}`;
+    return this.http.get<any>(url);
+  }
+
   getTrainingDemandsOther(eiaNumber: string, typeSheet: string): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DEMANDS_OTHER
       .replace('{eiaNumber}', eiaNumber)

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, HostListener } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, HostListener } from '@angular/core';
 import { SafePipe } from '@shared/pipes/safe.pipe';
 
 @Component({
@@ -40,11 +40,12 @@ import { SafePipe } from '@shared/pipes/safe.pipe';
   standalone: true,
   imports: [SafePipe]
 })
-export class EiaFormationsTableauComponent implements OnInit {
+export class EiaFormationsTableauComponent implements OnInit, OnChanges {
   @Input() eiaNumber: string = '';
   @Input() typeSheet: string = 'normal';
   @Input() isViewOnly: boolean = false;
   @Input() employeeId: string = '';
+  @Input() dashboardGrafanaUrl: string = '';
 
   isFullscreen = false;
   dashboardUrl: string = '';
@@ -55,8 +56,18 @@ export class EiaFormationsTableauComponent implements OnInit {
     this.buildDashboardUrl();
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['dashboardGrafanaUrl'] || changes['employeeId']) {
+      this.buildDashboardUrl();
+    }
+  }
+
   private buildDashboardUrl(): void {
-    if (this.employeeId) {
+    // Utiliser l'URL fournie par l'API si disponible
+    if (this.dashboardGrafanaUrl) {
+      this.dashboardUrl = this.dashboardGrafanaUrl;
+    } else if (this.employeeId) {
+      // Fallback vers l'URL construite manuellement
       this.dashboardUrl = `http://10.10.50.50:23000/d/bdvaa95hlqwhsf/tb-analyse-de-la-maitrise-poste-am?kiosk&orgId=1&var-matricule=${this.employeeId}`;
     } else {
       console.warn('EmployeeId not provided for dashboard URL');

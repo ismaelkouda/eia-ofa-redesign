@@ -54,27 +54,27 @@
           <table class="table table-bordered">
             <thead class="table-light">
               <tr>
-                <th colspan="3">Contribution par rapport aux missions et objectifs fixés, les réalisations :</th>
+                <th colspan="3">Contribution par rapport aux missions, les réalisations :</th>
               </tr>
             </thead>
             <tbody>
               <tr [class.selected-row]="getAppreciation() === 'Exceptionnelle'">
-                <td class="w-75">Vont très largement au-delà des objectifs fixés et des missions confiées.</td>
+                <td class="w-75">Vont très largement au-delà des missions confiées.</td>
                 <td><strong>Exceptionnelle</strong></td>
                 <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Exceptionnelle" [checked]="getAppreciation() === 'Exceptionnelle'" [disabled]="isFieldDisabled()" /></td>
               </tr>
               <tr [class.selected-row]="getAppreciation() === 'Significative'">
-                <td>Vont au-delà des objectifs fixés et des missions confiées.</td>
+                <td>Vont au-delà des des missions confiées.</td>
                 <td><strong>Significative</strong></td>
                 <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Significative" [checked]="getAppreciation() === 'Significative'" [disabled]="isFieldDisabled()" /></td>
               </tr>
               <tr [class.selected-row]="getAppreciation() === 'Normale'">
-                <td>Répondent pleinement à tous les objectifs fixés et aux missions confiées.</td>
+                <td>Répondent pleinement à toutes les missions confiées.</td>
                 <td><strong>Normale / Conforme</strong></td>
                 <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Normale" [checked]="getAppreciation() === 'Normale'" [disabled]="isFieldDisabled()" /></td>
               </tr>
               <tr [class.selected-row]="getAppreciation() === 'Insuffisante'">
-                <td>Répondent partiellement aux objectifs fixés et aux missions confiées.</td>
+                <td>Répondent partiellement aux missions confiées.</td>
                 <td><strong>Insuffisante</strong></td>
                 <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Insuffisante" [checked]="getAppreciation() === 'Insuffisante'" [disabled]="isFieldDisabled()" /></td>
               </tr>
@@ -106,8 +106,8 @@
               rows="3" 
               class="custom-textarea" 
               [class.required-field]="isJustificationCommentRequired() && !isJustificationCommentFilled()"
-              [class.has-content]="syntheseData.data.submittedJustificationCommentEvaluation && syntheseData.data.submittedJustificationCommentEvaluation.trim().length > 0"
-              [(ngModel)]="syntheseData.data.submittedJustificationCommentEvaluation" 
+              [class.has-content]="getJustificationComment() && getJustificationComment().trim().length > 0"
+              [(ngModel)]="justificationCommentModel" 
               [disabled]="isJustificationCommentDisabled()">
             </textarea>
           </div>

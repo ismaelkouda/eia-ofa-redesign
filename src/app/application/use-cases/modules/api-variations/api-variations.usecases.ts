@@ -243,6 +243,10 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.getTrainingDemandsSkillsToDevelop(eiaNumber, typeSheet);
   }
 
+  getTrainingDemandsEmployeeSkill(eiaNumber: string): Observable<any> {
+    return this.apiVariationRepo.getTrainingDemandsEmployeeSkill(eiaNumber);
+  }
+
   getTrainingDemandsOther(eiaNumber: string, typeSheet: string): Observable<any> {
     return this.apiVariationRepo.getTrainingDemandsOther(eiaNumber, typeSheet);
   }

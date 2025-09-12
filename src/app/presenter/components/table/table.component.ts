@@ -92,10 +92,13 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
     this.breakpointObserver.observe([Breakpoints.Handset]).subscribe(result => {
       this.isMobile = result.matches;
     });
+    
+    // Initialiser la pagination au démarrage
+    this.initializePagination();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['data'] || changes['filterTerm']) {
+    if (changes['data'] || changes['filterTerm'] || changes['paginationItems']) {
       this.applyFilter();
       this.paginate();
       this.cdr.detectChanges();
@@ -113,15 +116,70 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
     event.action.callback?.(event.row);
   }
 
+  initializePagination(): void {
+    // Détecter le type de données et initialiser en conséquence
+    this.detectDataTypeAndInitialize();
+    
+    if (this.data && this.data.length > 0) {
+      this.applyFilter();
+      this.paginate();
+    }
+  }
+
+  private detectDataTypeAndInitialize(): void {
+    // Si on a des données de pagination côté serveur, ne rien faire de plus
+    if (this.hasServerSidePagination) {
+      return;
+    }
+
+    // Pour les données simples, s'assurer que totalRecords est correct
+    if (this.data && Array.isArray(this.data)) {
+      this.totalRecords = this.data.length;
+    }
+  }
+
   get totalPages(): number {
-    return Math.ceil(this.data.length / this.itemsPerPage);
+    // Si on a des données de pagination côté serveur, utiliser lastPage
+    if (this.paginationItems?.lastPage) {
+      return this.paginationItems.lastPage;
+    }
+    // Sinon, calculer côté client
+    return Math.ceil(this.totalRecords / this.itemsPerPage);
+  }
+
+  get hasServerSidePagination(): boolean {
+    return !!(this.paginationItems?.lastPage);
+  }
+
+  get shouldShowPagination(): boolean {
+    // Ne pas afficher la pagination si on a moins de 2 éléments
+    if (!this.data || this.data.length <= 1) {
+      return false;
+    }
+
+    // Si on a des données de pagination côté serveur, vérifier s'il y a plus d'une page
+    if (this.hasServerSidePagination) {
+      return (this.paginationItems.lastPage || 0) > 1;
+    }
+
+    // Pour la pagination côté client, vérifier s'il y a plus d'une page
+    return this.totalPages > 1;
   }
 
   paginate(): void {
+    // Si on a des données de pagination côté serveur, ne pas paginer côté client
+    if (this.hasServerSidePagination) {
+      this.filteredData = this.data; // Utiliser directement les données de l'API
+      this.totalRecords = this.paginationItems.total || this.data.length;
+      return;
+    }
+    
+    // Pagination côté client
+    const dataToPaginate = this.filterTerm ? this.filteredData : this.data;
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
-    this.filteredData = this.data.slice(start, end);
-    this.totalRecords = this.data.length;
+    this.filteredData = dataToPaginate.slice(start, end);
+    this.totalRecords = dataToPaginate.length;
   }
 
   triggerFunction(data: any) {
@@ -139,8 +197,16 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
 
   onCurrentPageChange(currentPage: number) {
     this.currentPage = currentPage;
-    this.currentPageChange.emit(currentPage);
+    
+    // Si on a des données de pagination côté serveur, émettre l'événement
+    if (this.hasServerSidePagination) {
+      this.currentPageChange.emit(currentPage);
+      return;
+    }
+    
+    // Sinon, paginer côté client
     this.paginate();
+    this.cdr.detectChanges();
   }
 
   onButtonClick(event: MouseEvent, button: any, row: any): void {
@@ -172,6 +238,9 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
       // Préserver toutes les propriétés des objets, y compris les actions
       this.filteredData = this.data.map(item => ({ ...item }));
     }
+    
+    // Réinitialiser à la première page lors du filtrage
+    this.currentPage = 1;
     this.totalRecords = this.filteredData.length;
 
     this.showEmptyMessage = false;

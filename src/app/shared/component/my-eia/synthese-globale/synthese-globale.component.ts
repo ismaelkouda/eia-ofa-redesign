@@ -23,6 +23,15 @@ export class SyntheseGlobaleComponent implements OnInit {
   activeAccordion: string = 'n1';
   isLoadingSynthese = false;
   syntheseData: any = null;
+  
+  // Propriété pour gérer le modèle du commentaire de justification
+  get justificationCommentModel(): string {
+    return this.getJustificationComment();
+  }
+  
+  set justificationCommentModel(value: string) {
+    this.setJustificationComment(value);
+  }
 
   constructor(private router: Router, private apiVariationsUseCases: ApiVariationsUseCases, private storageService: StorageService) {}
 
@@ -221,8 +230,15 @@ export class SyntheseGlobaleComponent implements OnInit {
       this.syntheseData.data.mobilityComment = '';
     }
     
-    if (!this.syntheseData.data.submittedJustificationCommentEvaluation) {
-      this.syntheseData.data.submittedJustificationCommentEvaluation = '';
+    // Initialiser les propriétés de commentaire de justification selon le type d'évaluation
+    if (this.isAutoEvaluationMode()) {
+      if (!this.syntheseData.data.submittedJustificationCommentEvaluation) {
+        this.syntheseData.data.submittedJustificationCommentEvaluation = '';
+      }
+    } else {
+      if (!this.syntheseData.data.normalJustificationCommentEvaluation) {
+        this.syntheseData.data.normalJustificationCommentEvaluation = '';
+      }
     }
   }
 
@@ -364,8 +380,8 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   // Nouvelle méthode pour vérifier si le commentaire de justification est renseigné
   isJustificationCommentFilled(): boolean {
-    const comment = this.syntheseData?.data?.submittedJustificationCommentEvaluation;
-    return comment && comment.trim().length > 0;
+    const comment = this.getJustificationComment();
+    return !!(comment && comment.trim().length > 0);
   }
 
   // Nouvelle méthode pour vérifier si le bouton soumettre doit être désactivé
@@ -427,6 +443,35 @@ export class SyntheseGlobaleComponent implements OnInit {
     // Vérifier si le commentaire N+2 existe et n'est pas vide
     const n2Comment = this.syntheseData?.data?.nPlusTwo?.comment;
     return n2Comment && n2Comment.trim().length > 0;
+  }
+
+  // Méthode pour déterminer si on est en mode auto-évaluation
+  private isAutoEvaluationMode(): boolean {
+    return this.mode === 'agent-only' || this.typeSheet === 'submitted';
+  }
+
+  // Méthode pour obtenir le commentaire de justification selon le type d'évaluation
+  getJustificationComment(): string {
+    if (this.isAutoEvaluationMode()) {
+      return this.syntheseData?.data?.submittedJustificationCommentEvaluation || '';
+    } else {
+      return this.syntheseData?.data?.normalJustificationCommentEvaluation || '';
+    }
+  }
+
+  // Méthode pour définir le commentaire de justification selon le type d'évaluation
+  private setJustificationComment(value: string): void {
+    if (this.isAutoEvaluationMode()) {
+      if (!this.syntheseData?.data) {
+        this.syntheseData = { data: {} };
+      }
+      this.syntheseData.data.submittedJustificationCommentEvaluation = value;
+    } else {
+      if (!this.syntheseData?.data) {
+        this.syntheseData = { data: {} };
+      }
+      this.syntheseData.data.normalJustificationCommentEvaluation = value;
+    }
   }
 
   // Méthode pour récupérer l'eiaNumber de manière robuste

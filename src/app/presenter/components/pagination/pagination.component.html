@@ -1,4 +1,4 @@
-@if (data.length > 0) {
+@if (calculatedTotalPages > 1) {
 <div class="pagination d-flex justify-content-end align-items-center">
   <div class="d-flex">
     <button
@@ -33,15 +33,15 @@
 
     <button
       (click)="goToNextPage()"
-      [disabled]="currentPage === totalPages"
-      [class.disable]="currentPage === totalPages"
+      [disabled]="currentPage === calculatedTotalPages"
+      [class.disable]="currentPage === calculatedTotalPages"
     >
       <i class="pi pi-angle-right"></i>
     </button>
     <button
-      (click)="goToPage(totalPages)"
-      [disabled]="currentPage === totalPages"
-      [class.disable]="currentPage === totalPages"
+      (click)="goToPage(calculatedTotalPages)"
+      [disabled]="currentPage === calculatedTotalPages"
+      [class.disable]="currentPage === calculatedTotalPages"
     >
       <i class="pi pi-angle-double-right"></i>
     </button>
