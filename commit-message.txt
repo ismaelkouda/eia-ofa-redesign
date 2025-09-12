@@ -1,4 +1,4 @@
-feat: implement API differentiation, employee filtering and notification improvements
+feat: implement API differentiation, employee filtering and UI improvements
 
 - Add matricule filter (4-digit numeric input) to all employee tables
 - Implement proper API endpoint differentiation for different campaign types
@@ -10,9 +10,11 @@ feat: implement API differentiation, employee filtering and notification improve
 - Update planning modal text from "entretien" to "évaluation"
 - Filter calendar to show only future planned evaluations
 - Remove duplicate custom toasts to prevent double notifications with API responses
+- Remove status column from "Objectifs entité" tab
 
 Technical changes:
 - Modified employee components and repositories
 - Enhanced input validation and pagination logic
 - Updated planification-modal and my-eia components
 - Preserved API response messages as single source of truth
+- Removed status column from structure tab in objectives table
