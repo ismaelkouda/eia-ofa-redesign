@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.13](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.12...dev.0.1.13) (2025-09-12)
+
+
+### Features
+
+* Fix pagination, data recovery, and dashboard integration ([38adc46](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/38adc4658f868c57803366c91f6bc311e7071866))
+* implement comprehensive API differentiation and employee filtering system ([543bf39](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/543bf3995e37948b7c144c7efd5412f106b7b638))
+* Improve pagination, data recovery, and dashboard integration ([f90635c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f90635c3198aa06106818ed635c62231fb79fee9))
+
 ### [0.1.12](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.11...dev.0.1.12) (2025-09-10)
 
 
