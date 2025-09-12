@@ -302,6 +302,13 @@ export class SyntheseGlobaleComponent implements OnInit {
     return this.mode === 'agent-only';
   }
 
+  // Méthode spécifique pour désactiver les radio buttons du tableau d'appréciation
+  isAppreciationRadioDisabled(): boolean {
+    // Les radio buttons du tableau d'appréciation sont toujours désactivés
+    // car ils ne sont que pour l'affichage de la valeur sélectionnée
+    return true;
+  }
+
   // Nouvelle méthode pour les champs Date et Nom & Signature qui doivent toujours être désactivés
   isDateSignatureFieldDisabled(): boolean {
     // Ces champs doivent toujours être désactivés, peu importe le statut

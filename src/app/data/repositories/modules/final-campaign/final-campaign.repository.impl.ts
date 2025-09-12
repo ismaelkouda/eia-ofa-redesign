@@ -12,16 +12,52 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
 
   constructor(private http: HttpClient) {}
 
-  getAllCollaborators(): Observable<any> {
-    return this.http.get(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators`);
+  getAllCollaborators(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get(url);
   }
 
-  getMyN1(): Observable<any> {
-    return this.http.get(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators/my-n1`);
+  getMyN1(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators/my-n1?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get(url);
   }
 
-  getMyN2(): Observable<any> {
-    return this.http.get(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators/my-n2`);
+  getMyN2(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators/my-n2?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get(url);
   }
 
   evaluateObjective(objectiveCode: string, payload: any, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<any> {

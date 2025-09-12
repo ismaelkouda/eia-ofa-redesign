@@ -1,9 +1,9 @@
 import { Observable } from 'rxjs';
 
 export interface FinalCampaignRepository {
-  getAllCollaborators(): Observable<any>;
-  getMyN1(): Observable<any>;
-  getMyN2(): Observable<any>;
+  getAllCollaborators(page?: number, filters?: any): Observable<any>;
+  getMyN1(page?: number, filters?: any): Observable<any>;
+  getMyN2(page?: number, filters?: any): Observable<any>;
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
   getEmployeeJournal(apiNumber: string): Observable<any>;
   planifyEmployee(employeeId: string, planForDate: string): Observable<any>;

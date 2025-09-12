@@ -42,6 +42,10 @@ export interface ApiVariationsRepository {
   getEiaN1(page: number, filters?: any): Observable<any>;
   getEiaN2(page: number, filters?: any): Observable<any>;
   getEiaAllCollaborators(page: number, filters?: any): Observable<any>;
+  
+  // Nouvelles méthodes EIA avec endpoints evaluations/v1.0/
+  getEiaMyN1(page: number, filters?: any): Observable<any>;
+  getEiaMyN2(page: number, filters?: any): Observable<any>;
   getMyEia(campaignType?: 'halfway' | 'final'): Observable<any>;
   getEvaluationSheet(eiaNumber: string, typeSheet: string): Observable<any>;
   getEvaluationSheetByType(eiaNumber: string, typeSheet: string): Observable<any>;

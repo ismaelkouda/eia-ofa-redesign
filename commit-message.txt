@@ -1,14 +1,23 @@
-fix: update evaluation criteria points colors and remove unnecessary points section
+feat: implement comprehensive API differentiation and employee filtering system
 
-- Updated getNoteColor method in evaluation-criteria component to handle point values 50, 75, 100, 125, 150
-- Added note-yellow CSS class for 100 points with yellow background (#ffc107) and dark text (#212529)
-- Mapped point values to distinct colors:
-  - 50 points: red (note-red)
-  - 75 points: orange (note-orange) 
-  - 100 points: yellow (note-yellow)
-  - 125 points: green (note-green)
-  - 150 points: blue (note-blue)
-- Maintained backward compatibility for existing 1-4 level values
-- Removed unnecessary points section from monitoring-achievements dashboard
-- Cleaned up unused points data and CSS styles from monitoring-achievements component
-- Fixed point color display in evaluation criteria table column
+- Add matricule filter field (4-digit numeric input) to all employee tables (N1, N2, all-my-collaborators)
+- Implement proper API endpoint differentiation:
+  * API Declinaisons: goal-setting/v1.0/collaborators
+  * Evaluation API: goal-setting/v1.0/ipa-evaluations/collaborators  
+  * Evaluation EIA: evaluations/v1.0/collaborators
+- Create dedicated EIA methods (getEiaAllCollaborators, getEiaMyN1, getEiaMyN2) in ApiVariationsUseCases
+- Fix pagination logic for both client-side and server-side data with automatic hiding for single page
+- Disable radio buttons in appreciation table while maintaining visual selection
+- Improve data recovery handling for null data responses with statusCode 200
+- Add dynamic Grafana dashboard URL integration in mastery dashboard tab
+- Update input validation to enforce 4-digit numeric limit with proper placeholder
+- Ensure employeeId filter is sent as URL parameter across all campaign types
+- Remove duplicate method implementations and fix compilation errors
+- Maintain backward compatibility with existing API variations functionality
+
+Technical changes:
+- Modified employee-list, employee-final, and employee-halfway components
+- Updated ApiVariationsRepositoryImpl with EIA-specific methods
+- Corrected FinalCampaignRepositoryImpl and HalfwayCampaignRepositoryImpl endpoints
+- Enhanced InputTypeComponent with numeric validation and trigger function calls
+- Improved TableComponent pagination logic and display conditions

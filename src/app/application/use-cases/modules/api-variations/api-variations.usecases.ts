@@ -33,12 +33,25 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.getAllCollaborators(page || 1, filters);
   }
 
-  getMyN1(): Observable<any> {
-    return this.apiVariationRepo.getAllN1(1);
+  // Méthodes spécifiques pour EIA (utilisent les endpoints evaluations/v1.0/)
+  getEiaAllCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getEiaAllCollaborators(page || 1, filters);
   }
 
-  getMyN2(): Observable<any> {
-    return this.apiVariationRepo.getAllN2(1);
+  getEiaMyN1(page?: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getEiaMyN1(page || 1, filters);
+  }
+
+  getEiaMyN2(page?: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getEiaMyN2(page || 1, filters);
+  }
+
+  getMyN1(page?: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getAllN1(page || 1, filters);
+  }
+
+  getMyN2(page?: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getAllN2(page || 1, filters);
   }
 
   getEmployeeJournal(apiNumber: string): Observable<any> {
@@ -178,9 +191,6 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.getEiaN2(page, filters);
   }
 
-  getEiaAllCollaborators(page: number, filters?: any): Observable<any> {
-    return this.apiVariationRepo.getEiaAllCollaborators(page, filters);
-  }
 
   getMyEia(campaignType?: 'halfway' | 'final'): Observable<any> {
     return this.apiVariationRepo.getMyEia(campaignType);

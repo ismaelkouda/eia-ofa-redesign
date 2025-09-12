@@ -61,22 +61,22 @@
               <tr [class.selected-row]="getAppreciation() === 'Exceptionnelle'">
                 <td class="w-75">Vont très largement au-delà des missions confiées.</td>
                 <td><strong>Exceptionnelle</strong></td>
-                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Exceptionnelle" [checked]="getAppreciation() === 'Exceptionnelle'" [disabled]="isFieldDisabled()" /></td>
+                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Exceptionnelle" [checked]="getAppreciation() === 'Exceptionnelle'" [disabled]="isAppreciationRadioDisabled()" /></td>
               </tr>
               <tr [class.selected-row]="getAppreciation() === 'Significative'">
                 <td>Vont au-delà des des missions confiées.</td>
                 <td><strong>Significative</strong></td>
-                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Significative" [checked]="getAppreciation() === 'Significative'" [disabled]="isFieldDisabled()" /></td>
+                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Significative" [checked]="getAppreciation() === 'Significative'" [disabled]="isAppreciationRadioDisabled()" /></td>
               </tr>
               <tr [class.selected-row]="getAppreciation() === 'Normale'">
                 <td>Répondent pleinement à toutes les missions confiées.</td>
                 <td><strong>Normale / Conforme</strong></td>
-                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Normale" [checked]="getAppreciation() === 'Normale'" [disabled]="isFieldDisabled()" /></td>
+                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Normale" [checked]="getAppreciation() === 'Normale'" [disabled]="isAppreciationRadioDisabled()" /></td>
               </tr>
               <tr [class.selected-row]="getAppreciation() === 'Insuffisante'">
                 <td>Répondent partiellement aux missions confiées.</td>
                 <td><strong>Insuffisante</strong></td>
-                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Insuffisante" [checked]="getAppreciation() === 'Insuffisante'" [disabled]="isFieldDisabled()" /></td>
+                <td class="text-center"><input type="radio" class="custom-radio" name="appreciation" value="Insuffisante" [checked]="getAppreciation() === 'Insuffisante'" [disabled]="isAppreciationRadioDisabled()" /></td>
               </tr>
             </tbody>
           </table>

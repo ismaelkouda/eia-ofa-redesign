@@ -3029,7 +3029,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
             }
           } else {
             this.formationsData = [];
-          }
+          } 
           
           this.isLoadingFormationsData = false;
 

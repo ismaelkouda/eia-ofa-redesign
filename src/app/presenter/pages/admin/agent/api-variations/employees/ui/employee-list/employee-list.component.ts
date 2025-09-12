@@ -108,6 +108,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   journalEntries: any[] = [];
   selectedEmployee: any = null;
   loadingJournalCode: string | null = null;
+  matriculeFilter: string = '';
 
   private getEmployeeUseCases(): EmployeeListUseCases {
     // Détecter le contexte selon l'URL complète
@@ -246,21 +247,33 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     const employeeUseCases = this.getEmployeeUseCases();
     console.log('EmployeeListComponent - Using use cases:', employeeUseCases.constructor.name);
     
+    // Construire l'objet de filtres avec le matricule
+    const filters = {
+      organizationalEntityCode,
+      classificationCode,
+      categoryCode,
+      positionCode,
+      employeeId: this.matriculeFilter || undefined
+    };
+    
+    console.log('MatriculeFilter actuel:', this.matriculeFilter);
+    console.log('Filtres envoyés à l\'API:', filters);
+    
     switch (this.type) {
       case 'n1':
         console.log('EmployeeListComponent - Calling getMyN1()');
         // getAllN1 accepte un paramètre filters optionnel
-        request$ = employeeUseCases.getMyN1();
+        request$ = employeeUseCases.getMyN1(currentPage, filters);
         break;
       case 'n2':
         console.log('EmployeeListComponent - Calling getMyN2()');
         // getAllN2 accepte maintenant les paramètres de filtres
-        request$ = employeeUseCases.getMyN2();
+        request$ = employeeUseCases.getMyN2(currentPage, filters);
         break;
       case 'all-my-collaborators':
         console.log('EmployeeListComponent - Calling getAllCollaborators()');
         // getAllCollaborators accepte maintenant les paramètres de filtres
-        request$ = employeeUseCases.getAllCollaborators();
+        request$ = employeeUseCases.getAllCollaborators(currentPage, filters);
         break;
       default:
         this.isLoadingObjectives = false;
@@ -429,6 +442,16 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.filterItems = [
       {
         col: 2,
+        type: 'input' as const,
+        labelText: 'Matricule',
+        placeholder: 'Ex : 4567',
+        data: [],
+        value: null,
+        optionFilterLabel: 'label',
+        callbackFunction: (value: any) => this.onMatriculeChange(value),
+      },
+      {
+        col: 2,
         type: 'dropdown' as const,
         labelText: 'Entité',
         placeholder: 'Sélectionner',
@@ -526,6 +549,34 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         console.error('Erreur lors de la récupération des catégories:', error);
       }
     });
+  }
+
+  onMatriculeChange(value: any): void {
+    console.log('Matricule saisi:', value);
+    
+    // Valider que le matricule contient exactement 4 chiffres
+    if (value && typeof value === 'string') {
+      const numericValue = value.replace(/\D/g, ''); // Garder seulement les chiffres
+      
+      // Limiter à 4 chiffres maximum
+      if (numericValue.length > 4) {
+        this.matriculeFilter = numericValue.substring(0, 4);
+      } else {
+        this.matriculeFilter = numericValue;
+      }
+      
+      console.log('MatriculeFilter mis à jour:', this.matriculeFilter);
+      
+      // Mettre à jour la valeur dans le filtre
+      const matriculeFilter = this.filterItems.find(item => item.labelText === 'Matricule');
+      if (matriculeFilter) {
+        matriculeFilter.value = this.matriculeFilter;
+        console.log('Filtre matricule mis à jour:', matriculeFilter.value);
+      }
+    } else {
+      this.matriculeFilter = '';
+      console.log('MatriculeFilter vidé');
+    }
   }
 
   onCurrentPageChanged(page: number): void {
