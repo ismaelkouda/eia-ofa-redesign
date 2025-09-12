@@ -625,7 +625,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
 
   handlePlanSuccess(response: any) {
     console.log('Planning successful:', response);
-    this.notificationService.success('Planification effectuée avec succès.');
+    // Le message de succès sera affiché par l'API response
   }
 
   handlePlanError(errorMessage: string) {

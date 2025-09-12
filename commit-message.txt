@@ -1,27 +1,18 @@
-feat: implement comprehensive API differentiation and employee filtering system
+feat: implement API differentiation, employee filtering and notification improvements
 
-- Add matricule filter field (4-digit numeric input) to all employee tables (N1, N2, all-my-collaborators)
-- Implement proper API endpoint differentiation:
-  * API Declinaisons: goal-setting/v1.0/collaborators
-  * Evaluation API: goal-setting/v1.0/ipa-evaluations/collaborators  
-  * Evaluation EIA: evaluations/v1.0/collaborators
-- Create dedicated EIA methods (getEiaAllCollaborators, getEiaMyN1, getEiaMyN2) in ApiVariationsUseCases
-- Fix pagination logic for both client-side and server-side data with automatic hiding for single page
+- Add matricule filter (4-digit numeric input) to all employee tables
+- Implement proper API endpoint differentiation for different campaign types
+- Create dedicated EIA methods in ApiVariationsUseCases
+- Fix pagination logic with automatic hiding for single page
 - Disable radio buttons in appreciation table while maintaining visual selection
-- Improve data recovery handling for null data responses with statusCode 200
-- Add dynamic Grafana dashboard URL integration in mastery dashboard tab
-- Update input validation to enforce 4-digit numeric limit with proper placeholder
-- Ensure employeeId filter is sent as URL parameter across all campaign types
-- Remove duplicate method implementations and fix compilation errors
-- Maintain backward compatibility with existing API variations functionality
-- Update planning modal text from "entretien" to "évaluation" for better context
-- Filter calendar interviews to show only future planned evaluations (date >= today)
+- Improve data recovery handling for null responses with statusCode 200
+- Add dynamic Grafana dashboard URL integration
+- Update planning modal text from "entretien" to "évaluation"
+- Filter calendar to show only future planned evaluations
+- Remove duplicate custom toasts to prevent double notifications with API responses
 
 Technical changes:
-- Modified employee-list, employee-final, and employee-halfway components
-- Updated ApiVariationsRepositoryImpl with EIA-specific methods
-- Corrected FinalCampaignRepositoryImpl and HalfwayCampaignRepositoryImpl endpoints
-- Enhanced InputTypeComponent with numeric validation and trigger function calls
-- Improved TableComponent pagination logic and display conditions
-- Updated planification-modal component text for better user experience
-- Enhanced calendar filtering logic to show only future planned evaluations
+- Modified employee components and repositories
+- Enhanced input validation and pagination logic
+- Updated planification-modal and my-eia components
+- Preserved API response messages as single source of truth

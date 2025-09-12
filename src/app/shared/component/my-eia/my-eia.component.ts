@@ -693,7 +693,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     
     if (!hasCompetencesData && !hasCareerData) {
       // Aucune donnée à sauvegarder, changer directement d'onglet
-      this.notificationService.success('Modifications sauvegardées avec succès');
+      // Le message de succès sera affiché par l'API response
       this.performTypeSheetSwitch(newTypeSheet);
       return;
     }
@@ -728,7 +728,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         if (hasCareerData) {
           this.saveCareerBeforeSwitch(newTypeSheet);
         } else {
-          this.notificationService.success('Modifications sauvegardées avec succès');
+          // Le message de succès sera affiché par l'API response
           this.performTypeSheetSwitch(newTypeSheet);
         }
       },
@@ -760,7 +760,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     this.careerEvaluationUseCase.saveCareerEvaluation(payload).subscribe({
       next: () => {
         
-        this.notificationService.success('Modifications sauvegardées avec succès');
+        // Le message de succès sera affiché par l'API response
         this.performTypeSheetSwitch(newTypeSheet);
       },
       error: (error) => {
@@ -1931,7 +1931,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.submitEvaluation(payload).subscribe({
       next: (response: any) => {
-        this.notificationService.success('Fiche d\'évaluation soumise avec succès !');
+        // Le message de succès sera affiché par l'API response
         this.isSubmittingEvaluation = false;
         if (modalRef) modalRef.close();
         // Rafraîchir les données après soumission
@@ -2198,7 +2198,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.completeEvaluation(payload).subscribe({
       next: (response: any) => {
-        this.notificationService.success('Fiche d\'évaluation validée avec succès !');
+        // Le message de succès sera affiché par l'API response
         this.isValidatingEvaluation = false;
         if (modalRef) modalRef.close();
         // Rafraîchir les données avant de fermer
@@ -2441,7 +2441,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.validateEvaluation(payload).subscribe({
       next: (response: any) => {
-        this.notificationService.success('Fiche d\'évaluation validée par N+1 avec succès !');
+        // Le message de succès sera affiché par l'API response
         this.isValidationInProgress = false;
         this.isValidatingByN1 = false;
         if (modalRef) {
