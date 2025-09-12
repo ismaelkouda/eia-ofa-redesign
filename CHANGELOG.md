@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.14](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.13...dev.0.1.14) (2025-09-12)
+
+
+### Features
+
+* Adapt evaluation criteria display based on context ([1ecd1e4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1ecd1e46b8e476f7cf644928718dc76761db42bb))
+* implement API differentiation, employee filtering and notification improvements ([7432ebe](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7432ebe7c3c01b6e4d496bb40c5e9d055fdff3e2))
+* implement API differentiation, employee filtering and UI improvements ([7cf383e](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7cf383e9e6129dd03aab42dbdee85c9d1a9ff360))
+* implement comprehensive API differentiation and employee filtering system ([577b266](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/577b26602067b17d72abe2cc5d817c144a2c415f))
+
 ### [0.1.13](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.12...dev.0.1.13) (2025-09-12)
 
 
