@@ -596,6 +596,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   acceptEiaEvaluation(payload: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}evaluations/v1.0/individual-annual-eval/accept`, payload);
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.ACCEPT_EVALUATION}`;
+    return this.http.post(url, payload);
   }
 }
