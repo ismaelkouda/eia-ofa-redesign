@@ -51,4 +51,16 @@ export const API_ENDPOINTS = {
   REPORTING_OBJECTIVE_JOURNAL: 'reporting/v1.0/objectives/{objectiveCode}',
   REPORTING_EMPLOYEE_JOURNAL: 'reporting/v1.0/individual-perfs-agree/{apiNumber}',
   COLLABORATOR_DASHBOARD: 'evaluations/v1.0/collaborators/my-dashboard',
+
+  CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES: 'campaign-and-base-settings/v1.0/employees',
+  CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_SELECT_FIELD: 'campaign-and-base-settings/v1.0/employees/select-field',
+  CAMPAIGN_AND_BASE_SETTINGS_GENERAL_DIRECTIONS: 'campaign-and-base-settings/v1.0/organizationnal-entities/directions',
+  CAMPAIGN_AND_BASE_SETTINGS_STRUCTURES: 'campaign-and-base-settings/v1.0/organizationnal-entities/directions/DT/structures',
+  CAMPAIGN_AND_BASE_SETTINGS_CLASSIFICATIONS: 'campaign-and-base-settings/v1.0/classifications',
+  CAMPAIGN_AND_BASE_SETTINGS_STORE_SIMPLE: 'campaign-and-base-settings/v1.0/organizationnal-entities/store',
+  CAMPAIGN_AND_BASE_SETTINGS_STORE_BULK: 'campaign-and-base-settings/v1.0/organizationnal-entities/bulk-import',
+  CAMPAIGN_AND_BASE_SETTINGS_CATEGORIES: 'campaign-and-base-settings/v1.0/categories',
+  CAMPAIGN_AND_BASE_SETTINGS_SKILLS: 'campaign-and-base-settings/v1.0/skills',
+  CAMPAIGN_AND_BASE_SETTINGS_DIRECTORS: 'campaign-and-base-settings/v1.0/employees/directors',
+  CAMPAIGN_AND_BASE_SETTINGS_STRUCTURE_MANAGERS: 'campaign-and-base-settings/v1.0/employees/directors/:directorId/structure-managers'
 };

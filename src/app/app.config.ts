@@ -20,6 +20,7 @@ import { registerLocaleData } from '@angular/common';
 import { DataModule } from '@data/data.module';
 import { DIGITAL_SPACE_REPOSITORY } from '@core/tokens/digital-space-repository.token';
 import { DigitalSpaceRepositoryImpl } from '@data/repositories/digital-space.repository.impl';
+import { EnvServiceProvider } from '@core/services/env.service.provider';
 
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     provideHttpClient(withInterceptorsFromDi(), withInterceptors([AuthInterceptor])),
     provideRouter(routes),
+    EnvServiceProvider,
     {
       provide: RouteReuseStrategy,
       useClass: CustomRouteReuseStrategy,

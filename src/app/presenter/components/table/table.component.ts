@@ -15,7 +15,7 @@ import { TableModule } from 'primeng/table';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { Pagination } from '@core/interfaces/pagination';
 
-import { ColumnDefinition } from '@core/interfaces/table';
+import { ColumnDefinition, TableActionButton } from '@core/interfaces/table';
 import { EmptyDataComponent } from '../empty-data/empty-data.component';
 import { PlanificationDialogComponent } from '@components/table/planification-dialog/planification-dialog.component';
 import { DropdownModule } from 'primeng/dropdown';
@@ -24,14 +24,7 @@ import { MobileCardTableComponent } from '@components/mobile-card-table/mobile-c
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
-
-interface TableActionButton {
-  label: string;
-  icon: string;
-  styleClass?: string;
-  tooltipLabel?: string;
-  callback: (rowData: any) => void;
-}
+import { PaginatedResponse } from '@domain/models/pagination.model';
 
 @Component({
   selector: 'app-table',
@@ -54,12 +47,12 @@ interface TableActionButton {
 })
 export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   @Input() columns: ColumnDefinition[] = [];
-  @Input() data: any[] = [];
+  @Input() data: any[] | null = [];
   @Input() totalRecords: number = 0;
   @Input() globalFilterFields: string[] = [];
   @Input() filterTerm: string = '';
   @Input() actionButtons: TableActionButton[] = [];
-  @Input() paginationItems: Pagination;
+  @Input() paginationItems: any;
   @Input() pagination: boolean = true;
   @Input() checkboxExist: boolean = false;
   @Input() stateEffectiveCo: boolean = false;
@@ -86,7 +79,7 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   constructor(
     private cdr: ChangeDetectorRef,
     private router: Router, private breakpointObserver: BreakpointObserver
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.breakpointObserver.observe([Breakpoints.Handset]).subscribe(result => {
@@ -107,6 +100,7 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     console.log('ActionOverlay initialized:', !!this.actionOverlay);
+    console.log("paginationItems", this.paginationItems);
   }
 
   onActionTriggered(event: { action: any; row: any }) {
@@ -114,14 +108,19 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   get totalPages(): number {
-    return Math.ceil(this.data.length / this.itemsPerPage);
+    if (this.data) {
+      return Math.ceil(this.data.length / this.itemsPerPage);
+    }
+    return 0
   }
 
   paginate(): void {
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
-    this.filteredData = this.data.slice(start, end);
-    this.totalRecords = this.data.length;
+    if (this.data) {
+      this.filteredData = this.data.slice(start, end);
+      this.totalRecords = this.data.length;
+    }
   }
 
   triggerFunction(data: any) {
@@ -145,12 +144,12 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
 
   onButtonClick(event: MouseEvent, button: any, row: any): void {
     event.stopPropagation();
-    
+
     // Fermer l'overlay immédiatement
     if (this.actionOverlay) {
       this.actionOverlay.hide();
     }
-    
+
     // Exécuter le callback après un court délai pour s'assurer que l'overlay est fermé
     setTimeout(() => {
       button.callback?.(row);
@@ -162,7 +161,7 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   applyFilter() {
-    if (this.filterTerm) {
+    if (this.filterTerm && this.data) {
       this.filteredData = this.data.filter((item) =>
         this.globalFilterFields.some((field) =>
           (item[field] ?? '').toLowerCase().includes(this.filterTerm.toLowerCase()),
@@ -170,7 +169,9 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
       );
     } else {
       // Préserver toutes les propriétés des objets, y compris les actions
-      this.filteredData = this.data.map(item => ({ ...item }));
+      if (this.data) {
+        this.filteredData = this.data.map(item => ({ ...item }));
+      }
     }
     this.totalRecords = this.filteredData.length;
 
@@ -191,11 +192,11 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   get isEmployeeN1Route(): boolean {
-    return this.router.url.includes('api-variations/employee/n1') || 
-           this.router.url.includes('halfway-campaign/eia/employee/n1') || 
-           this.router.url.includes('halfway-campaign/api/employee/n1') || 
-           this.router.url.includes('final-campaign/api/employee/n1') || 
-           this.router.url.includes('final-campaign/eia/employee/n1');
+    return this.router.url.includes('api-variations/employee/n1') ||
+      this.router.url.includes('halfway-campaign/eia/employee/n1') ||
+      this.router.url.includes('halfway-campaign/api/employee/n1') ||
+      this.router.url.includes('final-campaign/api/employee/n1') ||
+      this.router.url.includes('final-campaign/eia/employee/n1');
   }
 
   onRowClick(row: any): void {
@@ -212,7 +213,10 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   get plannedAgents(): any[] {
-    return this.data.filter(agent => agent.isPlanned);
+    if (this.data) {
+      return this.data.filter(agent => agent.isPlanned);
+    }
+    return [];
   }
 
   isNearBottom(index: number): boolean {
@@ -239,12 +243,12 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
     console.log('Row.actions:', row.actions);
     console.log('Row.actions length:', row.actions?.length);
     console.log('ActionOverlay exists:', !!this.actionOverlay);
-    
+
     this.selectedRow = row;
     this.selectedRowActions = row.actions || [];
     console.log('SelectedRowActions:', this.selectedRowActions);
     console.log('SelectedRowActions length:', this.selectedRowActions.length);
-    
+
     // Utiliser un resolver pour s'assurer que l'overlay panel est initialisé
     this.resolveOverlayPanel().then(() => {
       if (this.actionOverlay) {

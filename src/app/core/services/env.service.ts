@@ -16,10 +16,10 @@ export class EnvService {
   }
 
   private loadEnvironment(): void {
-    const env = window.__env.currentEnv;
-    this.apiUrl = env.apiUrl;
-    this.fileUrl = env.fileUrl;
-    this.environmentDeployment = env.environmentDeployment;
-    this.enableDebug = env.enableDebug;
+    const env = window.__env?.currentEnv;
+    this.apiUrl = env?.apiUrl;
+    this.fileUrl = env?.fileUrl;
+    this.environmentDeployment = env?.environmentDeployment;
+    this.enableDebug = env?.enableDebug;
   }
 }

@@ -26,7 +26,7 @@ export interface ActionButton {
 }
 
 export interface TableActionButton {
-  label: string;
+  label?: string;
   icon?: string;
   styleClass?: string;
   tooltipLabel?: string;

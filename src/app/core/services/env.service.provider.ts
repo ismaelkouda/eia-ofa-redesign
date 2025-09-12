@@ -3,12 +3,12 @@ import { EnvService } from './env.service';
 export const EnvServiceFactory = () => {
   const env = new EnvService();
 
-  const browserWindow = window || {};
-  const browserWindowEnv = browserWindow['__env'] || {};
+  const browserWindow = (window || {}) as Record<string, any>;
+  const browserWindowEnv = (browserWindow['__env'] || {}) as Record<string, any>;
 
   for (const key in browserWindowEnv) {
     if (browserWindowEnv.hasOwnProperty(key)) {
-      (env as any)[key] = window['__env'][key];
+      (env as any)[key] = browserWindowEnv[key];
     }
   }
 

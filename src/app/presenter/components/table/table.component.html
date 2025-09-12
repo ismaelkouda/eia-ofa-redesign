@@ -1,42 +1,23 @@
 @if (!isMobile) {
-<p-table
-  class="custom-table"
-  [value]="filteredData"
-  [scrollable]="true"
-  scrollHeight="60vh"
-  [responsiveLayout]="'scroll'"
-  [totalRecords]="totalRecords"
-  [globalFilterFields]="globalFilterFields"
-  [(selection)]="selectedArray"
-  [dataKey]="dataKey"
-  (selectionChange)="onSelect($event)"
->
+<p-table class="custom-table" [value]="filteredData" [scrollable]="true" scrollHeight="60vh"
+  [responsiveLayout]="'scroll'" [totalRecords]="totalRecords" [globalFilterFields]="globalFilterFields"
+  [(selection)]="selectedArray" [dataKey]="dataKey" (selectionChange)="onSelect($event)">
   <ng-template pTemplate="header">
     <tr>
       <th class="text-center" style="width: 50px">#</th>
       @if (showSort) {
-        <th
-          *ngFor="let col of columns"
-          [ngClass]="{ 'text-center': col.centerAlign }"
-          [style.width]="col.width && col.width + 'px'"
-        >
-          {{ col.header }}
-        </th>
+      <th *ngFor="let col of columns" [ngClass]="{ 'text-center': col.centerAlign }"
+        [style.width]="col.width && col.width + 'px'">
+        {{ col.header }}
+      </th>
       } @else {
-        <th
-          *ngFor="let col of columns"
-          [ngClass]="{ 'text-center': col.centerAlign }"
-          [style.width]="col.width && col.width + 'px'"
-        >
-          {{ col.header }}
-        </th>
+      <th *ngFor="let col of columns" [ngClass]="{ 'text-center': col.centerAlign }"
+        [style.width]="col.width && col.width + 'px'">
+        {{ col.header }}
+      </th>
       }
-      <th
-        *ngIf="actionButtons.length > 0 || (data.length > 0 && data[0]?.actions) || addAction"
-        [hidden]="checkboxExist"
-        class="text-center"
-        [style.width]="widthColumnAction && widthColumnAction + 'px'"
-      >
+      <th *ngIf="actionButtons.length > 0 || (data && data.length > 0 && data[0]?.actions) || addAction"
+        [hidden]="checkboxExist" class="text-center" [style.width]="widthColumnAction && widthColumnAction + 'px'">
         Actions
       </th>
       <th *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }">
@@ -46,90 +27,78 @@
   </ng-template>
 
   <ng-template pTemplate="body" let-row let-i="rowIndex">
-    <tr
-      [ngClass]="{ 'planified-row': isEmployeeN1Route && row['isPlanned'] }"
-      [style.cursor]="isEmployeeN1Route ? 'pointer' : 'default'"
-    >
+    <tr [ngClass]="{ 'planified-row': isEmployeeN1Route && row['isPlanned'] }"
+      [style.cursor]="isEmployeeN1Route ? 'pointer' : 'default'">
       <td *ngIf="showEmptyMessage" class="empty-message" [attr.colspan]="columns.length + 1">
         AUCUNE DONNEE
       </td>
       <td class="text-center">{{ i + 1 }}</td>
 
-      <td
-        *ngFor="let col of columns"
-        [ngClass]="{
+      <td *ngFor="let col of columns" [ngClass]="{
           'text-center': col.centerAlign,
           'py-3': addPadding,
           'fs-md': col.textMd,
-        }"
-      >
+        }">
         <div class="center-item" *ngIf="col.isButton">
-          <button
-            pButton
-            [label]="'Visualiser' + ' (' + row[col.field] + ')'"
-            type="button"
-            class="p-button-rounded btn-blue text-white"
-            (click)="triggerFunction(row)"
-          ></button>
+          <button pButton [label]="'Visualiser' + ' (' + row[col.field] + ')'" type="button"
+            class="p-button-rounded btn-blue text-white" (click)="triggerFunction(row)"></button>
         </div>
         <div class="center-item d-flex gap-2" *ngIf="col.isDoubleButton">
-          <button
-            pButton
-            [label]="'Visualiser' + ' (' + row[col.field] + ')'"
-            type="button"
-            class="p-button-rounded btn-blue text-white"
-            (click)="col.viewFunction!(row)"
-          ></button>
-          <button
-            pButton
-            label=""
-            icon="pi pi-arrow-right-arrow-left"
+          <button pButton [label]="'Visualiser' + ' (' + row[col.field] + ')'" type="button"
+            class="p-button-rounded btn-blue text-white" (click)="col.viewFunction!(row)"></button>
+          <button pButton label="" icon="pi pi-arrow-right-arrow-left"
             styleClass="p-button p-button-info p-button-sm p-button-rounded"
-            (click)="col.affectFunction!(row)"
-          ></button>
+            (click)="col.affectFunction!(row)"></button>
         </div>
         <app-badge *ngIf="col.isBadge" [status]="row[col.field]"></app-badge>
-        <span
-          class="alerte bg-danger"
-          *ngIf="stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui'"
-        >
+        <span class="alerte bg-danger"
+          *ngIf="stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui'">
           {{ row[col.field] }}
         </span>
         <ng-container *ngIf="col.displayFields && col.displayFields.length; else singleField">
           <span *ngFor="let field of col.displayFields; let last = last">
             @if (getNestedValue(row, field) != null) {
-              @if (containsValue(field)) {
-                {{ '[' + getNestedValue(row, field) + ']' }}
-              } @else {
-                {{ getNestedValue(row, field) }}
-              }
+            @if (containsValue(field)) {
+            {{ '[' + getNestedValue(row, field) + ']' }}
+            } @else {
+            {{ getNestedValue(row, field) }}
+            }
             }
           </span>
         </ng-container>
         <ng-template #singleField>
-          <span
-            [hidden]="
+          <span [hidden]="
               col.isBadge ||
               col.isButton ||
               col.isDoubleButton ||
               (stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui')
-            "
-          >
+            ">
             {{ getFormattedValue(row, col) }}
           </span>
         </ng-template>
       </td>
 
       <td *ngIf="row.actions?.length > 0" class="text-center">
-        <button
-          class="btn btn-dark"
-          type="button"
-          (click)="showActions($event, row)">
+        <button class="btn btn-dark" type="button" (click)="showActions($event, row)">
           Choisir
         </button>
-      </td>
+      </td> 
       <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }">
         <p-tableCheckbox [value]="row" />
+      </td>
+      <td *ngIf="actionButtons && actionButtons.length > 0" class="text-center">
+        <ng-container *ngFor="let button of actionButtons">
+          <button
+            pButton
+            tooltipClass="custom-tooltip"
+            placement="bottom"
+            type="button"
+            [icon]="button?.['icon'] ?? ''"
+            [label]="button?.['label'] ?? ''"
+            [class]="button?.['styleClass']"
+            (click)="button.callback(row)"
+          ></button>
+        </ng-container>
       </td>
     </tr>
   </ng-template>
@@ -143,49 +112,36 @@
   </ng-template>
 
   <ng-template pTemplate="summary">
-    <app-pagination
-      [itemsPerPage]="paginationItems.perPage"
-      [currentPage]="paginationItems.currentPage"
-      [totalPages]="totalPages"
-      (currentPageChange)="onCurrentPageChange($event)"
-      [data]="data"
-    ></app-pagination>
+    @if (paginationItems) {
+    <app-pagination [itemsPerPage]="paginationItems.perPage" [currentPage]="paginationItems?.currentPage"
+      [totalPages]="totalPages" (currentPageChange)="onCurrentPageChange($event)" [data]="data"></app-pagination>
+    }
   </ng-template>
 </p-table>
-}  @else {
-  <app-mobile-card-table
-    [data]="data"
-    [columns]="columns"
-    [actionButtons]="actionButtons"
-    (actionTriggered)="onActionTriggered($event)"
-  />
+} @else {
+<app-mobile-card-table [data]="data" [columns]="columns" [actionButtons]="actionButtons"
+  (actionTriggered)="onActionTriggered($event)" />
 }
 
 @if (isEmployeeN1Route && !hidePlannedLegend) {
-  <div class="legend-planification d-flex align-items-center gap-2 mt-2 text-muted fs-sm">
-    <div class="planification-color-box"></div>
-    <span class="fw-bold">Ligne planifiée</span>
-    <span class="text-muted ms-2">Cliquez sur Mon calendrier pour voir les planifications qui ont été faites</span>  
-  </div>
+<div class="legend-planification d-flex align-items-center gap-2 mt-2 text-muted fs-sm">
+  <div class="planification-color-box"></div>
+  <span class="fw-bold">Ligne planifiée</span>
+  <span class="text-muted ms-2">Cliquez sur Mon calendrier pour voir les planifications qui ont été faites</span>
+</div>
 }
 
 
 @if (isEmployeeN1Route) {
-  <app-planification-dialog
-    [visible]="showDialog"
-    [date]="selectedDate"
-    [plannedAgents]="plannedAgents"
-    (close)="onCloseDialog()"
-  />
+<app-planification-dialog [visible]="showDialog" [date]="selectedDate" [plannedAgents]="plannedAgents"
+  (close)="onCloseDialog()" />
 }
 
 <!-- Global OverlayPanel for actions -->
 <p-overlayPanel #actionOverlay [showCloseIcon]="false" [dismissable]="true" appendTo="body">
   <ul class="list-unstyled mb-0">
     <li *ngFor="let action of selectedRowActions; let last = last" class="action-item">
-      <button
-        class="dropdown-item d-flex align-items-center"
-        [disabled]="action.disabled"
+      <button class="dropdown-item d-flex align-items-center" [disabled]="action.disabled"
         (click)="onButtonClick($event, action, selectedRow)">
         <i [ngClass]="action.icon" class="me-2"></i> {{ action.tooltipLabel }}
       </button>

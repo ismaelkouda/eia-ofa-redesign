@@ -7,15 +7,15 @@ import { DropdownModule } from 'primeng/dropdown';
   standalone: true,
   imports: [FormsModule, DropdownModule],
   templateUrl: './pagination.component.html',
-  styleUrl: './pagination.component.scss'
+  styleUrl: './pagination.component.scss',
 })
 export class PaginationComponent {
   @Input() itemsPerPage: number = 1;
-  @Input() currentPage = 1;
+  @Input() currentPage: number | undefined = 1;
   @Input() totalPages: any;
-  @Input() data: any[] = [];
+  @Input() data: any[] | null = [];
   @Output() currentPageChange: EventEmitter<number> = new EventEmitter<number>();
-  
+
   constructor() { }
 
   goToPage(page: number | string) {
@@ -36,19 +36,19 @@ export class PaginationComponent {
   }
 
   goToPreviousPage() {
-    if (this.currentPage > 1) {
+    if (this.currentPage && this.currentPage > 1) {
       this.currentPage--;
       this.currentPageChange.emit(this.currentPage);
     }
   }
 
   goToNextPage() {
-    if (this.currentPage < this.totalPages) {
+    if (this.currentPage && (this.currentPage < this.totalPages)) {
       this.currentPage++;
       this.currentPageChange.emit(this.currentPage);
     }
   }
-  
+
   getPagesToShow(): (number | string)[] {
     const pagesToShow: (number | string)[] = [];
 
@@ -57,13 +57,13 @@ export class PaginationComponent {
         pagesToShow.push(i);
       }
     } else {
-      if (this.currentPage <= 5) {
+      if (this.currentPage && (this.currentPage <= 5)) {
         for (let i = 1; i <= 7; i++) {
           pagesToShow.push(i);
         }
         pagesToShow.push('...');
         pagesToShow.push(this.totalPages);
-      } else if (this.currentPage >= this.totalPages - 4) {
+      } else if (this.currentPage && (this.currentPage >= this.totalPages - 4)) {
         pagesToShow.push(1);
         pagesToShow.push('...');
         for (let i = this.totalPages - 6; i <= this.totalPages; i++) {
@@ -72,8 +72,10 @@ export class PaginationComponent {
       } else {
         pagesToShow.push(1);
         pagesToShow.push('...');
-        for (let i = this.currentPage - 2; i <= this.currentPage + 2; i++) {
-          pagesToShow.push(i);
+        if (this.currentPage) {
+          for (let i = this.currentPage - 2; i <= this.currentPage + 2; i++) {
+            pagesToShow.push(i);
+          }
         }
         pagesToShow.push('...');
         pagesToShow.push(this.totalPages);

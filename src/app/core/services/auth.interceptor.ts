@@ -17,10 +17,10 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
     switchMap((token) => {
       const authReq = token
         ? req.clone({
-            setHeaders: {
-              Authorization: `Bearer ${token?.value}`,
-            },
-          })
+          setHeaders: {
+            Authorization: `Bearer ${token?.value}`,
+          },
+        })
         : req;
 
       return next(authReq);
@@ -44,7 +44,7 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
           break;
 
         case 404:
-          router.navigate(['error/error-404']);
+          // router.navigate(['error/error-404']);
           modalService.dismissAll();
           break;
 

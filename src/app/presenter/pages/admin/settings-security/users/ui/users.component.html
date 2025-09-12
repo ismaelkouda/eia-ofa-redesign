@@ -9,56 +9,40 @@
           <br />
           <p-tabView (onChange)="onTabChange($event)">
             <p-tabPanel [header]="'USER.TITLE_TABVIEW' | translate">
-              <app-action-buttons
-                [buttons]="actionButtons"
-                (actionTriggered)="onActionTriggered($event)"
-              ></app-action-buttons>
+              <app-action-buttons [buttons]="actionButtons"
+                (actionTriggered)="onActionTriggered($event)"></app-action-buttons>
               @if (!isLoading) {
-                <div class="row mb-4 px-1">
-                  <div class="col d-flex justify-content-between align-items-center">
-                    <h2>
-                      <strong>
-                        {{ 'GENERAL.FILTER_RESULT' | translate }}
-                        <span class="text-success">{{ users.length }}</span>
-                        [<span>
-                          {{ 'GENERAL.PAGE' | translate }}
-                          <span class="text-success">{{ data.currentPage }}</span>
-                          {{ 'GENERAL.OF_TOTAL' | translate }}
-                          {{ data.lastPage }} </span
-                        >]
-                      </strong>
-                    </h2>
-                    <app-search (search)="onSearch($event)"></app-search>
-                  </div>
+              <div class="row mb-4 px-1">
+                <div class="col d-flex justify-content-between align-items-center">
+                  <h2>
+                    <strong>
+                      {{ 'GENERAL.FILTER_RESULT' | translate }}
+                      <span class="text-success">{{ users.length }}</span>
+                      [<span>
+                        {{ 'GENERAL.PAGE' | translate }}
+                        <span class="text-success">{{ data.currentPage }}</span>
+                        {{ 'GENERAL.OF_TOTAL' | translate }}
+                        {{ data.lastPage }} </span>]
+                    </strong>
+                  </h2>
+                  <app-search (search)="onSearch($event)"></app-search>
                 </div>
-                <app-table
-                  [columns]="columns"
-                  [data]="users"
-                  [totalRecords]="users.length"
-                  [filterTerm]="searchTerm"
-                  [actionButtons]="actionButtonsTable"
-                  [paginationItems]="data"
-                  [globalFilterFields]="globalFilterFields"
-                  (currentPageChange)="loadUSerDatas($event)"
-                  widthColumnAction="190"
-                ></app-table>
+              </div>
+              <app-table [columns]="columns" [data]="users" [totalRecords]="users.length" [filterTerm]="searchTerm"
+                [actionButtons]="actionButtonsTable" [paginationItems]="data" [globalFilterFields]="globalFilterFields"
+                (currentPageChange)="loadUSerDatas($event)" widthColumnAction="190"></app-table>
               } @else {
-                <div class="mt-4">
-                  <ng-template #skeletonLoader>
-                    <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
-                  </ng-template>
-                  <ng-container *ngTemplateOutlet="skeletonLoader"></ng-container>
-                </div>
+              <div class="mt-4">
+                <ng-template #skeletonLoader>
+                  <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
+                </ng-template>
+                <ng-container *ngTemplateOutlet="skeletonLoader"></ng-container>
+              </div>
               }
             </p-tabPanel>
             <p-tabPanel [header]="'GENERAL.HISTORY' | translate">
-              <app-history
-                [histories]="histories"
-                [data]="data"
-                (valueSearch)="onSearchHistory($event)"
-                [isLoading]="isLoading"
-                (refreshData)="loadHistoryDatas($event)"
-              ></app-history>
+              <app-history [histories]="histories" [data]="data" (valueSearch)="onSearchHistory($event)"
+                [isLoading]="isLoading" (refreshData)="loadHistoryDatas($event)"></app-history>
             </p-tabPanel>
           </p-tabView>
         </div>
@@ -67,9 +51,5 @@
   </div>
 </div>
 
-<app-confirm-dialog
-  #confirmDialog
-  (confirmFunction)="enableDisableUser()"
-  [title]="dialogTitle"
-  [text]="text"
-></app-confirm-dialog>
+<app-confirm-dialog #confirmDialog (confirmFunction)="enableDisableUser()" [title]="dialogTitle"
+  [text]="text"></app-confirm-dialog>
