@@ -6,7 +6,7 @@
 
         @if (type === 'me') {
           <div class="d-flex align-items-center gap-3">
-            <app-evaluation-stepper [activeStep]="currentStep" />
+            <app-evaluation-stepper [activeStep]="currentStep" [campaignType]="'api-variations'" />
             @if (currentStatus === 'reviewed') {
               <button 
                 class="btn btn-success mr-2"

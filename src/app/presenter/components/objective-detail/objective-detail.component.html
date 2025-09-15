@@ -133,11 +133,32 @@
       <div class="parent-objective-container"
            *ngIf="selectedParentObjective">
         <span class="parent-objective-badge">
-          <i class="pi pi-sitemap"></i> Objectif parent
+          <i class="pi pi-sitemap"></i> Objectif parent sélectionné
         </span>
         <span class="parent-objective-label">
           {{ selectedParentObjective?.label || '' }}
         </span>
+      </div>
+
+      <!-- Affichage de l'objectif parent existant -->
+      <div class="parent-objective-container"
+           *ngIf="objective?.parentObjective">
+        <span class="parent-objective-badge">
+          <i class="pi pi-sitemap"></i> Objectif parent
+        </span>
+        <div class="parent-objective-details">
+          <div class="parent-objective-code">{{ objective.parentObjective.objectiveCode }}</div>
+          <div class="parent-objective-description">{{ objective.parentObjective.description }}</div>
+          <div class="parent-objective-target">
+            <strong>Cible:</strong> {{ objective.parentObjective.target }}
+          </div>
+          <div class="parent-objective-indicator">
+            <strong>Indicateur:</strong> {{ objective.parentObjective.indicator }}
+          </div>
+          <div class="parent-objective-deadline">
+            <strong>Échéance:</strong> {{ objective.parentObjective.deadline }}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -251,6 +272,7 @@
             [levelsOfAchievement]="objective?.levelsOfAchievement || []"
             [context]="context"
             [objectiveStatus]="objective?.status || ''"
+            [note]="objective?.note"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>
@@ -258,7 +280,7 @@
     </div>
 
     <!-- Nouvel accordéon pour les commentaires -->
-    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirView && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate'">
+    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirView && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate' && context !== 'evaluation'">
       <div class="accordion-header" (click)="toggleAccordion('accordion4')">
         <div class="header-left">
           <span>Commentaires</span>
@@ -283,7 +305,7 @@
       </div>
     </div>
 
-    <div *ngIf="!isSirView && isCommentMode && !(mode === 'accept' && context === 'evaluation')" class="comment-section">
+    <div *ngIf="!isSirView && isCommentMode && !(mode === 'accept' && context === 'evaluation') && !(mode === 'validate' && context === 'evaluation')" class="comment-section">
       <div class="comment-input-container">
         <div class="comment-header">
           <i class="pi pi-comment me-2"></i>

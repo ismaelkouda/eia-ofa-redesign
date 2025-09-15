@@ -5,8 +5,12 @@ export interface HalfwayCampaignRepository {
   getMyN1(page?: number, filters?: any): Observable<any>;
   getMyN2(page?: number, filters?: any): Observable<any>;
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
+  findOneForEvaluation(code: string, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
   getEmployeeJournal(apiNumber: string): Observable<any>;
   planifyEmployee(employeeId: string, planForDate: string): Observable<any>;
   getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any>;
   getMyApiEvalStatus(): Observable<any>;
+  bulkAcceptObjectives(payload: { apiEvalNumber: string; acceptedComment: string; evaluationRatingByAgent?: number; platformEvaluationRatingByAgent?: number; canClose?: boolean }): Observable<any>;
+  bulkValidateObjectives(payload: any): Observable<any>;
+  bulkApproveObjectives(payload: any): Observable<any>;
 }

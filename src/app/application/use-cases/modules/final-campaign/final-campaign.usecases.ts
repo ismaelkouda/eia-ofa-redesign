@@ -36,6 +36,11 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
     return this.finalCampaignRepository.getEmployeeJournal(apiNumber);
   }
 
+  // Find one objective for evaluation
+  findOneForEvaluation(code: string, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
+    return this.finalCampaignRepository.findOneForEvaluation(code, context);
+  }
+
   // Planification endpoint
   planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
     return this.finalCampaignRepository.planifyEmployee(employeeId, planForDate);
@@ -52,7 +57,17 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
   }
 
   // Bulk accept objectives endpoint
-  bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+  bulkAcceptObjectives(payload: { apiEvalNumber: string; acceptedComment: string; evaluationRatingByAgent?: number; platformEvaluationRatingByAgent?: number; canClose?: boolean }): Observable<any> {
     return this.finalCampaignRepository.bulkAcceptObjectives(payload);
+  }
+
+  // Bulk validate objectives endpoint
+  bulkValidateObjectives(payload: any): Observable<any> {
+    return this.finalCampaignRepository.bulkValidateObjectives(payload);
+  }
+
+  // Bulk approve objectives endpoint
+  bulkApproveObjectives(payload: any): Observable<any> {
+    return this.finalCampaignRepository.bulkApproveObjectives(payload);
   }
 }

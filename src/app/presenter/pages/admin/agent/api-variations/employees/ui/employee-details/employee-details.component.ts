@@ -143,8 +143,13 @@ export class EmployeeDetailsComponent implements OnInit {
       // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
       this.context = 'declination';
     } else if (currentPath.includes('/api/')) {
-      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
-      this.context = 'declination';
+      // Pour les campagnes (final-campaign/api/ ou halfway-campaign/api/), 
+      // déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        this.context = 'evaluation';
+      } else {
+        this.context = 'declination';
+      }
     }
     
     console.log('🎯 Employee Details Final Context:', this.context);

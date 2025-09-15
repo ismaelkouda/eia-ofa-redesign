@@ -6,8 +6,8 @@
         <h2 class="module-title">Moi</h2>
 
         <div class="d-flex align-items-center gap-3">
-          <app-evaluation-stepper [activeStep]="stepperStatus" />
-          <div *ngIf="showAcceptButton">
+          <app-evaluation-stepper [activeStep]="stepperStatus" [campaignType]="'final-campaign'" />
+          <div *ngIf="showAcceptButton" class="d-flex gap-2">
             <button 
               class="btn btn-success"
               (click)="onAcceptAll()"
@@ -15,6 +15,14 @@
               <span *ngIf="isAccepting" class="spinner-border spinner-border-sm me-1"></span>
               <i class="pi pi-thumbs-up me-2"></i>
               Accepter tous
+            </button>
+            <button 
+              class="btn btn-info"
+              (click)="onAcceptApi()"
+              [disabled]="isAcceptingApi">
+              <span *ngIf="isAcceptingApi" class="spinner-border spinner-border-sm me-1"></span>
+              <i class="pi pi-check me-2"></i>
+              Accepter l'API
             </button>
           </div>
         </div>
@@ -48,6 +56,7 @@
             [tab]="selectedMainTab"
             [title]="getTabTitle(selectedMainTab)"
             [currentStatus]="currentStatus"
+            [contextType]="'evaluation'"
           ></app-objectives-table>
         </div>
       </div>

@@ -254,6 +254,20 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
+  validateObjectiveEvaluation(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.VALIDATE_OBJECTIVE_EVALUATION.replace('{code}', code)}`,
+      payload
+    );
+  }
+
+  approveObjectiveEvaluation(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.APPROVE_OBJECTIVE_EVALUATION.replace('{code}', code)}`,
+      payload
+    );
+  }
+
   approveObjective(code: string, payload: any): Observable<any> {
     return this.http.post<any>(
       `${this.baseUrl}${ApiVariationsEndpoints.APPROVE_OBJECTIVE.replace('{code}', code)}`,

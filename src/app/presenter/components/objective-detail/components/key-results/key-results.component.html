@@ -1,17 +1,17 @@
-<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2" [class.view-mode]="isViewMode">
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2" [class.view-mode]="isViewMode" [class.accept-mode]="isAcceptMode">
   <div class="flex-grow-1">
-    <div class="kr-title mb-1">Définissez vos résultats mesurables</div>
-    <p class="text-muted mb-0 kr-description">
+    <div class="kr-title mb-1" [class.disabled-text]="isAcceptMode">Définissez vos résultats mesurables</div>
+    <p class="text-muted mb-0 kr-description" [class.disabled-text]="isAcceptMode">
       Les Résultats Clés sont les "comment" un Objectif sera atteint. Les RC sont les éléments d'entrée ou les livrables pour atteindre le résultat (Objectif). Les RC décrivent des livrables ou des résultats, pas des activités.
     </p>
   </div>
   <div class="d-flex align-items-center gap-2">
-    <div class="kr-counter">
+    <div class="kr-counter" [class.disabled-text]="isAcceptMode">
       <span>{{ keyResults.length }}</span
       >/5
     </div>
     <button
-      *ngIf="!isViewMode"
+      *ngIf="!isDisabledMode"
       class="add-kr-btn"
       (click)="addKeyResult()"
       [disabled]="keyResults.length >= 5"
@@ -22,20 +22,21 @@
 </div>
 
 @if (keyResults.length > 0) {
-  <div class="kr-container" [class.view-mode]="isViewMode">
-    <div *ngFor="let kr of keyResults; let i = index" class="kr-item">
-      <div class="kr-number">{{ i + 1 }}</div>
+  <div class="kr-container" [class.view-mode]="isViewMode" [class.accept-mode]="isAcceptMode">
+    <div *ngFor="let kr of keyResults; let i = index" class="kr-item" [class.disabled-item]="isAcceptMode">
+      <div class="kr-number" [class.disabled-text]="isAcceptMode">{{ i + 1 }}</div>
       <input
         type="text"
         class="kr-input"
+        [class.disabled-input]="isAcceptMode"
+        [disabled]="isDisabledMode"
         [(ngModel)]="kr.value"
         placeholder="Décrivez un résultat clé mesurable..."
         maxlength="120"
-        [disabled]="isViewMode"
-        [readonly]="isViewMode"
+        [readonly]="isDisabledMode"
       />
       <button 
-        *ngIf="!isViewMode"
+        *ngIf="!isDisabledMode"
         class="kr-remove-btn" 
         (click)="removeKeyResult(i)" 
         title="Supprimer"

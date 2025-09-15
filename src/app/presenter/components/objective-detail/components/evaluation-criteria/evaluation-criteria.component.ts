@@ -16,6 +16,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() levelsOfAchievement: any[] = [];
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
   @Input() objectiveStatus: string = ''; // Nouveau: statut de l'objectif pour déterminer si la description est modifiable
+  @Input() note: any = null; // Nouveau: note sélectionnée pour pré-sélectionner le critère
   @Output() levelsChange = new EventEmitter<any[]>();
   
   criteriaRefValues: any[] = [];
@@ -45,6 +46,10 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
         this.isLoading = false;
         // Appliquer les niveaux d'atteinte existants après le chargement
         this.applyExistingLevels();
+        // Pré-sélectionner la note après le chargement des critères
+        setTimeout(() => {
+          this.selectExistingNote();
+        }, 100);
       },
       error: () => {
         this.criteriaRefValues = [];
@@ -54,6 +59,12 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    console.log('🔄 ngOnChanges called with changes:', Object.keys(changes));
+    console.log('🔄 Current note:', this.note);
+    console.log('🔄 Current context:', this.context);
+    console.log('🔄 Current isLoading:', this.isLoading);
+    console.log('🔄 Current criteriaRefValues length:', this.criteriaRefValues?.length);
+    
     if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue && !this.isLoading) {
       console.log('levelsOfAchievement changed:', this.levelsOfAchievement);
       this.applyExistingLevels();
@@ -62,6 +73,30 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     // Charger les données d'évaluation existantes en mode 'accept'
     if (changes['mode'] && this.mode === 'accept' && this.levelsOfAchievement?.length > 0) {
       this.loadExistingEvaluationData();
+    }
+    
+    // Pré-sélectionner la note en mode évaluation
+    if (changes['note'] && this.note && this.context === 'evaluation') {
+      console.log('🎯 Note changed, attempting to select:', this.note);
+      setTimeout(() => {
+        this.selectExistingNote();
+      }, 100);
+    }
+    
+    // Aussi essayer de sélectionner si les critères sont déjà chargés
+    if (changes['note'] && this.note && this.context === 'evaluation' && !this.isLoading && this.criteriaRefValues?.length > 0) {
+      console.log('🎯 Note changed and criteria loaded, attempting to select:', this.note);
+      setTimeout(() => {
+        this.selectExistingNote();
+      }, 100);
+    }
+    
+    // Essayer de sélectionner la note même si elle n'a pas "changé" mais qu'elle existe
+    if (this.note && this.context === 'evaluation' && !this.isLoading && this.criteriaRefValues?.length > 0) {
+      console.log('🎯 Note exists and criteria loaded, attempting to select:', this.note);
+      setTimeout(() => {
+        this.selectExistingNote();
+      }, 100);
     }
   }
 
@@ -187,7 +222,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     const result = this.context === 'declination' 
       ? (this.mode === 'evaluate' || this.mode === 'simulate')
       : this.context === 'evaluation' 
-        ? (this.mode !== 'view')
+        ? (this.mode !== 'view' || this.shouldShowEvaluationInViewMode())
         : (this.mode === 'evaluate' || this.mode === 'simulate');
     
     console.log('🎯 Evaluation Criteria isEvaluateMode:', {
@@ -198,6 +233,14 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     });
     
     return result;
+  }
+
+  private shouldShowEvaluationInViewMode(): boolean {
+    // Pour le contexte d'évaluation, afficher les colonnes d'évaluation 
+    // même en mode view si l'objectif est dans un état qui nécessite l'évaluation
+    const status = (this.objectiveStatus || '').toLowerCase();
+    return status === 'accepted' || status === 'validated' || status === 'approved' || 
+           status === 'completed' || status === 'submitted';
   }
 
   get isLevelInputDisabled(): boolean {
@@ -287,5 +330,37 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       globalJustifName: this.globalJustifName,
       globalJustifFile: this.globalJustifFile
     };
+  }
+
+  // Méthode pour pré-sélectionner la note existante
+  private selectExistingNote(): void {
+    console.log('🔍 selectExistingNote called:', {
+      note: this.note,
+      criteriaRefValues: this.criteriaRefValues,
+      criteriaRefValuesLength: this.criteriaRefValues?.length,
+      context: this.context
+    });
+    
+    if (!this.note || !this.note.id) {
+      console.log('❌ No note or note.id found');
+      return;
+    }
+    
+    console.log('🎯 Selecting existing note:', this.note);
+    
+    // Trouver le critère correspondant à la note sélectionnée
+    const matchingCriteria = this.criteriaRefValues.find(crit => crit.id === this.note.id);
+    console.log('🔍 Matching criteria search:', {
+      noteId: this.note.id,
+      criteriaIds: this.criteriaRefValues.map(c => c.id),
+      matchingCriteria: matchingCriteria
+    });
+    
+    if (matchingCriteria) {
+      this.selectedEvaluation = this.note.id;
+      console.log('✅ Note pre-selected:', this.note.id, 'for criteria:', matchingCriteria.name);
+    } else {
+      console.warn('⚠️ No matching criteria found for note ID:', this.note.id);
+    }
   }
 }

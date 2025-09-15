@@ -6,11 +6,15 @@ import { StatisticsCardsComponent } from '@components/statistics-cards/statistic
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
 import { StorageService } from '@core/services/storage.service';
 import { NotificationService } from '@core/services/notification.service';
 import { ActionResolverService } from 'src/app/core/resolvers/action-resolver.service';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
+import { EvaluationAcceptModalComponent } from '@components/modals/evaluation-accept-modal/evaluation-accept-modal.component';
 import { BulkEvaluationCompactModalComponent } from '@components/modals/bulk-evaluation-compact/bulk-evaluation-compact-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ViewContainerRef, ComponentRef } from '@angular/core';
@@ -25,12 +29,14 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
   imports: [
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
-    ModalConfirmComponent, BadgeComponent, UserInfoCardComponent
+    ModalConfirmComponent, EvaluationAcceptModalComponent, BadgeComponent, UserInfoCardComponent
   ],
   providers: [
     ApiVariationsUseCases,
+    HalfwayCampaignUseCases,
     ReportingUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     ...REPORTING_PROVIDERS
   ],
   templateUrl: './employee-halfway-details.component.html',
@@ -72,20 +78,32 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   private bulkActionMap = {
     fix: (payload: any) => this.apiVariations.fixAllObjectives(payload),
     review: (payload: any) => this.apiVariations.bulkReviewObjectives(payload),
-    accept: (payload: any) => this.apiVariations.bulkAcceptObjectives(payload),
-    validate: (payload: any) => this.apiVariations.bulkValidateObjectives(payload),
-    approve: (payload: any) => this.apiVariations.bulkApproveObjectives(payload)
+    accept: (payload: any) => this.halfwayCampaignUseCases.bulkAcceptObjectives(payload),
+    validate: (payload: any) => this.halfwayCampaignUseCases.bulkValidateObjectives(payload),
+    approve: (payload: any) => this.halfwayCampaignUseCases.bulkApproveObjectives(payload)
   };
   
   isSimulationMode = false;
   currentMode: string = 'view';
   objectives: any[] = [];
+  context: 'evaluation' | 'declination' = 'evaluation';
+  
+  // Accept button properties
+  showAcceptButton = false;
+  isAccepting = false;
+  isAcceptingApi = false;
+  stepperStatus: string = '';
+  
+  // Evaluation properties
+  evaluationRatingByAgent: number = 0;
+  platformEvaluationRatingByAgent: number = 0;
 
   constructor(
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private location: Location,
     private apiVariations: ApiVariationsUseCases,
+    private halfwayCampaignUseCases: HalfwayCampaignUseCases,
     private storageService: StorageService,
     private actionResolver: ActionResolverService,
     private modalService: NgbModal,
@@ -111,10 +129,15 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    this.detectContext();
     this.connectedUser = await this.storageService.getData('user');
     if (this.employee) {
       this.loadCategories();
     }
+    
+    // Initialiser la logique d'affichage des boutons d'acceptation
+    this.stepperStatus = this.employee?.status || 'initialized';
+    this.updateAcceptButtonVisibility();
   }
 
   loadCategories(): void {
@@ -190,18 +213,14 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   updateBulkActions(objectives: any[]) {
     console.log('updateBulkActions called with:', objectives);
     this.objectives = Array.isArray(objectives) ? objectives : [];
-    // Pour les campagnes API, créer une action personnalisée selon le mode
-    if (this.isSimulationMode || this.currentMode === 'view') {
-      // En mode simulation ou view, ne pas afficher de bouton d'action globale
-      this.bulkActionButtons = [];
-    } else {
-      this.bulkActionButtons = [{
-        label: 'Évaluer tous les objectifs',
-        icon: 'pi pi-check',
-        styleClass: 'btn btn-success btn-sm',
-        action: 'evaluate-all-objectives'
-      }];
-    }
+    
+    // Utiliser l'ActionResolverService pour générer les actions en masse
+    const actions = this.actionResolver.getObjectiveBulkActions(objectives || [], { 
+      employee: this.employee,
+      employeeStatus: this.employee?.status,
+      onEvaluateAllObjectivesWithComment: (canClose: boolean = false) => this.onEvaluateAllObjectivesWithComment(canClose)
+    });
+    this.bulkActionButtons = actions || [];
   }
 
   onBulkAction(action: string) {
@@ -217,9 +236,9 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
         confirmText = 'Oui, simuler';
         icon = 'pi pi-play';
         break;
-      case 'evaluate-all-objectives':
-        // Ouvrir le modal de saisie des commentaires et justificatifs
-        this.openBulkEvaluationModal();
+      case 'evaluate-api':
+        // Ouvrir le modal de saisie des commentaires et justificatifs (canClose = true)
+        this.openBulkEvaluationModal(true);
         return;
       case 'fix-all-objectives':
         message = 'Voulez-vous vraiment fixer tous les objectifs ?';
@@ -243,6 +262,11 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
         break;
       case 'validate-all-objectives':
         message = 'Merci de saisir un commentaire pour la validation en masse :';
+        showCommentInput = true;
+        break;
+      case 'approve-api':
+        message = 'Merci de saisir un commentaire pour l\'approbation de l\'API :';
+        confirmText = 'Oui, approuver l\'API';
         showCommentInput = true;
         break;
       case 'approve-all-objectives':
@@ -272,14 +296,16 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   getBulkTypeFromAction(action: string): 'fix' | 'review' | 'accept' | 'validate' | 'approve' | 'simulate' | 'evaluate' {
     switch (action) {
       case 'simulate-all-objectives': return 'simulate';
-      case 'evaluate-all-objectives': return 'evaluate';
+      case 'evaluate-api': return 'evaluate';
       case 'fix-all-objectives': return 'fix';
       case 'fix-api': return 'fix';
       case 'review-all-objectives': return 'review';
       case 'review-api': return 'review';
       case 'validate-review-bulk': return 'review';
       case 'validate-all-objectives': return 'validate';
+      case 'validate-api': return 'validate';
       case 'approve-all-objectives': return 'approve';
+      case 'approve-api': return 'approve';
       default: return 'fix';
     }
   }
@@ -291,16 +317,28 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     }
 
     const payload: any = {
-      apiNumber: this.employee?.apiNumber,
       employeeId: this.employee?.employeeId,
       year: this.employee?.year
     };
 
-    // Ajouter la propriété canClose pour les actions de fix et review
+    // Utiliser la bonne clé selon le contexte
+    if (this.context === 'evaluation') {
+      payload.apiEvalNumber = this.employee?.apiEvalNumber;
+    } else {
+      payload.apiNumber = this.employee?.apiNumber;
+    }
+
+    // Ajouter la propriété canClose pour les actions de fix, review, evaluate, validate et approve
     if (type === 'fix') {
       payload.canClose = action === 'fix-api';
     } else if (type === 'review') {
       payload.canClose = action === 'review-api';
+    } else if (type === 'evaluate') {
+      payload.canClose = action === 'evaluate-api';
+    } else if (type === 'validate') {
+      payload.canClose = action === 'validate-api';
+    } else if (type === 'approve') {
+      payload.canClose = action === 'approve-api';
     }
 
     // Ajouter le commentaire au payload selon le type d'action
@@ -310,6 +348,8 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
       payload.approvedComment = comment;
     } else if (type === 'review' && comment) {
       payload.reviewedComment = comment;
+    } else if (type === 'evaluate' && comment) {
+      payload.completedComment = comment;
     }
 
     // Pour les actions de simulation et d'évaluation, utiliser les méthodes appropriées
@@ -320,8 +360,10 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     } else if (type === 'evaluate') {
       // Pour l'évaluation, créer un FormData avec les données nécessaires
       const formData = new FormData();
-      formData.append('completedComment', 'Évaluation complétée en masse');
+      formData.append('completedComment', comment || 'Évaluation complétée en masse');
       formData.append('completedJustificationComment', 'Justification pour l\'évaluation en masse');
+      // Ajouter canClose au FormData
+      formData.append('canClose', payload.canClose ? 'true' : 'false');
       // completedJustificationDocument peut être vide selon l'image
       
       actionObservable = this.apiVariations.bulkCompleteObjectives(this.employee?.apiEvalNumber || '', formData);
@@ -337,23 +379,46 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
           modalRef.close();
         }
         
-        // Si c'est "Fixer tous les objectifs" ou "Revue en masse" (canClose = false), rafraîchir juste le tableau
-        if ((type === 'fix' && action === 'fix-all-objectives') || (type === 'review' && action === 'review-all-objectives')) {
+        // Afficher le message de succès
+        this.showSuccessMessage(type, action || '');
+        
+        // Debug: Log des valeurs pour comprendre le problème
+        console.log('🔍 Debug rafraîchissement:', {
+          type,
+          action,
+          shouldRefresh: (type === 'fix' && action === 'fix-all-objectives') || 
+                        (type === 'review' && action === 'review-all-objectives') ||
+                        (type === 'validate' && action === 'validate-all-objectives') ||
+                        (type === 'approve' && action === 'approve-all-objectives') ||
+                        (type === 'evaluate' && action === 'evaluate-all-objectives')
+        });
+        
+        // Si c'est "Fixer tous les objectifs", "Revue en masse", "Valider tous les objectifs", "Approuver tous les objectifs" ou "Évaluer tous les objectifs" (canClose = false), rafraîchir juste le tableau
+        if ((type === 'fix' && action === 'fix-all-objectives') || 
+            (type === 'review' && action === 'review-all-objectives') ||
+            (type === 'validate' && action === 'validate-all-objectives') ||
+            (type === 'approve' && action === 'approve-all-objectives') ||
+            (type === 'evaluate' && action === 'evaluate-all-objectives')) {
           // Rafraîchir les objectifs sans fermer la vue avec un petit délai
+          console.log('🔄 Rafraîchissement du tableau...');
           setTimeout(() => {
             this.loadObjectives();
           }, 500);
         } else {
-          // Pour "Fixer l'API", "Revue de l'API" et autres actions, naviguer vers la liste
+          // Pour "Fixer l'API", "Revue de l'API", "Valider l'API", "Évaluer l'API" et autres actions, naviguer vers la liste
+          console.log('🧭 Navigation vers la liste...');
           const currentType = this.getCurrentUserType();
           this.router.navigate([`/halfway-campaign/api/employee/${currentType}`]);
         }
       },
-      error: () => {
+      error: (error) => {
         // Désactiver le loading en cas d'erreur et garder le modal ouvert
         if (modalRef) {
           modalRef.componentInstance.isLoading = false;
         }
+        // Afficher le message d'erreur
+        this.notificationService.error('Une erreur est survenue lors de l\'opération');
+        console.error('Erreur lors de l\'opération:', error);
       }
     });
   }
@@ -371,6 +436,34 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     }
     // Fallback par défaut
     return 'n1';
+  }
+
+  onEvaluateAllObjectivesWithComment(canClose: boolean = false): void {
+    this.onBulkAction(canClose ? 'evaluate-api' : 'evaluate-all-objectives');
+  }
+
+  private detectContext(): void {
+    const currentPath = window.location.pathname;
+    console.log('🔍 Halfway Campaign - Detecting context from path:', currentPath);
+    
+    if (currentPath.includes('/eia/')) {
+      this.context = 'evaluation';
+    } else if (currentPath.includes('api-variations')) {
+      this.context = 'declination';
+    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      // Pour les campagnes (final-campaign ou halfway-campaign), 
+      // le contexte est toujours "evaluation"
+      this.context = 'evaluation';
+    } else if (currentPath.includes('/api/')) {
+      // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        this.context = 'evaluation';
+      } else {
+        this.context = 'declination';
+      }
+    }
+    
+    console.log('🎯 Halfway Campaign - Context detected:', this.context);
   }
 
   onClose() {
@@ -466,17 +559,21 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     }
   }
 
-  openBulkEvaluationModal(): void {
+  openBulkEvaluationModal(canClose: boolean = false): void {
     const modalComponentRef: ComponentRef<BulkEvaluationCompactModalComponent> = this.viewContainerRef.createComponent(BulkEvaluationCompactModalComponent);
     const modalElement = modalComponentRef.location.nativeElement;
     document.body.appendChild(modalElement);
+
+    // Définir le titre et le texte du bouton selon l'action
+    modalComponentRef.instance.modalTitle = canClose ? 'Effectuer l\'évaluation' : 'Évaluer tous les objectifs';
+    modalComponentRef.instance.buttonText = canClose ? 'Effectuer l\'évaluation' : 'Évaluer tous les objectifs';
 
     modalComponentRef.instance.confirm.subscribe((data: {
       completedComment: string;
       completedJustificationComment: string;
       completedJustificationDocument: File | null;
     }) => {
-      this.performBulkEvaluation(data, modalComponentRef);
+      this.performBulkEvaluation(data, modalComponentRef, canClose);
     });
 
     modalComponentRef.instance.cancel.subscribe(() => {
@@ -492,7 +589,7 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     completedComment: string;
     completedJustificationComment: string;
     completedJustificationDocument: File | null;
-  }, modalRef: ComponentRef<BulkEvaluationCompactModalComponent>): void {
+  }, modalRef: ComponentRef<BulkEvaluationCompactModalComponent>, canClose: boolean = false): void {
     modalRef.instance.isLoading = true;
 
     // Utiliser l'apiEvalNumber de l'employé pour l'évaluation globale
@@ -506,6 +603,7 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     const formData = new FormData();
     formData.append('completedComment', data.completedComment);
     formData.append('completedJustificationComment', data.completedJustificationComment);
+    formData.append('canClose', canClose ? 'true' : 'false');
     if (data.completedJustificationDocument) {
       formData.append('completedJustificationDocument', data.completedJustificationDocument);
     }
@@ -518,11 +616,15 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
       .then(() => {
         this.closeModal(modalRef);
         this.notificationService.success('Tous les objectifs ont été évalués avec succès');
-        // Recharger les données et revenir à la route précédente
-        this.loadCategories();
-        setTimeout(() => {
-          this.location.back();
-        }, 1000);
+        
+        if (canClose) {
+          // Pour "Évaluer l'API", naviguer vers la liste des employés
+          const currentType = this.getCurrentUserType();
+          this.router.navigate([`/halfway-campaign/api/employee/${currentType}`]);
+        } else {
+          // Pour "Évaluer tous les objectifs", rafraîchir seulement le tableau
+          this.loadCategories();
+        }
       })
       .catch((error) => {
         modalRef.instance.isLoading = false;
@@ -533,5 +635,169 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   onReviewAllObjectives(canClose: boolean = false): void {
     // Cette méthode sera appelée depuis le modal
     console.log('onReviewAllObjectives called with canClose:', canClose);
+  }
+
+  // Méthodes d'acceptation
+  onAcceptAll(): void {
+    if (this.isAccepting) return;
+    
+    // Ouvrir le modal de confirmation
+    this.openAcceptAllConfirmation();
+  }
+
+  private openAcceptAllConfirmation(): void {
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      centered: true,
+      backdrop: 'static',
+      keyboard: false
+    });
+
+    modalRef.componentInstance.title = 'Confirmation d\'acceptation';
+    modalRef.componentInstance.message = 'Êtes-vous sûr de vouloir accepter tous les objectifs ?';
+    modalRef.componentInstance.confirmText = 'Accepter tous';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = 'pi pi-check-circle';
+    modalRef.componentInstance.showCommentInput = true;
+    modalRef.componentInstance.isLoading = this.isAccepting;
+
+    modalRef.componentInstance.confirmAction.subscribe((comment: string) => {
+      this.performAcceptAll(comment);
+      modalRef.close();
+    });
+
+    modalRef.componentInstance.cancelAction?.subscribe(() => {
+      console.log('Accept all modal cancelled');
+      modalRef.close();
+    });
+  }
+
+  private performAcceptAll(comment: string = ''): void {
+    this.isAccepting = true;
+    
+    // Appeler l'API pour accepter tous les objectifs
+    const payload = {
+      apiEvalNumber: this.employee?.apiEvalNumber || `API-EVAL${this.employee?.employeeId}-${new Date().getFullYear()}`,
+      acceptedComment: comment || 'J\'ai accepté tous les objectifs',
+      canClose: false // canClose = false pour "Accepter tous"
+    };
+    
+    this.halfwayCampaignUseCases.bulkAcceptObjectives(payload).subscribe({
+      next: (response: any) => {
+        console.log('Accept all response:', response);
+        this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
+        this.loadCategories(); // Rafraîchir le tableau
+        this.isAccepting = false;
+      },
+      error: (error: any) => {
+        console.error('Error accepting objectives:', error);
+        this.notificationService.error('Erreur lors de l\'acceptation des objectifs');
+        this.isAccepting = false;
+      }
+    });
+  }
+
+  onAcceptApi(): void {
+    if (this.isAcceptingApi) return;
+    
+    // Ouvrir le modal de confirmation
+    this.openAcceptApiConfirmation();
+  }
+
+  private openAcceptApiConfirmation(): void {
+    const modalRef = this.modalService.open(EvaluationAcceptModalComponent, {
+      centered: true,
+      backdrop: 'static',
+      keyboard: false
+    });
+
+    modalRef.componentInstance.title = 'Évaluation et acceptation de l\'API';
+    modalRef.componentInstance.message = 'Veuillez noter l\'évaluation avant d\'accepter l\'API. Cette action est irréversible.';
+    modalRef.componentInstance.confirmText = 'Accepter l\'API';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.icon = 'pi pi-check-circle';
+    modalRef.componentInstance.isLoading = this.isAcceptingApi;
+
+    modalRef.componentInstance.confirm.subscribe((data: any) => {
+      console.log('Modal confirmed with data:', data);
+      this.performAcceptApi(data.comment, data.evaluationRatingByAgent, data.platformEvaluationRatingByAgent);
+      modalRef.close();
+    });
+
+    modalRef.componentInstance.cancel.subscribe(() => {
+      console.log('Modal cancelled');
+      modalRef.close();
+    });
+  }
+
+  private performAcceptApi(comment: string = '', evaluationRating: number = 0, platformRating: number = 0): void {
+    this.isAcceptingApi = true;
+    
+    // Appeler l'API pour accepter l'API avec canClose = true
+    const payload = {
+      apiEvalNumber: this.employee?.apiEvalNumber || `API-EVAL${this.employee?.employeeId}-${new Date().getFullYear()}`,
+      acceptedComment: comment || 'J\'ai accepté l\'API',
+      evaluationRatingByAgent: evaluationRating,
+      platformEvaluationRatingByAgent: platformRating,
+      canClose: true // canClose = true pour "Accepter l'API"
+    };
+    
+    this.halfwayCampaignUseCases.bulkAcceptObjectives(payload).subscribe({
+      next: (response: any) => {
+        console.log('Accept API response:', response);
+        this.notificationService.success('L\'API a été acceptée avec succès');
+        this.loadCategories(); // Rafraîchir le tableau
+        this.isAcceptingApi = false;
+      },
+      error: (error: any) => {
+        console.error('Error accepting API:', error);
+        this.notificationService.error('Erreur lors de l\'acceptation de l\'API');
+        this.isAcceptingApi = false;
+      }
+    });
+  }
+
+  private updateAcceptButtonVisibility(): void {
+    // En mode évaluation (halfway-campaign), afficher les boutons si le statut est "completed"
+    // En mode déclinaison, ce serait "reviewed"
+    const isEvaluationMode = true; // halfway-campaign est toujours en mode évaluation
+    const requiredStatus = isEvaluationMode ? 'completed' : 'reviewed';
+    
+    console.log('🔍 Halfway Campaign - Update Accept Button Visibility:', {
+      stepperStatus: this.stepperStatus,
+      isEvaluationMode,
+      requiredStatus,
+      showAcceptButton: this.stepperStatus === requiredStatus
+    });
+    
+    this.showAcceptButton = this.stepperStatus === requiredStatus;
+  }
+
+  private showSuccessMessage(type: string, action: string): void {
+    let message = '';
+    
+    switch (type) {
+      case 'fix':
+        message = action === 'fix-api' ? 'L\'API a été fixée avec succès' : 'Tous les objectifs ont été fixés avec succès';
+        break;
+      case 'review':
+        message = action === 'review-api' ? 'L\'API a été révisée avec succès' : 'Tous les objectifs ont été révisés avec succès';
+        break;
+      case 'accept':
+        message = action === 'accept-api' ? 'L\'API a été acceptée avec succès' : 'Tous les objectifs ont été acceptés avec succès';
+        break;
+      case 'validate':
+        message = action === 'validate-api' ? 'L\'API a été validée avec succès' : 'Tous les objectifs ont été validés avec succès';
+        break;
+      case 'approve':
+        message = action === 'approve-api' ? 'L\'API a été approuvée avec succès' : 'Tous les objectifs ont été approuvés avec succès';
+        break;
+      case 'evaluate':
+        message = action === 'evaluate-api' ? 'L\'API a été évaluée avec succès' : 'Tous les objectifs ont été évalués avec succès';
+        break;
+      default:
+        message = 'Opération effectuée avec succès';
+    }
+    
+    this.notificationService.success(message);
   }
 } 

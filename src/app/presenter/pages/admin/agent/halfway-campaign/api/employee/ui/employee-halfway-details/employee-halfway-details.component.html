@@ -10,6 +10,27 @@
             </h3>
           
           <div class="d-flex gap-2 align-items-center">
+            <!-- Boutons d'acceptation -->
+            <div *ngIf="showAcceptButton" class="d-flex gap-2">
+              <button 
+                class="btn btn-success"
+                (click)="onAcceptAll()"
+                [disabled]="isAccepting">
+                <span *ngIf="isAccepting" class="spinner-border spinner-border-sm me-1"></span>
+                <i class="pi pi-thumbs-up me-2"></i>
+                Accepter tous
+              </button>
+              <button 
+                class="btn btn-info"
+                (click)="onAcceptApi()"
+                [disabled]="isAcceptingApi">
+                <span *ngIf="isAcceptingApi" class="spinner-border spinner-border-sm me-1"></span>
+                <i class="pi pi-check me-2"></i>
+                Accepter l'API
+              </button>
+            </div>
+            
+            <!-- Boutons d'action existants -->
             <ng-container *ngFor="let actionButton of bulkActionButtons">
               <button [ngClass]="actionButton.styleClass" (click)="onBulkAction(actionButton.action)">
                 <i [class]="actionButton.icon"></i> {{ actionButton.label }}
@@ -39,6 +60,7 @@
               [hidePlannedLegend]="hidePlannedLegend"
               [isSimulationMode]="isSimulationMode"
               [currentMode]="currentMode"
+              [contextType]="'evaluation'"
               (objectivesUpdated)="updateBulkActions($event)"
             >
             </app-objectives-table>
@@ -53,6 +75,7 @@
               [hidePlannedLegend]="hidePlannedLegend"
               [isSimulationMode]="isSimulationMode"
               [currentMode]="currentMode"
+              [contextType]="'evaluation'"
               (objectivesUpdated)="updateBulkActions($event)"
             >
             </app-objectives-table>
@@ -67,6 +90,7 @@
               [hidePlannedLegend]="hidePlannedLegend"
               [isSimulationMode]="isSimulationMode"
               [currentMode]="currentMode"
+              [contextType]="'evaluation'"
               (objectivesUpdated)="updateBulkActions($event)"
             >
             </app-objectives-table>

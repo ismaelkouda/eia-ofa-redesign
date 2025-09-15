@@ -230,6 +230,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
   private detectContext(): 'evaluation' | 'declination' {
     // Utiliser le contextType passé en paramètre si disponible, sinon détecter depuis l'URL
+    console.log('🔍 detectContext called with contextType:', this.contextType);
     if (this.contextType) {
       console.log('🎯 Using passed contextType:', this.contextType);
       return this.contextType;
@@ -254,9 +255,17 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     } else if (currentPath.includes('api-variations')) {
       // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
       context = 'declination';
+    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      // Pour les campagnes (final-campaign ou halfway-campaign), 
+      // le contexte est toujours "evaluation"
+      context = 'evaluation';
     } else if (currentPath.includes('/api/')) {
-      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
-      context = 'declination';
+      // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        context = 'evaluation';
+      } else {
+        context = 'declination';
+      }
     }
     
     console.log('🎯 Final Context:', context);
@@ -698,9 +707,17 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     } else if (currentPath.includes('api-variations')) {
       // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
       context = 'declination';
+    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      // Pour les campagnes (final-campaign ou halfway-campaign), 
+      // le contexte est toujours "evaluation"
+      context = 'evaluation';
     } else if (currentPath.includes('/api/')) {
-      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
-      context = 'declination';
+      // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        context = 'evaluation';
+      } else {
+        context = 'declination';
+      }
     }
     
     console.log('🎯 Final Context (Standard):', context);
@@ -750,9 +767,17 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     } else if (currentPath.includes('api-variations')) {
       // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
       context = 'declination';
+    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      // Pour les campagnes (final-campaign ou halfway-campaign), 
+      // le contexte est toujours "evaluation"
+      context = 'evaluation';
     } else if (currentPath.includes('/api/')) {
-      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
-      context = 'declination';
+      // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        context = 'evaluation';
+      } else {
+        context = 'declination';
+      }
     }
     
     console.log('🎯 Final Context (SIR):', context);
@@ -1335,9 +1360,17 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     } else if (currentPath.includes('api-variations')) {
       // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
       context = 'declination';
+    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      // Pour les campagnes (final-campaign ou halfway-campaign), 
+      // le contexte est toujours "evaluation"
+      context = 'evaluation';
     } else if (currentPath.includes('/api/')) {
-      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
-      context = 'declination';
+      // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        context = 'evaluation';
+      } else {
+        context = 'declination';
+      }
     }
     
     console.log('🎯 Final Context (Accept):', context);

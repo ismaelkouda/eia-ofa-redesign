@@ -76,6 +76,12 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
     );
   }
 
+  findOneForEvaluation(code: string, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<any> {
+    return this.http.get<any>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/${code}/${context}`,
+    );
+  }
+
   getEmployeeJournal(apiNumber: string): Observable<any> {
     return this.http.get(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/employee-journal/${apiNumber}`);
   }
@@ -100,9 +106,25 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
     return this.http.get(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/my-api-eval-status`);
   }
 
-  bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+  bulkAcceptObjectives(payload: { apiEvalNumber: string; acceptedComment: string; canClose?: boolean }): Observable<any> {
     return this.http.post<any>(
-      `${this.baseUrl}goal-setting/v1.0/individual-perfs-agree/accept`,
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`,
+      payload
+    );
+  }
+
+  // Bulk validate objectives endpoint
+  bulkValidateObjectives(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/validate`,
+      payload
+    );
+  }
+
+  // Bulk approve objectives endpoint
+  bulkApproveObjectives(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/approve`,
       payload
     );
   }

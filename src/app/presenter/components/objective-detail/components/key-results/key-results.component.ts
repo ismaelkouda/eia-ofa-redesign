@@ -15,6 +15,14 @@ export class KeyResultsComponent implements OnInit, OnChanges {
   keyResults: { value: string; uniqId?: string; name?: string }[] = [];
   maxKeyResults = 5;
 
+  get isAcceptMode(): boolean {
+    return this.mode === 'accept';
+  }
+
+  get isDisabledMode(): boolean {
+    return this.isViewMode || this.isAcceptMode;
+  }
+
   ngOnInit(): void {
     this.initializeKeyResults();
   }

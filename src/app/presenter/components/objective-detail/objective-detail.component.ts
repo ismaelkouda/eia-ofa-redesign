@@ -82,6 +82,8 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
+      console.log('🔍 Objective Detail - Objective changed:', this.objective);
+      console.log('🔍 Objective Detail - Note in objective:', this.objective?.note);
       this.initializeFromObjective();
       // Si on est en mode define-achievements, initialiser les données
       if (this.mode === 'define-achievements') {

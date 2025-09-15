@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TableActionButton } from '@core/interfaces/table';
 import { Status } from '@core/constants/status.enum';
+import { ObjectiveDetailModalComponent } from '@presenter/components/objective-detail/objective-detail-modal.component';
 
 @Injectable({ providedIn: 'root' })
 export class ActionResolverService {
-  constructor(private router: Router) {}
+  constructor(private router: Router, private modalService: NgbModal) {}
 
   getActionsByStatutAndView(
     row: any,
@@ -1492,21 +1494,47 @@ export class ActionResolverService {
       }
       
       if (userRole === 'n1') {
+        // Vérifier d'abord si c'est une campagne API pour les actions d'évaluation
+        const isCampaignApi = this.isCampaignApiContext();
+        
         if (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE') {
-          actions.push({
-            label: 'Fixer tous les objectifs',
-            icon: '',
-            styleClass: 'btn btn-primary mr-2',
-            action: 'fix-all-objectives',
-            callback: () => context?.onFixAllObjectives?.(false), // canClose = false
-          });
-          actions.push({
-            label: 'Fixer l\'API',
-            icon: '',
-            styleClass: 'btn btn-info',
-            action: 'fix-api',
-            callback: () => context?.onFixAllObjectives?.(true), // canClose = true
-          });
+          if (isCampaignApi) {
+            // Pour les campagnes API, afficher les actions d'évaluation
+            const isPlannedRaw = context?.employee?.isPlanned;
+            const isPlanned = isPlannedRaw === true || isPlannedRaw === 'true' || isPlannedRaw === 1;
+            const planForDate = context?.employee?.planForDate;
+            let planDateReached = false;
+            const now = new Date();
+            if (isPlanned && planForDate) {
+              const planDate = new Date(planForDate.replace(' ', 'T'));
+              planDateReached = planDate <= now;
+            }
+            
+            // Afficher les actions d'évaluation pour les campagnes API
+            actions.push({
+              label: 'Effectuer l\'évaluation',
+              icon: '',
+              styleClass: 'btn btn-primary mr-2',
+              action: 'evaluate-api',
+              callback: () => context?.onEvaluateAllObjectivesWithComment?.(true), // canClose = true
+            });
+          } else {
+            // Pour api-variations, afficher les actions de fix
+            actions.push({
+              label: 'Fixer tous les objectifs',
+              icon: '',
+              styleClass: 'btn btn-primary mr-2',
+              action: 'fix-all-objectives',
+              callback: () => context?.onFixAllObjectives?.(false), // canClose = false
+            });
+            actions.push({
+              label: 'Fixer l\'API',
+              icon: '',
+              styleClass: 'btn btn-info',
+              action: 'fix-api',
+              callback: () => context?.onFixAllObjectives?.(true), // canClose = true
+            });
+          }
         } else if (employeeStatus === Status.FIXE || employeeStatus === 'FIXE') {
           const isPlannedRaw = context?.employee?.isPlanned;
           const isPlanned = isPlannedRaw === true || isPlannedRaw === 'true' || isPlannedRaw === 1;
@@ -1632,8 +1660,22 @@ export class ActionResolverService {
   }
 
   private navigateToDetails(row: any, action: string): void {
-    console.info('is here ..')
+    console.info('navigateToDetails called with action:', action);
+    
     if (row && row.objectiveCode) {
+      // Si l'action est 'validate', ouvrir le modal d'évaluation avec champs désactivés
+      if (action === 'validate') {
+        this.openEvaluationModalForValidation(row);
+        return;
+      }
+      
+      // Si l'action est 'approve', ouvrir le modal d'approbation
+      if (action === 'approve') {
+        this.openApprovalModal(row);
+        return;
+      }
+      
+      // Pour les autres actions, utiliser la navigation classique
       const currentPath = window.location.pathname;
       const basePath = currentPath.replace(/\/api\/employee\/(n1|n2|all-my-collaborators)$/, '');
       const userType = this.getCurrentUserType();
@@ -1648,6 +1690,60 @@ export class ActionResolverService {
         console.warn('Employee ID not found for navigation');
       }
     }
+  }
+
+  private openEvaluationModalForValidation(row: any): void {
+    console.info('Opening evaluation modal for validation with row:', row);
+    
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: true,
+      scrollable: true,
+    });
+    
+    // Configurer le modal pour la validation avec champs désactivés
+    modalRef.componentInstance.mode = 'validate'; // Utiliser le mode 'validate' pour la validation
+    modalRef.componentInstance.actionTitle = `Validation de l'objectif - ${row.objectiveCode}`;
+    modalRef.componentInstance.objective = row;
+    modalRef.componentInstance.employee = row.employee;
+    modalRef.componentInstance.context = 'evaluation'; // Contexte évaluation pour la désactivation des champs
+    
+    // Gérer le résultat du modal
+    modalRef.result.then((result: any) => {
+      if (result) {
+        console.log('Modal closed with result:', result);
+        // Ici vous pouvez ajouter une logique de rafraîchissement si nécessaire
+      }
+    }).catch((error) => {
+      console.log('Modal cancelled or closed:', error);
+    });
+  }
+
+  private openApprovalModal(row: any): void {
+    console.info('Opening approval modal with row:', row);
+    
+    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+      backdrop: 'static',
+      fullscreen: true,
+      scrollable: true,
+    });
+    
+    // Configurer le modal pour l'approbation
+    modalRef.componentInstance.mode = 'approve'; // Utiliser le mode 'approve' pour l'approbation
+    modalRef.componentInstance.actionTitle = `Approbation de l'objectif - ${row.objectiveCode}`;
+    modalRef.componentInstance.objective = row;
+    modalRef.componentInstance.employee = row.employee;
+    modalRef.componentInstance.context = 'evaluation'; // Contexte évaluation pour l'approbation
+    
+    // Gérer le résultat du modal
+    modalRef.result.then((result: any) => {
+      if (result) {
+        console.log('Approval modal closed with result:', result);
+        // Ici vous pouvez ajouter une logique de rafraîchissement si nécessaire
+      }
+    }).catch((error) => {
+      console.log('Approval modal cancelled or closed:', error);
+    });
   }
 
   private getEmployeeIdFromContext(): string | null {
@@ -1737,29 +1833,24 @@ export class ActionResolverService {
           });
           
           if (isPlanned && planDateReached) {
-            // Date atteinte : Valider
+            // Date atteinte : Évaluer
             actions.push({
               label: '',
               icon: 'pi pi-check',
-              tooltipLabel: 'Valider',
+              tooltipLabel: 'Évaluer',
               styleClass: `p-button-success ${baseClassValue}`,
               callback: () => {
-                // Utiliser la méthode du composant si disponible, sinon navigation par défaut
-                if (context?.onValidateObjective) {
-                  context.onValidateObjective(row);
-                } else {
-                  if (row) {
-                    localStorage.setItem('employee', JSON.stringify(row));
-                  }
-                  if (context?.route) {
-                    // Créer un objet propre sans les fonctions pour éviter DataCloneError
-                    const cleanEmployee = { ...row };
-                    delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                    this.router.navigate(
-                      ['details', row.employeeId, 'validate'],
-                      { relativeTo: context.route, state: { employee: cleanEmployee } }
-                    );
-                  }
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                  // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                  const cleanEmployee = { ...row };
+                  delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                  this.router.navigate(
+                    ['details', row.employeeId, 'evaluate'],
+                    { relativeTo: context.route, state: { employee: cleanEmployee } }
+                  );
                 }
               },
             });
@@ -1952,7 +2043,7 @@ export class ActionResolverService {
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
-                  ['details', row.employeeId, 'evaluate'],
+                  ['details', row.employeeId, 'approve'],
                   { relativeTo: context.route, state: { employee: cleanEmployee } }
                 );
               }

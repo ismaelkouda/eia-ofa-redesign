@@ -38,9 +38,30 @@
   
   &.status-completed,
   &.status-complété {
-    background-color: #e0f2f1;
-    color: #00695c;
-    border: 1px solid #80cbc4;
+    background-color: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #bbdefb;
+  }
+  
+  &.status-accepted,
+  &.status-accepté {
+    background-color: #e8f5e8;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+  }
+  
+  &.status-validated,
+  &.status-validé {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #bbdefb;
+  }
+  
+  &.status-approved,
+  &.status-approuvé {
+    background-color: #f3e5f5;
+    color: #7b1fa2;
+    border: 1px solid #ce93d8;
   }
   
   &.status-inconnu {

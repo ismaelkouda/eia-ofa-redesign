@@ -1,73 +1,75 @@
-feat: Major UI improvements and API fixes
+feat: implement modal-based validation and approval for objective management
 
-## 🎨 User Interface Improvements
+## Summary
+Implemented modal-based workflows for objective validation and approval actions, replacing navigation-based approaches with inline modal interactions for better user experience.
 
-### Objective Modal
-- **Dynamic titles**: Modal titles now adapt to the module (API Declination, Final Campaign, etc.)
-- **Contextual information**: Display of code and employee in modal header
-- **Optimized spacing**: Fixed overlap between "API Declination 2025" text and close button
-- **Clean design**: Removed cluttering descriptive text under title
+## Key Changes
 
-### Evaluation Criteria Table
-- **Reduced size**: Row height reduced from 70px to 50px for more compact table
-- **Optimized padding**: Reduced spacing in all cells
-- **Compact textarea**: Minimum height reduced from 60px to 45px with smaller font
-- **Appreciation content**: Reduced font sizes and spacing for better density
+### 1. Action Resolver Service Updates
+- Added NgbModal and ObjectiveDetailModalComponent imports
+- Modified navigateToDetails() to handle 'validate' and 'approve' actions with modals
+- Created openEvaluationModalForValidation() for validation workflow
+- Created openApprovalModal() for approval workflow
+- Both modals use appropriate contexts (evaluation vs declination)
 
-### Description Input Area
-- **Simplified design**: Removed unnecessary borders and transparent background
-- **Resize disabled**: Cannot enlarge the input area
-- **Clean style**: Discrete focus with background color change only
+### 2. Objective Definition Component Enhancements
+- Added 'validate' mode to component type definitions
+- Implemented isValidateMode() getter for validation state detection
+- Updated isDisabledMode() to include validation mode
+- Enhanced template to apply disabled styles for validation mode
+- Updated CSS classes to support validation mode styling
 
-## 🔧 Functional Fixes
+### 3. API Endpoints and Services
+- Added VALIDATE_OBJECTIVE_EVALUATION endpoint for evaluation context validation
+- Added APPROVE_OBJECTIVE_EVALUATION endpoint for evaluation context approval
+- Implemented validateObjectiveEvaluation() in repository and use cases
+- Implemented approveObjectiveEvaluation() in repository and use cases
+- Both methods use ipa-evaluations API paths for evaluation context
 
-### Context Management
-- **View mode**: All elements are now grayed out in 'view' mode even if status would allow modifications
-- **Context detection**: Improved logic to differentiate 'evaluation' vs 'declination'
-- **Status consistency**: Fixed inconsistency between employee list and details view
+### 4. Modal Component Logic Updates
+- Enhanced onValidateObjective() to handle both evaluation and declination contexts
+- Enhanced onApproveObjective() to handle both evaluation and declination contexts
+- Updated button disabled conditions to not require comments in evaluation context
+- Added context-specific API calls with appropriate payloads:
+  - Evaluation context: simplified payloads with validatedComment/approvedComment
+  - Declination context: full payloads with apiNumber, employeeId, year, and comments
 
-### Bulk Actions
-- **API buttons**: Added "Validate API" and "Approve API" buttons with automatic closure
-- **Refresh**: Bulk actions correctly refresh the objectives table
-- **Differentiation**: "Validate all objectives" refreshes, "Validate API" closes view
+### 5. Template Condition Updates
+- Updated comment section visibility to hide for evaluation context validation
+- Applied consistent disabled styling across validation and approval modes
+- Maintained existing functionality for declination context workflows
 
-### Filter Reset
-- **Navigation**: Filters reset correctly when changing views (N-1, N-2, etc.)
-- **Employee ID**: Employee ID filter included in reset
-- **Clean state**: Initial load with empty filters
+## Technical Details
 
-## 🐛 API Fixes
+### Validation Workflow
+- **Evaluation Context**: Uses goal-setting/v1.0/ipa-evaluations/objectives/validate/{code} with {validatedComment}
+- **Declination Context**: Uses goal-setting/v1.0/objectives/validate/{code} with full payload
+- Fields are disabled, no comment section visible in evaluation context
 
-### Data Format
-- **Deadline date**: Fixed format for goal-setting API (Y-m-d instead of DD/MM/YYYY)
-- **Complete payload**: Review API now sends all form information
-- **FormData**: Consistent use of FormData for all API calls
+### Approval Workflow  
+- **Evaluation Context**: Uses goal-setting/v1.0/ipa-evaluations/objectives/approve/{code} with {approvedComment}
+- **Declination Context**: Uses goal-setting/v1.0/objectives/approve/{code} with full payload
+- Fields are disabled, no comment section visible in evaluation context
 
-### Data Management
-- **localStorage cache**: Prioritize navigation data over local cache
-- **Cleanup**: Remove localStorage cache before navigation to avoid stale data
-- **Debug**: Added detailed logs to trace data issues
+### User Experience Improvements
+- Consistent modal-based interactions for all objective actions
+- Context-aware field disabling and comment requirements
+- Proper API routing based on evaluation vs declination contexts
+- Maintained existing navigation patterns for other actions
 
-## 📱 Technical Improvements
+## Files Modified
+- src/app/core/resolvers/action-resolver.service.ts
+- src/app/presenter/components/objective-detail/components/objective-definition/objective-definition.component.ts
+- src/app/presenter/components/objective-detail/components/objective-definition/objective-definition.component.html
+- src/app/presenter/components/objective-detail/objective-detail.component.html
+- src/app/presenter/components/objective-detail/objective-detail-modal.component.ts
+- src/app/core/constants/modules/api-variations/api-variations.endpoints.ts
+- src/app/data/repositories/modules/api-variations/api-variations.repository.impl.ts
+- src/app/domain/modules/api-variations/repositories/api-variations.repository.ts
+- src/app/application/use-cases/modules/api-variations/api-variations.usecases.ts
 
-### Components
-- **@ViewChild**: Used for direct communication between components
-- **@Input()**: Added missing properties (contextType, objectiveStatus)
-- **Lifecycle**: Improved component lifecycle management
-
-### CSS Styles
-- **Responsive**: Improved adaptability to different screen sizes
-- **Performance**: Optimized CSS selectors and transitions
-- **Consistency**: Harmonized spacing and font sizes
-
-## 🧪 Code Quality
-- **TypeScript**: Fixed typing errors (boolean casting)
-- **Linting**: Resolved ESLint warnings
-- **Maintainability**: Refactored complex methods into smaller functions
-
-## 📋 Testing and Validation
-- **Button actions**: Verified buttons use correct component methods
-- **Context**: Validated that 'declination' context is correctly detected
-- **API**: Tested API calls with correct data formats
-
-This update significantly improves user experience with a more compact interface, more robust features, and better data consistency.
+## Testing Notes
+- Validation and approval buttons now open modals instead of navigating
+- Evaluation context modals have disabled fields and no comment requirements
+- Declination context modals maintain existing comment requirements
+- API calls are context-appropriate with correct endpoints and payloads
