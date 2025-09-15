@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.16](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.15...dev.0.1.16) (2025-09-15)
+
+
+### Features
+
+* implement modal-based validation and approval for objective management ([0a1d975](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0a1d9754388e0192d009b39284a27f8c3c8b5905))
+
 ### [0.1.15](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.14...dev.0.1.15) (2025-09-15)
 
 
