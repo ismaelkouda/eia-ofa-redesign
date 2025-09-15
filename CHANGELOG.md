@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.17](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.16...dev.0.1.17) (2025-09-15)
+
+
+### Features
+
+* Add achievement dates display and improve modal typography ([dc22e40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/dc22e4055904f6be90970b02d44bf31fd876723f))
+
 ### [0.1.16](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.15...dev.0.1.16) (2025-09-15)
 
 
