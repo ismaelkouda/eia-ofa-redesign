@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.18](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.17...dev.0.1.18) (2025-09-15)
+
+
+### Features
+
+* Improve modal UI and monitoring-achievements statistics display ([43ecb43](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/43ecb43880c1c2d2f0146be155e00a28aadf99c4))
+
 ### [0.1.17](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.16...dev.0.1.17) (2025-09-15)
 
 
