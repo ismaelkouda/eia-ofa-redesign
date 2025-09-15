@@ -228,7 +228,12 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', isViewOnly: 'true' }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      isViewOnly: 'true',
+                      isSimulated: rowDataWithView.isSimulated.toString(),
+                      isSubmitted: rowDataWithView.isSubmitted.toString()
+                    }
                   });
                 }
               },
@@ -244,7 +249,11 @@ export class ActionResolverService {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/view' : '/halfway-campaign/eia/view';
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'simulated' }
+                    queryParams: { 
+                      typeSheet: 'simulated',
+                      isSimulated: 'true',
+                      isSubmitted: 'false'
+                    }
                   });
                 }
               },
@@ -285,7 +294,11 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithSimulation));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'simulated' }
+                    queryParams: { 
+                      typeSheet: 'simulated',
+                      isSimulated: 'true',
+                      isSubmitted: 'false'
+                    }
                   });
                 }
               },
@@ -314,7 +327,12 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithEvaluation));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', status: row.status }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      status: row.status,
+                      isSimulated: row.isSimulated?.toString() || 'false',
+                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                    }
                   });
                 }
               },
@@ -362,7 +380,12 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', isViewOnly: 'true' }
+                  queryParams: { 
+                    typeSheet: 'normal', 
+                    isViewOnly: 'true',
+                    isSimulated: row.isSimulated?.toString() || 'false',
+                    isSubmitted: row.isSubmitted?.toString() || 'false'
+                  }
                 });
               }
             },
@@ -414,7 +437,11 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithSimulation));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'simulated' }
+                    queryParams: { 
+                      typeSheet: 'simulated',
+                      isSimulated: 'true',
+                      isSubmitted: 'false'
+                    }
                   });
                 } else {
                   console.error('ActionResolver - Simuler - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -447,7 +474,12 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithEvaluation));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', status: row.status }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      status: row.status,
+                      isSimulated: row.isSimulated?.toString() || 'false',
+                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                    }
                   });
                 } else {
                   console.error('ActionResolver - Évaluer - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -481,7 +513,12 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', status: row.status }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      status: row.status,
+                      isSimulated: row.isSimulated?.toString() || 'false',
+                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                    }
                   });
                 } else {
                   console.error('ActionResolver - Visualiser All-My-Collaborators Submitted - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -524,7 +561,12 @@ export class ActionResolverService {
                   
                   // Pour l'acceptation, utiliser typeSheet "normal" pour permettre à l'agent d'accepter
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', status: row.status }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      status: row.status,
+                      isSimulated: row.isSimulated?.toString() || 'false',
+                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                    }
                   });
                 } else {
                   console.error('ActionResolver - Accepter - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -556,7 +598,12 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', isViewOnly: 'true' }
+                  queryParams: { 
+                    typeSheet: 'normal', 
+                    isViewOnly: 'true',
+                    isSimulated: row.isSimulated?.toString() || 'false',
+                    isSubmitted: row.isSubmitted?.toString() || 'false'
+                  }
                 });
               }
             },
@@ -586,7 +633,12 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', isViewOnly: 'true' }
+                  queryParams: { 
+                    typeSheet: 'normal', 
+                    isViewOnly: 'true',
+                    isSimulated: row.isSimulated?.toString() || 'false',
+                    isSubmitted: row.isSubmitted?.toString() || 'false'
+                  }
                 });
               }
             },
@@ -617,7 +669,12 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', status: row.status }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      status: row.status,
+                      isSimulated: row.isSimulated?.toString() || 'false',
+                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                    }
                   });
                 } else {
                   console.error('ActionResolver - Visualiser All-My-Collaborators Completed - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -657,7 +714,12 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', status: row.status }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      status: row.status,
+                      isSimulated: row.isSimulated?.toString() || 'false',
+                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                    }
                   });
                 } else {
                   console.error('ActionResolver - Visualiser Agent - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -691,7 +753,12 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithValidate));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', status: row.status }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      status: row.status,
+                      isSimulated: row.isSimulated?.toString() || 'false',
+                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                    }
                   });
                 } else {
                   console.error('ActionResolver - Valider N+1 Accepted - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -723,7 +790,12 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
-                  queryParams: { typeSheet: 'normal', isViewOnly: 'true' }
+                  queryParams: { 
+                    typeSheet: 'normal', 
+                    isViewOnly: 'true',
+                    isSimulated: row.isSimulated?.toString() || 'false',
+                    isSubmitted: row.isSubmitted?.toString() || 'false'
+                  }
                 });
               }
             },
@@ -754,7 +826,12 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { typeSheet: 'normal', status: row.status }
+                    queryParams: { 
+                      typeSheet: 'normal', 
+                      status: row.status,
+                      isSimulated: row.isSimulated?.toString() || 'false',
+                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                    }
                   });
                 } else {
                   console.error('ActionResolver - Visualiser All-My-Collaborators Accepted - Aucun eiaNumber trouvé dans la ligne:', row);

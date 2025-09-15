@@ -1,60 +1,15 @@
-feat: Improve modal UI and monitoring-achievements statistics display
+Fix EIA simulation data recovery modal visibility
 
-## Modal Header Improvements
-- Removed objective code and employee info display from modal header
-- Centered campaign title (module name and year) in modal header
-- Applied typography styling with letter-spacing and text-transform
-- Cleaned up unused CSS styles and getObjectiveInfo() method
-- Improved header layout with better visual balance
+- Add isSimulated and isSubmitted URL parameters to EIA action resolver
+- Update all EIA navigation callbacks to include simulation parameters in query strings
+- Modify my-eia component to read simulation parameters directly from URL instead of localStorage
+- Remove dependency on selectedEiaRow localStorage data which contained incorrect values
+- Clean up debug logs and console output for production readiness
+- Ensure simulation recovery option appears correctly when isSimulated=true
 
-## Monitoring Achievements Statistics Updates
-- Updated statistics labels in second row:
-  - "Réalisés Q1-Q4" → "Réalisations Q1-Q4"
-  - "OKR Renseignés" ↔ "Réalisations définies" (inverted label/subtitle)
-  - "Taux d'exécution" icon: chart-line → percent (%)
-  - Section title: "Alertes et notifications" → "Etat des saisies de la réalisation"
-- Optimized card dimensions and text sizes:
-  - Reduced min-height: 140px → 110px
-  - Adjusted padding: 24px → 18px
-  - Fine-tuned text sizes for better readability
-  - Improved spacing between elements
-
-## Achievement Dates Display
-- Added achievement date display in monitoring-achievements mode
-- Created getAchievementDate() and formatAchievementDate() methods
-- Mapped quarters to achievement date fields:
-  - Q1 → achievementOneAt
-  - Q2 → achievementTwoAt
-  - Q3 → achievementThreeAt
-  - Q4 → achievementFourAt
-- Added CSS styling for achievement date info with green accent
-- Display format: "🕐 Renseigné le : DD/MM/YYYY HH:MM"
-
-## Statistics Component Updates
-- Updated myTasks statistics to use new API properties:
-  - FixedCount → PlannedCount
-  - ReviewedCount → ExecutedCount
-  - Removed AcceptedCount from display
-- Maintained ValidatedCount and ApprovedCount unchanged
-- Updated HTML template to display 4 stat cards: Planifiées, Exécutées, Validées, Approuvées
-
-## Technical Details
-- Enhanced modal typography with small-caps and uppercase styling
-- Improved responsive design for campaign title centering
-- Optimized card layouts for better space utilization
-- Maintained backward compatibility with existing functionality
-- Cleaned up unused code and CSS
+The simulation data recovery modal now properly displays the "Simulation" option based on actual API data passed through URL parameters rather than relying on potentially stale localStorage data.
 
 Files modified:
-- src/app/presenter/components/objective-detail/objective-detail-modal.component.ts
-- src/app/presenter/pages/admin/agent/monitoring-achievements/ui/monitoring-achievements.component.ts
-- src/app/presenter/pages/admin/agent/monitoring-achievements/ui/monitoring-achievements.component.html
-- src/app/presenter/pages/admin/agent/monitoring-achievements/ui/monitoring-achievements.component.scss
-- src/app/presenter/pages/admin/statistics/ui/statistics.component.ts
-- src/app/presenter/pages/admin/statistics/ui/statistics.component.html
-- src/app/presenter/components/objective-detail/objective-detail.component.ts
-- src/app/presenter/components/objective-detail/objective-detail.component.html
-- src/app/presenter/components/objective-detail/objective-detail.component.scss
-- src/app/presenter/components/objective-detail/components/key-results/key-results.component.ts
-- src/app/presenter/components/objective-detail/components/key-results/key-results.component.html
-- src/app/presenter/components/objective-detail/components/key-results/key-results.component.scss
+- src/app/core/resolvers/action-resolver.service.ts
+- src/app/shared/component/my-eia/my-eia.component.ts
+- src/app/shared/component/my-eia/my-eia.component.html
