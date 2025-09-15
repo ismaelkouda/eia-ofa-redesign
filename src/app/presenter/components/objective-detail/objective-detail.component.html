@@ -188,6 +188,9 @@
           <div class="accordion-header" (click)="toggleQuarterAccordion(quarter)">
             <div class="header-left">
               <span>Définition des réalisations {{ getQuarterLabel(quarter) }}</span>
+              @if (!isQuarterEditable(quarter)) {
+                <span class="read-only-badge">Lecture seule</span>
+              }
             </div>
             <span class="accordion-icon">&#9660;</span>
           </div>
@@ -218,9 +221,9 @@
                             class="achievement-textarea"
                             [ngModel]="okr.achievement"
                             (ngModelChange)="okr.saveAchievement($event)"
-                            [disabled]="quarter !== this.quarter"
+                            [disabled]="!isQuarterEditable(quarter)"
                             rows="3"
-                            [placeholder]="'Décrivez les réalisations concrètes pour ' + getQuarterLabel(quarter) + '...'"
+                            [placeholder]="isQuarterEditable(quarter) ? 'Décrivez les réalisations concrètes pour ' + getQuarterLabel(quarter) + '...' : 'Trimestre en lecture seule - ' + getQuarterLabel(quarter)"
                           ></textarea>
                         </div>
                       </div>
@@ -247,6 +250,7 @@
             [mode]="getEvaluationCriteriaMode()"
             [levelsOfAchievement]="objective?.levelsOfAchievement || []"
             [context]="context"
+            [objectiveStatus]="objective?.status || ''"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>

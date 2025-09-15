@@ -689,6 +689,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     });
   }
 
+  // Méthode pour déterminer si un trimestre est éditable
+  isQuarterEditable(quarter: string): boolean {
+    // Seul le trimestre actuel est éditable
+    return quarter === this.quarter;
+  }
+
   toggleOkrAccordion(index: number): void {
     this.okrAccordionState[index] = !this.okrAccordionState[index];
   }

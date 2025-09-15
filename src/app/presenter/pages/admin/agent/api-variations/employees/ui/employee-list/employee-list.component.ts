@@ -174,6 +174,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.initActionButtons();
     this.initFilterItems();
 
+    // Réinitialiser les filtres au démarrage
+    this.resetFilters();
+
     // Charger les données de filtres dynamiques
     this.loadDynamicFilterData();
 
@@ -192,7 +195,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       
       // Si le type a changé, réinitialiser les filtres
       if (newType !== this.type) {
-        this.resetFilters();
+        this.resetFilters(newType);
       }
       
       this.type = newType;
@@ -289,6 +292,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
           // Debug: Log des propriétés de planification
           console.log('Employee item properties:', {
             employeeId: item.employeeId,
+            status: item.status,
             apiEvalNumber: item.apiEvalNumber,
             isPlanned: item.isPlanned,
             planForDate: item.planForDate,
@@ -420,13 +424,16 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     });
   }
 
-  private resetFilters(): void {
-    console.log('Réinitialisation des filtres pour le nouveau type:', this.type);
+  private resetFilters(newType?: string): void {
+    console.log('Réinitialisation des filtres pour le nouveau type:', newType || this.type);
     
     // Réinitialiser toutes les valeurs des filtres
     this.filterItems.forEach(filter => {
       filter.value = null;
     });
+    
+    // Réinitialiser le filtre matricule
+    this.matriculeFilter = '';
     
     // Réinitialiser la pagination
     this.data.currentPage = 1;
@@ -721,14 +728,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   getPlannedInterviews(): any[] {
-    console.log('getPlannedInterviews - Total employees:', this.employees.length);
-    console.log('getPlannedInterviews - Employees with planning data:', this.employees.map((emp: any) => ({
-      employeeId: emp.employeeId,
-      fullName: emp.fullName,
-      isPlanned: emp.isPlanned,
-      planForDate: emp.planForDate,
-      hasPlanningData: emp.planForDate && emp.planForDate.trim() !== ''
-    })));
     
     const today = new Date();
     today.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
@@ -741,7 +740,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       
       return planDate >= today; // Garder seulement les dates >= aujourd'hui
     });
-    console.log('getPlannedInterviews - Filtered planned employees (future dates only):', plannedEmployees.length);
     
     return plannedEmployees.map((emp: any, idx: number) => ({
       id: emp.employeeId || String(idx),
@@ -762,35 +760,83 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   onFixObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'fix']);
+      // Nettoyer l'objet employé en supprimant les actions
+      const cleanEmployee = { ...row };
+      delete cleanEmployee.actions;
+      
+      // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
+      localStorage.removeItem('employee');
+      
+      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'fix'], {
+        state: { employee: cleanEmployee }
+      });
     }
   }
 
   // Méthode pour valider la revue d'un objectif (N+1)
   onValidateReviewObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'review']);
+      // Nettoyer l'objet employé en supprimant les actions
+      const cleanEmployee = { ...row };
+      delete cleanEmployee.actions;
+      
+      // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
+      localStorage.removeItem('employee');
+      
+      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'review'], {
+        state: { employee: cleanEmployee }
+      });
     }
   }
 
   // Méthode pour accepter un objectif (Agent)
   onAcceptObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/me/details', row.employeeId, 'accept']);
+      // Nettoyer l'objet employé en supprimant les actions
+      const cleanEmployee = { ...row };
+      delete cleanEmployee.actions;
+      
+      // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
+      localStorage.removeItem('employee');
+      
+      this.router.navigate(['/api-variations/employee/me/details', row.employeeId, 'accept'], {
+        state: { employee: cleanEmployee }
+      });
     }
   }
 
   // Méthode pour approuver un objectif (N+2)
   onApproveObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/n2/details', row.employeeId, 'approve']);
+      // Nettoyer l'objet employé en supprimant les actions
+      const cleanEmployee = { ...row };
+      delete cleanEmployee.actions;
+      
+      // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
+      localStorage.removeItem('employee');
+      
+      this.router.navigate(['/api-variations/employee/n2/details', row.employeeId, 'approve'], {
+        state: { employee: cleanEmployee }
+      });
     }
   }
 
   // Méthode pour valider un objectif (N+1)
   onValidateObjective(row: any): void {
     if (row && row.employeeId) {
-      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'validate']);
+      // Nettoyer l'objet employé en supprimant les actions
+      const cleanEmployee = { ...row };
+      delete cleanEmployee.actions;
+      
+      console.log('🔍 onValidateObjective - Employee being passed:', cleanEmployee);
+      console.log('🔍 onValidateObjective - Employee status:', cleanEmployee.status);
+      
+      // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
+      localStorage.removeItem('employee');
+      
+      this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'validate'], {
+        state: { employee: cleanEmployee }
+      });
     }
   }
 
@@ -810,7 +856,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.selectedEmployee = row;
     
     // Construire l'API number au format API-XXXX-YYYY
-    // Utiliser l'année de l'API si disponible, sinon l'année courante
     const year = row.year || row.apiYear || new Date().getFullYear();
     const apiNumber = `API-${row.employeeId}-${year}`;
     

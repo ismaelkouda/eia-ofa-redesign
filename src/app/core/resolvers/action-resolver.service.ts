@@ -127,7 +127,7 @@ export class ActionResolverService {
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
-                  ['details', row.employeeId, 'evaluate'],
+                  ['details', row.employeeId, 'validate'],
                   { relativeTo: context.route, state: { employee: cleanEmployee } }
                 );
               }
@@ -994,8 +994,6 @@ export class ActionResolverService {
   }
 
   getObjectiveActions(row: any, context?: any, isSimulationMode?: boolean): TableActionButton[] {
-    console.log('getObjectiveActions called with isSimulationMode:', isSimulationMode);
-    console.log('Current URL:', window.location.pathname);
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
     const userRole = this.getUserRole();
     const actions: TableActionButton[] = [];
@@ -1006,7 +1004,6 @@ export class ActionResolverService {
     // Vérifier si on est sur une page de détails avec le mode "evaluate"
     const currentPath = window.location.pathname;
     const isDetailsEvaluatePage = currentPath.includes('/details/') && currentPath.includes('/evaluate');
-    console.log('isDetailsEvaluatePage:', isDetailsEvaluatePage, 'currentPath:', currentPath);
     
     if (isDetailsEvaluatePage) {
       // Sur une page de détails en mode evaluate, afficher "Évaluer" et "Visualiser"
@@ -1069,21 +1066,16 @@ export class ActionResolverService {
     }
 
         // Actions spécifiques pour le contexte final-campaign API ou halfway-campaign API
-        console.log('isFinalCampaignApi:', isFinalCampaignApi, 'isHalfwayCampaignApi:', isHalfwayCampaignApi);
         if (isFinalCampaignApi || isHalfwayCampaignApi) {
-          console.log('Entering final-campaign/halfway-campaign API context');
           
           // Vérifier si on est en mode simulation ou évaluation
           const currentPath = window.location.pathname;
           const isEvaluationMode = currentPath.includes('/evaluate');
           const isSimulationModeFromPath = currentPath.includes('/simulate');
           
-          console.log('currentPath:', currentPath);
-          console.log('isEvaluationMode:', isEvaluationMode);
-          console.log('isSimulationModeFromPath:', isSimulationModeFromPath);
           
-      // Pour final-campaign API ou halfway-campaign API, afficher des actions différentes selon le statut
-      const currentTab = context?.tab || 'api';
+          // Pour final-campaign API ou halfway-campaign API, afficher des actions différentes selon le statut
+          const currentTab = context?.tab || 'api';
       
       if (currentTab === 'structure') {
         // Pour l'onglet "Objectifs entité", afficher seulement "Visualiser"
@@ -1100,7 +1092,6 @@ export class ActionResolverService {
         if (currentTab === 'api') {
           // Vérifier le contexte et afficher l'action appropriée
           if (this.isEmployeeMeApiContext()) {
-            console.log('*** ENTERING isEmployeeMeApiContext ***');
             // Pour /api/employee/me, afficher "Accepter" seulement pour certains statuts
             const status = row.status;
             if (status === 'completed' || status === Status.TERMINE || status === Status.COMPLETE || 
@@ -1124,10 +1115,6 @@ export class ActionResolverService {
               });
             }
           } else if (this.isEmployeeN1ApiContext()) {
-            console.log('*** ENTERING isEmployeeN1ApiContext ***');
-            console.log('isEmployeeN1ApiContext - currentPath:', currentPath);
-            console.log('isEvaluationMode:', isEvaluationMode);
-            console.log('isSimulationModeFromPath:', isSimulationModeFromPath);
             
             if (isSimulationModeFromPath) {
               // Pour le mode simulation, afficher "Simuler" et "Visualiser"
@@ -1440,7 +1427,11 @@ export class ActionResolverService {
               icon: 'pi pi-check',
               tooltipLabel: 'Valider',
               styleClass: `p-button-success ${baseClass}`,
-              callback: () => context?.onValidateObjective?.(row),
+              callback: () => {
+                console.log('🔍 ActionResolver callback - row:', row);
+                console.log('🔍 ActionResolver callback - row.status:', row?.status);
+                context?.onValidateObjective?.(row);
+              },
             });
           }
           break;
@@ -1561,6 +1552,13 @@ export class ActionResolverService {
             action: 'validate-all-objectives',
             callback: () => context?.onValidateAllObjectivesWithComment?.(),
           });
+          actions.push({
+            label: 'Valider l\'API',
+            icon: '',
+            styleClass: 'btn btn-info',
+            action: 'validate-api',
+            callback: () => context?.onValidateAllObjectivesWithComment?.(true), // canClose = true
+          });
         }
       }
       // N+2 : Approuver tous (en masse) avec commentaire
@@ -1571,6 +1569,13 @@ export class ActionResolverService {
           styleClass: 'btn btn-primary',
           action: 'approve-all-objectives',
           callback: () => context?.onApproveAllObjectivesWithComment?.(),
+        });
+        actions.push({
+          label: 'Approuver l\'API',
+          icon: '',
+          styleClass: 'btn btn-info',
+          action: 'approve-api',
+          callback: () => context?.onApproveAllObjectivesWithComment?.(true), // canClose = true
         });
       }
     }
@@ -1627,6 +1632,7 @@ export class ActionResolverService {
   }
 
   private navigateToDetails(row: any, action: string): void {
+    console.info('is here ..')
     if (row && row.objectiveCode) {
       const currentPath = window.location.pathname;
       const basePath = currentPath.replace(/\/api\/employee\/(n1|n2|all-my-collaborators)$/, '');
@@ -1731,24 +1737,29 @@ export class ActionResolverService {
           });
           
           if (isPlanned && planDateReached) {
-            // Date atteinte : Évaluer
+            // Date atteinte : Valider
             actions.push({
               label: '',
               icon: 'pi pi-check',
-              tooltipLabel: 'Évaluer',
+              tooltipLabel: 'Valider',
               styleClass: `p-button-success ${baseClassValue}`,
               callback: () => {
-                if (row) {
-                  localStorage.setItem('employee', JSON.stringify(row));
-                }
-                if (context?.route) {
-                // Créer un objet propre sans les fonctions pour éviter DataCloneError
-                const cleanEmployee = { ...row };
-                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                this.router.navigate(
-                  ['details', row.employeeId, 'evaluate'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
-                );
+                // Utiliser la méthode du composant si disponible, sinon navigation par défaut
+                if (context?.onValidateObjective) {
+                  context.onValidateObjective(row);
+                } else {
+                  if (row) {
+                    localStorage.setItem('employee', JSON.stringify(row));
+                  }
+                  if (context?.route) {
+                    // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                    const cleanEmployee = { ...row };
+                    delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                    this.router.navigate(
+                      ['details', row.employeeId, 'validate'],
+                      { relativeTo: context.route, state: { employee: cleanEmployee } }
+                    );
+                  }
                 }
               },
             });
@@ -1814,24 +1825,29 @@ export class ActionResolverService {
           });
           
           if (isPlanned && planDateReached) {
-            // Date atteinte : Évaluer
+            // Date atteinte : Valider
             actions.push({
               label: '',
               icon: 'pi pi-check',
-              tooltipLabel: 'Évaluer',
+              tooltipLabel: 'Valider',
               styleClass: `p-button-success ${baseClassValue}`,
               callback: () => {
-                if (row) {
-                  localStorage.setItem('employee', JSON.stringify(row));
-                }
-                if (context?.route) {
-                // Créer un objet propre sans les fonctions pour éviter DataCloneError
-                const cleanEmployee = { ...row };
-                delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                this.router.navigate(
-                  ['details', row.employeeId, 'evaluate'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
-                );
+                // Utiliser la méthode du composant si disponible, sinon navigation par défaut
+                if (context?.onValidateObjective) {
+                  context.onValidateObjective(row);
+                } else {
+                  if (row) {
+                    localStorage.setItem('employee', JSON.stringify(row));
+                  }
+                  if (context?.route) {
+                    // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                    const cleanEmployee = { ...row };
+                    delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                    this.router.navigate(
+                      ['details', row.employeeId, 'validate'],
+                      { relativeTo: context.route, state: { employee: cleanEmployee } }
+                    );
+                  }
                 }
               },
             });
@@ -1909,7 +1925,7 @@ export class ActionResolverService {
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
-                  ['details', row.employeeId, 'evaluate'],
+                  ['details', row.employeeId, 'validate'],
                   { relativeTo: context.route, state: { employee: cleanEmployee } }
                 );
               }

@@ -1,16 +1,73 @@
-feat: Adapt evaluation criteria display based on context
+feat: Major UI improvements and API fixes
 
-- In declination mode: show only 3 columns (Point, Appreciation Description, Achievement Level Description) for actions (Accept, Approve, etc.)
-- In evaluation mode: show all evaluation columns for actions
-- Sidebar and status bar already display correct information based on context (declination vs evaluation)
-- Improved isEvaluateMode logic to differentiate contexts
-- Disabled "Achievement Level Description" textarea in declination mode for actions (except evaluate/simulate)
-- Fixed API call for "Accept" action based on context:
-  - Declination mode: goal-setting/v1.0/objectives/accept/{code}
-  - Evaluation mode: goal-setting/v1.0/ipa-evaluations/objectives/accept/{code}
-- Added console.log for context and evaluation mode debugging
-- Fixed context detection in onAcceptObjective
-- Refactored acceptEvaluation method signatures to support context parameter
-- Fixed TypeScript signature compatibility errors
+## 🎨 User Interface Improvements
 
-Fixes: Inappropriate evaluation columns display in declination mode
+### Objective Modal
+- **Dynamic titles**: Modal titles now adapt to the module (API Declination, Final Campaign, etc.)
+- **Contextual information**: Display of code and employee in modal header
+- **Optimized spacing**: Fixed overlap between "API Declination 2025" text and close button
+- **Clean design**: Removed cluttering descriptive text under title
+
+### Evaluation Criteria Table
+- **Reduced size**: Row height reduced from 70px to 50px for more compact table
+- **Optimized padding**: Reduced spacing in all cells
+- **Compact textarea**: Minimum height reduced from 60px to 45px with smaller font
+- **Appreciation content**: Reduced font sizes and spacing for better density
+
+### Description Input Area
+- **Simplified design**: Removed unnecessary borders and transparent background
+- **Resize disabled**: Cannot enlarge the input area
+- **Clean style**: Discrete focus with background color change only
+
+## 🔧 Functional Fixes
+
+### Context Management
+- **View mode**: All elements are now grayed out in 'view' mode even if status would allow modifications
+- **Context detection**: Improved logic to differentiate 'evaluation' vs 'declination'
+- **Status consistency**: Fixed inconsistency between employee list and details view
+
+### Bulk Actions
+- **API buttons**: Added "Validate API" and "Approve API" buttons with automatic closure
+- **Refresh**: Bulk actions correctly refresh the objectives table
+- **Differentiation**: "Validate all objectives" refreshes, "Validate API" closes view
+
+### Filter Reset
+- **Navigation**: Filters reset correctly when changing views (N-1, N-2, etc.)
+- **Employee ID**: Employee ID filter included in reset
+- **Clean state**: Initial load with empty filters
+
+## 🐛 API Fixes
+
+### Data Format
+- **Deadline date**: Fixed format for goal-setting API (Y-m-d instead of DD/MM/YYYY)
+- **Complete payload**: Review API now sends all form information
+- **FormData**: Consistent use of FormData for all API calls
+
+### Data Management
+- **localStorage cache**: Prioritize navigation data over local cache
+- **Cleanup**: Remove localStorage cache before navigation to avoid stale data
+- **Debug**: Added detailed logs to trace data issues
+
+## 📱 Technical Improvements
+
+### Components
+- **@ViewChild**: Used for direct communication between components
+- **@Input()**: Added missing properties (contextType, objectiveStatus)
+- **Lifecycle**: Improved component lifecycle management
+
+### CSS Styles
+- **Responsive**: Improved adaptability to different screen sizes
+- **Performance**: Optimized CSS selectors and transitions
+- **Consistency**: Harmonized spacing and font sizes
+
+## 🧪 Code Quality
+- **TypeScript**: Fixed typing errors (boolean casting)
+- **Linting**: Resolved ESLint warnings
+- **Maintainability**: Refactored complex methods into smaller functions
+
+## 📋 Testing and Validation
+- **Button actions**: Verified buttons use correct component methods
+- **Context**: Validated that 'declination' context is correctly detected
+- **API**: Tested API calls with correct data formats
+
+This update significantly improves user experience with a more compact interface, more robust features, and better data consistency.

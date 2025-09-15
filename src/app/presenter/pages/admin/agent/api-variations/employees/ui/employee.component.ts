@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, Inject, Optional } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -48,11 +48,13 @@ export class EmployeeComponent implements OnInit {
   currentStatus: string = '';
   apiNumber: string = '';
   isAcceptingAll: boolean = false;
+  isAcceptingApi: boolean = false;
   
   @ViewChild(EmployeeMeComponent) employeeMeComponent!: EmployeeMeComponent;
   
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     @Optional() @Inject('FinalCampaignUseCases') private finalCampaignUseCases: FinalCampaignUseCases,
     @Optional() @Inject('HalfwayCampaignUseCases') private halfwayCampaignUseCases: HalfwayCampaignUseCases,
     @Optional() private apiVariations: ApiVariationsUseCases,
@@ -147,7 +149,8 @@ export class EmployeeComponent implements OnInit {
           apiNumber: this.apiNumber,
           employeeId: '',
           year: new Date().getFullYear().toString(),
-          acceptedComment: comment
+          acceptedComment: comment,
+          canClose: false // canClose = false pour "Accepter tous"
         };
         const useCases = this.getUseCases();
         if (!useCases) {
@@ -180,6 +183,63 @@ export class EmployeeComponent implements OnInit {
     // Écouter l'événement de dismiss du modal (annulation)
     modalRef.dismissed.subscribe(() => {
       this.isAcceptingAll = false;
+    });
+  }
+
+  onAcceptApi(): void {
+    this.isAcceptingApi = true;
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      backdrop: 'static',
+      centered: true,
+    });
+    modalRef.componentInstance.title = 'Accepter l\'API';
+    modalRef.componentInstance.message = 'Merci de saisir un commentaire pour l\'acceptation de l\'API :';
+    modalRef.componentInstance.confirmText = 'Valider';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.showCommentInput = true;
+
+    // Écouter l'événement de confirmation
+    modalRef.componentInstance.confirmAction.subscribe((comment: string) => {
+      if (comment) {
+        const payload = {
+          apiNumber: this.apiNumber,
+          employeeId: '',
+          year: new Date().getFullYear().toString(),
+          acceptedComment: comment,
+          canClose: true // canClose = true pour "Accepter l'API"
+        };
+        const useCases = this.getUseCases();
+        if (!useCases) {
+          console.error('Cannot accept API: no use cases available');
+          this.isAcceptingApi = false;
+          modalRef.componentInstance.isLoading = false;
+          return;
+        }
+        useCases.bulkAcceptObjectives(payload).subscribe({
+          next: () => {
+            this.isAcceptingApi = false;
+            this.notificationService.success('L\'API a été acceptée avec succès');
+            modalRef.close();
+            this.getCurrentStatus();
+            this.refreshObjectivesTable();
+            // Le tableau se rafraîchit automatiquement via refreshObjectivesTable()
+          },
+          error: () => {
+            this.isAcceptingApi = false;
+            modalRef.componentInstance.isLoading = false;
+          }
+        });
+      }
+    });
+
+    // Écouter l'événement de fermeture du modal (annulation)
+    modalRef.closed.subscribe(() => {
+      this.isAcceptingApi = false;
+    });
+
+    // Écouter l'événement de dismiss du modal (annulation)
+    modalRef.dismissed.subscribe(() => {
+      this.isAcceptingApi = false;
     });
   }
 

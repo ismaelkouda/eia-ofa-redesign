@@ -76,6 +76,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   @Input() currentStatus: string = '';
   @Input() isSimulationMode: boolean = false;
   @Input() currentMode: string = 'view';
+  @Input() contextType: 'evaluation' | 'declination' = 'declination';
   @Output() objectivesUpdated = new EventEmitter<any[]>();
   context: any;
   objectives: any[] = [];
@@ -221,13 +222,19 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         onValidateReviewObjective: (row: any) => this.onValidateReviewObjective(row),
         onDefineAchievements: (row: any) => this.onDefineAchievements(row),
         onValidateReviewObjectives: () => this.onValidateReviewObjectives(),
-        onApproveAllObjectivesWithComment: () => this.onApproveAllObjectivesWithComment(),
-        onValidateAllObjectivesWithComment: () => this.onValidateAllObjectivesWithComment(),
+        onApproveAllObjectivesWithComment: (canClose: boolean = false) => this.onApproveAllObjectivesWithComment(canClose),
+        onValidateAllObjectivesWithComment: (canClose: boolean = false) => this.onValidateAllObjectivesWithComment(canClose),
       };
     }
   }
 
   private detectContext(): 'evaluation' | 'declination' {
+    // Utiliser le contextType passé en paramètre si disponible, sinon détecter depuis l'URL
+    if (this.contextType) {
+      console.log('🎯 Using passed contextType:', this.contextType);
+      return this.contextType;
+    }
+    
     const currentPath = window.location.pathname;
     let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
     
@@ -235,13 +242,20 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       currentPath,
       includesFinalCampaign: currentPath.includes('final-campaign'),
       includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
-      includesApiVariations: currentPath.includes('api-variations')
+      includesApiVariations: currentPath.includes('api-variations'),
+      includesEia: currentPath.includes('/eia/'),
+      includesApi: currentPath.includes('/api/')
     });
     
-    // Si l'URL contient 'final-campaign' ou 'halfway-campaign', c'est le contexte évaluation
-    if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+    // Logique plus spécifique pour déterminer le contexte
+    if (currentPath.includes('/eia/')) {
+      // Si l'URL contient '/eia/', c'est le contexte évaluation
       context = 'evaluation';
     } else if (currentPath.includes('api-variations')) {
+      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+      context = 'declination';
+    } else if (currentPath.includes('/api/')) {
+      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
       context = 'declination';
     }
     
@@ -672,13 +686,20 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       currentPath,
       includesFinalCampaign: currentPath.includes('final-campaign'),
       includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
-      includesApiVariations: currentPath.includes('api-variations')
+      includesApiVariations: currentPath.includes('api-variations'),
+      includesEia: currentPath.includes('/eia/'),
+      includesApi: currentPath.includes('/api/')
     });
     
-    // Si l'URL contient 'final-campaign' ou 'halfway-campaign', c'est le contexte évaluation
-    if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+    // Logique plus spécifique pour déterminer le contexte
+    if (currentPath.includes('/eia/')) {
+      // Si l'URL contient '/eia/', c'est le contexte évaluation
       context = 'evaluation';
     } else if (currentPath.includes('api-variations')) {
+      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+      context = 'declination';
+    } else if (currentPath.includes('/api/')) {
+      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
       context = 'declination';
     }
     
@@ -717,13 +738,20 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       currentPath,
       includesFinalCampaign: currentPath.includes('final-campaign'),
       includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
-      includesApiVariations: currentPath.includes('api-variations')
+      includesApiVariations: currentPath.includes('api-variations'),
+      includesEia: currentPath.includes('/eia/'),
+      includesApi: currentPath.includes('/api/')
     });
     
-    // Si l'URL contient 'final-campaign' ou 'halfway-campaign', c'est le contexte évaluation
-    if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+    // Logique plus spécifique pour déterminer le contexte
+    if (currentPath.includes('/eia/')) {
+      // Si l'URL contient '/eia/', c'est le contexte évaluation
       context = 'evaluation';
     } else if (currentPath.includes('api-variations')) {
+      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+      context = 'declination';
+    } else if (currentPath.includes('/api/')) {
+      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
       context = 'declination';
     }
     
@@ -1141,15 +1169,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
 
   // Ajout : Approbation en masse avec commentaire (N+2)
-  onApproveAllObjectivesWithComment(): void {
+  onApproveAllObjectivesWithComment(canClose: boolean = false): void {
     if (this.context?.onApproveAllObjectivesWithComment) {
-      this.context.onApproveAllObjectivesWithComment();
+      this.context.onApproveAllObjectivesWithComment(canClose);
     }
   }
 
-  onValidateAllObjectivesWithComment(): void {
+  onValidateAllObjectivesWithComment(canClose: boolean = false): void {
     if (this.context?.onValidateAllObjectivesWithComment) {
-      this.context.onValidateAllObjectivesWithComment();
+      this.context.onValidateAllObjectivesWithComment(canClose);
     }
   }
 
@@ -1295,13 +1323,20 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       currentPath,
       includesFinalCampaign: currentPath.includes('final-campaign'),
       includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
-      includesApiVariations: currentPath.includes('api-variations')
+      includesApiVariations: currentPath.includes('api-variations'),
+      includesEia: currentPath.includes('/eia/'),
+      includesApi: currentPath.includes('/api/')
     });
     
-    // Si l'URL contient 'final-campaign' ou 'halfway-campaign', c'est le contexte évaluation
-    if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+    // Logique plus spécifique pour déterminer le contexte
+    if (currentPath.includes('/eia/')) {
+      // Si l'URL contient '/eia/', c'est le contexte évaluation
       context = 'evaluation';
     } else if (currentPath.includes('api-variations')) {
+      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+      context = 'declination';
+    } else if (currentPath.includes('/api/')) {
+      // Si l'URL contient '/api/' (mais pas api-variations), c'est le contexte déclinaison
       context = 'declination';
     }
     

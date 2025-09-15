@@ -42,13 +42,13 @@
 
       <!-- Niveau de réalisation -->
       <div class="cell">
-        <textarea class="form-control level-input"
+        <textarea class="form-control level-description-input"
                   [(ngModel)]="crit.level"
                   (ngModelChange)="onLevelChange(crit)"
                   [disabled]="isLevelInputDisabled"
                   [class.disabled]="isLevelInputDisabled"
-                  placeholder="Ex : Décrivez ici le niveau de réalisation pour la note {{ crit.value }}…"
-                  rows="2"></textarea>
+                  placeholder="Décrivez le niveau de réalisation pour la note {{ crit.value }}"
+                  rows="3"></textarea>
       </div>
 
       @if (isEvaluateMode) {
@@ -98,9 +98,9 @@
                    class="d-none"
                    id="global-justif"
                    (change)="onGlobalJustificationChange($event)"
-                   [disabled]="mode === 'accept'"
+                   [disabled]="mode === 'accept' || isViewMode"
                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
-            <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept'">
+            <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept' || isViewMode">
               <i class="pi pi-upload" [class.has-file]="globalJustifName"></i>
             </label>
             @if (globalJustifName) { <div class="file-name">{{ globalJustifName }}</div> }

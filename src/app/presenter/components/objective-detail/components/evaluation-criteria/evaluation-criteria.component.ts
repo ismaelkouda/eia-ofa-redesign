@@ -15,6 +15,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' = 'view';
   @Input() levelsOfAchievement: any[] = [];
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
+  @Input() objectiveStatus: string = ''; // Nouveau: statut de l'objectif pour déterminer si la description est modifiable
   @Output() levelsChange = new EventEmitter<any[]>();
   
   criteriaRefValues: any[] = [];
@@ -200,20 +201,59 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   get isLevelInputDisabled(): boolean {
-    const result = this.context === 'declination' 
-      ? (this.mode !== 'evaluate' && this.mode !== 'simulate')
-      : this.context === 'evaluation' 
-        ? (this.mode === 'view')
-        : (this.mode === 'view');
-    
-    console.log('🔒 Level Input Disabled:', {
+    console.log('🔍 isLevelInputDisabled - Input values:', {
       mode: this.mode,
       context: this.context,
-      isLevelInputDisabled: result,
-      willDisableLevelInput: result
+      objectiveStatus: this.objectiveStatus,
+      contextType: typeof this.context,
+      objectiveStatusType: typeof this.objectiveStatus
     });
     
-    return result;
+    // En mode view, toujours désactiver tout
+    if (this.mode === 'view') {
+      console.log('🔒 Mode is view - disabling everything');
+      return true;
+    }
+    
+    // Si le contexte est 'evaluation', toujours désactiver
+    if (this.context === 'evaluation') {
+      console.log('🔒 Context is evaluation - disabling');
+      return true;
+    }
+    
+    // Si le contexte est 'declination', vérifier le statut de l'objectif
+    if (this.context === 'declination') {
+      console.log('🔍 Context is declination - checking status');
+      
+      // Désactiver si le statut est accepté, validé ou approuvé
+      const isFinalStatus = !!(this.objectiveStatus && (
+        this.objectiveStatus.toLowerCase() === 'accepted' ||
+        this.objectiveStatus.toLowerCase() === 'accepté' ||
+        this.objectiveStatus.toLowerCase() === 'validated' ||
+        this.objectiveStatus.toLowerCase() === 'validé' ||
+        this.objectiveStatus.toLowerCase() === 'approved' ||
+        this.objectiveStatus.toLowerCase() === 'approuvé'
+      ));
+      
+      // En mode declination, permettre l'édition sauf si le statut est final
+      // Ne pas vérifier le mode car on veut permettre l'édition dans tous les modes en declination
+      const result = isFinalStatus;
+      
+      console.log('🔒 Level Input Disabled (declination):', {
+        mode: this.mode,
+        context: this.context,
+        objectiveStatus: this.objectiveStatus,
+        isFinalStatus: isFinalStatus,
+        isLevelInputDisabled: result,
+        willDisableLevelInput: result
+      });
+      
+      return result;
+    }
+    
+    // Par défaut, désactiver
+    console.log('🔒 Default case - disabling');
+    return true;
   }
 
   // Méthode pour charger les données d'évaluation existantes en mode 'accept'

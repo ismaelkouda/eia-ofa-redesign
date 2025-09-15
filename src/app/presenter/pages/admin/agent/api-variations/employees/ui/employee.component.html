@@ -9,12 +9,20 @@
             <app-evaluation-stepper [activeStep]="currentStep" />
             @if (currentStatus === 'reviewed') {
               <button 
-                class="btn btn-success"
+                class="btn btn-success mr-2"
                 (click)="onAcceptAllObjectives()"
                 [disabled]="isAcceptingAll">
                 <span *ngIf="isAcceptingAll" class="spinner-border spinner-border-sm me-1"></span>
                 <i class="pi pi-thumbs-up me-2"></i>
                 Accepter tous
+              </button>
+              <button 
+                class="btn btn-info"
+                (click)="onAcceptApi()"
+                [disabled]="isAcceptingApi">
+                <span *ngIf="isAcceptingApi" class="spinner-border spinner-border-sm me-1"></span>
+                <i class="pi pi-check me-2"></i>
+                Accepter l'API
               </button>
             }
           </div>
