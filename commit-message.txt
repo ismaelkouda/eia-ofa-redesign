@@ -1,42 +1,55 @@
-feat: Add achievement dates display and improve modal typography
+feat: Improve modal UI and monitoring-achievements statistics display
+
+## Modal Header Improvements
+- Removed objective code and employee info display from modal header
+- Centered campaign title (module name and year) in modal header
+- Applied typography styling with letter-spacing and text-transform
+- Cleaned up unused CSS styles and getObjectiveInfo() method
+- Improved header layout with better visual balance
+
+## Monitoring Achievements Statistics Updates
+- Updated statistics labels in second row:
+  - "Réalisés Q1-Q4" → "Réalisations Q1-Q4"
+  - "OKR Renseignés" ↔ "Réalisations définies" (inverted label/subtitle)
+  - "Taux d'exécution" icon: chart-line → percent (%)
+  - Section title: "Alertes et notifications" → "Etat des saisies de la réalisation"
+- Optimized card dimensions and text sizes:
+  - Reduced min-height: 140px → 110px
+  - Adjusted padding: 24px → 18px
+  - Fine-tuned text sizes for better readability
+  - Improved spacing between elements
+
+## Achievement Dates Display
+- Added achievement date display in monitoring-achievements mode
+- Created getAchievementDate() and formatAchievementDate() methods
+- Mapped quarters to achievement date fields:
+  - Q1 → achievementOneAt
+  - Q2 → achievementTwoAt
+  - Q3 → achievementThreeAt
+  - Q4 → achievementFourAt
+- Added CSS styling for achievement date info with green accent
+- Display format: "🕐 Renseigné le : DD/MM/YYYY HH:MM"
 
 ## Statistics Component Updates
 - Updated myTasks statistics to use new API properties:
   - FixedCount → PlannedCount
   - ReviewedCount → ExecutedCount
-  - ValidatedCount → ValidatedCount (unchanged)
-  - ApprovedCount → ApprovedCount (unchanged)
-- Removed AcceptedCount from statistics display
-- Added new stat card for "Nbre Acceptées" with thumbs-up icon and yellow color
+  - Removed AcceptedCount from display
+- Maintained ValidatedCount and ApprovedCount unchanged
 - Updated HTML template to display 4 stat cards: Planifiées, Exécutées, Validées, Approuvées
 
-## Achievement Dates Display
-- Added achievement date display in monitoring-achievements mode
-- Created getAchievementDate() method to map quarters to date fields:
-  - Q1 → achievementOneAt
-  - Q2 → achievementTwoAt
-  - Q3 → achievementThreeAt
-  - Q4 → achievementFourAt
-- Added formatAchievementDate() method for French date formatting (DD/MM/YYYY HH:MM)
-- Updated objective-detail.component.html to show achievement dates under each textarea
-- Added CSS styles for achievement-date-info with green accent and clock icon
-- Display format: "🕐 Renseigné le : 15/12/2024 14:30"
-
-## Modal Typography Improvements
-- Applied typography styling to modal title and campaign title
-- Added letter-spacing: 0.5px for better readability
-- Used text-transform: uppercase for campaign title
-- Used font-variant: small-caps for modal title (character printing style)
-- Maintained original font-family while achieving typography effect
-
 ## Technical Details
-- Modified key-results component to support define-achievements mode
-- Updated objective-detail component with new date handling methods
-- Enhanced SCSS styling for achievement date display
-- Improved user experience by showing when achievements were filled
+- Enhanced modal typography with small-caps and uppercase styling
+- Improved responsive design for campaign title centering
+- Optimized card layouts for better space utilization
 - Maintained backward compatibility with existing functionality
+- Cleaned up unused code and CSS
 
 Files modified:
+- src/app/presenter/components/objective-detail/objective-detail-modal.component.ts
+- src/app/presenter/pages/admin/agent/monitoring-achievements/ui/monitoring-achievements.component.ts
+- src/app/presenter/pages/admin/agent/monitoring-achievements/ui/monitoring-achievements.component.html
+- src/app/presenter/pages/admin/agent/monitoring-achievements/ui/monitoring-achievements.component.scss
 - src/app/presenter/pages/admin/statistics/ui/statistics.component.ts
 - src/app/presenter/pages/admin/statistics/ui/statistics.component.html
 - src/app/presenter/components/objective-detail/objective-detail.component.ts
@@ -45,4 +58,3 @@ Files modified:
 - src/app/presenter/components/objective-detail/components/key-results/key-results.component.ts
 - src/app/presenter/components/objective-detail/components/key-results/key-results.component.html
 - src/app/presenter/components/objective-detail/components/key-results/key-results.component.scss
-- src/app/presenter/components/objective-detail/objective-detail-modal.component.ts

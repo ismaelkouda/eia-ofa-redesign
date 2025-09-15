@@ -40,12 +40,6 @@ import Swal from 'sweetalert2';
           (click)="onCancel()"
         ></button>
       </div>
-      
-      @if (getObjectiveInfo()) {
-        <div class="objective-info mt-3">
-          <div class="objective-details">{{ getObjectiveInfo() }}</div>
-        </div>
-      }
     </div>
 
     <div class="modal-body p-0">
@@ -262,7 +256,10 @@ import Swal from 'sweetalert2';
         z-index: 1;
         pointer-events: none;
         flex-shrink: 0;
-        margin: 0 2rem;
+        margin: 0 auto;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
       }
 
       .campaign-title {
@@ -289,22 +286,6 @@ import Swal from 'sweetalert2';
         }
       }
 
-      .objective-info {
-        width: 100%;
-        margin-top: 0.75rem;
-        
-        .objective-details {
-          font-size: 0.9rem;
-          line-height: 1.5;
-          color: #fff;
-          background: rgba(255, 255, 255, 0.15);
-          padding: 0.5rem 0.75rem;
-          border-radius: 6px;
-          border: 1px solid rgba(255, 255, 255, 0.2);
-          word-wrap: break-word;
-          font-weight: 500;
-        }
-      }
 
       // Styles pour le footer du modal
       ::ng-deep .modal-footer {
@@ -1263,19 +1244,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     return 'Module';
   }
 
-  // Méthode pour obtenir les informations de l'objectif
-  public getObjectiveInfo(): string {
-    if (!this.objective) return '';
-    
-    const code = this.objective.objectiveCode || this.objective.reference || '';
-    const employeeName = this.employee?.fullName || this.employee?.firstName + ' ' + this.employee?.lastName || '';
-    
-    let info = '';
-    if (code) info += `Code: ${code}`;
-    if (employeeName) info += (info ? ' | ' : '') + `Employé: ${employeeName}`;
-    
-    return info;
-  }
 
   hasAnyAchievement(): boolean {
     if (!this.objectiveDetailComponent || !this.objectiveDetailComponent.objective?.okr) {
