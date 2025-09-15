@@ -1,75 +1,48 @@
-feat: implement modal-based validation and approval for objective management
+feat: Add achievement dates display and improve modal typography
 
-## Summary
-Implemented modal-based workflows for objective validation and approval actions, replacing navigation-based approaches with inline modal interactions for better user experience.
+## Statistics Component Updates
+- Updated myTasks statistics to use new API properties:
+  - FixedCount → PlannedCount
+  - ReviewedCount → ExecutedCount
+  - ValidatedCount → ValidatedCount (unchanged)
+  - ApprovedCount → ApprovedCount (unchanged)
+- Removed AcceptedCount from statistics display
+- Added new stat card for "Nbre Acceptées" with thumbs-up icon and yellow color
+- Updated HTML template to display 4 stat cards: Planifiées, Exécutées, Validées, Approuvées
 
-## Key Changes
+## Achievement Dates Display
+- Added achievement date display in monitoring-achievements mode
+- Created getAchievementDate() method to map quarters to date fields:
+  - Q1 → achievementOneAt
+  - Q2 → achievementTwoAt
+  - Q3 → achievementThreeAt
+  - Q4 → achievementFourAt
+- Added formatAchievementDate() method for French date formatting (DD/MM/YYYY HH:MM)
+- Updated objective-detail.component.html to show achievement dates under each textarea
+- Added CSS styles for achievement-date-info with green accent and clock icon
+- Display format: "🕐 Renseigné le : 15/12/2024 14:30"
 
-### 1. Action Resolver Service Updates
-- Added NgbModal and ObjectiveDetailModalComponent imports
-- Modified navigateToDetails() to handle 'validate' and 'approve' actions with modals
-- Created openEvaluationModalForValidation() for validation workflow
-- Created openApprovalModal() for approval workflow
-- Both modals use appropriate contexts (evaluation vs declination)
-
-### 2. Objective Definition Component Enhancements
-- Added 'validate' mode to component type definitions
-- Implemented isValidateMode() getter for validation state detection
-- Updated isDisabledMode() to include validation mode
-- Enhanced template to apply disabled styles for validation mode
-- Updated CSS classes to support validation mode styling
-
-### 3. API Endpoints and Services
-- Added VALIDATE_OBJECTIVE_EVALUATION endpoint for evaluation context validation
-- Added APPROVE_OBJECTIVE_EVALUATION endpoint for evaluation context approval
-- Implemented validateObjectiveEvaluation() in repository and use cases
-- Implemented approveObjectiveEvaluation() in repository and use cases
-- Both methods use ipa-evaluations API paths for evaluation context
-
-### 4. Modal Component Logic Updates
-- Enhanced onValidateObjective() to handle both evaluation and declination contexts
-- Enhanced onApproveObjective() to handle both evaluation and declination contexts
-- Updated button disabled conditions to not require comments in evaluation context
-- Added context-specific API calls with appropriate payloads:
-  - Evaluation context: simplified payloads with validatedComment/approvedComment
-  - Declination context: full payloads with apiNumber, employeeId, year, and comments
-
-### 5. Template Condition Updates
-- Updated comment section visibility to hide for evaluation context validation
-- Applied consistent disabled styling across validation and approval modes
-- Maintained existing functionality for declination context workflows
+## Modal Typography Improvements
+- Applied typography styling to modal title and campaign title
+- Added letter-spacing: 0.5px for better readability
+- Used text-transform: uppercase for campaign title
+- Used font-variant: small-caps for modal title (character printing style)
+- Maintained original font-family while achieving typography effect
 
 ## Technical Details
+- Modified key-results component to support define-achievements mode
+- Updated objective-detail component with new date handling methods
+- Enhanced SCSS styling for achievement date display
+- Improved user experience by showing when achievements were filled
+- Maintained backward compatibility with existing functionality
 
-### Validation Workflow
-- **Evaluation Context**: Uses goal-setting/v1.0/ipa-evaluations/objectives/validate/{code} with {validatedComment}
-- **Declination Context**: Uses goal-setting/v1.0/objectives/validate/{code} with full payload
-- Fields are disabled, no comment section visible in evaluation context
-
-### Approval Workflow  
-- **Evaluation Context**: Uses goal-setting/v1.0/ipa-evaluations/objectives/approve/{code} with {approvedComment}
-- **Declination Context**: Uses goal-setting/v1.0/objectives/approve/{code} with full payload
-- Fields are disabled, no comment section visible in evaluation context
-
-### User Experience Improvements
-- Consistent modal-based interactions for all objective actions
-- Context-aware field disabling and comment requirements
-- Proper API routing based on evaluation vs declination contexts
-- Maintained existing navigation patterns for other actions
-
-## Files Modified
-- src/app/core/resolvers/action-resolver.service.ts
-- src/app/presenter/components/objective-detail/components/objective-definition/objective-definition.component.ts
-- src/app/presenter/components/objective-detail/components/objective-definition/objective-definition.component.html
+Files modified:
+- src/app/presenter/pages/admin/statistics/ui/statistics.component.ts
+- src/app/presenter/pages/admin/statistics/ui/statistics.component.html
+- src/app/presenter/components/objective-detail/objective-detail.component.ts
 - src/app/presenter/components/objective-detail/objective-detail.component.html
+- src/app/presenter/components/objective-detail/objective-detail.component.scss
+- src/app/presenter/components/objective-detail/components/key-results/key-results.component.ts
+- src/app/presenter/components/objective-detail/components/key-results/key-results.component.html
+- src/app/presenter/components/objective-detail/components/key-results/key-results.component.scss
 - src/app/presenter/components/objective-detail/objective-detail-modal.component.ts
-- src/app/core/constants/modules/api-variations/api-variations.endpoints.ts
-- src/app/data/repositories/modules/api-variations/api-variations.repository.impl.ts
-- src/app/domain/modules/api-variations/repositories/api-variations.repository.ts
-- src/app/application/use-cases/modules/api-variations/api-variations.usecases.ts
-
-## Testing Notes
-- Validation and approval buttons now open modals instead of navigating
-- Evaluation context modals have disabled fields and no comment requirements
-- Declination context modals maintain existing comment requirements
-- API calls are context-appropriate with correct endpoints and payloads

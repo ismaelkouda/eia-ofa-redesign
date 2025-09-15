@@ -367,7 +367,7 @@ export class StatisticsComponent implements OnInit {
       // Bloc 2: Mes tâches
       planifiees: {
         name: '',
-        count: data.myTasks?.FixedCount || 0,
+        count: data.myTasks?.PlannedCount || 0,
         label: 'Nbre Planifiées',
         subtitle: taskSubtitle,
         color: 'dark-green',
@@ -375,7 +375,7 @@ export class StatisticsComponent implements OnInit {
       },
       executees: {
         name: '',
-        count: data.myTasks?.ReviewedCount || 0,
+        count: data.myTasks?.ExecutedCount || 0,
         label: 'Nbre Exécutées',
         subtitle: taskSubtitle,
         color: 'dark-teal',

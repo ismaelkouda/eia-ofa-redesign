@@ -10,8 +10,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
   styleUrls: ['./key-results.component.scss'],
 })
 export class KeyResultsComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'define-achievements' = 'view';
   @Input() okr: any[] = [];
+  @Input() quarter: string = 'q1';
   keyResults: { value: string; uniqId?: string; name?: string }[] = [];
   maxKeyResults = 5;
 
@@ -57,5 +58,40 @@ export class KeyResultsComponent implements OnInit, OnChanges {
 
   get isViewMode(): boolean {
     return this.mode === 'view';
+  }
+
+  get isDefineAchievementsMode(): boolean {
+    return this.mode === 'define-achievements';
+  }
+
+  getAchievementDate(okr: any): string | null {
+    if (!okr || this.mode !== 'define-achievements') return null;
+    
+    const quarterFieldMap: { [key: string]: string } = {
+      'q1': 'achievementOneAt',
+      'q2': 'achievementTwoAt', 
+      'q3': 'achievementThreeAt',
+      'q4': 'achievementFourAt'
+    };
+    
+    const dateField = quarterFieldMap[this.quarter];
+    return okr[dateField] || null;
+  }
+
+  formatAchievementDate(dateString: string): string {
+    if (!dateString) return '';
+    
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch (error) {
+      return dateString;
+    }
   }
 }

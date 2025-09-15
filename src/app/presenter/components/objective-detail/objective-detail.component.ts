@@ -773,6 +773,37 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     return quarterData;
   }
 
+  getAchievementDate(okr: any, quarter: string): string | null {
+    if (!okr || this.mode !== 'define-achievements') return null;
+    
+    const quarterFieldMap: { [key: string]: string } = {
+      'q1': 'achievementOneAt',
+      'q2': 'achievementTwoAt', 
+      'q3': 'achievementThreeAt',
+      'q4': 'achievementFourAt'
+    };
+    
+    const dateField = quarterFieldMap[quarter];
+    return okr[dateField] || null;
+  }
+
+  formatAchievementDate(dateString: string): string {
+    if (!dateString) return '';
+    
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch (error) {
+      return dateString;
+    }
+  }
+
   getQuarterLabel(quarter: string): string {
     const quarterMap: { [key: string]: string } = {
       'q1': 'Q1',

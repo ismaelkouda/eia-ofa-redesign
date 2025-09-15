@@ -25,16 +25,24 @@
   <div class="kr-container" [class.view-mode]="isViewMode" [class.accept-mode]="isAcceptMode">
     <div *ngFor="let kr of keyResults; let i = index" class="kr-item" [class.disabled-item]="isAcceptMode">
       <div class="kr-number" [class.disabled-text]="isAcceptMode">{{ i + 1 }}</div>
-      <input
-        type="text"
-        class="kr-input"
-        [class.disabled-input]="isAcceptMode"
-        [disabled]="isDisabledMode"
-        [(ngModel)]="kr.value"
-        placeholder="Décrivez un résultat clé mesurable..."
-        maxlength="120"
-        [readonly]="isDisabledMode"
-      />
+      <div class="kr-content">
+        <input
+          type="text"
+          class="kr-input"
+          [class.disabled-input]="isAcceptMode"
+          [disabled]="isDisabledMode"
+          [(ngModel)]="kr.value"
+          placeholder="Décrivez un résultat clé mesurable..."
+          maxlength="120"
+          [readonly]="isDisabledMode"
+        />
+        <!-- Affichage de la date d'achievement pour le mode define-achievements -->
+        <div *ngIf="isDefineAchievementsMode && getAchievementDate(kr)" class="kr-achievement-date">
+          <i class="pi pi-clock me-1"></i>
+          <span class="date-label">Renseigné le :</span>
+          <span class="date-value">{{ formatAchievementDate(getAchievementDate(kr)!) }}</span>
+        </div>
+      </div>
       <button 
         *ngIf="!isDisabledMode"
         class="kr-remove-btn" 

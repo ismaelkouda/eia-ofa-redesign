@@ -248,6 +248,16 @@ import Swal from 'sweetalert2';
         font-weight: 800;
       }
 
+      .modal-title {
+        letter-spacing: 0.5px;
+        font-variant: small-caps;
+      }
+
+      .campaign-title {
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
       .campaign-title-wrapper {
         z-index: 1;
         pointer-events: none;

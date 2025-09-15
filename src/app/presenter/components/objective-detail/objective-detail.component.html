@@ -246,6 +246,13 @@
                             rows="3"
                             [placeholder]="isQuarterEditable(quarter) ? 'Décrivez les réalisations concrètes pour ' + getQuarterLabel(quarter) + '...' : 'Trimestre en lecture seule - ' + getQuarterLabel(quarter)"
                           ></textarea>
+                          
+                          <!-- Affichage de la date d'achievement -->
+                          <div *ngIf="getAchievementDate(okr, quarter)" class="achievement-date-info">
+                            <i class="pi pi-clock me-1"></i>
+                            <span class="date-label">Renseigné le :</span>
+                            <span class="date-value">{{ formatAchievementDate(getAchievementDate(okr, quarter)!) }}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
