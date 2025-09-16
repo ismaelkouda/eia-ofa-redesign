@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.20](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.19...dev.0.1.20) (2025-09-16)
+
+
+### Features
+
+* Complete implementation of dynamic menu based on backend API ([6cb6484](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6cb648403d3e5ba87695d158c04bf05bd72f3c49))
+
 ### [0.1.19](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.18...dev.0.1.19) (2025-09-15)
 
 ### [0.1.18](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.17...dev.0.1.18) (2025-09-15)
