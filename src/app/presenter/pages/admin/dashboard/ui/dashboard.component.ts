@@ -18,6 +18,7 @@ import { RouteReuseStrategy } from '@angular/router';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../../../../../../environments/environment';
 import { CampaignContextService } from '@core/services/campaign-context.service';
+import { NavmenuService } from '@shared/services/navmenu.service';
 
 type UserProfile = 'agent' | 'vch';
 
@@ -41,7 +42,8 @@ function generateUUID() {
     SignOutUseCase,
     HttpClient,
     StorageService,
-    CampaignContextService
+    CampaignContextService,
+    NavmenuService
   ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -124,7 +126,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private title: Title,
     private storageService: StorageService,
     private cdr: ChangeDetectorRef,
-    private campaignContextService: CampaignContextService
+    private campaignContextService: CampaignContextService,
+    private navmenuService: NavmenuService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -203,6 +206,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.applicationService.getDigitalSpaceData().subscribe({
       next: (data) => {
         this.digitalSpaceData = data;
+        
+        // Rafraîchir le menu dynamique après le chargement des données digital space
+        console.log('Dashboard: Données digital space chargées, rafraîchissement du menu...');
+        this.navmenuService.forceRebuildDynamicMenu().then(() => {
+          console.log('Dashboard: Menu dynamique rafraîchi après chargement des données digital space');
+        }).catch(error => {
+          console.warn('Dashboard: Erreur lors du rafraîchissement du menu dynamique:', error);
+        });
         
         // Maintenant charger toutes les applications visibles selon l'API
         this.applicationsSubscription = this.applicationService.getAllVisibleApplications().subscribe(

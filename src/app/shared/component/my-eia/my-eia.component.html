@@ -189,7 +189,7 @@
           }
         </div>
         
-        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated') {
+        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && !evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
           <button 
             class="recover-evaluation-btn"
             (click)="openRecoverEvaluationModal()"
