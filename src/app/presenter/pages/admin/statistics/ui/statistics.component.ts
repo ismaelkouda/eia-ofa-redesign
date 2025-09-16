@@ -314,9 +314,12 @@ export class StatisticsComponent implements OnInit {
 
   private mapDataToStatistics(data: any): { [key: string]: StatCard } {
     console.log('🔄 Mapping des données API:', data);
+    console.log('🔍 campaignInfo:', data.campaignInfo);
+    console.log('🔍 MyTasks:', data.MyTasks);
+    console.log('🔍 myApi:', data.myApi);
     
     // Déterminer le label de la dernière section dynamiquement
-    const lastSectionKey = Object.keys(data).find(key => key !== 'campaignInfo' && key !== 'myTasks');
+    const lastSectionKey = Object.keys(data).find(key => key !== 'campaignInfo' && key !== 'MyTasks' && key !== 'myTasks');
     const lastSectionLabel = lastSectionKey ? data[lastSectionKey]?.label || 'Mon Module' : 'Mon Module';
     
     // Vérifier que lastSectionKey existe avant de l'utiliser
@@ -367,7 +370,7 @@ export class StatisticsComponent implements OnInit {
       // Bloc 2: Mes tâches
       planifiees: {
         name: '',
-        count: data.myTasks?.PlannedCount || 0,
+        count: data.MyTasks?.PlannedCount || 0,
         label: 'Nbre Planifiées',
         subtitle: taskSubtitle,
         color: 'dark-green',
@@ -375,7 +378,7 @@ export class StatisticsComponent implements OnInit {
       },
       executees: {
         name: '',
-        count: data.myTasks?.ExecutedCount || 0,
+        count: data.MyTasks?.ExecutedCount || 0,
         label: 'Nbre Exécutées',
         subtitle: taskSubtitle,
         color: 'dark-teal',
@@ -383,7 +386,7 @@ export class StatisticsComponent implements OnInit {
       },
       validees: {
         name: '',
-        count: data.myTasks?.ValidatedCount || 0,
+        count: data.MyTasks?.ValidatedCount || 0,
         label: 'Nbre Validées',
         subtitle: taskSubtitle,
         color: 'dark-indigo',
@@ -391,7 +394,7 @@ export class StatisticsComponent implements OnInit {
       },
       tauxExecutees: {
         name: '',
-        count: data.myTasks?.ApprovedCount || 0,
+        count: data.MyTasks?.ApprovedCount || 0,
         label: 'Nbre Approuvées',
         subtitle: taskSubtitle,
         color: 'dark-cyan',
@@ -438,12 +441,12 @@ export class StatisticsComponent implements OnInit {
   getMyEiaStatus(): string {
     if (!this.collaboratorDashboardData?.myEia) return 'Non initialisé';
     
-    const { completed, accepted, validated, approved } = this.collaboratorDashboardData.myEia;
+    const { execution, acceptance, validation, approval } = this.collaboratorDashboardData.myEia;
     
-    if (approved) return 'Approuvé';
-    if (validated) return 'Validé';
-    if (accepted) return 'Accepté';
-    if (completed) return 'Terminé';
+    if (approval === 'OK') return 'Approuvé';
+    if (validation === 'OK') return 'Validé';
+    if (acceptance === 'OK') return 'Accepté';
+    if (execution === 'OK') return 'Terminé';
     
     return 'En cours';
   }
@@ -451,12 +454,12 @@ export class StatisticsComponent implements OnInit {
   getMyEiaStatusColor(): string {
     if (!this.collaboratorDashboardData?.myEia) return 'gray';
     
-    const { completed, accepted, validated, approved } = this.collaboratorDashboardData.myEia;
+    const { execution, acceptance, validation, approval } = this.collaboratorDashboardData.myEia;
     
-    if (approved) return 'green';
-    if (validated) return 'blue';
-    if (accepted) return 'orange';
-    if (completed) return 'yellow';
+    if (approval === 'OK') return 'green';
+    if (validation === 'OK') return 'blue';
+    if (acceptance === 'OK') return 'orange';
+    if (execution === 'OK') return 'yellow';
     
     return 'gray';
   }
@@ -522,5 +525,26 @@ export class StatisticsComponent implements OnInit {
     }
     
     return 'Mon Module';
+  }
+
+  // Méthode pour récupérer la clé de la dernière section
+  getLastSectionKey(): string | null {
+    if (!this.collaboratorDashboardData) return null;
+    
+    return Object.keys(this.collaboratorDashboardData).find(
+      key => key !== 'campaignInfo' && key !== 'myTasks'
+    ) || null;
+  }
+
+  // Méthode pour récupérer les données de la dernière section
+  getLastSectionData(): any {
+    if (!this.collaboratorDashboardData) return null;
+    
+    const lastSectionKey = this.getLastSectionKey();
+    if (lastSectionKey) {
+      return (this.collaboratorDashboardData as any)[lastSectionKey];
+    }
+    
+    return null;
   }
 }

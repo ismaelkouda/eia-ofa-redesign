@@ -1,54 +1,20 @@
-feat: Complete implementation of dynamic menu based on backend API
+feat: make dashboard statistics conditional and fix API data mapping
 
-## Issues resolved
+- Add conditional rendering for dashboard statistics sections based on API response structure
+- Fix case sensitivity issue: MyTasks vs myTasks in API response
+- Update CollaboratorDashboardData model to support new API structure:
+  - Add CampaignInfo interface for campaign statistics
+  - Add MyTasks interface for task counts
+  - Add ModuleStatus interface for module execution status
+  - Support both old and new property names for backward compatibility
+- Update statistics component to handle optional properties:
+  - campaignInfo section only shows if data exists
+  - MyTasks section only shows if data exists
+  - Dynamic module section only shows if module data exists
+  - Individual cards only render if their specific properties exist
+- Fix myEia status methods to use new ModuleStatus structure (execution/acceptance/validation/approval)
+- Add debug logging to trace API data mapping
+- Ensure graceful handling of missing or undefined properties
 
-### 1. Digital space data reading normalization
-- Added `loadDigitalSpaceData()` method to support 2 data formats
-- Support for formats `{data: {...}}` and `{...}` (already data)
-- Elimination of `undefined` errors when reading from localStorage
-
-### 2. Environment and user profile filtering
-- Strict filtering by environment (eia/api/grh/full) via `environment_config`
-- User profile verification (agent/vch) via `module.profiles`
-- Automatic exclusion of modules not authorized for current environment
-
-### 3. Robust active routes filtering
-- Added `toBool()` method to handle all API flag formats
-- Support for values `true`, `"true"`, `1`, `"1"` for `active` properties
-- Display only routes with `active: true`
-
-### 4. Optimized menu construction
-- Exclusion of modules without active routes (no more noise in sidebar)
-- Detailed debug logs for diagnostics
-- Consistent structure with only modules having sub-menus
-
-## Technical changes
-
-### DynamicMenuService
-- `loadDigitalSpaceData()`: localStorage data normalization
-- `toBool()`: Robust boolean flag conversion
-- `getActiveModulesFromAPI()`: Environment and profile filtering
-- `getRoutesFromAPI()`: Active routes filtering only
-- `buildDynamicMenu()`: Menu construction without empty modules
-
-### NavmenuService
-- `waitForDigitalSpaceData()`: Robust data waiting (10s timeout)
-- `initializeDynamicMenu()`: Initialization with data verification
-
-### Dashboard
-- Debug logs for digital space data loading
-- Menu refresh integration after loading
-
-## Result
-
-- ✅ No more error messages for unauthorized modules
-- ✅ Clean menu with only modules from current environment
-- ✅ Consistent sub-menus with only active routes
-- ✅ Robust handling of different API data formats
-- ✅ Automatic filtering by environment (eia/api/grh/full)
-
-## Impact
-
-In `eia` environment, only modules from `environment_config.eia.visible_modules` 
-are displayed, eliminating `api-declinaison` and `suivi-des-realisations` modules 
-that are not authorized in this environment.
+This ensures the dashboard adapts dynamically to the actual API response structure,
+preventing display of empty sections when data is not available.

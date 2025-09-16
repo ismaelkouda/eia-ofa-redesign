@@ -30,6 +30,8 @@ import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporti
 import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/reporting/reporting.repository.impl';
 import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
 import { ComponentCacheService } from '@shared/services/component-cache.service';
+import { ExportObjectivesModalComponent } from '@shared/component/export-objectives-modal/export-objectives-modal.component';
+import { ObjectivesPdfExportService } from '@shared/services/objectives-pdf-export.service';
 // import { DefineAchievementsModalComponent } from '../../../../monitoring-achievements/ui/define-achievements-modal.component';
 
 export interface Objectif {
@@ -53,7 +55,8 @@ export interface Objectif {
     TranslateModule, 
     DialogModule,
     ModalConfirmComponent,
-    ObjectiveJournalModalComponent
+    ObjectiveJournalModalComponent,
+    ExportObjectivesModalComponent
   ],
   providers: [
     ApiVariationsUseCases,
@@ -62,7 +65,8 @@ export interface Objectif {
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
     { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
-    { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl }
+    { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
+    ObjectivesPdfExportService
   ],
   templateUrl: './objectives-table.component.html',
   styleUrl: './objectives-table.component.scss',
@@ -107,6 +111,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   connectedAgent: any = null;
 
   isExportingPdf = false;
+  showExportModal = false;
+  pdfProgress = 0;
+  pdfProgressMessage = '';
+  pdfCurrentStep = 0;
+  pdfTotalSteps = 0;
 
   selectedObjectiveForAction: any = null;
 
@@ -134,7 +143,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     private pdfFicheService: PdfFicheService,
     private notificationService: NotificationService,
     private reportingUseCases: ReportingUseCases,
-    private cacheService: ComponentCacheService
+    private cacheService: ComponentCacheService,
+    private objectivesPdfExportService: ObjectivesPdfExportService
   ) {
   }
 
@@ -151,7 +161,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     await this.loadConnectedAgent();
     this.columns = this.initColumns();
     this.initGlobalFilterFields();
-    this.actionButtons = this.initActionButtons();
+    // this.actionButtons = this.initActionButtons(); // Remplacé par mainActionButtons
     this.initContext();
     this.loadCategories();
   }
@@ -180,7 +190,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
 
     if (changes['currentMode'] && !changes['currentMode'].firstChange) {
       this.initContext(); // Mettre à jour le contexte avec le nouveau mode
-      this.actionButtons = this.initActionButtons(); // Mettre à jour les boutons d'action
+      // this.actionButtons = this.initActionButtons(); // Remplacé par mainActionButtons
     }
   }
   
@@ -863,49 +873,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     this.createObjectif();
   }
 
-  private initActionButtons() {
-    // En mode view, ne pas afficher d'actions
-    if (this.currentMode === 'view') {
-      return [];
-    }
-
-    const baseButtons = [
-      {
-        label: 'Rafraichir',
-        icon: 'pi pi-refresh',
-        styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
-        action: 'refresh',
-      },
-      {
-        label: 'Exporter',
-        icon: 'pi pi-file-excel',
-        styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
-        action: 'export-xls',
-        disabled: this.objectives.length === 0,
-      }
-    ];
-
-    // Ajouter les actions en masse selon le statut et le rôle
-    let bulkActions = [];
-    // Vérifier si le status est 'reviewed' (anglais) ou 'revu' (français)
-    if (this.currentStatus === 'reviewed' || this.currentStatus === 'revu') {
-      bulkActions = this.actionResolver.getObjectiveBulkActions(this.objectives, this);
-    }
-    
-    // Pour la vue SIR, on n'affiche que les boutons de base
-    const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
-    if (isSirView) {
-      return baseButtons;
-    }
-    
-    return [...baseButtons, ...bulkActions];
-  }
+  // Ancienne méthode initActionButtons() supprimée - remplacée par mainActionButtons
 
   private updateActionButtons(): void {
-    this.actionButtons = this.initActionButtons();
+    // this.actionButtons = this.initActionButtons(); // Remplacé par mainActionButtons
   }
 
   onActionTriggered(action: string) {
+    console.log('🔍 Action triggered:', action);
+    console.log('🔍 Objectives length:', this.objectives.length);
+    
     switch (action) {
       case 'new-objective':
         this.createNewObjective();
@@ -918,6 +895,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         break;
       case 'export-xls':
         this.exportService.exportToExcel(this.objectives, this.columns, 'Liste des objectifs');
+        break;
+      case 'export-pdf':
+        console.log('🔍 Export PDF action triggered');
+        console.log('🔍 Objectives available:', this.objectives.length);
+        if (this.objectives.length > 0) {
+          console.log('🔍 Setting showExportModal to true');
+          this.showExportModal = true;
+        } else {
+          console.log('⚠️ No objectives available for export');
+        }
         break;
       case 'download-fiche':
         if (this.objectives.length > 0) {
@@ -1210,6 +1197,293 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     return this.actionButtons?.filter(btn => btn.action && !['create-objective', 'refresh', 'export-xls'].includes(btn.action)) || [];
   }
 
+  onExportConfirmed(selectedAxes: string[]): void {
+    console.log('🔍 Export confirmed with axes:', selectedAxes);
+    this.showExportModal = false;
+    this.exportObjectivesPdf(selectedAxes);
+  }
+
+  async exportObjectivesPdf(selectedAxes: string[]): Promise<void> {
+    this.isExportingPdf = true;
+    this.pdfProgress = 0;
+    this.pdfProgressMessage = 'Initialisation...';
+    this.pdfCurrentStep = 0;
+    this.pdfTotalSteps = 4;
+
+    try {
+      // Étape 1: Chargement des axes stratégiques
+      this.pdfProgressMessage = 'Chargement des axes stratégiques...';
+      this.pdfProgress = 20;
+      this.pdfCurrentStep = 1;
+
+      const strategicAxes = await this.loadStrategicAxes();
+      const selectedAxesData = strategicAxes.filter(axis => selectedAxes.includes(axis.id));
+
+      // Étape 2: Chargement des objectifs par axe
+      this.pdfProgressMessage = 'Chargement des objectifs par axe...';
+      this.pdfProgress = 40;
+      this.pdfCurrentStep = 2;
+
+      const objectivesByAxis = await this.filterObjectivesByAxes(selectedAxesData);
+
+      // Étape 3: Préparation des données
+      this.pdfProgressMessage = 'Préparation des données...';
+      this.pdfProgress = 60;
+      this.pdfCurrentStep = 3;
+
+      const agentInfo = this.getAgentInfo();
+      const pdfData = this.preparePdfData(objectivesByAxis, selectedAxesData, agentInfo);
+
+      // Étape 4: Génération du PDF
+      this.pdfProgressMessage = 'Génération du PDF...';
+      this.pdfProgress = 80;
+      this.pdfCurrentStep = 4;
+
+      await this.generatePdf(pdfData);
+
+      this.pdfProgress = 100;
+      this.pdfProgressMessage = 'Export terminé !';
+      
+      this.notificationService.success('Fiche d\'objectifs exportée avec succès');
+
+    } catch (error) {
+      console.error('Erreur lors de l\'export PDF:', error);
+      this.notificationService.error('Erreur lors de l\'export de la fiche d\'objectifs');
+    } finally {
+      setTimeout(() => {
+        this.isExportingPdf = false;
+        this.pdfProgress = 0;
+        this.pdfProgressMessage = '';
+      }, 1000);
+    }
+  }
+
+  private async loadStrategicAxes(): Promise<any[]> {
+    return new Promise((resolve, reject) => {
+      this.apiVariations.getAllStrategicAxis().subscribe({
+        next: (response) => {
+          if (response.error === false && response.data) {
+            resolve(response.data);
+          } else {
+            reject(new Error('Erreur lors du chargement des axes stratégiques'));
+          }
+        },
+        error: (error) => {
+          reject(error);
+        }
+      });
+    });
+  }
+
+  private async filterObjectivesByAxes(selectedAxes: any[]): Promise<{ [key: string]: any[] }> {
+    // Charger les objectifs pour chaque axe sélectionné
+    const allObjectivesByAxis: { [key: string]: any[] } = {};
+    
+    console.log('🔍 filterObjectivesByAxes - selectedAxes:', selectedAxes);
+    
+    for (const axis of selectedAxes) {
+      try {
+        console.log(`🔍 Chargement des objectifs pour l'axe: ${axis.name} (${axis.uniqId})`);
+        const objectives = await this.loadObjectivesForAxis(axis);
+        console.log(`✅ Objectifs reçus pour ${axis.name}:`, objectives);
+        allObjectivesByAxis[axis.uniqId] = objectives;
+      } catch (error) {
+        console.error(`❌ Erreur lors du chargement des objectifs pour l'axe ${axis.name}:`, error);
+        allObjectivesByAxis[axis.uniqId] = [];
+      }
+    }
+    
+    console.log('🔍 filterObjectivesByAxes - result:', allObjectivesByAxis);
+    return allObjectivesByAxis;
+  }
+
+  private async loadObjectivesForAxis(axis: any): Promise<any[]> {
+    return new Promise((resolve, reject) => {
+      const employeeCode = 
+        this.employee?.employeeId ||
+        this.connectedAgent?.matricule || null;
+      const strategicAxisUniqId = axis.uniqId;
+      const organizationnalEntityCode =
+        this.employee?.orgEntity?.code ||
+        this.connectedAgent?.orgEntity?.code ||
+        this.connectedAgent?.structureCode ||
+        this.connectedAgent?.organizationnalEntityCode ||
+        null;
+      
+      // Déterminer l'evaluationType selon le contexte
+      const currentPath = window.location.pathname;
+      let evaluationType = 'normal';
+      if (currentPath.includes('/auto-evaluation')) {
+        evaluationType = 'submitted';
+      } else if (currentPath.includes('/simulate')) {
+        evaluationType = 'simulated';
+      }
+      
+      // Détecter si on est dans le contexte monitoring-achievements
+      const isMonitoringAchievements = currentPath.includes('/monitoring-achievements/');
+      let period: number | undefined;
+      
+      if (isMonitoringAchievements) {
+        // Déterminer le period basé sur l'URL
+        if (currentPath.includes('/q1')) {
+          period = 1;
+        } else if (currentPath.includes('/q2')) {
+          period = 2;
+        } else if (currentPath.includes('/q3')) {
+          period = 3;
+        } else if (currentPath.includes('/q4')) {
+          period = 4;
+        }
+      }
+      
+      // Utiliser le service approprié selon le contexte
+      let serviceCall;
+      if (this.contextType === 'evaluation') {
+        serviceCall = this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType);
+      } else {
+        serviceCall = this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode);
+      }
+
+      serviceCall.subscribe({
+        next: (response) => {
+          if (response.error === false && response.data) {
+            let data = [];
+            
+            // Cas 1: response.data est directement un tableau
+            if (Array.isArray(response.data)) {
+              data = response.data;
+            }
+            // Cas 2: response.data.data est un tableau (votre cas)
+            else if (response.data.data && Array.isArray(response.data.data)) {
+              data = response.data.data;
+            }
+            // Cas 3: response.data.objectives est un tableau
+            else if (response.data.objectives && Array.isArray(response.data.objectives)) {
+              data = response.data.objectives;
+            }
+            
+            console.log(`✅ Objectifs chargés pour l'axe ${axis.name}:`, data.length, 'objectifs');
+            resolve(data);
+          } else {
+            console.warn(`⚠️ Aucune donnée pour l'axe ${axis.name}:`, response);
+            resolve([]);
+          }
+        },
+        error: (error) => {
+          console.error(`❌ Erreur API pour l'axe ${axis.name}:`, error);
+          resolve([]);
+        }
+      });
+    });
+  }
+
+  private getAgentInfo(): any {
+    console.log('🔍 getAgentInfo - employee:', this.employee);
+    console.log('🔍 getAgentInfo - connectedAgent:', this.connectedAgent);
+    
+    // Extraire le nom et prénoms du fullName
+    let nom = 'N/A';
+    let prenoms = 'N/A';
+    
+    if (this.connectedAgent?.fullName) {
+      const nameParts = this.connectedAgent.fullName.split(' ');
+      if (nameParts.length >= 2) {
+        nom = nameParts[0]; // Premier mot = nom
+        prenoms = nameParts.slice(1).join(' '); // Reste = prénoms
+      } else {
+        nom = this.connectedAgent.fullName;
+      }
+    }
+    
+    const agentInfo = {
+      nom: this.employee?.lastName || nom,
+      prenoms: this.employee?.firstName || prenoms,
+      matricule: this.employee?.employeeId || this.connectedAgent?.matricule || 'N/A',
+      structure: this.employee?.orgEntity || this.connectedAgent?.orgEntity?.name || 'N/A',
+      poste: this.employee?.position || this.connectedAgent?.poste?.name || 'N/A',
+      categorie: this.employee?.category || 'N/A' // Pas de catégorie dans connectedAgent
+    };
+    
+    console.log('🔍 getAgentInfo - result:', agentInfo);
+    return agentInfo;
+  }
+
+  private preparePdfData(objectivesByAxis: { [key: string]: any[] }, axes: any[], agentInfo: any): any {
+    // Déterminer le nom de l'axe stratégique
+    let strategicAxisName = 'Tous les axes';
+    if (axes && axes.length === 1) {
+      strategicAxisName = axes[0].name || 'Axe inconnu';
+    } else if (axes && axes.length > 1) {
+      strategicAxisName = axes.map(axis => axis.name).join(', ');
+    }
+
+    // Préparer les objectifs groupés par axe pour le PDF
+    const objectivesByAxisForPdf: { [key: string]: any[] } = {};
+    
+    for (const axis of axes) {
+      const axisObjectives = objectivesByAxis[axis.uniqId] || [];
+      
+      // Vérifier que axisObjectives est bien un tableau
+      if (!Array.isArray(axisObjectives)) {
+        console.warn(`Les objectifs pour l'axe ${axis.name} ne sont pas un tableau:`, axisObjectives);
+        objectivesByAxisForPdf[axis.uniqId] = [];
+        continue;
+      }
+      
+      // Mapper les objectifs pour cet axe
+      const mappedObjectives = axisObjectives.map(obj => {
+        const objectiveCode = obj.objectiveCode || obj.reference || obj.code;
+        
+        return {
+          code: objectiveCode || 'N/A',
+          description: obj.description || 'N/A',
+          cible: obj.target || obj.cible || 'N/A',
+          echeance: obj.deadline || obj.date || 'N/A',
+          axisId: axis.id
+        };
+      });
+      
+      objectivesByAxisForPdf[axis.uniqId] = mappedObjectives;
+    }
+
+    console.log('🔍 Objectives by axis for PDF:', objectivesByAxisForPdf);
+    console.log('🔍 Available axes:', axes);
+
+    const pdfData = {
+      year: new Date().getFullYear(),
+      'document-date': new Date().toLocaleDateString('fr-FR'),
+      nom: agentInfo.nom,
+      prenoms: agentInfo.prenoms,
+      matricule: agentInfo.matricule,
+      structure: agentInfo.structure,
+      poste: agentInfo.poste,
+      categorie: agentInfo.categorie,
+      'strategic-axis-name': strategicAxisName,
+      'responsable-nom': 'N/A', // TODO: Récupérer les infos du responsable
+      'responsable-matricule': 'N/A',
+      'agent-date': new Date().toLocaleDateString('fr-FR'),
+      objectivesByAxis: objectivesByAxisForPdf,
+      axes: axes
+    };
+
+    console.log('🔍 preparePdfData - pdfData:', pdfData);
+    return pdfData;
+  }
+
+  private async generatePdf(pdfData: any): Promise<void> {
+    try {
+      // Utiliser le template HTML/CSS avec html2canvas + jsPDF
+      if (pdfData.axes && pdfData.axes.length > 1) {
+        await this.objectivesPdfExportService.generateMultiAxisPdf(pdfData);
+      } else {
+        await this.objectivesPdfExportService.generateObjectivesPdf(pdfData);
+      }
+    } catch (error) {
+      console.error('Erreur lors de la génération du PDF:', error);
+      throw error;
+    }
+  }
+
   get mainActionButtons() {
     const path = window.location.pathname;
     const isN1 = path.includes('/employee/n1');
@@ -1233,11 +1507,19 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         show: true,
       },
       {
-        label: 'Exporter',
+        label: 'Exporter Excel',
         icon: 'pi pi-file-excel',
         styleClass: 'btn btn-success text-white',
         action: 'export-xls',
         show: true,
+      },
+      {
+        label: 'Exporter PDF',
+        icon: 'pi pi-file-pdf',
+        styleClass: 'btn btn-danger text-white',
+        action: 'export-pdf',
+        show: true,
+        disabled: this.objectives.length === 0,
       }
     ];
     return buttons.filter(btn => btn.show);
