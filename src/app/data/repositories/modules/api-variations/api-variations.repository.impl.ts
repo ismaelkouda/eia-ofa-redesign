@@ -9,6 +9,7 @@ import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/a
 import { StorageService } from '@core/services/storage.service';
 import { SaveAchievementsRequest, SaveAchievementsResponse } from '@core/interfaces/achievements.interface';
 import { QUARTER_FIELD_MAPPING } from '@core/constants/quarter.enum';
+import { HttpHeadersService } from '@core/services/http-headers.service';
 
 @Injectable()
 export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
@@ -254,6 +255,20 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
+  validateObjectiveEvaluation(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.VALIDATE_OBJECTIVE_EVALUATION.replace('{code}', code)}`,
+      payload
+    );
+  }
+
+  approveObjectiveEvaluation(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.APPROVE_OBJECTIVE_EVALUATION.replace('{code}', code)}`,
+      payload
+    );
+  }
+
   approveObjective(code: string, payload: any): Observable<any> {
     return this.http.post<any>(
       `${this.baseUrl}${ApiVariationsEndpoints.APPROVE_OBJECTIVE.replace('{code}', code)}`,
@@ -438,7 +453,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
 
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.HIERARCHICAL_ATTACHMENT}`;
-    return this.http.post<any>(url, payload);
+    const headers = HttpHeadersService.modalRequest();
+    return this.http.post<any>(url, payload, { headers });
   }
 
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any> {

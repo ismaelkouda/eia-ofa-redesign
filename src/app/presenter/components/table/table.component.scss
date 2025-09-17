@@ -212,3 +212,30 @@
 ::ng-deep .p-overlaypanel .dropdown-item:active {
   background-color: #e9ecef;
 }
+
+// Styles pour la troncature des textes avec tooltip
+.truncated-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: help;
+}
+
+// Styles pour les tooltips PrimeNG
+::ng-deep .p-tooltip {
+  max-width: 300px;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+::ng-deep .p-tooltip .p-tooltip-text {
+  background-color: #333;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}

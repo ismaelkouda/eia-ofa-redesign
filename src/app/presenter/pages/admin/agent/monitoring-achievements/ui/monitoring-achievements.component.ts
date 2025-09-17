@@ -158,8 +158,8 @@ export class MonitoringAchievementsComponent implements OnInit {
             },
             okrFilled: {
               count: data.totalOKRAchievementsFilled || 0,
-              label: 'OKR Renseignés',
-              subtitle: 'Réalisations définies',
+              label: 'Réalisations définies',
+              subtitle: 'OKR Renseignés',
               color: 'cyan',
               icon: 'check-circle'
             },
@@ -168,33 +168,33 @@ export class MonitoringAchievementsComponent implements OnInit {
               label: 'Taux d\'exécution',
               subtitle: 'Pourcentage de réalisation',
               color: 'purple',
-              icon: 'chart-line'
+              icon: 'percent'
             },
             // Métriques par trimestre
             completedQ1: {
               count: data.totalOKRPeriodOneCompleted || 0,
-              label: 'Réalisés Q1',
+              label: 'Réalisations Q1',
               subtitle: 'Premier trimestre',
               color: 'orange',
               icon: 'check-circle'
             },
             completedQ2: {
               count: data.totalOKRPeriodTwoCompleted || 0,
-              label: 'Réalisés Q2',
+              label: 'Réalisations Q2',
               subtitle: 'Deuxième trimestre',
               color: 'blue',
               icon: 'check-circle'
             },
             completedQ3: {
               count: data.totalOKRPeriodThreeCompleted || 0,
-              label: 'Réalisés Q3',
+              label: 'Réalisations Q3',
               subtitle: 'Troisième trimestre',
               color: 'green',
               icon: 'check-circle'
             },
             completedQ4: {
               count: data.totalOKRPeriodFourCompleted || 0,
-              label: 'Réalisés Q4',
+              label: 'Réalisations Q4',
               subtitle: 'Quatrième trimestre',
               color: 'purple',
               icon: 'check-circle'

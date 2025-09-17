@@ -15,6 +15,9 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' = 'view';
   @Input() levelsOfAchievement: any[] = [];
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
+  @Input() objectiveStatus: string = ''; // Nouveau: statut de l'objectif pour déterminer si la description est modifiable
+  @Input() note: any = null; // Nouveau: note sélectionnée pour pré-sélectionner le critère
+  @Input() completedComment: string = ''; // Nouveau: commentaire d'évaluation pour pré-remplir la zone de commentaire
   @Output() levelsChange = new EventEmitter<any[]>();
   
   criteriaRefValues: any[] = [];
@@ -44,6 +47,13 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
         this.isLoading = false;
         // Appliquer les niveaux d'atteinte existants après le chargement
         this.applyExistingLevels();
+        // Pré-sélectionner la note après le chargement des critères
+        setTimeout(() => {
+          this.selectExistingNote();
+        }, 100);
+        
+        // Initialiser le commentaire global
+        this.initializeGlobalComment();
       },
       error: () => {
         this.criteriaRefValues = [];
@@ -53,6 +63,12 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    console.log('🔄 ngOnChanges called with changes:', Object.keys(changes));
+    console.log('🔄 Current note:', this.note);
+    console.log('🔄 Current context:', this.context);
+    console.log('🔄 Current isLoading:', this.isLoading);
+    console.log('🔄 Current criteriaRefValues length:', this.criteriaRefValues?.length);
+    
     if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue && !this.isLoading) {
       console.log('levelsOfAchievement changed:', this.levelsOfAchievement);
       this.applyExistingLevels();
@@ -61,6 +77,42 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     // Charger les données d'évaluation existantes en mode 'accept'
     if (changes['mode'] && this.mode === 'accept' && this.levelsOfAchievement?.length > 0) {
       this.loadExistingEvaluationData();
+    }
+    
+    // Pré-sélectionner la note en mode évaluation
+    if (changes['note'] && this.note && this.context === 'evaluation') {
+      console.log('🎯 Note changed, attempting to select:', this.note);
+      setTimeout(() => {
+        this.selectExistingNote();
+      }, 100);
+    }
+    
+    // Aussi essayer de sélectionner si les critères sont déjà chargés
+    if (changes['note'] && this.note && this.context === 'evaluation' && !this.isLoading && this.criteriaRefValues?.length > 0) {
+      console.log('🎯 Note changed and criteria loaded, attempting to select:', this.note);
+      setTimeout(() => {
+        this.selectExistingNote();
+      }, 100);
+    }
+    
+    // Essayer de sélectionner la note même si elle n'a pas "changé" mais qu'elle existe
+    if (this.note && this.context === 'evaluation' && !this.isLoading && this.criteriaRefValues?.length > 0) {
+      console.log('🎯 Note exists and criteria loaded, attempting to select:', this.note);
+      setTimeout(() => {
+        this.selectExistingNote();
+      }, 100);
+    }
+    
+    // Initialiser le commentaire global avec completedComment
+    if (changes['completedComment'] && this.completedComment) {
+      console.log('💬 Completed comment changed:', this.completedComment);
+      this.globalComment = this.completedComment;
+    }
+    
+    // Aussi initialiser si le commentaire existe mais n'a pas "changé"
+    if (this.completedComment && !this.globalComment) {
+      console.log('💬 Initializing global comment with completedComment:', this.completedComment);
+      this.globalComment = this.completedComment;
     }
   }
 
@@ -186,7 +238,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     const result = this.context === 'declination' 
       ? (this.mode === 'evaluate' || this.mode === 'simulate')
       : this.context === 'evaluation' 
-        ? (this.mode !== 'view')
+        ? (this.mode !== 'view' || this.shouldShowEvaluationInViewMode())
         : (this.mode === 'evaluate' || this.mode === 'simulate');
     
     console.log('🎯 Evaluation Criteria isEvaluateMode:', {
@@ -199,21 +251,68 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     return result;
   }
 
+  private shouldShowEvaluationInViewMode(): boolean {
+    // Pour le contexte d'évaluation, afficher les colonnes d'évaluation 
+    // même en mode view si l'objectif est dans un état qui nécessite l'évaluation
+    const status = (this.objectiveStatus || '').toLowerCase();
+    return status === 'accepted' || status === 'validated' || status === 'approved' || 
+           status === 'completed' || status === 'submitted';
+  }
+
   get isLevelInputDisabled(): boolean {
-    const result = this.context === 'declination' 
-      ? (this.mode !== 'evaluate' && this.mode !== 'simulate')
-      : this.context === 'evaluation' 
-        ? (this.mode === 'view')
-        : (this.mode === 'view');
-    
-    console.log('🔒 Level Input Disabled:', {
+    console.log('🔍 isLevelInputDisabled - Input values:', {
       mode: this.mode,
       context: this.context,
-      isLevelInputDisabled: result,
-      willDisableLevelInput: result
+      objectiveStatus: this.objectiveStatus,
+      contextType: typeof this.context,
+      objectiveStatusType: typeof this.objectiveStatus
     });
     
-    return result;
+    // En mode view, toujours désactiver tout
+    if (this.mode === 'view') {
+      console.log('🔒 Mode is view - disabling everything');
+      return true;
+    }
+    
+    // Si le contexte est 'evaluation', toujours désactiver
+    if (this.context === 'evaluation') {
+      console.log('🔒 Context is evaluation - disabling');
+      return true;
+    }
+    
+    // Si le contexte est 'declination', vérifier le statut de l'objectif
+    if (this.context === 'declination') {
+      console.log('🔍 Context is declination - checking status');
+      
+      // Désactiver si le statut est accepté, validé ou approuvé
+      const isFinalStatus = !!(this.objectiveStatus && (
+        this.objectiveStatus.toLowerCase() === 'accepted' ||
+        this.objectiveStatus.toLowerCase() === 'accepté' ||
+        this.objectiveStatus.toLowerCase() === 'validated' ||
+        this.objectiveStatus.toLowerCase() === 'validé' ||
+        this.objectiveStatus.toLowerCase() === 'approved' ||
+        this.objectiveStatus.toLowerCase() === 'approuvé'
+      ));
+      
+      // En mode declination, permettre l'édition sauf si le statut est final
+      // Ne pas vérifier le mode car on veut permettre l'édition dans tous les modes en declination
+      const result = isFinalStatus;
+      
+      console.log('🔒 Level Input Disabled (declination):', {
+        mode: this.mode,
+        context: this.context,
+        objectiveStatus: this.objectiveStatus,
+        isFinalStatus: isFinalStatus,
+        isLevelInputDisabled: result,
+        willDisableLevelInput: result
+      });
+      
+      return result;
+    }
+    
+    // Par défaut, désactiver
+    console.log('🔒 Default case - disabling');
+    return true;
   }
 
   // Méthode pour charger les données d'évaluation existantes en mode 'accept'
@@ -247,5 +346,75 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       globalJustifName: this.globalJustifName,
       globalJustifFile: this.globalJustifFile
     };
+  }
+
+  // Méthode pour initialiser le commentaire global
+  private initializeGlobalComment(): void {
+    console.log('💬 initializeGlobalComment called:', {
+      completedComment: this.completedComment,
+      globalComment: this.globalComment,
+      context: this.context
+    });
+    
+    if (this.completedComment && this.completedComment.trim() !== '') {
+      this.globalComment = this.completedComment;
+      console.log('✅ Global comment initialized with completedComment:', this.completedComment);
+    }
+  }
+
+  // Méthode pour pré-sélectionner la note existante
+  private selectExistingNote(): void {
+    console.log('🔍 selectExistingNote called:', {
+      note: this.note,
+      noteType: typeof this.note,
+      noteKeys: this.note ? Object.keys(this.note) : 'no note',
+      criteriaRefValues: this.criteriaRefValues,
+      criteriaRefValuesLength: this.criteriaRefValues?.length,
+      context: this.context
+    });
+    
+    if (!this.note) {
+      console.log('❌ No note found');
+      return;
+    }
+    
+    // Vérifier différentes structures possibles de l'objet note
+    let noteId = null;
+    if (this.note.headingEvaluation && this.note.headingEvaluation.id) {
+      // Structure: { id: "criteriaId", headingEvaluation: { id: "evaluationId" } }
+      noteId = this.note.headingEvaluation.id;
+    } else if (this.note.headingEvaluationId) {
+      noteId = this.note.headingEvaluationId;
+    } else if (this.note.id) {
+      noteId = this.note.id;
+    } else if (this.note.criteriaId) {
+      noteId = this.note.criteriaId;
+    } else if (typeof this.note === 'string' || typeof this.note === 'number') {
+      noteId = this.note;
+    }
+    
+    console.log('🔍 Note ID extracted:', noteId);
+    
+    if (!noteId) {
+      console.log('❌ No valid note ID found in note object:', this.note);
+      return;
+    }
+    
+    console.log('🎯 Selecting existing note with ID:', noteId);
+    
+    // Trouver le critère correspondant à la note sélectionnée
+    const matchingCriteria = this.criteriaRefValues.find(crit => crit.id === noteId);
+    console.log('🔍 Matching criteria search:', {
+      noteId: noteId,
+      criteriaIds: this.criteriaRefValues.map(c => c.id),
+      matchingCriteria: matchingCriteria
+    });
+    
+    if (matchingCriteria) {
+      this.selectedEvaluation = noteId;
+      console.log('✅ Note pre-selected:', noteId, 'for criteria:', matchingCriteria.name);
+    } else {
+      console.warn('⚠️ No matching criteria found for note ID:', noteId);
+    }
   }
 }

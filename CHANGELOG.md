@@ -2,6 +2,59 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.22](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.21...dev.0.1.22) (2025-09-17)
+
+
+### Features
+
+* Fix objective detail display issues and improve evaluation criteria functionality ([99935ad](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/99935ad3d48024d2efcc3a79a5aa2865ec746d1b))
+* Fix objective detail display issues and improve evaluation criteria functionality ([18d2590](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/18d25909c1ef1ad7c4f6f5936f09ab40b571a656))
+
+### [0.1.21](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.20...dev.0.1.21) (2025-09-17)
+
+
+### Features
+
+* Add comprehensive API synthesis global component and improve UI consistency ([92d23c1](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/92d23c17006bdabc19d589dea7eeb6e00fdeb7cb))
+* make dashboard statistics conditional and fix API data mapping ([f04e9e4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f04e9e4c4a29c220a3deffa0e3f5d9b16e96af18))
+
+### [0.1.20](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.19...dev.0.1.20) (2025-09-16)
+
+
+### Features
+
+* Complete implementation of dynamic menu based on backend API ([6cb6484](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6cb648403d3e5ba87695d158c04bf05bd72f3c49))
+
+### [0.1.19](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.18...dev.0.1.19) (2025-09-15)
+
+### [0.1.18](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.17...dev.0.1.18) (2025-09-15)
+
+
+### Features
+
+* Improve modal UI and monitoring-achievements statistics display ([43ecb43](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/43ecb43880c1c2d2f0146be155e00a28aadf99c4))
+
+### [0.1.17](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.16...dev.0.1.17) (2025-09-15)
+
+
+### Features
+
+* Add achievement dates display and improve modal typography ([dc22e40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/dc22e4055904f6be90970b02d44bf31fd876723f))
+
+### [0.1.16](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.15...dev.0.1.16) (2025-09-15)
+
+
+### Features
+
+* implement modal-based validation and approval for objective management ([0a1d975](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0a1d9754388e0192d009b39284a27f8c3c8b5905))
+
+### [0.1.15](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.14...dev.0.1.15) (2025-09-15)
+
+
+### Features
+
+* Major UI improvements and API fixes ([bb627da](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/bb627da760ba6cfb41c1f7b757be66db3aae70b3))
+
 ### [0.1.14](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.13...dev.0.1.14) (2025-09-12)
 
 

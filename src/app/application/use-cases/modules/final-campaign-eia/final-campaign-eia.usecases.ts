@@ -36,4 +36,8 @@ export class FinalCampaignEiaUseCases implements EmployeeListUseCases {
   planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
     return this.finalCampaignEiaRepository.planifyEmployee(employeeId, planForDate);
   }
+
+  getMyStructureCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.finalCampaignEiaRepository.getMyStructureCollaborators(page, filters);
+  }
 }

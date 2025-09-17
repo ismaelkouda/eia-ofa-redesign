@@ -166,6 +166,14 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.validateObjective(code, payload);
   }
 
+  validateObjectiveEvaluation(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.validateObjectiveEvaluation(code, payload);
+  }
+
+  approveObjectiveEvaluation(code: string, payload: any): Observable<any> {
+    return this.apiVariationRepo.approveObjectiveEvaluation(code, payload);
+  }
+
   approveObjective(code: string, payload: any): Observable<any> {
     return this.apiVariationRepo.approveObjective(code, payload);
   }

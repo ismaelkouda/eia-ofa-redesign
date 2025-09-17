@@ -1,15 +1,15 @@
 .criteria-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding: 1rem 0;
+  gap: 1rem;
+  padding: 0.5rem 0;
   border-top: 1px solid #dee2e6;
 
   .criteria-line {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 0;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
     border-bottom: 1px dashed #ced4da;
     align-items: flex-start;
 
@@ -24,7 +24,7 @@
 
       .form-control {
         width: 100%;
-        padding: 0.75rem;
+        padding: 0.5rem;
         border-radius: 6px;
         font-size: 0.85rem;
         background: #f8f9fa;
@@ -87,9 +87,31 @@
         }
       }
 
-      .level-input {
-        min-height: 80px;
-        font-weight: 600;
+      .level-description-input {
+        width: 100%;
+        min-height: 45px;
+        border: none;
+        padding: 6px;
+        font-size: 13px;
+        line-height: 1.3;
+        background: transparent;
+        resize: none !important;
+        
+        &:focus {
+          outline: none;
+          background: #f8f9fa;
+        }
+        
+        &.disabled {
+          background: #f5f5f5;
+          color: #999;
+          cursor: not-allowed;
+        }
+        
+        &::placeholder {
+          color: #999;
+          font-style: italic;
+        }
       }
     }
 
@@ -123,8 +145,8 @@
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   border: 1px solid #dee2e6;
   border-radius: 8px;
-  padding: 1rem 1.25rem 0.5rem 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem 0.5rem 1rem;
+  margin-bottom: 1rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   position: relative;
 
@@ -294,7 +316,7 @@ input.form-control {
     background: #1a8a39; 
     color: #fff; 
     font-weight: 800; 
-    padding: .55rem .6rem; 
+    padding: .4rem .5rem; 
     border-right: 1px solid #158031; 
   }
   .cell:first-child { 
@@ -310,12 +332,12 @@ input.form-control {
   border: 1px solid #cfe6cf; 
   border-top: none;
   border-radius: 0 0 8px 8px;
-  grid-auto-rows: minmax(70px, auto); /* Augmentation de la hauteur minimale pour plus de visibilité */
+  grid-auto-rows: minmax(50px, auto); /* Hauteur réduite pour un tableau plus compact */
 
   .cell {
     border-right: 1px solid #e1efe1; 
     border-bottom: 1px solid #e1efe1;
-    padding: .75rem .6rem; 
+    padding: .5rem .5rem; 
     background: #fff;
     display: flex;
     flex-direction: column;
@@ -354,15 +376,15 @@ input.form-control {
   }
   
   /* Amélioration de la visibilité pour les cellules avec beaucoup de contenu */
-  .cell:has(.level-input:not(:placeholder-shown)) {
+  .cell:has(.level-description-input:not(:placeholder-shown)) {
     background: #f8fff8;
     border-left: 3px solid #28a745;
   }
   
-  .cell:has(.level-input:focus) {
+  .cell:has(.level-description-input:focus) {
     background: #fff;
-    border-left: 3px solid #fd7e14;
-    box-shadow: inset 0 0 0 1px rgba(253, 126, 20, 0.2);
+    border-left: 3px solid #007bff;
+    box-shadow: inset 0 0 0 1px rgba(0, 123, 255, 0.1);
   }
 
   .comment-span, .justif-span {
@@ -508,57 +530,11 @@ input.form-control {
   -webkit-box-orient: vertical;
   text-overflow: ellipsis;
 }
-.level-input{ 
-  font-weight: 600; 
-  border: 1px solid #d7e6d7; 
-  background: #f7fbf7;
-  min-height: 60px;
-  max-height: 120px;
-  resize: none;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  padding: 0.6rem 0.8rem;
-  transition: all 0.2s ease;
-  width: 100%;
-  border-radius: 6px;
-  
-  &:focus{ 
-    background: #fff; 
-    border-color: #8dc98d; 
-    box-shadow: 0 0 0 .15rem rgba(26,138,57,.15);
-    outline: none;
-  }
-  
-  &:not(:placeholder-shown) {
-    background: #fff;
-    border-color: #28a745;
-    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.1);
-  }
-  
-  &::placeholder {
-    color: #6c757d;
-    font-style: italic;
-    font-size: 0.8rem;
-  }
-  
-  /* Amélioration pour le textarea */
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 3px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: #28a745;
-    border-radius: 3px;
-  }
-  
-  &::-webkit-scrollbar-thumb:hover {
-    background: #218838;
-  }
+// Ancien style .level-input supprimé - remplacé par .level-description-input
+
+/* Désactiver le redimensionnement pour tous les textarea de description de niveau */
+.level-description-input {
+  resize: none !important;
 }
 
 /* Checkbox avec sélection unique et couleurs de l'app */
@@ -650,19 +626,19 @@ input.form-control {
 }
 
 .appreciation-content {
-  padding: 0.75rem;
+  padding: 0.4rem;
   
   .appreciation-name {
     font-weight: 600;
     color: #333;
-    font-size: 0.9rem;
-    margin-bottom: 0.25rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.2rem;
   }
   
   .appreciation-description {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: #666;
-    line-height: 1.3;
+    line-height: 1.2;
     font-style: italic;
   }
 }

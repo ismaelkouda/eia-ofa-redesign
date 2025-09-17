@@ -9,6 +9,8 @@ export abstract class ReportingRepository {
   abstract getObjectiveJournal(objectiveCode: string): Observable<JournalEntry[]>;
   abstract getEmployeeJournal(apiNumber: string): Observable<JournalEntry[]>;
   abstract getApiAchievementsDashboard(): Observable<any>;
+  abstract getGlobalEvaluationsSynthesis(): Observable<any>;
+  abstract getApiGlobalSynthesis(apiNumber: string, typeEvaluation: string): Observable<any>;
 }
 
 @Injectable({

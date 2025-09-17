@@ -2,7 +2,7 @@
   <div class="card campaign-card">
     <div class="card-header">
       <div class="header-content">
-        <h2 class="campaign-title">API Mi-Parcours Auto-Evaluation</h2>
+        <h2 class="campaign-title">API Réalisations</h2>
       </div>
     </div>
     <div class="card-body">
@@ -33,6 +33,7 @@
             [tab]="selectedMainTab"
             [title]="getTabTitle(selectedMainTab)"
             [currentStatus]="currentStatus"
+            [contextType]="'evaluation'"
           ></app-objectives-table>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { JsonPipe } from '@angular/common';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
@@ -9,11 +10,12 @@ import { HALFWAY_CAMPAIGN_PROVIDERS } from '@core/tokens/modules/halfway-campaig
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
 import { StorageService } from '@core/services/storage.service';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
+import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
 
 @Component({
   selector: 'app-auto-evaluation-final-api',
   standalone: true,
-  imports: [ObjectivesTableComponent, UserInfoCardComponent],
+  imports: [ObjectivesTableComponent, UserInfoCardComponent, JsonPipe, ApiSynthesisGlobalComponent],
   providers: [
     ReportingUseCases,
     ...REPORTING_PROVIDERS,
@@ -33,18 +35,24 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
   mainTabs = [
     { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API' },
+    { key: 'synthesis', label: 'Synthèse globale' },
   ];
   selectedMainTab = 'api';
   objectifs: any[] = [];
   user: any = {};
   isLoadingUser = true;
+  
+  // Données pour la synthèse globale
+  globalSynthesis: any = null;
+  isLoadingSynthesis = false;
 
   constructor(
     private title: Title,
-    private storageService: StorageService
+    private storageService: StorageService,
+    private reportingUseCases: ReportingUseCases
   ) {
     this.title.setTitle(
-      "Auto-évaluation API Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      "API Réalisations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     );
   }
 
@@ -73,15 +81,45 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
 
   selectMainTab(key: string): void {
     this.selectedMainTab = key;
+    
+    // Charger la synthèse globale si l'onglet est sélectionné
+    if (key === 'synthesis') {
+      this.loadGlobalSynthesis();
+    }
   }
 
   getTabTitle(tabKey: string): string {
     const titles: { [key: string]: string } = {
       direction: 'Liste des objectifs direction',
       structure: 'Liste des objectifs de l\'entité',
-      api: 'Liste de mes objectifs - Auto-évaluation API Finale'
+      api: 'Liste de mes objectifs - Auto-évaluation API Finale',
+      synthesis: 'Synthèse globale des évaluations'
     };
     return titles[tabKey] || 'Liste de mes objectifs - Auto-évaluation API Finale';
+  }
+
+  private loadGlobalSynthesis(): void {
+    if (this.globalSynthesis) {
+      return; // Déjà chargé
+    }
+
+    this.isLoadingSynthesis = true;
+    
+    // Utiliser la nouvelle API spécifique aux évaluations API
+    const apiNumber = 'API-EVAL2109-2025'; // Valeur par défaut pour l'auto-évaluation
+    const typeEvaluation = 'submitted'; // auto-evaluation = submitted
+    
+    this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
+      next: (response) => {
+        this.globalSynthesis = response;
+        this.isLoadingSynthesis = false;
+        console.log('Synthèse globale API chargée:', response);
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de la synthèse globale API:', error);
+        this.isLoadingSynthesis = false;
+      }
+    });
   }
 
   refreshTable(): void {

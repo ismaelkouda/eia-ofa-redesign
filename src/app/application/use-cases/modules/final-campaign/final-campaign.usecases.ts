@@ -26,6 +26,10 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
     return this.finalCampaignRepository.getMyN2(page, filters);
   }
 
+  getMyStructureCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.finalCampaignRepository.getMyStructureCollaborators(page, filters);
+  }
+
   // Objective evaluation endpoint
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
     return this.finalCampaignRepository.evaluateObjective(objectiveCode, payload, context);
@@ -34,6 +38,11 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
   // Employee journal endpoint
   getEmployeeJournal(apiNumber: string): Observable<any> {
     return this.finalCampaignRepository.getEmployeeJournal(apiNumber);
+  }
+
+  // Find one objective for evaluation
+  findOneForEvaluation(code: string, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
+    return this.finalCampaignRepository.findOneForEvaluation(code, context);
   }
 
   // Planification endpoint
@@ -52,7 +61,17 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
   }
 
   // Bulk accept objectives endpoint
-  bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
+  bulkAcceptObjectives(payload: { apiEvalNumber: string; acceptedComment: string; evaluationRatingByAgent?: number; platformEvaluationRatingByAgent?: number; canClose?: boolean }): Observable<any> {
     return this.finalCampaignRepository.bulkAcceptObjectives(payload);
+  }
+
+  // Bulk validate objectives endpoint
+  bulkValidateObjectives(payload: any): Observable<any> {
+    return this.finalCampaignRepository.bulkValidateObjectives(payload);
+  }
+
+  // Bulk approve objectives endpoint
+  bulkApproveObjectives(payload: any): Observable<any> {
+    return this.finalCampaignRepository.bulkApproveObjectives(payload);
   }
 }

@@ -82,7 +82,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
+      console.log('🔍 Objective Detail - Objective changed:', this.objective);
+      console.log('🔍 Objective Detail - Note in objective:', this.objective?.note);
       this.initializeFromObjective();
+      this.setInitialAccordionState(); // Mettre à jour l'état des accordéons après changement d'objectif
       // Si on est en mode define-achievements, initialiser les données
       if (this.mode === 'define-achievements') {
         this.initializeOkrAchievements();
@@ -109,6 +112,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode define-achievements, ouvrir seulement l'accordéon des réalisations
     if (this.mode === 'define-achievements') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false,
         accordion3: false, // Les accordéons de réalisations sont gérés par quarterAccordionState
@@ -120,6 +124,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode evaluate, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'evaluate') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
@@ -131,6 +136,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode simulate, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'simulate') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
@@ -142,6 +148,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode accept, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'accept') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
@@ -153,6 +160,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour la vue SIR, ne montrer que l'accordéon 1 (Définition SMART)
     if (this.isSirView) {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: true,
         accordion2: false,
         accordion3: false,
@@ -167,6 +175,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     switch (this.mode) {
       case 'view':
         this.accordionState = {
+          parentObjective: !!(this.selectedParentObjective || this.objective?.parentObjective), // Ouvrir l'accordéon de l'objectif parent s'il existe
           accordion1: true,
           accordion2: true,
           accordion3: shouldOpenCriteria,
@@ -175,6 +184,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'create':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: false,
@@ -183,6 +193,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'edit':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: shouldOpenCriteria,
@@ -191,6 +202,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'fix':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: false,
@@ -202,6 +214,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'validateReview':
       case 'validate':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true, // Ouvrir le premier accordéon pour voir les détails de l'objectif
           accordion2: false,
           accordion3: shouldOpenCriteria,
@@ -229,6 +242,9 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         this.selectedParentObjective = {
           label: this.objective.parentObjective.description,
           value: this.objective.parentObjective.id || this.objective.parentObjective.objectiveCode,
+          target: this.objective.parentObjective.target,
+          indicator: this.objective.parentObjective.indicator,
+          deadline: this.objective.parentObjective.deadline
         };
       } else {
         this.selectedParentObjective = null;
@@ -495,7 +511,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         const data = response?.data || [];
         this.parentObjectives = data.map((obj: any) => ({
           label: obj.description,
-          value: obj.objectiveCode
+          value: obj.objectiveCode,
+          target: obj.target,
+          indicator: obj.indicator,
+          deadline: obj.deadline
         }));
       },
       error: () => {
@@ -689,6 +708,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     });
   }
 
+  // Méthode pour déterminer si un trimestre est éditable
+  isQuarterEditable(quarter: string): boolean {
+    // Seul le trimestre actuel est éditable
+    return quarter === this.quarter;
+  }
+
   toggleOkrAccordion(index: number): void {
     this.okrAccordionState[index] = !this.okrAccordionState[index];
   }
@@ -763,6 +788,37 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     this.quarterDataCache[quarter] = quarterData;
     
     return quarterData;
+  }
+
+  getAchievementDate(okr: any, quarter: string): string | null {
+    if (!okr || this.mode !== 'define-achievements') return null;
+    
+    const quarterFieldMap: { [key: string]: string } = {
+      'q1': 'achievementOneAt',
+      'q2': 'achievementTwoAt', 
+      'q3': 'achievementThreeAt',
+      'q4': 'achievementFourAt'
+    };
+    
+    const dateField = quarterFieldMap[quarter];
+    return okr[dateField] || null;
+  }
+
+  formatAchievementDate(dateString: string): string {
+    if (!dateString) return '';
+    
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch (error) {
+      return dateString;
+    }
   }
 
   getQuarterLabel(quarter: string): string {

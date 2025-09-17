@@ -24,6 +24,7 @@ import { MobileCardTableComponent } from '@components/mobile-card-table/mobile-c
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { TooltipModule } from 'primeng/tooltip';
 
 interface TableActionButton {
   label: string;
@@ -44,7 +45,7 @@ interface TableActionButton {
     DropdownModule,
     BadgeComponent,
     PaginationComponent,
-
+    TooltipModule,
     OverlayPanelModule,
     EmptyDataComponent,
     PlanificationDialogComponent,
@@ -190,9 +191,37 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
 
   getFormattedValue(row: any, column: ColumnDefinition): any {
     if (column.formatter) {
-      return column.formatter(row[column.field]);
+      return column.formatter(this.getNestedValue(row, column.field));
     }
-    return row[column.field];
+    return this.getNestedValue(row, column.field);
+  }
+
+  getTruncatedValue(row: any, column: ColumnDefinition): string {
+    const value = this.getFormattedValue(row, column);
+    if (!value) return '';
+    
+    const maxLength = column.maxLength || 30;
+    const stringValue = String(value);
+    
+    if (stringValue.length <= maxLength) {
+      return stringValue;
+    }
+    
+    return stringValue.substring(0, maxLength) + '...';
+  }
+
+  getTooltipValue(row: any, column: ColumnDefinition): string | undefined {
+    const value = this.getFormattedValue(row, column);
+    if (!value) return undefined;
+    
+    const maxLength = column.maxLength || 30;
+    const stringValue = String(value);
+    
+    if (stringValue.length <= maxLength) {
+      return undefined;
+    }
+    
+    return stringValue;
   }
 
   onCurrentPageChange(currentPage: number) {

@@ -130,18 +130,79 @@
           </div>
         </div>
       -->
-      <div class="parent-objective-container"
-           *ngIf="selectedParentObjective">
-        <span class="parent-objective-badge">
-          <i class="pi pi-sitemap"></i> Objectif parent
-        </span>
-        <span class="parent-objective-label">
-          {{ selectedParentObjective?.label || '' }}
-        </span>
-      </div>
     </div>
 
-
+    <!-- Accordion pour l'objectif parent -->
+    <div class="accordion" [class.active]="accordionState['parentObjective']" id="parentObjective" 
+         *ngIf="selectedParentObjective || objective?.parentObjective">
+      <div class="accordion-header" (click)="toggleAccordion('parentObjective')">
+        <div class="header-left">
+          <span>Objectif parent</span>
+          <span class="accordion-badge" *ngIf="selectedParentObjective">
+            {{ selectedParentObjective?.label || '' }}
+          </span>
+          <span class="accordion-badge" *ngIf="objective?.parentObjective && !selectedParentObjective">
+            {{ objective.parentObjective.objectiveCode }}
+          </span>
+        </div>
+        <span class="accordion-icon">&#9660;</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          <!-- Affichage de l'objectif parent sélectionné ou existant -->
+          <div *ngIf="selectedParentObjective || objective?.parentObjective" class="parent-objective-display">
+            <div class="parent-objective-form">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="form-label">Code</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.value || objective?.parentObjective?.objectiveCode || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Échéance</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.deadline || objective?.parentObjective?.deadline || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    readonly
+                  >{{ selectedParentObjective?.label || objective?.parentObjective?.description || '' }}</textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Cible</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.target || objective?.parentObjective?.target || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Indicateur</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.indicator || objective?.parentObjective?.indicator || ''" 
+                    readonly
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">
       <div class="accordion-header" (click)="toggleAccordion('accordion1')">
@@ -188,6 +249,9 @@
           <div class="accordion-header" (click)="toggleQuarterAccordion(quarter)">
             <div class="header-left">
               <span>Définition des réalisations {{ getQuarterLabel(quarter) }}</span>
+              @if (!isQuarterEditable(quarter)) {
+                <span class="read-only-badge">Lecture seule</span>
+              }
             </div>
             <span class="accordion-icon">&#9660;</span>
           </div>
@@ -218,10 +282,17 @@
                             class="achievement-textarea"
                             [ngModel]="okr.achievement"
                             (ngModelChange)="okr.saveAchievement($event)"
-                            [disabled]="quarter !== this.quarter"
+                            [disabled]="!isQuarterEditable(quarter)"
                             rows="3"
-                            [placeholder]="'Décrivez les réalisations concrètes pour ' + getQuarterLabel(quarter) + '...'"
+                            [placeholder]="isQuarterEditable(quarter) ? 'Décrivez les réalisations concrètes pour ' + getQuarterLabel(quarter) + '...' : 'Trimestre en lecture seule - ' + getQuarterLabel(quarter)"
                           ></textarea>
+                          
+                          <!-- Affichage de la date d'achievement -->
+                          <div *ngIf="getAchievementDate(okr, quarter)" class="achievement-date-info">
+                            <i class="pi pi-clock me-1"></i>
+                            <span class="date-label">Renseigné le :</span>
+                            <span class="date-value">{{ formatAchievementDate(getAchievementDate(okr, quarter)!) }}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -247,6 +318,9 @@
             [mode]="getEvaluationCriteriaMode()"
             [levelsOfAchievement]="objective?.levelsOfAchievement || []"
             [context]="context"
+            [objectiveStatus]="objective?.status || ''"
+            [note]="objective?.note"
+            [completedComment]="objective?.completedComment || ''"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>
@@ -254,7 +328,7 @@
     </div>
 
     <!-- Nouvel accordéon pour les commentaires -->
-    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirView && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate'">
+    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirView && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate' && context !== 'evaluation'">
       <div class="accordion-header" (click)="toggleAccordion('accordion4')">
         <div class="header-left">
           <span>Commentaires</span>
@@ -279,7 +353,7 @@
       </div>
     </div>
 
-    <div *ngIf="!isSirView && isCommentMode && !(mode === 'accept' && context === 'evaluation')" class="comment-section">
+    <div *ngIf="!isSirView && isCommentMode && !(mode === 'accept' && context === 'evaluation') && !(mode === 'validate' && context === 'evaluation')" class="comment-section">
       <div class="comment-input-container">
         <div class="comment-header">
           <i class="pi pi-comment me-2"></i>

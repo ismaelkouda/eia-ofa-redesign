@@ -22,22 +22,24 @@ import Swal from 'sweetalert2';
   selector: 'app-objective-detail-modal',
   template: `
     <div
-      class="modal-header bg-success text-white d-flex justify-content-between align-items-center position-relative"
+      class="modal-header bg-success text-white d-flex flex-column position-relative"
     >
-      <h4 class="modal-title text-uppercase text-white fw-bold m-0">
-        {{ modalTitle }}
-      </h4>
+      <div class="d-flex justify-content-between align-items-center w-100">
+        <h4 class="modal-title text-uppercase text-white fw-bold m-0 flex-grow-1">
+          {{ modalTitle }}
+        </h4>
 
-      <div class="campaign-title-wrapper position-absolute start-50 translate-middle-x">
-        <span class="campaign-title"> {{ 'CAMPAGNE API' }} {{ annee }} </span>
+        <div class="campaign-title-wrapper mx-5">
+          <span class="campaign-title"> {{ getModuleName() }} {{ annee }} </span>
+        </div>
+
+        <button
+          type="button"
+          class="btn-close btn-close-white flex-shrink-0 ms-4"
+          aria-label="Close"
+          (click)="onCancel()"
+        ></button>
       </div>
-
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        aria-label="Close"
-        (click)="onCancel()"
-      ></button>
     </div>
 
     <div class="modal-body p-0">
@@ -119,7 +121,7 @@ import Swal from 'sweetalert2';
             type="button"
             class="btn btn-success"
             (click)="onApproveObjective()"
-            [disabled]="!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '' || isApproving"
+            [disabled]="(context === 'evaluation' ? false : (!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '')) || isApproving"
           >
             <span *ngIf="isApproving" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-check-circle me-1"></i> Approuver
@@ -139,7 +141,7 @@ import Swal from 'sweetalert2';
             type="button"
             class="btn btn-success"
             (click)="onValidateObjective()"
-            [disabled]="!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '' || isValidating"
+            [disabled]="(context === 'evaluation' ? false : (!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '')) || isValidating"
           >
             <span *ngIf="isValidating" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-check me-1"></i> Valider
@@ -240,31 +242,50 @@ import Swal from 'sweetalert2';
         font-weight: 800;
       }
 
-      .campaign-title-wrapper {
-        z-index: 1;
-        pointer-events: none;
+      .modal-title {
+        letter-spacing: 0.5px;
+        font-variant: small-caps;
       }
 
       .campaign-title {
-        font-size: 1.2rem;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
+      .campaign-title-wrapper {
+        z-index: 1;
+        pointer-events: none;
+        flex-shrink: 0;
+        margin: 0 auto;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .campaign-title {
+        font-size: 1.1rem;
         font-weight: 700;
-        padding: 0.25rem 1rem;
+        padding: 0.25rem 0.75rem;
         border: 2px solid #fff;
-        border-radius: 30px;
+        border-radius: 25px;
         color: #fff;
         background: rgba(255, 255, 255, 0.1);
         white-space: nowrap;
+        display: inline-block;
       }
 
       .btn-close-white {
         filter: invert(1) grayscale(100%) brightness(200%);
         opacity: 1;
+        flex-shrink: 0;
+        margin-left: 1.5rem;
 
         &:hover,
         &:focus {
           opacity: 0.8;
         }
       }
+
 
       // Styles pour le footer du modal
       ::ng-deep .modal-footer {
@@ -366,16 +387,53 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   constructor(
     public activeModal: NgbActiveModal,
-    private apiVariationsUseCases: ApiVariationsUseCases, 
+    private apiVariationsUseCases: ApiVariationsUseCases,
+    private finalCampaignUseCases: FinalCampaignUseCases,
+    private halfwayCampaignUseCases: HalfwayCampaignUseCases,
     private notificationService: NotificationService,
     private modalService: NgbModal,
     private router: Router,
     private injector: Injector,
     private storageService: StorageService
-  ) {}
+  ) {
+    // Détecter le contexte selon l'URL
+    this.detectContext();
+  }
+
+  private detectContext(): void {
+    const currentPath = window.location.pathname;
+    
+    console.log('🔍 Objective Detail Modal Context Detection:', {
+      currentPath,
+      includesEia: currentPath.includes('/eia/'),
+      includesApi: currentPath.includes('/api/'),
+      includesApiVariations: currentPath.includes('api-variations')
+    });
+    
+    // Logique de détection du contexte
+    if (currentPath.includes('/eia/')) {
+      // Si l'URL contient '/eia/', c'est le contexte évaluation
+      this.context = 'evaluation';
+    } else if (currentPath.includes('api-variations')) {
+      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+      this.context = 'declination';
+    } else if (currentPath.includes('/api/')) {
+      // Pour les campagnes (final-campaign/api/ ou halfway-campaign/api/), 
+      // déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        this.context = 'evaluation';
+      } else {
+        this.context = 'declination';
+      }
+    }
+    
+    console.log('🎯 Objective Detail Modal Final Context:', this.context);
+  }
 
   ngOnInit(): void {
     this.updateAnnee();
+    // Récupérer les données de l'objectif avec le bon contexte
+    this.loadObjectiveWithContext();
     if (this.mode === 'define-achievements') {
       // Attendre un peu pour que l'objectif soit bien défini
       setTimeout(() => {
@@ -387,6 +445,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
       this.updateAnnee();
+      // Récupérer les données de l'objectif avec le bon contexte
+      this.loadObjectiveWithContext();
       if (this.mode === 'define-achievements') {
         // Attendre un peu pour que l'objectif soit bien défini
         setTimeout(() => {
@@ -404,78 +464,140 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     }
   }
 
+  private loadObjectiveWithContext(): void {
+    if (!this.objective?.objectiveCode) return;
+
+    // Déterminer le contexte d'évaluation
+    const evaluationContext = this.determineEvaluationContext();
+    
+    console.log('🔍 Loading objective with context:', {
+      objectiveCode: this.objective.objectiveCode,
+      context: this.context,
+      evaluationContext: evaluationContext
+    });
+
+    // Déterminer quel service utiliser selon le contexte
+    const currentPath = window.location.pathname;
+    const isFinalCampaign = currentPath.includes('/final-campaign/');
+    const isHalfwayCampaign = currentPath.includes('/halfway-campaign/');
+
+    let objectiveObservable;
+
+    if (isFinalCampaign) {
+      // En mode final-campaign, utiliser FinalCampaignUseCases
+      objectiveObservable = this.finalCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+    } else if (isHalfwayCampaign) {
+      // En mode halfway-campaign, utiliser HalfwayCampaignUseCases
+      objectiveObservable = this.halfwayCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+    } else {
+      // Par défaut, utiliser ApiVariationsUseCases
+      objectiveObservable = this.apiVariationsUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+    }
+
+    // Récupérer les données de l'objectif avec le bon contexte
+    objectiveObservable.subscribe({
+      next: (objectiveData: any) => {
+        console.log('✅ Objective data loaded:', objectiveData);
+        console.log('🔍 Note in API response:', objectiveData?.note);
+        console.log('🔍 Note in API response data:', objectiveData?.data?.note);
+        
+        // Extraire les données de l'objectif (peut être dans .data ou directement)
+        const actualObjectiveData = objectiveData?.data || objectiveData;
+        console.log('🔍 Actual objective data:', actualObjectiveData);
+        console.log('🔍 Note in actual data:', actualObjectiveData?.note);
+        
+        // Mettre à jour l'objectif avec les données récupérées
+        this.objective = { ...this.objective, ...actualObjectiveData };
+        
+        // Extraire les informations de l'employé si elles existent
+        if (actualObjectiveData.employee) {
+          this.employee = actualObjectiveData.employee;
+        }
+        
+        console.log('🔍 Final objective after merge:', this.objective);
+        console.log('🔍 Final note after merge:', this.objective?.note);
+        console.log('🔍 Final note details:', JSON.stringify(this.objective?.note, null, 2));
+        console.log('🔍 Employee after merge:', this.employee);
+      },
+      error: (error: any) => {
+        console.error('❌ Error loading objective data:', error);
+        // En cas d'erreur, garder les données existantes
+      }
+    });
+  }
+
   get modalTitle(): string {
     if (this.actionTitle) return this.actionTitle;
     
     const code = this.objective?.objectiveCode || this.objective?.reference || '';
-    const codeDisplay = code ? ` ${code}` : '';
+    const codeDisplay = code ? ` - ${code}` : '';
+    const moduleName = this.getModuleName();
+    
+    // Titres dynamiques selon le module et le mode
+    const getActionTitle = (action: string): string => {
+      return `${action} l'objectif${codeDisplay}`;
+    };
     
     // Pour la vue SIR, simplifier le titre
     if (this.isSirView) {
       switch (this.mode) {
         case 'view':
-          return `Détails objectif${codeDisplay}`;
+          return `Détails de l'objectif${codeDisplay}`;
         case 'create':
           return 'Nouvel objectif SIR';
         case 'edit':
-          return `Modifier l'objectif${codeDisplay}`;
+          return getActionTitle('Modifier');
         case 'fix':
-          return `Fixer l'objectif${codeDisplay}`;
+          return getActionTitle('Corriger');
         case 'comment':
-          return `Commenter l'objectif${codeDisplay}`;
+          return getActionTitle('Commenter');
         case 'accept':
-          return `Accepter l'objectif${codeDisplay}`;
+          return getActionTitle('Accepter');
         case 'approve':
-          return `Approuver l'objectif${codeDisplay}`;
+          return getActionTitle('Approuver');
         case 'validateReview':
-          return `Valider la revue${codeDisplay}`;
+          return getActionTitle('Valider la revue');
         case 'validate':
-          return `Valider l'objectif${codeDisplay}`;
+          return getActionTitle('Valider');
         case 'define-achievements':
           return `Définition des réalisations ${this.getQuarterLabel()}${codeDisplay}`;
+        case 'evaluate':
+          return getActionTitle('Évaluer');
+        case 'simulate':
+          return getActionTitle('Simuler l\'évaluation');
         default:
           return `Détails de l'objectif${codeDisplay}`;
       }
     }
     
-    // Pour les autres vues, garder le comportement existant
-    const sirPrefix = this.isSirView ? '[SIR 2025] ' : '';
-    
-    if (this.mode === 'comment' && this.objective) {
-      let action = 'Ajouter un commentaire';
-      if (this.objective.status === 'reviewed' || this.objective.status === 'REVU') {
-        action = 'Accepter';
-      } else if (this.objective.status === 'validated' || this.objective.status === 'VALIDE') {
-        action = 'Approuver';
-      } else if (this.objective.status === 'fixed' || this.objective.status === 'FIXE') {
-        action = 'Valider';
-      }
-      return `${sirPrefix}${action} l'objectif${codeDisplay}`;
-    }
-    
+    // Pour les autres vues, titres selon le module
     switch (this.mode) {
       case 'fix':
-        return `${sirPrefix}Fixer l'objectif${codeDisplay}`;
+        return getActionTitle('Corriger');
       case 'edit':
-        return `${sirPrefix}Modification de l'objectif${codeDisplay}`;
+        return getActionTitle('Modifier');
       case 'create':
-        return `${sirPrefix}Création d'un objectif`;
+        return 'Création d\'un objectif';
       case 'view':
-        return `${sirPrefix}Détails de l'objectif${codeDisplay}`;
+        return `Détails de l'objectif${codeDisplay}`;
       case 'comment':
-        return `${sirPrefix}Ajouter un commentaire${codeDisplay}`;
+        return getActionTitle('Commenter');
       case 'accept':
-        return `${sirPrefix}Accepter l'objectif${codeDisplay}`;
+        return getActionTitle('Accepter');
       case 'approve':
-        return `${sirPrefix}Approuver l'objectif${codeDisplay}`;
+        return getActionTitle('Approuver');
       case 'validateReview':
-        return `${sirPrefix}Valider la revue de l'objectif${codeDisplay}`;
+        return getActionTitle('Valider la revue');
       case 'validate':
-        return `${sirPrefix}Valider l'objectif${codeDisplay}`;
+        return getActionTitle('Valider');
       case 'define-achievements':
-        return `${sirPrefix}Définition des réalisations ${this.getQuarterLabel()}${codeDisplay}`;
+        return `Définition des réalisations ${this.getQuarterLabel()}${codeDisplay}`;
+      case 'evaluate':
+        return getActionTitle('Évaluer');
+      case 'simulate':
+        return getActionTitle('Simuler l\'évaluation');
       default:
-        return '';
+        return `Détails de l'objectif${codeDisplay}`;
     }
   }
 
@@ -585,7 +707,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       const reviewPayload = new FormData();
       reviewPayload.append('description', smart.description || '');
       reviewPayload.append('target', smart.cible || '');
-      reviewPayload.append('deadline', smart.delai || '');
+      reviewPayload.append('deadline', this.objectiveDetailComponent.deadlineForAPI);
       reviewPayload.append('indicator', smart.indicateurs || '');
       reviewPayload.append('employeeId', this.employee?.employeeId || '');
       reviewPayload.append('strategicAxisUniqId', this.category?.uniqId || '');
@@ -746,7 +868,9 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   onApproveObjective(): void {
     const comment = this.objectiveDetailComponent?.comment;
-    if (!comment || comment.trim() === '') {
+    
+    // Pour le contexte évaluation, le commentaire n'est pas obligatoire
+    if (this.context !== 'evaluation' && (!comment || comment.trim() === '')) {
       return;
     }
 
@@ -773,21 +897,38 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         reverseButtons: true,
         showLoaderOnConfirm: true,
         preConfirm: () => {
-          const payload = {
-            apiNumber: this.objective?.objectiveCode,
-            employeeId: this.employee?.employeeId || this.employee?.matricule,
-            year: this.objective?.year,
-            approvedComment: comment
-          };
-          
-          return this.apiVariationsUseCases.approveObjective(this.objective?.objectiveCode, payload).toPromise()
-            .then(() => {
-              return { success: true };
-            })
-            .catch((error) => {
-
-              throw error;
-            });
+          // Pour le contexte évaluation, utiliser l'API spécifique avec approvedComment
+          if (this.context === 'evaluation') {
+            const payload = {
+              approvedComment: comment || '' // Commentaire optionnel pour l'évaluation
+            };
+            
+            return this.apiVariationsUseCases.approveObjectiveEvaluation(this.objective?.objectiveCode, payload).toPromise()
+              .then(() => {
+                return { success: true };
+              })
+              .catch((error) => {
+                console.error('Erreur lors de l\'approbation de l\'objectif (évaluation):', error);
+                throw error;
+              });
+          } else {
+            // Pour le contexte déclinaison, utiliser l'API classique
+            const payload = {
+              apiNumber: this.objective?.objectiveCode,
+              employeeId: this.employee?.employeeId || this.employee?.matricule,
+              year: this.objective?.year,
+              approvedComment: comment
+            };
+            
+            return this.apiVariationsUseCases.approveObjective(this.objective?.objectiveCode, payload).toPromise()
+              .then(() => {
+                return { success: true };
+              })
+              .catch((error) => {
+                console.error('Erreur lors de l\'approbation de l\'objectif (déclinaison):', error);
+                throw error;
+              });
+          }
         },
         allowOutsideClick: () => !Swal.isLoading()
       }).then((result) => {
@@ -833,19 +974,42 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         reverseButtons: true,
         showLoaderOnConfirm: true,
         preConfirm: () => {
-          const payload = {
-            apiNumber: this.objective?.objectiveCode,
-            employeeId: this.employee?.employeeId || this.employee?.matricule,
-            year: this.objective?.year,
-            reviewedComment: comment
-          };
+          // Récupérer toutes les informations du formulaire comme dans onUpdate()
+          const smart = this.objectiveDetailComponent.smartDefinition;
+          const parent = this.objectiveDetailComponent.selectedParentObjective;
+          const okrArray = this.objectiveDetailComponent.okrArray;
+          const levelsOfAchievementArray = this.objectiveDetailComponent.levelsOfAchievementArray;
+          const supportingDocument = this.objectiveDetailComponent.supportingDocument;
+          let type = 'direction';
+          if (this.category?.key) {
+            type = this.category.key;
+          } else if (this.category?.type) {
+            type = this.category.type;
+          }
           
-          return this.apiVariationsUseCases.reviewObjective(this.objective?.objectiveCode, payload).toPromise()
+          const reviewPayload = new FormData();
+          reviewPayload.append('description', smart.description || '');
+          reviewPayload.append('target', smart.cible || '');
+          reviewPayload.append('deadline', this.objectiveDetailComponent.deadlineForAPI);
+          reviewPayload.append('indicator', smart.indicateurs || '');
+          reviewPayload.append('employeeId', this.employee?.employeeId || '');
+          reviewPayload.append('strategicAxisUniqId', this.category?.uniqId || '');
+          reviewPayload.append('parentObjectiveCode', parent?.value || '');
+          reviewPayload.append('type', type);
+          reviewPayload.append('okrArray', JSON.stringify(okrArray));
+          reviewPayload.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
+          reviewPayload.append('isEvaluated', this.objectiveDetailComponent.isEvaluated.toString());
+          reviewPayload.append('reviewedComment', comment);
+          if (supportingDocument) {
+            reviewPayload.append('supportingDocument', supportingDocument);
+          }
+          
+          return this.apiVariationsUseCases.reviewObjective(this.objective?.objectiveCode, reviewPayload).toPromise()
             .then(() => {
               return { success: true };
             })
             .catch((error) => {
-
+              console.error('Erreur lors de la validation de la revue:', error);
               throw error;
             });
         },
@@ -934,7 +1098,9 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   onValidateObjective(): void {
     const comment = this.objectiveDetailComponent?.comment;
-    if (!comment || comment.trim() === '') {
+    
+    // Pour le contexte évaluation, le commentaire n'est pas obligatoire
+    if (this.context !== 'evaluation' && (!comment || comment.trim() === '')) {
       return;
     }
 
@@ -961,21 +1127,38 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         reverseButtons: true,
         showLoaderOnConfirm: true,
         preConfirm: () => {
-          const payload = {
-            apiNumber: this.objective?.objectiveCode,
-            employeeId: this.employee?.employeeId || this.employee?.matricule,
-            year: this.objective?.year,
-            validatedComment: comment
-          };
-          
-          return this.apiVariationsUseCases.validateObjective(this.objective?.objectiveCode, payload).toPromise()
-            .then(() => {
-              return { success: true };
-            })
-            .catch((error) => {
-
-              throw error;
-            });
+          // Pour le contexte évaluation, utiliser l'API spécifique avec validatedComment
+          if (this.context === 'evaluation') {
+            const payload = {
+              validatedComment: comment || '' // Commentaire optionnel pour l'évaluation
+            };
+            
+            return this.apiVariationsUseCases.validateObjectiveEvaluation(this.objective?.objectiveCode, payload).toPromise()
+              .then(() => {
+                return { success: true };
+              })
+              .catch((error) => {
+                console.error('Erreur lors de la validation de l\'objectif (évaluation):', error);
+                throw error;
+              });
+          } else {
+            // Pour le contexte déclinaison, utiliser l'API classique
+            const payload = {
+              apiNumber: this.objective?.objectiveCode,
+              employeeId: this.employee?.employeeId || this.employee?.matricule,
+              year: this.objective?.year,
+              validatedComment: comment
+            };
+            
+            return this.apiVariationsUseCases.validateObjective(this.objective?.objectiveCode, payload).toPromise()
+              .then(() => {
+                return { success: true };
+              })
+              .catch((error) => {
+                console.error('Erreur lors de la validation de l\'objectif (déclinaison):', error);
+                throw error;
+              });
+          }
         },
         allowOutsideClick: () => !Swal.isLoading()
       }).then((result) => {
@@ -1005,12 +1188,62 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   getQuarterLabel(): string {
     const quarterMap: { [key: string]: string } = {
       'q1': 'Q1',
-      'q2': 'Q2', 
+      'q2': 'Q2',
       'q3': 'Q3',
       'q4': 'Q4'
     };
     return quarterMap[this.quarter] || this.quarter.toUpperCase();
   }
+
+  // Méthode pour détecter le module actuel et retourner le préfixe approprié
+  private getModulePrefix(): string {
+    const currentPath = window.location.pathname;
+    
+    // Détecter le module "Suivi des réalisations"
+    if (currentPath.includes('/monitoring-achievements')) {
+      return 'Suivi des réalisations - ';
+    }
+    
+    // Détecter d'autres modules si nécessaire
+    if (currentPath.includes('/api-variations')) {
+      return 'API Variations - ';
+    }
+    
+    if (currentPath.includes('/final-campaign')) {
+      return 'Campagne Finale - ';
+    }
+    
+    if (currentPath.includes('/halfway-campaign')) {
+      return 'Campagne Mi-parcours - ';
+    }
+    
+    // Par défaut, pas de préfixe
+    return '';
+  }
+
+  // Méthode pour obtenir le nom du module en français
+  getModuleName(): string {
+    const currentPath = window.location.pathname;
+    
+    if (currentPath.includes('/monitoring-achievements')) {
+      return 'Suivi des réalisations';
+    }
+    
+    if (currentPath.includes('/api-variations')) {
+      return 'API Déclinaison';
+    }
+    
+    if (currentPath.includes('/final-campaign')) {
+      return 'Campagne Finale';
+    }
+    
+    if (currentPath.includes('/halfway-campaign')) {
+      return 'Campagne Mi-parcours';
+    }
+    
+    return 'Module';
+  }
+
 
   hasAnyAchievement(): boolean {
     if (!this.objectiveDetailComponent || !this.objectiveDetailComponent.objective?.okr) {
