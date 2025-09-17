@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.21](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.20...dev.0.1.21) (2025-09-17)
+
+
+### Features
+
+* Add comprehensive API synthesis global component and improve UI consistency ([92d23c1](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/92d23c17006bdabc19d589dea7eeb6e00fdeb7cb))
+* make dashboard statistics conditional and fix API data mapping ([f04e9e4](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f04e9e4c4a29c220a3deffa0e3f5d9b16e96af18))
+
 ### [0.1.20](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.19...dev.0.1.20) (2025-09-16)
 
 
