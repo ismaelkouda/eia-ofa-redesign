@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.22](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.21...dev.0.1.22) (2025-09-17)
+
+
+### Features
+
+* Fix objective detail display issues and improve evaluation criteria functionality ([99935ad](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/99935ad3d48024d2efcc3a79a5aa2865ec746d1b))
+* Fix objective detail display issues and improve evaluation criteria functionality ([18d2590](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/18d25909c1ef1ad7c4f6f5936f09ab40b571a656))
+
 ### [0.1.21](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.20...dev.0.1.21) (2025-09-17)
 
 
