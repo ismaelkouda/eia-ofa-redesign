@@ -102,6 +102,42 @@ export class ApiSynthesisGlobalComponent implements OnInit {
     };
   }
 
+  getResult(): any {
+    return this.synthesisData?.data?.result || null;
+  }
+
+  hasResult(): boolean {
+    const result = this.getResult();
+    return result && (result.note || result.appreciation || result.average);
+  }
+
+  getAppreciationClass(appreciation: string): string {
+    const appreciationClasses: { [key: string]: string } = {
+      'Point Fort': 'badge-success',
+      'Point Faible': 'badge-danger',
+      'Moyen': 'badge-warning',
+      'Excellent': 'badge-primary',
+      'Insuffisant': 'badge-secondary'
+    };
+    return appreciationClasses[appreciation] || 'badge-secondary';
+  }
+
+  formatNumber(value: string | number): string {
+    if (typeof value === 'string') {
+      const num = parseFloat(value);
+      return isNaN(num) ? value : num.toFixed(2);
+    }
+    return value.toFixed(2);
+  }
+
+  formatPercentage(value: string | number): string {
+    if (typeof value === 'string') {
+      const num = parseFloat(value);
+      return isNaN(num) ? value : `${num.toFixed(1)}%`;
+    }
+    return `${value.toFixed(1)}%`;
+  }
+
   hasData(): boolean {
     return this.synthesisData && this.synthesisData.data;
   }
