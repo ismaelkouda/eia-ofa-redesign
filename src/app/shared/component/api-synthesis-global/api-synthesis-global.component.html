@@ -1,0 +1,165 @@
+<div *ngIf="isLoading" class="synthesis-skeleton-loader">
+  <div class="skeleton skeleton-title" style="height:32px;width:60%;margin-bottom:16px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:90%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:80%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:70%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+</div>
+
+<div *ngIf="!isLoading">
+  <div id="api-synthesis-pdf" class="api-synthesis-wrapper container-fluid">
+    <div class="card shadow-sm rounded-3">
+      <div class="card-body p-4">
+
+        <!-- Header -->
+        <div class="synthesis-header d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3">
+          <div class="logo-bloc">
+            <img src="assets/images/logo/logo.png" alt="Logo" width="220" />
+          </div>
+          <div class="text-center flex-grow-1">
+            <h2 class="mb-1 text-uppercase fs-4">Synthèse Globale API</h2>
+            <p class="text-muted">Accord de Performance Individuel - Année 2025</p>
+          </div>
+        </div>
+
+        <!-- Informations Agent -->
+        <div class="agent-info-compact mb-4" *ngIf="user">
+          <div class="row">
+            <div class="col-md-6">
+              <div><strong>Nom :</strong> <span class="info-value"> {{ user.lastName || '—' }}</span></div>
+              <div><strong>Prénoms :</strong> <span class="info-value"> {{ user.firstName || '—' }}</span></div>
+              <div><strong>Matricule :</strong> <span class="info-value"> {{ user.employeeId || '—' }}</span></div>
+            </div>
+            <div class="col-md-6">
+              <div><strong>Structure :</strong> <span class="info-value"> {{ user.organizationalEntityCode || '—' }}</span></div>
+              <div><strong>Poste :</strong> <span class="info-value"> {{ user.position?.fullName || user.position || '—' }}</span></div>
+              <div><strong>Catégorie :</strong> <span class="info-value"> {{ user.categoryCode || '—' }}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message si pas de données -->
+        <div *ngIf="!hasData()" class="alert alert-info" role="alert">
+          <i class="pi pi-info-circle me-2"></i>
+          <strong>Aucune donnée disponible :</strong> Aucune synthèse globale n'est disponible pour le moment.
+        </div>
+
+        <!-- Contenu de la synthèse -->
+        <div *ngIf="hasData()">
+          
+          <!-- Score Global -->
+          <div class="mb-4">
+            <h4 class="fw-bold mb-2 text-uppercase">Score Global API :
+              <span class="text-primary">{{ getGlobalScore() }} / {{ getMaxScore() }}</span>
+            </h4>
+            <h2 class="fw-bold mb-2 text-uppercase">Niveau de Performance :
+              <span [ngClass]="getPerformanceClass()">{{ getPerformanceLevel() }}</span>
+            </h2>
+            <p class="text-muted small">
+              Évaluation basée sur la réalisation des objectifs définis dans l'Accord de Performance Individuel.
+            </p>
+          </div>
+
+          <!-- Statistiques des Objectifs -->
+          <div class="row mb-4">
+            <div class="col-md-3">
+              <div class="stat-card">
+                <div class="stat-number text-primary">{{ getObjectivesCount() }}</div>
+                <div class="stat-label">Objectifs Totaux</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-card">
+                <div class="stat-number text-success">{{ getCompletedObjectives() }}</div>
+                <div class="stat-label">Objectifs Réalisés</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-card">
+                <div class="stat-number text-info">{{ getCompletionRate() }}%</div>
+                <div class="stat-label">Taux de Réalisation</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-card">
+                <div class="stat-number" [ngClass]="getPerformanceClass()">{{ getGlobalAppreciation() }}</div>
+                <div class="stat-label">Appréciation Globale</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Répartition par Statut -->
+          <div class="table-responsive mb-4">
+            <table class="table table-bordered">
+              <thead class="table-light">
+                <tr>
+                  <th colspan="3">Répartition des Objectifs par Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of getObjectivesByStatus()">
+                  <td class="w-75">{{ item.status }}</td>
+                  <td><strong>{{ item.count }} objectif(s)</strong></td>
+                  <td class="text-center">
+                    <span class="badge" [ngClass]="getStatusClass(item.status.toLowerCase().replace(' ', '_'))">
+                      {{ item.percentage }}%
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Détail des Objectifs -->
+          <div *ngIf="synthesisData?.data?.objectives?.length > 0" class="mb-4">
+            <h5 class="fw-bold mb-3">Détail des Objectifs</h5>
+            <div class="objectives-list">
+              <div *ngFor="let objective of synthesisData.data.objectives; let i = index" 
+                   class="objective-item border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="flex-grow-1">
+                    <h6 class="mb-1">{{ objective.title || objective.name || 'Objectif ' + (i + 1) }}</h6>
+                    <p class="text-muted small mb-1">{{ objective.description || 'Aucune description disponible' }}</p>
+                    <div class="objective-meta">
+                      <span class="badge me-2" [ngClass]="getStatusClass(objective.status)">
+                        {{ getStatusLabel(objective.status) }}
+                      </span>
+                      <span class="text-muted small">
+                        <i class="pi pi-calendar me-1"></i>
+                        Échéance : {{ objective.deadline || 'Non définie' }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="objective-score text-end">
+                    <div class="score-value">{{ objective.score || 0 }}/{{ objective.maxScore || 100 }}</div>
+                    <div class="score-label small text-muted">Score</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Commentaires et Observations -->
+          <div *ngIf="synthesisData?.data?.comments || synthesisData?.data?.observations" class="border rounded p-3 mb-4">
+            <h5 class="fw-bold mb-3">Commentaires et Observations</h5>
+            <div *ngIf="synthesisData.data.comments" class="mb-3">
+              <strong>Commentaires :</strong>
+              <p class="mt-1">{{ synthesisData.data.comments }}</p>
+            </div>
+            <div *ngIf="synthesisData.data.observations" class="mb-3">
+              <strong>Observations :</strong>
+              <p class="mt-1">{{ synthesisData.data.observations }}</p>
+            </div>
+          </div>
+
+          <!-- Recommandations -->
+          <div *ngIf="synthesisData?.data?.recommendations" class="border rounded p-3">
+            <h5 class="fw-bold mb-3">Recommandations</h5>
+            <p>{{ synthesisData.data.recommendations }}</p>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

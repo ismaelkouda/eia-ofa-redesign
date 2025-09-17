@@ -130,39 +130,131 @@
           </div>
         </div>
       -->
-      <div class="parent-objective-container"
-           *ngIf="selectedParentObjective">
-        <span class="parent-objective-badge">
-          <i class="pi pi-sitemap"></i> Objectif parent sélectionné
-        </span>
-        <span class="parent-objective-label">
-          {{ selectedParentObjective?.label || '' }}
-        </span>
-      </div>
+    </div>
 
-      <!-- Affichage de l'objectif parent existant -->
-      <div class="parent-objective-container"
-           *ngIf="objective?.parentObjective">
-        <span class="parent-objective-badge">
-          <i class="pi pi-sitemap"></i> Objectif parent
-        </span>
-        <div class="parent-objective-details">
-          <div class="parent-objective-code">{{ objective.parentObjective.objectiveCode }}</div>
-          <div class="parent-objective-description">{{ objective.parentObjective.description }}</div>
-          <div class="parent-objective-target">
-            <strong>Cible:</strong> {{ objective.parentObjective.target }}
+    <!-- Accordion pour l'objectif parent -->
+    <div class="accordion" [class.active]="accordionState['parentObjective']" id="parentObjective" 
+         *ngIf="selectedParentObjective || objective?.parentObjective">
+      <div class="accordion-header" (click)="toggleAccordion('parentObjective')">
+        <div class="header-left">
+          <span>Objectif parent</span>
+          <span class="accordion-badge" *ngIf="selectedParentObjective">
+            {{ selectedParentObjective?.label || '' }}
+          </span>
+          <span class="accordion-badge" *ngIf="objective?.parentObjective && !selectedParentObjective">
+            {{ objective.parentObjective.objectiveCode }}
+          </span>
+        </div>
+        <span class="accordion-icon">&#9660;</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          <!-- Affichage de l'objectif parent sélectionné -->
+          <div *ngIf="selectedParentObjective" class="parent-objective-display">
+            <div class="parent-objective-form">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="form-label">Code</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.value || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Échéance</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.deadline || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    readonly
+                  >{{ selectedParentObjective?.label || '' }}</textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Cible</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.target || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Indicateur</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.indicator || ''" 
+                    readonly
+                  >
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="parent-objective-indicator">
-            <strong>Indicateur:</strong> {{ objective.parentObjective.indicator }}
-          </div>
-          <div class="parent-objective-deadline">
-            <strong>Échéance:</strong> {{ objective.parentObjective.deadline }}
+
+          <!-- Affichage de l'objectif parent existant -->
+          <div *ngIf="objective?.parentObjective && !selectedParentObjective" class="parent-objective-display">
+            <div class="parent-objective-form">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="form-label">Code</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="objective.parentObjective.objectiveCode" 
+                    readonly
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Échéance</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="objective.parentObjective.deadline" 
+                    readonly
+                  >
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    readonly
+                  >{{ objective.parentObjective.description }}</textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Cible</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="objective.parentObjective.target" 
+                    readonly
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Indicateur</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="objective.parentObjective.indicator" 
+                    readonly
+                  >
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
-
-
 
     <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">
       <div class="accordion-header" (click)="toggleAccordion('accordion1')">

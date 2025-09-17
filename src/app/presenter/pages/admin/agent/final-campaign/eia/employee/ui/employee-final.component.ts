@@ -260,6 +260,10 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         console.log('Calling EIA Final All Collaborators API');
         request$ = this.apiVariations.getEiaAllCollaborators(currentPage, filters);
         break;
+      case 'my-structure':
+        console.log('Calling EIA Final My Structure Collaborators API');
+        request$ = this.apiVariations.getMyStructureCollaborators(currentPage);
+        break;
       default:
         this.isLoadingObjectives = false;
         this.isDataLoading = false;
@@ -400,7 +404,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   private initColumns(): ColumnDefinition[] {
-    if (this.type === 'all-my-collaborators') {
+    if (this.type === 'my-structure') {
       return [
         { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
         { field: 'fullName', header: 'Nom & Prénoms' },
@@ -426,6 +430,16 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
             return `${value.firstName} ${value.lastName}`;
           }
         },
+        { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
+      ];
+    }
+
+    if (this.type === 'all-my-collaborators') {
+      return [
+        { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
+        { field: 'fullName', header: 'Nom & Prénoms' },
+        { field: 'positionString', header: 'Poste', width: '300' },
+        { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
         { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
       ];
     }

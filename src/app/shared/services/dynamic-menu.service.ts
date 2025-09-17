@@ -32,7 +32,7 @@ export class DynamicMenuService {
     { moduleId: 'mes-api', menuTitle: 'Mes API', defaultPath: '/history/api' },
     { moduleId: 'mes-formations', menuTitle: 'Mes Formations', defaultPath: '/databook/my-courses' },
     { moduleId: 'mes-feedback', menuTitle: 'Mes Feedback', defaultPath: '/databook/my-feedback' },
-    { moduleId: 'suivi-des-realisations', menuTitle: 'Suivi des réalisations', defaultPath: '/monitoring-achievements/overview' },
+    { moduleId: 'suivi-des-realisations', menuTitle: 'API Réalisations', defaultPath: '/monitoring-achievements/overview' },
     
     // Modules VCH - Applications par défaut (fallback)
     { moduleId: 'agents', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agent-repository/agents' },

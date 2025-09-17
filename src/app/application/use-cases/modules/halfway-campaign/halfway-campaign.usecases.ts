@@ -26,6 +26,10 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
     return this.halfwayCampaignRepository.getMyN2(page, filters);
   }
 
+  getMyStructureCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.halfwayCampaignRepository.getMyStructureCollaborators(page, filters);
+  }
+
   // Objective evaluation endpoint
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
     return this.halfwayCampaignRepository.evaluateObjective(objectiveCode, payload, context);

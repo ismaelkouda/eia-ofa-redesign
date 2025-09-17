@@ -1507,14 +1507,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         show: true,
       },
       {
-        label: 'Exporter Excel',
+        label: 'Exporter',
         icon: 'pi pi-file-excel',
         styleClass: 'btn btn-success text-white',
         action: 'export-xls',
         show: true,
       },
       {
-        label: 'Exporter PDF',
+        label: 'Exporter',
         icon: 'pi pi-file-pdf',
         styleClass: 'btn btn-danger text-white',
         action: 'export-pdf',

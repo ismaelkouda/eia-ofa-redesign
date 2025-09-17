@@ -4,6 +4,7 @@ export interface FinalCampaignRepository {
   getAllCollaborators(page?: number, filters?: any): Observable<any>;
   getMyN1(page?: number, filters?: any): Observable<any>;
   getMyN2(page?: number, filters?: any): Observable<any>;
+  getMyStructureCollaborators(page?: number, filters?: any): Observable<any>;
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
   findOneForEvaluation(code: string, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
   getEmployeeJournal(apiNumber: string): Observable<any>;

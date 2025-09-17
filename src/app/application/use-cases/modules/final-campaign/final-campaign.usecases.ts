@@ -26,6 +26,10 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
     return this.finalCampaignRepository.getMyN2(page, filters);
   }
 
+  getMyStructureCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.finalCampaignRepository.getMyStructureCollaborators(page, filters);
+  }
+
   // Objective evaluation endpoint
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
     return this.finalCampaignRepository.evaluateObjective(objectiveCode, payload, context);

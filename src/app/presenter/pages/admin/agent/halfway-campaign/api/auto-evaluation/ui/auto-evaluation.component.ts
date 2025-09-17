@@ -44,7 +44,7 @@ export class AutoEvaluationComponent implements OnInit {
     private storageService: StorageService
   ) {
     this.title.setTitle(
-      "Auto-évaluation API Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      "API Réalisations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     );
   }
 

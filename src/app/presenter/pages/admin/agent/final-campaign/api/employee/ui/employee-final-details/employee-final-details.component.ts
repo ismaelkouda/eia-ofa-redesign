@@ -21,6 +21,8 @@ import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporti
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { BadgeComponent } from '@components/badge/badge.component';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
+import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
+import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-employee-final-details-api',
@@ -28,7 +30,8 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
   imports: [
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
-    ModalConfirmComponent, BadgeComponent, UserInfoCardComponent
+    ModalConfirmComponent, BadgeComponent, UserInfoCardComponent,
+    ApiSynthesisGlobalComponent, JsonPipe
   ],
   providers: [
     ApiVariationsUseCases,
@@ -44,6 +47,7 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
 export class EmployeeFinalDetailsApiComponent implements OnInit {
   mainTabs = [
     { key: 'api', label: 'API' },
+    { key: 'synthesis', label: 'Synthèse globale' },
   ];
   selectedMainTab = 'api';
 
@@ -86,6 +90,10 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   currentMode: string = 'view';
   objectives: any[] = [];
   context: 'evaluation' | 'declination' = 'evaluation';
+  
+  // Données pour la synthèse globale
+  globalSynthesis: any = null;
+  isLoadingSynthesis = false;
 
   constructor(
     private router: Router,
@@ -93,6 +101,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     private location: Location,
     private apiVariations: ApiVariationsUseCases,
     private finalCampaignUseCases: FinalCampaignUseCases,
+    private reportingUseCases: ReportingUseCases,
     private storageService: StorageService,
     private actionResolver: ActionResolverService,
     private modalService: NgbModal,
@@ -145,7 +154,11 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
   selectMainTab(key: string): void {
     this.selectedMainTab = key;
-    this.loadObjectives();
+    if (key === 'synthesis') {
+      this.loadGlobalSynthesis();
+    } else {
+      this.loadObjectives();
+    }
   }
 
   selectCategory(category: any): void {
@@ -654,5 +667,32 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     }
     
     this.notificationService.success(message);
+  }
+
+  // Méthodes pour la synthèse globale
+  loadGlobalSynthesis(): void {
+    this.isLoadingSynthesis = true;
+    this.globalSynthesis = null;
+    
+    this.reportingUseCases.getGlobalEvaluationsSynthesis().subscribe({
+      next: (response: any) => {
+        this.globalSynthesis = response;
+        this.isLoadingSynthesis = false;
+        console.log('Synthèse globale chargée:', response);
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de la synthèse globale:', error);
+        this.isLoadingSynthesis = false;
+        this.notificationService.error('Erreur lors du chargement de la synthèse globale');
+      }
+    });
+  }
+
+  getTabTitle(tab: string): string {
+    const titles: { [key: string]: string } = {
+      'api': 'Objectifs API',
+      'synthesis': 'Synthèse globale des évaluations'
+    };
+    return titles[tab] || tab;
   }
 } 

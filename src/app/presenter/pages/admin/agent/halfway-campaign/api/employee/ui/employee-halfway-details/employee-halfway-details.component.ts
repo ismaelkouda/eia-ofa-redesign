@@ -22,6 +22,8 @@ import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporti
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { BadgeComponent } from '@components/badge/badge.component';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
+import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
+import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-employee-halfway-details',
@@ -29,7 +31,8 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
   imports: [
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
-    ModalConfirmComponent, EvaluationAcceptModalComponent, BadgeComponent, UserInfoCardComponent
+    ModalConfirmComponent, EvaluationAcceptModalComponent, BadgeComponent, UserInfoCardComponent,
+    ApiSynthesisGlobalComponent, JsonPipe
   ],
   providers: [
     ApiVariationsUseCases,
@@ -45,6 +48,7 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
 export class EmployeeHalfwayDetailsComponent implements OnInit {
   mainTabs = [
     { key: 'api', label: 'API' },
+    { key: 'synthesis', label: 'Synthèse globale' },
   ];
   selectedMainTab = 'api';
 
@@ -88,6 +92,10 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   objectives: any[] = [];
   context: 'evaluation' | 'declination' = 'evaluation';
   
+  // Données pour la synthèse globale
+  globalSynthesis: any = null;
+  isLoadingSynthesis = false;
+  
   // Accept button properties
   showAcceptButton = false;
   isAccepting = false;
@@ -104,6 +112,7 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     private location: Location,
     private apiVariations: ApiVariationsUseCases,
     private halfwayCampaignUseCases: HalfwayCampaignUseCases,
+    private reportingUseCases: ReportingUseCases,
     private storageService: StorageService,
     private actionResolver: ActionResolverService,
     private modalService: NgbModal,
@@ -160,7 +169,11 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
 
   selectMainTab(key: string): void {
     this.selectedMainTab = key;
-    this.loadObjectives();
+    if (key === 'synthesis') {
+      this.loadGlobalSynthesis();
+    } else {
+      this.loadObjectives();
+    }
   }
 
   selectCategory(category: any): void {
@@ -799,5 +812,32 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     }
     
     this.notificationService.success(message);
+  }
+
+  // Méthodes pour la synthèse globale
+  loadGlobalSynthesis(): void {
+    this.isLoadingSynthesis = true;
+    this.globalSynthesis = null;
+    
+    this.reportingUseCases.getGlobalEvaluationsSynthesis().subscribe({
+      next: (response: any) => {
+        this.globalSynthesis = response;
+        this.isLoadingSynthesis = false;
+        console.log('Synthèse globale chargée:', response);
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de la synthèse globale:', error);
+        this.isLoadingSynthesis = false;
+        this.notificationService.error('Erreur lors du chargement de la synthèse globale');
+      }
+    });
+  }
+
+  getTabTitle(tab: string): string {
+    const titles: { [key: string]: string } = {
+      'api': 'Objectifs API',
+      'synthesis': 'Synthèse globale des évaluations'
+    };
+    return titles[tab] || tab;
   }
 } 

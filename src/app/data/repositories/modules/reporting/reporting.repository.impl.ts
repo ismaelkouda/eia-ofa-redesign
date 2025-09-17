@@ -32,4 +32,8 @@ export class ReportingRepositoryImpl extends ReportingRepository {
   override getApiAchievementsDashboard(): Observable<any> {
     return this.http.get(`${this.baseUrl}reporting/v1.0/api-achievements/dashboard`);
   }
+
+  override getGlobalEvaluationsSynthesis(): Observable<any> {
+    return this.http.get(`${this.baseUrl}reporting/v1.0/global-evaluations-synthesis`);
+  }
 }

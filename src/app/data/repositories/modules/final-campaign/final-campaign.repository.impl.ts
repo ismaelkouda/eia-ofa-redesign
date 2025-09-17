@@ -60,6 +60,22 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
     return this.http.get(url);
   }
 
+  getMyStructureCollaborators(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}evaluations/v1.0/collaborators/my-structure-collaborators?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get(url);
+  }
+
   evaluateObjective(objectiveCode: string, payload: any, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<any> {
     const formData = new FormData();
     

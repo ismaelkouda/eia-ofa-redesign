@@ -111,6 +111,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode define-achievements, ouvrir seulement l'accordéon des réalisations
     if (this.mode === 'define-achievements') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false,
         accordion3: false, // Les accordéons de réalisations sont gérés par quarterAccordionState
@@ -122,6 +123,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode evaluate, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'evaluate') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
@@ -133,6 +135,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode simulate, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'simulate') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
@@ -144,6 +147,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode accept, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'accept') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
@@ -155,6 +159,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour la vue SIR, ne montrer que l'accordéon 1 (Définition SMART)
     if (this.isSirView) {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: true,
         accordion2: false,
         accordion3: false,
@@ -169,6 +174,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     switch (this.mode) {
       case 'view':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: shouldOpenCriteria,
@@ -177,6 +183,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'create':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: false,
@@ -185,6 +192,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'edit':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: shouldOpenCriteria,
@@ -193,6 +201,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'fix':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: false,
@@ -204,6 +213,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'validateReview':
       case 'validate':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true, // Ouvrir le premier accordéon pour voir les détails de l'objectif
           accordion2: false,
           accordion3: shouldOpenCriteria,
@@ -231,6 +241,9 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         this.selectedParentObjective = {
           label: this.objective.parentObjective.description,
           value: this.objective.parentObjective.id || this.objective.parentObjective.objectiveCode,
+          target: this.objective.parentObjective.target,
+          indicator: this.objective.parentObjective.indicator,
+          deadline: this.objective.parentObjective.deadline
         };
       } else {
         this.selectedParentObjective = null;
@@ -497,7 +510,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         const data = response?.data || [];
         this.parentObjectives = data.map((obj: any) => ({
           label: obj.description,
-          value: obj.objectiveCode
+          value: obj.objectiveCode,
+          target: obj.target,
+          indicator: obj.indicator,
+          deadline: obj.deadline
         }));
       },
       error: () => {

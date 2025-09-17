@@ -1,5 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { JsonPipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
@@ -18,6 +19,7 @@ import { CommonModule } from '@angular/common';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { EvaluationAcceptModalComponent } from '@components/modals/evaluation-accept-modal/evaluation-accept-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
 
 @Component({
   selector: 'app-employee-final-api',
@@ -29,7 +31,9 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
     CommonModule,
     TranslateModule,
     ModalConfirmComponent,
-    EvaluationAcceptModalComponent
+    EvaluationAcceptModalComponent,
+    JsonPipe,
+    ApiSynthesisGlobalComponent
   ],
   providers: [
     ReportingUseCases,
@@ -51,12 +55,17 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
   mainTabs = [
     { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API Finale' },
+    { key: 'synthesis', label: 'Synthèse globale' },
   ];
   selectedMainTab = 'api';
   objectifs: any[] = [];
   user: any = {};
   isLoadingUser = true;
   private subscriptions = new Subscription();
+  
+  // Données pour la synthèse globale
+  globalSynthesis: any = null;
+  isLoadingSynthesis = false;
   
   // Stepper properties
   stepperStatus: string = '';
@@ -75,6 +84,7 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     private title: Title,
     private storageService: StorageService,
     private finalCampaignUseCases: FinalCampaignUseCases,
+    private reportingUseCases: ReportingUseCases,
     private notificationService: NotificationService,
     private modalService: NgbModal
   ) {
@@ -109,6 +119,11 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
 
   selectMainTab(tabKey: string): void {
     this.selectedMainTab = tabKey;
+    
+    // Charger la synthèse globale si l'onglet est sélectionné
+    if (tabKey === 'synthesis') {
+      this.loadGlobalSynthesis();
+    }
   }
 
   getTabTitle(tabKey: string): string {
@@ -267,6 +282,25 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
         console.error('Error accepting API:', error);
         this.notificationService.error('Erreur lors de l\'acceptation de l\'API');
         this.isAcceptingApi = false;
+      }
+    });
+  }
+
+  private loadGlobalSynthesis(): void {
+    if (this.globalSynthesis) {
+      return; // Déjà chargé
+    }
+
+    this.isLoadingSynthesis = true;
+    
+    this.reportingUseCases.getGlobalEvaluationsSynthesis().subscribe({
+      next: (response) => {
+        this.globalSynthesis = response;
+        this.isLoadingSynthesis = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de la synthèse globale:', error);
+        this.isLoadingSynthesis = false;
       }
     });
   }

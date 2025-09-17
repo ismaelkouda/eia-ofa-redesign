@@ -11,7 +11,7 @@ export class ActionResolverService {
 
   getActionsByStatutAndView(
     row: any,
-    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'me',
+    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'my-structure' | 'me',
     type: string,
     context?: any
   ): TableActionButton[] {
@@ -180,7 +180,7 @@ export class ActionResolverService {
 
   private getEIAActions(
     row: any,
-    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'me',
+    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'my-structure' | 'me',
     context?: any,
     baseActions?: TableActionButton[],
     baseClass?: string
@@ -347,8 +347,8 @@ export class ActionResolverService {
             styleClass: `p-button-warning ${baseClassValue}`,
             callback: () => context?.openPlanification?.(row),
           });
-        } else if (currentView === 'all-my-collaborators') {
-          // Vue all-my-collaborators : Bouton de réaffectation pour tous les statuts
+        } else if (currentView === 'my-structure') {
+          // Vue my-structure : Bouton de réaffectation pour tous les statuts
           this.addReassignmentAction(actions, row, context, baseClassValue);
         }
         // N+2 : Aucune action pour initialized
@@ -487,7 +487,7 @@ export class ActionResolverService {
               },
             });
           }
-        } else if (currentView === 'all-my-collaborators') {
+        } else if (currentView === 'my-structure') {
           actions.push({
             label: '',
             icon: 'pi pi-eye',
@@ -496,11 +496,11 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Visualiser All-My-Collaborators Submitted - eiaNumber:', eiaNumber, 'row:', row);
+                console.log('ActionResolver - Visualiser My-Structure Submitted - eiaNumber:', eiaNumber, 'row:', row);
                 
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
-                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
                   
                   // Préparer les données avec isSimulated = false et isSubmitted selon le statut
                   const rowDataWithView = {
@@ -521,7 +521,7 @@ export class ActionResolverService {
                     }
                   });
                 } else {
-                  console.error('ActionResolver - Visualiser All-My-Collaborators Submitted - Aucun eiaNumber trouvé dans la ligne:', row);
+                  console.error('ActionResolver - Visualiser My-Structure Submitted - Aucun eiaNumber trouvé dans la ligne:', row);
                 }
               },
           });
@@ -643,7 +643,7 @@ export class ActionResolverService {
               }
             },
           });
-        } else if (currentView === 'all-my-collaborators') {
+        } else if (currentView === 'my-structure') {
           actions.push({
             label: '',
             icon: 'pi pi-eye',
@@ -652,11 +652,11 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Visualiser All-My-Collaborators Completed - eiaNumber:', eiaNumber, 'row:', row);
+                console.log('ActionResolver - Visualiser My-Structure Completed - eiaNumber:', eiaNumber, 'row:', row);
                 
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
-                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
                   
                   // Préparer les données avec isSimulated = false et isSubmitted selon le statut
                   const rowDataWithView = {
@@ -677,7 +677,7 @@ export class ActionResolverService {
                     }
                   });
                 } else {
-                  console.error('ActionResolver - Visualiser All-My-Collaborators Completed - Aucun eiaNumber trouvé dans la ligne:', row);
+                  console.error('ActionResolver - Visualiser My-Structure Completed - Aucun eiaNumber trouvé dans la ligne:', row);
                 }
               },
           });
@@ -800,7 +800,7 @@ export class ActionResolverService {
               }
             },
           });
-        } else if (currentView === 'all-my-collaborators') {
+        } else if (currentView === 'my-structure') {
           actions.push({
             label: '',
             icon: 'pi pi-eye',
@@ -809,11 +809,11 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Visualiser All-My-Collaborators Accepted - eiaNumber:', eiaNumber, 'row:', row);
+                console.log('ActionResolver - Visualiser My-Structure Accepted - eiaNumber:', eiaNumber, 'row:', row);
                 
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
-                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
                   
                   // Préparer les données avec isSimulated = false et isSubmitted selon le statut
                   const rowDataWithView = {
@@ -834,7 +834,7 @@ export class ActionResolverService {
                     }
                   });
                 } else {
-                  console.error('ActionResolver - Visualiser All-My-Collaborators Accepted - Aucun eiaNumber trouvé dans la ligne:', row);
+                  console.error('ActionResolver - Visualiser My-Structure Accepted - Aucun eiaNumber trouvé dans la ligne:', row);
                 }
               },
           });
@@ -925,7 +925,7 @@ export class ActionResolverService {
               }
             },
           });
-        } else if (currentView === 'all-my-collaborators') {
+        } else if (currentView === 'my-structure') {
           actions.push({
             label: '',
             icon: 'pi pi-eye',
@@ -934,11 +934,11 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser All-My-Collaborators Validated - eiaNumber:', eiaNumber, 'row:', row);
+              console.log('ActionResolver - Visualiser My-Structure Validated - eiaNumber:', eiaNumber, 'row:', row);
               
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
-                const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
                 
                 // Stocker les données de la ligne pour les récupérer dans le composant
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
@@ -947,7 +947,7 @@ export class ActionResolverService {
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
-                console.error('ActionResolver - Visualiser All-My-Collaborators Validated - Aucun eiaNumber trouvé dans la ligne:', row);
+                console.error('ActionResolver - Visualiser My-Structure Validated - Aucun eiaNumber trouvé dans la ligne:', row);
               }
             },
           });
@@ -1038,7 +1038,7 @@ export class ActionResolverService {
               }
             },
           });
-        } else if (currentView === 'all-my-collaborators') {
+        } else if (currentView === 'my-structure') {
           actions.push({
             label: '',
             icon: 'pi pi-eye',
@@ -1047,11 +1047,11 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser All-My-Collaborators Approved - eiaNumber:', eiaNumber, 'row:', row);
+              console.log('ActionResolver - Visualiser My-Structure Approved - eiaNumber:', eiaNumber, 'row:', row);
               
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
-                const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
                 
                 // Stocker les données de la ligne pour les récupérer dans le composant
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
@@ -1060,7 +1060,7 @@ export class ActionResolverService {
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
-                console.error('ActionResolver - Visualiser All-My-Collaborators Approved - Aucun eiaNumber trouvé dans la ligne:', row);
+                console.error('ActionResolver - Visualiser My-Structure Approved - Aucun eiaNumber trouvé dans la ligne:', row);
               }
             },
           });
@@ -1687,13 +1687,14 @@ export class ActionResolverService {
     return actions;
   }
 
-  private getUserRole(): 'n1' | 'n2' | 'me' | 'all-my-collaborators' | 'sir' {
+  private getUserRole(): 'n1' | 'n2' | 'me' | 'all-my-collaborators' | 'my-structure' | 'sir' {
     const path = window.location.pathname;
     if (path.includes('/employee/me')) return 'me';
     if (path.includes('/employee/n1')) return 'n1';
     if (path.includes('/employee/n2')) return 'n2';
     if (path.includes('/api-variations/sir-objectives')) return 'sir';
     if (path.includes('/employee/all-my-collaborators')) return 'all-my-collaborators';
+    if (path.includes('/employee/my-structure')) return 'my-structure';
     return 'n1'; // fallback
   }
 
@@ -1857,7 +1858,7 @@ export class ActionResolverService {
 
   private getCampaignApiActions(
     row: any,
-    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'me',
+    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'my-structure' | 'me',
     context?: any,
     baseActions?: TableActionButton[],
     baseClass?: string
@@ -2185,7 +2186,7 @@ export class ActionResolverService {
 
   private getEmployeeMeApiActions(
     row: any,
-    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'me',
+    currentView: 'n1' | 'n2' | 'all-my-collaborators' | 'my-structure' | 'me',
     context?: any,
     baseActions?: TableActionButton[],
     baseClass?: string
@@ -2244,7 +2245,7 @@ export class ActionResolverService {
   }
 
   private addReassignmentAction(actions: TableActionButton[], row: any, context: any, baseClassValue: string): void {
-    if (this.getUserRole() === 'all-my-collaborators') {
+    if (this.getUserRole() === 'my-structure') {
       actions.push({
         label: '',
         icon: 'pi pi-users',

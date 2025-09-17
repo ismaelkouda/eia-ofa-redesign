@@ -10,7 +10,7 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
       ),
     data: {
       reuseComponent: true,
-      title: "Auto-Evaluation API Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      title: "API Réalisations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     }
   },
   {
@@ -146,6 +146,17 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
     }
   },
   {
+    path: 'eia/employee/my-structure/evaluation/:eiaNumber',
+    loadComponent: () =>
+      import('./eia/view/ui/eia-view.component').then(
+        (m) => m.EiaViewFinalComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Évaluation Fiche EIA Finale - Ma Structure - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
     path: 'eia/employee/:type',
     loadComponent: () =>
       import('./eia/employee/ui/employee-final.component').then(
@@ -154,6 +165,17 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
     data: {
       reuseComponent: true,
       title: "EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'eia/employee/my-structure',
+    loadComponent: () =>
+      import('./eia/employee/ui/employee-final.component').then(
+        (m) => m.EmployeeFinalEiaComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "EIA Finale - Ma Structure - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     }
   },
   {
