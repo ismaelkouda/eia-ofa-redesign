@@ -371,12 +371,19 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
     const isMonitoringAchievements = window.location.pathname.includes('/monitoring-achievements/');
     const isStructureTab = this.tab === 'structure';
+    const isEvaluationMode = this.contextType === 'evaluation';
+    const isApiTab = this.tab === 'api';
+    const isAutoEvaluation = window.location.pathname.includes('/api/auto-evaluation');
     
     console.log('DEBUG - initColumns:', {
       tab: this.tab,
       isSirView,
       isMonitoringAchievements,
       isStructureTab,
+      isEvaluationMode,
+      isApiTab,
+      isAutoEvaluation,
+      contextType: this.contextType,
       currentPath: window.location.pathname
     });
     
@@ -405,26 +412,59 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     // Pour monitoring-achievements, ajouter les colonnes Étape et OKR Défini
     if (isMonitoringAchievements) {
       console.log('DEBUG - Using monitoring-achievements columns');
-      return [
+      const columns = [
         ...baseColumns,
         { field: 'step', header: 'Étape', centerAlign: true, width: '100' },
         { field: 'hasOKRDisplay', header: 'OKR Défini', isBadge: true, centerAlign: true, width: '100' },
         { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '100' },
       ];
+      
+      // Ajouter la colonne Note après le statut si en mode évaluation et onglet API
+      if (isEvaluationMode && (isApiTab || isAutoEvaluation)) {
+        (columns as any).push({ 
+          field: 'note.name', 
+          header: 'Note', 
+          centerAlign: true, 
+          width: '120',
+          hasTooltip: true,
+          maxLength: 20,
+          tooltipPosition: 'top'
+        });
+      }
+      
+      return columns;
     }
     
     // Pour les autres vues, inclure la colonne statut
     console.log('DEBUG - Using default columns');
-    return [
+    const columns = [
       ...baseColumns,
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
     ];
+    
+    // Ajouter la colonne Note après le statut si en mode évaluation et onglet API
+    if (isEvaluationMode && (isApiTab || isAutoEvaluation)) {
+      (columns as any).push({ 
+        field: 'note.name', 
+        header: 'Note', 
+        centerAlign: true, 
+        width: '120',
+        hasTooltip: true,
+        maxLength: 20,
+        tooltipPosition: 'top'
+      });
+    }
+    
+    return columns;
   }
 
   private initGlobalFilterFields(): void {
     const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
     const isMonitoringAchievements = window.location.pathname.includes('/monitoring-achievements/');
     const isStructureTab = this.tab === 'structure';
+    const isEvaluationMode = this.contextType === 'evaluation';
+    const isApiTab = this.tab === 'api';
+    const isAutoEvaluation = window.location.pathname.includes('/api/auto-evaluation');
     
     if (isSirView) {
       // Pour la vue SIR, ne pas inclure le champ 'status' dans les filtres
@@ -437,7 +477,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
     } else {
       // Pour les autres vues, inclure tous les champs
-      this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
+      let fields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
+      
+      // Ajouter le champ note.name uniquement dans l'onglet MON API ou en auto-évaluation
+      if (isEvaluationMode && (isApiTab || isAutoEvaluation)) {
+        fields.push('note.name');
+      }
+      
+      this.globalFilterFields = fields;
     }
   }
 
@@ -559,6 +606,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.data.total = pagination.total ?? this.objectives.length;
       this.convertObjectivesForPdf();
       this.updateActionButtons();
+      this.initContext(); // Réinitialiser le contexte après le chargement des données
       this.isLoadingObjectives = false;
       this.isDataLoading = false;
       
@@ -1028,7 +1076,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.context = context;
         
         modalRef.result.then((result: any) => {
-          if (result) {
+          if (result && result.success) {
             this.loadObjectivesByTab();
           }
         }).catch(() => {});
@@ -1050,7 +1098,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.employee = response['data'].employee;
         
         modalRef.result.then((result: any) => {
-          if (result) {
+          if (result && result.success) {
             this.loadObjectivesByTab();
           }
         }).catch(() => {});
@@ -1072,7 +1120,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.employee = response['data'].employee;
         
         modalRef.result.then((result: any) => {
-          if (result) {
+          if (result && result.success) {
             this.loadObjectivesByTab();
           }
         }).catch(() => {});
@@ -1097,7 +1145,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
         modalRef.componentInstance.actionTitle = 'Valider la revue de l\'objectif';
         
         modalRef.result.then((result: any) => {
-          if (result) {
+          if (result && result.success) {
             this.loadObjectivesByTab();
           }
         }).catch(() => {});

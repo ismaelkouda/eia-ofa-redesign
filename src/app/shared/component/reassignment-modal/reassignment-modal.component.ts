@@ -9,6 +9,7 @@ import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variat
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { NotificationService } from '@core/services/notification.service';
+import { ToastManagerService } from '@core/services/toast-manager.service';
 
 @Component({
   selector: 'app-reassignment-modal',
@@ -181,7 +182,8 @@ export class ReassignmentModalComponent implements OnInit {
 
   constructor(
     private apiVariations: ApiVariationsUseCases,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private toastManager: ToastManagerService
   ) {}
 
   ngOnInit() {
@@ -249,7 +251,11 @@ export class ReassignmentModalComponent implements OnInit {
 
   onSubmit() {
     if (!this.isFormValid()) {
-      this.notificationService.warning('Veuillez sélectionner un N+1 et un N+2');
+      this.toastManager.showToast({
+        message: 'Veuillez sélectionner un N+1 et un N+2',
+        type: 'warning',
+        context: 'reassignment-validation'
+      });
       return;
     }
 
@@ -266,7 +272,11 @@ export class ReassignmentModalComponent implements OnInit {
     this.apiVariations.hierarchicalAttachment(payload).subscribe({
       next: (response) => {
         console.log('Reassignment successful:', response);
-        this.notificationService.success('Réaffectation effectuée avec succès');
+        this.toastManager.showToast({
+          message: 'Réaffectation effectuée avec succès',
+          type: 'success',
+          context: 'reassignment-success'
+        });
         this.submit.emit(payload);
         this.resetForm();
         this.onClose();
@@ -274,7 +284,11 @@ export class ReassignmentModalComponent implements OnInit {
       },
       error: (error) => {
         console.error('Reassignment error:', error);
-        this.notificationService.error('Erreur lors de la réaffectation');
+        this.toastManager.showToast({
+          message: 'Erreur lors de la réaffectation',
+          type: 'error',
+          context: 'reassignment-error'
+        });
         this.isSubmitting = false;
       }
     });

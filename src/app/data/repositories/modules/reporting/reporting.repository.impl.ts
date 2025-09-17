@@ -36,4 +36,9 @@ export class ReportingRepositoryImpl extends ReportingRepository {
   override getGlobalEvaluationsSynthesis(): Observable<any> {
     return this.http.get(`${this.baseUrl}reporting/v1.0/global-evaluations-synthesis`);
   }
+
+  override getApiGlobalSynthesis(apiNumber: string, typeEvaluation: string): Observable<any> {
+    const url = `${this.baseUrl}${API_ENDPOINTS.API_GLOBAL_SYNTHESIS.replace('{apiNumber}', apiNumber).replace('{typeEvaluation}', typeEvaluation)}`;
+    return this.http.get(url);
+  }
 }

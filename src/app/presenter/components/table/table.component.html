@@ -114,8 +114,12 @@
               col.isDoubleButton ||
               (stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui')
             "
+            [pTooltip]="col.hasTooltip ? getTooltipValue(row, col) : undefined"
+            [tooltipPosition]="col.tooltipPosition || 'top'"
+            [tooltipDisabled]="!col.hasTooltip || !getTooltipValue(row, col)"
+            [class.truncated-text]="col.hasTooltip"
           >
-            {{ getFormattedValue(row, col) }}
+            {{ col.hasTooltip ? getTruncatedValue(row, col) : getFormattedValue(row, col) }}
           </span>
         </ng-template>
       </td>

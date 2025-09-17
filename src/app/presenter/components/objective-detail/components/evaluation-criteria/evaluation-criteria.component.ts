@@ -17,6 +17,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
   @Input() objectiveStatus: string = ''; // Nouveau: statut de l'objectif pour déterminer si la description est modifiable
   @Input() note: any = null; // Nouveau: note sélectionnée pour pré-sélectionner le critère
+  @Input() completedComment: string = ''; // Nouveau: commentaire d'évaluation pour pré-remplir la zone de commentaire
   @Output() levelsChange = new EventEmitter<any[]>();
   
   criteriaRefValues: any[] = [];
@@ -50,6 +51,9 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
         setTimeout(() => {
           this.selectExistingNote();
         }, 100);
+        
+        // Initialiser le commentaire global
+        this.initializeGlobalComment();
       },
       error: () => {
         this.criteriaRefValues = [];
@@ -97,6 +101,18 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
+    }
+    
+    // Initialiser le commentaire global avec completedComment
+    if (changes['completedComment'] && this.completedComment) {
+      console.log('💬 Completed comment changed:', this.completedComment);
+      this.globalComment = this.completedComment;
+    }
+    
+    // Aussi initialiser si le commentaire existe mais n'a pas "changé"
+    if (this.completedComment && !this.globalComment) {
+      console.log('💬 Initializing global comment with completedComment:', this.completedComment);
+      this.globalComment = this.completedComment;
     }
   }
 
@@ -332,35 +348,73 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     };
   }
 
+  // Méthode pour initialiser le commentaire global
+  private initializeGlobalComment(): void {
+    console.log('💬 initializeGlobalComment called:', {
+      completedComment: this.completedComment,
+      globalComment: this.globalComment,
+      context: this.context
+    });
+    
+    if (this.completedComment && this.completedComment.trim() !== '') {
+      this.globalComment = this.completedComment;
+      console.log('✅ Global comment initialized with completedComment:', this.completedComment);
+    }
+  }
+
   // Méthode pour pré-sélectionner la note existante
   private selectExistingNote(): void {
     console.log('🔍 selectExistingNote called:', {
       note: this.note,
+      noteType: typeof this.note,
+      noteKeys: this.note ? Object.keys(this.note) : 'no note',
       criteriaRefValues: this.criteriaRefValues,
       criteriaRefValuesLength: this.criteriaRefValues?.length,
       context: this.context
     });
     
-    if (!this.note || !this.note.id) {
-      console.log('❌ No note or note.id found');
+    if (!this.note) {
+      console.log('❌ No note found');
       return;
     }
     
-    console.log('🎯 Selecting existing note:', this.note);
+    // Vérifier différentes structures possibles de l'objet note
+    let noteId = null;
+    if (this.note.headingEvaluation && this.note.headingEvaluation.id) {
+      // Structure: { id: "criteriaId", headingEvaluation: { id: "evaluationId" } }
+      noteId = this.note.headingEvaluation.id;
+    } else if (this.note.headingEvaluationId) {
+      noteId = this.note.headingEvaluationId;
+    } else if (this.note.id) {
+      noteId = this.note.id;
+    } else if (this.note.criteriaId) {
+      noteId = this.note.criteriaId;
+    } else if (typeof this.note === 'string' || typeof this.note === 'number') {
+      noteId = this.note;
+    }
+    
+    console.log('🔍 Note ID extracted:', noteId);
+    
+    if (!noteId) {
+      console.log('❌ No valid note ID found in note object:', this.note);
+      return;
+    }
+    
+    console.log('🎯 Selecting existing note with ID:', noteId);
     
     // Trouver le critère correspondant à la note sélectionnée
-    const matchingCriteria = this.criteriaRefValues.find(crit => crit.id === this.note.id);
+    const matchingCriteria = this.criteriaRefValues.find(crit => crit.id === noteId);
     console.log('🔍 Matching criteria search:', {
-      noteId: this.note.id,
+      noteId: noteId,
       criteriaIds: this.criteriaRefValues.map(c => c.id),
       matchingCriteria: matchingCriteria
     });
     
     if (matchingCriteria) {
-      this.selectedEvaluation = this.note.id;
-      console.log('✅ Note pre-selected:', this.note.id, 'for criteria:', matchingCriteria.name);
+      this.selectedEvaluation = noteId;
+      console.log('✅ Note pre-selected:', noteId, 'for criteria:', matchingCriteria.name);
     } else {
-      console.warn('⚠️ No matching criteria found for note ID:', this.note.id);
+      console.warn('⚠️ No matching criteria found for note ID:', noteId);
     }
   }
 }

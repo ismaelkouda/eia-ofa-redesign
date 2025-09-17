@@ -1,35 +1,51 @@
-feat: Add comprehensive API synthesis global component and improve UI consistency
+feat: Fix objective detail display issues and improve evaluation criteria functionality
 
-- Created ApiSynthesisGlobalComponent for professional API synthesis display
-- Added comprehensive API synthesis view with statistics, objectives breakdown, and performance metrics
-- Implemented responsive design and modern UI similar to EIA synthesis
-- Added performance level calculation and status-based objective categorization
-- Integrated synthesis component into final-campaign API pages
-- Added "Synthèse globale" tab to /final-campaign/api/auto-evaluation, /final-campaign/api/employee/me, /final-campaign/api/employee/:type/details/:id, and /halfway-campaign/api/employee/:type/details/:id
-- Implemented getGlobalEvaluationsSynthesis() method in ReportingUseCases
-- Added API endpoint reporting/v1.0/global-evaluations-synthesis
-- Added conditional rendering for synthesis content in all API components
-- Enhanced employee details page with synthesis tab navigation
-- Added loading states and error handling for synthesis data
-- Fixed spacing consistency in synthesis component labels
-- Applied consistent tab navigation styling matching existing application design patterns
-- Extended synthesis functionality to halfway campaign employee details pages
-- Moved parent objective display to dedicated accordion in objective-detail-modal component
-- Enhanced parent objective accordion to display all fields (code, description, target, indicator, deadline)
-- Simplified export button labels to "Exporter" with icons indicating format (Excel/PDF)
-- Redesigned parent objective display using form inputs in column layout instead of line-by-line display
-- Optimized spacing and padding in parent objective form for more compact interface
-- Disabled textarea resize functionality for parent objective description field
-- Added proper TypeScript interfaces and error handling
-- Implemented responsive design for mobile and desktop views
-- Added skeleton loading states and modern UI animations
-- Created reusable component with flexible props for different contexts
+- Fixed parent objective display in modification mode for declination
+  * Consolidated separate *ngIf conditions into single block for consistent display
+  * Added fallback mechanism to show selectedParentObjective or existing parentObjective
+  * Ensured parent objective always displays correctly in edit mode
+
+- Enhanced document management in objective definition component
+  * Added display of existing documents in edit mode for declination
+  * Implemented visual distinction between current and new documents
+  * Added remove buttons for both existing and new documents
+  * Disabled file input when new document is selected
+  * Added helpful UI messages and styling for better UX
+
+- Fixed note indexing in evaluation criteria table
+  * Corrected selectExistingNote() method to use note.headingEvaluation.id
+  * Added support for different note object structures
+  * Enhanced debugging logs for better troubleshooting
+  * Fixed note selection to properly match criteria evaluation IDs
+
+- Added completedComment indexing in evaluation criteria
+  * Added completedComment input property to evaluation-criteria component
+  * Implemented initializeGlobalComment() method for proper comment loading
+  * Added comment initialization in both ngOnInit and ngOnChanges
+  * Enhanced ngOnChanges to handle completedComment changes
+  * Updated parent component to pass completedComment to child
+
+- Improved accordion state management for parent objectives
+  * Modified setInitialAccordionState() to open parent objective accordion when it exists
+  * Added call to setInitialAccordionState() in ngOnChanges for dynamic updates
+  * Ensured parent objective accordion opens automatically in view mode when present
+
+- Enhanced table refresh functionality after approval actions
+  * Fixed table refresh logic to only trigger on successful modal results
+  * Added initContext() call in loadObjectivesByTab() to refresh action button callbacks
+  * Fixed "Visualiser" button functionality after approval and table refresh
+
+- Added tooltip support for note column in objectives table
+  * Extended ColumnDefinition interface with hasTooltip, maxLength, and tooltipPosition properties
+  * Implemented getTruncatedValue() and getTooltipValue() methods in table component
+  * Added PrimeNG tooltip integration with proper styling
+  * Applied tooltip functionality to note column with 20-character truncation
 
 Technical improvements:
-- Enhanced UI consistency with proper spacing after colons
-- Added comprehensive error handling and loading states
-- Implemented responsive design patterns
-- Added TypeScript type safety and proper interfaces
-- Created modular and reusable component architecture
-- Added performance optimization with efficient data processing
-- Implemented modern CSS with animations and transitions
+- Enhanced error handling and debugging capabilities
+- Improved component lifecycle management
+- Added comprehensive logging for troubleshooting
+- Implemented proper TypeScript type safety
+- Enhanced UI/UX with better visual feedback
+- Added responsive design considerations
+- Improved data binding and state management

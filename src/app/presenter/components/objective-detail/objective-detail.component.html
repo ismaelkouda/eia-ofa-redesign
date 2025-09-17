@@ -149,8 +149,8 @@
       </div>
       <div class="accordion-content">
         <div class="accordion-body">
-          <!-- Affichage de l'objectif parent sélectionné -->
-          <div *ngIf="selectedParentObjective" class="parent-objective-display">
+          <!-- Affichage de l'objectif parent sélectionné ou existant -->
+          <div *ngIf="selectedParentObjective || objective?.parentObjective" class="parent-objective-display">
             <div class="parent-objective-form">
               <div class="row g-2">
                 <div class="col-md-6">
@@ -158,7 +158,7 @@
                   <input 
                     type="text" 
                     class="form-control" 
-                    [value]="selectedParentObjective?.value || ''" 
+                    [value]="selectedParentObjective?.value || objective?.parentObjective?.objectiveCode || ''" 
                     readonly
                   >
                 </div>
@@ -167,7 +167,7 @@
                   <input 
                     type="text" 
                     class="form-control" 
-                    [value]="selectedParentObjective?.deadline || ''" 
+                    [value]="selectedParentObjective?.deadline || objective?.parentObjective?.deadline || ''" 
                     readonly
                   >
                 </div>
@@ -177,14 +177,14 @@
                     class="form-control" 
                     rows="2" 
                     readonly
-                  >{{ selectedParentObjective?.label || '' }}</textarea>
+                  >{{ selectedParentObjective?.label || objective?.parentObjective?.description || '' }}</textarea>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">Cible</label>
                   <input 
                     type="text" 
                     class="form-control" 
-                    [value]="selectedParentObjective?.target || ''" 
+                    [value]="selectedParentObjective?.target || objective?.parentObjective?.target || ''" 
                     readonly
                   >
                 </div>
@@ -193,59 +193,7 @@
                   <input 
                     type="text" 
                     class="form-control" 
-                    [value]="selectedParentObjective?.indicator || ''" 
-                    readonly
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Affichage de l'objectif parent existant -->
-          <div *ngIf="objective?.parentObjective && !selectedParentObjective" class="parent-objective-display">
-            <div class="parent-objective-form">
-              <div class="row g-2">
-                <div class="col-md-6">
-                  <label class="form-label">Code</label>
-                  <input 
-                    type="text" 
-                    class="form-control" 
-                    [value]="objective.parentObjective.objectiveCode" 
-                    readonly
-                  >
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Échéance</label>
-                  <input 
-                    type="text" 
-                    class="form-control" 
-                    [value]="objective.parentObjective.deadline" 
-                    readonly
-                  >
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Description</label>
-                  <textarea 
-                    class="form-control" 
-                    rows="2" 
-                    readonly
-                  >{{ objective.parentObjective.description }}</textarea>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Cible</label>
-                  <input 
-                    type="text" 
-                    class="form-control" 
-                    [value]="objective.parentObjective.target" 
-                    readonly
-                  >
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Indicateur</label>
-                  <input 
-                    type="text" 
-                    class="form-control" 
-                    [value]="objective.parentObjective.indicator" 
+                    [value]="selectedParentObjective?.indicator || objective?.parentObjective?.indicator || ''" 
                     readonly
                   >
                 </div>
@@ -372,6 +320,7 @@
             [context]="context"
             [objectiveStatus]="objective?.status || ''"
             [note]="objective?.note"
+            [completedComment]="objective?.completedComment || ''"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>

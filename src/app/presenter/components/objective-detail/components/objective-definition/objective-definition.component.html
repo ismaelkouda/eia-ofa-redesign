@@ -79,7 +79,52 @@
           >Aucun document chargé</span
         >
       </div>
-      <input *ngIf="!isViewMode" type="file" class="form-control" (change)="onFileChange($event)" />
+      <div *ngIf="!isViewMode" class="document-edit-display">
+        <!-- Affichage du document existant -->
+        <div *ngIf="objective?.supportingDocument && !supportingDocument" class="existing-document mb-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="text-muted small">
+              <i class="pi pi-file me-1"></i>
+              Document actuel: {{ objective.supportingDocument.name || 'Document téléchargé' }}
+            </span>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              (click)="removeExistingDocument()"
+              title="Supprimer le document actuel"
+            >
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+        <!-- Affichage du nouveau document sélectionné -->
+        <div *ngIf="supportingDocument" class="new-document mb-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="text-success small">
+              <i class="pi pi-upload me-1"></i>
+              Nouveau document: {{ supportingDocument.name }}
+            </span>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              (click)="removeNewDocument()"
+              title="Supprimer le nouveau document"
+            >
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+        <!-- Input de fichier -->
+        <input 
+          type="file" 
+          class="form-control" 
+          (change)="onFileChange($event)"
+          [disabled]="!!supportingDocument"
+        />
+        <small class="text-muted" *ngIf="supportingDocument">
+          Désélectionnez le nouveau document pour en choisir un autre
+        </small>
+      </div>
     </div>
   </div>
 

@@ -105,13 +105,18 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
 
     this.isLoadingSynthesis = true;
     
-    this.reportingUseCases.getGlobalEvaluationsSynthesis().subscribe({
+    // Utiliser la nouvelle API spécifique aux évaluations API
+    const apiNumber = 'API-EVAL2109-2025'; // Valeur par défaut pour l'auto-évaluation
+    const typeEvaluation = 'submitted'; // auto-evaluation = submitted
+    
+    this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response) => {
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
+        console.log('Synthèse globale API chargée:', response);
       },
       error: (error) => {
-        console.error('Erreur lors du chargement de la synthèse globale:', error);
+        console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
       }
     });

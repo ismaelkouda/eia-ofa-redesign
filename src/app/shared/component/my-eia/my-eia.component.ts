@@ -11,6 +11,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { StorageService } from 'src/app/core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
 import { NotificationService } from 'src/app/core/services/notification.service';
+import { ToastManagerService } from 'src/app/core/services/toast-manager.service';
 import { HttpClient } from '@angular/common/http';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -193,6 +194,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     private storageService: StorageService,
     private pdfFicheService: PdfFicheService,
     private notificationService: NotificationService,
+    private toastManager: ToastManagerService,
     private http: HttpClient,
     private modalService: NgbModal,
     private apiVariations: ApiVariationsUseCases,
@@ -1257,11 +1259,19 @@ export class MyEiaComponent implements OnInit, OnChanges {
           this.isLoadingCompetencesData = false;
           this.isLoadingCareerData = false;
           
-          this.notificationService.success(`Fiche ${newTypeSheet} chargée avec succès`);
+          this.toastManager.showToast({
+            message: `Fiche ${newTypeSheet} chargée avec succès`,
+            type: 'success',
+            context: 'typeSheet-switch'
+          });
         },
         error: (error: any) => {
           console.error('Erreur lors du chargement du typeSheet:', newTypeSheet, error);
-          this.notificationService.error(`Erreur lors du chargement de la fiche ${newTypeSheet}`);
+          this.toastManager.showToast({
+            message: `Erreur lors du chargement de la fiche ${newTypeSheet}`,
+            type: 'error',
+            context: 'typeSheet-switch'
+          });
           
           // Désactiver tous les indicateurs de chargement en cas d'erreur
           this.isLoadingCompetencesData = false;
@@ -1270,7 +1280,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
       });
     } else {
       console.error('Aucun eiaNumber trouvé pour charger le typeSheet');
-      this.notificationService.error('Impossible de charger la fiche: eiaNumber manquant');
+      this.toastManager.showToast({
+        message: 'Impossible de charger la fiche: eiaNumber manquant',
+        type: 'error',
+        context: 'typeSheet-switch'
+      });
     }
   }
 

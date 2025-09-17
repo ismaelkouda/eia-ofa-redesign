@@ -293,13 +293,18 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
 
     this.isLoadingSynthesis = true;
     
-    this.reportingUseCases.getGlobalEvaluationsSynthesis().subscribe({
+    // Utiliser la nouvelle API spécifique aux évaluations API
+    const apiNumber = this.user?.apiEvalNumber || `API-EVAL${this.user?.employeeId}-${new Date().getFullYear()}`;
+    const typeEvaluation = 'normal'; // evaluation = normal
+    
+    this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response) => {
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
+        console.log('Synthèse globale API chargée:', response);
       },
       error: (error) => {
-        console.error('Erreur lors du chargement de la synthèse globale:', error);
+        console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
       }
     });

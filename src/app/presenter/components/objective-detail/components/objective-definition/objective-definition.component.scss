@@ -98,3 +98,34 @@
   border-color: #ced4da !important;
   box-shadow: none !important;
 }
+
+// Styles pour l'affichage des documents en mode édition
+.document-edit-display {
+  .existing-document {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 8px 12px;
+    
+    .text-muted {
+      color: #6c757d !important;
+    }
+  }
+  
+  .new-document {
+    background-color: #d1edff;
+    border: 1px solid #0d6efd;
+    border-radius: 6px;
+    padding: 8px 12px;
+    
+    .text-success {
+      color: #0d6efd !important;
+    }
+  }
+  
+  .form-control:disabled {
+    background-color: #e9ecef;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

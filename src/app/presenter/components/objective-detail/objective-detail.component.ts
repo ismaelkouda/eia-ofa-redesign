@@ -85,6 +85,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       console.log('🔍 Objective Detail - Objective changed:', this.objective);
       console.log('🔍 Objective Detail - Note in objective:', this.objective?.note);
       this.initializeFromObjective();
+      this.setInitialAccordionState(); // Mettre à jour l'état des accordéons après changement d'objectif
       // Si on est en mode define-achievements, initialiser les données
       if (this.mode === 'define-achievements') {
         this.initializeOkrAchievements();
@@ -174,7 +175,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     switch (this.mode) {
       case 'view':
         this.accordionState = {
-          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
+          parentObjective: !!(this.selectedParentObjective || this.objective?.parentObjective), // Ouvrir l'accordéon de l'objectif parent s'il existe
           accordion1: true,
           accordion2: true,
           accordion3: shouldOpenCriteria,

@@ -51,4 +51,5 @@ export const API_ENDPOINTS = {
   REPORTING_OBJECTIVE_JOURNAL: 'reporting/v1.0/objectives/{objectiveCode}',
   REPORTING_EMPLOYEE_JOURNAL: 'reporting/v1.0/individual-perfs-agree/{apiNumber}',
   COLLABORATOR_DASHBOARD: 'evaluations/v1.0/collaborators/my-dashboard',
+  API_GLOBAL_SYNTHESIS: 'goal-setting/v1.0/ipa-evaluations/{apiNumber}/{typeEvaluation}/global-synthesis',
 };

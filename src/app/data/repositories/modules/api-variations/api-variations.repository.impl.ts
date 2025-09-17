@@ -9,6 +9,7 @@ import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/a
 import { StorageService } from '@core/services/storage.service';
 import { SaveAchievementsRequest, SaveAchievementsResponse } from '@core/interfaces/achievements.interface';
 import { QUARTER_FIELD_MAPPING } from '@core/constants/quarter.enum';
+import { HttpHeadersService } from '@core/services/http-headers.service';
 
 @Injectable()
 export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
@@ -452,7 +453,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
 
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.HIERARCHICAL_ATTACHMENT}`;
-    return this.http.post<any>(url, payload);
+    const headers = HttpHeadersService.modalRequest();
+    return this.http.post<any>(url, payload, { headers });
   }
 
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any> {

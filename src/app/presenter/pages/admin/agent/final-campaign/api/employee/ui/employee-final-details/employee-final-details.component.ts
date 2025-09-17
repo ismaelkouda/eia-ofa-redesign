@@ -11,6 +11,7 @@ import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/f
 import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
 import { StorageService } from '@core/services/storage.service';
 import { NotificationService } from '@core/services/notification.service';
+import { ToastManagerService } from '@core/services/toast-manager.service';
 import { ActionResolverService } from 'src/app/core/resolvers/action-resolver.service';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
@@ -106,6 +107,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     private actionResolver: ActionResolverService,
     private modalService: NgbModal,
     private notificationService: NotificationService,
+    private toastManager: ToastManagerService,
     private viewContainerRef: ViewContainerRef
   ) {
     const navigation = this.router.getCurrentNavigation();
@@ -418,8 +420,23 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         if (modalRef) {
           modalRef.componentInstance.isLoading = false;
         }
-        // Afficher le message d'erreur
-        this.notificationService.error('Une erreur est survenue lors de l\'opération');
+        
+        // Afficher un message d'erreur spécifique selon le type d'action
+        let errorMessage = 'Une erreur est survenue lors de l\'opération';
+        if (type === 'approve') {
+          errorMessage = 'Erreur lors de l\'approbation de l\'API';
+        } else if (type === 'accept') {
+          errorMessage = 'Erreur lors de l\'acceptation de l\'API';
+        } else if (type === 'validate') {
+          errorMessage = 'Erreur lors de la validation de l\'API';
+        }
+        
+        this.toastManager.showToast({
+          message: errorMessage,
+          type: 'error',
+          context: `api-${type}-error`
+        });
+        
         console.error('Erreur lors de l\'opération:', error);
       }
     });
@@ -674,16 +691,20 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     this.isLoadingSynthesis = true;
     this.globalSynthesis = null;
     
-    this.reportingUseCases.getGlobalEvaluationsSynthesis().subscribe({
+    // Utiliser la nouvelle API spécifique aux évaluations API
+    const apiNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || 'API-EVAL2109-2025';
+    const typeEvaluation = 'normal'; // evaluation = normal
+    
+    this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response: any) => {
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
-        console.log('Synthèse globale chargée:', response);
+        console.log('Synthèse globale API chargée:', response);
       },
       error: (error) => {
-        console.error('Erreur lors du chargement de la synthèse globale:', error);
+        console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
-        this.notificationService.error('Erreur lors du chargement de la synthèse globale');
+        this.notificationService.error('Erreur lors du chargement de la synthèse globale API');
       }
     });
   }

@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { TrainingRequestModalService } from '@presenter/components/modals/training-request/training-request-modal.service';
 import { NotificationService } from '@core/services/notification.service';
+import { ToastManagerService } from '@core/services/toast-manager.service';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import Swal from 'sweetalert2';
 
@@ -175,6 +176,7 @@ export class EiaFormationsAutresComponent implements OnInit {
   constructor(
     private trainingRequestModalService: TrainingRequestModalService,
     private notificationService: NotificationService,
+    private toastManager: ToastManagerService,
     private apiVariations: ApiVariationsUseCases
   ) {}
 
@@ -281,7 +283,11 @@ export class EiaFormationsAutresComponent implements OnInit {
         
         // Vérifier si la sauvegarde a réussi
         if (result && result.success && result.action === 'saved') {
-          this.notificationService.success('Demande de formation créée avec succès');
+          this.toastManager.showToast({
+            message: 'Demande de formation créée avec succès',
+            type: 'success',
+            context: 'formation-create'
+          });
           this.refreshRequested.emit();
         } else if (result && result.action === 'cancelled') {
           console.log('Modal fermé par l\'utilisateur');
@@ -293,7 +299,11 @@ export class EiaFormationsAutresComponent implements OnInit {
       },
       error: (error) => {
         console.error('Erreur lors de la création:', error);
-        this.notificationService.error('Erreur lors de l\'ouverture du modal de création');
+        this.toastManager.showToast({
+          message: 'Erreur lors de l\'ouverture du modal de création',
+          type: 'error',
+          context: 'formation-create'
+        });
       }
     });
   }

@@ -42,4 +42,20 @@ export class ObjectiveDefinitionComponent {
     const file = event.target.files && event.target.files.length > 0 ? event.target.files[0] : null;
     this.supportingDocument = file;
   }
+
+  removeExistingDocument() {
+    // Marquer le document existant comme supprimé en définissant supportingDocument à null
+    this.supportingDocument = null;
+    // Optionnel: ajouter une logique pour marquer que le document doit être supprimé
+    // this.objective.supportingDocument = null;
+  }
+
+  removeNewDocument() {
+    this.supportingDocument = null;
+    // Réinitialiser l'input file
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
 }
