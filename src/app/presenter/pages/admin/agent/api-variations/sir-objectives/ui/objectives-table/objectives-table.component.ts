@@ -1,4 +1,5 @@
 import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { SearchComponent } from '@components/table/search/search.component';
@@ -49,6 +50,7 @@ export interface Objectif {
   selector: 'app-objectives-table',
   standalone: true,
   imports: [
+    CommonModule,
     ActionButtonsComponent, 
     SearchComponent, 
     TableComponent, 
@@ -106,6 +108,55 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   loadingJournalCode: string | null = null;
   isLoadingCategories = false;
   initialCategorySet = false;
+  
+  // Propriétés pour les résultats
+  result: any = null;
+  globalResult: any = null;
+  
+  // Méthodes pour les résultats
+  hasResult(): boolean {
+    return this.result && (this.result.note !== undefined || this.result.appreciation !== undefined || this.result.average !== undefined);
+  }
+  
+  hasGlobalResult(): boolean {
+    return this.globalResult && (this.globalResult.note !== undefined || this.globalResult.appreciation !== undefined || this.globalResult.average !== undefined);
+  }
+  
+  formatNumber(value: string | number): string {
+    if (value === null || value === undefined) return '—';
+    if (typeof value === 'string') {
+      const num = parseFloat(value);
+      return isNaN(num) ? '—' : num.toFixed(2);
+    }
+    return value.toFixed(2);
+  }
+  
+  formatPercentage(value: string | number): string {
+    if (value === null || value === undefined) return '—';
+    if (typeof value === 'string') {
+      const num = parseFloat(value);
+      return isNaN(num) ? '—' : `${num.toFixed(1)}%`;
+    }
+    return `${value.toFixed(1)}%`;
+  }
+  
+  getAppreciationClass(appreciation: string): string {
+    if (!appreciation) return 'badge-secondary';
+    
+    switch (appreciation.toLowerCase()) {
+      case 'exceptionnelle':
+        return 'badge-success';
+      case 'significative':
+        return 'badge-info';
+      case 'normale':
+      case 'normale / conforme':
+        return 'badge-primary';
+      case 'insuffisante':
+        return 'badge-danger';
+      default:
+        return 'badge-secondary';
+    }
+  }
 
 
   connectedAgent: any = null;
@@ -591,6 +642,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       const stats = response?.data || {};
       const pagination = stats.data || {};
       const objectives = stats?.data || [];
+      
+      // Extraire les résultats si disponibles
+      this.result = stats.result || null;
+      this.globalResult = stats.globalResult || null;
+      
       this.objectives = objectives.map((item: any) => ({
         ...item,
         // Transformer hasOKR boolean en statut pour l'affichage en badge

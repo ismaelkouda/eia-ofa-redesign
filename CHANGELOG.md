@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.28](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.27...dev.0.1.28) (2025-09-18)
+
+
+### Features
+
+* Implement API calls in api-variations reporting module with proper business logic ([88b9d11](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/88b9d1136395c4125fcf18e229c226a2f6f610e6))
+
 ### [0.1.27](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.26...dev.0.1.27) (2025-09-18)
 
 

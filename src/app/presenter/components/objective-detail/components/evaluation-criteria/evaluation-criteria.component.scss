@@ -317,7 +317,7 @@ input.form-control {
     color: #fff; 
     font-weight: 800; 
     padding: .4rem .5rem; 
-    border-right: 1px solid #158031; 
+    border-right: 1px solid #0f5a1f; 
   }
   .cell:first-child { 
     border-top-left-radius: 8px; 
@@ -329,14 +329,14 @@ input.form-control {
 }
 
 .eval-body {
-  border: 1px solid #cfe6cf; 
+  border: 1px solid #9ca3af; 
   border-top: none;
   border-radius: 0 0 8px 8px;
   grid-auto-rows: minmax(50px, auto); /* Hauteur réduite pour un tableau plus compact */
 
   .cell {
-    border-right: 1px solid #e1efe1; 
-    border-bottom: 1px solid #e1efe1;
+    border-right: 1px solid #d1d5db; 
+    border-bottom: 1px solid #d1d5db;
     padding: .5rem .5rem; 
     background: #fff;
     display: flex;
@@ -344,9 +344,15 @@ input.form-control {
     justify-content: center;
   }
   
-  /* Retirer le trait en bas pour la cellule d'appréciation */
+  /* Garder les bordures pour la cellule d'appréciation */
   .cell:has(.appreciation-description) {
-    border-bottom: none;
+    border-bottom: 1px solid #d1d5db;
+    border-right: 1px solid #d1d5db;
+  }
+  
+  /* S'assurer que toutes les cellules ont des bordures visibles */
+  .cell:not(:last-child) {
+    border-right: 1px solid #d1d5db;
   }
   
   /* Dernière ligne - bords arrondis en bas */
@@ -362,6 +368,12 @@ input.form-control {
   /* Mode évaluation: last column and bottom border */
   &.eval-mode .cell:nth-child(6n) { 
     border-right: none; 
+  }
+  
+  /* S'assurer que les cellules d'appréciation ont des bordures en mode évaluation */
+  &.eval-mode .cell:has(.appreciation-description) {
+    border-right: 1px solid #d1d5db;
+    border-bottom: 1px solid #d1d5db;
   }
   
   /* Dernière cellule en mode évaluation - bord arrondi en bas à droite */
@@ -394,9 +406,11 @@ input.form-control {
     display: flex; 
     flex-direction: column; 
     justify-content: stretch;
+    border-left: 2px solid #9ca3af;
   }
   .justif-span { 
     grid-column: 6; 
+    border-left: 1px solid #d1d5db;
   }
 
   .comment-input { 
@@ -606,7 +620,7 @@ input.form-control {
 }
 
 .cell {
-  border-right: 1.5px solid #e0e0e0;
+  border-right: 1.5px solid #d1d5db;
 }
 
 .cell:last-child {

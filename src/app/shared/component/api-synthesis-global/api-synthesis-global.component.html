@@ -23,11 +23,32 @@
 
         <!-- Informations Agent -->
         <div class="agent-info-compact mb-4" *ngIf="getAgentInfo()">
-          <div><strong>Nom :</strong> <span class="info-value">{{ getAgentInfo().lastName || '—' }}</span></div>
-          <div><strong>Prénoms :</strong> <span class="info-value">{{ getAgentInfo().firstName || '—' }}</span></div>
+          <div><strong>Nom :</strong> 
+            <span class="info-value" 
+                  [pTooltip]="getAgentInfo().lastName || '—'" 
+                  tooltipPosition="top"
+                  [class.truncated]="isTextTruncated(getAgentInfo().lastName, 20)">
+              {{ truncateText(getAgentInfo().lastName || '—', 20) }}
+            </span>
+          </div>
+          <div><strong>Prénoms :</strong> 
+            <span class="info-value" 
+                  [pTooltip]="getAgentInfo().firstName || '—'" 
+                  tooltipPosition="top"
+                  [class.truncated]="isTextTruncated(getAgentInfo().firstName, 15)">
+              {{ truncateText(getAgentInfo().firstName || '—', 15) }}
+            </span>
+          </div>
           <div><strong>Matricule :</strong> <span class="info-value">{{ getAgentInfo().employeeId || '—' }}</span></div>
           <div><strong>Structure :</strong> <span class="info-value">{{ getAgentInfo().organizationalEntityCode || '—' }}</span></div>
-          <div><strong>Poste :</strong> <span class="info-value">{{ getAgentInfo().position?.name || '—' }}</span></div>
+          <div><strong>Poste :</strong> 
+            <span class="info-value" 
+                  [pTooltip]="getAgentInfo().position?.name || '—'" 
+                  tooltipPosition="top"
+                  [class.truncated]="isTextTruncated(getAgentInfo().position?.name, 30)">
+              {{ truncateText(getAgentInfo().position?.name || '—', 30) }}
+            </span>
+          </div>
           <div><strong>Catégorie :</strong> <span class="info-value">{{ getAgentInfo().categoryCode || '—' }}</span></div>
         </div>
 
@@ -64,7 +85,7 @@
               <div class="result-card">
                 <div class="result-header">
                   <h5 class="result-title">Note Globale</h5>
-                  <span class="result-badge badge-primary">{{ getResult().note || '—' }}</span>
+                  <span class="result-badge badge-primary">{{ getResult().note !== undefined ? getResult().note : '—' }}</span>
                 </div>
                 <div class="result-content">
                   <div class="result-item">
@@ -77,7 +98,7 @@
                   </div>
                   <div class="result-item">
                     <span class="result-label">Moyenne :</span>
-                    <span class="result-value">{{ formatNumber(getResult().average) || '—' }}</span>
+                    <span class="result-value">{{ formatNumber(getResult().average) }}</span>
                   </div>
                 </div>
               </div>
@@ -89,19 +110,19 @@
                 <div class="result-content">
                   <div class="result-item">
                     <span class="result-label">Total évalués :</span>
-                    <span class="result-value">{{ getResult().totalObjectivesEvaluated || '—' }}</span>
+                    <span class="result-value">{{ getResult().totalObjectivesEvaluated !== undefined ? getResult().totalObjectivesEvaluated : '—' }}</span>
                   </div>
                   <div class="result-item">
                     <span class="result-label">Total objectifs :</span>
-                    <span class="result-value">{{ getResult().totalObjectives || '—' }}</span>
+                    <span class="result-value">{{ getResult().totalObjectives !== undefined ? getResult().totalObjectives : '—' }}</span>
                   </div>
                   <div class="result-item">
                     <span class="result-label">Objectifs atteints :</span>
-                    <span class="result-value">{{ getResult().totalObjectivesAchieved || '—' }}</span>
+                    <span class="result-value">{{ getResult().totalObjectivesAchieved !== undefined ? getResult().totalObjectivesAchieved : '—' }}</span>
                   </div>
                   <div class="result-item">
                     <span class="result-label">Taux de réussite :</span>
-                    <span class="result-value">{{ formatPercentage(getResult().totalObjectivesAchievedPercent) || '—' }}</span>
+                    <span class="result-value">{{ formatPercentage(getResult().totalObjectivesAchievedPercent) }}</span>
                   </div>
                 </div>
               </div>
