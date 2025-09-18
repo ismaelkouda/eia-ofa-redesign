@@ -13,6 +13,8 @@ import { routes } from './app.routes';
 import { LoadingBarHttpClientModule } from '@ngx-loading-bar/http-client';
 import { CustomRouteReuseStrategy } from './shared/utils/custom-route-reuse-strategy';
 import { AuthInterceptor } from '@core/services/auth.interceptor';
+import { ApiResponseInterceptor } from '@core/interceptors/api-response.interceptor';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../environments/environment';
 import localeFr from '@angular/common/locales/fr';
@@ -33,6 +35,11 @@ export const appConfig: ApplicationConfig = {
     { provide: DIGITAL_SPACE_REPOSITORY, useClass: DigitalSpaceRepositoryImpl },
     provideAnimations(),
     provideHttpClient(withInterceptorsFromDi(), withInterceptors([AuthInterceptor])),
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ApiResponseInterceptor,
+      multi: true,
+    },
     provideRouter(routes),
     {
       provide: RouteReuseStrategy,

@@ -39,12 +39,8 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
 
         case 422:
         case 400:
-          // Ne gérer que les erreurs globales, pas celles déjà gérées par les composants
-          if (!skipToast && !isComponentHandledError(req)) {
-            notificationService.error(
-              error.error?.message || 'Une erreur de validation est survenue',
-            );
-          }
+          // Les erreurs 422/400 sont maintenant gérées par ApiResponseInterceptor
+          console.log('Error 422/400 intercepted by AuthInterceptor (handled by ApiResponseInterceptor)');
           break;
 
         case 404:

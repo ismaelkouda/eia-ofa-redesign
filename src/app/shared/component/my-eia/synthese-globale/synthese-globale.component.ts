@@ -357,20 +357,41 @@ export class SyntheseGlobaleComponent implements OnInit {
     try {
       // D'abord essayer d'utiliser les données de l'évaluation principale
       if (this.evaluation?.globalAppreciation) {
-        return this.evaluation.globalAppreciation;
+        return this.translateAppreciation(this.evaluation.globalAppreciation);
       }
       
       // Sinon utiliser les données de la synthèse
       const resultData = this.syntheseData?.data?.result;
       
       if (resultData && resultData.appreciation) {
-        return resultData.appreciation;
+        return this.translateAppreciation(resultData.appreciation);
       }
       
       return 'Pas évalué';
     } catch (error) {
       console.error('Erreur lors de la récupération de l\'appréciation:', error);
       return 'Pas évalué';
+    }
+  }
+
+  // Méthode pour traduire les appréciations
+  private translateAppreciation(appreciation: string): string {
+    if (!appreciation) return 'Pas évalué';
+    
+    switch (appreciation.toLowerCase()) {
+      case 'not-evaluated':
+        return 'Pas évalué';
+      case 'exceptionnelle':
+        return 'Exceptionnelle';
+      case 'significative':
+        return 'Significative';
+      case 'normale':
+      case 'normale / conforme':
+        return 'Normale';
+      case 'insuffisante':
+        return 'Insuffisante';
+      default:
+        return appreciation; // Retourner la valeur originale si pas de traduction
     }
   }
 
