@@ -1,0 +1,20 @@
+feat: Add reporting module for api-variations with Grafana integration
+
+- Create new reporting module with 3 tabs: Direction, Entité, API
+- Implement Grafana iframe integration with expand/shrink functionality
+- Add campaign variables API integration for Grafana URLs
+- Use consistent styling with existing modules (campaign cards, tabs)
+- Add responsive design and error handling for missing data
+- Integrate with existing GrafanaIframeComponent for consistency
+
+Files added:
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.ts
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.html
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.scss
+
+Files modified:
+- src/app/presenter/pages/admin/agent/api-variations/api-variations.routes.ts
+
+API integration:
+- campaign-and-base-settings/v1.0/variables
+- Properties: declinaisonsByDirection, declinaisonsByEntity, declinaisonsIPA

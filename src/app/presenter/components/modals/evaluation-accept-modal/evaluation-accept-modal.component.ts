@@ -52,9 +52,17 @@ import { StarRatingComponent } from '@components/star-rating/star-rating.compone
             </div>
           </div>
 
+          <!-- Agent Comment Section -->
+          <div *ngIf="submittedComment" class="agent-comment-section">
+            <h4 class="section-title">Commentaire de l'agent</h4>
+            <div class="agent-comment-display">
+              <p class="agent-comment-text">{{ submittedComment }}</p>
+            </div>
+          </div>
+
           <!-- Comment Section -->
           <div class="comment-section">
-            <h4 class="section-title">Commentaire</h4>
+            <h4 class="section-title">Votre commentaire</h4>
             <div class="form-group">
               <textarea 
                 class="form-control textarea-no-resize" 
@@ -180,6 +188,29 @@ import { StarRatingComponent } from '@components/star-rating/star-rating.compone
       margin-bottom: 0;
     }
 
+    .agent-comment-section {
+      margin-bottom: 20px;
+      padding: 16px;
+      background: #f0f9ff;
+      border-radius: 8px;
+      border: 1px solid #bae6fd;
+    }
+
+    .agent-comment-display {
+      background: #ffffff;
+      border: 1px solid #e0f2fe;
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    .agent-comment-text {
+      margin: 0;
+      color: #1e40af;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
     .comment-section {
       margin-bottom: 20px;
     }
@@ -269,6 +300,7 @@ export class EvaluationAcceptModalComponent {
   @Input() cancelText = 'Annuler';
   @Input() icon = 'pi pi-check-circle';
   @Input() isLoading = false;
+  @Input() submittedComment = ''; // Nouveau: commentaire soumis par l'agent
   @Output() confirm = new EventEmitter<any>();
   @Output() cancel = new EventEmitter<void>();
 

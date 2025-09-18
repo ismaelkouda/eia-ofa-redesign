@@ -1,11 +1,12 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-api-synthesis-global',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TooltipModule],
   templateUrl: './api-synthesis-global.component.html',
   styleUrls: ['./api-synthesis-global.component.scss'],
 })
@@ -108,7 +109,7 @@ export class ApiSynthesisGlobalComponent implements OnInit {
 
   hasResult(): boolean {
     const result = this.getResult();
-    return result && (result.note || result.appreciation || result.average);
+    return result && (result.note !== undefined || result.appreciation !== undefined || result.average !== undefined);
   }
 
   getAppreciationClass(appreciation: string): string {
@@ -123,17 +124,19 @@ export class ApiSynthesisGlobalComponent implements OnInit {
   }
 
   formatNumber(value: string | number): string {
+    if (value === null || value === undefined) return '—';
     if (typeof value === 'string') {
       const num = parseFloat(value);
-      return isNaN(num) ? value : num.toFixed(2);
+      return isNaN(num) ? '—' : num.toFixed(2);
     }
     return value.toFixed(2);
   }
 
   formatPercentage(value: string | number): string {
+    if (value === null || value === undefined) return '—';
     if (typeof value === 'string') {
       const num = parseFloat(value);
-      return isNaN(num) ? value : `${num.toFixed(1)}%`;
+      return isNaN(num) ? '—' : `${num.toFixed(1)}%`;
     }
     return `${value.toFixed(1)}%`;
   }
@@ -155,5 +158,17 @@ export class ApiSynthesisGlobalComponent implements OnInit {
   hasJustificationDocuments(): boolean {
     const justificationDocuments = this.getJustificationDocuments();
     return justificationDocuments && Object.values(justificationDocuments).some(doc => doc && typeof doc === 'string' && doc.trim() !== '');
+  }
+
+  // Méthodes pour la troncature et le tooltip
+  truncateText(text: string, maxLength: number): string {
+    if (!text || text === '—') return text;
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + '...';
+  }
+
+  isTextTruncated(text: string, maxLength: number): boolean {
+    if (!text || text === '—') return false;
+    return text.length > maxLength;
   }
 }

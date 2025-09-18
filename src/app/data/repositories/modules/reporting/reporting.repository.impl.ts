@@ -4,13 +4,13 @@ import { Observable, map } from 'rxjs';
 import { ReportingRepository } from 'src/app/domain/services/reporting/reporting.service';
 import { JournalEntry } from 'src/app/domain/models/journal-entry.model';
 import { API_ENDPOINTS } from 'src/app/core/constants/api-endpoints';
-import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { REPORTING_BASE_URL } from '@core/tokens/reporting-base-url.token';
 
 @Injectable()
 export class ReportingRepositoryImpl extends ReportingRepository {
   constructor(
     private http: HttpClient,
-    @Inject(API_BASE_URL) private baseUrl: string
+    @Inject(REPORTING_BASE_URL) private baseUrl: string
   ) {
     super();
   }

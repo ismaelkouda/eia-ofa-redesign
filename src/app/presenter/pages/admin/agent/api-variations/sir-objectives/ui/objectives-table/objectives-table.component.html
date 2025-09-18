@@ -67,6 +67,39 @@
     widthColumnAction="150"
     [hidePlannedLegend]="hidePlannedLegend"
   />
+  
+  <!-- Affichage des résultats pour l'onglet API -->
+  @if (tab === 'api' && (hasResult() || hasGlobalResult())) {
+    <div class="evaluation-footer">
+      <div class="results">
+        @if (hasResult()) {
+          <div>
+            Résultat de l'axe :
+            <strong>{{ result.note !== undefined ? result.note : '—' }}</strong>
+            <span class="appreciation-badge" [ngClass]="getAppreciationClass(result.appreciation)">
+              {{ result.appreciation || 'Pas évalué' }}
+            </span>
+            <span class="indicators-count">
+              ({{ result.totalObjectivesEvaluated !== undefined ? result.totalObjectivesEvaluated : '—' }}/{{ result.totalObjectives !== undefined ? result.totalObjectives : '—' }} objectifs)
+            </span>
+          </div>
+        }
+        
+        @if (hasGlobalResult()) {
+          <div>
+            Résultat Global :
+            <strong>{{ globalResult.note !== undefined ? globalResult.note : '—' }}</strong>
+            <span class="appreciation-badge" [ngClass]="getAppreciationClass(globalResult.appreciation)">
+              {{ globalResult.appreciation || 'Pas évalué' }}
+            </span>
+            <span class="indicators-count">
+              ({{ globalResult.totalObjectivesEvaluated !== undefined ? globalResult.totalObjectivesEvaluated : '—' }}/{{ globalResult.totalObjectives !== undefined ? globalResult.totalObjectives : '—' }} objectifs)
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  }
 }
 
 @if (isExportingPdf) {
