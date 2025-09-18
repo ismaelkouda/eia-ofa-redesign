@@ -1,0 +1,6 @@
+fix: Enable PDF export functionality in view-only mode
+
+- Removed isViewOnly condition from export buttons in synthesis globale section
+- Export buttons (synthesis and complete EIA) now available in view mode
+- Kept recalculate button hidden in view mode as it's not relevant
+- Users can now export EIA documents even when viewing completed evaluations
