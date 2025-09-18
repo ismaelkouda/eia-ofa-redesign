@@ -188,4 +188,27 @@ export const HALFWAY_CAMPAIGN_ROUTES: Routes = [
       title: "Détails EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     }
   },
+  // Grafana Modules Routes
+  {
+    path: 'eia/suivi-evaluation',
+    loadComponent: () =>
+      import('./eia/suivi-evaluation/ui/suivi-evaluation.component').then(
+        (m) => m.SuiviEvaluationHalfwayComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Suivi Evaluation EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'eia/contribution-eia',
+    loadComponent: () =>
+      import('./eia/contribution-eia/ui/contribution-eia.component').then(
+        (m) => m.ContributionEiaHalfwayComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Contribution EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
 ]; 

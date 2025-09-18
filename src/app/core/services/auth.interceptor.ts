@@ -39,8 +39,8 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
 
         case 422:
         case 400:
-          // Ne gérer que les erreurs globales, pas celles déjà gérées par les composants
-          if (!skipToast && !isComponentHandledError(req)) {
+          // Toujours afficher les erreurs de validation sauf si explicitement désactivé
+          if (!skipToast) {
             notificationService.error(
               error.error?.message || 'Une erreur de validation est survenue',
             );

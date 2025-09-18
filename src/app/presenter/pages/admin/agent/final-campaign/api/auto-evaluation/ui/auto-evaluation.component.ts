@@ -52,7 +52,7 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     private reportingUseCases: ReportingUseCases
   ) {
     this.title.setTitle(
-      "API Réalisations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      "Auto-Evaluation - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     );
   }
 

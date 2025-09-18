@@ -45,8 +45,8 @@
         <textarea class="form-control level-description-input"
                   [(ngModel)]="crit.level"
                   (ngModelChange)="onLevelChange(crit)"
-                  [disabled]="isLevelInputDisabled"
-                  [class.disabled]="isLevelInputDisabled"
+                  [disabled]="true"
+                  [class.disabled]="true"
                   placeholder="Décrivez le niveau de réalisation pour la note {{ crit.value }}"
                   rows="3"></textarea>
       </div>
