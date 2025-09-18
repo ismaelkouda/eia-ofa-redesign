@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.24](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.22...dev.0.1.24) (2025-09-18)
+
+
+### Features
+
+* Add Grafana iframe modules for EIA campaigns with fullscreen support ([c55b5be](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c55b5be6833fab56d7555a454d1ae82c4bafabae))
+
 ### [0.1.23](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.1.1...test.0.1.23) (2025-09-17)
 
 
