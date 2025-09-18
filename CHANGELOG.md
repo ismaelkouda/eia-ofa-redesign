@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.25](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.24...dev.0.1.25) (2025-09-18)
+
+
+### Bug Fixes
+
+* Enable PDF export functionality in view-only mode ([701f97b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/701f97bfdfcb73f2fc4189c49f5c00e043c61a56))
+
 ### [0.1.24](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.22...dev.0.1.24) (2025-09-18)
 
 
