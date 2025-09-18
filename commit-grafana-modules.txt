@@ -1,0 +1,9 @@
+feat: Add Grafana iframe modules for EIA campaigns with fullscreen support
+
+- Created shared GrafanaIframeComponent for displaying Grafana dashboards
+- Added Suivi Evaluation and Contribution EIA modules for final and halfway campaigns
+- Implemented secure iframe handling with DomSanitizer to prevent XSS errors
+- Enhanced fullscreen mode with complete screen coverage and ESC key support
+- Added proper error handling, loading states, and responsive design
+- Integrated modules into existing campaign routing structure
+- Applied consistent styling matching application design patterns

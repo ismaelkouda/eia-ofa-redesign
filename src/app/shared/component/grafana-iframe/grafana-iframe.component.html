@@ -1,0 +1,58 @@
+<div class="container-fluid">
+  <div class="card campaign-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h2 class="campaign-title">
+          {{ title }}
+        </h2>
+        <div class="header-actions">
+          <button 
+            class="btn btn-outline-primary btn-sm"
+            (click)="toggleFullscreen()"
+            [disabled]="!safeGrafanaUrl || isLoading"
+            [title]="isFullscreen ? 'Sortir du mode plein écran (Échap)' : 'Mode plein écran'">
+            <i class="pi" [ngClass]="isFullscreen ? 'pi-window-minimize' : 'pi-window-maximize'"></i>
+            {{ isFullscreen ? 'Réduire' : 'Agrandir' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body" [class.fullscreen-mode]="isFullscreen">
+      @if (isFullscreen) {
+        <div class="fullscreen-indicator">
+          <i class="pi pi-window-maximize me-2"></i>
+          Mode plein écran - Appuyez sur Échap pour sortir
+        </div>
+      }
+      
+      @if (isLoading) {
+        <div class="text-center my-5">
+          <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #009432;"></i>
+          <p class="mt-3 text-muted">Chargement du tableau de bord Grafana...</p>
+        </div>
+      } @else if (error) {
+        <div class="alert alert-danger">
+          <i class="pi pi-exclamation-triangle me-2"></i>
+          {{ error }}
+        </div>
+      } @else if (safeGrafanaUrl) {
+        <div class="grafana-container" [class.fullscreen]="isFullscreen">
+          <iframe 
+            [src]="safeGrafanaUrl"
+            (load)="onIframeLoad()"
+            (error)="onIframeError()"
+            frameborder="0"
+            allowfullscreen
+            class="grafana-iframe">
+          </iframe>
+        </div>
+      } @else {
+        <div class="alert alert-warning">
+          <i class="pi pi-info-circle me-2"></i>
+          Aucun lien Grafana disponible pour {{ title }}
+        </div>
+      }
+    </div>
+  </div>
+</div>
