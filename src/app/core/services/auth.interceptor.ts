@@ -39,8 +39,12 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
 
         case 422:
         case 400:
-          // Les erreurs 422/400 sont maintenant gérées par ApiResponseInterceptor
-          console.log('Error 422/400 intercepted by AuthInterceptor (handled by ApiResponseInterceptor)');
+          // Toujours afficher les erreurs de validation sauf si explicitement désactivé
+          if (!skipToast) {
+            notificationService.error(
+              error.error?.message || 'Une erreur de validation est survenue',
+            );
+          }
           break;
 
         case 404:

@@ -9,12 +9,9 @@ import {
 } from '@angular/common/http';
 import { Observable, map, throwError, catchError } from 'rxjs';
 import { ApiResponse } from 'src/app/domain/models/api-response.model';
-import { NotificationService } from '@core/services/notification.service';
 
 @Injectable()
 export class ApiResponseInterceptor implements HttpInterceptor {
-  constructor(private notificationService: NotificationService) {}
-
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(req).pipe(
       map(event => {
@@ -32,16 +29,6 @@ export class ApiResponseInterceptor implements HttpInterceptor {
         return event;
       }),
       catchError((error: HttpErrorResponse) => {
-        const status = error.status;
-        const skipToast = req.headers.get('X-Skip-Toast') === 'true';
-        
-        // Gérer les erreurs 422 et 400 avec affichage de notification
-        if ((status === 422 || status === 400) && !skipToast) {
-          const errorMessage = error.error?.message || 'Une erreur de validation est survenue';
-          console.log('ApiResponseInterceptor - Showing error toast:', errorMessage);
-          this.notificationService.error(errorMessage);
-        }
-        
         const customError = {
           code: mapHttpStatusToCode(error.status),
           message: error.error?.message || 'Erreur inconnue',

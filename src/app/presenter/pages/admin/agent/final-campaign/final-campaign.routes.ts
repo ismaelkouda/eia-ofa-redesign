@@ -10,7 +10,7 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
       ),
     data: {
       reuseComponent: true,
-      title: "API Réalisations - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+      title: "Auto-Evaluation - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     }
   },
   {
