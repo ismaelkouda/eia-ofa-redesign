@@ -29,7 +29,8 @@ import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.
 import { ObjectiveJournalModalComponent } from './objective-journal-modal.component';
 import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporting/reporting.usecases';
 import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/reporting/reporting.repository.impl';
-import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
+import { REPORTING_REPOSITORY, REPORTING_BASE_URL } from '@core/tokens/reporting-base-url.token';
+import { environment } from 'src/environments/environment';
 import { ComponentCacheService } from '@shared/services/component-cache.service';
 import { ExportObjectivesModalComponent } from '@shared/component/export-objectives-modal/export-objectives-modal.component';
 import { ObjectivesPdfExportService } from '@shared/services/objectives-pdf-export.service';
@@ -68,6 +69,7 @@ export interface Objectif {
     { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
+    { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl },
     ObjectivesPdfExportService
   ],
   templateUrl: './objectives-table.component.html',

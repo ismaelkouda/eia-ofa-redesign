@@ -29,8 +29,9 @@ import { NotificationService } from '@core/services/notification.service';
 import { MenuItem } from 'primeng/api';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
-import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
+import { REPORTING_REPOSITORY, REPORTING_BASE_URL } from '@core/tokens/reporting-base-url.token';
 import { ReportingRepositoryImpl } from '@data/repositories/modules/reporting/reporting.repository.impl';
+import { environment } from 'src/environments/environment';
 import { ObjectiveJournalModalComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objective-journal-modal.component';
 import { DynamicMenuService } from '@shared/services/dynamic-menu.service';
 import { FilterDataService } from '@shared/services/filter-data.service';
@@ -63,6 +64,7 @@ import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campa
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     ReportingUseCases,
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
+    { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl },
     CampaignSettingsUseCases,
     { provide: CAMPAIGN_SETTINGS_REPOSITORY, useClass: CampaignSettingsRepositoryImpl },
     FilterDataService,
