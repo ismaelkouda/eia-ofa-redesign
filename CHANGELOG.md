@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.30](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.29...dev.0.1.30) (2025-09-19)
+
+
+### Bug Fixes
+
+* Correct API global synthesis URL to use proper base URL and endpoint ([2581f35](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2581f35de09a6346af7a2384fc6a546bc1303140))
+
 ### [0.1.29](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.28...dev.0.1.29) (2025-09-19)
 
 
