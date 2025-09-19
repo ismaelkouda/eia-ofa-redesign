@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.29](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.28...dev.0.1.29) (2025-09-19)
+
+
+### Bug Fixes
+
+* Add missing REPORTING_BASE_URL providers in components using ReportingRepositoryImpl ([4a2a9a7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4a2a9a7f0681c1bce26f176577599f3f1bae4be1))
+
 ### [0.1.28](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.27...dev.0.1.28) (2025-09-18)
 
 
