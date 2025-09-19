@@ -109,16 +109,16 @@
                 </div>
                 <div class="result-content">
                   <div class="result-item">
-                    <span class="result-label">Total évalués :</span>
-                    <span class="result-value">{{ getResult().totalObjectivesEvaluated !== undefined ? getResult().totalObjectivesEvaluated : '—' }}</span>
-                  </div>
-                  <div class="result-item">
                     <span class="result-label">Total objectifs :</span>
-                    <span class="result-value">{{ getResult().totalObjectives !== undefined ? getResult().totalObjectives : '—' }}</span>
+                    <span class="result-value">{{ getResult().totalObjectives !== undefined ? formatNumber(getResult().totalObjectives) : '—' }}</span>
                   </div>
                   <div class="result-item">
-                    <span class="result-label">Objectifs atteints :</span>
-                    <span class="result-value">{{ getResult().totalObjectivesAchieved !== undefined ? getResult().totalObjectivesAchieved : '—' }}</span>
+                    <span class="result-label">Total évalués :</span>
+                    <span class="result-value">{{ getResult().totalObjectivesEvaluated !== undefined ? formatNumber(getResult().totalObjectivesEvaluated) : '—' }}</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Objectifs réalisés :</span>
+                    <span class="result-value">{{ getResult().totalObjectivesAchieved !== undefined ? formatNumber(getResult().totalObjectivesAchieved) : '—' }}</span>
                   </div>
                   <div class="result-item">
                     <span class="result-label">Taux de réussite :</span>

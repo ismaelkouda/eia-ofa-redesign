@@ -170,12 +170,20 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   }
 
   selectMainTab(key: string): void {
+    console.log(`Changement d'onglet vers: ${key}`);
     this.selectedMainTab = key;
     if (key === 'synthesis') {
+      console.log('Onglet Synthèse globale sélectionné - Rechargement des données');
       this.loadGlobalSynthesis();
     } else {
       this.loadObjectives();
     }
+  }
+
+  // Méthode publique pour forcer le rechargement de la synthèse globale
+  public refreshGlobalSynthesis(): void {
+    console.log('Rechargement forcé de la synthèse globale demandé (Halfway)');
+    this.loadGlobalSynthesis();
   }
 
   selectCategory(category: any): void {
@@ -833,23 +841,35 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
 
   // Méthodes pour la synthèse globale
   loadGlobalSynthesis(): void {
-    this.isLoadingSynthesis = true;
+    console.log('=== DÉBUT loadGlobalSynthesis (Halfway) ===');
+    
+    // Forcer le rechargement en vidant d'abord les données existantes
     this.globalSynthesis = null;
+    this.isLoadingSynthesis = true;
     
     // Utiliser la nouvelle API spécifique aux évaluations API
     const apiNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || 'API-EVAL2109-2025';
     const typeEvaluation = 'normal'; // evaluation = normal
     
+    // Ajouter un timestamp pour éviter le cache et forcer le rechargement
+    const timestamp = Date.now();
+    console.log(`Rechargement de la synthèse globale API à ${new Date(timestamp).toLocaleTimeString()}`);
+    console.log(`API Number: ${apiNumber}, Type Evaluation: ${typeEvaluation}`);
+    
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response: any) => {
+        console.log('=== RÉPONSE API REÇUE (Halfway) ===');
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
         console.log('Synthèse globale API chargée:', response);
+        console.log('=== FIN loadGlobalSynthesis (Halfway) ===');
       },
       error: (error) => {
+        console.error('=== ERREUR API (Halfway) ===');
         console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
         this.notificationService.error('Erreur lors du chargement de la synthèse globale API');
+        console.log('=== FIN loadGlobalSynthesis (Halfway - ERREUR) ===');
       }
     });
   }

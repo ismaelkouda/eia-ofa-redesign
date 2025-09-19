@@ -1,0 +1,103 @@
+feat: Complete improvements to reporting system and objectives tables
+
+=== GLOBAL SUMMARY ===
+This session brought major improvements to the API reporting system and objectives tables,
+including API integration, bug fixes, UX improvements, and implementation of a robust
+automatic refresh system.
+
+=== NEW FEATURES ===
+
+1. API REPORTING MODULE INTEGRATION
+   - Complete implementation of API calls for reporting
+   - Grafana URLs integration with conditional tab management
+   - Support for Direction, Entity, and API dashboards
+   - Loading and error state management
+
+2. OBJECTIVES TABLES IMPROVEMENTS
+   - Added "Note" and "Appreciation" columns for evaluation contexts
+   - Implemented tooltips for long text columns
+   - Reorganized column order (Note/Appreciation before Status)
+   - Reduced widths of "Description objective" and "Measurement indicators" columns
+   - Removed "Date MAJ" column to simplify display
+
+3. AUTOMATIC REFRESH SYSTEM
+   - Created TableRefreshService for component communication
+   - Fixed refresh after approval, validation, and acceptance
+   - Implemented decoupled and robust communication system
+   - Proper subscription management with automatic cleanup
+
+4. USER EXPERIENCE IMPROVEMENTS
+   - Number formatting with thousand separators
+   - Changed "atteints" → "réalisés" in global synthesis
+   - Reorganized evaluation results display
+   - Added error messages and retry for reporting APIs
+   - Handled cases where no access is authorized
+
+=== BUG FIXES ===
+
+1. TYPESCRIPT ERRORS
+   - Fixed TS2339 error for getGlobalEvaluationsSynthesis
+   - Fixed TS2353 error for isBadge property
+   - Added explicit ColumnDefinition[] typing for tables
+   - Removed unnecessary (as any) casts
+
+2. DEPENDENCY INJECTION ERRORS
+   - Fixed NullInjectorError for ApiVariationsUseCases
+   - Added missing providers (REPORTING_BASE_URL, API_BASE_URL)
+   - Fixed import paths for environment
+
+3. URL AND API ERRORS
+   - Fixed incorrect URLs (hgoal-setting → goal-setting)
+   - Fixed reporting URLs (hreporting → reporting)
+   - Correct base URL usage according to context
+   - Added apiEvalNumber parameter for evaluation APIs
+
+4. REFRESH ISSUES
+   - Fixed global synthesis refresh after note modifications
+   - Fixed automatic refresh after approval/validation
+   - Removed cache conditions that prevented reloads
+
+=== FILES CREATED ===
+- src/app/core/services/table-refresh.service.ts
+
+=== FILES MODIFIED ===
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.ts
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.html
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.scss
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.html
+- src/app/core/resolvers/action-resolver.service.ts
+- src/app/data/repositories/modules/reporting/reporting.repository.impl.ts
+- src/app/domain/services/reporting/reporting.provider.ts
+- src/app/shared/component/api-synthesis-global/api-synthesis-global.component.html
+- src/app/shared/component/api-synthesis-global/api-synthesis-global.component.ts
+- src/app/shared/component/grafana-iframe/grafana-iframe.component.ts
+- src/app/presenter/components/objective-detail/objective-detail.component.html
+- src/app/presenter/pages/admin/agent/final-campaign/api/employee/ui/employee-final-details/employee-final-details.component.ts
+- src/app/presenter/pages/admin/agent/halfway-campaign/api/employee/ui/employee-halfway-details/employee-halfway-details.component.ts
+- src/app/presenter/pages/admin/agent/final-campaign/api/auto-evaluation/ui/auto-evaluation.component.ts
+- src/app/presenter/pages/admin/agent/halfway-campaign/api/auto-evaluation/ui/auto-evaluation.component.ts
+- src/app/domain/modules/final-campaign/repositories/final-campaign.repository.ts
+- src/app/domain/modules/halfway-campaign/repositories/halfway-campaign.repository.ts
+- src/app/data/repositories/modules/final-campaign/final-campaign.repository.impl.ts
+- src/app/data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl.ts
+- src/app/application/use-cases/modules/final-campaign/final-campaign.usecases.ts
+- src/app/application/use-cases/modules/halfway-campaign/halfway-campaign.usecases.ts
+
+=== IMPACT ===
+- Significant improvement in user experience
+- Fixed all automatic refresh bugs
+- Complete integration of API reporting module
+- Improved readability and organization of tables
+- Robust communication system between components
+- More maintainable and type-safe code
+
+=== RECOMMENDED TESTS ===
+1. Test automatic refresh after all actions (approval, validation, acceptance)
+2. Verify Grafana dashboards display according to user permissions
+3. Test apiEvalNumber parameter addition in evaluation contexts
+4. Verify number formatting and column order in tables
+5. Test global synthesis with reload after note modifications
+
+This session represents a major system improvement with particular attention
+to robustness, user experience, and code maintainability.

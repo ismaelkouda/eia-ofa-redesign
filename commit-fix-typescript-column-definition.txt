@@ -1,0 +1,20 @@
+fix: Correction de l'erreur TypeScript pour les colonnes du tableau
+
+- Ajout du typage explicite `ColumnDefinition[]` pour les tableaux de colonnes
+- Suppression des casts `(columns as any)` devenus inutiles
+- Correction de l'erreur TS2353: 'isBadge' does not exist in type
+
+Fichiers modifiés:
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+
+Problème résolu:
+- TypeScript ne reconnaissait pas la propriété `isBadge` dans les objets de colonnes
+- Le problème venait du fait que TypeScript inférait le type à partir de `baseColumns`
+- Solution: typage explicite `const columns: ColumnDefinition[]`
+
+Sections corrigées:
+1. Vue monitoring-achievements: `const columns: ColumnDefinition[]`
+2. Vue par défaut: `const columns: ColumnDefinition[]`
+3. Suppression des casts `(columns as any).push()` → `columns.push()`
+
+Le code est maintenant type-safe et respecte l'interface ColumnDefinition.

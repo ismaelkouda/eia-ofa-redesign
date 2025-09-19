@@ -1,0 +1,23 @@
+feat: Masquage des onglets de reporting sans URL Grafana
+
+- Ajout de la propriété availableTabs pour gérer les onglets disponibles
+- Méthode updateAvailableTabs() pour déterminer quels onglets afficher
+- Méthode isTabAvailable() pour vérifier la disponibilité d'un onglet
+- Masquage conditionnel des onglets dans le template HTML avec @if
+- Message "Aucun accès autorisé" quand aucun onglet n'est disponible
+- Changement automatique d'onglet si l'onglet sélectionné n'est plus disponible
+- Vérification des URLs vides ou null avant d'afficher les onglets
+
+Fonctionnalités:
+- Les onglets Direction, Entité, API ne s'affichent que si leur URL Grafana existe
+- Contrôle des permissions par agent selon les URLs disponibles
+- Interface utilisateur adaptative selon les droits d'accès
+- Logs détaillés pour le debugging des onglets disponibles
+
+Fichiers modifiés:
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.ts
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.html
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.scss
+
+Cette fonctionnalité permet de contrôler finement l'accès aux données
+de reporting selon les permissions de chaque agent.

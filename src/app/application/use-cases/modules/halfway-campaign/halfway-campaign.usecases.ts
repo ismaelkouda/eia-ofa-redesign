@@ -51,8 +51,8 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
   }
 
   // Objectives endpoint
-  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any> {
-    return this.halfwayCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType);
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string, apiEvalNumber?: string): Observable<any> {
+    return this.halfwayCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType, apiEvalNumber);
   }
 
   // API evaluation status endpoint

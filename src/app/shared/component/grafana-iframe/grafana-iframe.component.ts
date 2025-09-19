@@ -44,15 +44,24 @@ export class GrafanaIframeComponent implements OnInit, OnDestroy {
   private async loadGrafanaUrl() {
     try {
       this.isLoading = true;
-      const user = await this.storageService.getData('user');
       
-      if (user && user.grafanaLinks && user.grafanaLinks[this.grafanaLinkKey]) {
-        this.grafanaUrl = user.grafanaLinks[this.grafanaLinkKey];
+      // Si grafanaLinkKey est une URL directe (commence par http), l'utiliser directement
+      if (this.grafanaLinkKey && this.grafanaLinkKey.startsWith('http')) {
+        this.grafanaUrl = this.grafanaLinkKey;
         this.safeGrafanaUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.grafanaUrl);
-        console.log('Grafana URL loaded:', this.grafanaUrl);
+        console.log('Grafana URL directe chargée:', this.grafanaUrl);
       } else {
-        this.error = `Lien Grafana non disponible pour ${this.title}`;
-        console.warn('Grafana URL not found in user data:', user);
+        // Sinon, chercher dans les données utilisateur (comportement original)
+        const user = await this.storageService.getData('user');
+        
+        if (user && user.grafanaLinks && user.grafanaLinks[this.grafanaLinkKey]) {
+          this.grafanaUrl = user.grafanaLinks[this.grafanaLinkKey];
+          this.safeGrafanaUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.grafanaUrl);
+          console.log('Grafana URL chargée depuis les données utilisateur:', this.grafanaUrl);
+        } else {
+          this.error = `Lien Grafana non disponible pour ${this.title}`;
+          console.warn('Grafana URL not found in user data:', user);
+        }
       }
     } catch (error) {
       console.error('Error loading Grafana URL:', error);

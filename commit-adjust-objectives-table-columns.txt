@@ -1,0 +1,25 @@
+feat: Ajustement des colonnes du tableau des objectifs
+
+- Réduction de la largeur de la colonne "Description objectif" : 300px → 200px
+- Réduction de la largeur de la colonne "Indicateurs de mesure" : 200px → 150px
+- Déplacement des colonnes "Note" et "Appréciation" avant "Statut"
+- Application des modifications à toutes les vues (monitoring-achievements et par défaut)
+
+Fichiers modifiés:
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+
+Modifications apportées:
+1. Colonnes de base (baseColumns):
+   - Description objectif: width: '300' → width: '200'
+   - Indicateurs de mesure: width: '200' → width: '150'
+
+2. Vue monitoring-achievements:
+   - Note et Appréciation ajoutées avant la colonne Statut
+   - Ordre: ... → Note → Appréciation → Statut
+
+3. Vue par défaut:
+   - Note et Appréciation ajoutées avant la colonne Statut
+   - Ordre: ... → Note → Appréciation → Statut
+
+Ces modifications améliorent la lisibilité du tableau en réduisant l'espace
+occupé par les colonnes de texte long et en regroupant les colonnes d'évaluation.

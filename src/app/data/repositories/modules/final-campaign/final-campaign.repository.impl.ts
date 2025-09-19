@@ -110,12 +110,19 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
     return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/plan`, payload);
   }
 
-  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType: string = 'normal'): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/my-objectives`, {
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType: string = 'normal', apiEvalNumber?: string): Observable<any> {
+    const payload: any = {
       strategicAxisUniqId,
       employeeId,
       evaluationType,
-    });
+    };
+    
+    // Ajouter apiEvalNumber si fourni
+    if (apiEvalNumber) {
+      payload.apiEvalNumber = apiEvalNumber;
+    }
+    
+    return this.http.post<any>(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/my-objectives`, payload);
   }
 
   getMyApiEvalStatus(): Observable<any> {

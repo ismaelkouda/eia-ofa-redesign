@@ -220,7 +220,18 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       employeeStatus: this.employee?.status,
       onEvaluateAllObjectivesWithComment: (canClose: boolean = false) => this.onEvaluateAllObjectivesWithComment(canClose)
     });
-    this.bulkActionButtons = actions || [];
+    
+    // En mode simulation, filtrer les boutons d'évaluation
+    if (this.isSimulationMode) {
+      this.bulkActionButtons = (actions || []).filter(action => 
+        !action.action?.includes('evaluate') && 
+        !action.label?.toLowerCase().includes('évaluation') &&
+        !action.label?.toLowerCase().includes('evaluation')
+      );
+      console.log('Mode simulation: boutons d\'évaluation masqués', this.bulkActionButtons);
+    } else {
+      this.bulkActionButtons = actions || [];
+    }
   }
 
   onBulkAction(action: string) {
@@ -693,10 +704,17 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     
     // Utiliser la nouvelle API spécifique aux évaluations API
     const apiNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || 'API-EVAL2109-2025';
-    const typeEvaluation = 'normal'; // evaluation = normal
+    // En mode simulation, utiliser 'simulated' au lieu de 'normal'
+    const typeEvaluation = this.isSimulationMode ? 'simulated' : 'normal';
+    
+    console.log('=== DÉBUT loadGlobalSynthesis (Final Details) ===');
+    console.log(`Mode simulation: ${this.isSimulationMode}`);
+    console.log(`Type d'évaluation: ${typeEvaluation}`);
+    console.log(`API Number: ${apiNumber}`);
     
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response: any) => {
+        console.log('=== RÉPONSE API REÇUE (Final Details) ===');
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
         console.log('Synthèse globale API chargée:', response);

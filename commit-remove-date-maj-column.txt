@@ -1,0 +1,21 @@
+feat: Suppression de la colonne "Date MAJ" du tableau des objectifs
+
+- Retrait de la colonne "Date MAJ" (updatedAt) des colonnes de base
+- Simplification de l'affichage du tableau des objectifs
+- Application à toutes les vues du tableau
+
+Fichiers modifiés:
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+
+Modifications apportées:
+1. Suppression de la colonne "Date MAJ" de baseColumns:
+   - Retrait de: `{ field: 'updatedAt', header: 'Date MAJ', centerAlign: true, width: '150' }`
+
+2. Impact sur toutes les vues:
+   - Vue SIR: plus de colonne Date MAJ
+   - Vue structure: plus de colonne Date MAJ  
+   - Vue monitoring-achievements: plus de colonne Date MAJ
+   - Vue par défaut: plus de colonne Date MAJ
+
+Cette modification simplifie l'affichage du tableau en retirant une information
+peu utilisée et libère de l'espace pour les autres colonnes importantes.

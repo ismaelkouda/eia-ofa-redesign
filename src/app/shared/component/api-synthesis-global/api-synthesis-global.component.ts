@@ -125,11 +125,15 @@ export class ApiSynthesisGlobalComponent implements OnInit {
 
   formatNumber(value: string | number): string {
     if (value === null || value === undefined) return '—';
+    let num: number;
     if (typeof value === 'string') {
-      const num = parseFloat(value);
-      return isNaN(num) ? '—' : num.toFixed(2);
+      num = parseFloat(value);
+      if (isNaN(num)) return '—';
+    } else {
+      num = value;
     }
-    return value.toFixed(2);
+    // Formater avec séparateur de milliers
+    return num.toLocaleString('fr-FR');
   }
 
   formatPercentage(value: string | number): string {

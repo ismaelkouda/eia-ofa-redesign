@@ -1,0 +1,26 @@
+fix: Correction du rafraîchissement automatique après approbation
+
+- Création d'un service TableRefreshService pour gérer la communication entre composants
+- Modification d'ActionResolverService pour utiliser le service de rafraîchissement
+- Ajout de la souscription au service dans ObjectivesTableComponent
+- Implémentation de OnDestroy pour nettoyer les souscriptions
+
+Fichiers créés:
+- src/app/core/services/table-refresh.service.ts
+
+Fichiers modifiés:
+- src/app/core/resolvers/action-resolver.service.ts
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+
+Problème résolu:
+- Le rafraîchissement automatique du tableau des objectifs après approbation ne fonctionnait pas
+- Le service ActionResolverService n'avait pas accès au composant de tableau pour déclencher le rafraîchissement
+
+Solution implémentée:
+1. Service de communication TableRefreshService avec Subject RxJS
+2. ActionResolverService déclenche le rafraîchissement via le service
+3. ObjectivesTableComponent écoute le service et rafraîchit le tableau
+4. Nettoyage des souscriptions dans ngOnDestroy
+
+Le rafraîchissement automatique fonctionne maintenant pour toutes les actions d'approbation
+dans la partie évaluation API.
