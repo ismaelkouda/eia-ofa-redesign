@@ -30,6 +30,7 @@ import { ObjectiveJournalModalComponent } from './objective-journal-modal.compon
 import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporting/reporting.usecases';
 import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/reporting/reporting.repository.impl';
 import { REPORTING_REPOSITORY, REPORTING_BASE_URL } from '@core/tokens/reporting-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from 'src/environments/environment';
 import { ComponentCacheService } from '@shared/services/component-cache.service';
 import { ExportObjectivesModalComponent } from '@shared/component/export-objectives-modal/export-objectives-modal.component';
@@ -70,6 +71,7 @@ export interface Objectif {
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
     { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     ObjectivesPdfExportService
   ],
   templateUrl: './objectives-table.component.html',

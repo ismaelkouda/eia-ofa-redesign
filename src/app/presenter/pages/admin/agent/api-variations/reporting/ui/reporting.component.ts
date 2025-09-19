@@ -10,6 +10,7 @@ import { ReportingRepositoryImpl } from '@data/repositories/modules/reporting/re
 import { REPORTING_REPOSITORY, REPORTING_BASE_URL } from '@core/tokens/reporting-base-url.token';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -20,7 +21,8 @@ import { environment } from 'src/environments/environment';
     ApiVariationsUseCases,
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
-    { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl }
+    { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl }
   ],
   templateUrl: './reporting.component.html',
   styleUrls: ['./reporting.component.scss']
