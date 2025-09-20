@@ -1,0 +1,32 @@
+fix: Add missing REPORTING_BASE_URL providers in components using ReportingRepositoryImpl
+
+- Fix NullInjectorError for REPORTING_BASE_URL token in standalone components
+- Add missing providers in employee-list and objectives-table components
+- Ensure proper dependency injection for ReportingRepositoryImpl
+
+Problem:
+- Components using ReportingRepositoryImpl were missing REPORTING_BASE_URL provider
+- This caused NullInjectorError when ReportingRepositoryImpl tried to inject REPORTING_BASE_URL
+- Error occurred in EmployeeComponent and related components
+
+Solution:
+- Add REPORTING_BASE_URL import and environment import to affected components
+- Add REPORTING_BASE_URL provider with proper configuration
+- Use consistent pattern: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl
+
+Files modified:
+- src/app/presenter/pages/admin/agent/api-variations/employees/ui/employee-list/employee-list.component.ts
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+
+Technical Details:
+- Added REPORTING_BASE_URL token import alongside REPORTING_REPOSITORY
+- Added environment import using 'src/environments/environment' pattern
+- Added provider configuration in providers array
+- Maintains backward compatibility with existing architecture
+- Follows same pattern as reporting.component.ts
+
+Impact:
+- Resolves NullInjectorError for REPORTING_BASE_URL
+- Enables proper functioning of ReportingRepositoryImpl in all components
+- Maintains consistency across the application
+- No breaking changes to existing functionality

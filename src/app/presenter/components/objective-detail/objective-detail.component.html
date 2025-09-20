@@ -36,9 +36,9 @@
       <div class="sidebar-section">
         <div class="sidebar-header">Effectué par</div>
         <div class="sidebar-content">
-          <p><strong>Matricule :</strong> {{ objective?.performedBy?.employeeId || objective?.performedBy?.matricule || '—' }}</p>
-          <p><strong>Nom complet :</strong> {{ objective?.performedBy?.fullName || '—' }}</p>
-          <p><strong>Email :</strong> {{ objective?.performedBy?.email || '—' }}</p>
+          <p><strong>Matricule :</strong> {{ objective?.completedBy?.employeeId || objective?.completedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.completedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.completedBy?.email || '—' }}</p>
         </div>
       </div>
 
@@ -86,7 +86,7 @@
       <!-- Status bar pour l'évaluation -->
       <ng-container *ngIf="context === 'evaluation'">
         <span>Soumis : [{{ objective?.submittedAt ? (objective.submittedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
-        <span>Effectué : [{{ objective?.performedAt ? (objective.performedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Effectué : [{{ objective?.completedAt ? (objective.completedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
         <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
         <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
         <span>Approuvé : [{{ objective?.approvedAt ? (objective.approvedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>

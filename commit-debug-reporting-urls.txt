@@ -1,0 +1,22 @@
+feat: Amélioration du debugging pour les URLs Grafana dans le reporting
+
+- Ajout de logs détaillés dans loadGrafanaUrls() pour diagnostiquer le chargement des URLs
+- Ajout de logs dans getCurrentGrafanaUrl() pour tracer les URLs retournées
+- Vérification individuelle de chaque URL (direction, entity, api)
+- Affichage de la réponse API complète pour diagnostic
+- Logs des propriétés declinaisonsByDirection, declinaisonsByEntity, declinaisonsIPA
+
+Fichiers modifiés:
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.ts
+
+Ces logs permettront de diagnostiquer pourquoi les éléments ne s'affichent pas
+dans les onglets du reporting malgré la présence des URLs dans la réponse API.
+
+Structure de la réponse API attendue:
+{
+  "data": {
+    "declinaisonsByDirection": "http://10.10.50.52:23000/d/...",
+    "declinaisonsByEntity": "http://10.10.50.52:23000/d/...",
+    "declinaisonsIPA": "http://10.10.50.52:23000/d/..."
+  }
+}

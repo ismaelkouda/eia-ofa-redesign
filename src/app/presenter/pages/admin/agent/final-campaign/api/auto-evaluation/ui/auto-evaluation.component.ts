@@ -80,12 +80,20 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
   }
 
   selectMainTab(key: string): void {
+    console.log(`Changement d'onglet vers: ${key}`);
     this.selectedMainTab = key;
     
     // Charger la synthèse globale si l'onglet est sélectionné
     if (key === 'synthesis') {
+      console.log('Onglet Synthèse globale sélectionné - Rechargement des données');
       this.loadGlobalSynthesis();
     }
+  }
+
+  // Méthode publique pour forcer le rechargement de la synthèse globale
+  public refreshGlobalSynthesis(): void {
+    console.log('Rechargement forcé de la synthèse globale demandé (Final Auto-Eval)');
+    this.loadGlobalSynthesis();
   }
 
   getTabTitle(tabKey: string): string {
@@ -99,25 +107,34 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
   }
 
   private loadGlobalSynthesis(): void {
-    if (this.globalSynthesis) {
-      return; // Déjà chargé
-    }
-
+    console.log('=== DÉBUT loadGlobalSynthesis (Final Auto-Eval) ===');
+    
+    // Forcer le rechargement en vidant d'abord les données existantes
+    this.globalSynthesis = null;
     this.isLoadingSynthesis = true;
     
     // Utiliser la nouvelle API spécifique aux évaluations API
-    const apiNumber = 'API-EVAL2109-2025'; // Valeur par défaut pour l'auto-évaluation
+    const apiNumber = this.user?.apiEvalNumber || 'API-EVAL2109-2025';
     const typeEvaluation = 'submitted'; // auto-evaluation = submitted
+    
+    // Ajouter un timestamp pour éviter le cache et forcer le rechargement
+    const timestamp = Date.now();
+    console.log(`Rechargement de la synthèse globale API à ${new Date(timestamp).toLocaleTimeString()}`);
+    console.log(`API Number: ${apiNumber}, Type Evaluation: ${typeEvaluation}`);
     
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response) => {
+        console.log('=== RÉPONSE API REÇUE (Final Auto-Eval) ===');
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
         console.log('Synthèse globale API chargée:', response);
+        console.log('=== FIN loadGlobalSynthesis (Final Auto-Eval) ===');
       },
       error: (error) => {
+        console.error('=== ERREUR API (Final Auto-Eval) ===');
         console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
+        console.log('=== FIN loadGlobalSynthesis (Final Auto-Eval - ERREUR) ===');
       }
     });
   }

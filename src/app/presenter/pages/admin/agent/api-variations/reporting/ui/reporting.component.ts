@@ -10,6 +10,7 @@ import { ReportingRepositoryImpl } from '@data/repositories/modules/reporting/re
 import { REPORTING_REPOSITORY, REPORTING_BASE_URL } from '@core/tokens/reporting-base-url.token';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -20,7 +21,8 @@ import { environment } from 'src/environments/environment';
     ApiVariationsUseCases,
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
-    { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl }
+    { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl }
   ],
   templateUrl: './reporting.component.html',
   styleUrls: ['./reporting.component.scss']
@@ -38,6 +40,9 @@ export class ReportingComponent implements OnInit {
   isLoadingReportingData: boolean = false;
   reportingData: any = null;
   errorMessage: string = '';
+
+  // Onglets disponibles (masqués si pas d'URL)
+  availableTabs: string[] = [];
 
   constructor(
     private title: Title,
@@ -64,8 +69,12 @@ export class ReportingComponent implements OnInit {
   private loadGrafanaUrls(): void {
     // Appel API pour récupérer les variables de campagne avec la bonne base URL
     const fullUrl = `${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`;
+    console.log('🔍 Chargement des URLs Grafana depuis:', fullUrl);
+    
     this.http.get(fullUrl).subscribe({
       next: (response: any) => {
+        console.log('📊 Réponse API complète:', response);
+        
         if (response?.data) {
           // Priorité aux propriétés attendues (quand elles seront ajoutées)
           this.directionGrafanaUrl = response.data.declinaisonsByDirection || 
@@ -75,18 +84,43 @@ export class ReportingComponent implements OnInit {
           this.apiGrafanaUrl = response.data.declinaisonsIPA || 
                               response.data.evaluationResultAdmin || '';
           
-          console.log('URLs Grafana chargées depuis l\'API:', {
+          console.log('✅ URLs Grafana chargées depuis l\'API:', {
             direction: this.directionGrafanaUrl,
             entity: this.entityGrafanaUrl,
             api: this.apiGrafanaUrl,
+            declinaisonsByDirection: response.data.declinaisonsByDirection,
+            declinaisonsByEntity: response.data.declinaisonsByEntity,
+            declinaisonsIPA: response.data.declinaisonsIPA,
             fullResponse: response.data
           });
+          
+          // Déterminer les onglets disponibles
+          this.updateAvailableTabs();
+          
+          // Vérifier si les URLs sont valides
+          if (this.directionGrafanaUrl) {
+            console.log('✅ URL Direction chargée:', this.directionGrafanaUrl);
+          } else {
+            console.warn('⚠️ URL Direction vide - onglet masqué');
+          }
+          
+          if (this.entityGrafanaUrl) {
+            console.log('✅ URL Entité chargée:', this.entityGrafanaUrl);
+          } else {
+            console.warn('⚠️ URL Entité vide - onglet masqué');
+          }
+          
+          if (this.apiGrafanaUrl) {
+            console.log('✅ URL API chargée:', this.apiGrafanaUrl);
+          } else {
+            console.warn('⚠️ URL API vide - onglet masqué');
+          }
         } else {
-          console.warn('Aucune donnée trouvée dans la réponse API');
+          console.warn('⚠️ Aucune donnée trouvée dans la réponse API');
         }
       },
       error: (error) => {
-        console.error('Erreur lors du chargement des URLs Grafana depuis l\'API:', error);
+        console.error('❌ Erreur lors du chargement des URLs Grafana depuis l\'API:', error);
         // Fallback vers les données utilisateur si l'API échoue
         this.loadGrafanaUrlsFromUser();
       }
@@ -106,6 +140,9 @@ export class ReportingComponent implements OnInit {
         this.apiGrafanaUrl = user.grafanaLinks.declinaisonsIPA || 
                             user.grafanaLinks.evaluationResultAdmin || '';
         console.log('URLs Grafana chargées depuis les données utilisateur (fallback)');
+        
+        // Déterminer les onglets disponibles
+        this.updateAvailableTabs();
       } else {
         console.warn('Grafana links not found in user data:', user);
       }
@@ -115,22 +152,80 @@ export class ReportingComponent implements OnInit {
   }
 
   selectTab(tab: string): void {
-    this.selectedTab = tab;
-    // Recharger les données spécifiques à l'onglet sélectionné
-    this.loadTabSpecificData(tab);
+    // Vérifier que l'onglet est disponible
+    if (this.availableTabs.includes(tab)) {
+      this.selectedTab = tab;
+      // Recharger les données spécifiques à l'onglet sélectionné
+      this.loadTabSpecificData(tab);
+    } else {
+      console.warn(`Onglet ${tab} non disponible`);
+    }
+  }
+
+  /**
+   * Met à jour la liste des onglets disponibles selon les URLs Grafana
+   */
+  private updateAvailableTabs(): void {
+    this.availableTabs = [];
+    
+    if (this.directionGrafanaUrl && this.directionGrafanaUrl.trim() !== '') {
+      this.availableTabs.push('direction');
+    }
+    
+    if (this.entityGrafanaUrl && this.entityGrafanaUrl.trim() !== '') {
+      this.availableTabs.push('entity');
+    }
+    
+    if (this.apiGrafanaUrl && this.apiGrafanaUrl.trim() !== '') {
+      this.availableTabs.push('api');
+    }
+    
+    console.log('📋 Onglets disponibles:', this.availableTabs);
+    
+    // Si l'onglet actuellement sélectionné n'est plus disponible, sélectionner le premier disponible
+    if (!this.availableTabs.includes(this.selectedTab)) {
+      if (this.availableTabs.length > 0) {
+        this.selectedTab = this.availableTabs[0];
+        console.log('🔄 Changement d\'onglet vers:', this.selectedTab);
+      } else {
+        this.selectedTab = '';
+        console.warn('⚠️ Aucun onglet disponible');
+      }
+    }
+  }
+
+  /**
+   * Vérifie si un onglet est disponible
+   */
+  isTabAvailable(tab: string): boolean {
+    return this.availableTabs.includes(tab);
   }
 
   getCurrentGrafanaUrl(): string {
+    console.log('🔍 getCurrentGrafanaUrl appelé pour l\'onglet:', this.selectedTab);
+    console.log('🔍 URLs disponibles:', {
+      direction: this.directionGrafanaUrl,
+      entity: this.entityGrafanaUrl,
+      api: this.apiGrafanaUrl
+    });
+    
+    let url = '';
     switch (this.selectedTab) {
       case 'direction':
-        return this.directionGrafanaUrl;
+        url = this.directionGrafanaUrl;
+        break;
       case 'entity':
-        return this.entityGrafanaUrl;
+        url = this.entityGrafanaUrl;
+        break;
       case 'api':
-        return this.apiGrafanaUrl;
+        url = this.apiGrafanaUrl;
+        break;
       default:
-        return '';
+        url = '';
     }
+    
+    console.log('🔍 URL retournée pour', this.selectedTab, ':', url);
+    return url;
   }
 
   getCurrentTabTitle(): string {

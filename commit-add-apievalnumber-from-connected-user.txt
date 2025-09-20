@@ -1,0 +1,23 @@
+feat: Récupération de l'apiEvalNumber depuis le user connecté pour les pages me et auto-evaluation
+
+- Ajout de la propriété connectedUser dans ObjectivesTableComponent
+- Ajout de la méthode loadConnectedUser() pour charger les données du user connecté
+- Modification de la logique de récupération de l'apiEvalNumber pour inclure le user connecté
+- Priorité: employee.apiEvalNumber > employee.eiaNumber > connectedUser.apiEvalNumber > connectedUser.eiaNumber
+- Ajout de logs pour tracer la source de l'apiEvalNumber
+
+Problème résolu:
+- Les pages /final-campaign/api/employee/me et /final-campaign/api/auto-evaluation
+  n'avaient pas accès à l'apiEvalNumber car elles ne passent pas d'employee au composant objectives-table
+- Le composant récupère maintenant l'apiEvalNumber depuis le user connecté stocké dans le storage
+
+Fichiers modifiés:
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+
+Logique de récupération:
+1. Si employee est fourni: utilise employee.apiEvalNumber ou employee.eiaNumber
+2. Sinon: utilise connectedUser.apiEvalNumber ou connectedUser.eiaNumber
+3. Logs ajoutés pour tracer la source de l'apiEvalNumber utilisé
+
+Cette modification permet aux pages "Moi" et "Auto-Evaluation" d'utiliser correctement
+l'API goal-setting/v1.0/ipa-evaluations/objectives/my-objectives avec l'apiEvalNumber.
