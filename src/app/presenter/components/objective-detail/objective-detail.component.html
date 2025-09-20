@@ -320,7 +320,7 @@
             [context]="context"
             [objectiveStatus]="objective?.status || ''"
             [note]="objective?.note"
-            [completedComment]="objective?.completedComment || ''"
+            [completedComment]="objective?.comment || ''"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>
