@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { HeadingEvaluationUseCases } from '@application/use-cases/heading-evaluation.usecases';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-evaluation-criteria',
@@ -18,6 +19,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() objectiveStatus: string = ''; // Nouveau: statut de l'objectif pour déterminer si la description est modifiable
   @Input() note: any = null; // Nouveau: note sélectionnée pour pré-sélectionner le critère
   @Input() completedComment: string = ''; // Nouveau: commentaire d'évaluation pour pré-remplir la zone de commentaire
+  @Input() supportingEvaluationDocument: any = null; // Document d'évaluation
   @Output() levelsChange = new EventEmitter<any[]>();
   
   criteriaRefValues: any[] = [];
@@ -31,9 +33,13 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   globalJustifName = '';
   globalJustifFile: File | null = null;
 
+  // Propriétés pour les documents
+  minioUrl: string = '';
+
   constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) {}
 
   ngOnInit(): void {
+    this.loadMinioUrl();
     this.headingEvaluationUseCases.getHeadingEvaluationsForIPA().subscribe({
       next: (res) => {
         // S'assurer que la structure respecte l'API et ajouter la propriété level
@@ -416,5 +422,30 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     } else {
       console.warn('⚠️ No matching criteria found for note ID:', noteId);
     }
+  }
+
+  // Méthode pour charger l'URL MinIO depuis l'API variables
+  private loadMinioUrl(): void {
+    this.http.get(`${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`).subscribe({
+      next: (response: any) => {
+        if (response?.data?.minioUrl) {
+          this.minioUrl = response.data.minioUrl;
+          console.log('MinIO URL loaded:', this.minioUrl);
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de l\'URL MinIO:', error);
+      }
+    });
+  }
+
+  // Méthode pour construire l'URL du document d'évaluation
+  getEvaluationDocumentUrl(): string {
+    if (!this.supportingEvaluationDocument || !this.minioUrl) {
+      return '#';
+    }
+    
+    const documentPath = this.supportingEvaluationDocument.path || this.supportingEvaluationDocument.url || '';
+    return `${this.minioUrl}/${documentPath}`;
   }
 }

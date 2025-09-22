@@ -236,6 +236,38 @@
       </div>
     </div>
 
+    <!-- Section Document de référence -->
+    <div class="accordion" [class.active]="accordionState['accordion-documents']" id="accordion-documents" *ngIf="!isSirView && mode !== 'define-achievements' && objective?.supportingDocument">
+      <div class="accordion-header" (click)="toggleAccordion('accordion-documents')">
+        <div class="header-left">
+          <span>Document de référence</span>
+        </div>
+        <span class="accordion-icon">&#9660;</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          <div class="document-section">
+            <div class="document-item" *ngIf="objective?.supportingDocument">
+              <div class="document-info">
+                <i class="pi pi-file me-2"></i>
+                <span class="document-name">{{ objective.supportingDocument.name || 'Document de référence' }}</span>
+              </div>
+              <div class="document-actions">
+                <a [href]="getDocumentUrl(objective.supportingDocument)" 
+                   target="_blank" 
+                   class="btn btn-sm btn-outline-primary"
+                   [class.disabled]="!isDocumentUrlReady(objective.supportingDocument)"
+                   (click)="onDocumentClick($event, objective.supportingDocument)">
+                  <i class="pi pi-download me-1"></i>
+                  Télécharger
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2" *ngIf="!isSirView && mode !== 'define-achievements'">
       <div class="accordion-header" (click)="toggleAccordion('accordion2')">
         <div class="header-left">
@@ -332,6 +364,7 @@
             [objectiveStatus]="objective?.status || ''"
             [note]="objective?.note"
             [completedComment]="objective?.comment || ''"
+            [supportingEvaluationDocument]="objective?.supportingEvaluationDocument"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>
