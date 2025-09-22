@@ -117,12 +117,8 @@
                     <span class="result-value">{{ getResult().totalObjectivesEvaluated !== undefined ? formatNumber(getResult().totalObjectivesEvaluated) : '—' }}</span>
                   </div>
                   <div class="result-item">
-                    <span class="result-label">Objectifs réalisés :</span>
-                    <span class="result-value">{{ getResult().totalObjectivesAchieved !== undefined ? formatNumber(getResult().totalObjectivesAchieved) : '—' }}</span>
-                  </div>
-                  <div class="result-item">
-                    <span class="result-label">Taux de réussite :</span>
-                    <span class="result-value">{{ formatPercentage(getResult().totalObjectivesAchievedPercent) }}</span>
+                    <span class="result-label">Taux d'objectifs évalués :</span>
+                    <span class="result-value">{{ formatPercentage(getResult().totalObjectivesEvaluatedPercent) }}</span>
                   </div>
                 </div>
               </div>

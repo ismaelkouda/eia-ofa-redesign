@@ -424,21 +424,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     }
   }
 
-  // Méthode pour charger l'URL MinIO depuis l'API variables
-  private loadMinioUrl(): void {
-    this.http.get(`${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`).subscribe({
-      next: (response: any) => {
-        if (response?.data?.minioUrl) {
-          this.minioUrl = response.data.minioUrl;
-          console.log('MinIO URL loaded:', this.minioUrl);
-        }
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement de l\'URL MinIO:', error);
-      }
-    });
-  }
-
   // Méthode pour construire l'URL du document d'évaluation
   getEvaluationDocumentUrl(): string {
     if (!this.supportingEvaluationDocument || !this.minioUrl) {
@@ -446,6 +431,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     }
     
     const documentPath = this.supportingEvaluationDocument.path || this.supportingEvaluationDocument.url || '';
-    return `${this.minioUrl}/${documentPath}`;
+    return `${documentPath}`;
   }
 }
