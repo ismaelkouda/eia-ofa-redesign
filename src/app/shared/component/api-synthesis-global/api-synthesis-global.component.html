@@ -78,14 +78,13 @@
           <!-- Résultats de l'évaluation -->
           <div class="mb-4" *ngIf="hasResult()">
             <h4 class="fw-bold mb-3 text-uppercase">
-              <i class="pi pi-chart-bar text-success me-2"></i>
               Résultats de l'Évaluation
             </h4>
             <div class="result-grid">
               <div class="result-card">
                 <div class="result-header">
                   <h5 class="result-title">Note Globale</h5>
-                  <span class="result-badge badge-primary">{{ getResult().note !== undefined ? getResult().note : '—' }}</span>
+                  <span class="result-badge badge-primary">{{ getResult().note !== undefined ? formatNumber(getResult().note) : '—' }}</span>
                 </div>
                 <div class="result-content">
                   <div class="result-item">
