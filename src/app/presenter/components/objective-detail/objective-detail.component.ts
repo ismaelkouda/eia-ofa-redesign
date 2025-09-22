@@ -6,6 +6,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-objective-detail',
@@ -59,13 +61,20 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   // État des accordéons OKR par trimestre
   okrAccordionStateByQuarter: { [quarter: string]: { [key: number]: boolean } } = {};
 
+  // Propriétés pour les documents
+  minioUrl: string = '';
+
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
   @ViewChild(ObjectiveDefinitionComponent) objectiveDefinitionComponent!: ObjectiveDefinitionComponent;
 
-  constructor(private apiVariationsUseCases: ApiVariationsUseCases) {}
+  constructor(
+    private apiVariationsUseCases: ApiVariationsUseCases,
+    private http: HttpClient
+  ) {}
 
   ngOnInit(): void {
+    this.loadMinioUrl();
     this.initializeFromObjective();
     this.setInitialAccordionState();
     this.updateKrCounter();
@@ -78,6 +87,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         this.initializeOkrAchievements();
       }, 100);
     }
+    
+    // Debug pour voir les données de l'objectif
+    console.log('🔍 Objective data in ngOnInit:', this.objective);
+    console.log('🔍 Supporting document:', this.objective?.supportingDocument);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -836,5 +849,70 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Cette méthode sera appelée par le composant evaluation-criteria
     // Elle retourne les données d'évaluation collectées
     return this.evaluationCriteriaComponent?.getEvaluationData?.() || null;
+  }
+
+  // Méthode pour charger l'URL MinIO depuis l'API variables
+  private loadMinioUrl(): void {
+    console.log('🔍 Loading MinIO URL from API...');
+    this.http.get(`${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`).subscribe({
+      next: (response: any) => {
+        console.log('📊 API Variables response:', response);
+        if (response?.data?.minioUrl) {
+          this.minioUrl = response.data.minioUrl;
+          console.log('✅ MinIO URL loaded:', this.minioUrl);
+        } else {
+          console.warn('⚠️ No minioUrl found in API response');
+        }
+      },
+      error: (error) => {
+        console.error('❌ Erreur lors du chargement de l\'URL MinIO:', error);
+      }
+    });
+  }
+
+  // Méthode pour construire l'URL du document de référence
+  getDocumentUrl(document: any): string {
+    console.log('🔍 getDocumentUrl called with:', {
+      document: document,
+      minioUrl: this.minioUrl,
+      documentPath: document?.path || document?.url
+    });
+    
+    if (!document || !this.minioUrl) {
+      console.log('❌ Missing document or minioUrl');
+      return '#';
+    }
+    
+    const documentPath = document.path || document.url || '';
+    const fullUrl = `${this.minioUrl}/${documentPath}`;
+    
+    console.log('✅ Generated document URL:', fullUrl);
+    return fullUrl;
+  }
+
+  // Méthode pour vérifier si l'URL du document est prête
+  isDocumentUrlReady(document: any): boolean {
+    return !!(document && this.minioUrl && (document.path || document.url));
+  }
+
+  // Méthode pour gérer le clic sur le document
+  onDocumentClick(event: Event, document: any): void {
+    console.log('🖱️ Document click event:', {
+      document: document,
+      minioUrl: this.minioUrl,
+      event: event
+    });
+
+    if (!this.isDocumentUrlReady(document)) {
+      event.preventDefault();
+      console.warn('⚠️ Document URL not ready, preventing default action');
+      return;
+    }
+
+    const url = this.getDocumentUrl(document);
+    console.log('🔗 Opening document URL:', url);
+    
+    // Forcer l'ouverture dans un nouvel onglet
+    window.open(url, '_blank');
   }
 }
