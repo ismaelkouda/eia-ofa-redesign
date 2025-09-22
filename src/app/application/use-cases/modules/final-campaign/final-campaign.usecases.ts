@@ -74,4 +74,9 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
   bulkApproveObjectives(payload: any): Observable<any> {
     return this.finalCampaignRepository.bulkApproveObjectives(payload);
   }
+
+  // Submit auto evaluation endpoint
+  submitAutoEvaluation(payload: { apiEvalNumber: string; submittedComment?: string; submittedJustificationComment?: string }): Observable<any> {
+    return this.finalCampaignRepository.submitAutoEvaluation(payload);
+  }
 }

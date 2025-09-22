@@ -151,4 +151,16 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
       payload
     );
   }
+
+  submitAutoEvaluation(payload: { apiEvalNumber: string; submittedComment?: string; submittedJustificationComment?: string }): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/submit`,
+      payload,
+      {
+        headers: {
+          'X-Skip-Toast': 'true'
+        }
+      }
+    );
+  }
 }

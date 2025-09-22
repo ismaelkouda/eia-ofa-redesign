@@ -74,4 +74,9 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
   bulkApproveObjectives(payload: any): Observable<any> {
     return this.halfwayCampaignRepository.bulkApproveObjectives(payload);
   }
+
+  // Submit auto evaluation endpoint
+  submitAutoEvaluation(payload: { apiEvalNumber: string; submittedComment?: string; submittedJustificationComment?: string }): Observable<any> {
+    return this.halfwayCampaignRepository.submitAutoEvaluation(payload);
+  }
 }

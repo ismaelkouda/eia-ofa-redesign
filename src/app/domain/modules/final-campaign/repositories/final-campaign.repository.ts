@@ -14,4 +14,5 @@ export interface FinalCampaignRepository {
   bulkAcceptObjectives(payload: { apiEvalNumber: string; acceptedComment: string; evaluationRatingByAgent?: number; platformEvaluationRatingByAgent?: number; canClose?: boolean }): Observable<any>;
   bulkValidateObjectives(payload: any): Observable<any>;
   bulkApproveObjectives(payload: any): Observable<any>;
+  submitAutoEvaluation(payload: { apiEvalNumber: string; submittedComment?: string; submittedJustificationComment?: string }): Observable<any>;
 }

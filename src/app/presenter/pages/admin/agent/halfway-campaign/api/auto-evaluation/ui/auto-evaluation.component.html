@@ -1,8 +1,22 @@
 <div class="container-fluid">
   <div class="card campaign-card">
     <div class="card-header">
-      <div class="header-content">
+      <div class="header-content d-flex justify-content-between align-items-center">
         <h2 class="campaign-title">API Réalisations</h2>
+        
+        <!-- Bouton Soumettre l'auto-évaluation -->
+        @if (selectedMainTab === 'api') {
+          <button 
+            class="btn btn-success"
+            (click)="confirmSubmitAutoEvaluation()"
+            [disabled]="isSubmittingAutoEvaluation"
+            [class.loading]="isSubmittingAutoEvaluation">
+            @if (isSubmittingAutoEvaluation) {
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            }
+            {{ isSubmittingAutoEvaluation ? 'Soumission...' : 'Soumettre l\'auto-évaluation' }}
+          </button>
+        }
       </div>
     </div>
     <div class="card-body">
@@ -40,3 +54,4 @@
     </div>
   </div>
 </div>
+

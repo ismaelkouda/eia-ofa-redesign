@@ -95,8 +95,6 @@
 
 
     <div class="d-flex align-items-center gap-3 mb-1 flex-wrap" *ngIf="mode === 'create' || mode === 'fix'">
-      <span class="badge-strategic-axis">{{ category?.name }}</span>
-
       <p-dropdown
         [options]="parentObjectives"
         [(ngModel)]="selectedParentObjective"
@@ -108,28 +106,38 @@
         [style]="{ width: '350px' }"
       ></p-dropdown>
 
-      <!-- Section d'évaluation alignée avec le dropdown
-        <div class="evaluation-row" *ngIf="mode === 'create' || mode === 'fix'">
-          <div class="evaluation-question">
-            <i class="pi pi-chart-line me-2"></i>
-            <span>Cet objectif doit-il être évalué ?</span>
-          </div>
-          <div class="evaluation-toggle">
-            <div class="form-check form-switch">
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
-                id="isEvaluatedToggle" 
-                [(ngModel)]="isEvaluated"
-                [checked]="isEvaluated"
-              >
-              <label class="form-check-label" for="isEvaluatedToggle">
-                {{ isEvaluated ? 'Oui' : 'Non' }}
-              </label>
-            </div>
+      <!-- Section d'évaluation alignée avec le dropdown -->
+      <div class="evaluation-row" *ngIf="mode === 'create' || mode === 'fix'">
+        <div class="evaluation-question">
+          <i class="pi pi-chart-line me-2"></i>
+          <span>Cet objectif doit-il être évalué ?</span>
+        </div>
+        <div class="evaluation-toggle">
+          <div class="btn-group" role="group">
+            <input 
+              type="radio" 
+              class="btn-check" 
+              id="isEvaluatedYes" 
+              name="isEvaluated" 
+              value="true"
+              [(ngModel)]="isEvaluated"
+              [checked]="isEvaluated === true"
+            >
+            <label class="btn btn-outline-primary" for="isEvaluatedYes">Oui</label>
+            
+            <input 
+              type="radio" 
+              class="btn-check" 
+              id="isEvaluatedNo" 
+              name="isEvaluated" 
+              value="false"
+              [(ngModel)]="isEvaluated"
+              [checked]="isEvaluated === false"
+            >
+            <label class="btn btn-outline-primary" for="isEvaluatedNo">Non</label>
           </div>
         </div>
-      -->
+      </div>
     </div>
 
     <!-- Accordion pour l'objectif parent -->
@@ -211,6 +219,9 @@
           <span class="accordion-badge" *ngIf="mode === 'view'">{{
             objective?.objectiveCode || '—'
           }}</span>
+          <span class="badge-strategic-axis ms-2" *ngIf="objective?.strategicAxis?.name || category?.name">
+            {{ objective?.strategicAxis?.name || category?.name }}
+          </span>
         </div>
         <span class="accordion-icon">&#9660;</span>
       </div>

@@ -420,7 +420,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     } else if (currentPath.includes('/api/')) {
       // Pour les campagnes (final-campaign/api/ ou halfway-campaign/api/), 
       // déterminer selon le mode dans l'URL
-      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate') || currentPath.includes('/auto-evaluation')) {
         this.context = 'evaluation';
       } else {
         this.context = 'declination';

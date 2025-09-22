@@ -191,12 +191,12 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   onEvaluationChange(criteriaId: string, event: Event): void {
     const target = event.target as HTMLInputElement;
     
-    // Si on décoche, on désélectionne
-    if (!target.checked) {
-      this.selectedEvaluation = null;
-    } else {
-      // Si on coche, on sélectionne ce critère et on désélectionne les autres
+    // Pour les boutons radio, on sélectionne directement le critère
+    if (target.checked) {
       this.selectedEvaluation = criteriaId;
+    } else {
+      // Si on décoche (peu probable avec les radio), on désélectionne
+      this.selectedEvaluation = null;
     }
     
     console.log(`Evaluation changed for ${criteriaId}: selected=${this.selectedEvaluation}`);
