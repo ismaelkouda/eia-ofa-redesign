@@ -51,8 +51,8 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
   }
 
   // Objectives endpoint
-  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any> {
-    return this.halfwayCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType);
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string, apiEvalNumber?: string): Observable<any> {
+    return this.halfwayCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType, apiEvalNumber);
   }
 
   // API evaluation status endpoint
@@ -73,5 +73,10 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
   // Bulk approve objectives endpoint
   bulkApproveObjectives(payload: any): Observable<any> {
     return this.halfwayCampaignRepository.bulkApproveObjectives(payload);
+  }
+
+  // Submit auto evaluation endpoint
+  submitAutoEvaluation(payload: { apiEvalNumber: string; submittedComment?: string; submittedJustificationComment?: string }): Observable<any> {
+    return this.halfwayCampaignRepository.submitAutoEvaluation(payload);
   }
 }

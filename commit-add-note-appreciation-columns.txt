@@ -1,0 +1,26 @@
+feat: Ajout des colonnes Note et Appréciation aux tableaux d'objectifs
+
+- Ajout de la colonne "Note" (note.value) avec largeur 80px
+- Ajout de la colonne "Appréciation" (note.name) avec largeur 150px
+- Colonnes affichées uniquement en mode évaluation (final-campaign et halfway-campaign)
+- Colonnes visibles sur l'onglet "Mon API" et en auto-évaluation
+- Ajout des champs de filtrage global pour note.value et note.name
+- Support des tooltips avec troncature pour les longues valeurs
+- Mise à jour de tous les contextes : monitoring-achievements, structure, et autres vues
+
+Fichiers modifiés:
+- src/app/presenter/pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component.ts
+
+Structure des données attendue:
+{
+  "objectiveCode": "COM-2109-2025-005",
+  "note": {
+    "id": "634b1f63-a910-48db-9a17-8c054093f336",
+    "name": "Réalisé de façon efficiente au-delà des attentes",
+    "value": 150
+  }
+}
+
+Colonnes ajoutées:
+- Note: Affiche note.value (ex: 150)
+- Appréciation: Affiche note.name (ex: "Réalisé de façon efficiente au-delà des attentes")

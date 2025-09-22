@@ -4,10 +4,15 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TableActionButton } from '@core/interfaces/table';
 import { Status } from '@core/constants/status.enum';
 import { ObjectiveDetailModalComponent } from '@presenter/components/objective-detail/objective-detail-modal.component';
+import { TableRefreshService } from '@core/services/table-refresh.service';
 
 @Injectable({ providedIn: 'root' })
 export class ActionResolverService {
-  constructor(private router: Router, private modalService: NgbModal) {}
+  constructor(
+    private router: Router, 
+    private modalService: NgbModal,
+    private tableRefreshService: TableRefreshService
+  ) {}
 
   getActionsByStatutAndView(
     row: any,
@@ -1786,11 +1791,17 @@ export class ActionResolverService {
     modalRef.componentInstance.employee = row.employee;
     modalRef.componentInstance.context = 'evaluation'; // Contexte évaluation pour la désactivation des champs
     
+    // Écouter l'événement de rafraîchissement
+    modalRef.componentInstance.refreshList.subscribe(() => {
+      console.log('🔄 Rafraîchissement déclenché depuis le modal de validation');
+      this.tableRefreshService.triggerRefresh();
+    });
+    
     // Gérer le résultat du modal
     modalRef.result.then((result: any) => {
       if (result) {
         console.log('Modal closed with result:', result);
-        // Ici vous pouvez ajouter une logique de rafraîchissement si nécessaire
+        // Le rafraîchissement sera géré par l'événement refreshList
       }
     }).catch((error) => {
       console.log('Modal cancelled or closed:', error);
@@ -1813,11 +1824,17 @@ export class ActionResolverService {
     modalRef.componentInstance.employee = row.employee;
     modalRef.componentInstance.context = 'evaluation'; // Contexte évaluation pour l'approbation
     
+    // Écouter l'événement de rafraîchissement
+    modalRef.componentInstance.refreshList.subscribe(() => {
+      console.log('🔄 Rafraîchissement déclenché depuis le modal d\'approbation');
+      this.tableRefreshService.triggerRefresh();
+    });
+    
     // Gérer le résultat du modal
     modalRef.result.then((result: any) => {
       if (result) {
         console.log('Approval modal closed with result:', result);
-        // Ici vous pouvez ajouter une logique de rafraîchissement si nécessaire
+        // Le rafraîchissement sera géré par l'événement refreshList
       }
     }).catch((error) => {
       console.log('Approval modal cancelled or closed:', error);

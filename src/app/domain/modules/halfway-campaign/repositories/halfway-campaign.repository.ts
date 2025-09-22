@@ -9,9 +9,10 @@ export interface HalfwayCampaignRepository {
   findOneForEvaluation(code: string, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
   getEmployeeJournal(apiNumber: string): Observable<any>;
   planifyEmployee(employeeId: string, planForDate: string): Observable<any>;
-  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string): Observable<any>;
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string, apiEvalNumber?: string): Observable<any>;
   getMyApiEvalStatus(): Observable<any>;
   bulkAcceptObjectives(payload: { apiEvalNumber: string; acceptedComment: string; evaluationRatingByAgent?: number; platformEvaluationRatingByAgent?: number; canClose?: boolean }): Observable<any>;
   bulkValidateObjectives(payload: any): Observable<any>;
   bulkApproveObjectives(payload: any): Observable<any>;
+  submitAutoEvaluation(payload: { apiEvalNumber: string; submittedComment?: string; submittedJustificationComment?: string }): Observable<any>;
 }

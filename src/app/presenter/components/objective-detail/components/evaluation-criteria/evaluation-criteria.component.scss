@@ -308,7 +308,7 @@ input.form-control {
 }
 
 .eval-header {
-  border: 1px solid #158031; 
+  border: 1px solid #28a745; 
   border-bottom: none;
   border-radius: 8px 8px 0 0;
   
@@ -329,171 +329,46 @@ input.form-control {
 }
 
 .eval-body {
-  border: 1px solid #9ca3af; 
+  border: 1px solid #dee2e6; 
   border-top: none;
   border-radius: 0 0 8px 8px;
-  grid-auto-rows: minmax(50px, auto); /* Hauteur réduite pour un tableau plus compact */
+  grid-auto-rows: minmax(60px, auto);
 
   .cell {
-    border-right: 1px solid #d1d5db; 
-    border-bottom: 1px solid #d1d5db;
+    border-right: 1px solid #e9ecef; 
+    border-bottom: 1px solid #e9ecef;
     padding: .5rem .5rem; 
     background: #fff;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
+    min-height: 60px;
   }
   
-  /* Garder les bordures pour la cellule d'appréciation */
-  .cell:has(.appreciation-description) {
-    border-bottom: 1px solid #d1d5db;
-    border-right: 1px solid #d1d5db;
+  /* Exception pour la colonne d'appréciation - alignement à gauche */
+  .cell:has(.appreciation-name) {
+    align-items: flex-start;
+    text-align: left;
   }
   
-  /* S'assurer que toutes les cellules ont des bordures visibles */
-  .cell:not(:last-child) {
-    border-right: 1px solid #d1d5db;
-  }
-  
-  /* Dernière ligne - bords arrondis en bas */
-  .cell:last-child {
-    border-bottom-left-radius: 8px;
-  }
-  
-  /* Mode normal: last column and bottom border */
-  .cell:nth-child(3n) { 
-    border-right: none; 
-  }
-  
-  /* Mode évaluation: last column and bottom border */
-  &.eval-mode .cell:nth-child(6n) { 
-    border-right: none; 
-  }
-  
-  /* S'assurer que les cellules d'appréciation ont des bordures en mode évaluation */
-  &.eval-mode .cell:has(.appreciation-description) {
-    border-right: 1px solid #d1d5db;
-    border-bottom: 1px solid #d1d5db;
-  }
-  
-  /* Dernière cellule en mode évaluation - bord arrondi en bas à droite */
-  &.eval-mode .cell:last-child {
-    border-bottom-right-radius: 8px;
-  }
-
   .cell-center { 
     display: flex; 
     align-items: center; 
     justify-content: center; 
   }
-  
-  /* Amélioration de la visibilité pour les cellules avec beaucoup de contenu */
-  .cell:has(.level-description-input:not(:placeholder-shown)) {
-    background: #f8fff8;
-    border-left: 3px solid #28a745;
-  }
-  
-  .cell:has(.level-description-input:focus) {
-    background: #fff;
-    border-left: 3px solid #007bff;
-    box-shadow: inset 0 0 0 1px rgba(0, 123, 255, 0.1);
-  }
 
   .comment-span, .justif-span {
-    /* place them in columns 5 and 6 */
-    grid-column: 5; /* will be overridden by .justif-span below */
+    grid-column: 5;
     align-self: stretch; 
     display: flex; 
     flex-direction: column; 
     justify-content: stretch;
-    border-left: 2px solid #9ca3af;
+    border-left: 1px solid #e9ecef;
   }
   .justif-span { 
     grid-column: 6; 
-    border-left: 1px solid #d1d5db;
-  }
-
-  .comment-input { 
-    height: 100%; 
-    min-height: 100px; 
-    resize: none;
-    border: 2px solid #e9ecef; /* Bordure grise claire */
-    border-radius: 6px; /* Coins arrondis */
-    background: #f8f9fa; /* Fond gris très clair */
-    padding: 8px 12px; /* Padding interne réduit */
-    font-size: 0.85rem;
-    line-height: 1.4;
-    transition: all 0.3s ease;
-    font-family: inherit;
-    
-    &::placeholder { 
-      color: #6c757d; /* Gris moyen pour le placeholder */
-      font-style: italic; 
-      text-align: center;
-      font-size: 0.8rem;
-    }
-    
-    &:focus { 
-      border-color: #28a745; /* Vert de l'app au focus */
-      background: #fff; /* Fond blanc au focus */
-      outline: none;
-      box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.15); /* Ombre verte subtile */
-    }
-    
-    &:hover {
-      border-color: #28a745; /* Vert au hover */
-      background: #fff; /* Fond blanc au hover */
-    }
-  }
-
-  .justif { 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    gap: .35rem; 
-    width: 100%; 
-  }
-  .justif-btn{
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    width: 48px; 
-    height: 48px;
-    border: 2px dashed #28a745; /* Vert de l'app */
-    border-radius: 8px; 
-    background: #f8fff8; /* Fond vert très clair */
-    cursor: pointer;
-    transition: all 0.2s ease;
-    
-    &:hover {
-      border-color: #fd7e14; /* Orange de l'app au hover */
-      background: #fff8f0; /* Fond orange très clair */
-    }
-    
-    i { 
-      font-size: 1.5rem; 
-      color: #28a745; /* Vert de l'app */
-      transition: color 0.2s ease;
-    }
-    i.has-file { 
-      color: #fd7e14; /* Orange de l'app quand fichier présent */
-    }
-    
-    &:hover i {
-      color: #fd7e14; /* Orange de l'app au hover */
-    }
-  }
-  .file-name{
-    max-width: 90px; 
-    font-size: .75rem; 
-    color: #28a745; /* Vert de l'app */
-    text-align: center; 
-    word-break: break-word;
-    background: #f8fff8; /* Fond vert très clair */
-    border: 1px solid #28a745; /* Bordure verte */
-    font-weight: 500; 
-    border-radius: 4px; 
-    padding: 2px 4px;
+    border-left: 1px solid #e9ecef;
   }
 }
 
@@ -527,17 +402,17 @@ input.form-control {
 
 .appreciation-name{ 
   font-weight: 700; 
-  font-size: 1.1rem; 
+  font-size: 1rem; 
   color: #143b14; 
-  line-height: 1.4;
-  margin-bottom: 0.6rem;
+  line-height: 1.3;
+  margin-bottom: 0.4rem;
 }
 .appreciation-description{ 
-  font-size: 1rem; 
+  font-size: 0.9rem; 
   color: #4f6b4f; 
   font-style: italic; 
-  line-height: 1.5;
-  max-height: 4.5rem; /* Limite la hauteur à environ 3 lignes */
+  line-height: 1.4;
+  max-height: 3.5rem; /* Limite la hauteur à environ 2-3 lignes */
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -551,164 +426,132 @@ input.form-control {
   resize: none !important;
 }
 
-/* Checkbox avec sélection unique et couleurs de l'app */
-.checkbox-ctn{ 
-  position: relative; 
-  display: inline-flex; 
-  align-items: center; 
-  justify-content: center;
-  
-  input{ 
-    position: absolute; 
-    opacity: 0; 
-    inset: 0; 
-    cursor: pointer; 
+  .comment-input { 
+    height: 100%; 
+    min-height: 100px; 
+    resize: none;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    background: #f8f9fa;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    
+    &::placeholder { 
+      color: #6c757d;
+      font-style: italic; 
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    
+    &:focus { 
+      border-color: #28a745;
+      background: #fff;
+      outline: none;
+      box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.15);
+    }
+    
+    &:hover {
+      border-color: #28a745;
+      background: #fff;
+    }
   }
-  .box{ 
-    width: 26px; 
-    height: 26px; 
-    border: 2px solid #28a745; /* Vert de l'app */
-    border-radius: 4px; 
-    background: #fff; 
+
+  .justif { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: .35rem; 
+    width: 100%; 
+  }
+  .justif-btn{
     display: flex; 
     align-items: center; 
     justify-content: center; 
+    width: 48px; 
+    height: 48px;
+    border: 2px dashed #28a745;
+    border-radius: 8px; 
+    background: #f8fff8;
+    cursor: pointer;
     transition: all 0.2s ease;
-  }
-  .tick{ 
-    width: 10px; 
-    height: 18px; 
-    border: solid #fff; 
-    border-width: 0 3px 3px 0; 
-    transform: rotate(45deg); 
-    opacity: 0; 
-    transition: opacity 0.2s ease;
-  }
-  input:checked + .box{ 
-    background: #28a745; /* Vert de l'app */
-    border-color: #28a745; 
     
-    .tick{ 
-      opacity: 1; 
-    } 
-  }
-  
-  /* Hover effect */
-  input:hover + .box {
-    border-color: #fd7e14; /* Orange de l'app au hover */
-  }
-  
-  input:checked:hover + .box {
-    background: #fd7e14; /* Orange de l'app quand sélectionné et hover */
-    border-color: #fd7e14;
-  }
-}
-
-// Ajustements pour les colonnes d'évaluation
-.evaluation-criterion {
-  .col-md-1 {
-    .cell {
-      padding: 0.5rem 0.25rem;
+    &:hover {
+      border-color: #fd7e14;
+      background: #fff8f0;
+    }
+    
+    i { 
+      font-size: 1.5rem; 
+      color: #28a745;
+      transition: color 0.2s ease;
+    }
+    i.has-file { 
+      color: #fd7e14;
+    }
+    
+    &:hover i {
+      color: #fd7e14;
     }
   }
-}
-
-.evaluation-criterion:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
-.cell {
-  border-right: 1.5px solid #d1d5db;
-}
-
-.cell:last-child {
-  border-right: none;
-}
-
-.header-title {
-  font-weight: 800;
-  color: #495057;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  margin: 0;
-  position: relative;
-  background: transparent;
-  padding-bottom: 0.2rem;
-}
-
-.appreciation-content {
-  padding: 0.4rem;
-  
-  .appreciation-name {
-    font-weight: 600;
-    color: #333;
-    font-size: 0.85rem;
-    margin-bottom: 0.2rem;
+  .file-name{
+    max-width: 90px; 
+    font-size: .75rem;
+    color: #28a745;
+    text-align: center; 
+    word-break: break-word;
+    background: #f8fff8;
+    border: 1px solid #28a745;
+    font-weight: 500; 
+    border-radius: 4px; 
+    padding: 2px 4px;
   }
-  
-  .appreciation-description {
-    font-size: 0.75rem;
-    color: #666;
-    line-height: 1.2;
-    font-style: italic;
-  }
-}
 
-/* Amélioration de la zone d'appréciation */
-.cell:has(.appreciation-name) {
-  .appreciation-name {
-    position: relative;
-  }
-}
-
-/* Styles pour les éléments grisés en mode view */
-.disabled {
-  background: #e9ecef !important;
-  color: #6c757d !important;
-  cursor: not-allowed !important;
-  opacity: 0.6 !important;
-}
-
-/* Styles spécifiques pour les checkboxes grisées */
-.checkbox-ctn.disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  
-  .box {
-    background: #e9ecef !important;
-    border-color: #ced4da !important;
-  }
-  
-  input[type="checkbox"]:checked + .box {
-    background: #6c757d !important;
-    border-color: #6c757d !important;
-  }
-}
-
-/* Styles pour le bouton de téléchargement */
-.download-btn {
-  background: #28a745;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.5rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
+// Styles pour les boutons radio d'évaluation
+.radio-group {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
+  gap: 0.25rem;
+  height: 100%;
+  min-height: 50px;
 
-  &:hover {
-    background: #218838;
-    transform: translateY(-1px);
+  .form-check-input {
+    margin: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid #6c757d;
+    background-color: #fff;
+    
+    &:checked {
+      background-color: #198754;
+      border-color: #198754;
+    }
+    
+    &:focus {
+      box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    }
+    
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   }
-
-  i {
-    font-size: 1.2rem;
+  
+  .form-check-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #495057;
+    cursor: pointer;
+    margin: 0;
+    line-height: 1;
+    
+    &.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   }
 }

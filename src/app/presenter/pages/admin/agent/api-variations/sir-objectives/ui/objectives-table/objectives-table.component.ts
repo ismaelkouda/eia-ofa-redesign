@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
@@ -29,10 +29,14 @@ import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.
 import { ObjectiveJournalModalComponent } from './objective-journal-modal.component';
 import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporting/reporting.usecases';
 import { ReportingRepositoryImpl } from 'src/app/data/repositories/modules/reporting/reporting.repository.impl';
-import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
+import { REPORTING_REPOSITORY, REPORTING_BASE_URL } from '@core/tokens/reporting-base-url.token';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { environment } from 'src/environments/environment';
 import { ComponentCacheService } from '@shared/services/component-cache.service';
 import { ExportObjectivesModalComponent } from '@shared/component/export-objectives-modal/export-objectives-modal.component';
 import { ObjectivesPdfExportService } from '@shared/services/objectives-pdf-export.service';
+import { TableRefreshService } from '@core/services/table-refresh.service';
+import { Subscription } from 'rxjs';
 // import { DefineAchievementsModalComponent } from '../../../../monitoring-achievements/ui/define-achievements-modal.component';
 
 export interface Objectif {
@@ -68,12 +72,14 @@ export interface Objectif {
     { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
+    { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     ObjectivesPdfExportService
   ],
   templateUrl: './objectives-table.component.html',
   styleUrl: './objectives-table.component.scss',
 })
-export class ObjectivesTableComponent implements OnInit, OnChanges  {
+export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   @Input() title: string = 'Liste de mes objectifs';
   @Input() employee: any;
   @Input() tab: string;
@@ -84,6 +90,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   @Input() currentMode: string = 'view';
   @Input() contextType: 'evaluation' | 'declination' = 'declination';
   @Output() objectivesUpdated = new EventEmitter<any[]>();
+  
+  // User connecté pour récupérer l'apiEvalNumber quand employee n'est pas fourni
+  connectedUser: any = null;
   context: any;
   objectives: any[] = [];
   pdfObjectives: any[] = [];
@@ -112,6 +121,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
   // Propriétés pour les résultats
   result: any = null;
   globalResult: any = null;
+  
+  // Propriétés pour le rafraîchissement
+  private refreshSubscription: Subscription = new Subscription();
   
   // Méthodes pour les résultats
   hasResult(): boolean {
@@ -195,7 +207,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     private notificationService: NotificationService,
     private reportingUseCases: ReportingUseCases,
     private cacheService: ComponentCacheService,
-    private objectivesPdfExportService: ObjectivesPdfExportService
+    private objectivesPdfExportService: ObjectivesPdfExportService,
+    private tableRefreshService: TableRefreshService
   ) {
   }
 
@@ -210,11 +223,21 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     }
     
     await this.loadConnectedAgent();
+    // Charger le user connecté pour récupérer l'apiEvalNumber si nécessaire
+    await this.loadConnectedUser();
     this.columns = this.initColumns();
     this.initGlobalFilterFields();
     // this.actionButtons = this.initActionButtons(); // Remplacé par mainActionButtons
     this.initContext();
     this.loadCategories();
+    
+    // S'abonner au service de rafraîchissement
+    this.refreshSubscription.add(
+      this.tableRefreshService.refresh$.subscribe(() => {
+        console.log('🔄 Rafraîchissement déclenché depuis le service');
+        this.loadObjectivesByTab();
+      })
+    );
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -416,6 +439,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       };
     }
   }
+
+  private async loadConnectedUser(): Promise<void> {
+    try {
+      this.connectedUser = await this.storageService.getData('user');
+      console.log('[ObjectivesTableComponent] Connected user loaded:', this.connectedUser);
+    } catch (error) {
+      console.error('[ObjectivesTableComponent] Error loading connected user:', error);
+    }
+  }
   
 
   private initColumns(): ColumnDefinition[] {
@@ -440,11 +472,24 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     
     const baseColumns = [
       { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '100' },
-      { field: 'description', width: '300', header: 'Description objectif' },
+      { 
+        field: 'description', 
+        width: '200', 
+        header: 'Description objectif',
+        hasTooltip: true,
+        maxLength: 50,
+        tooltipPosition: 'top' as const
+      },
       { field: 'target', header: 'Cibles', width: '150' },
       { field: 'deadline', header: 'Délais', width: '120' },
-      { field: 'indicator', header: 'Indicateurs de mesure', width: '200' },
-      { field: 'updatedAt', header: 'Date MAJ', centerAlign: true, width: '150' },
+      { 
+        field: 'indicator', 
+        header: 'Indicateurs de mesure', 
+        width: '150',
+        hasTooltip: true,
+        maxLength: 40,
+        tooltipPosition: 'top' as const
+      },
     ];
     
     // Pour la vue SIR, ne pas inclure la colonne statut
@@ -463,48 +508,74 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     // Pour monitoring-achievements, ajouter les colonnes Étape et OKR Défini
     if (isMonitoringAchievements) {
       console.log('DEBUG - Using monitoring-achievements columns');
-      const columns = [
+      const columns: ColumnDefinition[] = [
         ...baseColumns,
         { field: 'step', header: 'Étape', centerAlign: true, width: '100' },
         { field: 'hasOKRDisplay', header: 'OKR Défini', isBadge: true, centerAlign: true, width: '100' },
-        { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '100' },
       ];
       
-      // Ajouter la colonne Note après le statut si en mode évaluation et onglet API
+      // Ajouter les colonnes Note et Appréciation avant le statut si en mode évaluation et onglet API
       if (isEvaluationMode && (isApiTab || isAutoEvaluation)) {
-        (columns as any).push({ 
-          field: 'note.name', 
-          header: 'Note', 
-          centerAlign: true, 
-          width: '120',
-          hasTooltip: true,
-          maxLength: 20,
-          tooltipPosition: 'top'
-        });
+        columns.push(
+          { 
+            field: 'note.value', 
+            header: 'Note', 
+            centerAlign: true, 
+            width: '80',
+            hasTooltip: true,
+            maxLength: 10,
+            tooltipPosition: 'top' as const
+          },
+          { 
+            field: 'note.name', 
+            header: 'Appréciation', 
+            centerAlign: true, 
+            width: '150',
+            hasTooltip: true,
+            maxLength: 25,
+            tooltipPosition: 'top' as const
+          }
+        );
       }
+      
+      // Ajouter la colonne statut à la fin
+      columns.push({ field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '100' });
       
       return columns;
     }
     
     // Pour les autres vues, inclure la colonne statut
     console.log('DEBUG - Using default columns');
-    const columns = [
+    const columns: ColumnDefinition[] = [
       ...baseColumns,
-      { field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' },
     ];
     
-    // Ajouter la colonne Note après le statut si en mode évaluation et onglet API
+    // Ajouter les colonnes Note et Appréciation avant le statut si en mode évaluation et onglet API
     if (isEvaluationMode && (isApiTab || isAutoEvaluation)) {
-      (columns as any).push({ 
-        field: 'note.name', 
-        header: 'Note', 
-        centerAlign: true, 
-        width: '120',
-        hasTooltip: true,
-        maxLength: 20,
-        tooltipPosition: 'top'
-      });
+      columns.push(
+        { 
+          field: 'note.value', 
+          header: 'Note', 
+          centerAlign: true, 
+          width: '80',
+          hasTooltip: true,
+          maxLength: 10,
+          tooltipPosition: 'top' as const
+        },
+        { 
+          field: 'note.name', 
+          header: 'Appréciation', 
+          centerAlign: true, 
+          width: '150',
+          hasTooltip: true,
+          maxLength: 25,
+          tooltipPosition: 'top' as const
+        }
+      );
     }
+    
+    // Ajouter la colonne statut à la fin
+    columns.push({ field: 'status', header: 'Statut', isBadge: true, centerAlign: true, width: '120' });
     
     return columns;
   }
@@ -522,17 +593,31 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at'];
     } else if (isMonitoringAchievements) {
       // Pour monitoring-achievements, inclure les champs 'step' et 'hasOKR'
-      this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'step', 'hasOKRDisplay', 'created_at', 'updated_at', 'status'];
+      let fields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'step', 'hasOKRDisplay', 'created_at', 'updated_at', 'status'];
+      
+      // Ajouter les champs note.value et note.name si en mode évaluation et onglet API
+      if (isEvaluationMode && (isApiTab || isAutoEvaluation)) {
+        fields.push('note.value', 'note.name');
+      }
+      
+      this.globalFilterFields = fields;
     } else if (isStructureTab) {
       // Pour l'onglet "structure" (Objectifs entité), ne pas inclure les champs 'step' et 'hasOKR'
-      this.globalFilterFields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
+      let fields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
+      
+      // Ajouter les champs note.value et note.name si en mode évaluation et onglet API
+      if (isEvaluationMode && (isApiTab || isAutoEvaluation)) {
+        fields.push('note.value', 'note.name');
+      }
+      
+      this.globalFilterFields = fields;
     } else {
       // Pour les autres vues, inclure tous les champs
       let fields = ['objectiveCode', 'description', 'deadline', 'target', 'indicator', 'created_at', 'updated_at', 'status'];
       
-      // Ajouter le champ note.name uniquement dans l'onglet MON API ou en auto-évaluation
+      // Ajouter les champs note.value et note.name uniquement dans l'onglet MON API ou en auto-évaluation
       if (isEvaluationMode && (isApiTab || isAutoEvaluation)) {
-        fields.push('note.name');
+        fields.push('note.value', 'note.name');
       }
       
       this.globalFilterFields = fields;
@@ -699,13 +784,17 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       
       if (isFinalCampaign) {
         // En mode final-campaign, utiliser FinalCampaignUseCases
-        this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType).subscribe({
+        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
+        console.log('[ObjectivesTableComponent] Final campaign - apiEvalNumber:', apiEvalNumber, 'from employee:', !!this.employee, 'from connectedUser:', !!this.connectedUser);
+        this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber).subscribe({
           next: handleApiResponse,
           error: handleApiError
         });
       } else if (isHalfwayCampaign) {
         // En mode halfway-campaign, utiliser HalfwayCampaignUseCases
-        this.halfwayCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType).subscribe({
+        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
+        console.log('[ObjectivesTableComponent] Halfway campaign - apiEvalNumber:', apiEvalNumber, 'from employee:', !!this.employee, 'from connectedUser:', !!this.connectedUser);
+        this.halfwayCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber).subscribe({
           next: handleApiResponse,
           error: handleApiError
         });
@@ -1443,7 +1532,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
       // Utiliser le service approprié selon le contexte
       let serviceCall;
       if (this.contextType === 'evaluation') {
-        serviceCall = this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType);
+        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
+        console.log('[ObjectivesTableComponent] Evaluation context - apiEvalNumber:', apiEvalNumber, 'from employee:', !!this.employee, 'from connectedUser:', !!this.connectedUser);
+        serviceCall = this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber);
       } else {
         serviceCall = this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode);
       }
@@ -1779,6 +1870,11 @@ export class ObjectivesTableComponent implements OnInit, OnChanges  {
     }).catch(() => {
       // Modal fermé sans action
     });
+  }
+
+  ngOnDestroy(): void {
+    // Nettoyer les souscriptions
+    this.refreshSubscription.unsubscribe();
   }
 
 }

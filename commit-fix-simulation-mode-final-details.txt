@@ -1,0 +1,21 @@
+fix: Corrections pour le mode simulation dans les détails d'évaluation finale
+
+1. Masquage du bouton "Effectuer l'évaluation" en mode simulation:
+   - Modification de updateBulkActions() pour filtrer les boutons d'évaluation
+   - Filtrage basé sur l'action et le label contenant "evaluate" ou "évaluation"
+   - Ajout de logs pour tracer le masquage des boutons
+
+2. Correction du paramètre de synthèse globale:
+   - Changement de 'normal' à 'simulated' en mode simulation
+   - Utilisation de this.isSimulationMode pour déterminer le type d'évaluation
+   - Ajout de logs détaillés pour le debugging
+
+Fichiers modifiés:
+- src/app/presenter/pages/admin/agent/final-campaign/api/employee/ui/employee-final-details/employee-final-details.component.ts
+
+Problèmes résolus:
+- Le bouton "Effectuer l'évaluation" s'affichait en mode simulation
+- La synthèse globale utilisait le mauvais paramètre (normal au lieu de simulated)
+
+Ces corrections s'appliquent à l'URL:
+http://localhost:5763/final-campaign/api/employee/n1/details/1983/simulate

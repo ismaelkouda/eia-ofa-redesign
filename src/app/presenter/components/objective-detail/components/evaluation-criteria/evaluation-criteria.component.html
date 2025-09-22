@@ -54,13 +54,21 @@
       @if (isEvaluateMode) {
         <!-- Evaluation -->
         <div class="cell cell-center">
-          <label class="checkbox-ctn" [class.disabled]="isViewMode">
-            <input type="checkbox"
+          <div class="radio-group">
+            <input type="radio"
+                   [id]="'eval-' + crit.id"
+                   [name]="'evaluation'"
+                   [value]="crit.id"
                    [checked]="selectedEvaluation === crit.id"
                    (change)="onEvaluationChange(crit.id, $event)"
-                   [disabled]="mode === 'accept' || isViewMode"/>
-            <span class="box"><i class="tick"></i></span>
-          </label>
+                   [disabled]="mode === 'accept' || isViewMode"
+                   class="form-check-input"/>
+            <label [for]="'eval-' + crit.id" 
+                   class="form-check-label" 
+                   [class.disabled]="mode === 'accept' || isViewMode">
+              {{ crit.value }}
+            </label>
+          </div>
         </div>
       }
     }

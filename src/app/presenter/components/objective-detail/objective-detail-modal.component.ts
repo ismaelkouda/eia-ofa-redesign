@@ -420,7 +420,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     } else if (currentPath.includes('/api/')) {
       // Pour les campagnes (final-campaign/api/ ou halfway-campaign/api/), 
       // déterminer selon le mode dans l'URL
-      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate') || currentPath.includes('/auto-evaluation')) {
         this.context = 'evaluation';
       } else {
         this.context = 'declination';
@@ -513,6 +513,9 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         if (actualObjectiveData.employee) {
           this.employee = actualObjectiveData.employee;
         }
+        
+        // Récupérer le commentaire selon le type d'évaluation
+        this.extractCommentByEvaluationType(actualObjectiveData, evaluationContext);
         
         console.log('🔍 Final objective after merge:', this.objective);
         console.log('🔍 Final note after merge:', this.objective?.note);
@@ -1444,6 +1447,43 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     
     // Par défaut, utiliser ApiVariationsUseCases
     return this.apiVariationsUseCases;
+  }
+
+  private extractCommentByEvaluationType(objectiveData: any, evaluationContext: string): void {
+    let comment = '';
+    
+    console.log('🔍 Extracting comment by evaluation type:', {
+      evaluationContext,
+      objectiveData: objectiveData
+    });
+    
+    // Récupérer le commentaire selon le type d'évaluation
+    switch (evaluationContext) {
+      case 'submitted':
+        // Auto-évaluation
+        comment = objectiveData?.submittedComment || '';
+        console.log('🔍 Auto-evaluation comment (submittedComment):', comment);
+        break;
+      case 'simulated':
+        // Simulation
+        comment = objectiveData?.simulatedComment || '';
+        console.log('🔍 Simulation comment (simulatedComment):', comment);
+        break;
+      case 'normal':
+      default:
+        // Évaluation normale
+        comment = objectiveData?.completedComment || '';
+        console.log('🔍 Normal evaluation comment (completedComment):', comment);
+        break;
+    }
+    
+    // Mettre à jour l'objectif avec le commentaire récupéré
+    if (comment) {
+      this.objective = { ...this.objective, comment };
+      console.log('✅ Comment extracted and set:', comment);
+    } else {
+      console.log('⚠️ No comment found for evaluation type:', evaluationContext);
+    }
   }
 
 }
