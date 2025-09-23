@@ -309,12 +309,10 @@ export class EvaluationAcceptModalComponent {
   platformEvaluationRatingByAgent = 0;
 
   onEvaluationChange(rating: number) {
-    console.log('Evaluation rating changed:', rating);
     this.evaluationRatingByAgent = rating;
   }
 
   onPlatformEvaluationChange(rating: number) {
-    console.log('Platform evaluation rating changed:', rating);
     this.platformEvaluationRatingByAgent = rating;
   }
 
@@ -336,7 +334,6 @@ export class EvaluationAcceptModalComponent {
 
   onCancel() {
     if (this.isLoading) return;
-    console.log('Modal cancelled');
     this.cancel.emit();
   }
 }

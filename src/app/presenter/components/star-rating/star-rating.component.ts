@@ -112,8 +112,6 @@ export class StarRatingComponent implements ControlValueAccessor, OnInit, OnChan
 
   onStarClick(rating: number) {
     if (this.disabled) return;
-    
-    console.log('Star clicked:', rating);
     this.value = rating;
     this.onChange(this.value);
     this.ratingChange.emit(this.value);

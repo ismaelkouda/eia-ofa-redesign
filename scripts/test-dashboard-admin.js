@@ -49,8 +49,6 @@ function getDefaultPathForModule(moduleId) {
 }
 
 // Test de tous les modules
-console.log('🧪 Test du mapping des modules d\'administration...\n');
-
 let allTestsPassed = true;
 let testCount = 0;
 let passedCount = 0;
@@ -62,23 +60,15 @@ adminModules.forEach(module => {
   
   if (testPassed) {
     passedCount++;
-    console.log(`✅ ${module.name} (${module.id}) -> ${actualPath}`);
+    
   } else {
     allTestsPassed = false;
-    console.log(`❌ ${module.name} (${module.id})`);
-    console.log(`   Attendu: ${module.expectedPath}`);
-    console.log(`   Obtenu:  ${actualPath}`);
+    
   }
 });
 
-console.log('\n📊 Résultats des tests:');
-console.log(`   Tests passés: ${passedCount}/${testCount}`);
-console.log(`   Taux de réussite: ${Math.round((passedCount / testCount) * 100)}%`);
-
 if (allTestsPassed) {
-  console.log('\n🎉 Tous les tests sont passés avec succès !');
   process.exit(0);
 } else {
-  console.log('\n💥 Certains tests ont échoué. Veuillez vérifier le mapping.');
   process.exit(1);
 }

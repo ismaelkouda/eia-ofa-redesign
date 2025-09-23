@@ -117,12 +117,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private getEmployeeUseCases(): EmployeeListUseCases {
     // Détecter le contexte selon l'URL complète
     const fullUrl = this.router.url;
-    
-    console.log('EmployeeListComponent - Full URL:', fullUrl);
-    console.log('EmployeeListComponent - Route segments:', this.route.snapshot.url);
-    
+
     if (fullUrl.includes('final-campaign')) {
-      console.log('EmployeeListComponent - Using FinalCampaignUseCases');
       // Try to get final campaign use cases
       try {
         const finalCampaignUseCases = this.injector.get(FinalCampaignUseCases, null);
@@ -133,7 +129,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         console.error('EmployeeListComponent - Error getting FinalCampaignUseCases:', e);
       }
     } else if (fullUrl.includes('halfway-campaign')) {
-      console.log('EmployeeListComponent - Using HalfwayCampaignUseCases');
       // Try to get halfway campaign use cases
       try {
         const halfwayCampaignUseCases = this.injector.get(HalfwayCampaignUseCases, null);
@@ -144,8 +139,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         console.error('EmployeeListComponent - Error getting HalfwayCampaignUseCases:', e);
       }
     }
-
-    console.log('EmployeeListComponent - Fallback to ApiVariationsUseCases');
     // Fallback to API variations use cases
     return this.apiVariations;
   }
@@ -219,8 +212,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   loadObjectivesByCategory(): void {
-    console.log('Loading API data for type:', this.type, 'page:', this.data.currentPage);
-    
     this.isLoadingObjectives = true;
     let request$: Observable<any>;
     const currentPage = this.data.currentPage || 1;
@@ -230,30 +221,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     const classificationFilter = this.filterItems.find(item => item.labelText === 'Classification');
     const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
     const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
-
-    console.log('Filtres trouvés:', {
-      structureFilter,
-      classificationFilter,
-      categoryFilter,
-      positionFilter
-    });
-
     // Extraire les codes des filtres
     const organizationalEntityCode = this.extractFilterValue(structureFilter?.value);
     const classificationCode = this.extractFilterValue(classificationFilter?.value);
     const categoryCode = this.extractFilterValue(categoryFilter?.value);
     const positionCode = this.extractFilterValue(positionFilter?.value);
-
-    console.log('Paramètres de filtres extraits:', {
-      organizationalEntityCode,
-      classificationCode,
-      categoryCode,
-      positionCode
-    });
-
     const employeeUseCases = this.getEmployeeUseCases();
-    console.log('EmployeeListComponent - Using use cases:', employeeUseCases.constructor.name);
-    
     // Construire l'objet de filtres avec le matricule
     const filters = {
       organizationalEntityCode,
@@ -262,23 +235,19 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       positionCode,
       employeeId: this.matriculeFilter || undefined
     };
-    
-    console.log('MatriculeFilter actuel:', this.matriculeFilter);
-    console.log('Filtres envoyés à l\'API:', filters);
-    
     switch (this.type) {
       case 'n1':
-        console.log('EmployeeListComponent - Calling getMyN1()');
+        
         // getAllN1 accepte un paramètre filters optionnel
         request$ = employeeUseCases.getMyN1(currentPage, filters);
         break;
       case 'n2':
-        console.log('EmployeeListComponent - Calling getMyN2()');
+        
         // getAllN2 accepte maintenant les paramètres de filtres
         request$ = employeeUseCases.getMyN2(currentPage, filters);
         break;
       case 'all-my-collaborators':
-        console.log('EmployeeListComponent - Calling getAllCollaborators()');
+        
         // getAllCollaborators accepte maintenant les paramètres de filtres
         request$ = employeeUseCases.getAllCollaborators(currentPage, filters);
         break;
@@ -289,21 +258,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     
     request$.subscribe({
       next: (response) => {
-        console.log('API response:', response);
         this.mapStatisticsToCards(response?.data);
         const pagination = response?.data?.data;
         this.employees = response?.data?.data?.data.map((item: any, index: number) => {
           // Debug: Log des propriétés de planification
-          console.log('Employee item properties:', {
-            employeeId: item.employeeId,
-            status: item.status,
-            apiEvalNumber: item.apiEvalNumber,
-            isPlanned: item.isPlanned,
-            planForDate: item.planForDate,
-            plannedDate: item.plannedDate,
-            scheduledDate: item.scheduledDate,
-            allProperties: Object.keys(item)
-          });
           
           // Créer l'objet employé mappé
           const mappedEmployee = {
@@ -378,12 +336,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   private loadDynamicFilterData(): void {
-    console.log('Chargement des données de filtres dynamiques...');
     this.isLoadingFilters = true;
     
     this.filterDataService.initFilterItems().subscribe({
       next: (filterData) => {
-        console.log('Données de filtres chargées:', filterData);
         // Mettre à jour les données de filtres avec les données dynamiques
         this.updateFilterData();
         this.isLoadingFilters = false;
@@ -407,11 +363,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     // Mettre à jour les données de classification
     this.filterDataService.getClassificationOptions().subscribe({
       next: (classifications) => {
-        console.log('Classifications chargées dans updateFilterData:', classifications);
         const classificationFilter = this.filterItems.find(item => item.labelText === 'Classification');
         if (classificationFilter) {
           classificationFilter.data = classifications;
-          console.log('Classification filter mis à jour:', classificationFilter);
         }
       },
       error: (error) => {
@@ -429,8 +383,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   private resetFilters(newType?: string): void {
-    console.log('Réinitialisation des filtres pour le nouveau type:', newType || this.type);
-    
     // Réinitialiser toutes les valeurs des filtres
     this.filterItems.forEach(filter => {
       filter.value = null;
@@ -517,14 +469,11 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   onFilter() {
-    console.log('Filtres appliqués, rechargement des données...');
     this.data.currentPage = 1; // Retour à la première page
     this.loadObjectivesByCategory();
   }
 
   onClassificationChange(classificationValue: any): void {
-    console.log('Classification sélectionnée:', classificationValue);
-    
     // Extraire le code de classification (peut être un objet ou une chaîne)
     let classificationCode: string;
     if (typeof classificationValue === 'object' && classificationValue !== null) {
@@ -532,9 +481,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     } else {
       classificationCode = classificationValue;
     }
-    
-    console.log('Code de classification extrait:', classificationCode);
-    
     const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
     if (!categoryFilter) return;
     
@@ -544,16 +490,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       categoryFilter.value = null;
       return;
     }
-    
-    console.log('Appel API pour les catégories de:', classificationCode);
     // Mettre à jour les catégories selon la classification sélectionnée
     this.filterDataService.getCategoryOptions(classificationCode).subscribe({
       next: (categories) => {
-        console.log('Catégories reçues de l\'API:', categories);
         if (categoryFilter) {
           categoryFilter.data = categories;
           categoryFilter.value = null; // Réinitialiser la sélection
-          console.log('Category filter après mise à jour:', categoryFilter);
         }
       },
       error: (error) => {
@@ -563,8 +505,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   onMatriculeChange(value: any): void {
-    console.log('Matricule saisi:', value);
-    
     // Valider que le matricule contient exactement 4 chiffres
     if (value && typeof value === 'string') {
       const numericValue = value.replace(/\D/g, ''); // Garder seulement les chiffres
@@ -575,18 +515,13 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       } else {
         this.matriculeFilter = numericValue;
       }
-      
-      console.log('MatriculeFilter mis à jour:', this.matriculeFilter);
-      
       // Mettre à jour la valeur dans le filtre
       const matriculeFilter = this.filterItems.find(item => item.labelText === 'Matricule');
       if (matriculeFilter) {
         matriculeFilter.value = this.matriculeFilter;
-        console.log('Filtre matricule mis à jour:', matriculeFilter.value);
       }
     } else {
       this.matriculeFilter = '';
-      console.log('MatriculeFilter vidé');
     }
   }
 
@@ -682,7 +617,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     // Recharger les données
     this.loadObjectivesByCategory();
   }
-
 
   closePlanModal() {
     this.showPlanModal = false;
@@ -831,10 +765,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       // Nettoyer l'objet employé en supprimant les actions
       const cleanEmployee = { ...row };
       delete cleanEmployee.actions;
-      
-      console.log('🔍 onValidateObjective - Employee being passed:', cleanEmployee);
-      console.log('🔍 onValidateObjective - Employee status:', cleanEmployee.status);
-      
       // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
       localStorage.removeItem('employee');
       

@@ -69,12 +69,8 @@ export class ReportingComponent implements OnInit {
   private loadGrafanaUrls(): void {
     // Appel API pour récupérer les variables de campagne avec la bonne base URL
     const fullUrl = `${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`;
-    console.log('🔍 Chargement des URLs Grafana depuis:', fullUrl);
-    
     this.http.get(fullUrl).subscribe({
       next: (response: any) => {
-        console.log('📊 Réponse API complète:', response);
-        
         if (response?.data) {
           // Priorité aux propriétés attendues (quand elles seront ajoutées)
           this.directionGrafanaUrl = response.data.declinaisonsByDirection || 
@@ -83,35 +79,21 @@ export class ReportingComponent implements OnInit {
                                  response.data.monitoringExecutionAdmin || '';
           this.apiGrafanaUrl = response.data.declinaisonsIPA || 
                               response.data.evaluationResultAdmin || '';
-          
-          console.log('✅ URLs Grafana chargées depuis l\'API:', {
-            direction: this.directionGrafanaUrl,
-            entity: this.entityGrafanaUrl,
-            api: this.apiGrafanaUrl,
-            declinaisonsByDirection: response.data.declinaisonsByDirection,
-            declinaisonsByEntity: response.data.declinaisonsByEntity,
-            declinaisonsIPA: response.data.declinaisonsIPA,
-            fullResponse: response.data
-          });
-          
           // Déterminer les onglets disponibles
           this.updateAvailableTabs();
           
           // Vérifier si les URLs sont valides
           if (this.directionGrafanaUrl) {
-            console.log('✅ URL Direction chargée:', this.directionGrafanaUrl);
           } else {
             console.warn('⚠️ URL Direction vide - onglet masqué');
           }
           
           if (this.entityGrafanaUrl) {
-            console.log('✅ URL Entité chargée:', this.entityGrafanaUrl);
           } else {
             console.warn('⚠️ URL Entité vide - onglet masqué');
           }
           
           if (this.apiGrafanaUrl) {
-            console.log('✅ URL API chargée:', this.apiGrafanaUrl);
           } else {
             console.warn('⚠️ URL API vide - onglet masqué');
           }
@@ -139,7 +121,6 @@ export class ReportingComponent implements OnInit {
                                user.grafanaLinks.monitoringExecutionAdmin || '';
         this.apiGrafanaUrl = user.grafanaLinks.declinaisonsIPA || 
                             user.grafanaLinks.evaluationResultAdmin || '';
-        console.log('URLs Grafana chargées depuis les données utilisateur (fallback)');
         
         // Déterminer les onglets disponibles
         this.updateAvailableTabs();
@@ -179,14 +160,10 @@ export class ReportingComponent implements OnInit {
     if (this.apiGrafanaUrl && this.apiGrafanaUrl.trim() !== '') {
       this.availableTabs.push('api');
     }
-    
-    console.log('📋 Onglets disponibles:', this.availableTabs);
-    
     // Si l'onglet actuellement sélectionné n'est plus disponible, sélectionner le premier disponible
     if (!this.availableTabs.includes(this.selectedTab)) {
       if (this.availableTabs.length > 0) {
         this.selectedTab = this.availableTabs[0];
-        console.log('🔄 Changement d\'onglet vers:', this.selectedTab);
       } else {
         this.selectedTab = '';
         console.warn('⚠️ Aucun onglet disponible');
@@ -202,13 +179,6 @@ export class ReportingComponent implements OnInit {
   }
 
   getCurrentGrafanaUrl(): string {
-    console.log('🔍 getCurrentGrafanaUrl appelé pour l\'onglet:', this.selectedTab);
-    console.log('🔍 URLs disponibles:', {
-      direction: this.directionGrafanaUrl,
-      entity: this.entityGrafanaUrl,
-      api: this.apiGrafanaUrl
-    });
-    
     let url = '';
     switch (this.selectedTab) {
       case 'direction':
@@ -223,8 +193,6 @@ export class ReportingComponent implements OnInit {
       default:
         url = '';
     }
-    
-    console.log('🔍 URL retournée pour', this.selectedTab, ':', url);
     return url;
   }
 
@@ -253,7 +221,6 @@ export class ReportingComponent implements OnInit {
       this.reportingRepository.getGlobalEvaluationsSynthesis().subscribe({
         next: (data) => {
           this.reportingData = data;
-          console.log('Données de reporting chargées:', data);
           this.isLoadingReportingData = false;
         },
         error: (error) => {
@@ -292,7 +259,6 @@ export class ReportingComponent implements OnInit {
   private loadDirectionReportingData(): void {
     // Utiliser les données de synthèse globale pour la direction
     if (this.reportingData) {
-      console.log('Données de reporting Direction:', this.reportingData);
     }
   }
 
@@ -302,7 +268,6 @@ export class ReportingComponent implements OnInit {
   private loadEntityReportingData(): void {
     // Utiliser les données de synthèse globale pour l'entité
     if (this.reportingData) {
-      console.log('Données de reporting Entité:', this.reportingData);
     }
   }
 
@@ -317,7 +282,6 @@ export class ReportingComponent implements OnInit {
       // Charger les données du dashboard des réalisations API
       this.reportingRepository.getApiAchievementsDashboard().subscribe({
         next: (data) => {
-          console.log('Données de reporting API chargées:', data);
           this.isLoadingReportingData = false;
         },
         error: (error) => {

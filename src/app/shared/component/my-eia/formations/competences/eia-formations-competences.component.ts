@@ -221,7 +221,6 @@ export class EiaFormationsCompetencesComponent {
   }
 
   exportData() {
-    console.log('Exporting competences formations data...');
   }
 
   allSelected(): boolean {
@@ -265,8 +264,6 @@ export class EiaFormationsCompetencesComponent {
         
         this.trainingRequestModalService.openInitiateModal(modalData).subscribe({
           next: (result) => {
-            console.log('Modal fermé avec résultat:', result);
-            
             // Rafraîchir le tableau dans tous les cas où le modal se ferme normalement
             if (result && result.success && result.action === 'initiated') {
               // Initiation réussie - rafraîchir et afficher un message de succès
@@ -274,7 +271,6 @@ export class EiaFormationsCompetencesComponent {
               this.refreshRequested.emit();
             } else if (result && result.action === 'cancelled') {
               // Annulation - rafraîchir quand même pour s'assurer que les données sont à jour
-              console.log('Modal annulé par l\'utilisateur');
               this.refreshRequested.emit();
             } else {
               // Autres cas - rafraîchir par précaution
@@ -327,8 +323,19 @@ export class EiaFormationsCompetencesComponent {
       demandType: this.typeSheet
     };
 
+    console.log('Payload pour getTrainingDemandDetails (compétences):', payload);
+
     this.apiVariations.getTrainingDemandDetails(payload).subscribe({
       next: (response: any) => {
+        console.log('Réponse de getTrainingDemandDetails (compétences):', response);
+        
+        // Vérifier que la réponse contient des données
+        if (!response || !response.data) {
+          console.error('Réponse vide ou invalide (compétences):', response);
+          this.notificationService.error('Aucune donnée trouvée pour cette formation');
+          return;
+        }
+        
         // Ajouter le numéro EIA à la réponse si il n'est pas présent
         const modalData = {
           ...response.data,
@@ -337,17 +344,20 @@ export class EiaFormationsCompetencesComponent {
           typeSheet: this.typeSheet
         };
         
+        console.log('Données passées au modal (compétences):', modalData);
+        
         this.trainingRequestModalService.openViewModal(modalData).subscribe({
           next: (result) => {
-            console.log('Modal fermé:', result);
+            console.log('Modal fermé avec résultat (compétences):', result);
           },
           error: (error) => {
-            console.error('Erreur lors de l\'ouverture du modal:', error);
+            console.error('Erreur lors de l\'ouverture du modal (compétences):', error);
+            this.notificationService.error('Erreur lors de l\'ouverture du modal de visualisation');
           }
         });
       },
       error: (error: any) => {
-        console.error('Erreur lors de la récupération des détails:', error);
+        console.error('Erreur lors de la récupération des détails (compétences):', error);
         this.notificationService.error('Erreur lors de la récupération des détails de la demande');
       }
     });

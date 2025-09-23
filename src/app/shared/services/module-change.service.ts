@@ -21,8 +21,6 @@ export class ModuleChangeService {
    * Change de module et force la reconstruction des composants
    */
   changeModule(module: Application): void {
-    console.log('ModuleChangeService: Changement de module vers:', module.name, 'avec id:', module.id);
-    
     // Mettre à jour le module dans le localStorage
     localStorage.setItem('current-module-id', module.id);
     
@@ -36,20 +34,16 @@ export class ModuleChangeService {
     
     // Forcer le rafraîchissement du menu
     setTimeout(() => {
-      console.log('ModuleChangeService: Force refresh du menu');
       this.navmenu.forceRefresh();
     }, 100);
     
     // NE PAS faire de redirection ici - laisser le Header Component gérer cela
-    console.log('ModuleChangeService: Module configuré, redirection gérée par le Header Component');
   }
 
   /**
    * Initialise le module actuel
    */
   initializeCurrentModule(moduleId: string): void {
-    console.log('ModuleChangeService: Initialisation du module:', moduleId);
-    
     if (this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
       this.routeReuseStrategy.setCurrentModule(moduleId);
     }

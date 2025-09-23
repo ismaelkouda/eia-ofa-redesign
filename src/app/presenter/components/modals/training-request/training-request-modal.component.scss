@@ -107,32 +107,47 @@
   
   .competency-info {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
+    flex-direction: row;
+    gap: 32px;
     width: 100%;
+    flex-wrap: wrap;
+    align-items: stretch;
+    
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: 16px;
+    }
     
     .competency-row {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
-      width: 100%;
+      gap: 4px;
+      flex: 1;
+      min-width: 180px;
+      
+      @media (max-width: 768px) {
+        min-width: 100%;
+        flex: none;
+      }
       
       .label {
         font-weight: 700;
-        font-size: 14px;
-        color: rgba(255, 255, 255, 0.95);
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.9);
+        white-space: nowrap;
         text-transform: uppercase;
-        letter-spacing: 0.8px;
+        letter-spacing: 0.5px;
+        line-height: 1.2;
       }
       
       .value {
         font-weight: 600;
         font-size: 16px;
         color: white;
-        text-align: left;
+        line-height: 1.3;
         word-wrap: break-word;
-        line-height: 1.4;
+        width: 100%;
       }
       
       // Style pour l'affichage simplifié (une seule ligne)
@@ -376,7 +391,7 @@
     margin-bottom: 24px;
     
     .motivation-textarea {
-      min-height: 100px;
+      min-height: 60px; // Réduit pour correspondre à 2 lignes
       max-height: 300px;
       resize: none;
       overflow-y: auto;
@@ -1260,5 +1275,161 @@ textarea.form-control {
     font-weight: 500 !important;
     cursor: default !important;
     resize: none !important;
+  }
+}
+
+// Styles pour les nouveaux champs ajoutés
+.logistics-section {
+  margin-top: 1rem;
+  
+  .logistics-checkboxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    
+    .form-check {
+      display: flex;
+      align-items: center;
+      margin: 0;
+      
+      .form-check-input {
+        margin-right: 0.5rem;
+        margin-top: 0;
+        width: 1.1rem;
+        height: 1.1rem;
+        border: 2px solid #28a745;
+        border-radius: 4px;
+        
+        &:checked {
+          background-color: #28a745;
+          border-color: #28a745;
+        }
+        
+        &:focus {
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+      }
+      
+      .form-check-label {
+        font-weight: 500;
+        color: #495057;
+        cursor: pointer;
+        margin: 0;
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+// Responsive pour les éléments logistiques
+@media (max-width: 768px) {
+  .logistics-section .logistics-checkboxes {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}
+
+// Fix pour la largeur des dropdowns - éviter le réajustement automatique
+.form-group {
+  select.form-control,
+  .p-dropdown {
+    min-width: 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  
+  // S'assurer que les dropdowns PrimeNG ont une largeur fixe
+  ::ng-deep .p-dropdown {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    
+    .p-dropdown-label {
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  
+  // Fix pour les selects HTML natifs
+  select.form-control {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+}
+
+// Fix spécifique pour les dropdowns PrimeNG dans le modal
+:host ::ng-deep .p-dropdown {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  
+  .p-dropdown-label {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 2rem; // Espace pour l'icône
+  }
+  
+  .p-dropdown-trigger {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 2rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+// Fix pour les form-row avec colonnes
+.form-row.three-columns {
+  .form-group {
+    flex: 1;
+    min-width: 0; // Permet au flex de fonctionner correctement
+    
+    select.form-control,
+    .p-dropdown {
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
+}
+
+// Classe spécifique pour les dropdowns avec largeur fixe
+.fixed-width-dropdown {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  
+  ::ng-deep .p-dropdown {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    
+    .p-dropdown-label {
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 2.5rem; // Espace pour l'icône et le clear
+    }
   }
 } 

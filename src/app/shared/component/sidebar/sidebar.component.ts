@@ -59,7 +59,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   onWindowNavClick(route: string): void {
     // Émettre un événement pour informer le parent (WindowComponent) du changement
-    console.log('Navigation dans la fenêtre vers:', route);
   }
   
   constructor(
@@ -83,7 +82,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
       debounceTime(100), // Attendre 100ms avant de traiter
       distinctUntilChanged() // Ne traiter que si les données ont changé
     ).subscribe((menuItems: Menu[]) => {
-      console.log('Sidebar: Menu mis à jour', menuItems);
       this.menuItems = menuItems;
       this.menu = menuItems;
       this.setupNavigationListener(menuItems);
@@ -99,8 +97,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
       debounceTime(50), // Attendre 50ms avant de traiter
       distinctUntilChanged((prev, curr) => prev.url === curr.url) // Ne traiter que si l'URL a changé
     ).subscribe(() => {
-      console.log('Sidebar: Route changed, triggering change detection');
-      
       // Vider le cache quand on change de route
       const newModuleId = localStorage.getItem('current-module-id');
       if (newModuleId !== this.lastModuleId) {
@@ -118,7 +114,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
     // Écouter les changements de module via le DynamicMenuService
     this.moduleMenuSubscription = this.dynamicMenuService.currentModuleMenu$.subscribe((menuItems: Menu[]) => {
-      console.log('Sidebar: Module changed, updating menu:', menuItems);
       this.menuItems = menuItems;
       this.menu = menuItems;
       
@@ -163,7 +158,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
    * Force le rafraîchissement de la sidebar
    */
   public refreshSidebar(): void {
-    console.log('Sidebar: Rafraîchissement forcé');
     this.ngZone.run(() => {
       this.cdr.markForCheck();
     });
@@ -178,7 +172,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.routerSubscription = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd)
     ).subscribe((event) => {
-      console.log('Sidebar: Navigation détectée', event.url);
       menuItems.filter((items) => {
         if (this.isUrlMatching(items.path, event.url)) {
           this.setNavActive(items);
@@ -326,9 +319,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   setNavActive(item: Menu) {
     if (!this.menuItems) return;
-    
-    console.log('Sidebar: Activation de l\'élément', item.title);
-    
     // Réinitialiser tous les états actifs
     this.menuItems.forEach((menuItem) => {
       menuItem.active = false;
@@ -428,9 +418,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   toggleMenu(item: Menu) {
     if (!this.menuItems) return;
-    
-    console.log('Sidebar: Toggle menu', item.title);
-    
     if (!item.active) {
       this.menuItems.forEach((a: Menu) => {
         if (this.menuItems!.includes(item)) {
@@ -499,33 +486,23 @@ export class SidebarComponent implements OnInit, OnDestroy {
   async getCurrentModuleSubMenus(): Promise<any[]> {
     const currentPath = this.router.url;
     const currentModuleId = localStorage.getItem('current-module-id');
-    
-    console.log('🔍 Sidebar: getCurrentModuleSubMenus() appelée');
-    console.log('📍 Current path:', currentPath);
-    console.log('🆔 Current module ID:', currentModuleId);
-    
+
     // Vérifier si on a déjà calculé les sous-menus pour ce module
     if (currentModuleId && this.subMenusCache[currentModuleId]) {
-      console.log('💾 Sidebar: Retourne les sous-menus du cache pour:', currentModuleId);
       return this.subMenusCache[currentModuleId];
     }
     
     // Si on est sur le dashboard et qu'aucun module n'est sélectionné, ne pas afficher de sous-menus
     if ((currentPath === '/dashboard' || currentPath === '/statistics') && !currentModuleId) {
-      console.log('❌ Sidebar: On dashboard, no submenus');
       return [];
     }
     
     // Si un module est sélectionné, utiliser le DynamicMenuService
     if (currentModuleId) {
-      console.log('Sidebar: Current module ID:', currentModuleId);
-      
       // Utiliser le DynamicMenuService pour récupérer les sous-menus
       const subMenus = await this.dynamicMenuService.getSubMenusWithAPI(currentModuleId);
       
       if (subMenus && subMenus.length > 0) {
-        console.log('✅ Sidebar: Sous-menus trouvés:', subMenus);
-        
         // Ajouter la propriété isNew si nécessaire
         const processedSubMenus = subMenus.map((item: any) => ({
           ...item,
@@ -536,11 +513,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
         this.subMenusCache[currentModuleId] = processedSubMenus;
         return processedSubMenus;
       } else {
-        console.log('Sidebar: Aucun sous-menu trouvé pour le module:', currentModuleId);
       }
     }
-    
-    console.log('Sidebar: Aucun module actif, retourne un tableau vide');
     return [];
   }
 
@@ -564,7 +538,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
     return false;
   }
 
-
   private clearSubMenusCache(): void {
     this.subMenusCache = {};
   }
@@ -574,20 +547,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
     try {
       // Utiliser une méthode synchrone ou une valeur par défaut
       const userData = localStorage.getItem('user');
-      console.log('Sidebar: User data from localStorage:', userData);
-      
       if (userData) {
         const user = JSON.parse(userData);
-        console.log('Sidebar: Parsed user object:', user);
-        console.log('Sidebar: User isAdmin:', user?.isAdmin);
-        
         // Utiliser la propriété isAdmin pour déterminer le profil
         const profile = user?.isAdmin === true ? 'vch' : 'agent';
-        console.log('Sidebar: Determined profile:', profile);
         return profile;
       }
-      
-      console.log('Sidebar: No user data found, defaulting to agent');
       return 'agent'; // Par défaut
     } catch (error) {
       console.warn('Sidebar: Erreur lors de la récupération du profil utilisateur:', error);

@@ -110,7 +110,7 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    console.log('ActionOverlay initialized:', !!this.actionOverlay);
+
   }
 
   onActionTriggered(event: { action: any; row: any }) {
@@ -331,24 +331,16 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
 
   showActions(event: Event, row: any) {
     event.stopPropagation();
-    console.log('=== DEBUG: showActions called ===');
-    console.log('Event:', event);
-    console.log('Row:', row);
-    console.log('Row.actions:', row.actions);
-    console.log('Row.actions length:', row.actions?.length);
-    console.log('ActionOverlay exists:', !!this.actionOverlay);
-    
+
     this.selectedRow = row;
     this.selectedRowActions = row.actions || [];
-    console.log('SelectedRowActions:', this.selectedRowActions);
-    console.log('SelectedRowActions length:', this.selectedRowActions.length);
-    
+
     // Utiliser un resolver pour s'assurer que l'overlay panel est initialisé
     this.resolveOverlayPanel().then(() => {
       if (this.actionOverlay) {
-        console.log('Trying to toggle overlay panel...');
+
         this.actionOverlay.toggle(event);
-        console.log('Overlay panel toggled');
+
       } else {
         console.error('ActionOverlay is still not initialized!');
       }
@@ -363,10 +355,10 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
         // Attendre que l'overlay panel soit initialisé
         const checkOverlay = () => {
           if (this.actionOverlay) {
-            console.log('ActionOverlay found after waiting');
+
             resolve();
           } else {
-            console.log('ActionOverlay not found, retrying...');
+
             setTimeout(checkOverlay, 100);
           }
         };

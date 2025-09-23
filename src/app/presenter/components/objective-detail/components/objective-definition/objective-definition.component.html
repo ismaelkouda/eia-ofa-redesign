@@ -17,7 +17,7 @@
   </div>
   <br />
   <div class="row g-2">
-    <div class="col-md-3">
+    <div class="col-md-2">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Cible <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
@@ -33,7 +33,7 @@
         placeholder="Saisir la cible"
       />
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Délai <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
@@ -49,11 +49,18 @@
         [min]="today"
       />
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Indicateurs <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="indicator-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{ objective?.indicator || smartDefinition.indicateurs || '—' }}</div>
+      <div *ngIf="isViewMode" class="indicator-display" [class.disabled-display]="isAcceptMode || isValidateMode">
+        <span 
+          [pTooltip]="isTextTruncated(objective?.indicator || smartDefinition.indicateurs || '—', 30) ? (objective?.indicator || smartDefinition.indicateurs || '—') : undefined"
+          tooltipPosition="top"
+          [class.truncated]="isTextTruncated(objective?.indicator || smartDefinition.indicateurs || '—', 30)">
+          {{ truncateText(objective?.indicator || smartDefinition.indicateurs || '—', 30) }}
+        </span>
+      </div>
       <input
         *ngIf="!isViewMode"
         type="text"
@@ -65,7 +72,7 @@
         placeholder="Saisir un indicateur"
       />
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
       <label class="form-label"> Document de référence </label>
       <div *ngIf="isViewMode" class="document-display">
         <button

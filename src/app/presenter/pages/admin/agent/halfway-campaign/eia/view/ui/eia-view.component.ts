@@ -40,12 +40,12 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute
   ) {
-    console.log('EiaViewHalfwayComponent: Constructor called');
+
     // Le titre sera mis à jour dans loadEvaluationData selon le mode
   }
 
   ngOnInit() {
-    console.log('EiaViewHalfwayComponent: ngOnInit called');
+
     this.loadEvaluationData();
   }
 
@@ -56,7 +56,7 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
   }
 
   onClose() {
-    console.log('EiaViewHalfwayComponent: Close button clicked - going back');
+
     // Utiliser l'historique de navigation pour revenir à la page précédente
     window.history.back();
   }
@@ -67,24 +67,19 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
     
     // Détecter le mode acceptation
     this.isAcceptanceMode = typeSheet === 'normal' && this.getUserRole() === 'me';
-    
-    console.log('EiaViewHalfwayComponent: Loading evaluation data for HALFWAY campaign');
-    console.log('EiaViewHalfwayComponent: eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
-    console.log('EiaViewHalfwayComponent: isAcceptanceMode:', this.isAcceptanceMode);
-    
+
     if (eiaNumber) {
       this.isLoading = true;
-      console.log('EiaViewHalfwayComponent: Calling getEvaluationSheet API for HALFWAY campaign');
-      
+
       this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
         next: (response) => {
-          console.log('EiaViewHalfwayComponent: API response received for HALFWAY campaign:', response);
+
           const mappedEvaluation = this.mapEvaluationApiResponse(response.data);
           
           // En mode acceptation, forcer le mode visualisation
           if (this.isAcceptanceMode) {
             mappedEvaluation.isViewOnly = true;
-            console.log('EiaViewHalfwayComponent: Mode acceptation détecté, forçage du mode visualisation');
+
           } else {
             // Déterminer le mode selon le typeSheet
             // Si typeSheet est 'normal' ou 'simulated', c'est un mode évaluation (pas en visualisation)
@@ -104,7 +99,7 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
           // qu'il doit naviguer vers la synthèse globale
           if (this.isAcceptanceMode) {
             mappedEvaluation.shouldNavigateToSynthese = true;
-            console.log('EiaViewHalfwayComponent: Flag shouldNavigateToSynthese ajouté');
+
           }
           
           // Mettre à jour le titre selon le mode
@@ -115,7 +110,7 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
           );
           
           this.isLoading = false;
-          console.log('EiaViewHalfwayComponent: Evaluation loaded successfully for HALFWAY campaign, isViewOnly:', mappedEvaluation.isViewOnly);
+
         },
         error: (error) => {
           console.error('EiaViewHalfwayComponent: Error loading evaluation for HALFWAY campaign:', error);
@@ -146,21 +141,7 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
     const statusFromEvaluation = this.evaluation?.agent_evaluation_status;
     const status = statusFromUrl || statusFromEvaluation;
     const shouldForceViewOnly = status === 'accepted' || status === 'validated' || status === 'approved';
-    
-    console.log('EiaViewHalfwayComponent: isEvaluationMode debug:', {
-      currentPath,
-      isEvaluationRoute,
-      typeSheet,
-      hasEvaluationTypeSheet,
-      isViewOnly,
-      isExplicitlyViewOnly,
-      statusFromUrl,
-      statusFromEvaluation,
-      status,
-      shouldForceViewOnly,
-      result: (isEvaluationRoute || hasEvaluationTypeSheet) && !isExplicitlyViewOnly && !shouldForceViewOnly
-    });
-    
+
     // PRIORITÉ 1: Si isViewOnly est explicitement 'true', forcer le mode visualisation
     if (isExplicitlyViewOnly) {
       return false; // Mode visualisation
@@ -217,6 +198,5 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
     if (path.includes('/eia/me')) return 'me';
     return 'n1'; // fallback
   }
-
 
 } 

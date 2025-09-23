@@ -37,7 +37,6 @@ export class MonitoringAchievementsComponent implements OnInit {
   // Données pour la vue d'ensemble
   overviewStats: { [key: string]: any } = {};
   isLoadingStats = true;
-  
 
   constructor(
     private title: Title,
@@ -122,7 +121,6 @@ export class MonitoringAchievementsComponent implements OnInit {
       // Appel de l'API réelle
       this.reportingUseCases.getApiAchievementsDashboard().subscribe({
         next: (response: any) => {
-          console.log('Dashboard API response:', response);
           this.processDashboardData(response);
           this.isLoadingStats = false;
         },

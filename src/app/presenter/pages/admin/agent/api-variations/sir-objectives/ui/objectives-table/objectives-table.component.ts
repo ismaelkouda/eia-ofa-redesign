@@ -170,7 +170,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     }
   }
 
-
   connectedAgent: any = null;
 
   isExportingPdf = false;
@@ -213,12 +212,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   async ngOnInit(): Promise<void> {
-    console.log('[ObjectivesTableComponent] ngOnInit', { tab: this.tab, selectedCategory: this.selectedCategory });
-    
     // Détecter le mode depuis l'URL si isSimulationMode n'est pas défini
     if (this.isSimulationMode === false) {
       const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
-      console.log('Route mode detected in ObjectivesTableComponent:', routeMode);
       this.isSimulationMode = routeMode === 'simulate';
     }
     
@@ -234,14 +230,12 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     // S'abonner au service de rafraîchissement
     this.refreshSubscription.add(
       this.tableRefreshService.refresh$.subscribe(() => {
-        console.log('🔄 Rafraîchissement déclenché depuis le service');
         this.loadObjectivesByTab();
       })
     );
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    console.log('[ObjectivesTableComponent] ngOnChanges', changes);
     if (changes['tab'] && !changes['tab'].firstChange) {
       // Réinitialiser les variables de suivi pour forcer le rechargement
       this.lastLoadedTab = null;
@@ -267,7 +261,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
       // this.actionButtons = this.initActionButtons(); // Remplacé par mainActionButtons
     }
   }
-  
 
   private updateTitle(): void {
     const titles: Record<string, string> = {
@@ -314,24 +307,13 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
 
   private detectContext(): 'evaluation' | 'declination' {
     // Utiliser le contextType passé en paramètre si disponible, sinon détecter depuis l'URL
-    console.log('🔍 detectContext called with contextType:', this.contextType);
     if (this.contextType) {
-      console.log('🎯 Using passed contextType:', this.contextType);
       return this.contextType;
     }
     
     const currentPath = window.location.pathname;
     let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
-    
-    console.log('🔍 Context Detection Debug:', {
-      currentPath,
-      includesFinalCampaign: currentPath.includes('final-campaign'),
-      includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
-      includesApiVariations: currentPath.includes('api-variations'),
-      includesEia: currentPath.includes('/eia/'),
-      includesApi: currentPath.includes('/api/')
-    });
-    
+
     // Logique plus spécifique pour déterminer le contexte
     if (currentPath.includes('/eia/')) {
       // Si l'URL contient '/eia/', c'est le contexte évaluation
@@ -351,8 +333,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
         context = 'declination';
       }
     }
-    
-    console.log('🎯 Final Context:', context);
     return context;
   }
 
@@ -443,12 +423,10 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   private async loadConnectedUser(): Promise<void> {
     try {
       this.connectedUser = await this.storageService.getData('user');
-      console.log('[ObjectivesTableComponent] Connected user loaded:', this.connectedUser);
     } catch (error) {
       console.error('[ObjectivesTableComponent] Error loading connected user:', error);
     }
   }
-  
 
   private initColumns(): ColumnDefinition[] {
     const isSirView = window.location.pathname.includes('/api-variations/sir-objectives');
@@ -457,19 +435,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     const isEvaluationMode = this.contextType === 'evaluation';
     const isApiTab = this.tab === 'api';
     const isAutoEvaluation = window.location.pathname.includes('/api/auto-evaluation');
-    
-    console.log('DEBUG - initColumns:', {
-      tab: this.tab,
-      isSirView,
-      isMonitoringAchievements,
-      isStructureTab,
-      isEvaluationMode,
-      isApiTab,
-      isAutoEvaluation,
-      contextType: this.contextType,
-      currentPath: window.location.pathname
-    });
-    
     const baseColumns = [
       { field: 'objectiveCode', header: 'Réference', centerAlign: true, width: '100' },
       { 
@@ -480,34 +445,32 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
         maxLength: 50,
         tooltipPosition: 'top' as const
       },
-      { field: 'target', header: 'Cibles', width: '150' },
-      { field: 'deadline', header: 'Délais', width: '120' },
+      { field: 'target', header: 'Cibles', width: '120' },
+      { field: 'deadline', header: 'Délais', width: '100' },
       { 
         field: 'indicator', 
         header: 'Indicateurs de mesure', 
-        width: '150',
+        width: '250',
         hasTooltip: true,
-        maxLength: 40,
+        maxLength: 35,
         tooltipPosition: 'top' as const
       },
     ];
     
     // Pour la vue SIR, ne pas inclure la colonne statut
     if (isSirView) {
-      console.log('DEBUG - Using SIR view columns');
       return baseColumns;
     }
     
     // Pour l'onglet "structure" (Objectifs entité), ne pas inclure les colonnes Étape, OKR Défini et Statut
     // Cette condition doit être vérifiée AVANT monitoring-achievements
     if (isStructureTab) {
-      console.log('DEBUG - Using structure tab columns (without Étape, OKR Défini and Statut)');
+      
       return baseColumns;
     }
     
     // Pour monitoring-achievements, ajouter les colonnes Étape et OKR Défini
     if (isMonitoringAchievements) {
-      console.log('DEBUG - Using monitoring-achievements columns');
       const columns: ColumnDefinition[] = [
         ...baseColumns,
         { field: 'step', header: 'Étape', centerAlign: true, width: '100' },
@@ -545,7 +508,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     }
     
     // Pour les autres vues, inclure la colonne statut
-    console.log('DEBUG - Using default columns');
     const columns: ColumnDefinition[] = [
       ...baseColumns,
     ];
@@ -633,7 +595,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     this.loadObjectivesByTab(); 
     this.updateTitle();         
   }
-  
 
   loadCategories(): void {
     this.isLoadingCategories = true;
@@ -664,7 +625,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     this.lastLoadedCategory = null;
     this.loadObjectivesByTab();
   }
-  
 
   loadObjectivesByTab(): void {
     // Éviter les appels multiples si les données sont déjà en cours de chargement
@@ -785,7 +745,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
       if (isFinalCampaign) {
         // En mode final-campaign, utiliser FinalCampaignUseCases
         const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
-        console.log('[ObjectivesTableComponent] Final campaign - apiEvalNumber:', apiEvalNumber, 'from employee:', !!this.employee, 'from connectedUser:', !!this.connectedUser);
         this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber).subscribe({
           next: handleApiResponse,
           error: handleApiError
@@ -793,7 +752,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
       } else if (isHalfwayCampaign) {
         // En mode halfway-campaign, utiliser HalfwayCampaignUseCases
         const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
-        console.log('[ObjectivesTableComponent] Halfway campaign - apiEvalNumber:', apiEvalNumber, 'from employee:', !!this.employee, 'from connectedUser:', !!this.connectedUser);
         this.halfwayCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber).subscribe({
           next: handleApiResponse,
           error: handleApiError
@@ -869,12 +827,19 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   onViewObjective(row: any): void {
-    console.log('onViewObjective called with row:', row);
-    
+    // Vérifier d'abord si c'est un objectif SIR basé sur les données de la liste
+    const isSirFromList = row.type === 'sir';
     // Charger les détails de l'objectif et ouvrir le modal
     this.apiVariations.findOne(row.objectiveCode).subscribe({
       next: (response) => {
-        this.openStandardObjectiveModal(response['data']);
+        // Utiliser le type de la liste pour déterminer le modal à ouvrir
+        if (isSirFromList) {
+          // Forcer le type SIR dans les données de l'API
+          response['data'].type = 'sir';
+          this.openSirObjectiveModal(response['data']);
+        } else {
+          this.openStandardObjectiveModal(response['data']);
+        }
       },
       error: (error) => {
         console.error('Erreur lors du chargement de l\'objectif:', error);
@@ -893,16 +858,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     // Déterminer le contexte selon l'URL
     const currentPath = window.location.pathname;
     let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
-    
-    console.log('🔍 Context Detection Debug (Standard):', {
-      currentPath,
-      includesFinalCampaign: currentPath.includes('final-campaign'),
-      includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
-      includesApiVariations: currentPath.includes('api-variations'),
-      includesEia: currentPath.includes('/eia/'),
-      includesApi: currentPath.includes('/api/')
-    });
-    
+
     // Logique plus spécifique pour déterminer le contexte
     if (currentPath.includes('/eia/')) {
       // Si l'URL contient '/eia/', c'est le contexte évaluation
@@ -922,9 +878,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
         context = 'declination';
       }
     }
-    
-    console.log('🎯 Final Context (Standard):', context);
-    
+
     modalRef.componentInstance.mode = 'view';
     modalRef.componentInstance.objective = objective;
     modalRef.componentInstance.employee = objective.employee;
@@ -942,77 +896,81 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   private openSirObjectiveModal(objective: any): void {
-    // Ouvrir le modal avec une taille optimisée pour la vue SIR
-    const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
-      backdrop: 'static',
-      size: 'xl', // Utiliser une taille plus petite que fullscreen
-      scrollable: true,
-      centered: true,
-    });
-    
-    // Déterminer le contexte selon l'URL
-    const currentPath = window.location.pathname;
-    let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
-    
-    console.log('🔍 Context Detection Debug (SIR):', {
-      currentPath,
-      includesFinalCampaign: currentPath.includes('final-campaign'),
-      includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
-      includesApiVariations: currentPath.includes('api-variations'),
-      includesEia: currentPath.includes('/eia/'),
-      includesApi: currentPath.includes('/api/')
-    });
-    
-    // Logique plus spécifique pour déterminer le contexte
-    if (currentPath.includes('/eia/')) {
-      // Si l'URL contient '/eia/', c'est le contexte évaluation
-      context = 'evaluation';
-    } else if (currentPath.includes('api-variations')) {
-      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
-      context = 'declination';
-    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
-      // Pour les campagnes (final-campaign ou halfway-campaign), 
-      // le contexte est toujours "evaluation"
-      context = 'evaluation';
-    } else if (currentPath.includes('/api/')) {
-      // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
-      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
-        context = 'evaluation';
-      } else {
-        context = 'declination';
+    // Appel de l'API pour récupérer les détails complets de l'objectif SIR
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        
+        // Ouvrir le modal avec une taille optimisée pour la vue SIR
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          size: 'xl', // Utiliser une taille plus petite que fullscreen
+          scrollable: true,
+          centered: true,
+        });
+        
+        // Déterminer le contexte selon l'URL
+        const currentPath = window.location.pathname;
+        let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
+
+        // Logique plus spécifique pour déterminer le contexte
+        if (currentPath.includes('/eia/')) {
+          // Si l'URL contient '/eia/', c'est le contexte évaluation
+          context = 'evaluation';
+        } else if (currentPath.includes('api-variations')) {
+          // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+          context = 'declination';
+        } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+          // Pour les campagnes (final-campaign ou halfway-campaign), 
+          // le contexte est toujours "evaluation"
+          context = 'evaluation';
+        } else if (currentPath.includes('/api/')) {
+          // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
+          if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+            context = 'evaluation';
+          } else {
+            context = 'declination';
+          }
+        }
+
+        modalRef.componentInstance.mode = 'view';
+        modalRef.componentInstance.objective = response['data']; // Utiliser les données complètes de l'API
+        modalRef.componentInstance.employee = response['data'].employee;
+        modalRef.componentInstance.isSirView = true;
+        modalRef.componentInstance.context = context;
+        
+        // S'assurer que l'état des accordéons est mis à jour après que toutes les propriétés soient définies
+        setTimeout(() => {
+          modalRef.componentInstance.setInitialAccordionState();
+        }, 0);
+        
+        // Appliquer les classes CSS spécifiques à la vue SIR
+        setTimeout(() => {
+          const modalDialog = document.querySelector('.modal-dialog');
+          const modalContent = document.querySelector('.modal-content');
+          const modalBody = document.querySelector('.modal-body');
+          if (modalDialog) modalDialog.classList.add('sir-view');
+          if (modalContent) modalContent.classList.add('sir-view');
+          if (modalBody) modalBody.classList.add('sir-view');
+        }, 0);
+        
+        // Gérer le résultat du modal pour rafraîchir la liste
+        modalRef.result.then((result: any) => {
+          if (result) {
+            this.loadObjectivesByTab();
+          }
+        }).catch(() => {
+          // Modal fermé sans action
+        });
+      },
+      error: (error) => {
+        console.error('❌ Erreur API lors de la récupération des détails de l\'objectif SIR:', {
+          objectiveCode: objective.objectiveCode,
+          error: error,
+          errorMessage: error?.message,
+          errorStatus: error?.status
+        });
+        this.notificationService.error('Erreur lors du chargement des détails de l\'objectif');
       }
-    }
-    
-    console.log('🎯 Final Context (SIR):', context);
-    
-    modalRef.componentInstance.mode = 'view';
-    modalRef.componentInstance.objective = objective;
-    modalRef.componentInstance.employee = objective.employee;
-    modalRef.componentInstance.isSirView = true;
-    modalRef.componentInstance.context = context;
-    
-    // S'assurer que l'état des accordéons est mis à jour après que toutes les propriétés soient définies
-    setTimeout(() => {
-      modalRef.componentInstance.setInitialAccordionState();
-    }, 0);
-    
-    // Appliquer les classes CSS spécifiques à la vue SIR
-    setTimeout(() => {
-      const modalDialog = document.querySelector('.modal-dialog');
-      const modalContent = document.querySelector('.modal-content');
-      const modalBody = document.querySelector('.modal-body');
-      if (modalDialog) modalDialog.classList.add('sir-view');
-      if (modalContent) modalContent.classList.add('sir-view');
-      if (modalBody) modalBody.classList.add('sir-view');
-    }, 0);
-    
-    // Gérer le résultat du modal pour rafraîchir la liste
-    modalRef.result.then((result: any) => {
-      if (result) {
-        this.loadObjectivesByTab();
-      }
-    }).catch(() => {
-      // Modal fermé sans action
     });
   }
 
@@ -1073,9 +1031,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   onActionTriggered(action: string) {
-    console.log('🔍 Action triggered:', action);
-    console.log('🔍 Objectives length:', this.objectives.length);
-    
     switch (action) {
       case 'new-objective':
         this.createNewObjective();
@@ -1090,13 +1045,9 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
         this.exportService.exportToExcel(this.objectives, this.columns, 'Liste des objectifs');
         break;
       case 'export-pdf':
-        console.log('🔍 Export PDF action triggered');
-        console.log('🔍 Objectives available:', this.objectives.length);
         if (this.objectives.length > 0) {
-          console.log('🔍 Setting showExportModal to true');
           this.showExportModal = true;
         } else {
-          console.log('⚠️ No objectives available for export');
         }
         break;
       case 'download-fiche':
@@ -1273,7 +1224,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     });
   }
 
-
   // Ajout : Validation de la revue (N+1) - objectif individuel
   onValidateReviewObjective(objective: any): void {
     this.apiVariations.findOne(objective.objectiveCode).subscribe({
@@ -1371,8 +1321,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     this.selectedObjectiveForAction = null;
   }
 
-
-
   // Ajout : Approbation en masse avec commentaire (N+2)
   onApproveAllObjectivesWithComment(canClose: boolean = false): void {
     if (this.context?.onApproveAllObjectivesWithComment) {
@@ -1391,7 +1339,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   onExportConfirmed(selectedAxes: string[]): void {
-    console.log('🔍 Export confirmed with axes:', selectedAxes);
     this.showExportModal = false;
     this.exportObjectivesPdf(selectedAxes);
   }
@@ -1471,22 +1418,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   private async filterObjectivesByAxes(selectedAxes: any[]): Promise<{ [key: string]: any[] }> {
     // Charger les objectifs pour chaque axe sélectionné
     const allObjectivesByAxis: { [key: string]: any[] } = {};
-    
-    console.log('🔍 filterObjectivesByAxes - selectedAxes:', selectedAxes);
-    
     for (const axis of selectedAxes) {
       try {
-        console.log(`🔍 Chargement des objectifs pour l'axe: ${axis.name} (${axis.uniqId})`);
+        
         const objectives = await this.loadObjectivesForAxis(axis);
-        console.log(`✅ Objectifs reçus pour ${axis.name}:`, objectives);
         allObjectivesByAxis[axis.uniqId] = objectives;
       } catch (error) {
         console.error(`❌ Erreur lors du chargement des objectifs pour l'axe ${axis.name}:`, error);
         allObjectivesByAxis[axis.uniqId] = [];
       }
     }
-    
-    console.log('🔍 filterObjectivesByAxes - result:', allObjectivesByAxis);
     return allObjectivesByAxis;
   }
 
@@ -1533,7 +1474,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
       let serviceCall;
       if (this.contextType === 'evaluation') {
         const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
-        console.log('[ObjectivesTableComponent] Evaluation context - apiEvalNumber:', apiEvalNumber, 'from employee:', !!this.employee, 'from connectedUser:', !!this.connectedUser);
         serviceCall = this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber);
       } else {
         serviceCall = this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode);
@@ -1556,8 +1496,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
             else if (response.data.objectives && Array.isArray(response.data.objectives)) {
               data = response.data.objectives;
             }
-            
-            console.log(`✅ Objectifs chargés pour l'axe ${axis.name}:`, data.length, 'objectifs');
             resolve(data);
           } else {
             console.warn(`⚠️ Aucune donnée pour l'axe ${axis.name}:`, response);
@@ -1573,9 +1511,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   private getAgentInfo(): any {
-    console.log('🔍 getAgentInfo - employee:', this.employee);
-    console.log('🔍 getAgentInfo - connectedAgent:', this.connectedAgent);
-    
     // Extraire le nom et prénoms du fullName
     let nom = 'N/A';
     let prenoms = 'N/A';
@@ -1598,8 +1533,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
       poste: this.employee?.position || this.connectedAgent?.poste?.name || 'N/A',
       categorie: this.employee?.category || 'N/A' // Pas de catégorie dans connectedAgent
     };
-    
-    console.log('🔍 getAgentInfo - result:', agentInfo);
     return agentInfo;
   }
 
@@ -1640,10 +1573,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
       
       objectivesByAxisForPdf[axis.uniqId] = mappedObjectives;
     }
-
-    console.log('🔍 Objectives by axis for PDF:', objectivesByAxisForPdf);
-    console.log('🔍 Available axes:', axes);
-
     const pdfData = {
       year: new Date().getFullYear(),
       'document-date': new Date().toLocaleDateString('fr-FR'),
@@ -1660,8 +1589,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
       objectivesByAxis: objectivesByAxisForPdf,
       axes: axes
     };
-
-    console.log('🔍 preparePdfData - pdfData:', pdfData);
     return pdfData;
   }
 
@@ -1755,7 +1682,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   onDefineAchievements(objective: any) {
-    console.log('Définir les réalisations pour l\'objectif:', objective);
     // Déterminer le trimestre actuel basé sur l'URL
     const currentPath = window.location.pathname;
     let quarter = 'q1'; // Par défaut
@@ -1820,16 +1746,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     // Déterminer le contexte selon l'URL
     const currentPath = window.location.pathname;
     let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
-    
-    console.log('🔍 Context Detection Debug (Accept):', {
-      currentPath,
-      includesFinalCampaign: currentPath.includes('final-campaign'),
-      includesHalfwayCampaign: currentPath.includes('halfway-campaign'),
-      includesApiVariations: currentPath.includes('api-variations'),
-      includesEia: currentPath.includes('/eia/'),
-      includesApi: currentPath.includes('/api/')
-    });
-    
+
     // Logique plus spécifique pour déterminer le contexte
     if (currentPath.includes('/eia/')) {
       // Si l'URL contient '/eia/', c'est le contexte évaluation
@@ -1849,9 +1766,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
         context = 'declination';
       }
     }
-    
-    console.log('🎯 Final Context (Accept):', context);
-    
+
     modalRef.componentInstance.mode = 'accept';
     modalRef.componentInstance.objective = evaluationData;
     modalRef.componentInstance.isSirView = false;

@@ -118,19 +118,16 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
   }
 
   selectMainTab(tabKey: string): void {
-    console.log(`Changement d'onglet vers: ${tabKey}`);
     this.selectedMainTab = tabKey;
     
     // Charger la synthèse globale si l'onglet est sélectionné
     if (tabKey === 'synthesis') {
-      console.log('Onglet Synthèse globale sélectionné - Rechargement des données');
       this.loadGlobalSynthesis();
     }
   }
 
   // Méthode publique pour forcer le rechargement de la synthèse globale
   public refreshGlobalSynthesis(): void {
-    console.log('Rechargement forcé de la synthèse globale demandé');
     this.loadGlobalSynthesis();
   }
 
@@ -201,7 +198,6 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     });
 
     modalRef.componentInstance.cancelAction?.subscribe(() => {
-      console.log('Accept all modal cancelled');
       modalRef.close();
     });
   }
@@ -218,7 +214,6 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     
     this.finalCampaignUseCases.bulkAcceptObjectives(payload).subscribe({
       next: (response: any) => {
-        console.log('Accept all response:', response);
         this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
         this.loadStepperStatus(); // Recharger le statut
         this.refreshTable(); // Rafraîchir le tableau
@@ -240,7 +235,6 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
   }
 
   private openAcceptApiConfirmation(): void {
-    console.log('Opening evaluation modal...');
     const modalRef = this.modalService.open(EvaluationAcceptModalComponent, {
       centered: true,
       backdrop: 'static',
@@ -255,13 +249,11 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     modalRef.componentInstance.isLoading = this.isAcceptingApi;
 
     modalRef.componentInstance.confirm.subscribe((data: any) => {
-      console.log('Modal confirmed with data:', data);
       this.performAcceptApi(data.comment, data.evaluationRatingByAgent, data.platformEvaluationRatingByAgent);
       modalRef.close();
     });
 
     modalRef.componentInstance.cancel.subscribe(() => {
-      console.log('Modal cancelled');
       modalRef.close();
     });
   }
@@ -280,7 +272,6 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     
     this.finalCampaignUseCases.bulkAcceptObjectives(payload).subscribe({
       next: (response: any) => {
-        console.log('Accept API response:', response);
         this.notificationService.success('L\'API a été acceptée avec succès');
         this.loadStepperStatus(); // Recharger le statut
         this.refreshTable(); // Rafraîchir le tableau
@@ -295,8 +286,6 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
   }
 
   private loadGlobalSynthesis(): void {
-    console.log('=== DÉBUT loadGlobalSynthesis ===');
-    
     // Forcer le rechargement en vidant d'abord les données existantes
     this.globalSynthesis = null;
     this.isLoadingSynthesis = true;
@@ -307,22 +296,17 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     
     // Ajouter un timestamp pour éviter le cache et forcer le rechargement
     const timestamp = Date.now();
-    console.log(`Rechargement de la synthèse globale API à ${new Date(timestamp).toLocaleTimeString()}`);
-    console.log(`API Number: ${apiNumber}, Type Evaluation: ${typeEvaluation}`);
     
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response) => {
-        console.log('=== RÉPONSE API REÇUE ===');
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
-        console.log('Synthèse globale API chargée:', response);
-        console.log('=== FIN loadGlobalSynthesis ===');
       },
       error: (error) => {
         console.error('=== ERREUR API ===');
         console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
-        console.log('=== FIN loadGlobalSynthesis (ERREUR) ===');
+        
       }
     });
   }

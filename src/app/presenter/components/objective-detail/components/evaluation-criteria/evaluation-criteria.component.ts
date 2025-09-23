@@ -69,14 +69,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    console.log('🔄 ngOnChanges called with changes:', Object.keys(changes));
-    console.log('🔄 Current note:', this.note);
-    console.log('🔄 Current context:', this.context);
-    console.log('🔄 Current isLoading:', this.isLoading);
-    console.log('🔄 Current criteriaRefValues length:', this.criteriaRefValues?.length);
-    
     if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue && !this.isLoading) {
-      console.log('levelsOfAchievement changed:', this.levelsOfAchievement);
       this.applyExistingLevels();
     }
     
@@ -87,7 +80,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     
     // Pré-sélectionner la note en mode évaluation
     if (changes['note'] && this.note && this.context === 'evaluation') {
-      console.log('🎯 Note changed, attempting to select:', this.note);
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
@@ -95,7 +87,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     
     // Aussi essayer de sélectionner si les critères sont déjà chargés
     if (changes['note'] && this.note && this.context === 'evaluation' && !this.isLoading && this.criteriaRefValues?.length > 0) {
-      console.log('🎯 Note changed and criteria loaded, attempting to select:', this.note);
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
@@ -103,7 +94,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     
     // Essayer de sélectionner la note même si elle n'a pas "changé" mais qu'elle existe
     if (this.note && this.context === 'evaluation' && !this.isLoading && this.criteriaRefValues?.length > 0) {
-      console.log('🎯 Note exists and criteria loaded, attempting to select:', this.note);
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
@@ -111,13 +101,11 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     
     // Initialiser le commentaire global avec completedComment
     if (changes['completedComment'] && this.completedComment) {
-      console.log('💬 Completed comment changed:', this.completedComment);
       this.globalComment = this.completedComment;
     }
     
     // Aussi initialiser si le commentaire existe mais n'a pas "changé"
     if (this.completedComment && !this.globalComment) {
-      console.log('💬 Initializing global comment with completedComment:', this.completedComment);
       this.globalComment = this.completedComment;
     }
   }
@@ -131,13 +119,11 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       );
       if (existing) {
         criteria.level = existing.name || '';
-        console.log(`Applied existing level for ${criteria.name}: ${criteria.level}`);
       }
     });
   }
 
   onLevelChange(criteria: any): void {
-    console.log(`Level changed for ${criteria.name}: ${criteria.level}`);
     // Émettre les changements pour notifier le parent
     this.levelsChange.emit(this.getCriteriaPayload());
   }
@@ -205,13 +191,11 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       this.selectedEvaluation = null;
     }
     
-    console.log(`Evaluation changed for ${criteriaId}: selected=${this.selectedEvaluation}`);
   }
 
   onGlobalCommentChange(event: Event): void {
     const target = event.target as HTMLTextAreaElement;
     this.globalComment = target.value;
-    console.log('Global comment changed:', this.globalComment);
   }
 
   onGlobalJustificationChange(e: Event) {
@@ -219,7 +203,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     const file = input.files?.[0];
     this.globalJustifName = file ? file.name : '';
     this.globalJustifFile = file || null;
-    console.log('Global justification changed:', file);
   }
 
   downloadJustificationFile(): void {
@@ -235,7 +218,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       URL.revokeObjectURL(url);
     } else if (this.globalJustifName) {
       // Si on a seulement le nom du fichier, essayer de télécharger depuis l'API
-      console.log('Téléchargement du fichier:', this.globalJustifName);
       // TODO: Implémenter le téléchargement depuis l'API si nécessaire
     }
   }
@@ -247,12 +229,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
         ? (this.mode !== 'view' || this.shouldShowEvaluationInViewMode())
         : (this.mode === 'evaluate' || this.mode === 'simulate');
     
-    console.log('🎯 Evaluation Criteria isEvaluateMode:', {
-      mode: this.mode,
-      context: this.context,
-      isEvaluateMode: result,
-      willShowEvaluationColumns: result
-    });
     
     return result;
   }
@@ -266,30 +242,23 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   get isLevelInputDisabled(): boolean {
-    console.log('🔍 isLevelInputDisabled - Input values:', {
-      mode: this.mode,
-      context: this.context,
-      objectiveStatus: this.objectiveStatus,
-      contextType: typeof this.context,
-      objectiveStatusType: typeof this.objectiveStatus
-    });
-    
     // En mode view, toujours désactiver tout
     if (this.mode === 'view') {
-      console.log('🔒 Mode is view - disabling everything');
       return true;
     }
     
-    // Si le contexte est 'evaluation', toujours désactiver
+    // En mode create, toujours permettre l'édition
+    if (this.mode === 'create') {
+      return false;
+    }
+    
+    // Si le contexte est 'evaluation', désactiver sauf en mode create
     if (this.context === 'evaluation') {
-      console.log('🔒 Context is evaluation - disabling');
-      return true;
+      return (this.mode as any) !== 'create';
     }
     
     // Si le contexte est 'declination', vérifier le statut de l'objectif
     if (this.context === 'declination') {
-      console.log('🔍 Context is declination - checking status');
-      
       // Désactiver si le statut est accepté, validé ou approuvé
       const isFinalStatus = !!(this.objectiveStatus && (
         this.objectiveStatus.toLowerCase() === 'accepted' ||
@@ -301,23 +270,10 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       ));
       
       // En mode declination, permettre l'édition sauf si le statut est final
-      // Ne pas vérifier le mode car on veut permettre l'édition dans tous les modes en declination
-      const result = isFinalStatus;
-      
-      console.log('🔒 Level Input Disabled (declination):', {
-        mode: this.mode,
-        context: this.context,
-        objectiveStatus: this.objectiveStatus,
-        isFinalStatus: isFinalStatus,
-        isLevelInputDisabled: result,
-        willDisableLevelInput: result
-      });
-      
-      return result;
+      return isFinalStatus;
     }
     
     // Par défaut, désactiver
-    console.log('🔒 Default case - disabling');
     return true;
   }
 
@@ -356,31 +312,14 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
 
   // Méthode pour initialiser le commentaire global
   private initializeGlobalComment(): void {
-    console.log('💬 initializeGlobalComment called:', {
-      completedComment: this.completedComment,
-      globalComment: this.globalComment,
-      context: this.context
-    });
-    
     if (this.completedComment && this.completedComment.trim() !== '') {
       this.globalComment = this.completedComment;
-      console.log('✅ Global comment initialized with completedComment:', this.completedComment);
     }
   }
 
   // Méthode pour pré-sélectionner la note existante
   private selectExistingNote(): void {
-    console.log('🔍 selectExistingNote called:', {
-      note: this.note,
-      noteType: typeof this.note,
-      noteKeys: this.note ? Object.keys(this.note) : 'no note',
-      criteriaRefValues: this.criteriaRefValues,
-      criteriaRefValuesLength: this.criteriaRefValues?.length,
-      context: this.context
-    });
-    
     if (!this.note) {
-      console.log('❌ No note found');
       return;
     }
     
@@ -399,29 +338,30 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       noteId = this.note;
     }
     
-    console.log('🔍 Note ID extracted:', noteId);
-    
     if (!noteId) {
-      console.log('❌ No valid note ID found in note object:', this.note);
       return;
     }
     
-    console.log('🎯 Selecting existing note with ID:', noteId);
-    
     // Trouver le critère correspondant à la note sélectionnée
     const matchingCriteria = this.criteriaRefValues.find(crit => crit.id === noteId);
-    console.log('🔍 Matching criteria search:', {
-      noteId: noteId,
-      criteriaIds: this.criteriaRefValues.map(c => c.id),
-      matchingCriteria: matchingCriteria
-    });
     
     if (matchingCriteria) {
       this.selectedEvaluation = noteId;
-      console.log('✅ Note pre-selected:', noteId, 'for criteria:', matchingCriteria.name);
-    } else {
-      console.warn('⚠️ No matching criteria found for note ID:', noteId);
     }
+  }
+
+  // Méthode pour charger l'URL MinIO
+  private loadMinioUrl(): void {
+    this.http.get(`${environment.apiBaseUrl}/campaign-and-base-settings/v1.0/variables`).subscribe({
+      next: (response: any) => {
+        if (response && response.data && response.data.minioUrl) {
+          this.minioUrl = response.data.minioUrl;
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de l\'URL MinIO:', error);
+      }
+    });
   }
 
   // Méthode pour construire l'URL du document d'évaluation

@@ -32,6 +32,13 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   @Input() quarter: string = 'q1';
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
 
+  // Propriété calculée pour déterminer si l'objectif est de type SIR
+  get isSirType(): boolean {
+    const result = this.isSirView || (this.objective && this.objective.type === 'sir');
+    
+    return result;
+  }
+
   krCount = 0;
   maxKrs = 5;
   smartDefinition: {
@@ -45,7 +52,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   accordionState: { [key: string]: boolean } = {};
   @Output() commentChange = new EventEmitter<string>();
   comment: string = '';
-  isEvaluated: boolean = true; // Par défaut, l'objectif est évalué
 
   // Propriétés pour le mode define-achievements
   okrAchievements: any[] = [];
@@ -89,14 +95,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
     
     // Debug pour voir les données de l'objectif
-    console.log('🔍 Objective data in ngOnInit:', this.objective);
-    console.log('🔍 Supporting document:', this.objective?.supportingDocument);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
-      console.log('🔍 Objective Detail - Objective changed:', this.objective);
-      console.log('🔍 Objective Detail - Note in objective:', this.objective?.note);
       this.initializeFromObjective();
       this.setInitialAccordionState(); // Mettre à jour l'état des accordéons après changement d'objectif
       // Si on est en mode define-achievements, initialiser les données
@@ -183,7 +185,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
     
     // Déterminer si l'accordéon des critères doit être ouvert
-    const shouldOpenCriteria = this.isEvaluated && (this.mode === 'edit' || this.mode === 'view');
+    const shouldOpenCriteria = (this.mode === 'edit' || this.mode === 'view');
     
     switch (this.mode) {
       case 'view':
@@ -247,8 +249,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         indicateurs: this.objective.indicator || '',
       };
 
-      // Initialiser isEvaluated
-      this.isEvaluated = this.objective.isEvaluated !== undefined ? this.objective.isEvaluated : true;
 
       // Initialiser l'objectif parent si disponible
       if (this.objective.parentObjective) {
@@ -417,13 +417,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
   // Méthode spécifique pour le composant evaluation-criteria
   getEvaluationCriteriaMode(): 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' {
-    console.log('🔍 Evaluation Criteria Mode Debug:', {
-      mode: this.mode,
-      context: this.context,
-      isSirView: this.isSirView,
-      url: window.location.pathname
-    });
-    
     switch (this.mode) {
       case 'view':
         return 'view';
@@ -461,21 +454,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     const hasCriteria = this.evaluationCriteriaComponent?.criteriaRefValues?.length > 0;
     const hasAtLeastOneLevel = this.levelsOfAchievementArray.length > 0;
     
-    // Log pour déboguer
-    console.log('Form validation:', {
-      hasSmartFields,
-      hasAtLeastOneOKR,
-      hasCriteria,
-      hasAtLeastOneLevel,
-      isEvaluated: this.isEvaluated,
-      levelsOfAchievementArray: this.levelsOfAchievementArray,
-      mode: this.mode
-    });
-    
-    // Si l'objectif n'est pas évalué, ne pas exiger les critères et niveaux
-    if (!this.isEvaluated) {
-      return hasSmartFields && hasAtLeastOneOKR;
-    }
     
     // Pour le mode "edit", ne pas exiger les niveaux d'atteinte
     if (this.mode === 'edit') {
@@ -499,8 +477,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     
     const payload = this.evaluationCriteriaComponent.getCriteriaPayload();
     const displayedCriteria = this.evaluationCriteriaComponent.displayedCriteria;
-    
-    
+
     return payload || [];
   }
 
@@ -542,7 +519,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   onLevelsChange(levels: any[]): void {
-    console.log('Levels changed in parent:', levels);
     // Les niveaux sont maintenant mis à jour dans le composant enfant
     // Cette méthode peut être utilisée pour des actions supplémentaires si nécessaire
   }
@@ -668,8 +644,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }
         break;
     }
-    
-    console.log('Comments to display for mode', this.mode, ':', comments);
     return comments;
   }
 
@@ -684,9 +658,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       
       // Déterminer quels trimestres ont des données
       this.determineQuartersWithData();
-      
-      console.log('Initializing OKR achievements for objective:', this.objective.objectiveCode);
-      console.log('OKR data:', this.objective.okr);
     }
   }
 
@@ -759,20 +730,14 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     
     const achievementField = quarterFieldMap[quarter];
     if (!achievementField) return [];
-    
-    console.log(`Getting OKRs for quarter ${quarter}, field: ${achievementField}`);
-    
     // Vérifier le cache d'abord
     if (this.quarterDataCache[quarter]) {
-      console.log(`Using cached data for quarter ${quarter}:`, this.quarterDataCache[quarter]);
       return this.quarterDataCache[quarter];
     }
     
     // Créer les données pour ce trimestre
     const quarterData = this.objective.okr.map((okr: any, index: number) => {
       const achievementValue = okr[achievementField] || '';
-      console.log(`OKR ${okr.name}: ${achievementField} = "${achievementValue}"`);
-      
       // Initialiser l'état de l'accordéon pour ce trimestre si nécessaire
       if (!this.okrAccordionStateByQuarter[quarter]) {
         this.okrAccordionStateByQuarter[quarter] = {};
@@ -794,9 +759,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       
       return okrWithAchievement;
     });
-    
-    console.log(`Created quarter data for ${quarter}:`, quarterData);
-    
     // Mettre en cache
     this.quarterDataCache[quarter] = quarterData;
     
@@ -844,7 +806,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     return quarterMap[quarter] || quarter.toUpperCase();
   }
 
-
   getEvaluationData(): any {
     // Cette méthode sera appelée par le composant evaluation-criteria
     // Elle retourne les données d'évaluation collectées
@@ -853,13 +814,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
   // Méthode pour charger l'URL MinIO depuis l'API variables
   private loadMinioUrl(): void {
-    console.log('🔍 Loading MinIO URL from API...');
     this.http.get(`${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`).subscribe({
       next: (response: any) => {
-        console.log('📊 API Variables response:', response);
         if (response?.data?.minioUrl) {
           this.minioUrl = response.data.minioUrl;
-          console.log('✅ MinIO URL loaded:', this.minioUrl);
         } else {
           console.warn('⚠️ No minioUrl found in API response');
         }
@@ -872,21 +830,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
   // Méthode pour construire l'URL du document de référence
   getDocumentUrl(document: any): string {
-    console.log('🔍 getDocumentUrl called with:', {
-      document: document,
-      minioUrl: this.minioUrl,
-      documentPath: document?.path || document?.url
-    });
-    
     if (!document || !this.minioUrl) {
-      console.log('❌ Missing document or minioUrl');
       return '#';
     }
     
     const documentPath = document.path || document.url || '';
     const fullUrl = `${this.minioUrl}/${documentPath}`;
-    
-    console.log('✅ Generated document URL:', fullUrl);
     return fullUrl;
   }
 
@@ -897,12 +846,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
   // Méthode pour gérer le clic sur le document
   onDocumentClick(event: Event, document: any): void {
-    console.log('🖱️ Document click event:', {
-      document: document,
-      minioUrl: this.minioUrl,
-      event: event
-    });
-
     if (!this.isDocumentUrlReady(document)) {
       event.preventDefault();
       console.warn('⚠️ Document URL not ready, preventing default action');
@@ -910,8 +853,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
 
     const url = this.getDocumentUrl(document);
-    console.log('🔗 Opening document URL:', url);
-    
     // Forcer l'ouverture dans un nouvel onglet
     window.open(url, '_blank');
   }

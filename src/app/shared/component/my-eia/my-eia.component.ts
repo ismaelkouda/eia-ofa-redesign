@@ -916,8 +916,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Utiliser l'API getEvaluationSheetByType pour récupérer toutes les données d'évaluation
     this.apiVariations.getEvaluationSheetByType(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-        console.log('RecoverEvaluationData: API response received:', response);
-        
         // Vérifier si la réponse est valide (succès même si data est null)
         if (response && response.error === false && response.statusCode === 200) {
           if (response.data) {
@@ -991,8 +989,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger les compétences depuis le typeSheet sélectionné
     this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-        console.log('RecoverCompetencesData: API response received:', response);
-
         if (response && Array.isArray(response) && response.length > 0) {
           this.competencesData = response;
           const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
@@ -1045,8 +1041,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger la carrière depuis le typeSheet sélectionné
     this.careerEvaluationUseCase.getCareerEvaluation(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-        console.log('RecoverCareerData: API response received:', response);
-
         if (response && (response.data || response.careerData || Object.keys(response).length > 0)) {
           this.careerData = response;
           const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
@@ -1094,8 +1088,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger les données d'autres formations depuis le typeSheet sélectionné
     this.apiVariations.getTrainingDemandsOther(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-        console.log('RecoverAutresFormationsData: API response received:', response);
-
         if (response && response.data && response.data.data && Array.isArray(response.data.data) && response.data.data.length > 0) {
           // Utiliser la structure correcte de l'API: response.data.data
           const apiData = response.data.data;
@@ -1290,8 +1282,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   private mapEvaluationApiResponse(apiData: any): any {
     if (!apiData) return {};
-    
-    
+
     const categories = (apiData.workbooks || []).map((workbook: any) => {
 
       // Mapper les sections d'abord
@@ -1303,20 +1294,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
         appreciation: sheet.appreciation,
         indicators: (sheet.indicators || []).map((indicator: any) => {
           // Debug pour comprendre pourquoi selectedScore est null
-          console.log('=== DEBUG MAP EVALUATION ===');
-          console.log('Indicateur original:', indicator);
-          console.log('indicator.selectedScore:', indicator.selectedScore);
-          console.log('Type de selectedScore:', typeof indicator.selectedScore);
-          console.log('selectedScore truthy?', !!indicator.selectedScore);
-          
           const mappedIndicator = {
             ...indicator,
             selectedScore: indicator.selectedScore ? parseFloat(indicator.selectedScore) : null
           };
-          
-          console.log('Indicateur mappé:', mappedIndicator);
-          console.log('=== FIN DEBUG MAP EVALUATION ===');
-          
           return mappedIndicator;
         })
       }));
@@ -3359,35 +3340,15 @@ export class MyEiaComponent implements OnInit, OnChanges {
         agentPosition: this.selectedAgent?.position || this.currentUser?.position || 'N/A',
         agentCategory: this.selectedAgent?.category || this.currentUser?.category || 'N/A'
       };
-
-      console.log('Informations de l\'agent pour le PDF:', agentInfo);
-      console.log('Données de formations pour le PDF:', { formationsData, autresFormationsData });
-      
       // Debug de l'objet evaluation
-      console.log('=== DEBUG EVALUATION ===');
-      console.log('Evaluation complète:', this.evaluation);
-      console.log('Evaluation categories:', this.evaluation?.categories);
-      console.log('Evaluation workbooks:', this.evaluation?.workbooks);
       if (this.evaluation?.categories) {
         this.evaluation.categories.forEach((cat: any, index: number) => {
-          console.log(`Catégorie ${index}:`, cat);
-          console.log(`- Title:`, cat.title);
-          console.log(`- Name:`, cat.name);
-          console.log(`- Sections:`, cat.sections);
-          console.log(`- Sheets:`, cat.sheets);
         });
       }
       if (this.evaluation?.workbooks) {
         this.evaluation.workbooks.forEach((wb: any, index: number) => {
-          console.log(`Workbook ${index}:`, wb);
-          console.log(`- Title:`, wb.title);
-          console.log(`- Name:`, wb.name);
-          console.log(`- Sections:`, wb.sections);
-          console.log(`- Sheets:`, wb.sheets);
         });
       }
-      console.log('=== FIN DEBUG EVALUATION ===');
-
       // Générer le PDF complet avec les informations de l'agent
       await this.pdfFicheService.generateCompleteEiaPdf(
         this.evaluation,
@@ -3419,11 +3380,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
   private async loadAllDataForExport(): Promise<void> {
     const eiaNumber = this.getEiaNumber();
     const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
-
-    console.log('loadAllDataForExport - Début du chargement');
-    console.log('- eiaNumber:', eiaNumber);
-    console.log('- typeSheet:', typeSheet);
-
     if (!eiaNumber) {
       throw new Error('Numéro EIA non disponible');
     }
@@ -3437,23 +3393,13 @@ export class MyEiaComponent implements OnInit, OnChanges {
     ];
 
     try {
-      console.log('Attente de la résolution des promesses...');
       const [competencesResult, careerResult, formationsResult, autresFormationsResult] = await Promise.all(promises);
-      
-      console.log('Résultats reçus:');
-      console.log('- competencesResult:', competencesResult);
-      console.log('- careerResult:', careerResult);
-      console.log('- formationsResult:', formationsResult);
-      console.log('- autresFormationsResult:', autresFormationsResult);
-      
       // Mettre à jour les données du composant
       if (competencesResult) {
-        console.log('Mise à jour des compétences');
         this.competencesData = competencesResult;
       }
       
       if (careerResult) {
-        console.log('Mise à jour de la carrière');
         const apiResponse = careerResult as any;
         if (Array.isArray(apiResponse?.data)) {
           this.careerData = {
@@ -3469,11 +3415,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
         } else {
           this.careerData = careerResult;
         }
-        console.log('careerData final:', this.careerData);
       }
       
       if (formationsResult) {
-        console.log('Mise à jour des formations');
         const response = formationsResult as any;
         if (response && response.data && response.data.data) {
           const apiData = response.data.data;
@@ -3498,11 +3442,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
         } else {
           this.formationsData = [];
         }
-        console.log('formationsData final:', this.formationsData);
       }
       
       if (autresFormationsResult) {
-        console.log('Mise à jour des autres formations');
         const response = autresFormationsResult as any;
         if (response && response.data && response.data.data) {
           const apiData = response.data.data;
@@ -3510,15 +3452,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         } else {
           this.autresFormationsData = [];
         }
-        console.log('autresFormationsData final:', this.autresFormationsData);
       }
-      
-      console.log('loadAllDataForExport - Données finales:');
-      console.log('- competencesData:', this.competencesData);
-      console.log('- careerData:', this.careerData);
-      console.log('- formationsData:', this.formationsData);
-      console.log('- autresFormationsData:', this.autresFormationsData);
-      
     } catch (error) {
       console.error('Erreur lors du chargement des données pour l\'export:', error);
       throw error;

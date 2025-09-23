@@ -32,14 +32,12 @@ export class ExportObjectivesModalComponent implements OnInit, OnChanges {
   constructor(private apiVariations: ApiVariationsUseCases) {}
 
   ngOnInit(): void {
-    console.log('🔍 ExportObjectivesModalComponent ngOnInit - visible:', this.visible);
     if (this.visible) {
       this.loadStrategicAxes();
     }
   }
 
   ngOnChanges(): void {
-    console.log('🔍 ExportObjectivesModalComponent ngOnChanges - visible:', this.visible);
     if (this.visible) {
       this.loadStrategicAxes();
     }
@@ -51,7 +49,6 @@ export class ExportObjectivesModalComponent implements OnInit, OnChanges {
       next: (response) => {
         if (response.error === false && response.data) {
           this.strategicAxes = response.data;
-          console.log('Axes stratégiques chargés:', this.strategicAxes);
         }
         this.isLoadingAxes = false;
       },

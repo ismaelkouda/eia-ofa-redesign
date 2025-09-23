@@ -6,7 +6,7 @@ const envFilePath = path.resolve(__dirname, 'src/assets/config/env.js');
 
 fs.readFile(envFilePath, 'utf8', (err, data) => {
   if (err) {
-    return console.log(`Error reading file: ${err}`);
+    return 
   }
 
   let result;
@@ -21,11 +21,10 @@ fs.readFile(envFilePath, 'utf8', (err, data) => {
       'window.__env.currentEnv = window.__env.prod;',
     );
   } else {
-    return console.log('Invalid environment specified. Use "dev" or "prod".');
+    return 
   }
 
   fs.writeFile(envFilePath, result, 'utf8', (err) => {
-    if (err) return console.log(`Error writing file: ${err}`);
-    console.log(`Environment set to ${env}`);
+    if (err) return 
   });
 });

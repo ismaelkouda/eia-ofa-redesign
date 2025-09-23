@@ -377,14 +377,12 @@ export class AgentsComponent implements OnInit {
 
   // Modifier un agent
   editAgent(agent: Agent) {
-    console.log('Modifier l\'agent:', agent);
     // Navigation vers la page d'édition avec l'ID de l'agent
     this.router.navigate(['edit', agent.id], { relativeTo: this.route });
   }
 
   // Visualiser un agent
   viewAgent(agent: Agent) {
-    console.log('Visualiser l\'agent:', agent);
     // Navigation vers la page de visualisation avec l'ID de l'agent
     this.router.navigate(['view', agent.id], { relativeTo: this.route });
   }
@@ -415,7 +413,6 @@ export class AgentsComponent implements OnInit {
     if (dataToExport.length > 0) {
       this.exportService.exportToExcel(dataToExport, this.columns, fileName);
     } else {
-      console.log(`Aucun agent trouvé pour la classification: ${classification}`);
     }
   }
 
@@ -465,8 +462,6 @@ export class AgentsComponent implements OnInit {
 
   saveBulkAgents(file: File): void {
     // Logique pour sauvegarder les agents en masse
-    console.log('Sauvegarde des agents en masse avec le fichier:', file.name);
-    
     // Ici vous pouvez ajouter votre logique de traitement du fichier
     // Par exemple : appel à un service pour parser le fichier et sauvegarder les agents
     
@@ -476,7 +471,6 @@ export class AgentsComponent implements OnInit {
 
   downloadTemplate() {
     // TODO: Implémenter le téléchargement du modèle Excel/CSV
-    console.log('Téléchargement du modèle');
     // Créer un lien de téléchargement pour le modèle
     const link = document.createElement('a');
     link.href = 'data:text/csv;charset=utf-8,Matricule,Nom,Prénoms,Catégorie,Sexe,Type Contrat,Structure,Direction,Classification';
@@ -486,16 +480,13 @@ export class AgentsComponent implements OnInit {
 
   // Méthodes utilitaires pour les tables PrimeNG
   onRowSelect(event: any) {
-    console.log('Agent sélectionné:', event.data);
   }
 
   onRowUnselect(event: any) {
-    console.log('Agent désélectionné:', event.data);
   }
 
   onSelectionChange(event: any) {
     this.selectedAgents = event;
-    console.log('Agents sélectionnés:', this.selectedAgents);
   }
 
   clearSelection() {
@@ -506,6 +497,5 @@ export class AgentsComponent implements OnInit {
   applyGlobalFilter() {
     // Le filtre global est automatiquement appliqué par PrimeNG
     // Cette méthode peut être utilisée pour des logiques personnalisées
-    console.log('Filtre global appliqué:', this.globalFilter);
   }
 }

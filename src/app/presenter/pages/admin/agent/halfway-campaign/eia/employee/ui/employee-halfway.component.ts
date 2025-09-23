@@ -158,12 +158,10 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   private loadDynamicFilterData(): void {
-    console.log('Chargement des données de filtres dynamiques...');
     this.isLoadingFilters = true;
     
     this.filterDataService.initFilterItems().subscribe({
       next: (filterData) => {
-        console.log('Données de filtres chargées:', filterData);
         // Mettre à jour les données de filtres avec les données dynamiques
         this.updateFilterData();
         this.isLoadingFilters = false;
@@ -202,11 +200,8 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   loadObjectivesByCategory(): void {
-    console.log('Loading EIA data for type:', this.type, 'page:', this.data.currentPage);
-    
     // Éviter les appels multiples
     if (this.isDataLoading) {
-      console.log('Data already loading, skipping...');
       return;
     }
     
@@ -221,14 +216,6 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     const classificationFilter = this.filterItems.find(item => item.labelText === 'Classification');
     const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
     const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
-
-    console.log('Filtres trouvés:', {
-      structureFilter,
-      classificationFilter,
-      categoryFilter,
-      positionFilter
-    });
-
     // Extraire les codes des filtres
     const organizationalEntityCode = this.extractFilterValue(structureFilter?.value);
     const classificationCode = this.extractFilterValue(classificationFilter?.value);
@@ -243,25 +230,17 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       positionCode,
       employeeId: this.matriculeFilter || undefined
     };
-
-    console.log('MatriculeFilter actuel:', this.matriculeFilter);
-    console.log('Paramètres de filtres extraits:', filters);
-
     switch (this.type) {
       case 'n1':
-        console.log('Calling EIA N1 API');
         request$ = this.apiVariations.getEiaMyN1(currentPage, filters);
         break;
       case 'n2':
-        console.log('Calling EIA N2 API');
         request$ = this.apiVariations.getEiaMyN2(currentPage, filters);
         break;
       case 'all-my-collaborators':
-        console.log('Calling EIA All Collaborators API');
         request$ = this.apiVariations.getEiaAllCollaborators(currentPage, filters);
         break;
       case 'my-structure':
-        console.log('Calling EIA My Structure Collaborators API');
         request$ = this.apiVariations.getMyStructureCollaborators(currentPage);
         break;
       default:
@@ -277,7 +256,6 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     
     this.dataSubscription = request$.subscribe({
       next: (response) => {
-        console.log('EIA API response:', response);
         this.mapStatisticsToCards(response?.data);
 
         const pagination = response?.data?.data;
@@ -456,14 +434,11 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   onFilter() {
-    console.log('Filtres appliqués, rechargement des données...');
     this.data.currentPage = 1; // Retour à la première page
     this.loadObjectivesByCategory();
   }
 
   onClassificationChange(classificationValue: any): void {
-    console.log('Classification sélectionnée:', classificationValue);
-    
     // Extraire le code de classification (peut être un objet ou une chaîne)
     let classificationCode: string;
     if (typeof classificationValue === 'object' && classificationValue !== null) {
@@ -471,9 +446,6 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
     } else {
       classificationCode = classificationValue;
     }
-    
-    console.log('Code de classification extrait:', classificationCode);
-    
     const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
     if (!categoryFilter) return;
     
@@ -483,16 +455,12 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       categoryFilter.value = null;
       return;
     }
-    
-    console.log('Appel API pour les catégories de:', classificationCode);
     // Mettre à jour les catégories selon la classification sélectionnée
     this.filterDataService.getCategoryOptions(classificationCode).subscribe({
       next: (categories) => {
-        console.log('Catégories reçues de l\'API:', categories);
         if (categoryFilter) {
           categoryFilter.data = categories;
           categoryFilter.value = null; // Réinitialiser la sélection
-          console.log('Category filter après mise à jour:', categoryFilter);
         }
       },
       error: (error) => {
@@ -502,8 +470,6 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   onMatriculeChange(value: any): void {
-    console.log('Matricule saisi:', value);
-    
     // Valider que le matricule contient exactement 4 chiffres
     if (value && typeof value === 'string') {
       const numericValue = value.replace(/\D/g, ''); // Garder seulement les chiffres
@@ -514,18 +480,13 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
       } else {
         this.matriculeFilter = numericValue;
       }
-      
-      console.log('MatriculeFilter mis à jour:', this.matriculeFilter);
-      
       // Mettre à jour la valeur dans le filtre
       const matriculeFilter = this.filterItems.find(item => item.labelText === 'Matricule');
       if (matriculeFilter) {
         matriculeFilter.value = this.matriculeFilter;
-        console.log('Filtre matricule mis à jour:', matriculeFilter.value);
       }
     } else {
       this.matriculeFilter = '';
-      console.log('MatriculeFilter vidé');
     }
   }
 
@@ -602,7 +563,6 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   onReassignmentSubmit(payload: any) {
-    console.log('Reassignment submitted:', payload);
     // Recharger les données après réaffectation
     this.loadObjectivesByCategory();
   }
@@ -638,7 +598,6 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   handlePlanSuccess(response: any) {
-    console.log('Planning successful:', response);
     // Le message de succès sera affiché par l'API response
   }
 

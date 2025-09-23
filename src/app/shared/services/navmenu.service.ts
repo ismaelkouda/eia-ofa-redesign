@@ -41,7 +41,6 @@ export class NavmenuService {
     setTimeout(async () => {
       // S'abonner aux changements du menu dynamique
       this.dynamicMenuService.currentModuleMenu$.subscribe(menu => {
-        console.log('NavmenuService: Menu dynamique mis à jour', menu);
         this.item.next(menu);
       });
 
@@ -55,20 +54,14 @@ export class NavmenuService {
    */
   private async initializeDynamicMenu(): Promise<void> {
     try {
-      console.log('NavmenuService: Initialisation du menu dynamique...');
-      
       // Attendre que les données digital space soient disponibles
       await this.waitForDigitalSpaceData();
       
       // Construire le menu dynamique depuis l'API
       const dynamicMenu = await this.dynamicMenuService.buildDynamicMenu();
-      console.log('NavmenuService: Menu dynamique construit:', dynamicMenu);
-      
       if (dynamicMenu.length > 0) {
-        console.log('NavmenuService: Menu dynamique initialisé avec succès');
         this.item.next(dynamicMenu);
       } else {
-        console.log('NavmenuService: Menu vide, essai de détection depuis l\'URL');
         this.dynamicMenuService.detectAndSetModuleFromCurrentUrl();
       }
     } catch (error) {
@@ -88,12 +81,11 @@ export class NavmenuService {
     while (attempts < maxAttempts) {
       const digitalSpaceData = localStorage.getItem('digital-space-data');
       if (digitalSpaceData) {
-        console.log('NavmenuService: Données digital space disponibles après', attempts * 100, 'ms');
         return;
       }
       
       if (attempts % 10 === 0) { // Log toutes les secondes
-        console.log(`NavmenuService: Attente des données digital space... (tentative ${attempts + 1}/${maxAttempts})`);
+        
       }
       await new Promise(resolve => setTimeout(resolve, 100));
       attempts++;
@@ -127,7 +119,6 @@ export class NavmenuService {
    * Force le rafraîchissement du menu en émettant à nouveau les données actuelles
    */
   forceRefresh(): void {
-    console.log('NavmenuService: Force refresh du menu');
     const currentValue = this.item.value;
     this.item.next([...currentValue]); // Émettre une nouvelle référence
   }
@@ -136,7 +127,6 @@ export class NavmenuService {
    * Rafraîchit le menu dynamique
    */
   async refreshDynamicMenu(): Promise<void> {
-    console.log('NavmenuService: Rafraîchissement du menu dynamique');
     await this.dynamicMenuService.refreshDynamicMenu();
   }
 
@@ -144,7 +134,6 @@ export class NavmenuService {
    * Force la reconstruction du menu dynamique
    */
   async forceRebuildDynamicMenu(): Promise<void> {
-    console.log('NavmenuService: Reconstruction forcée du menu dynamique');
     await this.dynamicMenuService.forceRebuildDynamicMenu();
   }
 }

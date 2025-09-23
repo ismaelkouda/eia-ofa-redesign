@@ -100,7 +100,6 @@ export class DynamicMenuService {
       return 'agent';
     }
   }
-  
 
   /**
    * Rafraîchit le menu si l'utilisateur est maintenant disponible
@@ -119,7 +118,6 @@ export class DynamicMenuService {
     }
   }
 
-
   /**
    * Obtient le chemin par défaut pour un module donné
    */
@@ -132,19 +130,15 @@ export class DynamicMenuService {
    * Filtre le menu pour n'afficher que les éléments du module spécifié
    */
   async setCurrentModuleMenu(moduleId: string): Promise<void> {
-    console.log('DynamicMenuService: setCurrentModuleMenu appelé avec moduleId:', moduleId);
-    
     // Construire le menu dynamique depuis l'API
     const dynamicMenu = await this.buildDynamicMenu();
     if (dynamicMenu.length === 0) {
-      console.log('DynamicMenuService: Aucun menu dynamique disponible');
       this.currentModuleMenu.next([]);
       return;
     }
     
     // Pour l'instant, afficher le menu complet au lieu de le filtrer
     // Cela permet de voir tous les modules actifs
-    console.log('DynamicMenuService: Affichage du menu complet depuis l\'API');
     this.currentModuleMenu.next(dynamicMenu);
   }
 
@@ -154,7 +148,6 @@ export class DynamicMenuService {
   async resetToFullMenu(): Promise<void> {
     // Construire le menu dynamique depuis l'API
     const dynamicMenu = await this.buildDynamicMenu();
-    console.log('DynamicMenuService: Menu dynamique complet depuis l\'API:', dynamicMenu);
     this.currentModuleMenu.next(dynamicMenu);
   }
 
@@ -247,12 +240,10 @@ export class DynamicMenuService {
     const detectedModuleId = this.detectModuleFromPath(currentPath);
     
     if (detectedModuleId) {
-      console.log('DynamicMenuService: Module détecté depuis l\'URL:', detectedModuleId);
       this.setCurrentModuleMenu(detectedModuleId);
       // Mettre à jour le localStorage
       localStorage.setItem('current-module-id', detectedModuleId);
     } else {
-      console.log('DynamicMenuService: Aucun module détecté depuis l\'URL, affichage du menu complet depuis l\'API');
       this.resetToFullMenu();
     }
   }
@@ -261,9 +252,7 @@ export class DynamicMenuService {
    * Met à jour le menu dynamique en temps réel
    */
   public async refreshDynamicMenu(): Promise<void> {
-    console.log('DynamicMenuService: Rafraîchissement du menu dynamique');
     const dynamicMenu = await this.buildDynamicMenu();
-    console.log('DynamicMenuService: Menu dynamique construit:', dynamicMenu);
     this.currentModuleMenu.next(dynamicMenu);
   }
 
@@ -271,8 +260,6 @@ export class DynamicMenuService {
    * Force la reconstruction du menu dynamique depuis les données API
    */
   public async forceRebuildDynamicMenu(): Promise<void> {
-    console.log('DynamicMenuService: Reconstruction forcée du menu dynamique');
-    
     // Vérifier que les données sont disponibles
     const digitalSpaceData = localStorage.getItem('digital-space-data');
     if (!digitalSpaceData) {
@@ -282,10 +269,7 @@ export class DynamicMenuService {
 
     try {
       const response = JSON.parse(digitalSpaceData);
-      console.log('DynamicMenuService: Données digital space disponibles:', response);
-      
       const dynamicMenu = await this.buildDynamicMenu();
-      console.log('DynamicMenuService: Menu dynamique reconstruit:', dynamicMenu);
       this.currentModuleMenu.next(dynamicMenu);
     } catch (error) {
       console.error('DynamicMenuService: Erreur lors de la reconstruction du menu:', error);
@@ -300,9 +284,6 @@ export class DynamicMenuService {
     return mapping ? mapping.menuTitle : 'Module inconnu';
   }
 
-
-
-
   /**
    * Récupère les routes depuis l'API pour un module donné
    */
@@ -310,7 +291,6 @@ export class DynamicMenuService {
     try {
       const data = this.loadDigitalSpaceData();
       if (!data?.modules) {
-        console.log('DynamicMenuService: Pas de données digital space disponibles');
         return null;
       }
 
@@ -321,11 +301,8 @@ export class DynamicMenuService {
 
         const allRoutes = Array.isArray(module.routes) ? module.routes : [];
         const activeRoutes = allRoutes.filter((r: any) => this.toBool(r?.active));
-        console.log(`DynamicMenuService: Module ${moduleId} - ${activeRoutes.length} routes actives sur ${allRoutes.length} total`);
         return activeRoutes;
       }
-
-      console.log('DynamicMenuService: Module non trouvé dans les données API');
       return null;
     } catch (error) {
       console.warn('DynamicMenuService: Erreur lors de la récupération des routes API:', error);
@@ -339,18 +316,14 @@ export class DynamicMenuService {
   async getSubMenusWithAPI(moduleId: string): Promise<any[]> {
     // Vérifier si les données digital space sont disponibles
     if (!this.isDigitalSpaceDataAvailable()) {
-      console.log('DynamicMenuService: Données digital space non disponibles pour les sous-menus');
       return [];
     }
 
     // Récupérer les routes depuis l'API
     const apiRoutes = this.getRoutesFromAPI(moduleId);
     if (apiRoutes && apiRoutes.length > 0) {
-      console.log('DynamicMenuService: Routes trouvées dans l\'API:', apiRoutes);
       return apiRoutes;
     }
-
-    console.log('DynamicMenuService: Aucune route trouvée dans l\'API pour le module:', moduleId);
     return [];
   }
 
@@ -361,7 +334,6 @@ export class DynamicMenuService {
     try {
       const data = this.loadDigitalSpaceData();
       if (!data?.modules) {
-        console.log('DynamicMenuService: Pas de données digital space disponibles');
         return [];
       }
 
@@ -371,11 +343,6 @@ export class DynamicMenuService {
       const allowedIds: string[] = Array.isArray(envCfg?.visible_modules) && envCfg.visible_modules.length > 0
         ? envCfg.visible_modules
         : []; // si "full" et liste vide => pas de restriction par id
-
-      console.log('DynamicMenuService: Filtrage par environnement:', envKey);
-      console.log('DynamicMenuService: Modules autorisés:', allowedIds);
-      console.log('DynamicMenuService: Profil utilisateur:', userProfile);
-
       const activeModules: any[] = [];
 
       for (const categoryKey of Object.keys(data.modules)) {
@@ -389,14 +356,12 @@ export class DynamicMenuService {
           
           if (isActive && okProfile && okEnv) {
             activeModules.push(m);
-            console.log(`DynamicMenuService: Module inclus: ${m.name} (${m.id})`);
+            
           } else {
-            console.log(`DynamicMenuService: Module exclu: ${m.name} (${m.id}) - active:${isActive}, profile:${okProfile}, env:${okEnv}`);
+            
           }
         });
       }
-
-      console.log('DynamicMenuService: Total modules actifs trouvés:', activeModules.length);
       return activeModules;
     } catch (error) {
       console.warn('DynamicMenuService: Erreur lors de la récupération des modules actifs:', error);
@@ -434,24 +399,18 @@ export class DynamicMenuService {
     return this.loadDigitalSpaceData() !== null;
   }
 
-
   /**
    * Construit le menu principal dynamique basé sur les modules actifs de l'API
    */
   async buildDynamicMenu(): Promise<Menu[]> {
-    console.log('DynamicMenuService: buildDynamicMenu() appelé');
     
     // Vérifier si les données digital space sont disponibles
     if (!this.isDigitalSpaceDataAvailable()) {
-      console.log('DynamicMenuService: Données digital space non disponibles, retour d\'un menu vide');
       return [];
     }
     
     const activeModules = await this.getActiveModulesFromAPI();
-    console.log('DynamicMenuService: Modules actifs récupérés:', activeModules.length);
-    
     if (activeModules.length === 0) {
-      console.log('DynamicMenuService: Aucun module actif trouvé, retour d\'un menu vide');
       return [];
     }
 
@@ -494,7 +453,7 @@ export class DynamicMenuService {
 
         // Ne pas afficher les modules sans routes actives
         if (activeRoutes.length === 0) {
-          console.log(`DynamicMenuService: Module ${module.name} ignoré (aucune route active)`);
+          
           return;
         }
 
@@ -516,9 +475,6 @@ export class DynamicMenuService {
         dynamicMenu.push(menuItem);
       });
     });
-
-    console.log('DynamicMenuService: Menu dynamique construit depuis l\'API:', dynamicMenu);
-    console.log('DynamicMenuService: Nombre d\'éléments dans le menu:', dynamicMenu.length);
     return dynamicMenu;
   }
 
@@ -558,7 +514,6 @@ export class DynamicMenuService {
     
     // Construire le menu dynamique depuis l'API
     const dynamicMenu = await this.buildDynamicMenu();
-    console.log('DynamicMenuService: Menu dynamique construit:', dynamicMenu);
     this.currentModuleMenu.next(dynamicMenu);
   }
 

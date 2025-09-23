@@ -89,12 +89,10 @@ export class AutoEvaluationComponent implements OnInit {
   }
 
   selectMainTab(key: string): void {
-    console.log(`Changement d'onglet vers: ${key}`);
     this.selectedMainTab = key;
     
     // Charger la synthèse globale si l'onglet est sélectionné
     if (key === 'synthesis') {
-      console.log('Onglet Synthèse globale sélectionné - Rechargement des données');
       this.loadGlobalSynthesis();
     }
   }
@@ -117,12 +115,11 @@ export class AutoEvaluationComponent implements OnInit {
 
   // Méthode publique pour forcer le rechargement de la synthèse globale
   public refreshGlobalSynthesis(): void {
-    console.log('Rechargement forcé de la synthèse globale demandé (Halfway Auto-Eval)');
+    
     this.loadGlobalSynthesis();
   }
 
   private loadGlobalSynthesis(): void {
-    console.log('=== DÉBUT loadGlobalSynthesis (Halfway Auto-Eval) ===');
     
     // Forcer le rechargement en vidant d'abord les données existantes
     this.globalSynthesis = null;
@@ -134,22 +131,19 @@ export class AutoEvaluationComponent implements OnInit {
     
     // Ajouter un timestamp pour éviter le cache et forcer le rechargement
     const timestamp = Date.now();
-    console.log(`Rechargement de la synthèse globale API à ${new Date(timestamp).toLocaleTimeString()}`);
-    console.log(`API Number: ${apiNumber}, Type Evaluation: ${typeEvaluation}`);
     
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response) => {
-        console.log('=== RÉPONSE API REÇUE (Halfway Auto-Eval) ===');
+        
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
-        console.log('Synthèse globale API chargée:', response);
-        console.log('=== FIN loadGlobalSynthesis (Halfway Auto-Eval) ===');
+        
       },
       error: (error) => {
         console.error('=== ERREUR API (Halfway Auto-Eval) ===');
         console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
-        console.log('=== FIN loadGlobalSynthesis (Halfway Auto-Eval - ERREUR) ===');
+        
       }
     });
   }
@@ -186,13 +180,9 @@ export class AutoEvaluationComponent implements OnInit {
       submittedComment: comment || undefined,
       submittedJustificationComment: undefined // À récupérer depuis le tableau des objectifs
     };
-
-    console.log('Soumission de l\'auto-évaluation avec payload:', payload);
-    
     // Appel API réel
     this.halfwayCampaignUseCases.submitAutoEvaluation(payload).subscribe({
       next: (response) => {
-        console.log('Auto-évaluation soumise avec succès:', response);
         // Utiliser le message de l'API s'il existe, sinon pas de message
         if (response?.message) {
           this.notificationService.success(response.message);

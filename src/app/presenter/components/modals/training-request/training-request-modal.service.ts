@@ -23,38 +23,53 @@ export class TrainingRequestModalService {
   constructor(private modalService: NgbModal) {}
 
   openTrainingRequestModal(data: TrainingRequestData): Observable<any> {
-    const modalRef = this.modalService.open(TrainingRequestModalComponent, {
-      backdrop: 'static',
-      fullscreen: true,
-      scrollable: true
-    });
+    console.log('Ouverture du modal avec les données:', data);
+    
+    try {
+      const modalRef = this.modalService.open(TrainingRequestModalComponent, {
+        backdrop: 'static',
+        fullscreen: true,
+        scrollable: true
+      });
 
-    // Passer les données au modal
-    Object.assign(modalRef.componentInstance, data);
+      console.log('Modal ouvert avec succès:', modalRef);
 
-    // Écouter l'événement refreshList du modal
-    modalRef.componentInstance.refreshList.subscribe(() => {
-      // Event handled
-    });
+      // Passer les données au modal
+      Object.assign(modalRef.componentInstance, data);
+      
+      console.log('Données assignées au modal:', modalRef.componentInstance);
 
-    // Retourner un Observable qui émet quand le modal est fermé
-    return new Observable(observer => {
-      modalRef.result.then(
-        (result) => {
-          observer.next(result);
-          observer.complete();
-        },
-        (reason) => {
-          // Ne pas traiter l'annulation comme une erreur
-          if (reason === 'dismiss') {
-            observer.next(null); // Résultat null pour l'annulation
+      // Écouter l'événement refreshList du modal
+      modalRef.componentInstance.refreshList.subscribe(() => {
+        console.log('Événement refreshList reçu du modal');
+      });
+
+      // Retourner un Observable qui émet quand le modal est fermé
+      return new Observable(observer => {
+        modalRef.result.then(
+          (result) => {
+            console.log('Modal fermé avec succès:', result);
+            observer.next(result);
             observer.complete();
-          } else {
-            observer.error(reason);
+          },
+          (reason) => {
+            console.log('Modal fermé avec raison:', reason);
+            // Ne pas traiter l'annulation comme une erreur
+            if (reason === 'dismiss') {
+              observer.next(null); // Résultat null pour l'annulation
+              observer.complete();
+            } else {
+              observer.error(reason);
+            }
           }
-        }
-      );
-    });
+        );
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'ouverture du modal:', error);
+      return new Observable(observer => {
+        observer.error(error);
+      });
+    }
   }
 
   // Méthodes utilitaires pour différents cas d'usage
@@ -71,6 +86,8 @@ export class TrainingRequestModalService {
   }
 
   openViewModal(trainingData: any): Observable<any> {
+    console.log('Données reçues dans openViewModal:', trainingData);
+    
     // Extraire requester et beneficiary des données de formation
     const requester = trainingData?.demander ? {
       matricule: trainingData.demander.employeeId,
@@ -87,8 +104,8 @@ export class TrainingRequestModalService {
       email: trainingData.beneficiary.email
     } : {};
     
-    return this.openTrainingRequestModal({
-      mode: 'view',
+    const modalConfig = {
+      mode: 'view' as const,
       requester,
       beneficiary,
       trainingRequest: trainingData,
@@ -96,7 +113,11 @@ export class TrainingRequestModalService {
       eiaNumber: trainingData.eiaNumber || '',
       typeSheet: trainingData.typeSheet || trainingData.demandType || 'normal',
       isCompetenceFormation: trainingData.trainingType === 'poste' || trainingData.demandType === 'poste'
-    });
+    };
+    
+    console.log('Configuration du modal:', modalConfig);
+    
+    return this.openTrainingRequestModal(modalConfig);
   }
 
   openEditModal(trainingRequest: any, requester: any, beneficiary: any): Observable<any> {

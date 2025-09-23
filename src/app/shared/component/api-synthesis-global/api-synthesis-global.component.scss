@@ -175,28 +175,34 @@
           letter-spacing: 0.5px;
           
           &.submitted {
-            background: #d1ecf1;
-            color: #0c5460;
+            background: #ff9800;
+            color: #ffffff;
           }
           
           &.completed {
-            background: #cce5ff;
-            color: #004085;
+            background: #28a745;
+            color: #ffffff;
           }
           
           &.accepted {
-            background: #d4edda;
-            color: #155724;
+            background: #048C04;
+            color: #ffffff;
           }
           
           &.validated {
-            background: #fff3cd;
-            color: #856404;
+            background: #00936e;
+            color: #ffffff;
           }
           
           &.approved {
-            background: #d4edda;
-            color: #155724;
+            background: #673ab7;
+            color: #ffffff;
+          }
+          
+          &.pending {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
           }
         }
       }

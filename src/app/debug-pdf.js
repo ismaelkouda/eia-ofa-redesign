@@ -2,7 +2,6 @@
 // À exécuter dans la console du navigateur
 
 // 1. Test avec données forcées (devrait fonctionner)
-console.log('🧪 Test 1: Données forcées');
 const forcedData = {
   objectives: [
     {
@@ -45,7 +44,6 @@ const forcedData = {
 };
 
 // 2. Test avec structure API exacte
-console.log('🧪 Test 2: Structure API exacte');
 const apiData = {
   "error": false,
   "statusCode": 200,
@@ -90,16 +88,6 @@ const apiData = {
 };
 
 // Instructions d'utilisation
-console.log(`
-🔧 INSTRUCTIONS DE TEST:
-
-1. Ouvrez la console du navigateur (F12)
-2. Copiez et collez ce script
-3. Exécutez les tests suivants:
-
-// Test 1: Données forcées (devrait fonctionner)
-window.testForcedData = forcedData;
-// Puis dans votre composant: await this.pdfService.generatePdfWithAutoTable(window.testForcedData);
 
 // Test 2: Structure API exacte
 window.testApiData = apiData;
@@ -110,6 +98,4 @@ window.testApiData = apiData;
 
 // Exposer les données globalement pour les tests
 window.testForcedData = forcedData;
-window.testApiData = apiData;
-
-console.log('✅ Données de test exposées globalement: window.testForcedData et window.testApiData');
+window.testApiData = apiData;

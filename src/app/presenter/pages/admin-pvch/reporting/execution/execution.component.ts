@@ -210,13 +210,11 @@ export class ExecutionComponent implements OnInit {
 
   // Méthodes pour les filtres
   onFilter(): void {
-    console.log('Filtre appliqué');
     // Logique de filtrage à implémenter
   }
 
   // Méthodes pour les actions
   exportReport(): void {
-    console.log('Export du rapport');
     // Logique d'export à implémenter
   }
 
@@ -242,19 +240,16 @@ export class ExecutionComponent implements OnInit {
   }
 
   downloadProcessReport(process: ProcessExecution): void {
-    console.log('Téléchargement du rapport pour:', process.processName);
     // Logique de téléchargement à implémenter
   }
 
   // Méthodes pour les entités
   viewEntityProcesses(entity: EntityExecution): void {
-    console.log('Voir les processus de l\'entité:', entity.entityName);
     // Logique à implémenter
   }
 
   // Méthodes pour les responsables
   viewResponsibleProcesses(responsible: ResponsibleExecution): void {
-    console.log('Voir les processus du responsable:', responsible.responsibleName);
     // Logique à implémenter
   }
 

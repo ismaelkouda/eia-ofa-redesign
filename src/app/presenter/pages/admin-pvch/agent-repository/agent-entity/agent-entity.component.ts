@@ -29,8 +29,6 @@ interface AgentEntity {
   updatedAt: string;
 }
 
-
-
 @Component({
   selector: 'app-agent-entity',
   standalone: true,
@@ -81,15 +79,12 @@ export class AgentEntityComponent implements OnInit {
   selectedAgentsForReassignment: any[] = [];
   newEntityForReassignment: any = null;
   newRoleForReassignment: string = '';
-  
 
-  
   // Propriétés pour les tableaux PrimeNG
   loading = false;
   globalFilter = '';
   selectedLinks: AgentEntity[] = [];
 
-  
   // Filtres
   filterItems: FilterItem[] = [];
   
@@ -179,10 +174,6 @@ export class AgentEntityComponent implements OnInit {
         }
       ];
 
-             
-
-
-
       // Vue par entité
       this.entitiesWithAgents = [
         {
@@ -211,25 +202,18 @@ export class AgentEntityComponent implements OnInit {
         }
       ];
 
-
-
       this.loading = false;
     }, 500);
   }
 
-
-
   // Méthodes pour les tableaux PrimeNG
   onRowSelect(event: any): void {
-    console.log('Row selected:', event.data);
   }
 
   onRowUnselect(event: any): void {
-    console.log('Row unselected:', event.data);
   }
 
   onSelectionChange(event: any): void {
-    console.log('Selection changed:', event);
   }
 
   clearSelection(): void {
@@ -271,8 +255,6 @@ export class AgentEntityComponent implements OnInit {
     this.router.navigate(['/agent-repository/agents-entities/view', link.id]);
   }
 
-
-
   bulkReassign(): void {
     if (this.selectedAgentsForReassignment.length === 0) {
       return;
@@ -291,13 +273,6 @@ export class AgentEntityComponent implements OnInit {
     if (!this.newEntityForReassignment || !this.newRoleForReassignment) {
       return;
     }
-    
-    console.log('Confirmation de réaffectation:', {
-      agents: this.selectedAgentsForReassignment,
-      newEntity: this.newEntityForReassignment,
-      newRole: this.newRoleForReassignment
-    });
-    
     // Ici, vous pouvez implémenter la logique de réaffectation
     // Par exemple, appeler un service API
     
@@ -311,16 +286,6 @@ export class AgentEntityComponent implements OnInit {
     // Recharger les données
     this.loadMockData();
   }
-
-
-
-
-
-
-
-
-
-
 
   addAgentToEntity(entity: any): void {
     this.selectedEntity = entity;
@@ -370,12 +335,6 @@ export class AgentEntityComponent implements OnInit {
     if (this.selectedAgentsForAssignment.length === 0 || !this.selectedEntityForAssignment) {
       return;
     }
-    
-    console.log('Confirmation d\'affectation:', {
-      agents: this.selectedAgentsForAssignment,
-      entity: this.selectedEntityForAssignment
-    });
-    
     // Ici, vous pouvez implémenter la logique d'affectation
     // Par exemple, appeler un service API
     
@@ -388,7 +347,6 @@ export class AgentEntityComponent implements OnInit {
   }
   
   assignAgentToEntity(agent: any): void {
-    console.log('Affecter l\'agent', agent, 'à l\'entité', this.selectedEntity);
     // Logique pour affecter l'agent à l'entité
     // Fermer le modal
     const modal = (window as any).bootstrap.Modal.getInstance(document.getElementById('viewAgentsModal'));
@@ -396,12 +354,10 @@ export class AgentEntityComponent implements OnInit {
   }
 
   editAgentRole(agent: any): void {
-    console.log('Modifier le rôle de l\'agent', agent);
     // Logique pour modifier le rôle de l'agent
   }
 
   removeAgentFromEntity(agent: any): void {
-    console.log('Retirer l\'agent', agent, 'de l\'entité', this.selectedEntity);
     // Logique pour retirer l'agent de l'entité
   }
 
@@ -443,12 +399,10 @@ export class AgentEntityComponent implements OnInit {
 
   onFilter() {
     // Logique pour appliquer les filtres d'affectation
-    console.log('Appliquer les filtres d\'affectation');
   }
 
   onFilterValueChange(filterName: string, value: any) {
     // Logique pour gérer les changements de valeurs des filtres
-    console.log(`Filtre ${filterName} changé vers:`, value);
   }
 
   // Utilitaires
@@ -571,29 +525,23 @@ export class AgentEntityComponent implements OnInit {
   }
   
   viewAgentDetails(agent: any): void {
-    console.log('Voir les détails de l\'agent:', agent);
     // Ici, vous pouvez implémenter l'affichage des détails de l'agent
   }
 
   // Méthode pour actualiser les données
   refreshData(): void {
     this.loading = true;
-    console.log('Actualisation des données...');
-    
     // Simuler un délai de chargement
     setTimeout(() => {
       // Ici, vous pouvez ajouter la logique pour recharger les données
       // Par exemple, recharger les affectations actives, les entités, etc.
       // Pour l'instant, on simule juste le rechargement
       this.loading = false;
-      console.log('Données actualisées avec succès');
     }, 1000);
   }
 
   // Méthode pour exporter les données
   exportData(): void {
-    console.log('Export des données...');
-    
     // Préparer les données à exporter
     const exportData = {
       activeLinks: this.activeLinks,
@@ -616,7 +564,6 @@ export class AgentEntityComponent implements OnInit {
     
     // Nettoyer
     URL.revokeObjectURL(link.href);
-    console.log('Export terminé avec succès');
   }
 
 }

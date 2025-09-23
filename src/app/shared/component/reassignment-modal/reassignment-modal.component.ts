@@ -205,7 +205,6 @@ export class ReassignmentModalComponent implements OnInit {
     // Charger les collaborateurs N+1
     this.apiVariations.getMyStructureCollaborators(1).subscribe({
       next: (response: any) => {
-        console.log('Collaborators N+1 response:', response);
         // Extraire les données selon la structure de l'API
         let data = response?.data?.data?.data || response?.data?.data || response?.data || response || [];
         if (!Array.isArray(data)) {
@@ -226,7 +225,6 @@ export class ReassignmentModalComponent implements OnInit {
     // Charger les collaborateurs N+2
     this.apiVariations.getMyStructureCollaborators(1).subscribe({
       next: (response: any) => {
-        console.log('Collaborators N+2 response:', response);
         // Extraire les données selon la structure de l'API
         let data = response?.data?.data?.data || response?.data?.data || response?.data || response || [];
         if (!Array.isArray(data)) {
@@ -266,12 +264,8 @@ export class ReassignmentModalComponent implements OnInit {
       nPlusOneId: this.selectedNPlusOne!,
       nPlusTwoId: this.selectedNPlusTwo!
     };
-
-    console.log('Submitting reassignment payload:', payload);
-
     this.apiVariations.hierarchicalAttachment(payload).subscribe({
       next: (response) => {
-        console.log('Reassignment successful:', response);
         this.toastManager.showToast({
           message: 'Réaffectation effectuée avec succès',
           type: 'success',

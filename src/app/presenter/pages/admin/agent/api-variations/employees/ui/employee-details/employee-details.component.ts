@@ -92,17 +92,8 @@ export class EmployeeDetailsComponent implements OnInit {
     const navigation = this.router.getCurrentNavigation();
     const navigationEmployee = navigation?.extras?.state?.['employee'];
     const localStorageEmployee = localStorage.getItem('employee') ? JSON.parse(localStorage.getItem('employee')!) : null;
-    
-    console.log('🔍 Navigation employee:', navigationEmployee);
-    console.log('🔍 LocalStorage employee:', localStorageEmployee);
-    console.log('🔍 Navigation state:', navigation?.extras?.state);
-    
     // Prioriser les données de navigation si disponibles
     this.employee = navigationEmployee || localStorageEmployee;
-    
-    console.log('🔍 Employee loaded in employee-details:', this.employee);
-    console.log('🔍 Employee status:', this.employee?.status);
-    
     if (this.employee) {
       localStorage.setItem('employee', JSON.stringify(this.employee));
     }
@@ -110,31 +101,16 @@ export class EmployeeDetailsComponent implements OnInit {
     
     // Détecter le mode depuis l'URL
     const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
-    console.log('Route mode detected:', routeMode);
-    console.log('Current URL:', this.router.url);
-    console.log('Navigation state:', navigation?.extras?.state);
-    
     this.currentMode = routeMode || 'view';
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
     
     // Détecter le contexte selon l'URL
     this.detectContext();
-    
-    console.log('currentMode set to:', this.currentMode);
-    console.log('isSimulationMode set to:', this.isSimulationMode);
-    console.log('context set to:', this.context);
   }
 
   private detectContext(): void {
     const currentPath = window.location.pathname;
-    
-    console.log('🔍 Employee Details Context Detection:', {
-      currentPath,
-      includesEia: currentPath.includes('/eia/'),
-      includesApi: currentPath.includes('/api/'),
-      includesApiVariations: currentPath.includes('api-variations')
-    });
-    
+
     // Logique de détection du contexte
     if (currentPath.includes('/eia/')) {
       // Si l'URL contient '/eia/', c'est le contexte évaluation
@@ -151,8 +127,6 @@ export class EmployeeDetailsComponent implements OnInit {
         this.context = 'declination';
       }
     }
-    
-    console.log('🎯 Employee Details Final Context:', this.context);
   }
 
   async ngOnInit(): Promise<void> {
@@ -162,7 +136,6 @@ export class EmployeeDetailsComponent implements OnInit {
     if (!this.employee) {
       const employeeId = this.activatedRoute.snapshot.paramMap.get('employeeId');
       if (employeeId) {
-        console.log('🔍 No employee from navigation, loading from API for employeeId:', employeeId);
         await this.loadEmployeeFromApi(employeeId);
       }
     }
@@ -253,7 +226,6 @@ export class EmployeeDetailsComponent implements OnInit {
     
     // Rafraîchir aussi le composant objectives-table s'il est disponible
     if (this.objectivesTableComponent) {
-      console.log('🔄 Refreshing objectives table component');
       this.objectivesTableComponent.loadObjectivesByTab();
     }
   }
@@ -516,7 +488,6 @@ export class EmployeeDetailsComponent implements OnInit {
 
   onReviewAllObjectives(canClose: boolean = false): void {
     // Cette méthode sera appelée depuis le modal
-    console.log('onReviewAllObjectives called with canClose:', canClose);
   }
 
   onValidateAllObjectivesWithComment(canClose: boolean = false): void {
@@ -533,14 +504,12 @@ export class EmployeeDetailsComponent implements OnInit {
     try {
       // Charger l'employé depuis l'API (vous devrez adapter selon votre API)
       // Pour l'instant, on utilise une méthode générique
-      console.log('🔍 Loading employee from API for ID:', employeeId);
-      
       // TODO: Implémenter l'appel API pour charger l'employé
       // this.apiVariations.getEmployeeById(employeeId).subscribe({
       //   next: (employee) => {
       //     this.employee = employee;
       //     localStorage.setItem('employee', JSON.stringify(this.employee));
-      //     console.log('🔍 Employee loaded from API:', this.employee);
+      //     
       //   },
       //   error: (error) => {
       //     console.error('Error loading employee from API:', error);

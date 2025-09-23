@@ -130,13 +130,8 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     
     // Détecter si nous sommes en mode simulation via le paramètre de route ou le state
     const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
-    console.log('Route mode detected:', routeMode);
-    console.log('Current URL:', this.router.url);
-    console.log('Navigation state:', navigation?.extras?.state);
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
     this.currentMode = routeMode || 'view';
-    console.log('isSimulationMode set to:', this.isSimulationMode);
-    console.log('currentMode set to:', this.currentMode);
   }
 
   async ngOnInit(): Promise<void> {
@@ -170,10 +165,8 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   }
 
   selectMainTab(key: string): void {
-    console.log(`Changement d'onglet vers: ${key}`);
     this.selectedMainTab = key;
     if (key === 'synthesis') {
-      console.log('Onglet Synthèse globale sélectionné - Rechargement des données');
       this.loadGlobalSynthesis();
     } else {
       this.loadObjectives();
@@ -182,7 +175,7 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
 
   // Méthode publique pour forcer le rechargement de la synthèse globale
   public refreshGlobalSynthesis(): void {
-    console.log('Rechargement forcé de la synthèse globale demandé (Halfway)');
+    
     this.loadGlobalSynthesis();
   }
 
@@ -234,7 +227,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
   }
 
   updateBulkActions(objectives: any[]) {
-    console.log('updateBulkActions called with:', objectives);
     this.objectives = Array.isArray(objectives) ? objectives : [];
     
     // Utiliser l'ActionResolverService pour générer les actions en masse
@@ -406,15 +398,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
         this.showSuccessMessage(type, action || '');
         
         // Debug: Log des valeurs pour comprendre le problème
-        console.log('🔍 Debug rafraîchissement:', {
-          type,
-          action,
-          shouldRefresh: (type === 'fix' && action === 'fix-all-objectives') || 
-                        (type === 'review' && action === 'review-all-objectives') ||
-                        (type === 'validate' && action === 'validate-all-objectives') ||
-                        (type === 'approve' && action === 'approve-all-objectives') ||
-                        (type === 'evaluate' && action === 'evaluate-all-objectives')
-        });
         
         // Si c'est "Fixer tous les objectifs", "Revue en masse", "Valider tous les objectifs", "Approuver tous les objectifs" ou "Évaluer tous les objectifs" (canClose = false), rafraîchir juste le tableau
         if ((type === 'fix' && action === 'fix-all-objectives') || 
@@ -423,13 +406,11 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
             (type === 'approve' && action === 'approve-all-objectives') ||
             (type === 'evaluate' && action === 'evaluate-all-objectives')) {
           // Rafraîchir les objectifs sans fermer la vue avec un petit délai
-          console.log('🔄 Rafraîchissement du tableau...');
           setTimeout(() => {
             this.loadObjectives();
           }, 500);
         } else {
           // Pour "Fixer l'API", "Revue de l'API", "Valider l'API", "Évaluer l'API" et autres actions, naviguer vers la liste
-          console.log('🧭 Navigation vers la liste...');
           const currentType = this.getCurrentUserType();
           this.router.navigate([`/halfway-campaign/api/employee/${currentType}`]);
         }
@@ -482,8 +463,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
 
   private detectContext(): void {
     const currentPath = window.location.pathname;
-    console.log('🔍 Halfway Campaign - Detecting context from path:', currentPath);
-    
     if (currentPath.includes('/eia/')) {
       this.context = 'evaluation';
     } else if (currentPath.includes('api-variations')) {
@@ -500,8 +479,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
         this.context = 'declination';
       }
     }
-    
-    console.log('🎯 Halfway Campaign - Context detected:', this.context);
   }
 
   onClose() {
@@ -672,7 +649,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
 
   onReviewAllObjectives(canClose: boolean = false): void {
     // Cette méthode sera appelée depuis le modal
-    console.log('onReviewAllObjectives called with canClose:', canClose);
   }
 
   // Méthodes d'acceptation
@@ -704,7 +680,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     });
 
     modalRef.componentInstance.cancelAction?.subscribe(() => {
-      console.log('Accept all modal cancelled');
       modalRef.close();
     });
   }
@@ -721,7 +696,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     
     this.halfwayCampaignUseCases.bulkAcceptObjectives(payload).subscribe({
       next: (response: any) => {
-        console.log('Accept all response:', response);
         this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
         this.loadCategories(); // Rafraîchir le tableau
         this.isAccepting = false;
@@ -756,13 +730,11 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     modalRef.componentInstance.isLoading = this.isAcceptingApi;
 
     modalRef.componentInstance.confirm.subscribe((data: any) => {
-      console.log('Modal confirmed with data:', data);
       this.performAcceptApi(data.comment, data.evaluationRatingByAgent, data.platformEvaluationRatingByAgent);
       modalRef.close();
     });
 
     modalRef.componentInstance.cancel.subscribe(() => {
-      console.log('Modal cancelled');
       modalRef.close();
     });
   }
@@ -781,7 +753,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     
     this.halfwayCampaignUseCases.bulkAcceptObjectives(payload).subscribe({
       next: (response: any) => {
-        console.log('Accept API response:', response);
         this.notificationService.success('L\'API a été acceptée avec succès');
         this.loadCategories(); // Rafraîchir le tableau
         this.isAcceptingApi = false;
@@ -799,14 +770,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     // En mode déclinaison, ce serait "reviewed"
     const isEvaluationMode = true; // halfway-campaign est toujours en mode évaluation
     const requiredStatus = isEvaluationMode ? 'completed' : 'reviewed';
-    
-    console.log('🔍 Halfway Campaign - Update Accept Button Visibility:', {
-      stepperStatus: this.stepperStatus,
-      isEvaluationMode,
-      requiredStatus,
-      showAcceptButton: this.stepperStatus === requiredStatus
-    });
-    
     this.showAcceptButton = this.stepperStatus === requiredStatus;
   }
 
@@ -841,7 +804,6 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
 
   // Méthodes pour la synthèse globale
   loadGlobalSynthesis(): void {
-    console.log('=== DÉBUT loadGlobalSynthesis (Halfway) ===');
     
     // Forcer le rechargement en vidant d'abord les données existantes
     this.globalSynthesis = null;
@@ -853,23 +815,20 @@ export class EmployeeHalfwayDetailsComponent implements OnInit {
     
     // Ajouter un timestamp pour éviter le cache et forcer le rechargement
     const timestamp = Date.now();
-    console.log(`Rechargement de la synthèse globale API à ${new Date(timestamp).toLocaleTimeString()}`);
-    console.log(`API Number: ${apiNumber}, Type Evaluation: ${typeEvaluation}`);
     
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response: any) => {
-        console.log('=== RÉPONSE API REÇUE (Halfway) ===');
+        
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
-        console.log('Synthèse globale API chargée:', response);
-        console.log('=== FIN loadGlobalSynthesis (Halfway) ===');
+        
       },
       error: (error) => {
         console.error('=== ERREUR API (Halfway) ===');
         console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
         this.notificationService.error('Erreur lors du chargement de la synthèse globale API');
-        console.log('=== FIN loadGlobalSynthesis (Halfway - ERREUR) ===');
+        
       }
     });
   }

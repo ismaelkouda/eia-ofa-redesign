@@ -1,10 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-objective-definition',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TooltipModule],
   templateUrl: './objective-definition.component.html',
   styleUrl: './objective-definition.component.scss',
 })
@@ -57,5 +58,17 @@ export class ObjectiveDefinitionComponent {
     if (fileInput) {
       fileInput.value = '';
     }
+  }
+
+  // Méthodes pour la troncature et le tooltip
+  truncateText(text: string, maxLength: number): string {
+    if (!text || text === '—') return text;
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + '...';
+  }
+
+  isTextTruncated(text: string, maxLength: number): boolean {
+    if (!text || text === '—') return false;
+    return text.length > maxLength;
   }
 }

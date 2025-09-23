@@ -57,8 +57,6 @@ export class ApiHistoryService {
       const params = new HttpParams().set('year', year);
       url += `?year=${year}`;
     }
-    
-    console.log('Appel API API History avec endpoint:', url);
     return this.http.get<ApiHistoryResponse>(url);
   }
 }

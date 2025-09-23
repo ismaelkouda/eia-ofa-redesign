@@ -286,7 +286,6 @@ import Swal from 'sweetalert2';
         }
       }
 
-
       // Styles pour le footer du modal
       ::ng-deep .modal-footer {
         border-top: 1px solid #dee2e6;
@@ -402,14 +401,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   private detectContext(): void {
     const currentPath = window.location.pathname;
-    
-    console.log('🔍 Objective Detail Modal Context Detection:', {
-      currentPath,
-      includesEia: currentPath.includes('/eia/'),
-      includesApi: currentPath.includes('/api/'),
-      includesApiVariations: currentPath.includes('api-variations')
-    });
-    
+
     // Logique de détection du contexte
     if (currentPath.includes('/eia/')) {
       // Si l'URL contient '/eia/', c'est le contexte évaluation
@@ -426,8 +418,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         this.context = 'declination';
       }
     }
-    
-    console.log('🎯 Objective Detail Modal Final Context:', this.context);
   }
 
   ngOnInit(): void {
@@ -469,13 +459,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
     // Déterminer le contexte d'évaluation
     const evaluationContext = this.determineEvaluationContext();
-    
-    console.log('🔍 Loading objective with context:', {
-      objectiveCode: this.objective.objectiveCode,
-      context: this.context,
-      evaluationContext: evaluationContext
-    });
-
     // Déterminer quel service utiliser selon le contexte
     const currentPath = window.location.pathname;
     const isFinalCampaign = currentPath.includes('/final-campaign/');
@@ -497,15 +480,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     // Récupérer les données de l'objectif avec le bon contexte
     objectiveObservable.subscribe({
       next: (objectiveData: any) => {
-        console.log('✅ Objective data loaded:', objectiveData);
-        console.log('🔍 Note in API response:', objectiveData?.note);
-        console.log('🔍 Note in API response data:', objectiveData?.data?.note);
-        
         // Extraire les données de l'objectif (peut être dans .data ou directement)
         const actualObjectiveData = objectiveData?.data || objectiveData;
-        console.log('🔍 Actual objective data:', actualObjectiveData);
-        console.log('🔍 Note in actual data:', actualObjectiveData?.note);
-        
         // Mettre à jour l'objectif avec les données récupérées
         this.objective = { ...this.objective, ...actualObjectiveData };
         
@@ -517,10 +493,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         // Récupérer le commentaire selon le type d'évaluation
         this.extractCommentByEvaluationType(actualObjectiveData, evaluationContext);
         
-        console.log('🔍 Final objective after merge:', this.objective);
-        console.log('🔍 Final note after merge:', this.objective?.note);
-        console.log('🔍 Final note details:', JSON.stringify(this.objective?.note, null, 2));
-        console.log('🔍 Employee after merge:', this.employee);
       },
       error: (error: any) => {
         console.error('❌ Error loading objective data:', error);
@@ -637,7 +609,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     formData.append('type', type);
     formData.append('okrArray', JSON.stringify(okrArray));
     formData.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
-    formData.append('isEvaluated', this.objectiveDetailComponent.isEvaluated.toString());
+    formData.append('isEvaluated', 'true');
     if (supportingDocument) {
       formData.append('supportingDocument', supportingDocument);
     }
@@ -695,7 +667,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     formData.append('type', type);
     formData.append('okrArray', JSON.stringify(okrArray));
     formData.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
-    formData.append('isEvaluated', this.objectiveDetailComponent.isEvaluated.toString());
+    formData.append('isEvaluated', 'true');
     if (supportingDocument) {
       formData.append('supportingDocument', supportingDocument);
     }
@@ -718,7 +690,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       reviewPayload.append('type', type);
       reviewPayload.append('okrArray', JSON.stringify(okrArray));
       reviewPayload.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
-      reviewPayload.append('isEvaluated', this.objectiveDetailComponent.isEvaluated.toString());
+      reviewPayload.append('isEvaluated', 'true');
       reviewPayload.append('reviewedComment', comment);
       if (supportingDocument) {
         reviewPayload.append('supportingDocument', supportingDocument);
@@ -823,28 +795,21 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   private executeAcceptWithComment(comment: string): void {
-    console.log('executeAcceptWithComment - Début');
     this.isAccepting = true;
     const objectiveCode = this.objective?.objectiveCode || this.objective?.apiEvalNumber;
     const payload = {
       acceptedComment: comment
     };
-    
-    console.log('executeAcceptWithComment - Appel API avec:', { objectiveCode, payload });
-    
     this.apiVariationsUseCases.acceptEvaluation(objectiveCode, payload, this.context).subscribe({
       next: (response) => {
-        console.log('executeAcceptWithComment - Succès:', response);
         this.isAccepting = false;
         this.notificationService.success('Objectif accepté avec succès');
         this.activeModal.close({ success: true });
         this.refreshList.emit();
       },
       error: (error) => {
-        console.log('executeAcceptWithComment - Erreur:', error);
         this.isAccepting = false;
         this.notificationService.error('Erreur lors de l\'acceptation de l\'objectif');
-        console.log('executeAcceptWithComment - Modal devrait rester ouvert');
         // Le modal reste ouvert en cas d'erreur - ne pas appeler activeModal.close()
       }
     });
@@ -1001,7 +966,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
           reviewPayload.append('type', type);
           reviewPayload.append('okrArray', JSON.stringify(okrArray));
           reviewPayload.append('levelsOfAchievementArray', JSON.stringify(levelsOfAchievementArray));
-          reviewPayload.append('isEvaluated', this.objectiveDetailComponent.isEvaluated.toString());
+          reviewPayload.append('isEvaluated', 'true');
           reviewPayload.append('reviewedComment', comment);
           if (supportingDocument) {
             reviewPayload.append('supportingDocument', supportingDocument);
@@ -1247,7 +1212,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     return 'Module';
   }
 
-
   hasAnyAchievement(): boolean {
     if (!this.objectiveDetailComponent || !this.objectiveDetailComponent.objective?.okr) {
       return false;
@@ -1319,9 +1283,6 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       period: period,
       achievements: okrAchievements
     };
-    
-    console.log('Saving achievements for quarter:', this.quarter, 'with data:', request);
-    
     // Appeler l'API pour sauvegarder les réalisations
     this.apiVariationsUseCases.saveAchievements(request).subscribe({
       next: (response) => {
@@ -1451,38 +1412,30 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   private extractCommentByEvaluationType(objectiveData: any, evaluationContext: string): void {
     let comment = '';
-    
-    console.log('🔍 Extracting comment by evaluation type:', {
-      evaluationContext,
-      objectiveData: objectiveData
-    });
-    
     // Récupérer le commentaire selon le type d'évaluation
     switch (evaluationContext) {
       case 'submitted':
         // Auto-évaluation
         comment = objectiveData?.submittedComment || '';
-        console.log('🔍 Auto-evaluation comment (submittedComment):', comment);
+        
         break;
       case 'simulated':
         // Simulation
         comment = objectiveData?.simulatedComment || '';
-        console.log('🔍 Simulation comment (simulatedComment):', comment);
+        
         break;
       case 'normal':
       default:
         // Évaluation normale
         comment = objectiveData?.completedComment || '';
-        console.log('🔍 Normal evaluation comment (completedComment):', comment);
+        
         break;
     }
     
     // Mettre à jour l'objectif avec le commentaire récupéré
     if (comment) {
       this.objective = { ...this.objective, comment };
-      console.log('✅ Comment extracted and set:', comment);
     } else {
-      console.log('⚠️ No comment found for evaluation type:', evaluationContext);
     }
   }
 

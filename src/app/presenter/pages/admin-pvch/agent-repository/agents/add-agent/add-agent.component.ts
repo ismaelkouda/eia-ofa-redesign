@@ -340,8 +340,6 @@ export class AddAgentComponent implements OnInit {
       
       // Simuler un délai de sauvegarde
       setTimeout(() => {
-        console.log('Formulaire soumis:', this.agentForm.value);
-        
         this.isSaving = false;
         
         if (this.mode === 'add') {
@@ -368,7 +366,6 @@ export class AddAgentComponent implements OnInit {
 
   // Retourner à la liste des agents
   onCancel(): void {
-    console.log('onCancel() appelé - Retour à la liste des agents');
     
     try {
       // Essayer d'abord la navigation Angular

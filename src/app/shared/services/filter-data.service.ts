@@ -25,24 +25,20 @@ export class FilterDataService {
   constructor(private campaignSettingsUseCases: CampaignSettingsUseCases) {}
 
   initFilterItems(): Observable<FilterOptions> {
-    console.log('FilterDataService.initFilterItems appelé');
     return combineLatest([
       this.campaignSettingsUseCases.getClassifications(),
       this.campaignSettingsUseCases.getPositions(),
       this.campaignSettingsUseCases.getOrganizationalEntitiesSelect()
     ]).pipe(
       map(([classifications, positions, structures]) => {
-        console.log('Données reçues de l\'API:', { classifications, positions, structures });
         const filterData = {
           classifications,
           positions,
           structures
         };
-        console.log('FilterData à stocker:', filterData);
         return filterData;
       }),
       tap(filterData => {
-        console.log('Mise à jour du BehaviorSubject avec:', filterData);
         this.filterDataSubject.next(filterData);
       })
     );
@@ -79,21 +75,17 @@ export class FilterDataService {
   }
 
   getCategoryOptions(classificationCode?: string): Observable<{ value: string; label: string }[]> {
-    console.log('FilterDataService.getCategoryOptions appelé avec:', classificationCode);
     return this.getClassifications().pipe(
       map(classifications => {
-        console.log('Classifications reçues:', classifications);
         let categories: { value: string; label: string }[] = [];
         
         if (classificationCode) {
           const classification = classifications.find(c => c.code === classificationCode);
-          console.log('Classification trouvée:', classification);
           if (classification) {
             categories = classification.categories.map(category => ({
               value: category.code,
               label: category.code
             }));
-            console.log('Catégories mappées:', categories);
           }
         } else {
           // Si aucune classification n'est sélectionnée, retourner toutes les catégories
@@ -106,8 +98,6 @@ export class FilterDataService {
             });
           });
         }
-        
-        console.log('Catégories finales retournées:', categories);
         return categories;
       })
     );

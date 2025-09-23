@@ -25,7 +25,6 @@ export class ToastManagerService {
     const isDuplicate = this.isDuplicateToast(config.message, config.context);
     
     if (isDuplicate) {
-      console.log('Toast dupliqué ignoré:', config.message);
       return;
     }
 

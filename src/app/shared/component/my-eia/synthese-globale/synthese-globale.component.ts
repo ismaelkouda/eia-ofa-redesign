@@ -48,7 +48,6 @@ export class SyntheseGlobaleComponent implements OnInit {
     // En mode acceptation, ouvrir automatiquement l'accordion agent
     if (this.isAcceptanceMode) {
       this.activeAccordion = 'agent';
-      console.log('SyntheseGlobale: Mode acceptation détecté, ouverture de l\'accordion agent');
     }
     
     // Pour N+2 avec statut "validated", ouvrir automatiquement l'accordion N+2
@@ -56,13 +55,11 @@ export class SyntheseGlobaleComponent implements OnInit {
     const status = this.evaluation?.agent_evaluation_status;
     if (userRole === 'n2' && status === 'validated') {
       this.activeAccordion = 'n2';
-      console.log('SyntheseGlobale: N+2 avec statut validated détecté, ouverture de l\'accordion n2');
     }
     
     // Pour le statut "approved", ne pas ouvrir automatiquement d'accordion (mode consultation)
     if (status === 'approved') {
       this.activeAccordion = '';
-      console.log('SyntheseGlobale: Statut approved détecté, aucun accordion ouvert automatiquement');
     }
     
     // Détecter le mode auto-évaluation et ajuster le typeSheet si nécessaire
@@ -164,23 +161,15 @@ export class SyntheseGlobaleComponent implements OnInit {
     
     // En mode auto-évaluation, récupérer depuis l'utilisateur connecté
     if (this.mode === 'agent-only') {
-      console.log('SyntheseGlobale - loadGlobalSynthese - Mode auto-évaluation, récupération depuis utilisateur connecté');
       const user = await this.storageService.getData('user');
       eiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
-      console.log('SyntheseGlobale - loadGlobalSynthese - eiaNumber depuis utilisateur connecté:', eiaNumber);
     } else {
       // Utiliser la méthode robuste pour récupérer l'eiaNumber
       eiaNumber = this.getEiaNumber();
     }
-    
-    console.log('SyntheseGlobale - loadGlobalSynthese - eiaNumber:', eiaNumber, 'evaluation:', this.evaluation);
-    console.log('SyntheseGlobale - loadGlobalSynthese - typeSheet:', this.typeSheet);
-    
     // Utiliser le typeSheet passé en input ou 'submitted' par défaut
     const typeSheet = this.typeSheet || 'submitted';
-    console.log('SyntheseGlobale - loadGlobalSynthese - typeSheet final:', typeSheet);
     if (eiaNumber) {
-      console.log('SyntheseGlobale - loadGlobalSynthese - Appel API avec eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
       this.apiVariationsUseCases.getGlobalSynthese(eiaNumber, typeSheet).subscribe({
         next: (data) => {
           this.syntheseData = data;
@@ -506,7 +495,7 @@ export class SyntheseGlobaleComponent implements OnInit {
   private getEiaNumber(): string {
     // En mode auto-évaluation, récupérer depuis l'utilisateur connecté
     if (this.mode === 'agent-only') {
-      console.log('SyntheseGlobale - getEiaNumber() - Mode auto-évaluation, récupération depuis utilisateur connecté');
+      
       // Pour l'instant, retourner une chaîne vide et laisser loadGlobalSynthese gérer l'async
       return '';
     }
@@ -541,13 +530,11 @@ export class SyntheseGlobaleComponent implements OnInit {
           urlPart = urlPart.split('?')[0];
         }
         eiaNumber = urlPart;
-        console.log('SyntheseGlobale - getEiaNumber() - Récupéré depuis l\'URL (nettoyé):', eiaNumber);
+        
       }
     }
-    
-    console.log('SyntheseGlobale - getEiaNumber() returned:', eiaNumber);
+
     return eiaNumber || '';
   }
-  
 
 }

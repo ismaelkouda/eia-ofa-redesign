@@ -43,13 +43,28 @@
           <div><strong>Structure :</strong> <span class="info-value">{{ getAgentInfo().organizationalEntityCode || '—' }}</span></div>
           <div><strong>Poste :</strong> 
             <span class="info-value" 
-                  [pTooltip]="getAgentInfo().position?.name || '—'" 
+                  [pTooltip]="getAgentInfo().position || '—'" 
                   tooltipPosition="top"
-                  [class.truncated]="isTextTruncated(getAgentInfo().position?.name, 30)">
-              {{ truncateText(getAgentInfo().position?.name || '—', 30) }}
+                  [class.truncated]="isTextTruncated(getAgentInfo().position, 30)">
+              {{ truncateText(getAgentInfo().position || '—', 30) }}
             </span>
           </div>
           <div><strong>Catégorie :</strong> <span class="info-value">{{ getAgentInfo().categoryCode || '—' }}</span></div>
+        </div>
+
+        <!-- Hiérarchie -->
+        <div class="mb-4" *ngIf="getNPlusOne() || getNPlusTwo()">
+          <h4 class="fw-bold mb-2 text-uppercase">Hiérarchie</h4>
+          <div class="agent-info-compact">
+            <div *ngIf="getNPlusOne()">
+              <strong>N+1 :</strong> 
+              <span class="info-value">{{ getNPlusOne().firstName }} {{ getNPlusOne().lastName }} ({{ getNPlusOne().employeeId }})</span>
+            </div>
+            <div *ngIf="getNPlusTwo()">
+              <strong>N+2 :</strong> 
+              <span class="info-value">{{ getNPlusTwo().firstName }} {{ getNPlusTwo().lastName }} ({{ getNPlusTwo().employeeId }})</span>
+            </div>
+          </div>
         </div>
 
         <!-- Message si pas de données -->
@@ -124,102 +139,80 @@
             </div>
           </div>
 
-          <!-- Hiérarchie -->
-          <div class="mb-4" *ngIf="getNPlusOne() || getNPlusTwo()">
-            <h4 class="fw-bold mb-2 text-uppercase">Hiérarchie</h4>
-            <div class="agent-info-compact">
-              <div *ngIf="getNPlusOne()">
-                <strong>N+1 :</strong> 
-                <span class="info-value">{{ getNPlusOne().firstName }} {{ getNPlusOne().lastName }} ({{ getNPlusOne().employeeId }})</span>
-              </div>
-              <div *ngIf="getNPlusTwo()">
-                <strong>N+2 :</strong> 
-                <span class="info-value">{{ getNPlusTwo().firstName }} {{ getNPlusTwo().lastName }} ({{ getNPlusTwo().employeeId }})</span>
-              </div>
-            </div>
-          </div>
-
           <!-- Commentaires par étape -->
           <div class="mb-4" *ngIf="hasComments()">
             <h4 class="fw-bold mb-3 text-uppercase">
-              <i class="pi pi-comments text-primary me-2"></i>
               Commentaires par Étape du Processus
             </h4>
             <div class="comments-timeline">
-              <div *ngIf="getComments().submitted" class="comment-step">
+              <div *ngIf="hasComments()" class="comment-step">
                 <div class="step-indicator submitted">
                   <i class="pi pi-send"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
-                    <h6 class="step-title">Soumission</h6>
-                    <span class="step-badge submitted">Soumis</span>
+                    <h6 class="step-title">Évaluation par N+1</h6>
+                    <span class="step-badge submitted" [ngClass]="getComments()?.submitted ? 'submitted' : 'pending'">
+                      {{ getComments()?.submitted ? 'Soumis' : 'En attente' }}
+                    </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments().submitted }}</p>
+                    <p>{{ getComments()?.submitted || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
 
-              <div *ngIf="getComments().completed" class="comment-step">
+              <div *ngIf="hasComments()" class="comment-step">
                 <div class="step-indicator completed">
                   <i class="pi pi-check-circle"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
-                    <h6 class="step-title">Réalisation</h6>
-                    <span class="step-badge completed">Effectué</span>
+                    <h6 class="step-title">Acceptation par l'agent</h6>
+                    <span class="step-badge completed" [ngClass]="getComments()?.completed ? 'completed' : 'pending'">
+                      {{ getComments()?.completed ? 'Effectué' : 'En attente' }}
+                    </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments().completed }}</p>
+                    <p>{{ getComments()?.completed || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
 
-              <div *ngIf="getComments().accepted" class="comment-step">
+              <div *ngIf="hasComments()" class="comment-step">
                 <div class="step-indicator accepted">
                   <i class="pi pi-thumbs-up"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
-                    <h6 class="step-title">Acceptation</h6>
-                    <span class="step-badge accepted">Accepté</span>
+                    <h6 class="step-title">Validation par N+1</h6>
+                    <span class="step-badge accepted" [ngClass]="getComments()?.accepted ? 'accepted' : 'pending'">
+                      {{ getComments()?.accepted ? 'Accepté' : 'En attente' }}
+                    </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments().accepted }}</p>
+                    <p>{{ getComments()?.accepted || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
 
-              <div *ngIf="getComments().validated" class="comment-step">
-                <div class="step-indicator validated">
-                  <i class="pi pi-verified"></i>
-                </div>
-                <div class="step-content">
-                  <div class="step-header">
-                    <h6 class="step-title">Validation</h6>
-                    <span class="step-badge validated">Validé</span>
-                  </div>
-                  <div class="step-comment">
-                    <p>{{ getComments().validated }}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div *ngIf="getComments().approved" class="comment-step">
+              <div *ngIf="hasComments()" class="comment-step">
                 <div class="step-indicator approved">
                   <i class="pi pi-star"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
-                    <h6 class="step-title">Approbation</h6>
-                    <span class="step-badge approved">Approuvé</span>
+                    <h6 class="step-title">Approbation par N+2</h6>
+                    <span class="step-badge approved" [ngClass]="getComments()?.approved ? 'approved' : 'pending'">
+                      {{ getComments()?.approved ? 'Approuvé' : 'En attente' }}
+                    </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments().approved }}</p>
+                    <p>{{ getComments()?.approved || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
+
             </div>
           </div>
 

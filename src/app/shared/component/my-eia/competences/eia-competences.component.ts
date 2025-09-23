@@ -165,11 +165,6 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
   ) {}
 
   ngOnInit() {
-    console.log('EiaCompetencesComponent - typeSheet reçu:', this.typeSheet);
-    console.log('EiaCompetencesComponent - isSimulated:', this.isSimulated);
-    console.log('EiaCompetencesComponent - isSubmitted:', this.isSubmitted);
-    console.log('EiaCompetencesComponent - showFetchButton:', this.showFetchButton);
-    console.log('EiaCompetencesComponent - isViewOnly:', this.isViewOnly);
     this.fetchCompetenceLevels();
   }
 
@@ -206,7 +201,6 @@ export class EiaCompetencesComponent implements OnInit, DoCheck {
 
   saveCompetences() {
     // Simulate sending data to server
-    console.log('Compétences à enregistrer:', this.competences);
     // You can call a usecase here if needed
   }
   

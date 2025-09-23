@@ -425,8 +425,6 @@ export class ActionResolverService {
               callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Simuler - eiaNumber:', eiaNumber, 'row:', row);
-                
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
@@ -501,8 +499,6 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Visualiser My-Structure Submitted - eiaNumber:', eiaNumber, 'row:', row);
-                
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
@@ -547,8 +543,6 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Accepter - eiaNumber:', eiaNumber, 'row:', row);
-                
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   // Utiliser la même approche que me-halfway.component
@@ -657,8 +651,6 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Visualiser My-Structure Completed - eiaNumber:', eiaNumber, 'row:', row);
-                
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
@@ -702,8 +694,6 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Visualiser Agent - eiaNumber:', eiaNumber, 'row:', row);
-                
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
@@ -741,8 +731,6 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Valider N+1 Accepted - eiaNumber:', eiaNumber, 'row:', row);
-                
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
@@ -814,8 +802,6 @@ export class ActionResolverService {
                           callback: () => {
                 // Récupérer l'eiaNumber depuis différentes sources possibles
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-                console.log('ActionResolver - Visualiser My-Structure Accepted - eiaNumber:', eiaNumber, 'row:', row);
-                
                 if (eiaNumber) {
                   const isFinalCampaign = this.isFinalCampaignContext();
                   const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
@@ -859,8 +845,6 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser Agent Validated - eiaNumber:', eiaNumber, 'row:', row);
-              
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
                 const basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
@@ -886,8 +870,6 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser N+1 Validated - eiaNumber:', eiaNumber, 'row:', row);
-              
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
                 const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
@@ -913,8 +895,6 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Approuver N+2 - eiaNumber:', eiaNumber, 'row:', row);
-              
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
                 const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n2/evaluation' : '/halfway-campaign/eia/employee/n2/evaluation';
@@ -939,8 +919,6 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser My-Structure Validated - eiaNumber:', eiaNumber, 'row:', row);
-              
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
                 const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
@@ -972,8 +950,6 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser Agent Approved - eiaNumber:', eiaNumber, 'row:', row);
-              
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
                 const basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
@@ -999,8 +975,6 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser N+1 Approved - eiaNumber:', eiaNumber, 'row:', row);
-              
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
                 const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
@@ -1026,8 +1000,6 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser N+2 Approved - eiaNumber:', eiaNumber, 'row:', row);
-              
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
                 const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n2/evaluation' : '/halfway-campaign/eia/employee/n2/evaluation';
@@ -1052,8 +1024,6 @@ export class ActionResolverService {
             callback: () => {
               // Récupérer l'eiaNumber depuis différentes sources possibles
               const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
-              console.log('ActionResolver - Visualiser My-Structure Approved - eiaNumber:', eiaNumber, 'row:', row);
-              
               if (eiaNumber) {
                 const isFinalCampaign = this.isFinalCampaignContext();
                 const basePath = isFinalCampaign ? '/final-campaign/eia/employee/my-structure/evaluation' : '/halfway-campaign/eia/employee/my-structure/evaluation';
@@ -1156,8 +1126,7 @@ export class ActionResolverService {
           const currentPath = window.location.pathname;
           const isEvaluationMode = currentPath.includes('/evaluate');
           const isSimulationModeFromPath = currentPath.includes('/simulate');
-          
-          
+
           // Pour final-campaign API ou halfway-campaign API, afficher des actions différentes selon le statut
           const currentTab = context?.tab || 'api';
       
@@ -1329,7 +1298,6 @@ export class ActionResolverService {
             
             // Ajouter l'action "Visualiser" pour le mode simulation
             if (isSimulationMode) {
-              console.log('Adding Visualiser action for simulation mode');
               actions.push({
                 label: '',
                 icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
@@ -1337,8 +1305,6 @@ export class ActionResolverService {
                 styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
                 disabled: isLoading,
                 callback: () => {
-                  console.log('Visualiser callback called for simulation mode, row:', row);
-                  console.log('Context onViewObjective:', context?.onViewObjective);
                   context?.onViewObjective?.(row);
                 },
               });
@@ -1421,7 +1387,17 @@ export class ActionResolverService {
       // Pour l'agent (me) : utiliser le status de l'objectif individuel pour les actions
       const status = row.status;
       
-      // Agent peut accepter si l'objectif est revu
+      // Vérifier si on est dans le contexte api-variations/employee/me
+      const isApiVariationsEmployeeMe = window.location.pathname.includes('/api-variations/employee/me');
+      const currentTab = context?.tab || 'api';
+      
+      if (isApiVariationsEmployeeMe && currentTab === 'structure') {
+        // Pour l'onglet "Objectifs entité" dans api-variations/employee/me, ne pas ajouter d'actions supplémentaires
+        // Les actions sont déjà gérées par getEmployeeMeApiActions
+        return actions;
+      }
+      
+      // Agent peut accepter si l'objectif est revu (pour les autres contextes)
       if (status === Status.REVU) {
         actions.push({
           label: '',
@@ -1512,8 +1488,6 @@ export class ActionResolverService {
               tooltipLabel: 'Valider',
               styleClass: `p-button-success ${baseClass}`,
               callback: () => {
-                console.log('🔍 ActionResolver callback - row:', row);
-                console.log('🔍 ActionResolver callback - row.status:', row?.status);
                 context?.onValidateObjective?.(row);
               },
             });
@@ -1522,7 +1496,6 @@ export class ActionResolverService {
       }
     }
 
-    console.log('Final actions generated:', actions.map(a => a.tooltipLabel));
     return actions;
   }
 
@@ -1793,18 +1766,15 @@ export class ActionResolverService {
     
     // Écouter l'événement de rafraîchissement
     modalRef.componentInstance.refreshList.subscribe(() => {
-      console.log('🔄 Rafraîchissement déclenché depuis le modal de validation');
       this.tableRefreshService.triggerRefresh();
     });
     
     // Gérer le résultat du modal
     modalRef.result.then((result: any) => {
       if (result) {
-        console.log('Modal closed with result:', result);
         // Le rafraîchissement sera géré par l'événement refreshList
       }
     }).catch((error) => {
-      console.log('Modal cancelled or closed:', error);
     });
   }
 
@@ -1826,18 +1796,15 @@ export class ActionResolverService {
     
     // Écouter l'événement de rafraîchissement
     modalRef.componentInstance.refreshList.subscribe(() => {
-      console.log('🔄 Rafraîchissement déclenché depuis le modal d\'approbation');
       this.tableRefreshService.triggerRefresh();
     });
     
     // Gérer le résultat du modal
     modalRef.result.then((result: any) => {
       if (result) {
-        console.log('Approval modal closed with result:', result);
         // Le rafraîchissement sera géré par l'événement refreshList
       }
     }).catch((error) => {
-      console.log('Approval modal cancelled or closed:', error);
     });
   }
 
@@ -1867,7 +1834,6 @@ export class ActionResolverService {
     return 'n1'; // fallback
   }
 
-  
   private isFinalCampaignContext(): boolean {
     const path = window.location.pathname;
     return path.includes('/final-campaign/eia/');
@@ -1883,9 +1849,6 @@ export class ActionResolverService {
     const statut = row.status;
     const actions: TableActionButton[] = baseActions || [];
     const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
-    
-    console.log('getCampaignApiActions: Processing status:', statut, 'currentView:', currentView);
-    
     // Logique spéciale pour les endpoints /api/employee/me
     if (this.isEmployeeMeApiContext()) {
       return this.getEmployeeMeApiActions(row, currentView, context, actions, baseClassValue);
@@ -1900,22 +1863,11 @@ export class ActionResolverService {
           const planForDate = row.planForDate;
           const now = new Date();
           let planDateReached = false;
-          
-          console.log('Campaign API N1 - Planning data:', {
-            isPlanned,
-            planForDate,
-            now: now.toISOString(),
-            rowKeys: Object.keys(row)
-          });
-          
+
           if (isPlanned && planForDate) {
             const planDate = new Date(planForDate.replace(' ', 'T'));
             planDateReached = planDate <= now;
-            console.log('Campaign API N1 - Date comparison:', {
-              planDate: planDate.toISOString(),
-              now: now.toISOString(),
-              planDateReached
-            });
+            
           }
           
           // Toujours possible de planifier
@@ -1983,22 +1935,11 @@ export class ActionResolverService {
           const planForDate = row.planForDate;
           const now = new Date();
           let planDateReached = false;
-          
-          console.log('Campaign API N1 SUBMITTED - Planning data:', {
-            isPlanned,
-            planForDate,
-            now: now.toISOString(),
-            rowKeys: Object.keys(row)
-          });
-          
+
           if (isPlanned && planForDate) {
             const planDate = new Date(planForDate.replace(' ', 'T'));
             planDateReached = planDate <= now;
-            console.log('Campaign API N1 SUBMITTED - Date comparison:', {
-              planDate: planDate.toISOString(),
-              now: now.toISOString(),
-              planDateReached
-            });
+            
           }
           
           // Toujours possible de planifier
@@ -2196,8 +2137,7 @@ export class ActionResolverService {
         },
       });
     }
-    
-    console.log('getCampaignApiActions: Returning actions:', actions.map(a => ({ tooltipLabel: a.tooltipLabel, icon: a.icon })));
+
     return actions;
   }
 
@@ -2211,10 +2151,39 @@ export class ActionResolverService {
     const statut = row.status;
     const actions: TableActionButton[] = baseActions || [];
     const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
+    // Vérifier l'onglet actuel
+    const currentTab = context?.tab || 'api';
     
-    console.log('getEmployeeMeApiActions: Processing status:', statut, 'currentView:', currentView);
+    if (currentTab === 'structure') {
+      // Pour l'onglet "Objectifs entité", afficher seulement "Visualiser" et "Voir le journal"
+      actions.push({
+        label: '',
+        icon: 'pi pi-eye',
+        tooltipLabel: 'Visualiser',
+        styleClass: `p-button-info ${baseClassValue}`,
+        callback: () => {
+          if (context?.onViewObjective) {
+            context.onViewObjective(row);
+          }
+        },
+      });
+      
+      actions.push({
+        label: '',
+        icon: 'pi pi-book',
+        tooltipLabel: 'Voir le journal',
+        styleClass: `p-button-secondary ${baseClassValue}`,
+        callback: () => {
+          if (context?.onViewJournal) {
+            context.onViewJournal(row);
+          }
+        },
+      });
+
+      return actions;
+    }
     
-    // Pour les endpoints /api/employee/me, on affiche toujours "Accepter" au lieu de "Évaluer"
+    // Pour l'onglet "Mon API", utiliser la logique existante
     switch (statut) {
       case 'initialized':
       case Status.INITIALISE:
@@ -2256,8 +2225,7 @@ export class ActionResolverService {
         });
         break;
     }
-    
-    console.log('getEmployeeMeApiActions: Returning actions:', actions.map(a => ({ tooltipLabel: a.tooltipLabel, icon: a.icon })));
+
     return actions;
   }
 

@@ -41,12 +41,12 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute
   ) {
-    console.log('EiaViewFinalComponent: Constructor called');
+
     // Le titre sera mis à jour dans loadEvaluationData selon le mode
   }
 
   ngOnInit() {
-    console.log('EiaViewFinalComponent: ngOnInit called');
+
     this.loadEvaluationData();
   }
 
@@ -57,7 +57,7 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
   }
 
   onClose() {
-    console.log('EiaViewFinalComponent: Close button clicked - going back');
+
     // Utiliser l'historique de navigation pour revenir à la page précédente
     window.history.back();
   }
@@ -65,17 +65,13 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
   private loadEvaluationData() {
     const eiaNumber = this.route.snapshot.params['eiaNumber'];
     const typeSheet = this.route.snapshot.queryParams['typeSheet'] || 'normal';
-    
-    console.log('EiaViewFinalComponent: Loading evaluation data for FINAL campaign');
-    console.log('EiaViewFinalComponent: eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
-    
+
     if (eiaNumber) {
       this.isLoading = true;
-      console.log('EiaViewFinalComponent: Calling getEvaluationSheet API for FINAL campaign');
-      
+
       this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
         next: (response) => {
-          console.log('EiaViewFinalComponent: API response received for FINAL campaign:', response);
+
           const mappedEvaluation = this.mapEvaluationApiResponse(response.data);
           // Déterminer le mode selon le typeSheet
           // Si typeSheet est 'normal' ou 'simulated', c'est un mode évaluation (pas en visualisation)
@@ -92,7 +88,7 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
           );
           
           this.isLoading = false;
-          console.log('EiaViewFinalComponent: Evaluation loaded successfully for FINAL campaign, isViewOnly:', isViewOnly);
+
         },
         error: (error) => {
           console.error('EiaViewFinalComponent: Error loading evaluation for FINAL campaign:', error);
@@ -123,21 +119,7 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
     const statusFromEvaluation = this.evaluation?.agent_evaluation_status;
     const status = statusFromUrl || statusFromEvaluation;
     const shouldForceViewOnly = status === 'accepted' || status === 'validated' || status === 'approved';
-    
-    console.log('EiaViewFinalComponent: isEvaluationMode debug:', {
-      currentPath,
-      isEvaluationRoute,
-      typeSheet,
-      hasEvaluationTypeSheet,
-      isViewOnly,
-      isExplicitlyViewOnly,
-      statusFromUrl,
-      statusFromEvaluation,
-      status,
-      shouldForceViewOnly,
-      result: (isEvaluationRoute || hasEvaluationTypeSheet) && !isExplicitlyViewOnly && !shouldForceViewOnly
-    });
-    
+
     // PRIORITÉ 1: Si isViewOnly est explicitement 'true', forcer le mode visualisation
     if (isExplicitlyViewOnly) {
       return false; // Mode visualisation

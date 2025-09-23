@@ -318,7 +318,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(url);
   }
 
-
   getMyEia(campaignType?: 'halfway' | 'final'): Observable<any> {
     return from(this.storageService.getData('user')).pipe(
       switchMap((user) => {
@@ -331,7 +330,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
           campaignType: campaignType || 'halfway', // Par défaut mi-parcours pour la compatibilité
           timestamp: Date.now() // Ajouter un timestamp pour éviter le cache
         };
-        console.log(`Repository [${campaignType?.toUpperCase() || 'HALFWAY'}]: Calling getMyEia with payload:`, payload);
+        
         return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`, payload);
       })
     );
@@ -346,8 +345,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     
     // Détecter le type de campagne basé sur l'eiaNumber
     const campaignType = eiaNumber.includes('FINALE') ? 'FINAL' : 'HALFWAY';
-    console.log(`Repository [${campaignType}]: Calling getEvaluationSheet with URL:`, `${this.baseUrl}${url}`);
-    
     return this.http.get<any>(`${this.baseUrl}${url}`);
   }
 
@@ -360,8 +357,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     
     // Détecter le type de campagne basé sur l'eiaNumber
     const campaignType = eiaNumber.includes('FINALE') ? 'FINAL' : 'HALFWAY';
-    console.log(`Repository [${campaignType}]: Calling getEvaluationSheetByType with URL:`, `${this.baseUrl}${url}`);
-    
     return this.http.get<any>(`${this.baseUrl}${url}`);
   }
 
@@ -371,7 +366,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GLOBAL_SYNTHESE
       .replace('{employeeId}', encodedEiaNumber)
       .replace('{typeSheet}', typeSheet)}`;
-    console.log('ApiVariationsRepositoryImpl - getGlobalSynthese - URL:', url);
     return this.http.get<any>(url);
   }
 
@@ -490,7 +484,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   getTrainingDomainsByType(trainingType: string): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DOMAINS_BY_TYPE}`;
     const payload = { trainingType };
-    console.log('Appel API domaines avec payload:', payload);
     return this.http.post<any>(url, payload);
   }
 
@@ -544,9 +537,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
         formData.append(`okrAchievements[${achievement.okrId}][${fieldName}]`, achievement.achievement);
       }
     });
-    
-    console.log('Sending FormData with period:', request.period, 'and quarter:', request.quarter);
-    
     return this.http.post<SaveAchievementsResponse>(url, formData);
   }
 
@@ -586,13 +576,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       const endpoint = context === 'declination' 
         ? `goal-setting/v1.0/objectives/accept/${objectiveCodeOrPayload}`
         : `goal-setting/v1.0/ipa-evaluations/objectives/accept/${objectiveCodeOrPayload}`;
-      
-      console.log('🔗 API Endpoint Selection:', {
-        objectiveCode: objectiveCodeOrPayload,
-        context: context || 'evaluation (default)',
-        endpoint: endpoint
-      });
-      
+
       return this.http.post(`${this.baseUrl}${endpoint}`, payload!);
     }
     

@@ -90,11 +90,7 @@ export class HeaderComponent {
         // Détecter le module depuis l'URL actuelle
         const currentPath = window.location.pathname;
         const detectedModuleId = this.detectModuleFromPath(currentPath);
-        
-        console.log('Header: Chemin actuel:', currentPath);
-        console.log('Header: Module détecté depuis URL:', detectedModuleId);
-        console.log('Header: Liste des modules disponibles:', this.moduleList.map(m => ({ id: m.id, name: m.name })));
-        
+
         // Priorité : 1. localStorage, 2. détection depuis URL, 3. premier module
         const currentModuleId = localStorage.getItem('current-module-id');
         let targetModuleId = currentModuleId;
@@ -117,9 +113,7 @@ export class HeaderComponent {
         
         // Trouver le module correspondant
         this.currentModule = this.moduleList.find(m => m.id === targetModuleId) || this.moduleList[0];
-        
-        console.log('Header: Module détecté:', this.currentModule?.id, 'pour le chemin:', currentPath);
-        
+
         // Configurer le menu dynamique
         if (this.currentModule) {
           this.dynamicMenuService.setCurrentModuleMenu(this.currentModule.id);
@@ -142,7 +136,7 @@ export class HeaderComponent {
     // Timeout de fallback pour s'assurer que le dropdown s'affiche
     setTimeout(() => {
       if (this.isLoadingModules && this.moduleList.length > 0) {
-        console.log('Header: Fallback - affichage du dropdown avec les modules disponibles');
+
         this.isLoadingModules = false;
       }
     }, 1000); // 1 seconde de fallback
@@ -151,7 +145,6 @@ export class HeaderComponent {
   openMenu() {
     this.navmenu.closeSidebar = !this.navmenu.closeSidebar;
   }
-
 
   openSearch() {
     this.open = !this.open
@@ -170,10 +163,7 @@ export class HeaderComponent {
     event.stopPropagation();
     this.currentModule = module;
     this.showModuleDropdown = false;
-    
-    console.log('Header: Changement de module vers:', module.id);
-    console.log('Header: Module activeCampaign:', module.activeCampaign);
-    
+
     // Mettre à jour le localStorage
     localStorage.setItem('current-module-id', module.id);
     
@@ -186,20 +176,17 @@ export class HeaderComponent {
     // Logique de redirection selon activeCampaign
     if (module.activeCampaign && module.activeCampaign.id) {
       // Module avec activeCampaign - rediriger vers statistics
-      console.log('Header: Module avec activeCampaign, redirection vers /statistics');
+
       localStorage.setItem('activeCampaignId', module.activeCampaign.id);
       this.router.navigate(['/statistics']);
     } else {
       // Module sans activeCampaign - rediriger vers la première route du module
-      console.log('Header: Module sans activeCampaign, redirection vers la première route');
+
       localStorage.removeItem('activeCampaignId');
       const defaultPath = this.getDefaultPathForModule(module.id);
-      console.log('Header: Navigation vers:', defaultPath);
-      console.log('Header: URL actuelle avant navigation:', this.router.url);
-      
+
       this.router.navigateByUrl(defaultPath).then(success => {
-        console.log('Header: Navigation réussie:', success);
-        console.log('Header: URL après navigation:', this.router.url);
+
       }).catch(error => {
         console.error('Header: Erreur de navigation:', error);
       });
@@ -379,7 +366,7 @@ export class HeaderComponent {
     // Écouter les changements cross-tab
     window.addEventListener('storage', (event) => {
       if (event.key === 'user') {
-        console.log('Header: Changement de profil détecté (cross-tab)');
+        
         this.refreshModulesForNewProfile();
       }
     });
@@ -389,7 +376,7 @@ export class HeaderComponent {
     localStorage.setItem = (key: string, value: string) => {
       originalSetItem.call(localStorage, key, value);
       if (key === 'user') {
-        console.log('Header: Changement de profil détecté (same-window)');
+        
         // Dispatch un événement personnalisé
         window.dispatchEvent(new CustomEvent('localStorageUserChanged'));
       }
@@ -409,7 +396,6 @@ export class HeaderComponent {
     this.isLoadingModules = true;
     await this.loadModules();
   }
-
 
   private async detectUserProfile(): Promise<void> {
     try {
@@ -431,16 +417,14 @@ export class HeaderComponent {
 
       console.info('Header: isAdmin =', isAdmin, ' (raw:', user?.isAdmin, ')');
       this.userProfile = isAdmin ? 'vch' : 'agent';
-      console.log('Header: Profil détecté:', this.userProfile);
+
     } catch (error) {
       console.warn('Header: Erreur lors de la détection du profil utilisateur:', error);
     }
   }
 
-
   private detectModuleFromPath(path: string): string | null {
-    console.log('Header: detectModuleFromPath appelé avec le chemin:', path);
-    
+
     // Mapping des chemins vers les moduleIds
     const pathToModuleMap: { [path: string]: string } = {
       '/halfway-campaign/eia/me': 'eia-mi-parcours',
@@ -518,12 +502,11 @@ export class HeaderComponent {
     // Chercher une correspondance exacte ou partielle
     for (const [routePath, moduleId] of Object.entries(pathToModuleMap)) {
       if (path === routePath || path.startsWith(routePath + '/')) {
-        console.log('Header: Correspondance trouvée:', routePath, '->', moduleId);
+
         return moduleId;
       }
     }
 
-    console.log('Header: Aucune correspondance trouvée pour le chemin:', path);
     return null;
   }
 

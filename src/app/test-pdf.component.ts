@@ -52,7 +52,6 @@ export class TestPdfComponent {
     
     try {
       await this.pdfService.generateSimpleTestPdf();
-      console.log('✅ Simple PDF test completed');
     } catch (error) {
       this.error = 'Erreur lors de la génération du PDF simple: ' + error;
       console.error('❌ Simple PDF test failed:', error);
@@ -67,7 +66,6 @@ export class TestPdfComponent {
     
     try {
       await this.pdfService.generateTestPdfWithNewApiStructure();
-      console.log('✅ API Structure PDF test completed');
     } catch (error) {
       this.error = 'Erreur lors de la génération du PDF API: ' + error;
       console.error('❌ API Structure PDF test failed:', error);
@@ -82,7 +80,6 @@ export class TestPdfComponent {
     
     try {
       await this.pdfService.generateExactApiTestPdf();
-      console.log('✅ Exact API PDF test completed');
     } catch (error) {
       this.error = 'Erreur lors de la génération du PDF Exact API: ' + error;
       console.error('❌ Exact API PDF test failed:', error);
@@ -97,7 +94,6 @@ export class TestPdfComponent {
     
     try {
       await this.pdfService.generateForcedTestPdf();
-      console.log('✅ Forced PDF test completed');
     } catch (error) {
       this.error = 'Erreur lors de la génération du PDF Forced: ' + error;
       console.error('❌ Forced PDF test failed:', error);
@@ -112,7 +108,6 @@ export class TestPdfComponent {
     
     try {
       await this.pdfService.generateRealisticTestPdf();
-      console.log('✅ Realistic PDF test completed');
     } catch (error) {
       this.error = 'Erreur lors de la génération du PDF Realistic: ' + error;
       console.error('❌ Realistic PDF test failed:', error);
@@ -127,7 +122,6 @@ export class TestPdfComponent {
     
     try {
       await this.pdfService.generateProblemSimulationPdf();
-      console.log('✅ Problem simulation test completed');
     } catch (error) {
       this.error = 'Erreur lors de la génération du PDF Problem Simulation: ' + error;
       console.error('❌ Problem simulation test failed:', error);
@@ -142,7 +136,6 @@ export class TestPdfComponent {
     
     try {
       await this.pdfService.generateSolutionTestPdf();
-      console.log('✅ Solution test completed');
     } catch (error) {
       this.error = 'Erreur lors de la génération du PDF Solution: ' + error;
       console.error('❌ Solution test failed:', error);
@@ -157,7 +150,6 @@ export class TestPdfComponent {
     
     try {
       await this.pdfService.generateRealCaseTestPdf();
-      console.log('✅ Real case test completed');
     } catch (error) {
       this.error = 'Erreur lors de la génération du PDF Real Case: ' + error;
       console.error('❌ Real case test failed:', error);

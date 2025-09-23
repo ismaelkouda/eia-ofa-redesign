@@ -119,13 +119,8 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     
     // Détecter si nous sommes en mode simulation via le paramètre de route ou le state
     const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
-    console.log('Route mode detected:', routeMode);
-    console.log('Current URL:', this.router.url);
-    console.log('Navigation state:', navigation?.extras?.state);
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
     this.currentMode = routeMode || 'view';
-    console.log('isSimulationMode set to:', this.isSimulationMode);
-    console.log('currentMode set to:', this.currentMode);
   }
 
   async ngOnInit(): Promise<void> {
@@ -211,7 +206,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   }
 
   updateBulkActions(objectives: any[]) {
-    console.log('updateBulkActions called with:', objectives);
     this.objectives = Array.isArray(objectives) ? objectives : [];
     
     // Utiliser l'ActionResolverService pour générer les actions en masse
@@ -228,7 +222,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         !action.label?.toLowerCase().includes('évaluation') &&
         !action.label?.toLowerCase().includes('evaluation')
       );
-      console.log('Mode simulation: boutons d\'évaluation masqués', this.bulkActionButtons);
     } else {
       this.bulkActionButtons = actions || [];
     }
@@ -398,15 +391,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         this.showSuccessMessage(type, action || '');
         
         // Debug: Log des valeurs pour comprendre le problème
-        console.log('🔍 Debug rafraîchissement:', {
-          type,
-          action,
-          shouldRefresh: (type === 'fix' && action === 'fix-all-objectives') || 
-                        (type === 'review' && action === 'review-all-objectives') ||
-                        (type === 'validate' && action === 'validate-all-objectives') ||
-                        (type === 'approve' && action === 'approve-all-objectives') ||
-                        (type === 'evaluate' && action === 'evaluate-all-objectives')
-        });
         
         // Si c'est "Fixer tous les objectifs", "Revue en masse", "Valider tous les objectifs", "Approuver tous les objectifs" ou "Évaluer tous les objectifs" (canClose = false), rafraîchir juste le tableau
         if ((type === 'fix' && action === 'fix-all-objectives') || 
@@ -415,13 +399,11 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
             (type === 'approve' && action === 'approve-all-objectives') ||
             (type === 'evaluate' && action === 'evaluate-all-objectives')) {
           // Rafraîchir les objectifs sans fermer la vue avec un petit délai
-          console.log('🔄 Rafraîchissement du tableau...');
           setTimeout(() => {
             this.loadObjectives();
           }, 500);
         } else {
           // Pour "Fixer l'API", "Revue de l'API", "Valider l'API", "Évaluer l'API" et autres actions, naviguer vers la liste
-          console.log('🧭 Navigation vers la liste...');
           const currentType = this.getCurrentUserType();
           this.router.navigate([`/final-campaign/api/employee/${currentType}`]);
         }
@@ -474,8 +456,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
   private detectContext(): void {
     const currentPath = window.location.pathname;
-    console.log('🔍 Final Campaign - Detecting context from path:', currentPath);
-    
     if (currentPath.includes('/eia/')) {
       this.context = 'evaluation';
     } else if (currentPath.includes('api-variations')) {
@@ -492,9 +472,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         this.context = 'declination';
       }
     }
-    
-    console.log('🎯 Final Campaign - Context detected:', this.context);
-    console.log('🎯 Final Campaign - Context will be passed to objectives-table:', this.context);
   }
 
   onClose() {
@@ -665,7 +642,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
   onReviewAllObjectives(canClose: boolean = false): void {
     // Cette méthode sera appelée depuis le modal
-    console.log('onReviewAllObjectives called with canClose:', canClose);
   }
 
   private showSuccessMessage(type: string, action: string): void {
@@ -706,18 +682,12 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     const apiNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || 'API-EVAL2109-2025';
     // En mode simulation, utiliser 'simulated' au lieu de 'normal'
     const typeEvaluation = this.isSimulationMode ? 'simulated' : 'normal';
-    
-    console.log('=== DÉBUT loadGlobalSynthesis (Final Details) ===');
-    console.log(`Mode simulation: ${this.isSimulationMode}`);
-    console.log(`Type d'évaluation: ${typeEvaluation}`);
-    console.log(`API Number: ${apiNumber}`);
-    
+
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response: any) => {
-        console.log('=== RÉPONSE API REÇUE (Final Details) ===');
+        
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
-        console.log('Synthèse globale API chargée:', response);
       },
       error: (error) => {
         console.error('Erreur lors du chargement de la synthèse globale API:', error);

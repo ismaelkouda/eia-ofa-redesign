@@ -142,13 +142,8 @@ export class MyCoursesComponent implements OnInit {
   loadTrainingHistory(year?: string): void {
     this.isLoading = true;
     this.error = null;
-    
-    console.log('🔄 Chargement de l\'historique des formations...', year ? `pour l'année ${year}` : '');
-    
     this.databookService.getTrainingHistory(year).subscribe({
       next: (response: TrainingHistoryResponse) => {
-        console.log('✅ Données des formations reçues:', response);
-        
         if (!response.error && response.data) {
           // Mapper les données de l'API vers notre interface
           this.courses = response.data.data.map(item => ({
@@ -172,8 +167,6 @@ export class MyCoursesComponent implements OnInit {
           this.data.perPage = response.data.perPage;
           this.data.currentPage = response.data.currentPage;
           this.data.lastPage = response.data.lastPage;
-          
-          console.log('✅ Formations mises à jour avec succès:', this.courses.length);
         } else {
           this.error = response.message || 'Erreur lors du chargement des formations';
           console.error('❌ Erreur API:', response.message);
@@ -262,8 +255,6 @@ export class MyCoursesComponent implements OnInit {
     this.data.currentPage = 1;
     this.data.lastPage = 1;
   }
-
-
 
   onSearch(term: string) {
     this.searchTerm = term;

@@ -57,8 +57,6 @@ export class EiaHistoryService {
       const params = new HttpParams().set('year', year);
       url += `?year=${year}`;
     }
-    
-    console.log('Appel API EIA History avec endpoint:', url);
     return this.http.get<EiaHistoryResponse>(url);
   }
 }

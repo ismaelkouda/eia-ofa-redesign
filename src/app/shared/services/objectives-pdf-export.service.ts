@@ -15,13 +15,11 @@ export class ObjectivesPdfExportService {
    * Adapte les données de la nouvelle structure d'API vers la structure attendue par le PDF
    */
   private adaptApiDataToPdfStructure(apiData: any): any {
-    console.log('🔍 Adapting API data to PDF structure:', apiData);
-    console.log('🔍 API data keys:', Object.keys(apiData || {}));
+    
     const adaptedData = { ...apiData };
 
     // 1) Réponse paginée standard: { data: { data: [...] } }
     if (apiData?.data?.data && Array.isArray(apiData.data.data)) {
-      console.log('🔄 Converting paginated API response');
       adaptedData.objectives = this.mapApiObjectivesToPdfFormat(apiData.data.data);
       adaptedData.pagination = {
         total: apiData.data.total,
@@ -30,29 +28,23 @@ export class ObjectivesPdfExportService {
         currentPage: apiData.data.currentPage,
         lastPage: apiData.data.lastPage
       };
-      console.log('✅ Adapted from paginated API response');
       return adaptedData;
     }
 
     // 2) On nous a déjà donné le tableau
     if (Array.isArray(apiData?.objectives)) {
-      console.log('🔄 Converting direct objectives array');
       adaptedData.objectives = this.mapApiObjectivesToPdfFormat(apiData.objectives);
-      console.log('✅ Adapted from direct objectives array');
       return adaptedData;
     }
 
     // 3) On nous a donné directement data: [...]
     if (Array.isArray(apiData?.data)) {
-      console.log('🔄 Converting data array');
       adaptedData.objectives = this.mapApiObjectivesToPdfFormat(apiData.data);
-      console.log('✅ Adapted from data array');
       return adaptedData;
     }
 
     // 4) Objects groupés par axe { objectivesByAxis: { COMMERCIAL:[...], FINANCE:[...] } }
     if (apiData?.objectivesByAxis && typeof apiData.objectivesByAxis === 'object') {
-      console.log('🔄 Converting objectivesByAxis structure');
       const flat: any[] = [];
       Object.entries(apiData.objectivesByAxis).forEach(([key, arr]) => {
         if (Array.isArray(arr)) {
@@ -62,9 +54,8 @@ export class ObjectivesPdfExportService {
       
       // Si objectivesByAxis est vide mais qu'on a des objectives, utiliser objectives
       if (flat.length === 0 && Array.isArray(apiData?.objectives) && apiData.objectives.length > 0) {
-        console.log('🔄 objectivesByAxis is empty, falling back to objectives array');
         adaptedData.objectives = this.mapApiObjectivesToPdfFormat(apiData.objectives);
-        console.log('✅ Adapted from objectives array (fallback)');
+        
         return adaptedData;
       }
       
@@ -72,7 +63,6 @@ export class ObjectivesPdfExportService {
         ...o,
         axisName: o.axisName || String((o as any)._axisKey || '').toUpperCase()
       }));
-      console.log('✅ Adapted from objectivesByAxis structure');
       return adaptedData;
     }
 
@@ -86,10 +76,6 @@ export class ObjectivesPdfExportService {
    */
   private mapApiObjectivesToPdfFormat(apiObjectives: any[]): any[] {
     if (!Array.isArray(apiObjectives)) return [];
-    
-    console.log('🔍 Mapping API objectives:', apiObjectives);
-    console.log('🔍 API objectives count:', apiObjectives.length);
-    
     return apiObjectives.map((obj) => {
       const ref = obj.objectiveCode || obj.code || '';
       const axisCode = (ref.split('-')[0] || '').toUpperCase();  // "COM"
@@ -239,19 +225,12 @@ export class ObjectivesPdfExportService {
 
   async generateObjectivesPdf(pdfData: any): Promise<void> {
     try {
-      console.log('🚀 Starting PDF generation with data:', pdfData);
-      console.log('🚀 Data type:', typeof pdfData);
-      console.log('🚀 Data keys:', Object.keys(pdfData || {}));
       
       // Débogage approfondi de la structure des données
       this.debugDataStructure(pdfData);
       
       // Adapter les données de la nouvelle structure d'API
       const adaptedPdfData = this.adaptApiDataToPdfStructure(pdfData);
-      
-      console.log('🚀 After adaptation - objectives count:', adaptedPdfData.objectives?.length || 0);
-      console.log('🚀 After adaptation - objectives:', adaptedPdfData.objectives);
-      
       // Utiliser la nouvelle méthode avec jspdf-autotable pour une meilleure gestion des sauts de page
       await this.generatePdfWithAutoTable(adaptedPdfData);
     } catch (error) {
@@ -321,17 +300,9 @@ export class ObjectivesPdfExportService {
       const pageHeight = 297; // A4 height in mm (corrigé)
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
       
-      console.log(`🔍 Canvas dimensions: ${canvas.width}x${canvas.height}`);
-      console.log(`🔍 Image dimensions: ${imgWidth}mm x ${imgHeight}mm`);
-      console.log(`🔍 Page height: ${pageHeight}mm`);
-      console.log(`🔍 Total pages needed: ${Math.ceil(imgHeight / pageHeight)}`);
-      
       // Approche simplifiée : pagination fixe sans chevauchement
       const totalPages = Math.ceil(imgHeight / pageHeight);
       const margin = 10; // Marge simple
-      
-      console.log(`🔍 Total pages needed: ${totalPages}`);
-      
       for (let page = 0; page < totalPages; page++) {
         if (page > 0) {
           pdf.addPage();
@@ -359,8 +330,6 @@ export class ObjectivesPdfExportService {
         // Convertir en image et ajouter au PDF
         const sectionImgData = sectionCanvas.toDataURL('image/png', 1.0);
         pdf.addImage(sectionImgData, 'PNG', 0, 0, imgWidth, sourceHeight);
-        
-        console.log(`🔍 Added page ${page + 1}/${totalPages}, sourceY: ${sourceY}mm, height: ${sourceHeight}mm`);
       }
       
       // 7. Télécharger le fichier
@@ -382,7 +351,6 @@ export class ObjectivesPdfExportService {
       throw new Error('Impossible de charger le template PDF');
     }
   }
-
 
   private populateTemplate(template: string, data: any): string {
     let populatedTemplate = template;
@@ -448,9 +416,6 @@ export class ObjectivesPdfExportService {
   }
 
   private generateObjectivesByAxes(objectives: any[], axes: any[]): string {
-    console.log('🔍 generateObjectivesByAxes - objectives:', objectives);
-    console.log('🔍 generateObjectivesByAxes - axes:', axes);
-    
     if (!axes || axes.length === 0) {
       return this.generateObjectivesTable(objectives);
     }
@@ -462,9 +427,7 @@ export class ObjectivesPdfExportService {
       // Filtrer les objectifs pour cet axe
       const axisObjectives = objectives.filter(obj => obj.axisId === axis.id);
       totalMappedObjectives += axisObjectives.length;
-      
-      console.log(`🔍 Axis ${axis.name} (${axis.id}) - Found ${axisObjectives.length} objectives`);
-      
+
       html += `
         <div class="axis-section" style="margin-bottom: 30px; page-break-inside: avoid; break-inside: avoid;">
           <div class="objectives-container">
@@ -491,7 +454,6 @@ export class ObjectivesPdfExportService {
 
     // Si aucun objectif n'a été mappé, afficher tous les objectifs dans un seul tableau
     if (totalMappedObjectives === 0) {
-      console.log('⚠️ No objectives mapped to axes, showing all objectives in single table');
       html = `
         <div class="axis-section" style="margin-bottom: 30px; page-break-inside: avoid; break-inside: avoid;">
           <div class="objectives-container">
@@ -1142,27 +1104,16 @@ export class ObjectivesPdfExportService {
       // ====== Tables par axe stratégique ======
       const objectives = pdfData.objectives || [];
       const axes = pdfData.axes || [];
-      console.log('🔍 PDF Generation - Objectives data:', objectives);
-      console.log('🔍 PDF Generation - Objectives count:', objectives.length);
-      console.log('🔍 PDF Generation - Axes data:', axes);
-      
       // Grouper les objectifs par axe avec matching flexible si des axes sont fournis
       let objectivesByAxis: { [key: string]: any[] };
       if (axes && axes.length > 0) {
-        console.log('🔄 Using flexible matching with provided axes');
         objectivesByAxis = this.groupObjectivesByAxisWithFlexibleMatching(objectives, axes);
       } else {
-        console.log('🔄 Using code-based grouping');
         objectivesByAxis = this.groupObjectivesByAxisFromCodes(objectives);
       }
-      
-      console.log('🔍 PDF Generation - Grouped objectives:', objectivesByAxis);
       const axisKeys = Object.keys(objectivesByAxis).map(axisName => ({ name: axisName, uniqId: axisName }));
-      console.log('🔍 PDF Generation - Axis keys:', axisKeys);
-      
       // Si aucun axe n'est trouvé, afficher tous les objectifs dans une section "Tous les objectifs"
       if (axisKeys.length === 0) {
-        console.log('⚠️ No axes found, displaying all objectives in single section');
         objectivesByAxis['Tous les objectifs'] = objectives;
         axisKeys.push({ name: 'Tous les objectifs', uniqId: 'all' });
       }
@@ -1170,8 +1121,6 @@ export class ObjectivesPdfExportService {
       for (let i = 0; i < axisKeys.length; i++) {
         const axis = axisKeys[i];
         const axisObjectives = objectivesByAxis[axis.name] || [];
-        console.log(`🔍 Processing axis: ${axis.name} with ${axisObjectives.length} objectives`);
-        
         // Vérifier si on a besoin d'une nouvelle page
         if (i > 0) {
           doc.addPage();
@@ -1198,7 +1147,6 @@ export class ObjectivesPdfExportService {
         ];
 
         const body: RowInput[] = axisObjectives.map((obj: any) => {
-          console.log('🔍 Mapping objective:', obj);
           return [
             obj.code || obj.objectiveCode || 'N/A',
             obj.description || 'N/A',
@@ -1206,9 +1154,6 @@ export class ObjectivesPdfExportService {
             obj.echeance || obj.deadline || 'N/A'
           ];
         });
-        
-        console.log('🔍 Table body for axis', axis.name, ':', body);
-
         autoTable(doc, {
           startY: cursorY + 10,
           head,
@@ -1490,11 +1435,7 @@ export class ObjectivesPdfExportService {
         year: "2025",
         "document-date": new Date().toLocaleDateString('fr-FR')
       };
-
-      console.log('🧪 Testing PDF generation with new API structure');
       await this.generateObjectivesPdf(testApiData);
-      console.log('✅ Test PDF generated successfully');
-
     } catch (error) {
       console.error('❌ Error during test PDF generation:', error);
       throw error;
@@ -1534,11 +1475,7 @@ export class ObjectivesPdfExportService {
         year: "2025",
         "document-date": new Date().toLocaleDateString('fr-FR')
       };
-
-      console.log('🧪 Testing simple PDF generation');
       await this.generateObjectivesPdf(simpleData);
-      console.log('✅ Simple test PDF generated successfully');
-
     } catch (error) {
       console.error('❌ Error during simple test PDF generation:', error);
       throw error;
@@ -1604,12 +1541,7 @@ export class ObjectivesPdfExportService {
         year: "2025",
         "document-date": new Date().toLocaleDateString('fr-FR')
       };
-
-      console.log('🧪 Testing exact API structure PDF generation');
-      console.log('🔍 Input data:', exactApiData);
       await this.generateObjectivesPdf(exactApiData);
-      console.log('✅ Exact API test PDF generated successfully');
-
     } catch (error) {
       console.error('❌ Error during exact API test PDF generation:', error);
       throw error;
@@ -1620,21 +1552,14 @@ export class ObjectivesPdfExportService {
    * Méthode de débogage pour analyser les données reçues
    */
   debugDataStructure(data: any): void {
-    console.log('🔍 === DEBUG DATA STRUCTURE ===');
-    console.log('🔍 Data type:', typeof data);
-    console.log('🔍 Data keys:', Object.keys(data || {}));
-    console.log('🔍 Full data:', data);
     
     if (data && typeof data === 'object') {
       // Vérifier les propriétés communes
       const commonProps = ['objectives', 'data', 'results', 'items', 'list'];
       commonProps.forEach(prop => {
         if (data[prop]) {
-          console.log(`🔍 Found ${prop}:`, data[prop]);
           if (Array.isArray(data[prop])) {
-            console.log(`🔍 ${prop} is array with ${data[prop].length} items`);
             if (data[prop].length > 0) {
-              console.log(`🔍 First item in ${prop}:`, data[prop][0]);
             }
           }
         }
@@ -1642,16 +1567,13 @@ export class ObjectivesPdfExportService {
       
       // Vérifier les structures imbriquées
       if (data.data && typeof data.data === 'object') {
-        console.log('🔍 data.data keys:', Object.keys(data.data));
+        
         if (data.data.data) {
-          console.log('🔍 data.data.data:', data.data.data);
           if (Array.isArray(data.data.data)) {
-            console.log('🔍 data.data.data is array with', data.data.data.length, 'items');
           }
         }
       }
     }
-    console.log('🔍 === END DEBUG ===');
   }
 
   /**
@@ -1713,11 +1635,7 @@ export class ObjectivesPdfExportService {
         ]
       };
 
-      console.log('🧪 Testing real case PDF generation (objectivesByAxis empty, objectives with data)');
-      console.log('🔍 Real case data:', realCaseData);
       await this.generateObjectivesPdf(realCaseData);
-      console.log('✅ Real case test PDF generated successfully');
-
     } catch (error) {
       console.error('❌ Error during real case PDF generation:', error);
       throw error;
@@ -1750,12 +1668,8 @@ export class ObjectivesPdfExportService {
         ]
         // ⚠️ PAS de 'data' ni 'objectives' - c'est le problème !
       };
-
-      console.log('🧪 Testing problem simulation PDF generation');
-      console.log('🔍 Problem data (missing API data):', problemData);
+      
       await this.generateObjectivesPdf(problemData);
-      console.log('✅ Problem simulation PDF generated successfully');
-
     } catch (error) {
       console.error('❌ Error during problem simulation PDF generation:', error);
       throw error;
@@ -1826,12 +1740,8 @@ export class ObjectivesPdfExportService {
           ]
         }
       };
-
-      console.log('🧪 Testing solution PDF generation');
-      console.log('🔍 Solution data (with API data):', solutionData);
+      
       await this.generateObjectivesPdf(solutionData);
-      console.log('✅ Solution PDF generated successfully');
-
     } catch (error) {
       console.error('❌ Error during solution PDF generation:', error);
       throw error;
@@ -1909,12 +1819,7 @@ export class ObjectivesPdfExportService {
         year: "2025",
         "document-date": new Date().toLocaleDateString('fr-FR')
       };
-
-      console.log('🧪 Testing realistic PDF generation with axes and objectives');
-      console.log('🔍 Realistic data:', realisticData);
       await this.generateObjectivesPdf(realisticData);
-      console.log('✅ Realistic test PDF generated successfully');
-
     } catch (error) {
       console.error('❌ Error during realistic test PDF generation:', error);
       throw error;
@@ -1981,12 +1886,7 @@ export class ObjectivesPdfExportService {
         year: "2025",
         "document-date": new Date().toLocaleDateString('fr-FR')
       };
-
-      console.log('🧪 Testing forced PDF generation with pre-mapped objectives');
-      console.log('🔍 Forced data:', forcedData);
       await this.generatePdfWithAutoTable(forcedData);
-      console.log('✅ Forced test PDF generated successfully');
-
     } catch (error) {
       console.error('❌ Error during forced test PDF generation:', error);
       throw error;

@@ -45,8 +45,6 @@ const testData = {
 
 // Simulation de la logique de filtrage basée uniquement sur visible
 function testVisibleOnlyFiltering(data) {
-  console.log('🧪 Test de la logique basée uniquement sur la propriété visible\n');
-  
   // Simuler les applications extraites
   const allApps = [];
   
@@ -65,16 +63,12 @@ function testVisibleOnlyFiltering(data) {
       });
     }
   });
-  
-  console.log('Applications extraites:', allApps.length);
   allApps.forEach(app => {
-    console.log(`  - ${app.name} (${app.category}): visible=${app.visible}`);
+    
   });
   
   // Filtrer les applications visibles
   const visibleApps = allApps.filter(app => app.visible !== false);
-  console.log(`\nApplications visibles: ${visibleApps.length}`);
-  
   // Grouper par catégorie
   const groupedApps = visibleApps.reduce((acc, app) => {
     let category = app.category || 'Autre';
@@ -88,10 +82,7 @@ function testVisibleOnlyFiltering(data) {
     acc[category].push(app);
     return acc;
   }, {});
-  
-  console.log('\nApplications groupées par catégorie:');
   Object.keys(groupedApps).forEach(category => {
-    console.log(`  ${category}: ${groupedApps[category].length} applications`);
   });
   
   // Filtrer les catégories selon leur visibilité dans l'API
@@ -108,25 +99,13 @@ function testVisibleOnlyFiltering(data) {
     
     // Vérifier uniquement si la catégorie est visible dans l'API
     const isVisibleInAPI = apiCategory && apiCategory.visible === true;
-    
-    console.log(`\nCatégorie ${categoryKey}:`);
-    console.log(`  API Key: ${apiCategoryKey}`);
-    console.log(`  Visible dans l'API: ${isVisibleInAPI}`);
-    console.log(`  Nombre d'applications: ${groupedApps[categoryKey]?.length || 0}`);
-    
     if (isVisibleInAPI) {
       finalGroupedApps[categoryKey] = groupedApps[categoryKey];
-      console.log(`  ✅ AJOUTÉE aux résultats finaux`);
     } else {
-      console.log(`  ❌ EXCLUE des résultats finaux`);
     }
   });
-  
-  console.log('\n📊 Résultats finaux:');
   Object.keys(finalGroupedApps).forEach(category => {
-    console.log(`  ${category}: ${finalGroupedApps[category].length} applications`);
     finalGroupedApps[category].forEach(app => {
-      console.log(`    - ${app.name}`);
     });
   });
   
@@ -139,15 +118,8 @@ const result = testVisibleOnlyFiltering(testData);
 // Validation
 const hasAdministration = Object.keys(result).includes('Administration');
 const adminAppsCount = result['Administration']?.length || 0;
-
-console.log('\n🎯 Validation:');
-console.log(`Catégorie Administration présente: ${hasAdministration ? '✅ OUI' : '❌ NON'}`);
-console.log(`Nombre d'applications d'administration: ${adminAppsCount}`);
-
 if (hasAdministration && adminAppsCount > 0) {
-  console.log('\n🎉 SUCCÈS: Les modules d\'administration sont visibles !');
   process.exit(0);
 } else {
-  console.log('\n💥 ÉCHEC: Les modules d\'administration ne sont pas visibles.');
   process.exit(1);
 }

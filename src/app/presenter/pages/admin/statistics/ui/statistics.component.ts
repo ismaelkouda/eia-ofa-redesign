@@ -54,15 +54,13 @@ export class StatisticsComponent implements OnInit {
     // Vérification immédiate : si pas d'activeCampaign, redirection directe
     const immediateCheck = this.performImmediateCheck();
     if (immediateCheck.shouldRedirect) {
-      console.log('🔄 Statistics: Redirection immédiate nécessaire vers:', immediateCheck.redirectPath);
       this.router.navigate([immediateCheck.redirectPath]);
       return; // Arrêter l'initialisation
     }
 
     // S'abonner aux changements d'ID de campagne
     this.campaignContextService.activeCampaignId$.subscribe(campaignId => {
-      console.log('🔄 Changement d\'ID de campagne détecté:', campaignId);
-      console.log('🕐 Timestamp du changement:', new Date().toISOString());
+      
       if (campaignId) {
         this.loadCollaboratorDashboard();
       }
@@ -71,7 +69,6 @@ export class StatisticsComponent implements OnInit {
     // Écouter les changements de module depuis le header
     window.addEventListener('storage', (event) => {
       if (event.key === 'current-module-id') {
-        console.log('🔄 Changement de module détecté dans statistics:', event.newValue);
         this.handleModuleChange();
       }
     });
@@ -81,7 +78,7 @@ export class StatisticsComponent implements OnInit {
     localStorage.setItem = (key: string, value: string) => {
       originalSetItem.call(localStorage, key, value);
       if (key === 'current-module-id') {
-        console.log('🔄 Changement de module détecté (same-window):', value);
+        
         setTimeout(() => this.handleModuleChange(), 100); // Petit délai pour laisser le temps au localStorage de se mettre à jour
       }
     };
@@ -95,19 +92,15 @@ export class StatisticsComponent implements OnInit {
     const checkInterval = setInterval(() => {
       const currentId = localStorage.getItem('activeCampaignId');
       if (currentId && currentId !== localStorageId) {
-        console.log('🔄 Nouvel ID de campagne détecté dans localStorage:', currentId);
-        console.log('🕐 Timestamp de la détection:', new Date().toISOString());
-        console.log('ℹ️ Changement détecté mais pas de rechargement automatique');
+        
         clearInterval(checkInterval);
         // Ne pas appeler loadCollaboratorDashboard() ici pour éviter le double appel
       }
     }, 200); // Vérifier toutes les 200ms
 
     if (localStorageId || initialCampaignId) {
-      console.log('✅ ID de campagne disponible au démarrage, chargement initial');
       this.loadCollaboratorDashboard();
     } else {
-      console.log('ℹ️ Aucun ID de campagne au démarrage, attente...');
     }
 
     this.route.data.subscribe((data) => {
@@ -122,9 +115,6 @@ export class StatisticsComponent implements OnInit {
   private performImmediateCheck(): { shouldRedirect: boolean; redirectPath: string } {
     const currentModuleId = localStorage.getItem('current-module-id');
     const activeCampaignId = localStorage.getItem('activeCampaignId');
-    
-    console.log('🔍 Statistics: Vérification immédiate - Module:', currentModuleId, 'CampaignId:', activeCampaignId);
-    
     if (!activeCampaignId) {
       const redirectPath = this.getDefaultPathForModule(currentModuleId);
       return { shouldRedirect: true, redirectPath };
@@ -137,26 +127,17 @@ export class StatisticsComponent implements OnInit {
    * Gère le changement de module
    */
   private handleModuleChange(): void {
-    console.log('🔄 Statistics: Gestion du changement de module');
-    
     // Vérifier si le nouveau module a un activeCampaign
     const currentModuleId = localStorage.getItem('current-module-id');
     const activeCampaignId = localStorage.getItem('activeCampaignId');
-    
-    console.log('📊 Statistics: Module actuel:', currentModuleId);
-    console.log('📊 Statistics: ActiveCampaignId:', activeCampaignId);
-    
     if (activeCampaignId) {
       // Le module a un activeCampaign, on peut rester sur /statistics
-      console.log('✅ Statistics: Module avec activeCampaign, mise à jour des données');
       this.loadCollaboratorDashboard();
     } else {
       // Le module n'a pas d'activeCampaign, on ne devrait pas être sur /statistics
-      console.log('⚠️ Statistics: Module sans activeCampaign, affichage du message d\'erreur');
       this.error = 'Ce module ne dispose pas de campagne active. Veuillez utiliser le menu de navigation pour accéder aux fonctionnalités du module.';
       
       // NE PAS rediriger automatiquement - laisser l'utilisateur choisir
-      console.log('ℹ️ Statistics: Aucune redirection automatique, laisser l\'utilisateur naviguer');
     }
   }
 
@@ -257,11 +238,9 @@ export class StatisticsComponent implements OnInit {
   }
 
   loadCollaboratorDashboard(): void {
-    console.log('🔄 loadCollaboratorDashboard() appelé - Timestamp:', new Date().toISOString());
     
     // Protection contre les appels multiples simultanés
     if (this.isLoadingCollaboratorDashboard) {
-      console.log('⚠️ Appel API déjà en cours, ignoré');
       return;
     }
     
@@ -289,9 +268,6 @@ export class StatisticsComponent implements OnInit {
         this.isLoadingCollaboratorDashboard = false;
         return;
       }
-    
-    console.log('Chargement des statistiques pour la campagne:', campaignId);
-    
     // Utiliser le nouveau service avec campaignId
     this.statisticsService.getCollaboratorDashboardStatistics(campaignId).subscribe({
       next: (response) => {
@@ -313,11 +289,6 @@ export class StatisticsComponent implements OnInit {
   }
 
   private mapDataToStatistics(data: any): { [key: string]: StatCard } {
-    console.log('🔄 Mapping des données API:', data);
-    console.log('🔍 campaignInfo:', data.campaignInfo);
-    console.log('🔍 MyTasks:', data.MyTasks);
-    console.log('🔍 myApi:', data.myApi);
-    
     // Déterminer le label de la dernière section dynamiquement
     const lastSectionKey = Object.keys(data).find(key => key !== 'campaignInfo' && key !== 'MyTasks' && key !== 'myTasks');
     const lastSectionLabel = lastSectionKey ? data[lastSectionKey]?.label || 'Mon Module' : 'Mon Module';

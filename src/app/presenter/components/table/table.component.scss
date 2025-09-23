@@ -223,6 +223,23 @@
   cursor: help;
 }
 
+// Forcer la troncature dans les cellules du tableau
+::ng-deep .p-datatable-tbody > tr > td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 0; // Force la cellule à respecter la largeur définie
+}
+
+// Exception pour les cellules avec tooltip
+::ng-deep .p-datatable-tbody > tr > td .truncated-text {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 // Styles pour les tooltips PrimeNG
 ::ng-deep .p-tooltip {
   max-width: 300px;

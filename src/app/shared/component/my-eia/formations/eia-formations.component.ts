@@ -124,8 +124,6 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
 
   ngOnInit() {
     // Les données sont maintenant chargées par le parent
-    console.log('EiaFormationsComponent: ngOnInit - formationsData:', this.formationsData);
-    console.log('EiaFormationsComponent: isLoading:', this.isLoading);
   }
 
   onTabChange(tab: 'competences' | 'autres' | 'historique' | 'tableau') {
@@ -154,23 +152,18 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
   }
 
   onAutresFormationsAddRequested() {
-    console.log('Autres formations add requested');
     // TODO: Implémenter l'ajout de formation
   }
 
   onAutresFormationsExportRequested() {
-    console.log('Autres formations export requested');
     // TODO: Implémenter l'export
   }
 
   onAutresFormationsRecoverRequested() {
-    console.log('Autres formations recover requested');
     // TODO: Implémenter la récupération des données
   }
 
   onAutresFormationsOpenRecoverModalRequested() {
-    console.log('=== EiaFormationsComponent: onAutresFormationsOpenRecoverModalRequested CALLED ===');
-    console.log('Autres formations open recover modal requested');
     // Émettre l'événement vers le parent pour ouvrir le modal
     this.autresFormationsOpenRecoverModalRequested.emit();
   }

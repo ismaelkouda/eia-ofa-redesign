@@ -70,9 +70,6 @@ export class DatabookService {
 
   getDatabookHistory(): Observable<DatabookHistoryResponse> {
     const url = `${this.baseUrl}${DatabookEndpoints.GET_MY_DATABOOK_HISTORY}`;
-    
-    console.log('Appel API Databook avec endpoint:', url);
-    
     return this.http.get<DatabookHistoryResponse>(url);
   }
 
@@ -83,9 +80,6 @@ export class DatabookService {
       const params = new HttpParams().set('year', year);
       url += `?year=${year}`;
     }
-    
-    console.log('Appel API Training History avec endpoint:', url);
-    
     return this.http.get<TrainingHistoryResponse>(url);
   }
 }

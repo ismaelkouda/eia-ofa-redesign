@@ -111,13 +111,8 @@ export class MyInformationComponent implements OnInit {
   loadDatabookData(): void {
     this.isLoading = true;
     this.error = null;
-    
-    console.log('🔄 Chargement des données du databook...');
-    
     this.databookService.getDatabookHistory().subscribe({
       next: (response: DatabookHistoryResponse) => {
-        console.log('✅ Données du databook reçues:', response);
-        
         if (!response.error && response.data) {
           // Mapper les données de l'API vers notre interface
           this.userData = {
@@ -143,8 +138,6 @@ export class MyInformationComponent implements OnInit {
             civility: response.data.civility || '',
             gender: response.data.gender || ''
           };
-          
-          console.log('✅ Données mises à jour avec succès');
         } else {
           this.error = response.message || 'Erreur lors du chargement des données';
           console.error('❌ Erreur API:', response.message);

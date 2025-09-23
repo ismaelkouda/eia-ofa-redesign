@@ -74,20 +74,16 @@ export class EmployeeComponent implements OnInit {
   }
 
   private getCurrentStatus(): void {
-    console.log('EmployeeComponent: Getting current status...');
     const useCases = this.getUseCases();
     if (!useCases) {
       console.error('Cannot get current status: no use cases available');
       return;
     }
-    console.log('EmployeeComponent: Calling getMyApiStatus API...');
     useCases.getMyApiStatus().subscribe({
       next: (res: any) => {
-        console.log('EmployeeComponent: API response received:', res);
         this.currentStatus = res?.data?.status || '';
         this.apiNumber = res?.data?.apiNumber || '';
         this.currentStep = this.currentStatus;
-        console.log('EmployeeComponent: Status set to:', this.currentStatus);
       },
       error: (error: any) => {
         console.error('EmployeeComponent: Error getting API status:', error);
@@ -107,21 +103,14 @@ export class EmployeeComponent implements OnInit {
       }
       currentRoute = currentRoute.parent;
     }
-    
-    console.log('EmployeeComponent - Route segments:', this.route.snapshot.url);
-    console.log('EmployeeComponent - Full path:', fullPath);
-    
     if (fullPath.includes('final-campaign') && this.finalCampaignUseCases) {
-      console.log('EmployeeComponent - Using FinalCampaignUseCases');
       return this.finalCampaignUseCases;
     } else if (fullPath.includes('halfway-campaign') && this.halfwayCampaignUseCases) {
-      console.log('EmployeeComponent - Using HalfwayCampaignUseCases');
       return this.halfwayCampaignUseCases;
     }
     
     // Fallback to API variations use cases
     if (this.apiVariations) {
-      console.log('EmployeeComponent - Using ApiVariationsUseCases');
       return this.apiVariations;
     }
     

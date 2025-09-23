@@ -49,7 +49,6 @@ export class GrafanaIframeComponent implements OnInit, OnDestroy {
       if (this.grafanaLinkKey && this.grafanaLinkKey.startsWith('http')) {
         this.grafanaUrl = this.grafanaLinkKey;
         this.safeGrafanaUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.grafanaUrl);
-        console.log('Grafana URL directe chargée:', this.grafanaUrl);
       } else {
         // Sinon, chercher dans les données utilisateur (comportement original)
         const user = await this.storageService.getData('user');
@@ -57,7 +56,6 @@ export class GrafanaIframeComponent implements OnInit, OnDestroy {
         if (user && user.grafanaLinks && user.grafanaLinks[this.grafanaLinkKey]) {
           this.grafanaUrl = user.grafanaLinks[this.grafanaLinkKey];
           this.safeGrafanaUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.grafanaUrl);
-          console.log('Grafana URL chargée depuis les données utilisateur:', this.grafanaUrl);
         } else {
           this.error = `Lien Grafana non disponible pour ${this.title}`;
           console.warn('Grafana URL not found in user data:', user);
@@ -84,7 +82,6 @@ export class GrafanaIframeComponent implements OnInit, OnDestroy {
   }
 
   onIframeLoad() {
-    console.log('Grafana iframe loaded successfully');
   }
 
   onIframeError() {

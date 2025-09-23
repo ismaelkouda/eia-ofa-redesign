@@ -48,12 +48,10 @@ export class AutoEvaluationEiaComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    console.log('AutoEvaluationEiaComponent ngOnInit called');
     this.loadData();
     
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url.includes('/halfway-campaign/eia/auto-evaluation')) {
-        console.log('Navigation detected to EIA Halfway auto-evaluation page, reloading data');
         this.loadData();
       }
     });
@@ -79,7 +77,6 @@ export class AutoEvaluationEiaComponent implements OnInit, OnDestroy {
   private loadData() {    
     // Éviter les appels multiples
     if (this.isDataLoading) {
-      console.log('Data already loading, skipping...');
       return;
     }
     
@@ -100,7 +97,6 @@ export class AutoEvaluationEiaComponent implements OnInit, OnDestroy {
         
         this.isLoading = false;
         this.isDataLoading = false;
-        console.log('Data loaded successfully for Halfway Campaign auto-evaluation, evaluations count:', this.evaluations.length);
       },
       error: (error) => {
         console.error('Erreur API EIA Mi-Parcours auto-evaluation:', error);

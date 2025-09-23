@@ -59,7 +59,6 @@ export class InputTypeComponent {
   }
 
   triggerFunction() {
-    console.log('InputTypeComponent - triggerFunction appelée avec valeur:', this.value);
     if (this.callbackFunction) {
       this.callbackFunction(this.value);
     }
