@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.37](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.1.23...test.0.1.37) (2025-09-23)
+
+
+### Features
+
+* Add Grafana iframe modules for EIA campaigns with fullscreen support ([c55b5be](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c55b5be6833fab56d7555a454d1ae82c4bafabae))
+* Complete improvements to reporting system and objectives tables ([6a023ee](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6a023ee0c31855b24fc985ed2970f65820976d97))
+* Implement API calls in api-variations reporting module with proper business logic ([88b9d11](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/88b9d1136395c4125fcf18e229c226a2f6f610e6))
+* implement auto-evaluation submission with confirmation modal ([c45cfb2](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/c45cfb24adb6b8431a2815ff2602a1a559fa13d1))
+* improve API synthesis display formatting ([0c565c7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0c565c759292db01877248cbffbb453890d991a9))
+* Multiple UI improvements and bug fixes ([6c3385b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6c3385b1a4b4902eaf48cebe0e62740a8480cc39))
+* simplify objectives card in API synthesis ([a5a2f8a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a5a2f8ada9366992f601dbd4692b71546389a4b5))
+* UI improvements and error handling fixes ([7ff9fe8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/7ff9fe8e30b772700aa753cb89f2522ad2f0b716))
+
+
+### Bug Fixes
+
+* Add missing REPORTING_BASE_URL providers in components using ReportingRepositoryImpl ([4a2a9a7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/4a2a9a7f0681c1bce26f176577599f3f1bae4be1))
+* Correct API global synthesis URL to use proper base URL and endpoint ([2581f35](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/2581f35de09a6346af7a2384fc6a546bc1303140))
+* Correct comment retrieval based on evaluation type in modal ([1b70872](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1b70872cd915d4f02c05b9115709e73ca45d5038))
+* Enable PDF export functionality in view-only mode ([701f97b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/701f97bfdfcb73f2fc4189c49f5c00e043c61a56))
+* Fix training modal opening issue and improve competency display layout ([f9783fe](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f9783fe487242a0870890a79c80c84198035b185))
+
 ### [0.1.36](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.35...dev.0.1.36) (2025-09-23)
 
 ### [0.1.35](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.34...dev.0.1.35) (2025-09-23)
