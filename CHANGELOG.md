@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.35](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.34...dev.0.1.35) (2025-09-23)
+
+
+### Features
+
+* improve API synthesis display formatting ([0c565c7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/0c565c759292db01877248cbffbb453890d991a9))
+* simplify objectives card in API synthesis ([a5a2f8a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a5a2f8ada9366992f601dbd4692b71546389a4b5))
+
+
+### Bug Fixes
+
+* Fix training modal opening issue and improve competency display layout ([f9783fe](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f9783fe487242a0870890a79c80c84198035b185))
+
 ### [0.1.34](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.33...dev.0.1.34) (2025-09-22)
 
 ### [0.1.33](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.32...dev.0.1.33) (2025-09-22)
