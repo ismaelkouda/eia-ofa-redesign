@@ -1,0 +1,58 @@
+<ng-template #modal let-modal>
+  <div
+    class="modal-header d-flex justify-content-between align-items-center py-4 shadow-sm"
+  >
+    <h3 class="modal-title">Réaffectation agent</h3>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="modal.dismiss('Cross click')"
+    ></button>
+  </div>
+  <div class="modal-body">
+    <div class="row mx-0">
+      <div class="col-12 mb-2">
+        <label>Profil de supervision <span>*</span></label>
+        <p-dropdown
+          [options]="supervisionProfiles"
+          [(ngModel)]="supervisionProfileSelected"
+          optionLabel="nom"
+          [filter]="true"
+          filterBy="nom"
+          [showClear]="true"
+          placeholder="Selectionnez un profil de supervision"
+          [style]="{
+            width: '100%',
+          }"
+        >
+          <ng-template pTemplate="selectedItem" let-selectedOption>
+            <div class="flex align-items-center gap-2">
+              <div>{{ selectedOption.nom }}</div>
+            </div>
+          </ng-template>
+        </p-dropdown>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button
+      pButton
+      label="Fermer"
+      type="button"
+      class="p-button-lg p-button-rounded btn-danger text-white"
+      (click)="modal.dismiss('Cross click')"
+    ></button>
+
+    <button
+      pButton
+      [icon]="isLoading ? 'pi pi-spin pi-spinner' : ''"
+      label="Valider"
+      [disabled]="isLoading"
+      type="submit"
+      class="p-button-lg p-button-rounded btn-custom-success text-white"
+      (click)="reassignAgents()"
+    ></button>
+  </div>
+</ng-template>

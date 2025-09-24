@@ -8,7 +8,7 @@
     pInputText
     class="form-control"
     [placeholder]="placeholder"
-    (ngModelChange)="triggerFunction()"
+    (ngModelChange)="triggerFunction($event)"
     [(ngModel)]="value"
     [disabled]="disabled"
   />
@@ -17,7 +17,7 @@
     [iconDisplay]="'input'"
     [showIcon]="true"
     [(ngModel)]="value"
-    (ngModelChange)="triggerFunction()"
+    (ngModelChange)="triggerFunction($event)"
     [placeholder]="placeholder"
     [disabled]="disabled"
     inputId="icondisplay"
@@ -47,7 +47,7 @@
     type="number"
     [class.text-center]="textCenter"
     pInputText
-    (ngModelChange)="triggerFunction()"
+    (ngModelChange)="triggerFunction($event)"
     class="form-control"
     [placeholder]="placeholder"
     [(ngModel)]="value"
@@ -59,7 +59,7 @@
     [optionLabel]="optionFilterLabel"
     [filter]="true"
     [(ngModel)]="value"
-    (ngModelChange)="triggerFunction()"
+    (ngModelChange)="triggerFunction($event)"
     [filterBy]="optionFilterLabel"
     [showClear]="true"
     [placeholder]="placeholder"

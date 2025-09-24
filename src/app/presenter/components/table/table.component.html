@@ -32,7 +32,14 @@
       <td *ngIf="showEmptyMessage" class="empty-message" [attr.colspan]="columns.length + 1">
         AUCUNE DONNEE
       </td>
-      <td class="text-center">{{ i + 1 }}</td>
+      <td class="text-center">
+        {{
+        (paginationItems?.currentPage - 1) *
+        paginationItems?.perPage +
+        i +
+        1
+        }}
+      </td>
 
       <td *ngFor="let col of columns" [ngClass]="{
           'text-center': col.centerAlign,
@@ -82,22 +89,23 @@
         <button class="btn btn-dark" type="button" (click)="showActions($event, row)">
           Choisir
         </button>
-      </td> 
-      <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }">
+      </td>
+      <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }" [ngStyle]="{ width: '100px' }">
         <p-tableCheckbox [value]="row" />
       </td>
       <td *ngIf="actionButtons && actionButtons.length > 0" class="text-center">
         <ng-container *ngFor="let button of actionButtons">
-          <button
-            pButton
-            tooltipClass="custom-tooltip"
-            placement="bottom"
-            type="button"
-            [icon]="button?.['icon'] ?? ''"
-            [label]="button?.['label'] ?? ''"
-            [class]="button?.['styleClass']"
-            (click)="button.callback(row)"
-          ></button>
+          <!-- <button pButton tooltipClass="custom-tooltip" placement="bottom" type="button" [icon]="button?.['icon'] ?? ''"
+            [label]="button?.['label'] ?? ''" [class]="button?.['styleClass']" (click)="button.callback(row)"></button> -->
+
+          <!-- <button [class]="button?.['styleClass'] +' btn-sm action-btn'" (click)="button.callback(row)"
+            [title]="button?.['label'] ?? ''">
+            <i [class]="button?.['icon'] ?? ''"></i>
+          </button> -->
+          <button pButton tooltipClass="custom-tooltip" placement="bottom" type="button"
+            [class]="button?.['styleClass']" (click)="button.callback(row)" [title]="button?.['label'] ?? ''">
+            <i [class]="button?.['icon'] ?? ''"></i>
+          </button>
         </ng-container>
       </td>
     </tr>
@@ -114,7 +122,8 @@
   <ng-template pTemplate="summary">
     @if (paginationItems) {
     <app-pagination [itemsPerPage]="paginationItems.perPage" [currentPage]="paginationItems?.currentPage"
-      [totalPages]="totalPages" (currentPageChange)="onCurrentPageChange($event)" [data]="data"></app-pagination>
+      [totalPages]="paginationItems.lastPage" (currentPageChange)="onCurrentPageChange($event)"
+      [data]="data"></app-pagination>
     }
   </ng-template>
 </p-table>

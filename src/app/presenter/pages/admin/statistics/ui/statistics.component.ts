@@ -226,7 +226,7 @@ export class StatisticsComponent implements OnInit {
         return '/positions/entity-assignment';
       
       // Modules Administration VCH - Entités Organisationnelles
-      case 'entities-list':
+      case 'entites-organisationnelles':
         return '/entities/list';
       case 'entities-hierarchy':
         return '/entities/hierarchy';

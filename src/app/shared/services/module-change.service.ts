@@ -48,7 +48,6 @@ export class ModuleChangeService {
    * Initialise le module actuel
    */
   initializeCurrentModule(moduleId: string): void {
-    console.log('ModuleChangeService: Initialisation du module:', moduleId);
     
     if (this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
       this.routeReuseStrategy.setCurrentModule(moduleId);

@@ -13,10 +13,23 @@ export class AgentsInteractor {
 
   constructor(private readonly http: HttpClient, @Inject(API_BASE_URL) private readonly baseUrl: string) { }
 
-  public getAgents(agentFilterData: AgentsDataRequest, currentPage: string = '1'): Observable<Result<PaginatedResponse<Agent>>> {
+  public getAgents(currentPage: number = 1, directionCode: string, organizationalEntityCode: string, classificationCode: string, employeeId: string, fullName: string): Observable<Result<PaginatedResponse<Agent>>> {
+    const agentFilterData = {
+      directionCode,
+      organizationalEntityCode,
+      classificationCode,
+      employeeId,
+      fullName
+    }
     return this.http.post<Result>(
       `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES}?page=${currentPage}`,
       agentFilterData,
+    );
+  }
+
+  public getAgentDetails(id: string): Observable<Result<Agent>> {
+    return this.http.get<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEE_DETAILS.replace(':id', id)}`,
     );
   }
 
@@ -33,6 +46,13 @@ export class AgentsInteractor {
     );
   }
 
+  public getUpdateAgentsSimple(agentUpdateData: any): Observable<Result> {
+    return this.http.post<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_UPDATE_SIMPLE.replace(':employeeId', agentUpdateData['employeeId'])}`,
+      agentUpdateData,
+    );
+  }
+
   public getStoreAgentsBulk(agentStoreData: FormData): Observable<Result> {
     return this.http.post<Result>(
       `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_STORE_BULK}`,
@@ -46,9 +66,9 @@ export class AgentsInteractor {
     );
   }
 
-  public getStructures(): Observable<Result<Agent>> {
+  public getStructures(directionCode: string): Observable<Result<Agent>> {
     return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_STRUCTURES}`,
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_STRUCTURES.replace(':directionCode', directionCode)}`,
     );
   }
 

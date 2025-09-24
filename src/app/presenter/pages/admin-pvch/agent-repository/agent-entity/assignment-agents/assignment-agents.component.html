@@ -1,0 +1,59 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <h2 [innerHTML]="affectTitle"></h2>
+            <button pButton label="Fermer" type="button" class="p-button-lg p-button-rounded btn-danger text-white"
+              (click)="onClose()"></button>
+          </div>
+          <br />
+          <hr />
+          @if (!isLoading) {
+          <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+            <div class="col-auto mb-2 mb-sm-0">
+              <h2 class="mb-0">
+                <strong>
+                  Liaison Agents-Entités :
+                  <span class="text-success">{{ agents.length ?? 0 }}</span>
+                  [<span>
+                    {{ 'GENERAL.PAGE' | translate }}
+                    <span class="text-success">{{ data?.currentPage ?? 1 }}</span>
+                    {{ 'GENERAL.OF_TOTAL' | translate }}
+                    {{ data?.lastPage ?? 1 }}
+                  </span>]
+                </strong>
+              </h2>
+            </div>
+
+            <div class="col d-flex flex-wrap justify-content-end gap-3">
+              <app-action-buttons 
+                [buttons]="actionButtons" 
+                (actionTriggered)="onActionTriggered($event)">
+              </app-action-buttons>
+
+              <app-search (search)="onSearch($event)"></app-search>
+            </div>
+          </div>
+          <app-table [columns]="columns" [data]="agents" [totalRecords]="agents.length" [filterTerm]="searchTerm"
+            [actionButtons]="actionButtonsTable" [globalFilterFields]="globalFilterFields" [paginationItems]="data"
+            [checkboxExist]="true" [addPadding]="true" (selectionChange)="setAgents($event)"
+            (currentPageChange)="getAgentWithoutSupervisionProfile()"></app-table>
+          } @else {
+          <div class="mt-4">
+            <ng-template #skeletonLoader>
+              <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
+            </ng-template>
+            <ng-container *ngTemplateOutlet="skeletonLoader"></ng-container>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog #confirmDialog [title]="'Confirmation d\'affectation d\'agents'"
+  [text]="'Êtes-vous sûr de vouloir affecter ces agents au secteur ?'" [confirmButtonText]="'Affecter'"
+  [cancelButtonText]="'Annuler'" (confirmFunction)="assignmentAgents()"></app-confirm-dialog>

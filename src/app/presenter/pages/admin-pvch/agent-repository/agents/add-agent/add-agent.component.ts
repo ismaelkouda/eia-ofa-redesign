@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -6,10 +6,16 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
 import { NotificationService } from '@core/services/notification.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { AgentsService } from '../services/agents.service';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { TabViewModule } from 'primeng/tabview';
+import { Pagination } from '@core/interfaces/pagination';
+import { HistoryService } from '@core/services/history.service';
+import { TranslateModule } from '@ngx-translate/core';
+import { HistoryComponent } from '@shared/component/history/history.component';
+import { History } from '@core/interfaces/history';
 
 interface DropdownOption {
   name: string;
@@ -27,7 +33,10 @@ export type AgentFormMode = 'add' | 'edit' | 'view';
     DropdownModule,
     InputTextModule,
     InputTextareaModule,
-    ButtonModule
+    ButtonModule,
+    TranslateModule,
+    TabViewModule,
+    HistoryComponent
   ],
   templateUrl: './add-agent.component.html',
   styleUrls: ['./add-agent.component.scss']
@@ -47,16 +56,22 @@ export class AddAgentComponent implements OnInit {
     { name: 'Veuf/Veuve', value: 'veuf' }
   ];
 
+  civilities: DropdownOption[] = [
+    { name: 'Monsieur', value: 'M.' },
+    { name: 'Madame', value: 'Mme' },
+    { name: 'Mademoiselle', value: 'Mlle' }
+  ];
+
   sexes: DropdownOption[] = [
     { name: 'Masculin', value: 'M' },
     { name: 'Féminin', value: 'F' }
   ];
 
   typesContrat: DropdownOption[] = [
-    { name: 'CDI', value: 'CDI' },
-    { name: 'CDD', value: 'CDD' },
-    { name: 'DI', value: 'DI' },
-    { name: 'Stage', value: 'stage' }
+    { name: 'CDI', value: 'DI' },
+    { name: 'CDD', value: 'DD' },
+    { name: 'CDD-TTI', value: 'CDD_TTI' },
+    { name: 'AU', value: 'AU' }
   ];
 
   classifications: any[] = [];
@@ -68,21 +83,42 @@ export class AddAgentComponent implements OnInit {
   directors: any[] = [];
   structureManagers: any[] = [];
   employees: any[] = [];
+  public readonly agentDetails$ = this.agentsService.agentDetails$;
 
   private readonly destroy$ = new Subject<void>();
 
+  isLoading: boolean = true;
+  data: Pagination = {
+    count: 50,
+    currentPage: 1,
+    lastPage: 0,
+    perPage: 0,
+    total: 0,
+  };
+  histories: History[] = [];
+  startDate: string;
+  endDate: string;
+  userValue: string;
+  typeAction: string;
+  ipAdress: string;
   constructor(
     private fb: FormBuilder,
     private notificationService: NotificationService,
     private agentsService: AgentsService,
     private router: Router,
-    private titleService: Title
+    private titleService: Title,
+    private title: Title,
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef,
+    private historyService: HistoryService,
   ) { }
 
 
   ngOnInit(): void {
-    console.log('AddAgentComponent - ngOnInit()', this.agentData);
-    
+    this.route.data.subscribe((data) => {
+      this.title.setTitle(data['title']);
+    });
+
     this.detectModeFromUrl();
     this.setPageTitle();
     this.initForm();
@@ -110,7 +146,7 @@ export class AddAgentComponent implements OnInit {
       .subscribe(data => {
         this.generalDirections = data ?? [];
       });
-    this.agentsService.fetchStructures();
+    this.setupStructures();
     this.agentsService.structures$
       .pipe(takeUntil(this.destroy$))
       .subscribe(data => {
@@ -125,7 +161,7 @@ export class AddAgentComponent implements OnInit {
     this.setupStructureManagers();
     this.agentsService.structureManagers$
       .pipe(takeUntil(this.destroy$))
-      .subscribe(data => {        
+      .subscribe(data => {
         this.structureManagers = data ?? [];
       });
     this.agentsService.fetchEmployees();
@@ -137,6 +173,10 @@ export class AddAgentComponent implements OnInit {
 
     if (this.mode === 'edit' || this.mode === 'view') {
       this.loadAgentData();
+    }
+    console.log('this.mode', this.mode)
+    if (this.mode === 'edit') {
+      document.getElementsByClassName('p-tabview-nav-container')[0].setAttribute('hidden', 'true');
     }
   }
 
@@ -156,6 +196,7 @@ export class AddAgentComponent implements OnInit {
     this.titleService.setTitle(title);
   }
 
+
   private detectModeFromUrl(): void {
     const url = this.router.url;
     if (url.includes('/edit/')) {
@@ -168,45 +209,60 @@ export class AddAgentComponent implements OnInit {
   }
 
   private setupStructureManagers(): void {
-    this.agentForm.get('directeur')?.valueChanges
-            .pipe(
-                debounceTime(300),
-                takeUntil(this.destroy$),
-                distinctUntilChanged((prev, curr) => prev === curr)
-            )
-            .subscribe((directorId: any) => {
-                this.agentsService.fetchStructureManagers(directorId);
-            });
+    this.agentForm.get('directorId')?.valueChanges
+      .pipe(
+        debounceTime(300),
+        takeUntil(this.destroy$),
+        distinctUntilChanged((prev, curr) => prev === curr)
+      )
+      .subscribe((directorId: any) => {
+        this.agentsService.fetchStructureManagers(directorId);
+      });
+  }
+
+  private setupStructures(): void {
+    this.agentForm.get('directionCode')?.valueChanges
+      .pipe(
+        debounceTime(300),
+        takeUntil(this.destroy$),
+        distinctUntilChanged((prev, curr) => prev === curr)
+      )
+      .subscribe((directionCode: any) => {
+        this.agentsService.fetchStructures(directionCode);
+      });
   }
 
   private initForm(): void {
     this.agentForm = this.fb.group({
       firstName: ['', [Validators.required]],
       lastName: ['', [Validators.required]],
-      matricule: ['', [Validators.required]],
+      employeeId: ['', [Validators.required]],
       birthDate: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
       maritalStatus: ['', [Validators.required]],
       gender: ['', [Validators.required]],
+      civility: ['', [Validators.required]],
 
       // non doc
-      dateEmbauche: ['', [Validators.required]],
-      datePoste: ['', [Validators.required]],
+      entryDate: ['', [Validators.required]],
+      positionStartDate: ['', [Validators.required]],
 
-      classification: ['', [Validators.required]],
+      classificationCode: ['', [Validators.required]],
       contractType: ['', [Validators.required]],
       categoryCode: ['', [Validators.required]],
       categoryEntryDate: ['', [Validators.required]],
 
-      //   non
-      positionName: ['', [Validators.required]],
-      entiteOrganisationnelle: ['', [Validators.required]],
-      codePoste: ['', [Validators.required]],   
-      directeur: ['', [Validators.required]],
-      responsableStructure: ['', [Validators.required]],
-      matriculeNPlusUn: ['', [Validators.required]],
-      matriculeNPlusDeux: ['', [Validators.required]],
-      casRh: ['', [Validators.required]],
+      directionCode: ['', [Validators.required]],
+
+      organizationalEntityCode: ['', [Validators.required]],
+
+      positionCode: ['', [Validators.required]],
+      nPlusOne: ['', [Validators.required]],
+      nPlusTwo: ['', [Validators.required]],
+
+      directorId: ['', [Validators.required]],
+      respoStruct: ['', [Validators.required]],
+      // casRh: ['', [Validators.required]],
 
     });
 
@@ -220,103 +276,27 @@ export class AddAgentComponent implements OnInit {
     const agentId = urlParts[urlParts.length - 1];
 
     if (agentId && agentId !== 'add') {
-      // TODO: Récupérer les données de l'agent depuis un service
-      this.loadMockAgentData(agentId);
+      // this.loadMockAgentData(agentId);
+      this.agentsService.fetchAgentDetails(agentId);
+      this.agentsService.agentDetails$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe(data => {
+          console.log('Agent data:', data);
+
+          this.agentForm.patchValue(data);
+          if (this.isEditMode) {
+            this.agentForm.get('directorId')?.patchValue(data.director.employeeId);
+            this.agentForm.get('respoStruct')?.patchValue(data.respoStruct.employeeId);
+            this.agentForm.get('nPlusTwo')?.patchValue(data.nPlusTwo.employeeId);
+            this.agentForm.get('nPlusOne')?.patchValue(data.nPlusOne.employeeId);
+          }
+
+        });
     }
   }
 
-  private loadMockAgentData(agentId: string): void {
-    const mockAgents: { [key: string]: any } = {
-      '123': {
-        nom: 'BOUADI',
-        lastName: 'JOSEPH',
-        matricule: '1493',
-        birthDate: '1985-03-15',
-        email: 'joseph.bouadi@entreprise.com',
-        maritalStatus: 'marie',
-        gender: 'M',
-        dateEmbauche: '2010-06-01',
-        datePoste: '2015-09-01',
-        classification: 'cadre',
-        contractType: 'CDI',
-        categoryCode: '15A',
-        categoryEntryDate: '2015-09-01',
-        positionName: 'ressources_humaines',
-        structure: 'DRHA',
-        emploi: 'emploi_1',
-        codePoste: 'poste_1',
-        directeur: 'type_1',
-        responsableStructure: 'oui',
-        matriculeNPlusUn: 'n1_1',
-        matriculeNPlusDeux: 'n2_1',
-        casRh: 'Agent performant avec un bon potentiel d\'évolution.'
-      },
-      '456': {
-        nom: 'MARTIN',
-        lastName: 'MARIE',
-        matricule: '2789',
-        birthDate: '1990-07-22',
-        email: 'marie.martin@entreprise.com',
-        maritalStatus: 'celibataire',
-        gender: 'F',
-        dateEmbauche: '2015-03-10',
-        datePoste: '2018-11-15',
-        classification: 'agent',
-        contractType: 'CDI',
-        categoryCode: '12B',
-        categoryEntryDate: '2018-11-15',
-        positionName: 'informatique',
-        structure: 'DSI',
-        emploi: 'emploi_2',
-        poste: 'poste_2',
-        directeur: 'type_2',
-        responsableStructure: 'non',
-        matriculeNPlusUn: 'n1_2',
-        matriculeNPlusDeux: 'n2_2',
-        casRh: 'Agent compétent dans son domaine technique.'
-      },
-      '789': {
-        nom: 'DUBOIS',
-        lastName: 'PIERRE',
-        matricule: '3456',
-        birthDate: '1982-12-05',
-        email: 'pierre.dubois@entreprise.com',
-        maritalStatus: 'marie',
-        gender: 'M',
-        dateEmbauche: '2008-09-01',
-        datePoste: '2012-06-01',
-        classification: 'cadre',
-        contractType: 'CDI',
-        categoryCode: '16A',
-        categoryEntryDate: '2012-06-01',
-        positionName: 'commerciale',
-        structure: 'DCO',
-        emploi: 'emploi_3',
-        poste: 'poste_3',
-        directeur: 'type_1',
-        responsableStructure: 'oui',
-        matriculeNPlusUn: 'n1_1',
-        matriculeNPlusDeux: 'n2_1',
-        casRh: 'Excellent commercial avec de très bons résultats.'
-      }
-    };
-
-    // Récupérer les données de l'agent selon l'ID
-    const mockAgent = mockAgents[agentId] || mockAgents['123']; // Fallback sur le premier agent
-
-    // Stocker les données pour l'affichage dans le header
-    this.agentData = mockAgent;
-
-    // Patcher le formulaire avec les données
-    this.agentForm.patchValue(mockAgent);
-  }
-
   onSubmit(): void {
-    console.log('onSubmit() appelé', this.agentForm.value);
-    
     if (this.agentForm.valid) {
-      console.log('Agent soumis:', this.agentForm.value);
-      
       if (this.mode === 'add') {
         const payload = this.agentForm.getRawValue();
         this.agentsService.fetchCreateAgentsSimple(
@@ -328,6 +308,14 @@ export class AddAgentComponent implements OnInit {
         );
       } else if (this.mode === 'edit') {
         this.notificationService.success('Agent modifié avec succès!');
+        const payload = this.agentForm.getRawValue();
+        this.agentsService.fetchUpdateAgentsSimple(
+          payload,
+          this.notificationService,
+          () => {
+            this.onCancel();
+          }
+        );
       }
     } else {
       this.notificationService.error('Veuillez corriger les erreurs dans le formulaire.');
@@ -341,8 +329,6 @@ export class AddAgentComponent implements OnInit {
   }
 
   onCancel(): void {
-    console.log('onCancel() appelé - Retour à la liste des agents');
-
     try {
       // Essayer d'abord la navigation Angular
       this.router.navigate(['/agent-repository/agents']);
@@ -355,30 +341,26 @@ export class AddAgentComponent implements OnInit {
 
   get firstName() { return this.agentForm.get('firstName'); }
   get lastName() { return this.agentForm.get('lastName'); }
-  get matricule() { return this.agentForm.get('matricule'); }
+  get employeeId() { return this.agentForm.get('employeeId'); }
   get birthDate() { return this.agentForm.get('birthDate'); }
   get email() { return this.agentForm.get('email'); }
   get maritalStatus() { return this.agentForm.get('maritalStatus'); }
   get gender() { return this.agentForm.get('gender'); }
-//non doc
-  get dateEmbauche() { return this.agentForm.get('dateEmbauche'); }
-  get datePoste() { return this.agentForm.get('datePoste'); }
-
-  get classification() { return this.agentForm.get('classification'); }
+  get civility() { return this.agentForm.get('civility'); }
+  get entryDate() { return this.agentForm.get('entryDate'); }
+  get positionStartDate() { return this.agentForm.get('positionStartDate'); }
+  get classificationCode() { return this.agentForm.get('classificationCode'); }
   get contractType() { return this.agentForm.get('contractType'); }
   get categoryCode() { return this.agentForm.get('categoryCode'); }
   get categoryEntryDate() { return this.agentForm.get('categoryEntryDate'); }
-  // non doc
-  get positionName() { return this.agentForm.get('positionName'); }
-  get entiteOrganisationnelle() { return this.agentForm.get('entiteOrganisationnelle'); }
-  get codePoste() { return this.agentForm.get('codePoste'); }
-  get directeur() { return this.agentForm.get('directeur'); }
-  get responsableStructure() { return this.agentForm.get('responsableStructure'); }
-  get nPlus1Control() { return this.agentForm.get('matriculeNPlusUn'); }
-  get nPlus2Control() { return this.agentForm.get('matriculeNPlusDeux'); }
-  get casRh() { return this.agentForm.get('casRh'); }
+  get directionCode() { return this.agentForm.get('directionCode'); }
+  get organizationalEntityCode() { return this.agentForm.get('organizationalEntityCode'); }
+  get positionCode() { return this.agentForm.get('positionCode'); }
+  get directorId() { return this.agentForm.get('directorId'); }
+  get respoStruct() { return this.agentForm.get('respoStruct'); }
+  get nPlus1Control() { return this.agentForm.get('nPlusOne'); }
+  get nPlus2Control() { return this.agentForm.get('nPlusTwo'); }
 
-  // Getters pour les modes
   get isAddMode(): boolean { return this.mode === 'add'; }
   get isEditMode(): boolean { return this.mode === 'edit'; }
   get isViewMode(): boolean { return this.mode === 'view'; }
@@ -387,5 +369,57 @@ export class AddAgentComponent implements OnInit {
   getDropdownDisplayValue(value: string, options: DropdownOption[]): string {
     const option = options.find(opt => opt.value === value);
     return option ? option.name : value || '';
+  }
+
+  onTabChange(event: any) {
+    this.data.currentPage = 1;
+    const activeIndex = event.index;
+    if (activeIndex === 0) {
+      // this.loadUSerDatas(this.data.currentPage);
+    } else if (activeIndex === 1) {
+      this.loadHistoryDatas(this.data.currentPage);
+    }
+  }
+
+  onSearchHistory(values: [string, string, string, string, string]) {
+    const [startDate, endDate, userValue, typeAction, ipAdress] = values;
+    this.startDate = startDate;
+    this.endDate = endDate;
+    this.userValue = userValue;
+    this.typeAction = typeAction;
+    this.ipAdress = ipAdress
+  }
+
+  loadHistoryDatas(page: number): void {
+    this.isLoading = true;
+
+    this.cdr.detectChanges();
+
+    this.historyService
+      .loadHistoryDatas(
+        page,
+        this.startDate ?? '',
+        this.endDate ?? '',
+        'employees',
+        '',
+        'employees',
+        this.userValue ?? '',
+        this.typeAction ?? '',
+        this.ipAdress
+      )
+      .subscribe({
+        next: (result) => {
+          if (!result.error && result.data) {
+            this.histories = result.data.data;
+            this.data = result.data;
+
+            this.isLoading = false;
+          }
+        },
+        error: (err) => {
+          console.error('Erreur de requête', err);
+          this.isLoading = false;
+        },
+      });
   }
 }

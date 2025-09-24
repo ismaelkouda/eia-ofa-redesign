@@ -12,7 +12,7 @@ import { NotificationService } from '@core/services/notification.service';
   providedIn: 'root',
 })
 export class AgentsService {
-  constructor(private readonly agentsInteractor: AgentsInteractor) { }
+  constructor(private readonly agentsInteractor: AgentsInteractor, private notificationService: NotificationService) { }
 
   private readonly agentsAMSubject = new BehaviorSubject<any[]>([]);
   private readonly agentsAMPagination = new BehaviorSubject<PaginatedResponse<any>>(
@@ -44,38 +44,78 @@ export class AgentsService {
   public readonly isLoading$ = this.loadingAgentsSubject.asObservable();
   public readonly dataFilter$ = this.dataFilterAgentsSubject.asObservable();
 
-  fetchAgents(
-    filterData: AgentsDataRequest = {} as AgentsDataRequest,
-    currentPage: string = '1',
-  ): void {
-    if (this.loadingAgentsSubject.getValue()) return;
-    this.loadingAgentsSubject.next(true);
+  // fetchAgents(
+  //   filterData: any = {},
+  //   currentPage: string = '1',
+  // ): void {
+  //   if (this.loadingAgentsSubject.getValue()) return;
+  //   this.loadingAgentsSubject.next(true);
+
+  //   this.agentsInteractor
+  //     .getAgents(filterData, currentPage)
+  //     .pipe(
+  //       tap((response: Result) => {
+  //         const payload: any = response?.data ?? null;
+
+  //         const amPag = payload?.AM ?? { data: [], total: 0, currentPage: 1, perPage: 10 };
+  //         const icPag = payload?.IC ?? { data: [], total: 0, currentPage: 1, perPage: 10 };
+  //         const oePag = payload?.OE ?? { data: [], total: 0, currentPage: 1, perPage: 10 };
+
+  //         this.agentsAMSubject.next(amPag.data ?? []);
+  //         this.agentsAMPagination.next(amPag);
+
+  //         this.agentsICSubject.next(icPag.data ?? []);
+  //         this.agentsICPagination.next(icPag);
+
+  //         this.agentsOESubject.next(oePag.data ?? []);
+  //         this.agentsOEPagination.next(oePag);
+
+  //         this.dataFilterAgentsSubject.next(filterData);
+  //       }),
+  //       catchError((error) => {
+  //         return of(null);
+  //       }),
+  //       finalize(() => this.loadingAgentsSubject.next(false)),
+  //     )
+  //     .subscribe();
+  // }
+
+
+
+  getAgents(
+    currentPage: number = 1,
+    directionCode: string = '', organizationalEntityCode: string = '', classificationCode: string = '', employeeId: string = '', fullName: string = ''
+  ): Observable<Result> {
+    return this.agentsInteractor.getAgents(currentPage, directionCode, organizationalEntityCode, classificationCode, employeeId, fullName).pipe(
+      tap((result) => {
+        if (!result.error && result.data) {
+        } else {
+          this.notificationService.error(result.message || 'Erreur de connexion');
+        }
+      })
+    );
+  }
+
+  private readonly agentDetails = new BehaviorSubject<any>({} as any);
+  private readonly loadingAgentDetailsSubject = new BehaviorSubject<boolean>(false);
+  public readonly loadingAgentDetails$ = this.loadingAgentDetailsSubject.asObservable();
+  public readonly agentDetails$ = this.agentDetails.asObservable();
+
+  fetchAgentDetails(id: string): void {
+    if (this.loadingAgentDetailsSubject.getValue()) return;
+    this.loadingAgentDetailsSubject.next(true);
 
     this.agentsInteractor
-      .getAgents(filterData, currentPage)
+      .getAgentDetails(id)
       .pipe(
         tap((response: Result) => {
-          const payload: any = response?.data ?? null;
-
-          const amPag = payload?.AM ?? { data: [], total: 0, currentPage: 1, perPage: 10 };
-          const icPag = payload?.IC ?? { data: [], total: 0, currentPage: 1, perPage: 10 };
-          const oePag = payload?.OE ?? { data: [], total: 0, currentPage: 1, perPage: 10 };
-
-          this.agentsAMSubject.next(amPag.data ?? []);
-          this.agentsAMPagination.next(amPag);
-
-          this.agentsICSubject.next(icPag.data ?? []);
-          this.agentsICPagination.next(icPag);
-
-          this.agentsOESubject.next(oePag.data ?? []);
-          this.agentsOEPagination.next(oePag);
-
-          this.dataFilterAgentsSubject.next(filterData);
+          const payload = response?.data;
+          this.agentDetails.next(payload ?? {});
         }),
         catchError((error) => {
           return of(null);
         }),
-        finalize(() => this.loadingAgentsSubject.next(false)),
+        finalize(() => this.loadingAgentDetailsSubject.next(false)),
       )
       .subscribe();
   }
@@ -134,12 +174,14 @@ export class AgentsService {
   public readonly loadingStructures$ = this.loadingStructuresSubject.asObservable();
   public readonly structures$ = this.structuresSubject.asObservable();
 
-  fetchStructures(): void {
+
+
+  fetchStructures(directionCode: string): void {
     if (this.loadingStructuresSubject.getValue()) return;
     this.loadingStructuresSubject.next(true);
 
     this.agentsInteractor
-      .getStructures()
+      .getStructures(directionCode)
       .pipe(
         tap((response: Result) => {
           const payload = response?.data;
@@ -251,6 +293,41 @@ export class AgentsService {
       .subscribe();
   }
 
+
+  loadCategories(): Observable<Result> {
+    return this.agentsInteractor.getGeneralDirections().pipe(
+      tap((result) => {
+        if (!result.error && result.data) {
+        } else {
+          this.notificationService.error(result.message || 'Erreur de connexion');
+        }
+      })
+    );
+  }
+
+  loadClassifications(): Observable<Result> {
+    return this.agentsInteractor.getClassifications().pipe(
+      tap((result) => {
+        if (!result.error && result.data) {
+        } else {
+          this.notificationService.error(result.message || 'Erreur de connexion');
+        }
+      })
+    );
+  }
+
+  loadStructures(directionCode: string): Observable<Result> {
+    return this.agentsInteractor
+      .getStructures(directionCode).pipe(
+        tap((result) => {
+          if (!result.error && result.data) {
+          } else {
+            // this.notificationService.error(result.message || 'Erreur de connexion');
+          }
+        })
+      );
+  }
+
   private readonly structureManagersSubject = new BehaviorSubject<any[]>([]);
   private readonly loadingStructureManagersSubject = new BehaviorSubject<boolean>(false);
   public readonly loadingStructureManagers$ = this.loadingStructureManagersSubject.asObservable();
@@ -337,6 +414,37 @@ export class AgentsService {
       .subscribe();
   }
 
+  private updateAgentsSimpleSubject = new BehaviorSubject<any>({} as any);
+  private loadingUpdateAgentsSimpleSubject = new BehaviorSubject<boolean>(false);
+  public readonly loadingUpdateAgentsSimple$ = this.loadingUpdateAgentsSimpleSubject.asObservable();
+  public readonly updateAgentsSimple$ = this.updateAgentsSimpleSubject.asObservable();
+
+  fetchUpdateAgentsSimple(
+    storeData: AgentsDataRequest = {} as AgentsDataRequest,
+    notificationService: NotificationService,
+    goOut?: () => void,
+  ): void {
+    if (this.loadingUpdateAgentsSimpleSubject.getValue()) return;
+    this.loadingUpdateAgentsSimpleSubject.next(true);
+    this.agentsInteractor
+      .getUpdateAgentsSimple(storeData)
+      .pipe(
+        debounceTime(1000),
+        switchMap((response: any) => {
+          const updateAgentsSimple = response;
+          this.updateAgentsSimpleSubject.next(updateAgentsSimple);
+          this.handleSuccessFullFetch(response, notificationService, goOut);
+          return of(response);
+        }),
+        catchError((error) => {
+          console.error('Error fetching updateAgentsSimple', error);
+          return of([]);
+        }),
+        finalize(() => this.loadingUpdateAgentsSimpleSubject.next(false)),
+      )
+      .subscribe();
+  }
+
   handleSuccessFullFetch(
     response: any,
     notificationService: NotificationService,
@@ -347,7 +455,7 @@ export class AgentsService {
       if (goOut) {
         goOut();
       }
-      this.fetchAgents();
+      this.getAgents();
     } else if (response && response.error === true) {
       notificationService.error(response.message);
     }

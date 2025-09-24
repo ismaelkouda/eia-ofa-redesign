@@ -50,8 +50,7 @@ export class PaginationComponent {
   }
 
   getPagesToShow(): (number | string)[] {
-    const pagesToShow: (number | string)[] = [];
-
+    const pagesToShow: (number | string)[] = [];    
     if (this.totalPages <= 10) {
       for (let i = 1; i <= this.totalPages; i++) {
         pagesToShow.push(i);

@@ -21,8 +21,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TooltipModule } from 'primeng/tooltip';
 import { BulkUploadModalComponent, BulkUploadConfig } from '@shared/components/bulk-upload-modal';
 import { AgentsService } from './services/agents.service';
-import { Agent, Employee } from './interfaces/agents';
-import { combineLatest, Subject, take, takeUntil } from 'rxjs';
+import { Agent } from './interfaces/agents';
+import { Subject } from 'rxjs';
 import { jsonToFormData } from '@shared/utils/utils';
 import { NotificationService } from '@core/services/notification.service';
 import { FilterDataService } from '@shared/services/filter-data.service';
@@ -41,11 +41,6 @@ import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campa
 import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { CAMPAIGN_SETTINGS_REPOSITORY } from '@core/tokens/modules/campaign-settings/campaign-settings-repository.token';
-
-interface DropdownOption {
-  name: string;
-  value: string;
-}
 
 @Component({
   selector: 'app-agents',
@@ -70,20 +65,20 @@ interface DropdownOption {
   templateUrl: './agents.component.html',
   styleUrls: ['./agents.component.scss'],
   providers: [
-      // Default providers for API variations
-      ApiVariationsUseCases,
-      { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
-      // Campaign providers
-      FinalCampaignUseCases,
-      { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
-      HalfwayCampaignUseCases,
-      { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
-      ReportingUseCases,
-      { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
-      CampaignSettingsUseCases,
-      { provide: CAMPAIGN_SETTINGS_REPOSITORY, useClass: CampaignSettingsRepositoryImpl },
-      FilterDataService,
-    ],
+    // Default providers for API variations
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    // Campaign providers
+    FinalCampaignUseCases,
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    HalfwayCampaignUseCases,
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
+    ReportingUseCases,
+    { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
+    CampaignSettingsUseCases,
+    { provide: CAMPAIGN_SETTINGS_REPOSITORY, useClass: CampaignSettingsRepositoryImpl },
+    FilterDataService,
+  ],
 })
 export class AgentsComponent implements OnInit, OnDestroy {
   filteredAgents: any[] = [];
@@ -92,15 +87,11 @@ export class AgentsComponent implements OnInit, OnDestroy {
   agentsMaitrise: any[] = [];
   ouvriersEmployes: any[] = [];
 
-  columns: ColumnDefinition[] = [];
-  globalFilterFields = ['employeeId', 'fullName', 'organizationalEntityName', 'gender', 'contractType', 'organizationalEntityName', 'direction', 'classification'];
-  searchTerm: string = '';
-
   filters = {
     direction: '',
     structure: '',
     classification: '',
-    matricule: '',
+    employeeId: '',
     name: ''
   };
 
@@ -116,11 +107,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
   actionButtons: ActionButton[];
   actionButtonsTable: TableActionButton[];
 
-  // Données pour les dropdowns
-  // directions: DropdownOption[] = [];
-  // structures: DropdownOption[] = [];
-  // classifications: DropdownOption[] = [];
-
   // Modal d'ajout en masse
   showBulkAddModal = false;
   selectedFile: File | null = null;
@@ -133,31 +119,35 @@ export class AgentsComponent implements OnInit, OnDestroy {
     acceptExtensions: '.xlsx,.xls,.csv'
   };
 
-  // Propriétés pour les tables PrimeNG
   loading = false;
   globalFilter = '';
   selectedAgents: Agent[] = [];
 
+  columns: ColumnDefinition[] = [];
+  globalFilterFields = ['employeeId', 'fullName', 'organizationalEntityName', 'gender', 'contractType', 'organizationalEntityName', 'direction', 'classification'];
+  searchTerm: string = '';
+
   private agentsService = inject(AgentsService);
-
-  public agentsAM: any[] = [];
-  public readonly agentsAM$ = this.agentsService.agentsAM$;
-  public readonly agentsAMPagination$ = this.agentsService.agentsAMPagination$;
-
-  public readonly agentsIC$ = this.agentsService.agentsIC$;
-  public readonly agentsICPagination$ = this.agentsService.agentsICPagination$;
-
-  public readonly agentsOE$ = this.agentsService.agentsOE$;
-  public readonly agentsOEPagination$ = this.agentsService.agentsOEPagination$;
 
   public readonly isLoading$ = this.agentsService.isLoading$;
 
   generalDirections: any[] = [];
   structures: any[] = [];
-  classifications: any[] = [];
 
   private readonly destroy$ = new Subject<void>();
 
+  requetsAM: any;
+  requetsIC: any;
+  requetsOE: any;
+  public requestsAMPagination: any;
+  public requestsICPagination: any;
+  public requestsOEPagination: any;
+  isLoading: boolean = true;
+  directionCode: string;
+  organizationalEntityCode: string;
+  classificationCode: string;
+  employeeId: string;
+  fullName: string
   constructor(
     private exportService: ExportService,
     private notificationService: NotificationService,
@@ -165,90 +155,106 @@ export class AgentsComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private filterDataService: FilterDataService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
+    this.titleService.setTitle('Liste des Agents - HrValue centralise la gestion des agents et du capital humain');
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.actionButtonsTable = this.initActionButtonsTable();
-    this.loadAgents();
-    this.titleService.setTitle('Liste des Agents - HrValue centralise la gestion des agents et du capital humain');
-    this.fetchPage();
-    this.agentsService.fetchGeneralDirections();
-    this.agentsService.fetchStructures();
-    this.agentsService.fetchClassifications();
-
-    this.agentsService.generalDirections$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(data => {
-        this.generalDirections = data ?? [];
-        this.updateFilterItems();
-      });
-
-    this.agentsService.structures$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(data => {
-        this.structures = data ?? [];
-        this.updateFilterItems();
-      });
-
-    this.agentsService.classifications$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(data => {
-        this.classifications = data ?? [];
-        this.updateFilterItems();
-      });
-
-    this.agentsService.agentsAM$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(data => {
-        this.agentsAM = data.map((agentAM: any) => {
-          return {
-            ...agentAM,
-            actions: this.getActionButtonsForUserProfile(agentAM),
-          };
-        });
-        this.updateFilterItems();
-      });
     this.initFilterItems();
+    this.loadAgentsDatas(this.data.currentPage);
+
+    this.loadGeneralDirectionsDatas();
   }
 
-  public fetchPage(page?: number, filter?: Partial<Agent>) {
-    combineLatest([
-      this.agentsService.dataFilter$,
-      this.agentsService.agentsAMPagination$,
-    ])
-      .pipe(take(1))
-      .subscribe(([filterData, pagination]) => {
-        const currentPage = page
-          ? page.toString()
-          : (pagination?.currentPage?.toString() ?? '1'); // ✅ sécurité
+  private loadGeneralDirectionsDatas(): void {
+    this.agentsService.loadCategories().subscribe({
+      next: (result) => {
+        if (!result.error && result.data) {
+          this.generalDirections = result.data;
+          this.initFilterItems();
+        }
+      },
+      error: (err) => {
+        console.error('Erreur de requête', err);
+      },
+    });
+  }
 
-        this.agentsService.fetchAgents(
-          { ...filterData, ...filter },
-          currentPage
-        );
+  private loadStructuresDatas(directionCode: any): void {
+
+    this.agentsService.loadStructures(directionCode).subscribe({
+      next: (result) => {
+        if (!result.error && result.data) {
+          this.structures = result.data;
+          this.initFilterItems();
+        }
+      },
+      error: (err) => {
+        console.error('Erreur de requête', err);
+      },
+    });
+  }
+
+  loadAgentsDatas(currentPage: number): void {    
+    this.isLoading = true;
+
+    this.agentsService
+      .getAgents(currentPage, this.directionCode ?? '', this.organizationalEntityCode ?? '', this.classificationCode ?? '', this.employeeId ?? '', this.fullName ?? '')
+      .subscribe({
+        next: (result) => {
+          if (!result.error && result.data) {
+            this.data = result.data;
+            this.requetsAM = result.data.AM.data;
+            this.requetsIC = result.data.IC.data;
+            this.requetsOE = result.data.OE.data;
+            this.requestsAMPagination = result.data.AM;
+            this.requestsICPagination = result.data.IC;
+            
+            this.requestsOEPagination = result.data.OE;
+          }
+
+          this.isLoading = false;
+        },
+        error: (err) => {
+          console.error('Erreur de requête', err);
+          this.isLoading = false;
+        },
       });
   }
 
-  public getActionButtonsForUserProfile(r: any): TableActionButton[] {
-    const commonButtons: TableActionButton[] = [
-      {
-        label: '',
-        icon: 'pi pi-eye',
-        styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
-        callback: (rowData: any) => this.viewAgent(rowData)
-      },
-      {
-        label: '',
-        icon: 'pi pi-pencil',
-        styleClass: 'p-button p-button-secondary p-button-sm p-button-rounded mr-10',
-        callback: (rowData: any) => this.editAgent(rowData)
-      }
+  private initColumns(): ColumnDefinition[] {
+    return [
+      { field: 'employeeId', header: 'CODE', centerAlign: true, width: '120' },
+      { field: 'fullName', header: 'NOM & PRENOMS', width: '350' },
+      { field: 'categoryCode', header: 'CATEGORIE', centerAlign: true, width: '100' },
+      { field: 'gender', header: 'SEXE', centerAlign: true, width: '80' },
+      { field: 'contractType', header: 'TYPE CONTRAT', centerAlign: true, width: '120' },
+      { field: 'organizationalEntityName', header: 'STRUCTURE', width: '350' },
+      { field: 'directionCode', header: 'DIRECTION', width: '150' },
+      // { field: 'classification', header: 'CLASSIFICATION', width: '150' },
     ];
-
-    return [...commonButtons];
   }
+
+  // public getActionButtonsForUserProfile(r: any): TableActionButton[] {
+  //   const commonButtons: TableActionButton[] = [
+  //     {
+  //       label: '',
+  //       icon: 'pi pi-eye',
+  //       styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr-10',
+  //       callback: (rowData: any) => this.viewAgent(rowData)
+  //     },
+  //     {
+  //       label: '',
+  //       icon: 'pi pi-pencil',
+  //       styleClass: 'p-button p-button-secondary p-button-sm p-button-rounded mr-10',
+  //       callback: (rowData: any) => this.editAgent(rowData)
+  //     }
+  //   ];
+
+  //   return [...commonButtons];
+  // }
 
   private initFilterItems() {
     this.filterItems = [
@@ -256,170 +262,41 @@ export class AgentsComponent implements OnInit, OnDestroy {
         col: 2,
         data: this.generalDirections,
         type: 'dropdown',
-        value: '',
+        value: this.directionCode,
         placeholder: 'Sélectionner',
         labelText: 'Direction',
         optionFilterLabel: 'name',
-        callbackFunction: (value: any) => this.onFilterValueChange('direction', value),
+        callbackFunction: (value: any) => this.onDirectionValueChange(value)
       },
       {
         col: 2,
         data: this.structures,
         type: 'dropdown',
-        value: '',
+        value: this.organizationalEntityCode,
         placeholder: 'Sélectionner',
         labelText: 'Structure',
         optionFilterLabel: 'name',
-        callbackFunction: (value: any) => this.onFilterValueChange('structure', value),
-      },
-      {
-        col: 2,
-        data: this.classifications,
-        type: 'dropdown',
-        value: '',
-        placeholder: 'Sélectionner',
-        labelText: 'Classification',
-        optionFilterLabel: 'description',
-        callbackFunction: (value: any) => this.onFilterValueChange('classification', value),
+        callbackFunction: (value: any) => this.onStructureValueChange(value),
       },
       {
         col: 2,
         data: '',
         type: 'input',
-        value: '',
+        value: this.employeeId,
         placeholder: 'Ex: 1493',
         labelText: 'Matricule',
-        callbackFunction: (value: any) => this.onFilterValueChange('matricule', value),
+        callbackFunction: (value: any) => this.onMatriculeValueChange(value),
       },
       {
         col: 2,
         data: '',
         type: 'input',
-        value: '',
+        value: this.fullName,
         placeholder: 'Nom ou Prénoms',
         labelText: 'Nom ou Prénoms',
-        callbackFunction: (value: any) => this.onFilterValueChange('name', value),
+        callbackFunction: (value: any) => this.onFullNameValueChange(value),
       },
     ];
-  }
-
-  private updateFilterItems() {
-    this.filterItems = [
-      {
-        col: 2,
-        data: this.generalDirections,
-        type: 'dropdown',
-        value: '',
-        placeholder: 'Sélectionner',
-        labelText: 'Direction',
-        optionFilterLabel: 'name',
-        callbackFunction: (value: any) => this.onFilterValueChange('direction', value),
-      },
-      {
-        col: 2,
-        data: this.structures,
-        type: 'dropdown',
-        value: '',
-        placeholder: 'Sélectionner',
-        labelText: 'Structure',
-        optionFilterLabel: 'name',
-        callbackFunction: (value: any) => this.onFilterValueChange('structure', value),
-      },
-      {
-        col: 2,
-        data: this.classifications,
-        type: 'dropdown',
-        value: '',
-        placeholder: 'Sélectionner',
-        labelText: 'Classification',
-        optionFilterLabel: 'description',
-        callbackFunction: (value: any) => this.onFilterValueChange('classification', value),
-      },
-      {
-        col: 2,
-        data: '',
-        type: 'input',
-        value: '',
-        placeholder: 'Ex: 1493',
-        labelText: 'Matricule',
-        callbackFunction: (value: any) => this.onFilterValueChange('matricule', value),
-      },
-      {
-        col: 2,
-        data: '',
-        type: 'input',
-        value: '',
-        placeholder: 'Nom ou Prénoms',
-        labelText: 'Nom ou Prénoms',
-        callbackFunction: (value: any) => this.onFilterValueChange('name', value),
-      },
-    ];
-  }
-
-
-  onFilter() {
-    console.log('Filtres appliqués, rechargement des données...');
-
-    // this.filteredAgents = this.agents.filter(agent => {
-    // const matchesDirection = !this.filters.direction || agent.direction === this.filters.direction;
-    // const matchesStructure = !this.filters.structure || agent.structure === this.filters.structure;
-    // const matchesClassification = !this.filters.classification || agent.classification === this.filters.classification;
-    // const matchesMatricule = !this.filters.matricule || agent.matricule.toLowerCase().includes(this.filters.matricule.toLowerCase());
-    // const matchesName = !this.filters.name ||
-    //   agent.nom.toLowerCase().includes(this.filters.name.toLowerCase()) ||
-    //   agent.prenoms.toLowerCase().includes(this.filters.name.toLowerCase());
-
-    // return matchesDirection && matchesStructure && matchesClassification &&
-    //   matchesMatricule && matchesName;
-    // return matchesDirection && matchesStructure && matchesClassification &&
-    //   matchesMatricule;
-    // });
-
-    // Mettre à jour les agents par classification
-    this.updateAgentsByClassification();
-
-    this.data.total = this.filteredAgents.length;
-    this.data.count = this.filteredAgents.length;
-  }
-
-  onClassificationChange(classificationValue: any): void {
-    console.log('Classification sélectionnée:', classificationValue);
-
-    // Extraire le code de classification (peut être un objet ou une chaîne)
-    let classificationCode: string;
-    if (typeof classificationValue === 'object' && classificationValue !== null) {
-      classificationCode = classificationValue.value;
-    } else {
-      classificationCode = classificationValue;
-    }
-
-    console.log('Code de classification extrait:', classificationCode);
-
-    const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
-    if (!categoryFilter) return;
-
-    if (!classificationCode) {
-      // Si aucune classification n'est sélectionnée, vider les catégories
-      categoryFilter.data = [];
-      categoryFilter.value = null;
-      return;
-    }
-
-    console.log('Appel API pour les catégories de:', classificationCode);
-    // Mettre à jour les catégories selon la classification sélectionnée
-    this.filterDataService.getCategoryOptions(classificationCode).subscribe({
-      next: (categories) => {
-        console.log('Catégories reçues de l\'API:', categories);
-        if (categoryFilter) {
-          categoryFilter.data = categories;
-          categoryFilter.value = null; // Réinitialiser la sélection
-          console.log('Category filter après mise à jour:', categoryFilter);
-        }
-      },
-      error: (error) => {
-        console.error('Erreur lors de la récupération des catégories:', error);
-      }
-    });
   }
 
   private initActionButtonsTable() {
@@ -427,40 +304,69 @@ export class AgentsComponent implements OnInit, OnDestroy {
       {
         label: '',
         icon: 'pi pi-eye',
-        styleClass: 'p-button-rounded p-button-dark p-button-text p-button-sm mr',
+        styleClass: 'btn btn-info btn-sm action-btn',
         callback: (rowData: any) => this.viewAgent(rowData)
       },
       {
         label: '',
         icon: 'pi pi-pencil',
-        styleClass: 'p-button-rounded p-button-secondary p-button-text p-button-sm mr',
+        styleClass: 'btn btn-warning btn-sm action-btn',
         callback: (rowData: any) => this.editAgent(rowData)
       },
     ];
   }
 
-  // Méthode appelée quand un filtre change
-  onFilterValueChange(filterName: string, value: any) {
-    switch (filterName) {
-      case 'direction':
-        this.filters.direction = value;
+  onActionTriggered(action: string) {
+    switch (action) {
+      case 'add-agent':
+        this.addAgent();
         break;
-      case 'structure':
-        this.filters.structure = value;
+      case 'add-bulk':
+        this.addBulkAgents();
         break;
-      case 'classification':
-        this.filters.classification = value;
+      case 'refresh':
+        this.loadAgents();
         break;
-      case 'matricule':
-        this.filters.matricule = value;
+      case 'export-xls':
+        this.exportService.exportToExcel(this.filteredAgents, this.columns, 'Liste des agents');
         break;
-      case 'name':
-        this.filters.name = value;
+      case 'export':
+        // Géré par le composant enfant si on l'adapte
         break;
     }
+  }
 
-    // Appliquer le filtrage
-    this.onFilter();
+  onSearch(term: string) {
+    this.searchTerm = term;
+  }
+
+  onFilter() {
+    console.log('GENERALE Filtres appliqués, rechargement des données...', this.filters);
+    this.loadAgentsDatas(this.data.currentPage);
+  }
+
+  onDirectionValueChange(value: any) {
+    this.directionCode = value?.code;
+    console.log('Direction choisie:', value);
+    if (!this.directionCode) {
+      this.directionCode = '';
+      this.structures = [];
+      this.initFilterItems();
+      return
+    };
+    this.loadStructuresDatas(this.directionCode);
+  }
+  onStructureValueChange(value: any) {
+    this.organizationalEntityCode = value?.code
+  }
+  onClassificationValueChange(value: any) {
+    this.classificationCode = value?.code;
+  }
+  onMatriculeValueChange(value: any) {
+    this.employeeId = value;
+  }
+  onFullNameValueChange(value: any) {
+    this.fullName = value;
   }
 
   resetFilters() {
@@ -468,7 +374,7 @@ export class AgentsComponent implements OnInit, OnDestroy {
       direction: '',
       structure: '',
       classification: '',
-      matricule: '',
+      employeeId: '',
       name: ''
     };
 
@@ -477,28 +383,10 @@ export class AgentsComponent implements OnInit, OnDestroy {
       item.value = '';
     });
 
-    // Réinitialiser les agents filtrés
-    // this.filteredAgents = [...this.agents];
-    // this.updateAgentsByClassification();
-    // this.data.total = this.agents.length;
-    // this.data.count = this.agents.length;
-
     // Appliquer le filtrage
     this.onFilter();
   }
 
-  private initColumns(): ColumnDefinition[] {
-    return [
-      { field: 'employeeId', header: 'CODE', centerAlign: true, width: '120' },
-      { field: 'fullName', header: 'NOM & PRENOMS', width: '200' },
-      { field: 'organizationalEntityName', header: 'CATEGORIE', centerAlign: true, width: '100' },
-      { field: 'gender', header: 'SEXE', centerAlign: true, width: '80' },
-      { field: 'contractType', header: 'TYPE CONTRAT', centerAlign: true, width: '120' },
-      { field: 'organizationalEntityName', header: 'STRUCTURE', width: '120' },
-      { field: 'positionName', header: 'DIRECTION', width: '150' },
-      { field: 'classification', header: 'CLASSIFICATION', width: '150' },
-    ];
-  }
 
   private initActionButtons() {
     return [
@@ -530,30 +418,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
     // this.data.count = this.agents.length;
   }
 
-  onSearch(term: string) {
-    this.searchTerm = term;
-  }
-
-  onActionTriggered(action: string) {
-    switch (action) {
-      case 'add-agent':
-        this.addAgent();
-        break;
-      case 'add-bulk':
-        this.addBulkAgents();
-        break;
-      case 'refresh':
-        this.loadAgents();
-        break;
-      case 'export-xls':
-        this.exportService.exportToExcel(this.filteredAgents, this.columns, 'Liste des agents');
-        break;
-      case 'export':
-        // Géré par le composant enfant si on l'adapte
-        break;
-    }
-  }
-
   // Ajouter un agent
   addAgent() {
     this.router.navigate(['add'], { relativeTo: this.route });
@@ -568,14 +432,14 @@ export class AgentsComponent implements OnInit, OnDestroy {
   editAgent(agent: any) {
     console.log('Modifier l\'agent:', agent);
     // Navigation vers la page d'édition avec l'ID de l'agent
-    this.router.navigate(['edit', agent.id], { relativeTo: this.route });
+    this.router.navigate(['edit', agent.employeeId], { relativeTo: this.route });
   }
 
   // Visualiser un agent
   viewAgent(agent: any) {
     console.log('Visualiser l\'agent:', agent);
     // Navigation vers la page de visualisation avec l'ID de l'agent
-    this.router.navigate(['view', agent.id], { relativeTo: this.route });
+    this.router.navigate(['view', agent.employeeId], { relativeTo: this.route });
   }
 
   // Exporter les données par classification
@@ -632,11 +496,11 @@ export class AgentsComponent implements OnInit, OnDestroy {
   }
 
   // Mettre à jour les agents par classification
-  updateAgentsByClassification() {
-    this.cadres = this.filteredAgents.filter(agent => agent.classification === 'Cadre');
-    this.agentsMaitrise = this.filteredAgents.filter(agent => agent.classification === 'Agent Maîtrise');
-    this.ouvriersEmployes = this.filteredAgents.filter(agent => agent.classification === 'Ouvrier Employé');
-  }
+  // updateAgentsByClassification() {
+  //   this.cadres = this.filteredAgents.filter(agent => agent.classification === 'Cadre');
+  //   this.agentsMaitrise = this.filteredAgents.filter(agent => agent.classification === 'Agent Maîtrise');
+  //   this.ouvriersEmployes = this.filteredAgents.filter(agent => agent.classification === 'Ouvrier Employé');
+  // }
 
   // Méthodes pour le modal d'ajout en masse
   openBulkAddModal(): void {

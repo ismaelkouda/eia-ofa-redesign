@@ -2,6 +2,10 @@ import { Routes } from '@angular/router';
 import { AgentsComponent } from './agents/agents.component';
 import { AddAgentComponent } from './agents/add-agent/add-agent.component';
 import { AgentEntityComponent } from './agent-entity/agent-entity.component';
+// import { AffectAgentEntityComponent } from './agent-entity/affect-agent-entity';
+import { AgentEntityDetailsComponent } from './agent-entity/agent-entity-details/agent-entity-details.component';
+import { AssignmentAgentsComponent } from './agent-entity/assignment-agents/assignment-agents.component';
+import { AgentEntityDisplayAgentComponent } from './agent-entity/supervision-profile-display-agent/agent-entity-display-agent.component';
 
 export const pages: Routes = [
   {
@@ -53,33 +57,41 @@ export const pages: Routes = [
         path: '',
         component: AgentEntityComponent,
         data: {
-          title: 'Lien Agents–Entités - HrValue centralise les liens entre agents et entités',
-          breadcrumb: 'Lien Agents–Entités',
+          title: 'Lien Agents-Entités - HrValue centralise les liens entre agents et entités',
+          breadcrumb: 'Lien Agents-Entités',
         },
       },
       {
-        path: 'add',
-        component: AgentEntityComponent,
+        path: ':id/details',
+        component: AgentEntityDetailsComponent,
         data: {
-          title: 'Ajouter un Lien Agent-Entité - HrValue',
-          breadcrumb: 'Ajouter un Lien',
-        },
+          title: "Profils de Supervision",
+          breadcrumb: "Details du profil de Supervision"
+        }
+      },
+      // {
+      //   path: ':id/edit',
+      //   component: AgentEntityEditComponent,
+      //   data: {
+      //     title: "Profils de Supervision",
+      //     breadcrumb: "Modifier profil de Supervision"
+      //   }
+      // },
+      {
+        path: ':id/:nomProfil/agents',
+        component: AgentEntityDisplayAgentComponent,
+        data: {
+          title: "Profils de Supervision",
+          breadcrumb: "Liste des agents profil de Supervision"
+        }
       },
       {
-        path: 'edit/:id',
-        component: AgentEntityComponent,
+        path: ':id/:nomProfil/agents/assignment',
+        component: AssignmentAgentsComponent,
         data: {
-          title: 'Modifier un Lien Agent-Entité - HrValue',
-          breadcrumb: 'Modifier un Lien',
-        },
-      },
-      {
-        path: 'view/:id',
-        component: AgentEntityComponent,
-        data: {
-          title: 'Visualiser un Lien Agent-Entité - HrValue',
-          breadcrumb: 'Visualiser un Lien',
-        },
+          title: "Profils de Supervision",
+          breadcrumb: "Affecter des agents au profil de Supervision"
+        }
       },
 
     ],

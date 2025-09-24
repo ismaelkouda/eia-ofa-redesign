@@ -57,14 +57,12 @@ export class ApplicationService {
         // Stocker les données dans le localStorage pour la sidebar
         try {
           localStorage.setItem('digital-space-data', JSON.stringify(response.data));
-          console.log('ApplicationService: Données digital space stockées dans localStorage');
         } catch (error) {
           console.warn('ApplicationService: Erreur lors du stockage dans localStorage:', error);
         }
         
         // Convertir les modules de l'API en format Application
         this.applications = this.extractModulesFromResponse(response.data);
-        console.log('ApplicationService: Modules chargés avec succès:', this.applications.length);
       },
       error: (error) => {
         clearTimeout(timeout);
@@ -231,7 +229,6 @@ export class ApplicationService {
         active: true
       }
     ];
-    console.log('ApplicationService: Applications par défaut initialisées:', this.applications.length);
   }
   
   // Récupérer toutes les applications pour un profil spécifique

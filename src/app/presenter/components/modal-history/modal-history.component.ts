@@ -31,6 +31,7 @@ export class ModalHistoryComponent implements OnChanges {
     agentUtilise: '',
     typeAction: '',
     action: '',
+    matricule: '',
     data: []
   };
 

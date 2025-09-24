@@ -8,6 +8,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { BadgeComponent } from '@components/badge/badge.component';
 import { ButtonModule } from 'primeng/button';
@@ -43,9 +44,10 @@ import { PaginatedResponse } from '@domain/models/pagination.model';
     PlanificationDialogComponent,
     MobileCardTableComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./table.component.scss'],
 })
-export class TableComponent implements OnChanges, OnInit, AfterViewInit {
+export class TableComponent implements OnChanges, OnInit {
   @Input() columns: ColumnDefinition[] = [];
   @Input() data: any[] | null = [];
   @Input() totalRecords: number = 0;
@@ -79,7 +81,8 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   constructor(
     private cdr: ChangeDetectorRef,
     private router: Router, private breakpointObserver: BreakpointObserver
-  ) { }
+  ) {
+  }
 
   ngOnInit() {
     this.breakpointObserver.observe([Breakpoints.Handset]).subscribe(result => {
@@ -90,17 +93,12 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] || changes['filterTerm']) {
       this.applyFilter();
-      this.paginate();
+      // this.paginate();
       this.cdr.detectChanges();
     }
-    if (changes['currentPage'] || changes['itemsPerPage']) {
-      this.paginate();
-    }
-  }
-
-  ngAfterViewInit(): void {
-    console.log('ActionOverlay initialized:', !!this.actionOverlay);
-    console.log("paginationItems", this.paginationItems);
+    // if (changes['currentPage'] || changes['itemsPerPage']) {
+    //   this.paginate();
+    // }    
   }
 
   onActionTriggered(event: { action: any; row: any }) {

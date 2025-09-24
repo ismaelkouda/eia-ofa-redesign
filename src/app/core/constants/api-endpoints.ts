@@ -45,7 +45,7 @@ export const API_ENDPOINTS = {
   DASHBORD: 'dashboard',
   SPEAKER: 'intervenants',
   TEAM: 'equipes',
-  HISTORY: 'historiques',
+  HISTORY: 'campaign-and-base-settings/v1.0/histories',
   FILE_FORMATION: 'dossier-formations',
   NOTIFICATION: 'traitement-besoins/centre-notifications',
   REPORTING_OBJECTIVE_JOURNAL: 'reporting/v1.0/objectives/{objectiveCode}',
@@ -53,14 +53,20 @@ export const API_ENDPOINTS = {
   COLLABORATOR_DASHBOARD: 'evaluations/v1.0/collaborators/my-dashboard',
 
   CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES: 'campaign-and-base-settings/v1.0/employees',
+  CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEE_DETAILS: 'campaign-and-base-settings/v1.0/employees/:id',
   CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_SELECT_FIELD: 'campaign-and-base-settings/v1.0/employees/select-field',
   CAMPAIGN_AND_BASE_SETTINGS_GENERAL_DIRECTIONS: 'campaign-and-base-settings/v1.0/organizationnal-entities/directions',
-  CAMPAIGN_AND_BASE_SETTINGS_STRUCTURES: 'campaign-and-base-settings/v1.0/organizationnal-entities/directions/DT/structures',
+  CAMPAIGN_AND_BASE_SETTINGS_STRUCTURES: 'campaign-and-base-settings/v1.0/organizationnal-entities/directions/:directionCode/structures',
   CAMPAIGN_AND_BASE_SETTINGS_CLASSIFICATIONS: 'campaign-and-base-settings/v1.0/classifications',
-  CAMPAIGN_AND_BASE_SETTINGS_STORE_SIMPLE: 'campaign-and-base-settings/v1.0/organizationnal-entities/store',
-  CAMPAIGN_AND_BASE_SETTINGS_STORE_BULK: 'campaign-and-base-settings/v1.0/organizationnal-entities/bulk-import',
+  CAMPAIGN_AND_BASE_SETTINGS_STORE_SIMPLE: 'campaign-and-base-settings/v1.0/employees/store',
+  CAMPAIGN_AND_BASE_SETTINGS_UPDATE_SIMPLE: 'campaign-and-base-settings/v1.0/employees/:employeeId/update',
+  CAMPAIGN_AND_BASE_SETTINGS_STORE_BULK: 'campaign-and-base-settings/v1.0/employees/bulk-import',
   CAMPAIGN_AND_BASE_SETTINGS_CATEGORIES: 'campaign-and-base-settings/v1.0/categories',
-  CAMPAIGN_AND_BASE_SETTINGS_SKILLS: 'campaign-and-base-settings/v1.0/skills',
+  CAMPAIGN_AND_BASE_SETTINGS_SKILLS: 'campaign-and-base-settings/v1.0/positions/select-field',
   CAMPAIGN_AND_BASE_SETTINGS_DIRECTORS: 'campaign-and-base-settings/v1.0/employees/directors',
-  CAMPAIGN_AND_BASE_SETTINGS_STRUCTURE_MANAGERS: 'campaign-and-base-settings/v1.0/employees/directors/:directorId/structure-managers'
+  CAMPAIGN_AND_BASE_SETTINGS_STRUCTURE_MANAGERS: 'campaign-and-base-settings/v1.0/employees/directors/:directorId/structure-managers',
+
+
+  CAMPAIGN_AND_BASE_SETTINGS_LINK_EMPLOYEES_ENTITY: 'campaign-and-base-settings/v1.0/link-employees-entity',
+    CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_ENTITY: 'campaign-and-base-settings/v1.0/link-employees-entity',
 };

@@ -203,7 +203,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.applicationService.getDigitalSpaceData().subscribe({
       next: (data) => {
         this.digitalSpaceData = data;
-        
+        console.log('Digital Space Data:', this.digitalSpaceData);
         // Maintenant charger toutes les applications visibles selon l'API
         this.applicationsSubscription = this.applicationService.getAllVisibleApplications().subscribe(
           (appsByCategory) => {
