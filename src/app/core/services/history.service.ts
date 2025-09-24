@@ -18,10 +18,11 @@ export class HistoryService {
     dateDebut: string,
     dateFin: string,
     module?: string,
-    idModel?: string,
+    action?: string,
     typeModel?: string,
     matriculeInitiePar?: string,
     typeAction?: string,
+    ipAdress?:string
   ): Observable<Result> {
     return this.historyInteractor
       .loadHistoryDatas(
@@ -29,10 +30,11 @@ export class HistoryService {
         dateDebut,
         dateFin,
         module,
-        idModel,
+        action,
         typeModel,
         matriculeInitiePar,
         typeAction,
+        ipAdress
       )
       .pipe(
         tap((result) => {

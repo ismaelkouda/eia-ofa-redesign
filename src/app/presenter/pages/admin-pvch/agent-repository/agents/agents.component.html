@@ -5,366 +5,121 @@
         <h2 class="courses-title">Agents</h2>
       </div>
     </div>
-
     <div class="card-body">
       <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
-      
+
       <hr />
-      
-      <!-- Onglets pour afficher les agents par classification -->
+
       <p-tabView>
-        <!-- Onglet Cadres -->
-        <p-tabPanel header="Cadres ({{ getCadresCount() }})">
+
+        <p-tabPanel header="Cadres ({{ requestsICPagination?.total ?? 0 }})">
           <div class="tab-content">
-            <!-- Ligne Liste des agents avec recherche et actions -->
+
             <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
               <div class="col-auto mb-2 mb-sm-0">
                 <h2 class="mb-0">
                   <strong>
                     Liste des agents :
-                    <span class="text-success">{{ getCadresCount() }}</span>
+                    <span class="text-success">{{ requestsICPagination?.total ?? 0 }}</span>
                     [<span>
                       {{ 'GENERAL.PAGE' | translate }}
-                    <span class="text-success">{{ data.currentPage }}</span>
-                    {{ 'GENERAL.OF_TOTAL' | translate }}
-                    {{ data.lastPage }}
+                      <span class="text-success">{{ requestsICPagination?.currentPage ?? 1 }}</span>
+                      {{ 'GENERAL.OF_TOTAL' | translate }}
+                      {{ requestsICPagination?.lastPage ?? 1 }}
                     </span>]
                   </strong>
                 </h2>
               </div>
-            
+
               <div class="col d-flex flex-wrap justify-content-end gap-3">
-                <app-action-buttons
-                  [buttons]="actionButtons"
-                  (actionTriggered)="onActionTriggered($event)"
-                ></app-action-buttons>
-            
+                <app-action-buttons [buttons]="actionButtons"
+                  (actionTriggered)="onActionTriggered($event)">
+                </app-action-buttons>
+
                 <app-search (search)="onSearch($event)"></app-search>
               </div>
             </div>
-            
-            <!-- Table PrimeNG pour les Cadres -->
-            <p-table 
-              [value]="cadres" 
-              [paginator]="true" 
-              [rows]="10"
-              [showCurrentPageReport]="true"
-              [rowsPerPageOptions]="[10, 25, 50]"
-              [globalFilterFields]="globalFilterFields"
-              [sortMode]="'multiple'"
-              [scrollable]="true"
-              scrollHeight="400px"
-              [tableStyle]="{'min-width': '50rem'}"
-              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} agents"
-              [loading]="loading"
-              styleClass="p-datatable-sm p-datatable-gridlines"
-              responsiveLayout="scroll"
-            >
-              <!-- En-têtes de colonnes -->
-              <ng-template pTemplate="header">
-                <tr>
-                  <th style="width: 120px;">MATRICULE</th>
-                  <th style="width: 200px;">NOM & PRENOMS</th>
-                  <th style="width: 100px;">CATEGORIE</th>
-                  <th style="width: 80px;">SEXE</th>
-                  <th style="width: 120px;">TYPE CONTRAT</th>
-                  <th style="width: 120px;">STRUCTURE</th>
-                  <th style="width: 150px;">DIRECTION</th>
-                  <th style="width: 150px;">CLASSIFICATION</th>
-                  <th style="width: 150px;" class="text-center">ACTIONS</th>
-                </tr>
-              </ng-template>
 
-              <!-- Corps du tableau -->
-              <ng-template pTemplate="body" let-agent>
-                <tr>
-                  <td class="text-center fw-bold">{{ agent.matricule }}</td>
-                  <td>
-                    <div class="d-flex align-items-center">
-                      <i class="pi pi-user me-2 text-primary"></i>
-                      {{ agent.nomComplet }}
-                    </div>
-                  </td>
-                  <td class="text-center">
-                    <span class="badge bg-secondary">{{ agent.categorie }}</span>
-                  </td>
-                  <td class="text-center">
-                    <i class="pi" [class.pi-mars]="agent.sexe === 'M'" [class.pi-venus]="agent.sexe === 'F'"></i>
-                    {{ agent.sexe }}
-                  </td>
-                  <td class="text-center">
-                    <span class="badge bg-info">{{ agent.typeContrat }}</span>
-                  </td>
-                  <td>{{ agent.structure }}</td>
-                  <td>{{ agent.direction }}</td>
-                  <td class="text-center">
-                    <span class="badge bg-primary">{{ agent.classification }}</span>
-                  </td>
-                  <td class="text-center">
-                    <div class="d-flex gap-2 justify-content-center">
-                      <button class="btn btn-warning btn-sm action-btn" (click)="editAgent(agent)" title="Modifier">
-                        <i class="pi pi-pencil"></i>
-                      </button>
-                      <button class="btn btn-info btn-sm action-btn" (click)="viewAgent(agent)" title="Visualiser">
-                        <i class="pi pi-eye"></i>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-
-              <!-- Aucune donnée -->
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="9" class="text-center p-4">
-                    <div class="d-flex flex-column align-items-center">
-                      <i class="pi pi-users text-muted" style="font-size: 3rem;"></i>
-                      <p class="text-muted mt-2">Aucun cadre trouvé</p>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
+            <app-table [columns]="columns" [data]="requetsIC"
+              [totalRecords]="requestsICPagination?.total ?? 0" [filterTerm]="searchTerm"
+              [actionButtons]="actionButtonsTable" [paginationItems]="requestsICPagination" [globalFilterFields]="globalFilterFields"
+              (currentPageChange)="loadAgentsDatas($event)" widthColumnAction="190">
+            </app-table>
           </div>
         </p-tabPanel>
-
-        <!-- Onglet Agents Maîtrise -->
-        <p-tabPanel header="Agents Maîtrise ({{ getAgentsMaitriseCount() }})">
+        <p-tabPanel header="Agents Maîtrise ({{ requestsAMPagination?.total ?? 0 }})">
           <div class="tab-content">
             <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
               <div class="col-auto mb-2 mb-sm-0">
                 <h2 class="mb-0">
                   <strong>
                     Liste des agents :
-                    <span class="text-success">{{ getAgentsMaitriseCount() }}</span>
+                    <span class="text-success">{{ requestsAMPagination?.total ?? 0 }}</span>
                     [<span>
                       {{ 'GENERAL.PAGE' | translate }}
-                    <span class="text-success">{{ data.currentPage }}</span>
-                    {{ 'GENERAL.OF_TOTAL' | translate }}
-                    {{ data.lastPage }}
+                      <span class="text-success">{{ requestsAMPagination?.currentPage ?? 1 }}</span>
+                      {{ 'GENERAL.OF_TOTAL' | translate }}
+                      {{ requestsAMPagination?.lastPage ?? 1 }}
                     </span>]
                   </strong>
                 </h2>
               </div>
-            
+
               <div class="col d-flex flex-wrap justify-content-end gap-3">
-                <app-action-buttons
-                  [buttons]="actionButtons"
-                  (actionTriggered)="onActionTriggered($event)"
-                ></app-action-buttons>
-            
+                <app-action-buttons [buttons]="actionButtons"
+                  (actionTriggered)="onActionTriggered($event)"></app-action-buttons>
+
                 <app-search (search)="onSearch($event)"></app-search>
               </div>
             </div>
-            
-            <!-- Table PrimeNG pour les Agents Maîtrise -->
-            <p-table 
-              [value]="agentsMaitrise" 
-              [paginator]="true" 
-              [rows]="10"
-              [showCurrentPageReport]="true"
-              [rowsPerPageOptions]="[10, 25, 50]"
-              [globalFilterFields]="globalFilterFields"
-              [sortMode]="'multiple'"
-              [scrollable]="true"
-              scrollHeight="400px"
-              [tableStyle]="{'min-width': '50rem'}"
-              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} agents"
-              [loading]="loading"
-              styleClass="p-datatable-sm p-datatable-gridlines"
-              responsiveLayout="scroll"
-            >
-              <!-- En-têtes de colonnes -->
-              <ng-template pTemplate="header">
-                <tr>
-                  <th style="width: 120px;">MATRICULE</th>
-                  <th style="width: 200px;">NOM & PRENOMS</th>
-                  <th style="width: 100px;">CATEGORIE</th>
-                  <th style="width: 80px;">SEXE</th>
-                  <th style="width: 120px;">TYPE CONTRAT</th>
-                  <th style="width: 120px;">STRUCTURE</th>
-                  <th style="width: 150px;">DIRECTION</th>
-                  <th style="width: 150px;">CLASSIFICATION</th>
-                  <th style="width: 150px;" class="text-center">ACTIONS</th>
-                </tr>
-              </ng-template>
 
-              <!-- Corps du tableau -->
-              <ng-template pTemplate="body" let-agent>
-                <tr>
-                  <td class="text-center fw-bold">{{ agent.matricule }}</td>
-                  <td>
-                    <div class="d-flex align-items-center">
-                      <i class="pi pi-user me-2 text-primary"></i>
-                      {{ agent.nomComplet }}
-                    </div>
-                  </td>
-                  <td class="text-center">
-                    <span class="badge bg-secondary">{{ agent.categorie }}</span>
-                  </td>
-                  <td class="text-center">
-                    <i class="pi" [class.pi-mars]="agent.sexe === 'M'" [class.pi-venus]="agent.sexe === 'F'"></i>
-                    {{ agent.sexe }}
-                  </td>
-                  <td class="text-center">
-                    <span class="badge bg-info">{{ agent.typeContrat }}</span>
-                  </td>
-                  <td>{{ agent.structure }}</td>
-                  <td>{{ agent.direction }}</td>
-                  <td class="text-center">
-                    <span class="badge bg-primary">{{ agent.classification }}</span>
-                  </td>
-                  <td class="text-center">
-                    <div class="d-flex gap-2 justify-content-center">
-                      <button class="btn btn-warning btn-sm action-btn" (click)="editAgent(agent)" title="Modifier">
-                        <i class="pi pi-pencil"></i>
-                      </button>
-                      <button class="btn btn-info btn-sm action-btn" (click)="viewAgent(agent)" title="Visualiser">
-                        <i class="pi pi-eye"></i>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-
-              <!-- Aucune donnée -->
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="9" class="text-center p-4">
-                    <div class="d-flex flex-column align-items-center">
-                      <i class="pi pi-users text-muted" style="font-size: 3rem;"></i>
-                      <p class="text-muted mt-2">Aucun agent maîtrise trouvé</p>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
+            <app-table [columns]="columns" [data]="requetsAM"
+              [totalRecords]="requestsAMPagination?.total ?? 0" [filterTerm]="searchTerm"
+              [actionButtons]="actionButtonsTable" [paginationItems]="requestsAMPagination" [globalFilterFields]="globalFilterFields"
+              (currentPageChange)="loadAgentsDatas($event)" widthColumnAction="190">
+            </app-table>
           </div>
         </p-tabPanel>
 
-        <!-- Onglet Ouvriers Employés -->
-        <p-tabPanel header="Ouvriers Employés ({{ getOuvriersEmployesCount() }})">
+        <p-tabPanel header="Ouvriers Employés ({{ requestsOEPagination?.total ?? 0 }})">
           <div class="tab-content">
             <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
               <div class="col-auto mb-2 mb-sm-0">
                 <h2 class="mb-0">
                   <strong>
                     Liste des agents :
-                    <span class="text-success">{{ getOuvriersEmployesCount() }}</span>
+                    <span class="text-success">{{ requestsOEPagination?.total ?? 0 }}</span>
                     [<span>
                       {{ 'GENERAL.PAGE' | translate }}
-                    <span class="text-success">{{ data.currentPage }}</span>
-                    {{ 'GENERAL.OF_TOTAL' | translate }}
-                    {{ data.lastPage }}
+                      <span class="text-success">{{ requestsOEPagination?.currentPage ?? 1 }}</span>
+                      {{ 'GENERAL.OF_TOTAL' | translate }}
+                      {{ requestsOEPagination?.lastPage ?? 1 }}
                     </span>]
                   </strong>
                 </h2>
               </div>
-            
+
               <div class="col d-flex flex-wrap justify-content-end gap-3">
-                <app-action-buttons
-                  [buttons]="actionButtons"
-                  (actionTriggered)="onActionTriggered($event)"
-                ></app-action-buttons>
-            
+                <app-action-buttons [buttons]="actionButtons"
+                  (actionTriggered)="onActionTriggered($event)"></app-action-buttons>
+
                 <app-search (search)="onSearch($event)"></app-search>
               </div>
             </div>
-            
-            <!-- Table PrimeNG pour les Ouvriers Employés -->
-            <p-table 
-              [value]="ouvriersEmployes" 
-              [paginator]="true" 
-              [rows]="10"
-              [showCurrentPageReport]="true"
-              [rowsPerPageOptions]="[10, 25, 50]"
-              [globalFilterFields]="globalFilterFields"
-              [sortMode]="'multiple'"
-              [scrollable]="true"
-              scrollHeight="400px"
-              [tableStyle]="{'min-width': '50rem'}"
-              currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} agents"
-              [loading]="loading"
-              styleClass="p-datatable-sm p-datatable-gridlines"
-              responsiveLayout="scroll"
-            >
-              <!-- En-têtes de colonnes -->
-              <ng-template pTemplate="header">
-                <tr>
-                  <th style="width: 120px;">MATRICULE</th>
-                  <th style="width: 200px;">NOM & PRENOMS</th>
-                  <th style="width: 100px;">CATEGORIE</th>
-                  <th style="width: 80px;">SEXE</th>
-                  <th style="width: 120px;">TYPE CONTRAT</th>
-                  <th style="width: 120px;">STRUCTURE</th>
-                  <th style="width: 150px;">DIRECTION</th>
-                  <th style="width: 150px;">CLASSIFICATION</th>
-                  <th style="width: 150px;" class="text-center">ACTIONS</th>
-                </tr>
-              </ng-template>
 
-              <!-- Corps du tableau -->
-              <ng-template pTemplate="body" let-agent>
-                <tr>
-                  <td class="text-center fw-bold">{{ agent.matricule }}</td>
-                  <td>
-                    <div class="d-flex align-items-center">
-                      <i class="pi pi-user me-2 text-primary"></i>
-                      {{ agent.nomComplet }}
-                    </div>
-                  </td>
-                  <td class="text-center">
-                    <span class="badge bg-secondary">{{ agent.categorie }}</span>
-                  </td>
-                  <td class="text-center">
-                    <i class="pi" [class.pi-mars]="agent.sexe === 'M'" [class.pi-venus]="agent.sexe === 'F'"></i>
-                    {{ agent.sexe }}
-                  </td>
-                  <td class="text-center">
-                    <span class="badge bg-info">{{ agent.typeContrat }}</span>
-                  </td>
-                  <td>{{ agent.structure }}</td>
-                  <td>{{ agent.direction }}</td>
-                  <td class="text-center">
-                    <span class="badge bg-primary">{{ agent.classification }}</span>
-                  </td>
-                  <td class="text-center">
-                    <div class="d-flex gap-2 justify-content-center">
-                      <button class="btn btn-warning btn-sm action-btn" (click)="editAgent(agent)" title="Modifier">
-                        <i class="pi pi-pencil"></i>
-                      </button>
-                      <button class="btn btn-info btn-sm action-btn" (click)="viewAgent(agent)" title="Visualiser">
-                        <i class="pi pi-eye"></i>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-
-              <!-- Aucune donnée -->
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="9" class="text-center p-4">
-                    <div class="d-flex flex-column align-items-center">
-                      <i class="pi pi-users text-muted" style="font-size: 3rem;"></i>
-                      <p class="text-muted mt-2">Aucun ouvrier employé trouvé</p>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
+            <app-table [columns]="columns" [data]="requetsOE"
+              [totalRecords]="requestsOEPagination?.total ?? 0" [filterTerm]="searchTerm"
+              [actionButtons]="actionButtonsTable" [paginationItems]="requestsOEPagination" [globalFilterFields]="globalFilterFields"
+              (currentPageChange)="loadAgentsDatas($event)" widthColumnAction="190">
+            </app-table>
           </div>
         </p-tabPanel>
+
       </p-tabView>
     </div>
   </div>
 </div>
 
 <!-- Modal Ajouter agents en masse - Composant réutilisable -->
-<app-bulk-upload-modal
-  [(visible)]="showBulkAddModal"
-  [config]="bulkUploadConfig"
-  (fileSelected)="onFileSelected($event)"
-  (upload)="saveBulkAgents($event)"
-></app-bulk-upload-modal>
-  
+<app-bulk-upload-modal [(visible)]="showBulkAddModal" [config]="bulkUploadConfig"
+  (fileSelected)="onFileSelected($event)" (upload)="saveBulkAgents($event)"></app-bulk-upload-modal>

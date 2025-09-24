@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -25,28 +25,29 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 
-import { 
+import {
   CreateExerciseModalComponent,
   EditExerciseModalComponent
 } from './modals';
 import Swal from 'sweetalert2';
-
-// Interfaces
-export interface Exercise {
-  id: number;
-  uuid: string;
-  label: string;
-  startDate: string;
-  endDate: string;
-  year: number;
-  nbCampaigns: number;
-  nbActive: number;
-  nbClosed: number;
-  nbPending: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
+import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
+import { REPORTING_REPOSITORY } from '@core/tokens/reporting-base-url.token';
+import { ReportingRepositoryImpl } from '@data/repositories/modules/reporting/reporting.repository.impl';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campaign-settings/campaign-settings.repository.impl';
+import { CAMPAIGN_SETTINGS_REPOSITORY } from '@core/tokens/modules/campaign-settings/campaign-settings-repository.token';
+import { FilterDataService } from '@shared/services/filter-data.service';
+import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
+import { CampaignSettingsUseCases } from '@application/use-cases/modules/campaign-settings/campaign-settings.usecases';
+import { ExercisesService } from './services/exercises.service';
+import { Exercise } from './interfaces/exercises';
 
 
 @Component({
@@ -73,67 +74,75 @@ export interface Exercise {
   ],
   templateUrl: './exercises.component.html',
   styleUrls: ['./exercises.component.scss'],
+    providers: [
+      // Default providers for API variations
+      ApiVariationsUseCases,
+      { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+      // Campaign providers
+      FinalCampaignUseCases,
+      { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+      HalfwayCampaignUseCases,
+      { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
+      ReportingUseCases,
+      { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
+      CampaignSettingsUseCases,
+      { provide: CAMPAIGN_SETTINGS_REPOSITORY, useClass: CampaignSettingsRepositoryImpl },
+      FilterDataService,
+    ],
 })
 export class ExercisesComponent implements OnInit {
-  exercises: Exercise[] = [];
-  columns: ColumnDefinition[] = [];
-  globalFilterFields = ['label', 'year', 'startDate', 'endDate'];
-  
-  searchTerm: string = '';
-  
+
   data: Pagination = {
-    count: 10,
+    count: 50,
     currentPage: 1,
-    lastPage: 1,
-    perPage: 10,
+    lastPage: 0,
+    perPage: 0,
     total: 0,
   };
-  
-  actionButtons: ActionButton[] = [];
+  exercises: Exercise[] = [];
   filterItems: FilterItem[] = [];
-  
-  isLoadingExercises = false;
+  actionButtons: ActionButton[];
+  columns: ColumnDefinition[] = [];
+  actionButtonsTable: TableActionButton[];
+  globalFilterFields = ['employeeId', 'fullName', 'organizationalEntityName', 'gender', 'contractType', 'organizationalEntityName', 'direction', 'classification'];
   loading = false;
-
-  form: FormGroup;
+  searchTerm: string = '';
+  filteredExercises: any[] = [];
+  private exercisesService = inject(ExercisesService);
+    private agentsService = inject(AgentsService);
 
   constructor(
     private modalService: NgbModal,
     private notificationService: NotificationService,
-    private formBuilder: FormBuilder,
     private titleService: Title,
     private router: Router,
     private route: ActivatedRoute,
     private exportService: ExportService
-  ) {
-    this.form = this.formBuilder.group({
-      label: ['', Validators.required],
-      startDate: ['', Validators.required],
-      endDate: ['', Validators.required],
-      year: ['', Validators.required]
-    });
-  }
+  ) {}
 
   ngOnInit(): void {
     this.titleService.setTitle('Exercices - HrValue');
-    this.initColumns();
-    this.initActionButtons();
+    this.columns = this.initColumns();
+    this.actionButtons = this.initActionButtons();
+    this.actionButtonsTable = this.initActionButtonsTable();
     this.initFilterItems();
-    this.loadExercises();
+    this.loadExercisesData(this.data.currentPage);
+
+    this.loadGeneralDirectionsDatas();
   }
 
-  initColumns(): void {
-    this.columns = [
-      { field: 'label', header: 'Libellé' },
-      { field: 'year', header: 'Année' },
-      { field: 'startDate', header: 'Date début' },
-      { field: 'endDate', header: 'Date fin' },
-      { field: 'nbCampaigns', header: 'Nb Campagnes' },
-      { field: 'nbActive', header: 'Actives' },
-      { field: 'nbClosed', header: 'Fermées' },
-      { field: 'nbPending', header: 'En attente' },
-      { field: 'actions', header: 'Actions' }
-    ];
+  private loadGeneralDirectionsDatas(): void {
+    this.agentsService.loadCategories().subscribe({
+      next: (result) => {
+        if (!result.error && result.data) {
+          this.generalDirections = result.data;
+          this.initFilterItems();
+        }
+      },
+      error: (err) => {
+        console.error('Erreur de requête', err);
+      },
+    });
   }
 
   initActionButtons(): void {
@@ -183,7 +192,7 @@ export class ExercisesComponent implements OnInit {
   }
 
   loadExercises(): void {
-    this.isLoadingExercises = true;
+    this.loading = true;
     // TODO: Appel API pour charger les exercices
     // Simulation de données
     setTimeout(() => {
@@ -217,14 +226,14 @@ export class ExercisesComponent implements OnInit {
           updatedAt: '2023-12-31'
         }
       ];
-      
+
       this.exercises = exercisesData.map(exercise => ({
         ...exercise,
         actions: this.getExerciseActions(exercise)
       }));
-      
+
       this.data.total = this.exercises.length;
-      this.isLoadingExercises = false;
+      this.loading = false;
     }, 1000);
   }
 
@@ -284,14 +293,14 @@ export class ExercisesComponent implements OnInit {
   }
 
   createExercise(): void {
-    const modalRef = this.modalService.open(CreateExerciseModalComponent, { 
+    const modalRef = this.modalService.open(CreateExerciseModalComponent, {
       size: 'lg',
       centered: true,
       backdrop: 'static',
       keyboard: false
     });
     modalRef.componentInstance.form = this.form;
-    
+
     modalRef.result.then((result) => {
       if (result.success) {
         this.notificationService.success('Exercice créé avec succès');
@@ -303,18 +312,18 @@ export class ExercisesComponent implements OnInit {
   }
 
   editExercise(exercise: Exercise): void {
-    const modalRef = this.modalService.open(EditExerciseModalComponent, { 
+    const modalRef = this.modalService.open(EditExerciseModalComponent, {
       size: 'lg',
       centered: true,
       backdrop: 'static',
       keyboard: false
     });
-    
+
     modalRef.componentInstance.exerciseId = exercise.id;
     modalRef.componentInstance.exerciseLabel = exercise.label;
     modalRef.componentInstance.exerciseStartDate = exercise.startDate;
     modalRef.componentInstance.exerciseEndDate = exercise.endDate;
-    
+
     modalRef.result.then((result) => {
       if (result.success) {
         this.notificationService.success('Date de fin de l\'exercice modifiée avec succès');
@@ -347,8 +356,8 @@ export class ExercisesComponent implements OnInit {
 
   viewCampaigns(exercise: Exercise): void {
     this.router.navigate([exercise.id, 'campaigns'], { relativeTo: this.route });
-  }  
-  
+  }
+
   importExercises(): void {
     // TODO: Implémenter l'import
     this.notificationService.warning('Fonctionnalité en cours de développement');

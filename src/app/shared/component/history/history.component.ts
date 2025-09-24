@@ -64,8 +64,9 @@ export class HistoryComponent implements OnInit {
   @Output() refreshData = new EventEmitter<number>();
   @ViewChild('modalHistory') modalHistory!: ModalHistoryComponent;
   private modalService = inject(NgbModal);
-  @Output() valueSearch = new EventEmitter<[string, string, string, string]>();
+  @Output() valueSearch = new EventEmitter<[string, string, string, string, string]>();
   typeAction: string;
+  ipAdress: string;
   types: any[] = [
     { nom: "Évèvement" },
     { nom: "Création" },
@@ -81,6 +82,7 @@ export class HistoryComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+          this.initFilterItems();
     this.actionButtonsTable = this.initActionButtonsTable();
     this.loadUSerDatas(this.data.currentPage);
     this.actionButtons = this.initActionButtons();
@@ -98,7 +100,8 @@ export class HistoryComponent implements OnInit {
       this.startDate ?? '',
       this.endDate ?? '',
       this.userValue ?? '',
-      this.typeAction ?? ''
+      this.typeAction ?? '',
+      this.ipAdress ?? ''
     ]);
   }
 
@@ -109,7 +112,8 @@ export class HistoryComponent implements OnInit {
       this.startDate ?? '',
       this.endDate ?? '',
       this.userValue ?? '',
-      this.typeAction ?? ''
+      this.typeAction ?? '',
+      this.ipAdress ?? ''
     ]);
   }
 
@@ -120,7 +124,8 @@ export class HistoryComponent implements OnInit {
       this.startDate ?? '',
       this.endDate ?? '',
       this.userValue ?? '',
-      this.typeAction ?? ''
+      this.typeAction ?? '',
+      this.ipAdress ?? ''
     ]);
   }
 
@@ -131,7 +136,8 @@ export class HistoryComponent implements OnInit {
       this.startDate ?? '',
       this.endDate ?? '',
       this.userValue ?? '',
-      this.typeAction ?? ''
+      this.typeAction ?? '',
+      this.ipAdress ?? ''
     ]);
   }
 

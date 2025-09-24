@@ -12,6 +12,7 @@ export interface History {
   typeAction: string;
   action: string;
   createdAt?: string;
+  matricule?: string;
   source?: string;
   data: any[];
   idModel?: string;

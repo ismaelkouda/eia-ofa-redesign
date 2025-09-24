@@ -13,6 +13,7 @@ export interface FilterOptions {
 @Injectable({
   providedIn: 'root'
 })
+
 export class FilterDataService {
   private filterDataSubject = new BehaviorSubject<FilterOptions>({
     classifications: [],

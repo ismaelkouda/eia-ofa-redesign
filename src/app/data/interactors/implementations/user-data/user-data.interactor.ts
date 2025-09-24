@@ -1,20 +1,18 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { EnvService } from '@core/services/env.service';
 import { Result } from '@core/types/types';
 import { API_ENDPOINTS } from '@core/constants/api-endpoints';
 import { UserDataRequest } from '@data/requests/user-data/user-data';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 @Injectable({ providedIn: 'root' })
 export class UserDataInteractor {
-  public baseUrl;
 
   constructor(
-    private envService: EnvService,
-    private http: HttpClient,
+    private readonly http: HttpClient, @Inject(API_BASE_URL) private readonly baseUrl: string
   ) {
-    this.baseUrl = this.envService.apiUrl;
   }
 
   public saveUser(userData: UserDataRequest): Observable<Result> {

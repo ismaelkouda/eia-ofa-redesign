@@ -1,54 +1,46 @@
 <div class="row">
   <div class="col-sm-12">
-    <app-filter
-      [items]="filterItems"
-      (actionTriggered)="onFilter()"
-    ></app-filter>
-    <hr />
-    <app-action-buttons
-      [buttons]="actionButtons"
-      (actionTriggered)="onActionTriggered($event)"
-    ></app-action-buttons>
-    @if (!isLoading) {
-      <div class="row mb-4 px-1">
-        <div class="col d-flex justify-content-between align-items-center">
-          <h2>
-            <strong>
-              {{ 'GENERAL.FILTER_RESULT' | translate }}
-              <span class="text-success">{{ histories.length }}</span>
-              [<span>
-                {{ 'GENERAL.PAGE' | translate }}
-                <span class="text-success">{{ data.currentPage }}</span>
-                {{ 'GENERAL.OF_TOTAL' | translate }}
-                {{ data.lastPage }} </span
-              >]
-            </strong>
-          </h2>
-          <app-search (search)="onSearch($event)"></app-search>
+    <div class="card">
+      <div class="card-body">
+        <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+        <hr />
+        
+
+        <div class="row mb-4 px-1">
+          <div class="col d-flex justify-content-between align-items-center">
+            <h2>
+              <strong>
+                {{ 'GENERAL.FILTER_RESULT' | translate }}
+                <span class="text-success">{{ histories.length }}</span>
+                [<span>
+                  {{ 'GENERAL.PAGE' | translate }}
+                  <span class="text-success">{{ data.currentPage }}</span>
+                  {{ 'GENERAL.OF_TOTAL' | translate }}
+                  {{ data.lastPage }} </span>]
+              </strong>
+            </h2>
+            <div class="d-flex">
+            <app-action-buttons [buttons]="actionButtons"
+              (actionTriggered)="onActionTriggered($event)"></app-action-buttons>
+            <app-search (search)="onSearch($event)"></app-search>
+            </div>
+          </div>
         </div>
+        @if (!isLoading) {
+        <app-table [columns]="columns" [data]="histories" [totalRecords]="users.length" [filterTerm]="searchTerm"
+          [actionButtons]="actionButtonsTable" [paginationItems]="data" (currentPageChange)="refreshData.emit($event)"
+          [globalFilterFields]="globalFilterFields"></app-table>
+        } @else {
+        <div class="mt-4">
+          <ng-template #skeletonLoader>
+            <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
+          </ng-template>
+          <ng-container *ngTemplateOutlet="skeletonLoader"></ng-container>
+        </div>
+        }
       </div>
-      <app-table
-        [columns]="columns"
-        [data]="histories"
-        [totalRecords]="users.length"
-        [filterTerm]="searchTerm"
-        [actionButtons]="actionButtonsTable"
-        [paginationItems]="data"
-        (currentPageChange)="refreshData.emit($event)"
-        [globalFilterFields]="globalFilterFields"
-      ></app-table>
-    } @else {
-      <div class="mt-4">
-        <ng-template #skeletonLoader>
-          <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
-        </ng-template>
-        <ng-container *ngTemplateOutlet="skeletonLoader"></ng-container>
-      </div>
-    }
+    </div>
   </div>
 </div>
 
-<app-modal-history
-  #modalHistory
-  [historySelected]="historySelected"
-></app-modal-history>
+<app-modal-history #modalHistory [historySelected]="historySelected"></app-modal-history>

@@ -8,6 +8,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { BadgeComponent } from '@components/badge/badge.component';
 import { ButtonModule } from 'primeng/button';
@@ -15,7 +16,7 @@ import { TableModule } from 'primeng/table';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { Pagination } from '@core/interfaces/pagination';
 
-import { ColumnDefinition } from '@core/interfaces/table';
+import { ColumnDefinition, TableActionButton } from '@core/interfaces/table';
 import { EmptyDataComponent } from '../empty-data/empty-data.component';
 import { PlanificationDialogComponent } from '@components/table/planification-dialog/planification-dialog.component';
 import { DropdownModule } from 'primeng/dropdown';
@@ -51,16 +52,17 @@ interface TableActionButton {
     PlanificationDialogComponent,
     MobileCardTableComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./table.component.scss'],
 })
-export class TableComponent implements OnChanges, OnInit, AfterViewInit {
+export class TableComponent implements OnChanges, OnInit {
   @Input() columns: ColumnDefinition[] = [];
-  @Input() data: any[] = [];
+  @Input() data: any[] | null = [];
   @Input() totalRecords: number = 0;
   @Input() globalFilterFields: string[] = [];
   @Input() filterTerm: string = '';
   @Input() actionButtons: TableActionButton[] = [];
-  @Input() paginationItems: Pagination;
+  @Input() paginationItems: any;
   @Input() pagination: boolean = true;
   @Input() checkboxExist: boolean = false;
   @Input() stateEffectiveCo: boolean = false;
@@ -87,7 +89,8 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   constructor(
     private cdr: ChangeDetectorRef,
     private router: Router, private breakpointObserver: BreakpointObserver
-  ) {}
+  ) {
+  }
 
   ngOnInit() {
     this.breakpointObserver.observe([Breakpoints.Handset]).subscribe(result => {
@@ -101,16 +104,12 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] || changes['filterTerm'] || changes['paginationItems']) {
       this.applyFilter();
-      this.paginate();
+      // this.paginate();
       this.cdr.detectChanges();
     }
-    if (changes['currentPage'] || changes['itemsPerPage']) {
-      this.paginate();
-    }
-  }
-
-  ngAfterViewInit(): void {
-
+    // if (changes['currentPage'] || changes['itemsPerPage']) {
+    //   this.paginate();
+    // }    
   }
 
   onActionTriggered(event: { action: any; row: any }) {
@@ -140,31 +139,10 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   get totalPages(): number {
-    // Si on a des données de pagination côté serveur, utiliser lastPage
-    if (this.paginationItems?.lastPage) {
-      return this.paginationItems.lastPage;
+    if (this.data) {
+      return Math.ceil(this.data.length / this.itemsPerPage);
     }
-    // Sinon, calculer côté client
-    return Math.ceil(this.totalRecords / this.itemsPerPage);
-  }
-
-  get hasServerSidePagination(): boolean {
-    return !!(this.paginationItems?.lastPage);
-  }
-
-  get shouldShowPagination(): boolean {
-    // Ne pas afficher la pagination si on a moins de 2 éléments
-    if (!this.data || this.data.length <= 1) {
-      return false;
-    }
-
-    // Si on a des données de pagination côté serveur, vérifier s'il y a plus d'une page
-    if (this.hasServerSidePagination) {
-      return (this.paginationItems.lastPage || 0) > 1;
-    }
-
-    // Pour la pagination côté client, vérifier s'il y a plus d'une page
-    return this.totalPages > 1;
+    return 0
   }
 
   paginate(): void {
@@ -179,8 +157,10 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
     const dataToPaginate = this.filterTerm ? this.filteredData : this.data;
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
-    this.filteredData = dataToPaginate.slice(start, end);
-    this.totalRecords = dataToPaginate.length;
+    if (this.data) {
+      this.filteredData = this.data.slice(start, end);
+      this.totalRecords = this.data.length;
+    }
   }
 
   triggerFunction(data: any) {
@@ -240,12 +220,12 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
 
   onButtonClick(event: MouseEvent, button: any, row: any): void {
     event.stopPropagation();
-    
+
     // Fermer l'overlay immédiatement
     if (this.actionOverlay) {
       this.actionOverlay.hide();
     }
-    
+
     // Exécuter le callback après un court délai pour s'assurer que l'overlay est fermé
     setTimeout(() => {
       button.callback?.(row);
@@ -257,7 +237,7 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   applyFilter() {
-    if (this.filterTerm) {
+    if (this.filterTerm && this.data) {
       this.filteredData = this.data.filter((item) =>
         this.globalFilterFields.some((field) =>
           (item[field] ?? '').toLowerCase().includes(this.filterTerm.toLowerCase()),
@@ -265,7 +245,9 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
       );
     } else {
       // Préserver toutes les propriétés des objets, y compris les actions
-      this.filteredData = this.data.map(item => ({ ...item }));
+      if (this.data) {
+        this.filteredData = this.data.map(item => ({ ...item }));
+      }
     }
     
     // Réinitialiser à la première page lors du filtrage
@@ -289,11 +271,11 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   get isEmployeeN1Route(): boolean {
-    return this.router.url.includes('api-variations/employee/n1') || 
-           this.router.url.includes('halfway-campaign/eia/employee/n1') || 
-           this.router.url.includes('halfway-campaign/api/employee/n1') || 
-           this.router.url.includes('final-campaign/api/employee/n1') || 
-           this.router.url.includes('final-campaign/eia/employee/n1');
+    return this.router.url.includes('api-variations/employee/n1') ||
+      this.router.url.includes('halfway-campaign/eia/employee/n1') ||
+      this.router.url.includes('halfway-campaign/api/employee/n1') ||
+      this.router.url.includes('final-campaign/api/employee/n1') ||
+      this.router.url.includes('final-campaign/eia/employee/n1');
   }
 
   onRowClick(row: any): void {
@@ -310,7 +292,10 @@ export class TableComponent implements OnChanges, OnInit, AfterViewInit {
   }
 
   get plannedAgents(): any[] {
-    return this.data.filter(agent => agent.isPlanned);
+    if (this.data) {
+      return this.data.filter(agent => agent.isPlanned);
+    }
+    return [];
   }
 
   isNearBottom(index: number): boolean {

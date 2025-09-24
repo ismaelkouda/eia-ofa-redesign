@@ -1,0 +1,74 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <h2 [innerHTML]="affectTitle"></h2>
+            <button
+              pButton
+              label="Fermer"
+              type="button"
+              class="p-button-lg p-button-rounded btn-danger text-white"
+              (click)="onClose()"
+            ></button>
+          </div>
+          <br />
+          <hr />
+          <app-action-buttons
+            [buttons]="actionButtons"
+            (actionTriggered)="onActionTriggered($event)"
+          ></app-action-buttons>
+          @if (!isLoading) {
+            <div
+              class="col d-flex justify-content-between align-items-center mb-4"
+            >
+              <h2>
+                <strong>
+                  {{ 'GENERAL.FILTER_RESULT' | translate }}
+                  <span class="text-success">{{ agents.length }}</span>
+                  [<span>
+                    {{ 'GENERAL.PAGE' | translate }}
+                    <span class="text-success">{{ data.currentPage }}</span>
+                    {{ 'GENERAL.OF_TOTAL' | translate }}
+                    {{ data.lastPage }} </span
+                  >]
+                </strong>
+              </h2>
+              <app-search (search)="onSearch($event)"></app-search>
+            </div>
+            <app-table
+              [columns]="columns"
+              [data]="agents"
+              [totalRecords]="agents.length"
+              [filterTerm]="searchTerm"
+              [actionButtons]="actionButtonsTable"
+              [globalFilterFields]="globalFilterFields"
+              [paginationItems]="data"
+              [checkboxExist]="true"
+              [addPadding]="true"
+              (selectionChange)="setAgents($event)"
+              (currentPageChange)="getAgentWithoutSupervisionProfile($event)"
+            ></app-table>
+          } @else {
+            <div class="mt-4">
+              <ng-template #skeletonLoader>
+                <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
+              </ng-template>
+              <ng-container *ngTemplateOutlet="skeletonLoader"></ng-container>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  #confirmDialog
+  [title]="'Confirmation d\'affectation d\'agents'"
+  [text]="'Êtes-vous sûr de vouloir affecter ces agents au secteur ?'"
+  [confirmButtonText]="'Affecter'"
+  [cancelButtonText]="'Annuler'"
+  (confirmFunction)="assignmentAgents()"
+></app-confirm-dialog>

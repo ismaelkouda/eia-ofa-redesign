@@ -10,7 +10,7 @@ import { BadgeComponent } from '@components/badge/badge.component';
   styleUrls: ['./mobile-card-table.component.scss'],
 })
 export class MobileCardTableComponent {
-  @Input() data: any[] = [];
+  @Input() data: any[] | null = [];
   @Input() columns: any[] = [];
   @Input() actionButtons: any[] = [];
 

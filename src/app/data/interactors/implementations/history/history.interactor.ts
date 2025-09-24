@@ -1,19 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { EnvService } from '@core/services/env.service';
 import { Result } from '@core/types/types';
 import { API_ENDPOINTS } from '@core/constants/api-endpoints';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 @Injectable({ providedIn: 'root' })
 export class HistoryInteractor {
-  public baseUrl;
 
   constructor(
-    private envService: EnvService,
-    private http: HttpClient,
+    private readonly http: HttpClient, @Inject(API_BASE_URL) private readonly baseUrl: string
   ) {
-    this.baseUrl = this.envService.apiUrl;
   }
 
   public loadHistoryDatas(
@@ -21,13 +19,14 @@ export class HistoryInteractor {
     dateDebut: string,
     dateFin: string,
     module?: string,
-    idModel?: string,
+    action?: string,
     typeModel?: string,
     matriculeInitiePar?: string,
     typeAction?: string,
+    ipAdress?:string
   ): Observable<Result> {
     return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.HISTORY}?page=${page}&module=${module}&idModel=${idModel}&typeModel=${typeModel}&matriculeInitiePar=${matriculeInitiePar}&typeAction=${typeAction}&dateDebut=${dateDebut}&dateFin=${dateFin}`,
+      `${this.baseUrl}${API_ENDPOINTS.HISTORY}?page=${page}&module=${module}&action=${action}&typeModel=${typeModel}&matriculeInitiePar=${matriculeInitiePar}&typeAction=${typeAction}&ipAdress=${ipAdress}`,
     );
   }
 

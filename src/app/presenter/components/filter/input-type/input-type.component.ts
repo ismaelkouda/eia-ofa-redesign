@@ -22,7 +22,8 @@ import { debounceTime, Subject } from 'rxjs';
   templateUrl: './input-type.component.html',
   styleUrl: './input-type.component.scss'
 })
-export class InputTypeComponent {
+
+export class InputTypeComponent implements OnInit {
   @Input() type: 'input' | 'dropdown' | 'date' | 'number' | 'radio-button' = 'input';
   @Input() data: any[] = [];
   @Input() radioButtonData: RadioButtonItem[] = [];
@@ -51,16 +52,19 @@ export class InputTypeComponent {
   }
 
   ngOnInit(): void {
-    this.valueChangeSubject.pipe(debounceTime(300)).subscribe((val) => {
-      if (this.callbackFunction) {
-        this.callbackFunction(val);
-      }
-    });
+    // this.valueChangeSubject.pipe().subscribe((val) => {
+    //   if (this.callbackFunction) {
+    //     this.callbackFunction(val);
+    //   }
+    // });
   }
 
-  triggerFunction() {
+  triggerFunction(newValue?: any) {
+    const valueToSend = newValue ?? this.value;
+    console.log('triggerFunction', valueToSend);
+
     if (this.callbackFunction) {
-      this.callbackFunction(this.value);
+      this.callbackFunction(valueToSend);
     }
   }
 
