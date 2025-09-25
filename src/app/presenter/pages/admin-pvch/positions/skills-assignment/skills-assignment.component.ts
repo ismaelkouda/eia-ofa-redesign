@@ -21,6 +21,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 // Shared Components
 import { FilterComponent } from '@components/filter/filter.component';
 import { SearchComponent } from '@presenter/components/table/search/search.component';
+import { SkillsAffectedService } from '@core/services/skills-affected.service';
 
 // Models
 interface Position {
@@ -120,7 +121,8 @@ export class SkillsAssignmentComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private skillsAffectedService: SkillsAffectedService
   ) {
     this.assignmentForm = this.fb.group({
       positionId: ['', Validators.required],
@@ -242,62 +244,23 @@ export class SkillsAssignmentComponent implements OnInit {
   loadPositionSkills(): void {
     this.isLoading = true;
     
-    // Mock data - replace with actual API call
-    setTimeout(() => {
-      this.positionSkills = [
-        {
-          id: '1',
-          positionId: '1',
-          positionCode: 'P001',
-          positionLabel: 'Directeur Général',
-          skillId: '1',
-          skillCode: 'C001',
-          skillLabel: 'Leadership',
-          requiredLevel: 'EXPERT',
-          isRequired: true,
-          isActive: true
-        },
-        {
-          id: '2',
-          positionId: '1',
-          positionCode: 'P001',
-          positionLabel: 'Directeur Général',
-          skillId: '2',
-          skillCode: 'C002',
-          skillLabel: 'Communication',
-          requiredLevel: 'EXPERT',
-          isRequired: true,
-          isActive: true
-        },
-        {
-          id: '3',
-          positionId: '2',
-          positionCode: 'P002',
-          positionLabel: 'Responsable RH',
-          skillId: '2',
-          skillCode: 'C002',
-          skillLabel: 'Communication',
-          requiredLevel: 'ADVANCED',
-          isRequired: true,
-          isActive: true
-        },
-        {
-          id: '4',
-          positionId: '2',
-          positionCode: 'P002',
-          positionLabel: 'Responsable RH',
-          skillId: '5',
-          skillCode: 'C005',
-          skillLabel: 'Développement d\'équipe',
-          requiredLevel: 'ADVANCED',
-          isRequired: true,
-          isActive: true
+    this.skillsAffectedService.getSkillsAffected().subscribe({
+      next: (response) => {
+        this.isLoading = false;
+        
+        if (!response.error) {
+          // this.skills = response.data;
+          this.totalItems = this.positions.length;
+        } else {
+          this.notificationService.error(response.message || 'Erreur lors du chargement des postes');
         }
-      ];
-      
-      this.totalItems = this.positionSkills.length;
-      this.isLoading = false;
-    }, 1000);
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Erreur API Get Positions:', error);
+        this.notificationService.error('Erreur lors du chargement des postes. Veuillez réessayer.');
+      }
+    });
   }
 
   getTotalPages(): number {

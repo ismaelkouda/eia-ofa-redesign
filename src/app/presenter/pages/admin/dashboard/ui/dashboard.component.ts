@@ -204,13 +204,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.applicationService.getDigitalSpaceData().subscribe({
       next: (data) => {
         this.digitalSpaceData = data;
-        
-        // Rafraîchir le menu dynamique après le chargement des données digital space
-        this.navmenuService.forceRebuildDynamicMenu().then(() => {
-        }).catch(error => {
-          console.warn('Dashboard: Erreur lors du rafraîchissement du menu dynamique:', error);
-        });
-        
+        console.log('Digital Space Data:', this.digitalSpaceData);
         // Maintenant charger toutes les applications visibles selon l'API
         this.applicationsSubscription = this.applicationService.getAllVisibleApplications().subscribe(
           (appsByCategory) => {

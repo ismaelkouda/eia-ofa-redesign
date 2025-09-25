@@ -25,7 +25,7 @@ import { CampaignContextService } from '@core/services/campaign-context.service'
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, ProfileComponent, ClickOutsideDirective, RouterModule, 
+  imports: [CommonModule, ProfileComponent, ClickOutsideDirective, RouterModule,
     FormsModule, ReactiveFormsModule, SvgIconComponent, TranslateModule, TooltipModule],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
@@ -62,10 +62,10 @@ export class HeaderComponent {
     this.navmenu.item.subscribe((menuItems: Menu[]) =>
       this.item = menuItems
     );
-    
+
     // Écouter les changements de localStorage pour détecter les changements de profil
     this.setupStorageListener();
-    
+
     // Charger les modules avec un timeout de sécurité
     this.loadModules();
   }
@@ -73,7 +73,7 @@ export class HeaderComponent {
   private async loadModules(): Promise<void> {
     // Détecter le profil utilisateur avant de charger les modules
     await this.detectUserProfile();
-    
+
     // Timeout plus court pour un affichage plus rapide
     const safetyTimeout = setTimeout(() => {
       if (this.isLoadingModules) {
@@ -86,7 +86,7 @@ export class HeaderComponent {
       next: (apps) => {
         clearTimeout(safetyTimeout); // Annuler le timeout si le chargement réussit
         this.moduleList = apps;
-        
+        console.log("moduleList", this.moduleList);
         // Détecter le module depuis l'URL actuelle
         const currentPath = window.location.pathname;
         const detectedModuleId = this.detectModuleFromPath(currentPath);
@@ -94,23 +94,23 @@ export class HeaderComponent {
         // Priorité : 1. localStorage, 2. détection depuis URL, 3. premier module
         const currentModuleId = localStorage.getItem('current-module-id');
         let targetModuleId = currentModuleId;
-        
+
         if (!targetModuleId && detectedModuleId) {
           targetModuleId = detectedModuleId;
           localStorage.setItem('current-module-id', targetModuleId);
         }
-        
+
         if (!targetModuleId && this.moduleList.length > 0) {
           targetModuleId = this.moduleList[0].id;
           localStorage.setItem('current-module-id', targetModuleId);
         }
-        
+
         // S'assurer que targetModuleId n'est pas null
         if (!targetModuleId) {
           console.warn('Header: Aucun moduleId trouvé, utilisation du premier module disponible');
           targetModuleId = this.moduleList.length > 0 ? this.moduleList[0].id : '';
         }
-        
+
         // Trouver le module correspondant
         this.currentModule = this.moduleList.find(m => m.id === targetModuleId) || this.moduleList[0];
 
@@ -118,12 +118,12 @@ export class HeaderComponent {
         if (this.currentModule) {
           this.dynamicMenuService.setCurrentModuleMenu(this.currentModule.id);
         }
-        
+
         // Initialiser le service de changement de module
         if (this.currentModule && this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
           this.moduleChangeService.initializeCurrentModule(this.currentModule.id);
         }
-        
+
         this.isLoadingModules = false;
       },
       error: (error) => {
@@ -164,15 +164,22 @@ export class HeaderComponent {
     this.currentModule = module;
     this.showModuleDropdown = false;
 
+<<<<<<< HEAD
+=======
+    console.log('Header: Changement de module vers:', module.id);
+    console.log('Header: Module activeCampaign:', module.activeCampaign);
+
+>>>>>>> origin/feat/capital-humain
     // Mettre à jour le localStorage
     localStorage.setItem('current-module-id', module.id);
-    
+
+    console.log("module", module);
     // Configurer le menu dynamique pour ce module
     this.dynamicMenuService.setCurrentModuleMenu(module.id);
-    
+
     // Notifier le service de changement de module (sans redirection)
     this.moduleChangeService.changeModule(module);
-    
+
     // Logique de redirection selon activeCampaign
     if (module.activeCampaign && module.activeCampaign.id) {
       // Module avec activeCampaign - rediriger vers statistics
@@ -184,6 +191,8 @@ export class HeaderComponent {
 
       localStorage.removeItem('activeCampaignId');
       const defaultPath = this.getDefaultPathForModule(module.id);
+      console.log('Header: Navigation vers:', defaultPath);
+      console.log('Header: URL actuelle avant navigation:', this.router.url);
 
       this.router.navigateByUrl(defaultPath).then(success => {
 
@@ -254,7 +263,7 @@ export class HeaderComponent {
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
     const moduleSwitcher = document.querySelector('.module-switcher');
-    
+
     if (this.showModuleDropdown && moduleSwitcher && !moduleSwitcher.contains(target)) {
       this.showModuleDropdown = false;
     }
@@ -273,7 +282,7 @@ export class HeaderComponent {
         return '/halfway-campaign/api/employee/me';
       case 'api-eval-annuelle':
         return '/final-campaign/api/employee/me';
-      
+
       // Modules Agent - Historiques
       case 'mon-databook':
         return '/databook/my-information';
@@ -285,7 +294,7 @@ export class HeaderComponent {
         return '/databook/my-courses';
       case 'mes-feedback':
         return '/databook/my-feedback';
-      
+
       // Modules Agent - Suivi des réalisations
       case 'suivi-des-realisations':
         return '/monitoring-achievements/overview';
@@ -301,15 +310,15 @@ export class HeaderComponent {
         return '/monitoring-achievements/q4';
       case 'suivi-des-realisations-annual':
         return '/monitoring-achievements/annual';
-      
+
       // Modules Administration VCH - Référentiel Agents / Capital Humain
-      case 'agents':
+      case 'referentiel-agents-capital-humain':
         return '/agent-repository/agents';
       case 'agents-entities':
         return '/agent-repository/agents-entities';
-      
+
       // Modules Administration VCH - Reporting
-      case 'reporting-campaign-execution':
+      case 'reporting':
         return '/reporting/campaign-execution';
       case 'reporting-objectives-declination':
         return '/reporting/objectives-declination';
@@ -321,13 +330,13 @@ export class HeaderComponent {
         return '/reporting/reminders';
       case 'extractions':
         return '/extractions';
-      
+
       // Modules Administration VCH - Référentiel Campagne
-      case 'exercises':
+      case 'referentiel-campagne':
         return '/campaign/exercises';
-      
+
       // Modules Administration VCH - Postes & Compétences
-      case 'positions-create':
+      case 'postes-competences':
         return '/positions/create';
       case 'positions-skills-assignment':
         return '/positions/skills-assignment';
@@ -335,9 +344,9 @@ export class HeaderComponent {
         return '/skills/create';
       case 'positions-entity-assignment':
         return '/positions/entity-assignment';
-      
+
       // Modules Administration VCH - Entités Organisationnelles
-      case 'entities-list':
+      case 'entites-organisationnelles':
         return '/entities/list';
       case 'entities-hierarchy':
         return '/entities/hierarchy';
@@ -345,7 +354,7 @@ export class HeaderComponent {
         return '/entities/position-links';
       case 'entities-org-chart':
         return '/entities/org-chart';
-      
+
       // Modules Administration VCH - Paramètres & Sécurité
       case 'security-users':
         return '/security/users';
@@ -353,7 +362,7 @@ export class HeaderComponent {
         return '/security/profiles';
       case 'access-log':
         return '/security/access-log';
-      
+
       default:
         return '/';
     }
@@ -457,7 +466,7 @@ export class HeaderComponent {
       '/databook/my-courses': 'mes-formations',
       '/history/eia': 'mes-eia',
       '/history/api': 'mes-api',
-      
+
       // Suivi des réalisations
       '/monitoring-achievements/overview': 'suivi-des-realisations',
       '/monitoring-achievements/q1': 'suivi-des-realisations',
@@ -465,11 +474,11 @@ export class HeaderComponent {
       '/monitoring-achievements/q3': 'suivi-des-realisations',
       '/monitoring-achievements/q4': 'suivi-des-realisations',
       '/monitoring-achievements/annual': 'suivi-des-realisations',
-      
+
       // Routes Administration VCH - Référentiel Agents / Capital Humain
       '/agent-repository/agents': 'agents',
       '/agent-repository/agents-entities': 'agents-entities',
-      
+
       // Routes Administration VCH - Reporting
       '/reporting/campaign-execution': 'reporting-campaign-execution',
       '/reporting/objectives-declination': 'reporting-objectives-declination',
@@ -477,22 +486,22 @@ export class HeaderComponent {
       '/reporting/execution': 'reporting-execution',
       '/reporting/reminders': 'reporting-reminders',
       '/extractions': 'extractions',
-      
+
       // Routes Administration VCH - Référentiel Campagne
       '/campaign/exercises': 'exercises',
-      
+
       // Routes Administration VCH - Postes & Compétences
       '/positions/create': 'positions-create',
       '/positions/skills-assignment': 'positions-skills-assignment',
       '/skills/create': 'skills-create',
       '/positions/entity-assignment': 'positions-entity-assignment',
-      
+
       // Routes Administration VCH - Entités Organisationnelles
       '/entities/list': 'entities-list',
       '/entities/hierarchy': 'entities-hierarchy',
       '/entities/position-links': 'entities-position-links',
       '/entities/org-chart': 'entities-org-chart',
-      
+
       // Routes Administration VCH - Paramètres & Sécurité
       '/security/users': 'security-users',
       '/security/profiles': 'profiles-authorizations',
@@ -502,7 +511,10 @@ export class HeaderComponent {
     // Chercher une correspondance exacte ou partielle
     for (const [routePath, moduleId] of Object.entries(pathToModuleMap)) {
       if (path === routePath || path.startsWith(routePath + '/')) {
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/feat/capital-humain
         return moduleId;
       }
     }

@@ -44,6 +44,7 @@ export class ModuleChangeService {
    * Initialise le module actuel
    */
   initializeCurrentModule(moduleId: string): void {
+    
     if (this.routeReuseStrategy instanceof CustomRouteReuseStrategy) {
       this.routeReuseStrategy.setCurrentModule(moduleId);
     }

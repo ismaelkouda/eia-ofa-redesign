@@ -47,7 +47,7 @@ export class UsersComponent implements OnInit {
   action: string = '';
   users: User[] = [];
   filterItems: FilterItem[] = [];
-  isLoading: boolean = true;
+  isLoading: boolean = true; 
   data: Pagination = {
     count: 50,
     currentPage: 1,

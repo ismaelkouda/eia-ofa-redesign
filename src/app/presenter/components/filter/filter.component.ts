@@ -17,7 +17,7 @@ import { InputTypeComponent } from './input-type/input-type.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./filter.component.scss']
 })
-export class FilterComponent implements OnInit {
+export class FilterComponent {
   @Input() items: any[] = [];
   @Input() isLoading: boolean = false;
   @Output() actionTriggered = new EventEmitter<void>();
@@ -32,7 +32,5 @@ export class FilterComponent implements OnInit {
   }
 
   constructor() { }
-
-  ngOnInit() { }
 
 }

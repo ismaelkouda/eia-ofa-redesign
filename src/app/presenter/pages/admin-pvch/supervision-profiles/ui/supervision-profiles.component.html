@@ -1,0 +1,78 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <h2>
+            <strong>{{ bodyTitle }}</strong>
+          </h2>
+          <br />
+          <p-tabView (onChange)="onTabChange($event)">
+            <p-tabPanel header="LISTE PROFIL">
+              <app-action-buttons
+                [buttons]="actionButtons"
+                (actionTriggered)="onActionTriggered($event)"
+              ></app-action-buttons>
+              <div class="item">
+                @if (!isLoading) {
+                  <div class="row mb-4 px-1">
+                    <div
+                      class="col d-flex justify-content-between align-items-center"
+                    >
+                      <h2>
+                        <strong>
+                          {{ 'GENERAL.FILTER_RESULT' | translate }}
+                          <span class="text-success"
+                            >[{{ supervisionProfiles.length }}]</span
+                          >
+                        </strong>
+                      </h2>
+                      <app-search (search)="onSearch($event)"></app-search>
+                    </div>
+                  </div>
+                  <app-table
+                    [columns]="columns"
+                    [data]="supervisionProfiles"
+                    [totalRecords]="supervisionProfiles.length"
+                    [filterTerm]="searchTerm"
+                    [actionButtons]="actionButtonsTable"
+                    [globalFilterFields]="globalFilterFields"
+                    [pagination]="false"
+                    [showSort]="false"
+                    [callbackFunction]="navigateByUrl.bind(this)"
+                    widthColumnAction="190"
+                  ></app-table>
+                } @else {
+                  <div class="mt-4">
+                    <ng-template #skeletonLoader>
+                      <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
+                    </ng-template>
+                    <ng-container
+                      *ngTemplateOutlet="skeletonLoader"
+                    ></ng-container>
+                  </div>
+                }
+              </div>
+            </p-tabPanel>
+            <p-tabPanel [header]="'GENERAL.HISTORY' | translate">
+              <app-history
+                [histories]="histories"
+                [data]="data"
+                (valueSearch)="onSearchHistory($event)"
+                [isLoading]="isLoading"
+                (refreshData)="loadHistoryDatas($event)"
+              ></app-history>
+            </p-tabPanel>
+          </p-tabView>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  #confirmDialog
+  (confirmFunction)="enableDisableSupervisionProfile()"
+  [title]="title"
+  [text]="text"
+></app-confirm-dialog>

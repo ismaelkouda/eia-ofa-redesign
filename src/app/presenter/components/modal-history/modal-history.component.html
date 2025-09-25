@@ -19,7 +19,7 @@
             placeholder=""
             labelText="Date"
             [disabled]="true"
-            [value]="historySelected.createdAt!"
+            [value]="historySelected?.createdAt!"
           ></app-input-type>
         </div>
         <div class="col-12 col-lg-6 mt-2">
@@ -30,11 +30,11 @@
             [disabled]="true"
             [value]="
               '[' +
-              historySelected.initiePar.matricule +
+              historySelected?.initiePar?.matricule +
               '] ' +
-              historySelected.initiePar.nom +
+              historySelected?.initiePar?.nom +
               ' ' +
-              historySelected.initiePar.prenoms
+              historySelected?.initiePar?.prenoms
             "
           ></app-input-type>
         </div>
@@ -44,7 +44,7 @@
             placeholder=""
             labelText="Module"
             [disabled]="true"
-            [value]="historySelected.module"
+            [value]="historySelected?.module"
           ></app-input-type>
         </div>
         <div class="col-12 col-lg-3 mt-2">
@@ -53,7 +53,7 @@
             placeholder=""
             labelText="Type action"
             [disabled]="true"
-            [value]="historySelected.typeAction"
+            [value]="historySelected?.typeAction"
           ></app-input-type>
         </div>
         <div class="col-12 col-lg-6 mt-2">
@@ -62,7 +62,7 @@
             placeholder=""
             labelText="Action"
             [disabled]="true"
-            [value]="historySelected.action"
+            [value]="historySelected?.action"
           ></app-input-type>
         </div>
         <div class="col-12 mt-2">
@@ -71,7 +71,7 @@
             placeholder=""
             labelText="Moyen d'accès"
             [disabled]="true"
-            [value]="historySelected.agentUtilise"
+            [value]="historySelected?.agentUtilise"
           ></app-input-type>
         </div>
       </div>
@@ -79,8 +79,8 @@
       <div
         class="table"
         *ngIf="
-          historySelected.typeAction == 'Mise à jour' ||
-          historySelected.typeAction == 'Création'
+          historySelected?.typeAction == 'Mise à jour' ||
+          historySelected?.typeAction == 'Création'
         "
       >
         <app-table

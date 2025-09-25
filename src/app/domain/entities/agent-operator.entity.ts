@@ -14,6 +14,7 @@ export class AgentOperatorEntity {
   classification?: string;
   civilite?: string;
   categorieProCode?: string;
+  employeeId?: string;
 
   constructor(data?: Partial<AgentOperatorEntity>) {
     this.id = data?.id;
@@ -31,5 +32,6 @@ export class AgentOperatorEntity {
     this.civilite = data?.civilite || '';
     this.classification = data?.classification || '';
     this.categorieProCode = data?.categorieProCode || '';
+    this.employeeId = data?.employeeId || '';
   }
 }

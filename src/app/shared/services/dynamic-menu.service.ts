@@ -76,10 +76,8 @@ export class DynamicMenuService {
   private async getUserProfile(): Promise<'agent' | 'vch'> {
     try {
       const user = await this.storage.getData('user');
-      console.info('DynamicMenuService: User from IDB:', user);
   
       if (!user) {
-        console.info('DynamicMenuService: Pas de données utilisateur.');
         this.refreshMenuIfUserAvailable?.();
         return 'agent';
       }
@@ -93,10 +91,8 @@ export class DynamicMenuService {
         toBool(user?.is_admin) ||
         (typeof user?.profile === 'string' && /admin/i.test(user.profile));
   
-      console.info('DynamicMenuService: isAdmin =', isAdmin, ' (raw:', user?.isAdmin, ')');
       return isAdmin ? 'vch' : 'agent';
     } catch (error) {
-      console.warn('DynamicMenuService: Erreur getUserProfile:', error);
       return 'agent';
     }
   }
@@ -107,7 +103,6 @@ export class DynamicMenuService {
   private refreshMenuIfUserAvailable(): void {
     const userData = localStorage.getItem('user');
     if (userData) {
-      console.info('DynamicMenuService: Utilisateur maintenant disponible, rafraîchissement du menu');
       const user = JSON.parse(userData);
       const newProfile = user?.isAdmin === true ? 'vch' : 'agent';
       
@@ -130,16 +125,41 @@ export class DynamicMenuService {
    * Filtre le menu pour n'afficher que les éléments du module spécifié
    */
   async setCurrentModuleMenu(moduleId: string): Promise<void> {
-    // Construire le menu dynamique depuis l'API
-    const dynamicMenu = await this.buildDynamicMenu();
-    if (dynamicMenu.length === 0) {
-      this.currentModuleMenu.next([]);
+    
+    const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
+    
+    if (!mapping) {
+      // Si aucun mapping trouvé, afficher le menu complet selon le profil
+      const menuForProfile = await this.getMenuForProfile();
+      this.currentModuleMenu.next(menuForProfile);
       return;
     }
+
+    // Obtenir le menu approprié selon le profil utilisateur
+    const menuForProfile = await this.getMenuForProfile();
+
+    // Filtrer le menu pour ne garder que le module correspondant
     
-    // Pour l'instant, afficher le menu complet au lieu de le filtrer
-    // Cela permet de voir tous les modules actifs
-    this.currentModuleMenu.next(dynamicMenu);
+    const filteredMenu = menuForProfile.filter(item => {
+      // Ne pas garder les titres de section s'il n'y a pas de contenu
+      if (item.headTitle1) {
+        return false;
+      }
+      
+      // Garder le module correspondant
+      if (item.title === mapping.menuTitle) {
+        return true;
+      }
+      
+      // Garder le tableau de bord pour la navigation
+      if (item.title === 'Tableau de bord') {
+        return true;
+      }
+      
+      return false;
+    });
+    
+    this.currentModuleMenu.next(filteredMenu);
   }
 
   /**
@@ -285,27 +305,76 @@ export class DynamicMenuService {
   }
 
   /**
+   * Vérifie si un module a des sous-menus
+   */
+  async hasSubMenus(moduleId: string): Promise<boolean> {
+    const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
+    if (!mapping) return false;
+
+    const menuForProfile = await this.getMenuForProfile();
+    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    return !!(menuItem && menuItem.children && menuItem.children.length > 0);
+  }
+
+  /**
+   * Obtient les sous-menus d'un module
+   */
+  async getSubMenus(moduleId: string): Promise<Menu[]> {
+    const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
+    if (!mapping) return [];
+
+    const menuForProfile = await this.getMenuForProfile();
+    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    const children = menuItem && menuItem.children ? menuItem.children : [];
+    return children;
+  }
+
+  /**
+   * Retourne le path du premier sous-menu du module, ou null si aucun sous-menu
+   */
+  async getFirstSubMenuPath(moduleId: string): Promise<string | null> {
+    const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
+    if (!mapping) return null;
+    const menuForProfile = await this.getMenuForProfile();
+    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    if (menuItem && menuItem.children && menuItem.children.length > 0) {
+      return menuItem.children[0].path ?? null;
+    }
+    return null;
+  }
+
+  /**
    * Récupère les routes depuis l'API pour un module donné
    */
   getRoutesFromAPI(moduleId: string): any[] | null {
     try {
-      const data = this.loadDigitalSpaceData();
-      if (!data?.modules) {
+      const digitalSpaceData = localStorage.getItem('digital-space-data');
+      if (!digitalSpaceData) {
         return null;
       }
 
-      for (const categoryKey of Object.keys(data.modules)) {
-        const items = data.modules[categoryKey]?.items ?? [];
-        const module = items.find((m: any) => m?.id === moduleId);
-        if (!module) continue;
+      const data = JSON.parse(digitalSpaceData);
 
-        const allRoutes = Array.isArray(module.routes) ? module.routes : [];
-        const activeRoutes = allRoutes.filter((r: any) => this.toBool(r?.active));
-        return activeRoutes;
+      // Chercher le module dans les catégories
+      if (data.Administration) {
+        const module = data.Administration.find((m: any) => m.id === moduleId);
+        if (module && module.settings && module.settings.routes) {
+          return module.settings.routes;
+        }
       }
+
+      // Chercher dans d'autres catégories si nécessaire
+      for (const category of Object.keys(data)) {
+        if (data[category] && Array.isArray(data[category])) {
+          const module = data[category].find((m: any) => m.id === moduleId);
+          if (module && module.settings && module.settings.routes) {
+            return module.settings.routes;
+          }
+        }
+      }
+
       return null;
     } catch (error) {
-      console.warn('DynamicMenuService: Erreur lors de la récupération des routes API:', error);
       return null;
     }
   }
@@ -314,207 +383,23 @@ export class DynamicMenuService {
    * Obtient les sous-menus d'un module depuis l'API
    */
   async getSubMenusWithAPI(moduleId: string): Promise<any[]> {
-    // Vérifier si les données digital space sont disponibles
-    if (!this.isDigitalSpaceDataAvailable()) {
-      return [];
-    }
-
-    // Récupérer les routes depuis l'API
+    // Essayer d'abord de récupérer les routes depuis l'API
     const apiRoutes = this.getRoutesFromAPI(moduleId);
     if (apiRoutes && apiRoutes.length > 0) {
       return apiRoutes;
     }
-    return [];
-  }
 
-  /**
-   * Récupère tous les modules actifs depuis l'API digital space
-   */
-  async getActiveModulesFromAPI(): Promise<any[]> {
-    try {
-      const data = this.loadDigitalSpaceData();
-      if (!data?.modules) {
-        return [];
-      }
-
-      const userProfile = await this.getUserProfile();
-      const envKey = data.environment;
-      const envCfg = data.environment_config?.[envKey];
-      const allowedIds: string[] = Array.isArray(envCfg?.visible_modules) && envCfg.visible_modules.length > 0
-        ? envCfg.visible_modules
-        : []; // si "full" et liste vide => pas de restriction par id
-      const activeModules: any[] = [];
-
-      for (const categoryKey of Object.keys(data.modules)) {
-        const category = data.modules[categoryKey];
-        const items = Array.isArray(category?.items) ? category.items : [];
-        
-        items.forEach((m: any) => {
-          const isActive = this.toBool(m?.active) && this.toBool(m?.visible);
-          const okProfile = Array.isArray(m?.profiles) ? m.profiles.includes(userProfile) : true;
-          const okEnv = allowedIds.length > 0 ? allowedIds.includes(m.id) : true;
-          
-          if (isActive && okProfile && okEnv) {
-            activeModules.push(m);
-            
-          } else {
-            
-          }
-        });
-      }
-      return activeModules;
-    } catch (error) {
-      console.warn('DynamicMenuService: Erreur lors de la récupération des modules actifs:', error);
-      return [];
-    }
-  }
-
-  /**
-   * Récupère un objet data cohérent à partir du localStorage
-   */
-  private loadDigitalSpaceData(): any | null {
-    const raw = localStorage.getItem('digital-space-data');
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw);
-      // Supporte les 2 formes:  { data: {...} }  OU  {...} (déjà data)
-      const data = parsed?.data ?? parsed;
-      return data ?? null;
-    } catch {
-      return null;
-    }
-  }
-
-  /**
-   * Booléen robuste pour flags venant de l'API
-   */
-  private toBool(v: any): boolean {
-    return v === true || v === 1 || v === '1' || (typeof v === 'string' && v.toLowerCase() === 'true');
-  }
-
-  /**
-   * Vérifie si les données digital space sont disponibles
-   */
-  private isDigitalSpaceDataAvailable(): boolean {
-    return this.loadDigitalSpaceData() !== null;
-  }
-
-  /**
-   * Construit le menu principal dynamique basé sur les modules actifs de l'API
-   */
-  async buildDynamicMenu(): Promise<Menu[]> {
-    
-    // Vérifier si les données digital space sont disponibles
-    if (!this.isDigitalSpaceDataAvailable()) {
-      return [];
-    }
-    
-    const activeModules = await this.getActiveModulesFromAPI();
-    if (activeModules.length === 0) {
-      return [];
-    }
-
-    const dynamicMenu: Menu[] = [];
-
-    // Ajouter le tableau de bord
-    dynamicMenu.push({
-      id: 0,
-      level: 1,
-      title: 'Tableau de bord',
-      icon: 'home',
-      path: '/statistics',
-      type: 'link',
-      active: true,
-    });
-
-    // Grouper les modules par catégorie
-    const modulesByCategory: { [key: string]: any[] } = {};
-    activeModules.forEach(module => {
-      const category = module.category || 'Autres';
-      if (!modulesByCategory[category]) {
-        modulesByCategory[category] = [];
-      }
-      modulesByCategory[category].push(module);
-    });
-
-    // Construire le menu par catégorie
-    Object.keys(modulesByCategory).forEach(category => {
-      const categoryModules = modulesByCategory[category];
-      
-      // Ajouter le titre de section
-      dynamicMenu.push({
-        headTitle1: category.toUpperCase(),
-      });
-
-      // Ajouter chaque module de la catégorie
-      categoryModules.forEach((module, index) => {
-        const allRoutes = Array.isArray(module.routes) ? module.routes : [];
-        const activeRoutes = allRoutes.filter((route: any) => this.toBool(route?.active));
-
-        // Ne pas afficher les modules sans routes actives
-        if (activeRoutes.length === 0) {
-          
-          return;
-        }
-
-        const menuItem: Menu = {
-          id: index + 1,
-          level: 1,
-          title: module.name,
-          icon: this.getIconNameFromPath(module.icon),
-          type: 'sub',
-          active: false,
-          children: activeRoutes.map((route: any) => ({
-            path: route.path,
-            title: route.title,
-            type: 'link',
-            active: false
-          }))
-        };
-        
-        dynamicMenu.push(menuItem);
-      });
-    });
-    return dynamicMenu;
-  }
-
-  /**
-   * Extrait le nom de l'icône depuis le chemin
-   */
-  private getIconNameFromPath(iconPath: string): string {
-    if (!iconPath) return 'circle';
-    
-    // Extraire le nom du fichier sans extension
-    const fileName = iconPath.split('/').pop() || '';
-    const iconName = fileName.replace('.svg', '');
-    
-    // Mapping des noms d'icônes vers les icônes Feather
-    const iconMapping: { [key: string]: string } = {
-      'api-declinaison': 'calendar',
-      'eia-mi-parcours': 'users',
-      'eia-annuelle': 'user-check',
-      'api-evaluation-mi': 'bar-chart-2',
-      'api-evaluation-annuelle': 'bar-chart-2',
-      'mon-databook': 'book',
-      'mes-eia': 'file-text',
-      'mes-api': 'file-text',
-      'suivi-des-realisations': 'trending-up',
-      'mes-formations': 'book-open',
-      'mes-feedback': 'message-circle'
-    };
-
-    return iconMapping[iconName] || 'circle';
+    // Fallback: utiliser les menus statiques
+    return await this.getSubMenus(moduleId);
   }
 
   /**
    * Force la mise à jour du menu selon le profil utilisateur actuel
    */
   public async refreshMenuForCurrentUser(): Promise<void> {
-    console.info('DynamicMenuService: Rafraîchissement forcé du menu depuis l\'API');
-    
-    // Construire le menu dynamique depuis l'API
-    const dynamicMenu = await this.buildDynamicMenu();
-    this.currentModuleMenu.next(dynamicMenu);
+    const userProfile = await this.getUserProfile();
+    const menuForProfile = userProfile === 'vch' ? MENUVCH : MENUAGENT;
+    this.currentModuleMenu.next(menuForProfile);
   }
 
   /**
@@ -524,7 +409,6 @@ export class DynamicMenuService {
     // Écouter les changements dans le localStorage
     window.addEventListener('storage', (event) => {
       if (event.key === 'user') {
-        console.info('DynamicMenuService: Changement détecté dans localStorage user');
         this.refreshMenuForCurrentUser();
       }
     });
@@ -541,7 +425,6 @@ export class DynamicMenuService {
 
     // Écouter l'événement personnalisé
     window.addEventListener('localStorageUserChanged', () => {
-      console.info('DynamicMenuService: Événement localStorageUserChanged détecté');
       this.refreshMenuForCurrentUser();
     });
   }
