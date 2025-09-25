@@ -1,6 +1,0 @@
-fix: Display HTTP 422 error messages to users
-
-- Modified auth interceptor to always show 422 validation errors
-- Removed componentHandledError check for 422/400 errors
-- Now displays error messages unless X-Skip-Toast header is present
-- Ensures users see validation errors from API responses
