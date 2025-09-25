@@ -1,7 +1,9 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
+import { Router, ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { StorageService } from '@core/services/storage.service';
 import { GrafanaIframeComponent } from '@shared/component/grafana-iframe/grafana-iframe.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
@@ -27,7 +29,7 @@ import { environment } from 'src/environments/environment';
   templateUrl: './reporting.component.html',
   styleUrls: ['./reporting.component.scss']
 })
-export class ReportingComponent implements OnInit {
+export class ReportingComponent implements OnInit, OnDestroy {
   selectedTab: string = 'direction';
   user: any = null;
   
@@ -44,10 +46,15 @@ export class ReportingComponent implements OnInit {
   // Onglets disponibles (masqués si pas d'URL)
   availableTabs: string[] = [];
 
+  // Subscription pour éviter les fuites mémoire
+  private routeParamsSubscription: Subscription | null = null;
+
   constructor(
     private title: Title,
     private storageService: StorageService,
     private http: HttpClient,
+    private router: Router,
+    private route: ActivatedRoute,
     private apiVariationsUseCases: ApiVariationsUseCases,
     @Inject(REPORTING_REPOSITORY) private reportingRepository: ReportingRepository
   ) {
@@ -60,6 +67,15 @@ export class ReportingComponent implements OnInit {
     await this.loadUserInfo();
     await this.loadGrafanaUrls();
     await this.loadReportingData();
+    
+    // Initialiser l'onglet selon l'URL actuelle
+    this.initializeTabFromUrl();
+    
+    // Écouter les changements de paramètres d'URL
+    this.routeParamsSubscription = this.route.params.subscribe(params => {
+      console.log(`🌐 Changement d'URL détecté - Nouveau paramètre: ${params['tab']}`);
+      this.handleTabChange(params['tab']);
+    });
   }
 
   private async loadUserInfo(): Promise<void> {
@@ -135,8 +151,16 @@ export class ReportingComponent implements OnInit {
   selectTab(tab: string): void {
     // Vérifier que l'onglet est disponible
     if (this.availableTabs.includes(tab)) {
+      console.log(`🖱️ Clic sur l'onglet: ${tab} (onglet actuel: ${this.selectedTab})`);
+      
+      // Toujours mettre à jour l'onglet sélectionné et recharger les données
       this.selectedTab = tab;
-      // Recharger les données spécifiques à l'onglet sélectionné
+      
+      // Naviguer vers l'URL avec le paramètre d'onglet
+      this.router.navigate(['../reporting', tab], { relativeTo: this.route });
+      
+      // TOUJOURS recharger les données spécifiques à l'onglet sélectionné
+      console.log(`🔄 Rechargement forcé des données pour l'onglet: ${tab}`);
       this.loadTabSpecificData(tab);
     } else {
       console.warn(`Onglet ${tab} non disponible`);
@@ -160,15 +184,21 @@ export class ReportingComponent implements OnInit {
     if (this.apiGrafanaUrl && this.apiGrafanaUrl.trim() !== '') {
       this.availableTabs.push('api');
     }
+    
     // Si l'onglet actuellement sélectionné n'est plus disponible, sélectionner le premier disponible
     if (!this.availableTabs.includes(this.selectedTab)) {
       if (this.availableTabs.length > 0) {
         this.selectedTab = this.availableTabs[0];
+        // Recharger les données pour le nouvel onglet
+        this.loadTabSpecificData(this.selectedTab);
       } else {
         this.selectedTab = '';
         console.warn('⚠️ Aucun onglet disponible');
       }
     }
+    
+    // Réinitialiser l'onglet selon l'URL après avoir mis à jour les onglets disponibles
+    this.initializeTabFromUrl();
   }
 
   /**
@@ -176,6 +206,59 @@ export class ReportingComponent implements OnInit {
    */
   isTabAvailable(tab: string): boolean {
     return this.availableTabs.includes(tab);
+  }
+
+  /**
+   * Vérifie si un onglet est valide
+   */
+  private isValidTab(tab: string): boolean {
+    return ['direction', 'entity', 'api'].includes(tab);
+  }
+
+  /**
+   * Initialise l'onglet selon l'URL actuelle
+   */
+  private initializeTabFromUrl(): void {
+    const tabParam = this.route.snapshot.params['tab'];
+    this.handleTabChange(tabParam);
+  }
+
+  /**
+   * Gère le changement d'onglet selon le paramètre URL
+   */
+  private handleTabChange(tabParam: string): void {
+    console.log(`🔍 Gestion du changement d'onglet - Paramètre: ${tabParam}, Onglet actuel: ${this.selectedTab}`);
+    
+    if (tabParam && this.isValidTab(tabParam)) {
+      // Si un paramètre valide est fourni, l'utiliser
+      console.log(`📝 Mise à jour de l'onglet vers: ${tabParam}`);
+      this.selectedTab = tabParam;
+      // TOUJOURS recharger les données pour s'assurer qu'elles sont à jour
+      console.log(`🔄 Rechargement des données pour l'onglet: ${tabParam}`);
+      this.loadTabSpecificData(tabParam);
+    } else if (tabParam && !this.isValidTab(tabParam)) {
+      // Rediriger vers l'onglet par défaut si le paramètre n'est pas valide
+      console.log(`❌ Paramètre d'onglet invalide: ${tabParam}, redirection vers l'onglet par défaut`);
+      this.router.navigate(['../reporting'], { relativeTo: this.route });
+    } else {
+      // Si aucun paramètre n'est fourni, utiliser l'onglet par défaut
+      const defaultTab = this.getDefaultTab();
+      console.log(`📝 Initialisation avec onglet par défaut: ${defaultTab}`);
+      this.selectedTab = defaultTab;
+      // TOUJOURS recharger les données pour l'onglet par défaut
+      console.log(`🔄 Rechargement des données pour l'onglet par défaut: ${defaultTab}`);
+      this.loadTabSpecificData(defaultTab);
+    }
+  }
+
+  /**
+   * Retourne l'onglet par défaut (premier onglet disponible)
+   */
+  private getDefaultTab(): string {
+    if (this.availableTabs.length > 0) {
+      return this.availableTabs[0];
+    }
+    return 'direction'; // Fallback
   }
 
   getCurrentGrafanaUrl(): string {
@@ -240,41 +323,88 @@ export class ReportingComponent implements OnInit {
    * Charge les données spécifiques à l'onglet sélectionné
    */
   private loadTabSpecificData(tab: string): void {
+    console.log(`🔄 === DÉBUT du chargement des données pour l'onglet: ${tab} ===`);
+    console.log(`📊 État actuel - isLoadingReportingData: ${this.isLoadingReportingData}, errorMessage: ${this.errorMessage}`);
+    
+    // Réinitialiser l'état d'erreur pour le nouvel onglet
+    this.errorMessage = '';
+    
     switch (tab) {
       case 'direction':
+        console.log(`🎯 Chargement des données Direction...`);
         this.loadDirectionReportingData();
         break;
       case 'entity':
+        console.log(`🎯 Chargement des données Entité...`);
         this.loadEntityReportingData();
         break;
       case 'api':
+        console.log(`🎯 Chargement des données API...`);
         this.loadApiReportingData();
         break;
+      default:
+        console.warn(`⚠️ Onglet non reconnu: ${tab}`);
     }
+    
+    console.log(`✅ === FIN du chargement des données pour l'onglet: ${tab} ===`);
   }
 
   /**
    * Charge les données de reporting pour la direction
    */
   private loadDirectionReportingData(): void {
-    // Utiliser les données de synthèse globale pour la direction
-    if (this.reportingData) {
-    }
+    console.log(`📈 Chargement des données Direction - URL Grafana: ${this.directionGrafanaUrl}`);
+    
+    // Forcer le rechargement des données de synthèse globale pour la direction
+    this.isLoadingReportingData = true;
+    this.errorMessage = '';
+    
+    // Recharger les données de synthèse globale
+    this.reportingRepository.getGlobalEvaluationsSynthesis().subscribe({
+      next: (data) => {
+        console.log(`✅ Données Direction chargées avec succès:`, data);
+        this.reportingData = data;
+        this.isLoadingReportingData = false;
+      },
+      error: (error) => {
+        console.error(`❌ Erreur lors du chargement des données Direction:`, error);
+        this.errorMessage = 'Erreur lors du chargement des données de reporting Direction';
+        this.isLoadingReportingData = false;
+      }
+    });
   }
 
   /**
    * Charge les données de reporting pour l'entité
    */
   private loadEntityReportingData(): void {
-    // Utiliser les données de synthèse globale pour l'entité
-    if (this.reportingData) {
-    }
+    console.log(`📈 Chargement des données Entité - URL Grafana: ${this.entityGrafanaUrl}`);
+    
+    // Forcer le rechargement des données de synthèse globale pour l'entité
+    this.isLoadingReportingData = true;
+    this.errorMessage = '';
+    
+    // Recharger les données de synthèse globale
+    this.reportingRepository.getGlobalEvaluationsSynthesis().subscribe({
+      next: (data) => {
+        console.log(`✅ Données Entité chargées avec succès:`, data);
+        this.reportingData = data;
+        this.isLoadingReportingData = false;
+      },
+      error: (error) => {
+        console.error(`❌ Erreur lors du chargement des données Entité:`, error);
+        this.errorMessage = 'Erreur lors du chargement des données de reporting Entité';
+        this.isLoadingReportingData = false;
+      }
+    });
   }
 
   /**
    * Charge les données de reporting pour les API
    */
   private loadApiReportingData(): void {
+    console.log(`📈 Chargement des données API - URL Grafana: ${this.apiGrafanaUrl}`);
+    
     this.isLoadingReportingData = true;
     this.errorMessage = '';
 
@@ -282,16 +412,18 @@ export class ReportingComponent implements OnInit {
       // Charger les données du dashboard des réalisations API
       this.reportingRepository.getApiAchievementsDashboard().subscribe({
         next: (data) => {
+          console.log(`✅ Données API chargées avec succès:`, data);
+          this.reportingData = data;
           this.isLoadingReportingData = false;
         },
         error: (error) => {
-          console.error('Erreur lors du chargement des données de reporting API:', error);
+          console.error(`❌ Erreur lors du chargement des données API:`, error);
           this.errorMessage = 'Erreur lors du chargement des données de reporting API';
           this.isLoadingReportingData = false;
         }
       });
     } catch (error) {
-      console.error('Erreur lors du chargement des données de reporting API:', error);
+      console.error(`❌ Erreur lors du chargement des données API:`, error);
       this.errorMessage = 'Erreur lors du chargement des données de reporting API';
       this.isLoadingReportingData = false;
     }
@@ -301,8 +433,43 @@ export class ReportingComponent implements OnInit {
    * Recharge les données de reporting
    */
   public refreshReportingData(): void {
+    console.log('🔄 === RECHARGEMENT COMPLET des données de reporting ===');
+    console.log(`📊 Onglet actuel: ${this.selectedTab}`);
+    
+    // Recharger les données générales
     this.loadReportingData();
+    
+    // Recharger les données spécifiques à l'onglet actuel
     this.loadTabSpecificData(this.selectedTab);
+    
+    console.log('✅ === FIN du rechargement complet ===');
+  }
+
+  /**
+   * Force le rechargement des données pour l'onglet actuel
+   */
+  public forceReloadCurrentTab(): void {
+    console.log(`🔄 === RECHARGEMENT FORCÉ pour l'onglet: ${this.selectedTab} ===`);
+    this.loadTabSpecificData(this.selectedTab);
+    console.log(`✅ === FIN du rechargement forcé ===`);
+  }
+
+  /**
+   * Force le rechargement complet du composant (URLs + données)
+   */
+  public forceReloadComponent(): void {
+    console.log('🔄 === RECHARGEMENT COMPLET DU COMPOSANT ===');
+    
+    // Recharger les URLs Grafana
+    this.loadGrafanaUrls();
+    
+    // Recharger les données générales
+    this.loadReportingData();
+    
+    // Recharger les données spécifiques à l'onglet actuel
+    this.loadTabSpecificData(this.selectedTab);
+    
+    console.log('✅ === FIN du rechargement complet du composant ===');
   }
 
   /**
@@ -310,5 +477,14 @@ export class ReportingComponent implements OnInit {
    */
   public hasDataForCurrentTab(): boolean {
     return !this.isLoadingReportingData && !this.errorMessage && this.reportingData;
+  }
+
+  /**
+   * Nettoyage des subscriptions lors de la destruction du composant
+   */
+  ngOnDestroy(): void {
+    if (this.routeParamsSubscription) {
+      this.routeParamsSubscription.unsubscribe();
+    }
   }
 }

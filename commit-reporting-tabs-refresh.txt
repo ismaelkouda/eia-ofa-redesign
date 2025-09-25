@@ -1,0 +1,33 @@
+feat(reporting): Force data refresh on every tab click
+
+- Fix issue where component kept old values when navigating between tabs
+- Implement forced data reload on every tab click, even for same tab
+- Add comprehensive logging for debugging tab navigation and data loading
+- Improve URL parameter handling and tab synchronization
+- Add memory leak prevention with proper subscription management
+
+Changes:
+- Modified selectTab() to always reload data regardless of current tab
+- Enhanced handleTabChange() to force data refresh on every URL change
+- Improved loadTabSpecificData() with detailed logging and error state reset
+- Added forceReloadCurrentTab() and forceReloadComponent() utility methods
+- Implemented OnDestroy interface for proper subscription cleanup
+- Added comprehensive console logging for debugging
+
+Technical details:
+- Removed conditions that prevented reloading when same tab was selected
+- Added error state reset on each tab change
+- Enhanced data loading methods for Direction, Entity, and API tabs
+- Improved URL routing with proper parameter validation
+- Added detailed logging with emojis for better debugging experience
+
+Files modified:
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.ts
+- src/app/presenter/pages/admin/agent/api-variations/api-variations.routes.ts
+- src/app/presenter/pages/admin/agent/api-variations/reporting/ui/reporting.component.html
+
+Impact:
+- Users now get fresh data on every tab click
+- Better debugging capabilities with detailed logs
+- Improved user experience with consistent data refresh
+- Fixed memory leaks and improved performance

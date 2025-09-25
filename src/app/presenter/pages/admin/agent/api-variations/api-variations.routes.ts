@@ -36,6 +36,14 @@ export const pages: Routes = [
           title: "Reporting - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
         }
       },
+      {
+        path: 'reporting/:tab',
+        component: ReportingComponent,
+        data: {
+          reuseComponent: true,
+          title: "Reporting - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+        }
+      },
     ],
   },
 ];

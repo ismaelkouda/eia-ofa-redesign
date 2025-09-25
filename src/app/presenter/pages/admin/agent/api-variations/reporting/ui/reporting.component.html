@@ -17,6 +17,8 @@
                   [class.active]="selectedTab === 'direction'"
                   (click)="selectTab('direction')"
                   href="javascript:void(0);"
+                  role="button"
+                  [attr.aria-selected]="selectedTab === 'direction'"
                 >
                   Direction
                 </a>
@@ -29,6 +31,8 @@
                   [class.active]="selectedTab === 'entity'"
                   (click)="selectTab('entity')"
                   href="javascript:void(0);"
+                  role="button"
+                  [attr.aria-selected]="selectedTab === 'entity'"
                 >
                   Entité
                 </a>
@@ -41,6 +45,8 @@
                   [class.active]="selectedTab === 'api'"
                   (click)="selectTab('api')"
                   href="javascript:void(0);"
+                  role="button"
+                  [attr.aria-selected]="selectedTab === 'api'"
                 >
                   API
                 </a>
