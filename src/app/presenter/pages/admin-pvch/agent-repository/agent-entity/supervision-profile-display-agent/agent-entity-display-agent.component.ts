@@ -283,7 +283,7 @@ export class AgentEntityDisplayAgentComponent implements OnInit {
     }
   }
 
-  onSearchHistory(values: [string, string, string, string, string]) {
+  onSearchHistory(values: any) {
     const [startDate, endDate, userValue, typeAction, ipAdress] = values;
     this.startDate = startDate;
     this.endDate = endDate;

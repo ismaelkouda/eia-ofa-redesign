@@ -26,6 +26,7 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { PaginatedResponse } from '@domain/models/pagination.model';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-table',
@@ -38,7 +39,7 @@ import { PaginatedResponse } from '@domain/models/pagination.model';
     DropdownModule,
     BadgeComponent,
     PaginationComponent,
-
+    TooltipModule,
     OverlayPanelModule,
     EmptyDataComponent,
     PlanificationDialogComponent,
@@ -88,10 +89,13 @@ export class TableComponent implements OnChanges, OnInit {
     this.breakpointObserver.observe([Breakpoints.Handset]).subscribe(result => {
       this.isMobile = result.matches;
     });
+    
+    // Initialiser la pagination au démarrage
+    this.initializePagination();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['data'] || changes['filterTerm']) {
+    if (changes['data'] || changes['filterTerm'] || changes['paginationItems']) {
       this.applyFilter();
       // this.paginate();
       this.cdr.detectChanges();
@@ -105,6 +109,25 @@ export class TableComponent implements OnChanges, OnInit {
     event.action.callback?.(event.row);
   }
 
+  initializePagination(): void {
+    // Détecter le type de données et initialiser en conséquence
+    this.detectDataTypeAndInitialize();
+    
+    if (this.data && this.data.length > 0) {
+      this.applyFilter();
+      this.paginate();
+    }
+  }
+
+  private detectDataTypeAndInitialize(): void {
+
+
+    // Pour les données simples, s'assurer que totalRecords est correct
+    if (this.data && Array.isArray(this.data)) {
+      this.totalRecords = this.data.length;
+    }
+  }
+
   get totalPages(): number {
     if (this.data) {
       return Math.ceil(this.data.length / this.itemsPerPage);
@@ -113,6 +136,15 @@ export class TableComponent implements OnChanges, OnInit {
   }
 
   paginate(): void {
+    // Si on a des données de pagination côté serveur, ne pas paginer côté client
+    // if (this.hasServerSidePagination) {
+    //   this.filteredData = this.data; // Utiliser directement les données de l'API
+    //   this.totalRecords = this.paginationItems.total || this.data.length;
+    //   return;
+    // }
+    
+    // Pagination côté client
+    const dataToPaginate = this.filterTerm ? this.filteredData : this.data;
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
     if (this.data) {
@@ -129,15 +161,51 @@ export class TableComponent implements OnChanges, OnInit {
 
   getFormattedValue(row: any, column: ColumnDefinition): any {
     if (column.formatter) {
-      return column.formatter(row[column.field]);
+      return column.formatter(this.getNestedValue(row, column.field));
     }
-    return row[column.field];
+    return this.getNestedValue(row, column.field);
   }
+
+  // getTruncatedValue(row: any, column: ColumnDefinition): string {
+  //   const value = this.getFormattedValue(row, column);
+  //   if (!value) return '';
+    
+  //   const maxLength = column.maxLength || 30;
+  //   const stringValue = String(value);
+    
+  //   if (stringValue.length <= maxLength) {
+  //     return stringValue;
+  //   }
+    
+  //   return stringValue.substring(0, maxLength) + '...';
+  // }
+
+  // getTooltipValue(row: any, column: ColumnDefinition): string | undefined {
+  //   const value = this.getFormattedValue(row, column);
+  //   if (!value) return undefined;
+    
+  //   const maxLength = column.maxLength || 30;
+  //   const stringValue = String(value);
+    
+  //   if (stringValue.length <= maxLength) {
+  //     return undefined;
+  //   }
+    
+  //   return stringValue;
+  // }
 
   onCurrentPageChange(currentPage: number) {
     this.currentPage = currentPage;
-    this.currentPageChange.emit(currentPage);
+    
+    // Si on a des données de pagination côté serveur, émettre l'événement
+    // if (this.hasServerSidePagination) {
+    //   this.currentPageChange.emit(currentPage);
+    //   return;
+    // }
+    
+    // Sinon, paginer côté client
     this.paginate();
+    this.cdr.detectChanges();
   }
 
   onButtonClick(event: MouseEvent, button: any, row: any): void {
@@ -171,6 +239,9 @@ export class TableComponent implements OnChanges, OnInit {
         this.filteredData = this.data.map(item => ({ ...item }));
       }
     }
+    
+    // Réinitialiser à la première page lors du filtrage
+    this.currentPage = 1;
     this.totalRecords = this.filteredData.length;
 
     this.showEmptyMessage = false;
@@ -250,9 +321,9 @@ export class TableComponent implements OnChanges, OnInit {
     // Utiliser un resolver pour s'assurer que l'overlay panel est initialisé
     this.resolveOverlayPanel().then(() => {
       if (this.actionOverlay) {
-        console.log('Trying to toggle overlay panel...');
+
         this.actionOverlay.toggle(event);
-        console.log('Overlay panel toggled');
+
       } else {
         console.error('ActionOverlay is still not initialized!');
       }
@@ -267,10 +338,10 @@ export class TableComponent implements OnChanges, OnInit {
         // Attendre que l'overlay panel soit initialisé
         const checkOverlay = () => {
           if (this.actionOverlay) {
-            console.log('ActionOverlay found after waiting');
+
             resolve();
           } else {
-            console.log('ActionOverlay not found, retrying...');
+
             setTimeout(checkOverlay, 100);
           }
         };

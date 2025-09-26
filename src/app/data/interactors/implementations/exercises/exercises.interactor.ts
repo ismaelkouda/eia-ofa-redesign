@@ -7,57 +7,43 @@ import { ExercisesDataRequest } from '@data/requests/exercises-data/exercises-da
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { PaginatedResponse } from '@domain/models/pagination.model';
 import { Exercise } from '@pages/admin-pvch/campaign/exercises/interfaces/exercises';
+import { AssignmentRequest } from '@data/requests/assignment/assignment.request';
 
 @Injectable({ providedIn: 'root' })
 export class ExercisesInteractor {
 
   constructor(private readonly http: HttpClient, @Inject(API_BASE_URL) private readonly baseUrl: string) { }
 
-  public getExercises(currentPage: number = 1, directionCode: string, organizationalEntityCode: string, classificationCode: string, employeeId: string, fullName: string): Observable<Result<PaginatedResponse<Exercise>>> {
-    const exerciseFilterData = {
-      directionCode,
-      organizationalEntityCode,
-      classificationCode,
-      employeeId,
-      fullName
-    }
-    return this.http.post<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES}?page=${currentPage}`,
-      exerciseFilterData,
-    );
+  public getExercises(currentPage: number = 1): Observable<Result<PaginatedResponse<Exercise>>> {
+    return this.http.get<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}?page=${currentPage}`);
   }
 
-  public getExerciseDetails(id: string): Observable<Result<Exercise>> {
+  public getExerciseDetails(id: string, currentPage: number = 1): Observable<Result<Exercise>> {
     return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEE_DETAILS.replace(':id', id)}`,
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/${id}?page=${currentPage}`,
     );
   }
 
-  public getEmployeesSelectField(): Observable<Result<Exercise>> {
-    return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_SELECT_FIELD}`,
-    );
+  // public getYearsSelectField(): Observable<Result<Exercise>> {
+  //   return this.http.get<Result>(
+  //     `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_SELECT_FIELD}`,
+  //   );
+  // }
+
+  public enableExercise(id: string): Observable<Result> {
+    return this.http.put<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}/${id}/enable`, {});
   }
 
-  public getStoreExercisesSimple(exerciseStoreData: ExercisesDataRequest): Observable<Result> {
-    return this.http.post<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_STORE_SIMPLE}`,
-      exerciseStoreData,
-    );
+  public disableExercise(id: string): Observable<Result> {
+    return this.http.put<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}/${id}/disable`, {});
   }
 
-  public getUpdateExercisesSimple(exerciseUpdateData: any): Observable<Result> {
-    return this.http.post<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_UPDATE_SIMPLE.replace(':employeeId', exerciseUpdateData['employeeId'])}`,
-      exerciseUpdateData,
-    );
+  public storeExercise(agents: AssignmentRequest): Observable<Result> {
+    return this.http.post<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}/store`, agents);
   }
 
-  public getStoreExercisesBulk(exerciseStoreData: FormData): Observable<Result> {
-    return this.http.post<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_STORE_BULK}`,
-      exerciseStoreData,
-    );
+  public updateExercise(agents: AssignmentRequest, id: string): Observable<Result> {
+    return this.http.post<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}/${id}/update`, agents);
   }
 
   public getGeneralDirections(): Observable<Result<Exercise>> {
@@ -66,39 +52,9 @@ export class ExercisesInteractor {
     );
   }
 
-  public getStructures(directionCode: string): Observable<Result<Exercise>> {
-    return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_STRUCTURES.replace(':directionCode', directionCode)}`,
-    );
-  }
-
   public getClassifications(): Observable<Result<Exercise>> {
     return this.http.get<Result>(
       `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CLASSIFICATIONS}`,
-    );
-  }
-
-  public getCategories(): Observable<Result<Exercise>> {
-    return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CATEGORIES}`,
-    );
-  }
-
-  public getSkills(): Observable<Result<Exercise>> {
-    return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_SKILLS}`,
-    );
-  }
-
-  public getDirectors(): Observable<Result<Exercise>> {
-    return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_DIRECTORS}`,
-    );
-  }
-
-  public getStructureManagers(directorId: string): Observable<Result<Exercise>> {
-    return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_STRUCTURE_MANAGERS.replace(':directorId', directorId)}`,
     );
   }
 }

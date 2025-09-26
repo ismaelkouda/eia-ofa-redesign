@@ -433,7 +433,6 @@ export class AgentEntityComponent implements OnInit {
   }
 
   callbackFunctionDirection(value: any) {
-    console.log("directionCode", value);
     this.directionCode = value ? value.code : '';
   }
 

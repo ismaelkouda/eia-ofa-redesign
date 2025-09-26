@@ -4,6 +4,8 @@ import { ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angula
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ExercisesService } from '../services/exercises.service';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-edit-exercise-modal',
@@ -212,7 +214,9 @@ export class EditExerciseModalComponent implements OnInit {
 
   constructor(
     private formBuilder: FormBuilder,
-    public activeModal: NgbActiveModal
+    public activeModal: NgbActiveModal,
+    private exercisesService: ExercisesService,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -235,23 +239,31 @@ export class EditExerciseModalComponent implements OnInit {
     }
   }
 
+  
+
   onSave(): void {
     if (this.form.valid) {
       this.isSaving = true;
-      
-      // TODO: Appel API pour modifier l'exercice
-      const exerciseData = {
-        id: this.exerciseId,
-        endDate: this.form.value.endDate
-      };
-      
-      setTimeout(() => {
-        this.isSaving = false;
-        this.activeModal.close({ success: true, data: exerciseData });
-      }, 1000);
+      const payload = this.form.value;
+      this.exercisesService.storeExercise(payload).subscribe({
+        next: (result: any) => {
+          if (result.error === false) {
+            this.notificationService.success(result.message);
+            this.form.reset();
+            this.activeModal.close({ success: true, data: payload });
+            this.isSaving = false;
+
+          }
+        },
+        error: (err: any) => {
+          console.error('Erreur de requête', err);
+        }
+      });
     } else {
-      // Marquer le champ comme touché pour afficher les erreurs
-      this.form.get('endDate')?.markAsTouched();
+      Object.keys(this.form.controls).forEach(key => {
+        const control = this.form.get(key);
+        control?.markAsTouched();
+      });
     }
   }
 
