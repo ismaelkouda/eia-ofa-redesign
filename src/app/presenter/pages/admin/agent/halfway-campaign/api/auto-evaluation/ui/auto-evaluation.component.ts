@@ -183,9 +183,11 @@ export class AutoEvaluationComponent implements OnInit {
     // Appel API réel
     this.halfwayCampaignUseCases.submitAutoEvaluation(payload).subscribe({
       next: (response) => {
-        // Utiliser le message de l'API s'il existe, sinon pas de message
+        // Afficher un message personnalisé pour l'auto-évaluation
         if (response?.message) {
           this.notificationService.success(response.message);
+        } else {
+          this.notificationService.success('Auto-évaluation soumise avec succès !');
         }
         this.refreshTable();
         this.isSubmittingAutoEvaluation = false;

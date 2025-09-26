@@ -4,19 +4,7 @@
       <div class="modal-header d-flex align-items-center mb-4">
         <i class="pi pi-calendar-plus text-success fs-4 me-2"></i>
         <h4 class="mb-0 fw-bold">
-          @if (isRescheduling) {
-            @if (context === 'eia') {
-              Réplanifier une évaluation EIA
-            } @else {
-              Réplanifier une évaluation API
-            }
-          } @else {
-            @if (context === 'eia') {
-              Planifier une évaluation EIA
-            } @else {
-              Planifier une évaluation API
-            }
-          }
+          {{ getModalTitle() }}
         </h4>
       </div>
 
@@ -69,7 +57,7 @@
           (click)="onClose()"
           [disabled]="isLoading"
         >
-          <i class="pi pi-times me-1"></i> Annuler
+          <i class="pi pi-times me-1"></i> Fermer
         </button>
         <button 
           class="btn btn-primary text-white" 

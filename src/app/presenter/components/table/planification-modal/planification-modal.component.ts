@@ -33,6 +33,7 @@ export class PlanificationModalComponent {
   @Input() eiaNumber: string = ''; // Nouveau paramètre pour EIA
   @Input() existingPlanDate: string = '';
   @Input() context: 'api' | 'eia' | 'campaign' = 'api'; // Nouveau paramètre pour distinguer le contexte
+  @Input() actionType: string = ''; // Type d'action spécifique (ex: 'evaluation', 'revue', 'entretien', etc.)
   @Output() close = new EventEmitter<void>();
   @Output() submit = new EventEmitter<string>();
   @Output() success = new EventEmitter<any>();
@@ -278,5 +279,28 @@ export class PlanificationModalComponent {
     this.isRescheduling = false;
     this.existingPlanDate = '';
     this.setMinDateTime();
+  }
+
+  /**
+   * Génère le titre du modal de manière dynamique selon le contexte et le type d'action
+   */
+  getModalTitle(): string {
+    const actionPrefix = this.isRescheduling ? 'Réplanifier' : 'Planifier';
+    
+    // Si un type d'action spécifique est fourni, l'utiliser
+    if (this.actionType) {
+      return `${actionPrefix} ${this.actionType}`;
+    }
+    
+    // Sinon, utiliser la logique par défaut selon le contexte
+    switch (this.context) {
+      case 'eia':
+        return `${actionPrefix} une évaluation EIA`;
+      case 'campaign':
+        return `${actionPrefix} une évaluation de campagne`;
+      case 'api':
+      default:
+        return `${actionPrefix} une évaluation API`;
+    }
   }
 }

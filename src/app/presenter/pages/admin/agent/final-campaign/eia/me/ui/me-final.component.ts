@@ -62,8 +62,15 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   data: Pagination = {
     count: 10,
     currentPage: 1,
-    lastPage: 0,
-    perPage: 0,
+    lastPage: 1,
+    perPage: 10,
+    total: 0,
+  };
+  paginationData: Pagination = {
+    count: 10,
+    currentPage: 1,
+    lastPage: 1,
+    perPage: 10,
     total: 0,
   };
   searchTerm = '';
@@ -284,7 +291,11 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
         }) || [];
         
         this.data.total = this.evaluations.length;
-        this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;
+        this.data.lastPage = this.data.perPage > 0 ? Math.ceil(this.data.total / this.data.perPage) : 1;
+        
+        // Mettre à jour paginationData pour la pagination
+        this.paginationData = { ...this.data };
+        
         this.isLoading = false;
         this.isDataLoading = false;
 
