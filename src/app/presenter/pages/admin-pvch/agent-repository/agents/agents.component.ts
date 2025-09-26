@@ -21,7 +21,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TooltipModule } from 'primeng/tooltip';
 import { BulkUploadModalComponent, BulkUploadConfig } from '@shared/components/bulk-upload-modal';
 import { AgentsService } from './services/agents.service';
-import { Agent } from './interfaces/agents';
+import { Agent, Employee } from './interfaces/agents';
 import { Subject } from 'rxjs';
 import { jsonToFormData } from '@shared/utils/utils';
 import { NotificationService } from '@core/services/notification.service';
@@ -121,7 +121,7 @@ export class AgentsComponent implements OnInit, OnDestroy {
 
   loading = false;
   globalFilter = '';
-  selectedAgents: Agent[] = [];
+  selectedAgents: Employee[] = [];
 
   columns: ColumnDefinition[] = [];
   globalFilterFields = ['employeeId', 'fullName', 'organizationalEntityName', 'gender', 'contractType', 'organizationalEntityName', 'direction', 'classification'];
@@ -429,23 +429,15 @@ export class AgentsComponent implements OnInit, OnDestroy {
   }
 
   // Modifier un agent
-<<<<<<< HEAD
-  editAgent(agent: Agent) {
-=======
-  editAgent(agent: any) {
+  editAgent(agent: Employee) {
     console.log('Modifier l\'agent:', agent);
->>>>>>> origin/feat/capital-humain
     // Navigation vers la page d'édition avec l'ID de l'agent
     this.router.navigate(['edit', agent.employeeId], { relativeTo: this.route });
   }
 
   // Visualiser un agent
-<<<<<<< HEAD
-  viewAgent(agent: Agent) {
-=======
-  viewAgent(agent: any) {
+  viewAgent(agent: Employee) {
     console.log('Visualiser l\'agent:', agent);
->>>>>>> origin/feat/capital-humain
     // Navigation vers la page de visualisation avec l'ID de l'agent
     this.router.navigate(['view', agent.employeeId], { relativeTo: this.route });
   }
@@ -524,15 +516,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
   }
 
   saveBulkAgents(file: File): void {
-<<<<<<< HEAD
-    // Logique pour sauvegarder les agents en masse
-    // Ici vous pouvez ajouter votre logique de traitement du fichier
-    // Par exemple : appel à un service pour parser le fichier et sauvegarder les agents
-    
-    // Fermer le modal après traitement
-    this.closeBulkAddModal();
-=======
-
     if (file) {
       const payload: FormData = jsonToFormData(file);
       this.agentsService.fetchCreateAgentsBulk(
@@ -543,7 +526,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
         }
       );
     }
->>>>>>> origin/feat/capital-humain
   }
 
   downloadTemplate() {

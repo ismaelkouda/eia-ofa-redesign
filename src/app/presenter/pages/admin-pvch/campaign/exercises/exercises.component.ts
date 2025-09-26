@@ -47,6 +47,7 @@ import { FilterDataService } from '@shared/services/filter-data.service';
 import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
 import { CampaignSettingsUseCases } from '@application/use-cases/modules/campaign-settings/campaign-settings.usecases';
 import { ExercisesService } from './services/exercises.service';
+import { AgentsService } from '@presenter/pages/admin-pvch/agent-repository/agents/services/agents.service';
 import { Exercise } from './interfaces/exercises';
 
 
@@ -108,6 +109,8 @@ export class ExercisesComponent implements OnInit {
   loading = false;
   searchTerm: string = '';
   filteredExercises: any[] = [];
+  generalDirections: any[] = [];
+  form: any = {};
   private exercisesService = inject(ExercisesService);
     private agentsService = inject(AgentsService);
 
@@ -133,20 +136,37 @@ export class ExercisesComponent implements OnInit {
 
   private loadGeneralDirectionsDatas(): void {
     this.agentsService.loadCategories().subscribe({
-      next: (result) => {
+      next: (result: any) => {
         if (!result.error && result.data) {
           this.generalDirections = result.data;
           this.initFilterItems();
         }
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Erreur de requête', err);
       },
     });
   }
 
-  initActionButtons(): void {
-    this.actionButtons = [
+  initColumns(): ColumnDefinition[] {
+    return [
+      {
+        field: 'name',
+        header: 'Nom'
+      },
+      {
+        field: 'description',
+        header: 'Description'
+      },
+      {
+        field: 'status',
+        header: 'Statut'
+      }
+    ];
+  }
+
+  initActionButtons(): ActionButton[] {
+    return [
       {
         label: 'Nouvel exercice',
         icon: 'plus',
@@ -158,6 +178,23 @@ export class ExercisesComponent implements OnInit {
         icon: 'download',
         styleClass: 'btn-outline-success',
         action: 'export'
+      }
+    ];
+  }
+
+  initActionButtonsTable(): TableActionButton[] {
+    return [
+      {
+        label: 'Modifier',
+        icon: 'pi pi-pencil',
+        styleClass: 'p-button-warning',
+        callback: (rowData: any) => this.editExercise(rowData)
+      },
+      {
+        label: 'Supprimer',
+        icon: 'pi pi-trash',
+        styleClass: 'p-button-danger',
+        callback: (rowData: any) => this.deleteExercise(rowData)
       }
     ];
   }
@@ -237,7 +274,9 @@ export class ExercisesComponent implements OnInit {
     }, 1000);
   }
 
-
+  loadExercisesData(page: number): void {
+    this.loadExercises();
+  }
 
   getExerciseActions(exercise: Exercise): TableActionButton[] {
     return [

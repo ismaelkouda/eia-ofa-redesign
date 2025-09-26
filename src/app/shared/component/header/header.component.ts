@@ -164,12 +164,9 @@ export class HeaderComponent {
     this.currentModule = module;
     this.showModuleDropdown = false;
 
-<<<<<<< HEAD
-=======
     console.log('Header: Changement de module vers:', module.id);
     console.log('Header: Module activeCampaign:', module.activeCampaign);
 
->>>>>>> origin/feat/capital-humain
     // Mettre à jour le localStorage
     localStorage.setItem('current-module-id', module.id);
 
@@ -511,10 +508,6 @@ export class HeaderComponent {
     // Chercher une correspondance exacte ou partielle
     for (const [routePath, moduleId] of Object.entries(pathToModuleMap)) {
       if (path === routePath || path.startsWith(routePath + '/')) {
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/feat/capital-humain
         return moduleId;
       }
     }

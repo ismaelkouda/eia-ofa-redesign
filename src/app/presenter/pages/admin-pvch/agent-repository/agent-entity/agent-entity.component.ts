@@ -142,8 +142,6 @@ export class AgentEntityComponent implements OnInit {
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
   agentEntitySelected: any;
   agentEntities: AgentEntity[] = [];
-  filterItems: FilterItem[] = [];
-  loading = false;
   title: string = '';
   text: string = '';
   searchTerm: string = '';
@@ -660,50 +658,6 @@ export class AgentEntityComponent implements OnInit {
     // Logique pour retirer l'agent de l'entité
   }
 
-  // Filtres
-  private initFilterItems() {
-    this.filterItems = [
-      {
-        col: 2,
-        data: this.entityTypeOptions,
-        type: 'dropdown',
-        value: '',
-        placeholder: 'Sélectionner',
-        labelText: 'Type d\'Entité',
-        optionFilterLabel: 'label',
-        callbackFunction: (value: any) => this.onFilterValueChange('entityType', value),
-      },
-      {
-        col: 2,
-        data: this.roleOptions,
-        type: 'dropdown',
-        value: '',
-        placeholder: 'Sélectionner',
-        labelText: 'Rôle',
-        optionFilterLabel: 'label',
-        callbackFunction: (value: any) => this.onFilterValueChange('role', value),
-      },
-      {
-        col: 2,
-        data: this.statusOptions,
-        type: 'dropdown',
-        value: '',
-        placeholder: 'Sélectionner',
-        labelText: 'Statut Affectation',
-        optionFilterLabel: 'label',
-        callbackFunction: (value: any) => this.onFilterValueChange('status', value),
-      }
-    ];
-  }
-
-  onFilter() {
-    // Logique pour appliquer les filtres d'affectation
-    console.log('Appliquer les filtres d\'affectation');
-  }
-
-  onFilterValueChange(filterName: string, value: any) {
-    // Logique pour gérer les changements de valeurs des filtres
-  }
 
   // Utilitaires
   getEntityTypeLabel(type: string): string {

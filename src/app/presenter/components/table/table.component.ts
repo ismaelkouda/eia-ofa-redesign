@@ -27,13 +27,6 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { TooltipModule } from 'primeng/tooltip';
 
-interface TableActionButton {
-  label: string;
-  icon: string;
-  styleClass?: string;
-  tooltipLabel?: string;
-  callback: (rowData: any) => void;
-}
 
 @Component({
   selector: 'app-table',
@@ -85,6 +78,7 @@ export class TableComponent implements OnChanges, OnInit {
   @Input() hidePlannedLegend: boolean = false;
   @ViewChild('actionOverlay') actionOverlay!: OverlayPanel;
   selectedRow: any = null;
+  hasServerSidePagination: boolean = false;
   selectedRowActions: any[] = [];
   constructor(
     private cdr: ChangeDetectorRef,
@@ -148,16 +142,16 @@ export class TableComponent implements OnChanges, OnInit {
   paginate(): void {
     // Si on a des données de pagination côté serveur, ne pas paginer côté client
     if (this.hasServerSidePagination) {
-      this.filteredData = this.data; // Utiliser directement les données de l'API
-      this.totalRecords = this.paginationItems.total || this.data.length;
+      this.filteredData = this.data || []; // Utiliser directement les données de l'API
+      this.totalRecords = this.paginationItems.total || (this.data?.length || 0);
       return;
     }
     
     // Pagination côté client
-    const dataToPaginate = this.filterTerm ? this.filteredData : this.data;
+    const dataToPaginate = this.filterTerm ? this.filteredData : (this.data || []);
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
-    if (this.data) {
+    if (this.data && this.data.length > 0) {
       this.filteredData = this.data.slice(start, end);
       this.totalRecords = this.data.length;
     }

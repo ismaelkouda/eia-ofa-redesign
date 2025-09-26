@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Menu } from './navmenu.service';
 import { StorageService } from '@core/services/storage.service';
+import { MENUAGENT } from './menu-agent';
+import { MENUVCH } from './menu-vch';
 
 export interface ModuleMapping {
   moduleId: string;
@@ -107,7 +109,7 @@ export class DynamicMenuService {
       const newProfile = user?.isAdmin === true ? 'vch' : 'agent';
       
       // Reconstruire le menu dynamique
-      this.buildDynamicMenu().then(menu => {
+      this.buildDynamicMenu().then((menu: Menu[]) => {
         this.currentModuleMenu.next(menu);
       });
     }
@@ -140,7 +142,7 @@ export class DynamicMenuService {
 
     // Filtrer le menu pour ne garder que le module correspondant
     
-    const filteredMenu = menuForProfile.filter(item => {
+    const filteredMenu = menuForProfile.filter((item: Menu) => {
       // Ne pas garder les titres de section s'il n'y a pas de contenu
       if (item.headTitle1) {
         return false;
@@ -312,7 +314,7 @@ export class DynamicMenuService {
     if (!mapping) return false;
 
     const menuForProfile = await this.getMenuForProfile();
-    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    const menuItem = menuForProfile.find((item: Menu) => item.title === mapping.menuTitle);
     return !!(menuItem && menuItem.children && menuItem.children.length > 0);
   }
 
@@ -324,7 +326,7 @@ export class DynamicMenuService {
     if (!mapping) return [];
 
     const menuForProfile = await this.getMenuForProfile();
-    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    const menuItem = menuForProfile.find((item: Menu) => item.title === mapping.menuTitle);
     const children = menuItem && menuItem.children ? menuItem.children : [];
     return children;
   }
@@ -336,7 +338,7 @@ export class DynamicMenuService {
     const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
     if (!mapping) return null;
     const menuForProfile = await this.getMenuForProfile();
-    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    const menuItem = menuForProfile.find((item: Menu) => item.title === mapping.menuTitle);
     if (menuItem && menuItem.children && menuItem.children.length > 0) {
       return menuItem.children[0].path ?? null;
     }
@@ -391,6 +393,22 @@ export class DynamicMenuService {
 
     // Fallback: utiliser les menus statiques
     return await this.getSubMenus(moduleId);
+  }
+
+  /**
+   * Construit le menu dynamique selon le profil utilisateur
+   */
+  public async buildDynamicMenu(): Promise<Menu[]> {
+    const userProfile = await this.getUserProfile();
+    return userProfile === 'vch' ? MENUVCH : MENUAGENT;
+  }
+
+  /**
+   * Obtient le menu pour le profil utilisateur actuel
+   */
+  public async getMenuForProfile(): Promise<Menu[]> {
+    const userProfile = await this.getUserProfile();
+    return userProfile === 'vch' ? MENUVCH : MENUAGENT;
   }
 
   /**
