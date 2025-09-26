@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.38](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.36...dev.0.1.38) (2025-09-26)
+
+
+### Features
+
+* agents ([a701655](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a701655291974ba0df4b1ead955bdb0a30582a6e))
+* implement the capital humain flow ([9e20ed9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9e20ed9dd6e97cf5b44d02c30aff7971c5f78ac3))
+* **reporting:** Force data refresh on every tab click ([8d39b79](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8d39b799f9d3bea031c3e3012748ff8207363337))
+
+
+### Bug Fixes
+
+* conflits ([063e5c3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/063e5c3adf97d67805ab4825907868d31a3dcccf))
+* resolve compilation errors and merge conflicts ([e03e344](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e03e3447666012045ed0b49c8f391a96069d5acb))
+
 ### [0.1.37](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.1.23...test.0.1.37) (2025-09-23)
 
 
