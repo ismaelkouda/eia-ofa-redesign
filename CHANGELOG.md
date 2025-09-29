@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.39...dev.0.1.40) (2025-09-29)
+
+
+### Bug Fixes
+
+* Multiple UI and data consistency improvements ([de8fc51](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/de8fc51538b3d6df25e3f91b0110008dbec87a4a))
+
 ### [0.1.39](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.38...dev.0.1.39) (2025-09-29)
 
 
