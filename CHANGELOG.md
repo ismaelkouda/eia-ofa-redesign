@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.39](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.38...dev.0.1.39) (2025-09-29)
+
+
+### Features
+
+* Add comments accordion to evaluation section and fix action resolver ([5f9856b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5f9856b368bda69469aa7ee14e12b6d9bfebb975))
+* add custom success message for auto-evaluation submission ([a48f180](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a48f180e55ebae5e43670d05d0364a8f75be3f4f))
+
 ### [0.1.38](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.36...dev.0.1.38) (2025-09-26)
 
 
