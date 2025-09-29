@@ -37,7 +37,8 @@ export class ActionResolverService {
     }
 
     // Si c'est un contexte API-variations, ajouter "Visualiser" en plus des autres actions pour n1, n2, all-my-collaborators
-    if (this.isApiVariationsContext()) {
+    // MAIS seulement si ce n'est PAS un contexte de campagne API (pour éviter les duplications)
+    if (this.isApiVariationsContext() && !this.isCampaignApiContext()) {
       if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
         // Ajouter "Visualiser" en plus des actions existantes (ne pas les supprimer)
         actions.push({
@@ -1133,6 +1134,9 @@ export class ActionResolverService {
     }
     
     // Logique pour all-my-collaborators, n1, n2 : ajouter "Visualiser" en plus des autres actions
+    // Note: Les actions "Visualiser" sont déjà ajoutées dans les cas spécifiques ci-dessus
+    // Cette section est commentée pour éviter les duplications
+    /*
     if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
       // Ajouter "Visualiser" en plus des actions existantes (ne pas les supprimer)
       actions.push({
@@ -1184,6 +1188,7 @@ export class ActionResolverService {
         },
       });
     }
+    */
     
     return actions;
   }
@@ -2287,42 +2292,51 @@ export class ActionResolverService {
         break;
     }
     
-    // Logique pour all-my-collaborators, n1, n2 : ajouter "Visualiser" en plus des autres actions
+    // Logique pour all-my-collaborators, n1, n2 : ajouter "Visualiser" seulement si pas déjà ajouté
+    // Note: Les actions "Visualiser" sont déjà ajoutées dans les cas spécifiques ci-dessus
+    // Cette section est commentée pour éviter les duplications
+    /*
     if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
-      // Ajouter "Visualiser" en plus des actions existantes (ne pas les supprimer)
-      actions.push({
-        label: '',
-        icon: 'pi pi-eye',
-        tooltipLabel: 'Visualiser',
-        styleClass: `p-button-info ${baseClassValue}`,
-        callback: () => {
-          if (row) {
-            localStorage.setItem('employee', JSON.stringify(row));
-          }
-          // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
-          console.log('🔍 DEBUG: Action "Visualiser" (2ème endroit) appelée');
-          console.log('- Context:', context);
-          console.log('- Has onViewObjective:', !!context?.onViewObjective);
-          console.log('- Row:', row);
-          
-          if (context?.onViewObjective) {
-            console.log('✅ Utilisation du callback modal (2ème endroit)');
-            context.onViewObjective(row);
-          } else if (context?.route) {
-            console.log('⚠️ Fallback: redirection car callback non disponible (2ème endroit)');
-            // Fallback: redirection si le callback n'est pas disponible
-            const cleanEmployee = { ...row };
-            delete cleanEmployee.actions;
-            this.router.navigate(
-              ['details', row.employeeId, 'view'],
-              { relativeTo: context.route, state: { employee: cleanEmployee } }
-            );
-          } else {
-            console.log('❌ Aucun callback ni route disponible (2ème endroit)');
-          }
-        },
-      });
+      // Vérifier si une action "Visualiser" existe déjà
+      const hasVisualiserAction = actions.some(action => action.tooltipLabel === 'Visualiser');
+      
+      if (!hasVisualiserAction) {
+        // Ajouter "Visualiser" seulement si pas déjà présent
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Visualiser',
+          styleClass: `p-button-info ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (2ème endroit) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+            
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (2ème endroit)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (2ème endroit)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'view'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (2ème endroit)');
+            }
+          },
+        });
+      }
     }
+    */
 
     return actions;
   }

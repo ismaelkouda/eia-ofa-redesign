@@ -76,7 +76,7 @@ import { InterviewEvent, MOCK_CALENDAR_INTERVIEWS } from '@mock/calendar-intervi
                 <div class="interview-header">
                   <div class="interview-time">
                     <i class="pi pi-clock"></i>
-                    {{ interview.time }}
+                    {{ interview.date | date: 'dd/MM/yyyy' }} à {{ interview.time }}
                   </div>
                   <p-chip [label]="context === 'eia' ? 'EIA Planifié' : 'Planifié'" styleClass="p-chip-warning" />
                 </div>

@@ -363,6 +363,22 @@ export class SyntheseGlobaleComponent implements OnInit {
     }
   }
 
+  // Nouvelle méthode pour récupérer la moyenne depuis result.moyenne
+  getMoyenne(): string {
+    try {
+      const resultData = this.syntheseData?.data?.result;
+      
+      if (resultData && resultData.moyenne !== undefined && resultData.moyenne !== null) {
+        return resultData.moyenne.toString();
+      }
+      
+      return '—';
+    } catch (error) {
+      console.error('Erreur lors de la récupération de la moyenne:', error);
+      return '—';
+    }
+  }
+
   // Méthode pour traduire les appréciations
   private translateAppreciation(appreciation: string): string {
     if (!appreciation) return 'Pas évalué';

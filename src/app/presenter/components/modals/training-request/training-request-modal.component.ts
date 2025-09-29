@@ -1300,7 +1300,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       desiredDuration: this.trainingRequest.duration,
       desiredPeriod: this.trainingRequest.desiredPeriod,
       location: this.getLocationName(this.trainingRequest.desiredLocation),
-      postTrainingEvaluationPeriod: this.trainingRequest.evaluationPeriod,
+      postTrainingEvaluationPeriod: this.getEvaluationPeriodName(this.trainingRequest.evaluationPeriod),
       budget: this.trainingRequest.budget,
       motivation: this.trainingRequest.motivation,
       efficacyMeasurement: this.trainingRequest.effectivenessMeasure,
@@ -1400,6 +1400,11 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   getLocationName(locationId: string): string {
     const location = this.locations.find(l => l.id === locationId);
     return location ? location.name : locationId;
+  }
+
+  getEvaluationPeriodName(periodId: string): string {
+    const period = this.evaluationPeriods.find(p => p.id === periodId);
+    return period ? period.name : periodId;
   }
 
   getSkillsToDisplay(): any[] {
