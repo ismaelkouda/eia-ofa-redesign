@@ -201,6 +201,11 @@ export class TableComponent implements OnChanges, OnInit {
   onCurrentPageChange(currentPage: number) {
     this.currentPage = currentPage;
     
+    // Mettre à jour paginationItems si il existe
+    if (this.paginationItems) {
+      this.paginationItems.currentPage = currentPage;
+    }
+    
     // Si on a des données de pagination côté serveur, émettre l'événement
     if (this.hasServerSidePagination) {
       this.currentPageChange.emit(currentPage);
@@ -210,6 +215,9 @@ export class TableComponent implements OnChanges, OnInit {
     // Sinon, paginer côté client
     this.paginate();
     this.cdr.detectChanges();
+    
+    // Émettre l'événement pour notifier le composant parent
+    this.currentPageChange.emit(currentPage);
   }
 
   onButtonClick(event: MouseEvent, button: any, row: any): void {

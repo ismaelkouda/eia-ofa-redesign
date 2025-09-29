@@ -34,12 +34,10 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   globalJustifFile: File | null = null;
 
   // Propriétés pour les documents
-  minioUrl: string = '';
 
   constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) {}
 
   ngOnInit(): void {
-    this.loadMinioUrl();
     this.headingEvaluationUseCases.getHeadingEvaluationsForIPA().subscribe({
       next: (res) => {
         // S'assurer que la structure respecte l'API et ajouter la propriété level
@@ -234,11 +232,14 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   private shouldShowEvaluationInViewMode(): boolean {
-    // Pour le contexte d'évaluation, afficher les colonnes d'évaluation 
-    // même en mode view si l'objectif est dans un état qui nécessite l'évaluation
-    const status = (this.objectiveStatus || '').toLowerCase();
-    return status === 'accepted' || status === 'validated' || status === 'approved' || 
-           status === 'completed' || status === 'submitted';
+    // Pour le contexte d'évaluation, toujours afficher les colonnes d'évaluation 
+    // même en mode view pour permettre la visualisation des données d'évaluation
+    console.log('🔍 shouldShowEvaluationInViewMode - objectiveStatus:', this.objectiveStatus);
+    console.log('🔍 shouldShowEvaluationInViewMode - context:', this.context);
+    console.log('🔍 shouldShowEvaluationInViewMode - mode:', this.mode);
+    
+    // En mode évaluation, toujours afficher les colonnes d'évaluation
+    return this.context === 'evaluation';
   }
 
   get isLevelInputDisabled(): boolean {
@@ -350,27 +351,19 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     }
   }
 
-  // Méthode pour charger l'URL MinIO
-  private loadMinioUrl(): void {
-    this.http.get(`${environment.apiBaseUrl}/campaign-and-base-settings/v1.0/variables`).subscribe({
-      next: (response: any) => {
-        if (response && response.data && response.data.minioUrl) {
-          this.minioUrl = response.data.minioUrl;
-        }
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement de l\'URL MinIO:', error);
-      }
-    });
-  }
 
   // Méthode pour construire l'URL du document d'évaluation
   getEvaluationDocumentUrl(): string {
-    if (!this.supportingEvaluationDocument || !this.minioUrl) {
+    if (!this.supportingEvaluationDocument) {
       return '#';
     }
     
-    const documentPath = this.supportingEvaluationDocument.path || this.supportingEvaluationDocument.url || '';
-    return `${documentPath}`;
+    // Si le document a déjà une URL complète, l'utiliser directement
+    if (this.supportingEvaluationDocument.url && this.supportingEvaluationDocument.url.startsWith('http')) {
+      return this.supportingEvaluationDocument.url;
+    }
+    
+    // Sinon, utiliser le chemin relatif
+    return this.supportingEvaluationDocument.path || this.supportingEvaluationDocument.url || '#';
   }
 }

@@ -129,7 +129,8 @@
           <div *ngIf="selectedParentObjective || objective?.parentObjective" class="parent-objective-display">
             <div class="parent-objective-form">
               <div class="row g-2">
-                <div class="col-md-6">
+                <!-- Première ligne : Code, Échéance, Cible, Indicateur -->
+                <div class="col-md-3">
                   <label class="form-label">Code</label>
                   <input 
                     type="text" 
@@ -138,7 +139,7 @@
                     readonly
                   >
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label class="form-label">Échéance</label>
                   <input 
                     type="text" 
@@ -147,15 +148,7 @@
                     readonly
                   >
                 </div>
-                <div class="col-12">
-                  <label class="form-label">Description</label>
-                  <textarea 
-                    class="form-control" 
-                    rows="2" 
-                    readonly
-                  >{{ selectedParentObjective?.label || objective?.parentObjective?.description || '' }}</textarea>
-                </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label class="form-label">Cible</label>
                   <input 
                     type="text" 
@@ -164,7 +157,7 @@
                     readonly
                   >
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label class="form-label">Indicateur</label>
                   <input 
                     type="text" 
@@ -172,6 +165,15 @@
                     [value]="selectedParentObjective?.indicator || objective?.parentObjective?.indicator || ''" 
                     readonly
                   >
+                </div>
+                <!-- Deuxième ligne : Description -->
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    readonly
+                  >{{ selectedParentObjective?.label || objective?.parentObjective?.description || '' }}</textarea>
                 </div>
               </div>
             </div>
@@ -340,7 +342,7 @@
     </div>
 
     <!-- Nouvel accordéon pour les commentaires -->
-    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirType && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate' && context !== 'evaluation'">
+    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirType && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate'">
       <div class="accordion-header" (click)="toggleAccordion('accordion4')">
         <div class="header-left">
           <span>Commentaires</span>

@@ -184,12 +184,8 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     // Appel API réel
     this.finalCampaignUseCases.submitAutoEvaluation(payload).subscribe({
       next: (response) => {
-        // Afficher un message personnalisé pour l'auto-évaluation
-        if (response?.message) {
-          this.notificationService.success(response.message);
-        } else {
-          this.notificationService.success('Auto-évaluation soumise avec succès !');
-        }
+        // Afficher toujours un message personnalisé pour l'auto-évaluation
+        this.notificationService.success('Auto-évaluation soumise avec succès !');
         this.refreshTable();
         this.isSubmittingAutoEvaluation = false;
         // Fermer le modal seulement en cas de succès

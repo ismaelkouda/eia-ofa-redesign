@@ -1,7 +1,0 @@
-feat: add custom success message for auto-evaluation submission
-
-- Add custom toast message "Auto-évaluation soumise avec succès !" for auto-evaluation submissions
-- Update final-campaign auto-evaluation component to show success message
-- Update halfway-campaign auto-evaluation component to show success message
-- Maintain fallback to API message if available, otherwise show custom message
-- Improve user feedback for auto-evaluation submission process

@@ -141,6 +141,13 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCurrentPageChanged(page: number): void {
+    this.data.currentPage = page;
+    this.paginationData.currentPage = page;
+    // Pas besoin de recharger les données car la pagination est côté client
+    // Les données sont déjà chargées et la pagination se fait dans le composant table
+  }
+
   // Méthode pour mapper la réponse API (copiée depuis MyEiaComponent)
   private mapEvaluationApiResponse(apiData: any): any {
     if (!apiData) return {};
@@ -186,9 +193,6 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     this.searchTerm = term;
   }
 
-  onCurrentPageChanged(page: number) {
-    this.data.currentPage = page;
-  }
 
   onActionTriggered(event: any) {
     if (event.action === 'voir') {
@@ -293,8 +297,14 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
         this.data.total = this.evaluations.length;
         this.data.lastPage = this.data.perPage > 0 ? Math.ceil(this.data.total / this.data.perPage) : 1;
         
-        // Mettre à jour paginationData pour la pagination
-        this.paginationData = { ...this.data };
+        // Mettre à jour paginationData pour la pagination - s'assurer que les valeurs sont cohérentes
+        this.paginationData = { 
+          ...this.data,
+          total: this.evaluations.length,
+          lastPage: this.data.lastPage,
+          currentPage: this.data.currentPage,
+          perPage: this.data.perPage
+        };
         
         this.isLoading = false;
         this.isDataLoading = false;

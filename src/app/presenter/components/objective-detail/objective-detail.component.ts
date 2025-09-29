@@ -68,7 +68,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   okrAccordionStateByQuarter: { [quarter: string]: { [key: number]: boolean } } = {};
 
   // Propriétés pour les documents
-  minioUrl: string = '';
 
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
@@ -80,7 +79,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    this.loadMinioUrl();
+    // this.loadMinioUrl(); // Supprimé : ne plus appeler l'API campaign-and-base-settings/v1.0/variables
     this.initializeFromObjective();
     this.setInitialAccordionState();
     this.updateKrCounter();
@@ -143,7 +142,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
-        accordion4: false, // Fermer les commentaires
+        accordion4: this.context === 'evaluation' ? true : false, // Ouvrir l'accordéon des commentaires en contexte évaluation
       };
       return;
     }
@@ -155,7 +154,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
-        accordion4: false, // Fermer l'accordéon des commentaires
+        accordion4: this.context === 'evaluation' ? true : false, // Ouvrir l'accordéon des commentaires en contexte évaluation
       };
       return;
     }
@@ -167,7 +166,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
-        accordion4: false, // Fermer l'accordéon des commentaires
+        accordion4: this.context === 'evaluation' ? true : false, // Ouvrir l'accordéon des commentaires en contexte évaluation
       };
       return;
     }
@@ -534,6 +533,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
     const comments: { label: string; content: string }[] = [];
 
+    // Si on est dans le contexte d'évaluation, gérer les commentaires d'évaluation
+    if (this.context === 'evaluation') {
+      return this.getEvaluationComments();
+    }
+
     switch (this.mode) {
       case 'view':
         // Pour la visualisation, afficher tous les commentaires disponibles
@@ -644,6 +648,63 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }
         break;
     }
+    return comments;
+  }
+
+  // Méthode pour récupérer les commentaires spécifiques à la section évaluation
+  private getEvaluationComments(): { label: string; content: string }[] {
+    if (!this.objective) return [];
+
+    const comments: { label: string; content: string }[] = [];
+
+    // Commentaire d'évaluation (commentaire global de l'évaluation)
+    if (this.objective.comment && this.objective.comment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire d\'évaluation :',
+        content: this.objective.comment
+      });
+    }
+
+    // Commentaire de fixation (N+1) si disponible
+    if (this.objective.fixedComment && this.objective.fixedComment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire de fixation (N+1) :',
+        content: this.objective.fixedComment
+      });
+    }
+
+    // Commentaire de l'agent si disponible
+    if (this.hasAgentComment) {
+      comments.push({
+        label: 'Commentaire de l\'agent :',
+        content: this.objective.acceptedComment
+      });
+    }
+
+    // Commentaire de validation (N+1) si disponible
+    if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire de validation (N+1) :',
+        content: this.objective.validatedComment
+      });
+    }
+
+    // Commentaire de revue (N+1) si disponible
+    if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire de revue (N+1) :',
+        content: this.objective.reviewedComment
+      });
+    }
+
+    // Commentaire d'approbation (N+2) si disponible
+    if (this.objective.approvedComment && this.objective.approvedComment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire d\'approbation (N+2) :',
+        content: this.objective.approvedComment
+      });
+    }
+
     return comments;
   }
 
@@ -812,36 +873,25 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     return this.evaluationCriteriaComponent?.getEvaluationData?.() || null;
   }
 
-  // Méthode pour charger l'URL MinIO depuis l'API variables
-  private loadMinioUrl(): void {
-    this.http.get(`${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`).subscribe({
-      next: (response: any) => {
-        if (response?.data?.minioUrl) {
-          this.minioUrl = response.data.minioUrl;
-        } else {
-          console.warn('⚠️ No minioUrl found in API response');
-        }
-      },
-      error: (error) => {
-        console.error('❌ Erreur lors du chargement de l\'URL MinIO:', error);
-      }
-    });
-  }
 
   // Méthode pour construire l'URL du document de référence
   getDocumentUrl(document: any): string {
-    if (!document || !this.minioUrl) {
+    if (!document) {
       return '#';
     }
     
-    const documentPath = document.path || document.url || '';
-    const fullUrl = `${this.minioUrl}/${documentPath}`;
-    return fullUrl;
+    // Si le document a déjà une URL complète, l'utiliser directement
+    if (document.url && document.url.startsWith('http')) {
+      return document.url;
+    }
+    
+    // Sinon, retourner le chemin relatif
+    return document.path || document.url || '#';
   }
 
   // Méthode pour vérifier si l'URL du document est prête
   isDocumentUrlReady(document: any): boolean {
-    return !!(document && this.minioUrl && (document.path || document.url));
+    return !!(document && (document.path || document.url));
   }
 
   // Méthode pour gérer le clic sur le document

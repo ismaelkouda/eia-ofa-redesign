@@ -2010,12 +2010,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.submitEvaluation(payload).subscribe({
       next: (response: any) => {
-        // Afficher le toast de succès
-        if (response?.message) {
-          this.notificationService.success(response.message);
-        } else {
-          this.notificationService.success('Évaluation soumise avec succès !');
-        }
+        // Afficher toujours un message personnalisé pour l'évaluation
+        this.notificationService.success('Évaluation soumise avec succès !');
         this.isSubmittingEvaluation = false;
         if (modalRef) modalRef.close();
         // Rafraîchir les données après soumission

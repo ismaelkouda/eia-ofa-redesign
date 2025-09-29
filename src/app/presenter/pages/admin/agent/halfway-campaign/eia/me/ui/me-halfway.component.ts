@@ -208,13 +208,17 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     this.router.navigate(['/halfway-campaign/eia/me']);
   }
 
+  onCurrentPageChanged(page: number): void {
+    this.data.currentPage = page;
+    this.paginationData.currentPage = page;
+    // Pas besoin de recharger les données car la pagination est côté client
+    // Les données sont déjà chargées et la pagination se fait dans le composant table
+  }
+
   onSearch(term: string) {
     this.searchTerm = term;
   }
 
-  onCurrentPageChanged(page: number) {
-    this.data.currentPage = page;
-  }
 
   onActionTriggered(event: any) {
     if (event.action === 'voir') {
@@ -319,8 +323,14 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
         this.data.total = this.evaluations.length;
         this.data.lastPage = this.data.perPage > 0 ? Math.ceil(this.data.total / this.data.perPage) : 1;
         
-        // Mettre à jour paginationData pour la pagination
-        this.paginationData = { ...this.data };
+        // Mettre à jour paginationData pour la pagination - s'assurer que les valeurs sont cohérentes
+        this.paginationData = { 
+          ...this.data,
+          total: this.evaluations.length,
+          lastPage: this.data.lastPage,
+          currentPage: this.data.currentPage,
+          perPage: this.data.perPage
+        };
         
         this.isLoading = false;
         this.isDataLoading = false;

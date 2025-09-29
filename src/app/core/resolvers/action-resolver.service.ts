@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TableActionButton } from '@core/interfaces/table';
 import { Status } from '@core/constants/status.enum';
@@ -9,7 +9,8 @@ import { TableRefreshService } from '@core/services/table-refresh.service';
 @Injectable({ providedIn: 'root' })
 export class ActionResolverService {
   constructor(
-    private router: Router, 
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
     private modalService: NgbModal,
     private tableRefreshService: TableRefreshService
   ) {}
@@ -35,6 +36,46 @@ export class ActionResolverService {
       return this.getCampaignApiActions(row, currentView, context, actions, baseClass);
     }
 
+    // Si c'est un contexte API-variations, ajouter "Visualiser" en plus des autres actions pour n1, n2, all-my-collaborators
+    if (this.isApiVariationsContext()) {
+      if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
+        // Ajouter "Visualiser" en plus des actions existantes (ne pas les supprimer)
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Visualiser',
+          styleClass: `p-button-info ${baseClass}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (API-variations) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+            
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (API-variations)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (API-variations)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'view'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (API-variations)');
+            }
+          },
+        });
+        return actions;
+      }
+    }
+
     // Sinon, utiliser la logique API existante
     switch (statut) {
       case 'initialized':
@@ -55,7 +96,7 @@ export class ActionResolverService {
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
                   ['details', row.employeeId, 'fix'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                  { relativeTo: context?.route, state: { employee: cleanEmployee } }
                 );
               }
             },
@@ -90,7 +131,7 @@ export class ActionResolverService {
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
                   ['details', row.employeeId, 'review'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                  { relativeTo: context?.route, state: { employee: cleanEmployee } }
                 );
                 }
               },
@@ -133,10 +174,10 @@ export class ActionResolverService {
                 // Créer un objet propre sans les fonctions pour éviter DataCloneError
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                this.router.navigate(
-                  ['details', row.employeeId, 'validate'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
-                );
+              this.router.navigate(
+                ['details', row.employeeId, 'validate'],
+                { relativeTo: context?.route, state: { employee: cleanEmployee } }
+              );
               }
             },
           });
@@ -167,14 +208,26 @@ export class ActionResolverService {
             if (row) {
               localStorage.setItem('employee', JSON.stringify(row));
             }
-            if (context?.route) {
-              // Créer un objet propre sans les fonctions pour éviter DataCloneError
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+            
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible');
+              // Fallback: redirection si le callback n'est pas disponible
               const cleanEmployee = { ...row };
-              delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+              delete cleanEmployee.actions;
               this.router.navigate(
                 ['details', row.employeeId, 'view'],
-                { relativeTo: context.route, state: { employee: cleanEmployee } }
+                { relativeTo: context?.route, state: { employee: cleanEmployee } }
               );
+            } else {
+              console.log('❌ Aucun callback ni route disponible');
             }
           },
         });
@@ -190,6 +243,11 @@ export class ActionResolverService {
     baseActions?: TableActionButton[],
     baseClass?: string
   ): TableActionButton[] {
+    console.log('🔍 DEBUG: getEIAActions appelée');
+    console.log('- Row:', row);
+    console.log('- CurrentView:', currentView);
+    console.log('- Context:', context);
+    console.log('- Has onViewObjective:', !!context?.onViewObjective);
     const statut = row.status;
     const actions: TableActionButton[] = baseActions || [];
     const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
@@ -219,8 +277,14 @@ export class ActionResolverService {
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
                 
                 if (eiaNumber) {
+                  // Utiliser la même logique que pour n2 avec des chemins absolus
                   const isFinalCampaign = this.isFinalCampaignContext();
-                  const basePath = isFinalCampaign ? '/final-campaign/eia/view' : '/halfway-campaign/eia/view';
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                  
+                  console.log('🔍 ALL-MY-COLLABORATORS Navigation Debug:');
+                  console.log('- Current URL:', this.router.url);
+                  console.log('- Base path:', basePath);
+                  console.log('- EIA Number:', eiaNumber);
                   
                   // Préparer les données pour la visualisation
                   const rowDataWithView = {
@@ -232,14 +296,14 @@ export class ActionResolverService {
                   // Stocker les données de la ligne pour les récupérer dans le composant
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
-                  this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { 
-                      typeSheet: 'normal', 
-                      isViewOnly: 'true',
-                      isSimulated: rowDataWithView.isSimulated.toString(),
-                      isSubmitted: rowDataWithView.isSubmitted.toString()
-                    }
-                  });
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'normal', 
+                isViewOnly: 'true',
+                isSimulated: rowDataWithView.isSimulated.toString(),
+                isSubmitted: rowDataWithView.isSubmitted.toString()
+              }
+            });
                 }
               },
             });
@@ -251,9 +315,10 @@ export class ActionResolverService {
               callback: () => {
                 const eiaNumber = row.eiaNumber;
                 if (eiaNumber) {
-                  const isFinalCampaign = this.isFinalCampaignContext();
-                  const basePath = isFinalCampaign ? '/final-campaign/eia/view' : '/halfway-campaign/eia/view';
-                  this.router.navigate([basePath, eiaNumber], {
+                  // Construire le chemin relatif au contexte actuel
+                  const basePath = this.buildRelativePath(context, 'view', eiaNumber);
+                  this.router.navigate([basePath], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'simulated',
                       isSimulated: 'true',
@@ -299,6 +364,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithSimulation));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'simulated',
                       isSimulated: 'true',
@@ -332,6 +398,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithEvaluation));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -385,6 +452,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { 
                     typeSheet: 'normal', 
                     isViewOnly: 'true',
@@ -440,6 +508,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithSimulation));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'simulated',
                       isSimulated: 'true',
@@ -477,6 +546,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithEvaluation));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -514,6 +584,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -560,6 +631,7 @@ export class ActionResolverService {
                   
                   // Pour l'acceptation, utiliser typeSheet "normal" pour permettre à l'agent d'accepter
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -597,6 +669,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { 
                     typeSheet: 'normal', 
                     isViewOnly: 'true',
@@ -632,6 +705,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { 
                     typeSheet: 'normal', 
                     isViewOnly: 'true',
@@ -666,6 +740,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -709,6 +784,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -746,6 +822,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithValidate));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -783,6 +860,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { 
                     typeSheet: 'normal', 
                     isViewOnly: 'true',
@@ -817,6 +895,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -853,6 +932,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -878,6 +958,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -903,6 +984,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -927,6 +1009,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -958,6 +1041,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -983,6 +1067,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -1008,6 +1093,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -1032,6 +1118,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -1044,10 +1131,69 @@ export class ActionResolverService {
         }
         break;
     }
+    
+    // Logique pour all-my-collaborators, n1, n2 : ajouter "Visualiser" en plus des autres actions
+    if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
+      // Ajouter "Visualiser" en plus des actions existantes (ne pas les supprimer)
+      actions.push({
+        label: '',
+        icon: 'pi pi-eye',
+        tooltipLabel: 'Visualiser',
+        styleClass: `p-button-info ${baseClassValue}`,
+        callback: () => {
+          const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+          
+          if (eiaNumber) {
+            const isFinalCampaign = this.isFinalCampaignContext();
+            let basePath: string = '';
+            
+            // Construire le chemin selon le contexte
+            if (currentView === 'all-my-collaborators') {
+              basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+            } else if (currentView === 'n1') {
+              basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
+            } else if (currentView === 'n2') {
+              basePath = isFinalCampaign ? '/final-campaign/eia/employee/n2/evaluation' : '/halfway-campaign/eia/employee/n2/evaluation';
+            }
+            
+            console.log(`🔍 ${currentView.toUpperCase()} Navigation Debug:`);
+            console.log('- Current URL:', this.router.url);
+            console.log('- Base path:', basePath);
+            console.log('- EIA Number:', eiaNumber);
+            
+            // Préparer les données pour la visualisation en mode readonly
+            const rowDataWithView = {
+              ...row,
+              isSimulated: false,
+              isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS',
+              isViewOnly: true // Forcer le mode readonly
+            };
+            
+            // Stocker les données de la ligne pour les récupérer dans le composant
+            localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+            
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'normal', 
+                isViewOnly: 'true',
+                isSimulated: rowDataWithView.isSimulated.toString(),
+                isSubmitted: rowDataWithView.isSubmitted.toString()
+              }
+            });
+          }
+        },
+      });
+    }
+    
     return actions;
   }
 
   getObjectiveActions(row: any, context?: any, isSimulationMode?: boolean): TableActionButton[] {
+    console.log('🔍 DEBUG: getObjectiveActions appelée');
+    console.log('- Row:', row);
+    console.log('- Context:', context);
+    console.log('- Has onViewObjective:', !!context?.onViewObjective);
+    
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
     const userRole = this.getUserRole();
     const actions: TableActionButton[] = [];
@@ -1215,7 +1361,7 @@ export class ActionResolverService {
                 icon: 'pi pi-eye',
                 tooltipLabel: 'Visualiser',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view'),
+                callback: () => this.navigateToDetails(row, 'view', context),
               });
             } else if (status === 'accepted' || status === Status.ACCEPTE_OBJECTIF) {
               // Valider pour accepted
@@ -1233,7 +1379,7 @@ export class ActionResolverService {
                 icon: 'pi pi-eye',
                 tooltipLabel: 'Visualiser',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view'),
+                callback: () => this.navigateToDetails(row, 'view', context),
               });
             } else {
               // Visualiser par défaut
@@ -1242,7 +1388,7 @@ export class ActionResolverService {
                 icon: 'pi pi-eye',
                 tooltipLabel: 'Visualiser',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view'),
+                callback: () => this.navigateToDetails(row, 'view', context),
               });
             }
             }
@@ -1265,7 +1411,7 @@ export class ActionResolverService {
                 icon: 'pi pi-eye',
                 tooltipLabel: 'Visualiser',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view'),
+                callback: () => this.navigateToDetails(row, 'view', context),
               });
             }
           } else if (this.isEmployeeAllCollaboratorsApiContext()) {
@@ -1507,6 +1653,13 @@ export class ActionResolverService {
       return [];
     }
     
+    // Vérifier si on est en mode view (lecture seule)
+    const isViewMode = this.isViewMode(context);
+    if (isViewMode) {
+      console.log('🔍 Mode view détecté - aucune action en masse disponible');
+      return [];
+    }
+    
     let actions: any[] = [];
     
     // Détecter si on est sur une page de revue
@@ -1685,10 +1838,15 @@ export class ActionResolverService {
     const path = window.location.pathname;
     return path.includes('/final-campaign/api/');
   }
-  
+
   private isHalfwayCampaignApiContext(): boolean {
     const path = window.location.pathname;
     return path.includes('/halfway-campaign/api/');
+  }
+
+  private isApiVariationsContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/api-variations/');
   }
 
   private isCampaignApiContext(): boolean {
@@ -1715,8 +1873,10 @@ export class ActionResolverService {
     return path.includes('/api/employee/all-my-collaborators');
   }
 
-  private navigateToDetails(row: any, action: string): void {
+  private navigateToDetails(row: any, action: string, context?: any): void {
     console.info('navigateToDetails called with action:', action);
+    console.log('- Context:', context);
+    console.log('- Has onViewObjective:', !!context?.onViewObjective);
     
     if (row && row.objectiveCode) {
       // Si l'action est 'validate', ouvrir le modal d'évaluation avec champs désactivés
@@ -1731,6 +1891,13 @@ export class ActionResolverService {
         return;
       }
       
+      // Pour l'action 'view', utiliser le callback du contexte si disponible
+      if (action === 'view' && context?.onViewObjective) {
+        console.log('✅ Utilisation du callback modal dans navigateToDetails');
+        context.onViewObjective(row);
+        return;
+      }
+      
       // Pour les autres actions, utiliser la navigation classique
       const currentPath = window.location.pathname;
       const basePath = currentPath.replace(/\/api\/employee\/(n1|n2|all-my-collaborators)$/, '');
@@ -1741,6 +1908,7 @@ export class ActionResolverService {
       
       if (employeeId) {
         const targetPath = `${basePath}/api/employee/${userType}/details/${employeeId}/${action}`;
+        console.log('⚠️ Fallback: navigation classique dans navigateToDetails');
         this.router.navigate([targetPath]);
       } else {
         console.warn('Employee ID not found for navigation');
@@ -1846,6 +2014,11 @@ export class ActionResolverService {
     baseActions?: TableActionButton[],
     baseClass?: string
   ): TableActionButton[] {
+    console.log('🔍 DEBUG: getCampaignApiActions appelée');
+    console.log('- Row:', row);
+    console.log('- CurrentView:', currentView);
+    console.log('- Context:', context);
+    console.log('- Has onViewObjective:', !!context?.onViewObjective);
     const statut = row.status;
     const actions: TableActionButton[] = baseActions || [];
     const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
@@ -1970,10 +2143,10 @@ export class ActionResolverService {
                     // Créer un objet propre sans les fonctions pour éviter DataCloneError
                     const cleanEmployee = { ...row };
                     delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                    this.router.navigate(
-                      ['details', row.employeeId, 'validate'],
-                      { relativeTo: context.route, state: { employee: cleanEmployee } }
-                    );
+              this.router.navigate(
+                ['details', row.employeeId, 'validate'],
+                { relativeTo: context?.route, state: { employee: cleanEmployee } }
+              );
                   }
                 }
               },
@@ -2027,7 +2200,7 @@ export class ActionResolverService {
                 const basePath = currentPath.replace(/\/api\/employee\/(n1|n2|all-my-collaborators)$/, '');
                 const userType = this.getCurrentUserType();
                 const targetPath = `${basePath}/api/employee/${userType}/details/${row.employeeId}/view`;
-                this.router.navigate([targetPath]);
+                this.router.navigate([targetPath], { relativeTo: context?.route });
               }
             },
           });
@@ -2051,10 +2224,10 @@ export class ActionResolverService {
                 // Créer un objet propre sans les fonctions pour éviter DataCloneError
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                this.router.navigate(
-                  ['details', row.employeeId, 'validate'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
-                );
+              this.router.navigate(
+                ['details', row.employeeId, 'validate'],
+                { relativeTo: context?.route, state: { employee: cleanEmployee } }
+              );
               }
             },
           });
@@ -2114,8 +2287,9 @@ export class ActionResolverService {
         break;
     }
     
-    // Logique pour all-my-collaborators : toujours afficher "Visualiser"
-    if (currentView === 'all-my-collaborators') {
+    // Logique pour all-my-collaborators, n1, n2 : ajouter "Visualiser" en plus des autres actions
+    if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
+      // Ajouter "Visualiser" en plus des actions existantes (ne pas les supprimer)
       actions.push({
         label: '',
         icon: 'pi pi-eye',
@@ -2125,14 +2299,26 @@ export class ActionResolverService {
           if (row) {
             localStorage.setItem('employee', JSON.stringify(row));
           }
-          if (context?.route) {
-            // Créer un objet propre sans les fonctions pour éviter DataCloneError
+          // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+          console.log('🔍 DEBUG: Action "Visualiser" (2ème endroit) appelée');
+          console.log('- Context:', context);
+          console.log('- Has onViewObjective:', !!context?.onViewObjective);
+          console.log('- Row:', row);
+          
+          if (context?.onViewObjective) {
+            console.log('✅ Utilisation du callback modal (2ème endroit)');
+            context.onViewObjective(row);
+          } else if (context?.route) {
+            console.log('⚠️ Fallback: redirection car callback non disponible (2ème endroit)');
+            // Fallback: redirection si le callback n'est pas disponible
             const cleanEmployee = { ...row };
-            delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+            delete cleanEmployee.actions;
             this.router.navigate(
               ['details', row.employeeId, 'view'],
               { relativeTo: context.route, state: { employee: cleanEmployee } }
             );
+          } else {
+            console.log('❌ Aucun callback ni route disponible (2ème endroit)');
           }
         },
       });
@@ -2246,5 +2432,48 @@ export class ActionResolverService {
         },
       });
     }
+  }
+
+  // Méthode helper pour construire le chemin relatif au contexte actuel
+  private buildRelativePath(context: any, action: string, id?: string): string {
+    // Utiliser l'URL actuelle du router
+    const currentUrl = this.router.url;
+    
+    // Pour les actions "view", utiliser les routes d'évaluation existantes
+    if (action === 'view') {
+      if (id) {
+        return `evaluation/${id}`;
+      }
+      return 'evaluation';
+    }
+    
+    if (id) {
+      return `${action}/${id}`;
+    }
+    
+    return action;
+  }
+
+  private isViewMode(context?: any): boolean {
+    // Vérifier les paramètres d'URL pour le mode view
+    const urlParams = new URLSearchParams(window.location.search);
+    const isViewOnly = urlParams.get('isViewOnly') === 'true' || urlParams.get('viewOnly') === 'true';
+    
+    // Vérifier le contexte pour le mode view
+    const contextViewMode = context?.isViewMode || context?.viewMode || context?.isViewOnly;
+    
+    // Vérifier si l'URL contient des patterns de view
+    const currentPath = window.location.pathname;
+    const isViewPath = currentPath.includes('/view') || (currentPath.includes('/details/') && currentPath.includes('/view'));
+    
+    console.log('🔍 Détection mode view:', {
+      isViewOnly,
+      contextViewMode,
+      isViewPath,
+      currentPath,
+      searchParams: window.location.search
+    });
+    
+    return isViewOnly || contextViewMode || isViewPath;
   }
 }

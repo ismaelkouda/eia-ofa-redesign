@@ -267,7 +267,7 @@ export class EmployeeHalfwayEiaComponent implements OnInit, OnDestroy {
             item,
             this.currentView,
             this.type,
-            this
+            { route: this.route }
           ),
         })) || [];
 
