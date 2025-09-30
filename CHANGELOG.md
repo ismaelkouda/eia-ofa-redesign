@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.41](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.40...dev.0.1.41) (2025-09-30)
+
+
+### Features
+
+* Add dynamic sidebar menu and final-campaign reporting ([8503fb7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8503fb7749b58f67e515116ba2fe15ed59ad5c53))
+
 ### [0.1.40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.39...dev.0.1.40) (2025-09-29)
 
 
