@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.43](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.42...dev.0.1.43) (2025-09-30)
+
+
+### Bug Fixes
+
+* resolve EIA validation and export button issues ([1f32309](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1f323095ea05806f9cefd6a6b24a10d138610c63))
+
 ### [0.1.42](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.41...dev.0.1.42) (2025-09-30)
 
 
