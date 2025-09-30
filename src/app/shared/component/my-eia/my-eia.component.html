@@ -35,14 +35,29 @@
                   (click)="acceptEvaluation()">
                   <i class="pi pi-check"></i> Accepter
                 </button>
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
               } @else if (shouldShowValidateN1Button()) {
                 <button class="action-button validate-n1-button" (click)="validateByN1()">
                   <i class="pi pi-check"></i> Valider
                 </button>
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
               } @else if (evaluation?.agent_evaluation_status === 'validated' && getUserRole() === 'n2') {
                 <button class="action-button approve-n2-button" (click)="approveByN2()" [disabled]="!isN2CommentFilled()">
                   <i class="pi pi-check"></i> Approuver
                 </button>
+                @if (!isAutoEvaluation) {
+                  <button class="action-button close-button" (click)="onClose()">
+                    <i class="pi pi-times"></i> Fermer
+                  </button>
+                }
               } @else if (evaluation?.agent_evaluation_status === 'approved') {
                 @if (!isAutoEvaluation) {
                   <button class="action-button close-button" (click)="onClose()">
@@ -327,7 +342,7 @@
                         </td>
                         @if (levelIdx === 0 && !isViewOnly) {
                           <td [attr.rowspan]="indicator.indicatorLevels.length">
-                            <button class="p-button-rounded p-button-dark" type="button" (click)="selectIndicatorScore(indicator, null); $event.stopPropagation()" title="Réinitialiser">
+                            <button class="p-button-rounded p-button-dark" type="button" (click)="!isViewOnly && selectIndicatorScore(indicator, null); $event.stopPropagation()" title="Réinitialiser" [disabled]="isViewOnly">
                               <span class="reset-icon">&#8634;</span>
                             </button>
                           </td>

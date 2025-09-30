@@ -193,8 +193,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
-  getMyParentsObjectives(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_PARENTS_OBJECTIVES}`);
+  getMyParentsObjectives(strategicAxisUniqId: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_PARENTS_OBJECTIVES}?strategicAxisUniqId=${strategicAxisUniqId}`);
   }
 
   bulkReviewObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {

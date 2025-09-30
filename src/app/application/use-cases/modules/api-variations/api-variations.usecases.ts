@@ -130,8 +130,8 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.fixAllObjectives(payload);
   }
 
-  getMyParentsObjectives(): Observable<any> {
-    return this.apiVariationRepo.getMyParentsObjectives();
+  getMyParentsObjectives(strategicAxisUniqId: string): Observable<any> {
+    return this.apiVariationRepo.getMyParentsObjectives(strategicAxisUniqId);
   }
 
   bulkReviewObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {

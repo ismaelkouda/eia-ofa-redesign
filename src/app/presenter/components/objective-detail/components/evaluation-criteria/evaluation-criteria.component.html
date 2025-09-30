@@ -99,7 +99,7 @@
                  title="Télécharger le document d'évaluation">
                 <i class="pi pi-download"></i>
               </a>
-              <div class="file-name">{{ supportingEvaluationDocument.name || 'Document d\'évaluation' }}</div>
+              <div class="file-name">{{ getEvaluationDocumentName() }}</div>
             } @else if (globalJustifName) {
               <button type="button" 
                       class="justif-btn download-btn" 
@@ -126,7 +126,7 @@
             @if (globalJustifName) { 
               <div class="file-name">{{ globalJustifName }}</div> 
             } @else if (supportingEvaluationDocument) {
-              <div class="file-name">{{ supportingEvaluationDocument.name || 'Document d\'évaluation' }}</div>
+              <div class="file-name">{{ getEvaluationDocumentName() }}</div>
             }
           }
         </div>

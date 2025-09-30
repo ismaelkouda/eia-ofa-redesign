@@ -51,13 +51,18 @@ import Swal from 'sweetalert2';
         [isSirView]="isSirView"
         [context]="context"
         [quarter]="quarter"
+        [strategicAxisUniqId]="strategicAxisUniqId"
       ></app-objective-detail>
     </div>
 
     @if (showActionButtons) {
       <div class="modal-footer d-flex justify-content-end align-items-center px-4 py-3">
         <div *ngIf="(!objectiveDetailComponent?.isFormValid && (isSaving || isUpdating))" class="alert alert-danger w-100 mb-2 position-absolute top-0 start-0">
-          Merci de remplir tous les champs obligatoires, d'ajouter au moins un OKR et de définir au moins un critère d'évaluation.
+          @if (mode === 'create') {
+            Merci de remplir tous les champs obligatoires (Description, Cible, Délai, Indicateurs).
+          } @else {
+            Merci de remplir tous les champs obligatoires, d'ajouter au moins un OKR et de définir au moins un critère d'évaluation.
+          }
         </div>
         <div class="d-flex gap-3">
           <button 
@@ -359,6 +364,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   @Input() isSirView: boolean = false;
   @Input() quarter: string = 'q1';
   @Input() canClose: boolean = false; // Nouveau: propriété pour déterminer si l'API peut être fermée
+  @Input() strategicAxisUniqId: string = ''; // ID de l'axe stratégique pour récupérer les objectifs parents
   @Output() bulkActionConfirmed = new EventEmitter<string>();
   public annee: string = '2025';
   
@@ -466,15 +472,19 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
     let objectiveObservable;
 
-    if (isFinalCampaign) {
-      // En mode final-campaign, utiliser FinalCampaignUseCases
-      objectiveObservable = this.finalCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
-    } else if (isHalfwayCampaign) {
-      // En mode halfway-campaign, utiliser HalfwayCampaignUseCases
-      objectiveObservable = this.halfwayCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+    // Choisir l'endpoint selon le contexte
+    if (this.context === 'declination') {
+      // En mode déclinaison, utiliser l'endpoint goal-setting (uniquement via ApiVariationsUseCases)
+      objectiveObservable = this.apiVariationsUseCases.findOne(this.objective.objectiveCode);
     } else {
-      // Par défaut, utiliser ApiVariationsUseCases
-      objectiveObservable = this.apiVariationsUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+      // En mode évaluation, utiliser l'endpoint ipa-evaluations
+      if (isFinalCampaign) {
+        objectiveObservable = this.finalCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+      } else if (isHalfwayCampaign) {
+        objectiveObservable = this.halfwayCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+      } else {
+        objectiveObservable = this.apiVariationsUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+      }
     }
 
     // Récupérer les données de l'objectif avec le bon contexte

@@ -634,6 +634,30 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     }
   }
 
+  getPlanificationActionType(): string {
+    const fullUrl = this.router.url;
+    
+    // Pour /api-variations/, c'est toujours la revue
+    if (fullUrl.includes('/api-variations/')) {
+      return 'la revue';
+    }
+    
+    // Pour les campagnes, déterminer selon le type (API ou EIA)
+    if (fullUrl.includes('final-campaign/api/') || fullUrl.includes('halfway-campaign/api/')) {
+      return 'entretien API';
+    } else if (fullUrl.includes('final-campaign/eia/') || fullUrl.includes('halfway-campaign/eia/')) {
+      return 'entretien EIA';
+    }
+    
+    // Par défaut pour les autres cas EIA
+    if (fullUrl.includes('/eia/')) {
+      return 'entretien EIA';
+    }
+    
+    // Par défaut pour les autres cas API
+    return 'entretien API';
+  }
+
   private mapStatisticsToCards(response: any): void {
     // Détecter le contexte pour adapter les cartes selon le type de campagne
     const fullUrl = this.router.url;

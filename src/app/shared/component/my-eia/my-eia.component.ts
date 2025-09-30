@@ -2282,8 +2282,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         this.isValidatingEvaluation = false;
         if (modalRef) modalRef.close();
         // Rafraîchir les données avant de fermer
-        this.refreshEvaluationData();
-        this.onClose();
+        this.refreshEvaluationDataAndClose();
       },
       error: (error: any) => {
         console.error('Erreur lors de la validation de la fiche d\'évaluation:', error);
@@ -2528,8 +2527,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
           modalRef.close();
         }
         // Rafraîchir les données avant de fermer
-        this.refreshEvaluationData();
-        this.onClose();
+        this.refreshEvaluationDataAndClose();
       },
       error: (error: any) => {
         console.error('Erreur lors de la validation par N+1:', error);
@@ -2628,6 +2626,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.apiVariations.acceptEiaEvaluation(payload).subscribe({
         next: (response: any) => {
           this.notificationService.success('Fiche d\'évaluation acceptée avec succès !');
+          modalRef.componentInstance.isLoading = false;
           modalRef.close();
           // Rafraîchir les données avant de fermer
           this.refreshEvaluationData();
@@ -2636,7 +2635,36 @@ export class MyEiaComponent implements OnInit, OnChanges {
         error: (error: any) => {
           this.notificationService.error('Erreur lors de l\'acceptation');
           modalRef.componentInstance.isLoading = false;
+          // Ne pas fermer le modal en cas d'erreur pour permettre de réessayer
+        }
+      });
+    });
+
+    // Écouter la confirmation (nouveau système compatible API)
+    modalRef.componentInstance.confirm.subscribe((evaluationData: any) => {
+      // Récupérer le commentaire de l'agent depuis la synthèse globale
+      const agentComment = this.syntheseGlobaleChild?.syntheseData?.data?.agent?.comment || '';
+      
+      const payload = {
+        eiaNumber: eiaNumber,
+        acceptedComment: agentComment, // Utiliser le commentaire de la synthèse globale
+        evaluationRatingByAgent: evaluationData.evaluationRatingByAgent,
+        platformEvaluationRatingByAgent: evaluationData.platformEvaluationRatingByAgent
+      };
+
+      this.apiVariations.acceptEiaEvaluation(payload).subscribe({
+        next: (response: any) => {
+          this.notificationService.success('Fiche d\'évaluation acceptée avec succès !');
+          modalRef.componentInstance.isLoading = false;
           modalRef.close();
+          // Rafraîchir les données avant de fermer
+          this.refreshEvaluationData();
+          this.onClose();
+        },
+        error: (error: any) => {
+          this.notificationService.error('Erreur lors de l\'acceptation');
+          modalRef.componentInstance.isLoading = false;
+          // Ne pas fermer le modal en cas d'erreur pour permettre de réessayer
         }
       });
     });
@@ -2918,8 +2946,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'validateN1' | 'approveN2' | 'career' | 'synthese' | 'competences' = 'save') {
-          // Permettre l'ouverture du modal pour validateN1 et approveN2 même en mode isViewOnly
-      if (this.isViewOnly && type !== 'validateN1' && type !== 'approveN2') {
+    // En mode visualisation, interdire toutes les actions sauf validateN1 et approveN2
+    if (this.isViewOnly && type !== 'validateN1' && type !== 'approveN2') {
+      console.log('🚫 Action bloquée en mode visualisation:', type);
       return;
     }
     this.confirmDialogType = type;
@@ -3117,26 +3146,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
         error: (error: any) => {
           console.error('MyEiaComponent: Erreur lors du chargement des formations:', error);
           this.isLoadingFormationsData = false;
-
-          // En cas d'erreur, utiliser des données mockées
-          this.formationsData = [
-            {
-              index: 1,
-              code: 'C008',
-              skillTitle: 'Connaissance de l\'environnement de raffinerie',
-              requiredLevel: 'Assez Bonne Connaissance',
-              actualLevel: 'Connaissance Moyenne',
-              status: 'initialized'
-            },
-            {
-              index: 2,
-              code: 'C049',
-              skillTitle: 'Connaissance du matériel',
-              requiredLevel: 'Assez Bonne Connaissance',
-              actualLevel: 'Quelques notions',
-              status: 'not-initialized'
-            }
-          ];
+          
+          // En cas d'erreur, ne pas injecter de données mockées
+          this.formationsData = [];
         }
       });
     }
@@ -3283,6 +3295,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   async exportSynthesePdf() {
+    // L'export est autorisé en mode visualisation car c'est une action de lecture
     this.isExportingPdf = true;
     try {
       // Utiliser les données de synthèse globale au lieu des données d'évaluation
@@ -3303,6 +3316,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   async exportCompleteEiaPdf() {
+    // L'export est autorisé en mode visualisation car c'est une action de lecture
     this.isExportingPdf = true;
     // Réinitialiser la progression
     this.pdfProgress = 0;
@@ -3656,6 +3670,41 @@ export class MyEiaComponent implements OnInit, OnChanges {
           console.error('MyEiaComponent: Erreur lors du rafraîchissement des données:', error);
         }
       });
+    }
+  }
+
+  // Méthode pour rafraîchir les données et fermer la fiche après validation
+  private refreshEvaluationDataAndClose(): void {
+    const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
+    const eiaNumber = this.getEiaNumber();
+    if (eiaNumber) {
+      
+      this.apiVariations.getEvaluationSheet(eiaNumber, typeSheet).subscribe({
+        next: (response) => {
+          const newEvaluation = this.mapEvaluationApiResponse(response.data);
+          // Remplacer complètement l'évaluation par les nouvelles données
+          this.evaluation = newEvaluation;
+
+          // Désactiver le mode acceptation si le statut est déjà "accepted"
+          if (this.evaluation.agent_evaluation_status === 'accepted') {
+            this.isAcceptanceMode = false;
+            
+          }
+          
+          this.cdr.detectChanges();
+          
+          // Fermer la fiche après le rafraîchissement des données
+          this.onClose();
+        },
+        error: (error) => {
+          console.error('MyEiaComponent: Erreur lors du rafraîchissement des données:', error);
+          // Fermer la fiche même en cas d'erreur
+          this.onClose();
+        }
+      });
+    } else {
+      // Si pas d'EIA number, fermer directement
+      this.onClose();
     }
   }
 

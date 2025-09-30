@@ -25,7 +25,7 @@ export interface ApiVariationsRepository {
   storeObjective(payload: any): Observable<any>;
   updateObjective(code: string, payload: any): Observable<any>;
   fixAllObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
-  getMyParentsObjectives(): Observable<any>;
+  getMyParentsObjectives(strategicAxisUniqId: string): Observable<any>;
   bulkReviewObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
   bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
   bulkValidateObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;

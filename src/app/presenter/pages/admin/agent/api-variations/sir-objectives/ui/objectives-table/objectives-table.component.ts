@@ -117,6 +117,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   loadingJournalCode: string | null = null;
   isLoadingCategories = false;
   initialCategorySet = false;
+  isCreatingObjective = false; // Flag pour empêcher les clics multiples
   
   // Propriétés pour les résultats
   result: any = null;
@@ -1000,22 +1001,55 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   createObjectif(objective?: Objectif): void {
+    // Empêcher les clics multiples
+    if (this.isCreatingObjective) {
+      console.log('⚠️ Création d\'objectif déjà en cours, clic ignoré');
+      return;
+    }
+    
+    this.isCreatingObjective = true;
+    console.log('🚀 createObjectif appelé');
+    console.log('📊 Données disponibles:', {
+      selectedCategory: this.selectedCategory,
+      employee: this.employee,
+      strategicAxisUniqId: this.selectedCategory?.uniqId
+    });
+    
+    // Vérifier si un modal est déjà ouvert
+    const existingModals = document.querySelectorAll('.modal.show');
+    if (existingModals.length > 0) {
+      console.log('⚠️ Modal déjà ouvert, fermeture des modals existants');
+      existingModals.forEach(modal => {
+        const modalElement = modal as HTMLElement;
+        modalElement.style.display = 'none';
+        modalElement.classList.remove('show');
+      });
+    }
+    
     const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
       backdrop: 'static',
       fullscreen: true,
       scrollable: true,
     });
+    
+    console.log('✅ Modal ouvert:', modalRef);
+    
     modalRef.componentInstance.mode = 'create';
     modalRef.componentInstance.category = this.selectedCategory;
     modalRef.componentInstance.employee = this.employee;
+    modalRef.componentInstance.strategicAxisUniqId = this.selectedCategory?.uniqId || '';
     
     // Gérer le résultat du modal
     modalRef.result.then((result: any) => {
+      console.log('📝 Modal fermé avec résultat:', result);
+      this.isCreatingObjective = false; // Réinitialiser le flag
       if (result) {
         // Rafraîchir le tableau
         this.loadObjectivesByTab();
       }
-    }).catch(() => {
+    }).catch((error) => {
+      console.log('❌ Modal fermé avec erreur:', error);
+      this.isCreatingObjective = false; // Réinitialiser le flag
       // Modal fermé sans action
     });
   }
@@ -1031,11 +1065,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   onActionTriggered(action: string) {
+    console.log('🎯 Action déclenchée:', action);
     switch (action) {
       case 'new-objective':
+        console.log('📝 Création d\'objectif via new-objective');
         this.createNewObjective();
         break;
       case 'create-objective':
+        console.log('📝 Création d\'objectif via create-objective');
         this.createNewObjective();
         break;
       case 'refresh':
@@ -1075,6 +1112,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
         modalRef.componentInstance.employee = response['data'].employee;
+        modalRef.componentInstance.strategicAxisUniqId = this.selectedCategory?.uniqId || '';
         
         // Gérer le résultat du modal
         modalRef.result.then((result: any) => {
@@ -1613,13 +1651,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     const isInitialized = this.employee?.status === Status.INITIALISE;
     const isFixed = this.employee?.status === Status.FIXE;
     const isCampaignApiDetails = path.includes('/final-campaign/api/employee/') || path.includes('/halfway-campaign/api/employee/');
+    const isViewMode = path.includes('/view'); // Détecter le mode view
     const buttons = [
       {
         label: 'Ajouter un objectif',
         icon: 'pi pi-plus',
         styleClass: 'btn btn-success text-white',
         action: 'create-objective',
-        show: isN1 && isApiTab && (isInitialized || isFixed) && !isCampaignApiDetails,
+        show: isN1 && isApiTab && (isInitialized || isFixed) && !isCampaignApiDetails && !isViewMode,
+        disabled: this.isCreatingObjective,
       },
       {
         label: 'Rafraîchir',

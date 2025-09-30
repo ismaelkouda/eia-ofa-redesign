@@ -31,6 +31,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   @Input() isSirView: boolean = false;
   @Input() quarter: string = 'q1';
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
+  @Input() strategicAxisUniqId: string = ''; // ID de l'axe stratégique pour récupérer les objectifs parents
 
   // Propriété calculée pour déterminer si l'objectif est de type SIR
   get isSirType(): boolean {
@@ -88,7 +89,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     this.initializeFromObjective();
     this.setInitialAccordionState();
     this.updateKrCounter();
-    if (this.mode === 'create' || this.mode === 'fix') {
+    if ((this.mode === 'create' || this.mode === 'fix') && this.context === 'declination') {
       this.loadParentObjectives();
     }
     if (this.mode === 'define-achievements') {
@@ -112,7 +113,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
     if (changes['mode'] && !changes['mode'].firstChange) {
       this.setInitialAccordionState();
-      if (changes['mode'].currentValue === 'create' || changes['mode'].currentValue === 'fix') {
+      if ((changes['mode'].currentValue === 'create' || changes['mode'].currentValue === 'fix') && this.context === 'declination') {
         this.loadParentObjectives();
       }
       if (changes['mode'].currentValue === 'define-achievements') {
@@ -459,6 +460,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     const hasAtLeastOneLevel = this.levelsOfAchievementArray.length > 0;
     
     
+    // Pour le mode "create", seuls les champs SMART sont obligatoires
+    if (this.mode === 'create') {
+      return hasSmartFields;
+    }
+    
     // Pour le mode "edit", ne pas exiger les niveaux d'atteinte
     if (this.mode === 'edit') {
       return hasSmartFields && hasAtLeastOneOKR && hasCriteria;
@@ -500,7 +506,13 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   private loadParentObjectives(): void {
-    this.apiVariationsUseCases.getMyParentsObjectives().subscribe({
+    if (!this.strategicAxisUniqId) {
+      console.warn('strategicAxisUniqId is required to load parent objectives');
+      this.parentObjectives = [];
+      return;
+    }
+
+    this.apiVariationsUseCases.getMyParentsObjectives(this.strategicAxisUniqId).subscribe({
       next: (response) => {
         const data = response?.data || [];
         this.parentObjectives = data.map((obj: any) => ({
@@ -596,22 +608,44 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }
         break;
       case 'validate':
-        // Pour la validation, afficher le commentaire de l'agent
+        // Pour la validation, afficher le commentaire de l'agent ET le commentaire de revue
         if (this.hasAgentComment) {
           comments.push({
             label: 'Commentaire de l\'agent :',
             content: this.objective.acceptedComment
+          });
+        }
+        if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de revue (N+1) :',
+            content: this.objective.reviewedComment
           });
         }
         break;
       case 'approve':
-        // Pour l'approbation, afficher le commentaire de l'agent ET le commentaire de validation (N+1)
+        // Pour l'approbation, afficher TOUS les commentaires du processus dans l'ordre chronologique
+        // 1. Commentaire de fixation (N+1)
+        if (this.objective.fixedComment && this.objective.fixedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de fixation (N+1) :',
+            content: this.objective.fixedComment
+          });
+        }
+        // 2. Commentaire de l'agent (acceptation)
         if (this.hasAgentComment) {
           comments.push({
             label: 'Commentaire de l\'agent :',
             content: this.objective.acceptedComment
           });
         }
+        // 3. Commentaire de revue (N+1)
+        if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de revue (N+1) :',
+            content: this.objective.reviewedComment
+          });
+        }
+        // 4. Commentaire de validation (N+1)
         if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
           comments.push({
             label: 'Commentaire de validation (N+1) :',

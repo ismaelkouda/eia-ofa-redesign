@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { TableComponent } from 'src/app/presenter/components/table/table.component';
-import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
+import { ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
 import { UserInfoCardComponent } from 'src/app/shared/component/user-info-card/user-info-card.component';
@@ -58,14 +58,6 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     { field: 'planForDate', header: 'Date de RDV' },
     { field: 'status', header: 'Statuts', isBadge: true },
   ];
-  actionButtons: ActionButton[] = [
-    {
-      label: 'Visualiser',
-      icon: 'pi pi-eye',
-      action: 'voir',
-      styleClass: 'btn-primary'
-    }
-  ];
   data: Pagination = {
     count: 10,
     currentPage: 1,
@@ -83,6 +75,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   searchTerm = '';
   globalFilterFields = ['campaignName', 'year', 'startDate', 'endDate', 'rdvDate', 'plannedDate', 'status'];
   tableTitle = 'Auto-évaluations';
+  isViewOnlyMode = false; // Mode visualisation uniquement
   private subscription: Subscription;
   private dataSubscription: Subscription;
   private isDataLoading = false;
@@ -103,6 +96,8 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // Vérifier si on est en mode visualisation
+    this.checkViewOnlyMode();
 
     // Vérifier si on est en mode acceptation (URL contient /view/ et typeSheet=normal)
     const urlParams = new URLSearchParams(window.location.search);
@@ -145,6 +140,14 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
+  }
+
+  private checkViewOnlyMode(): void {
+    // Vérifier les paramètres de l'URL pour détecter le mode visualisation
+    const urlParams = new URLSearchParams(window.location.search);
+    this.isViewOnlyMode = urlParams.get('isViewOnly') === 'true';
+    
+    console.log('🔍 Mode visualisation détecté:', this.isViewOnlyMode);
   }
 
   onVoir(evaluation: any) {
@@ -301,7 +304,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
 
         this.evaluations = response?.data?.map((evaluation: any) => {
           // Utiliser ActionResolverService pour déterminer les actions selon le statut
-          const actions = this.actionResolver.getActionsByStatutAndView(
+          let actions = this.actionResolver.getActionsByStatutAndView(
             evaluation, 
             'me', 
             'eia',
@@ -313,6 +316,14 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
               openPlanification: (row: any) => this.onVoir(row)
             }
           );
+          
+          // En mode visualisation, ne garder que l'action "Visualiser"
+          if (this.isViewOnlyMode) {
+            actions = actions.filter(action => 
+              action.tooltipLabel === 'Visualiser' || 
+              action.tooltipLabel === 'Voir'
+            );
+          }
           
           return {
             ...evaluation,
@@ -345,4 +356,5 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
       }
     });
   }
+
 } 

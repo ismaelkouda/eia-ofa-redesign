@@ -248,6 +248,11 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       return true;
     }
     
+    // En mode accept, désactiver les descriptions des niveaux de réalisation
+    if (this.mode === 'accept') {
+      return true;
+    }
+    
     // En mode create, toujours permettre l'édition
     if (this.mode === 'create') {
       return false;
@@ -358,12 +363,34 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       return '#';
     }
     
-    // Si le document a déjà une URL complète, l'utiliser directement
-    if (this.supportingEvaluationDocument.url && this.supportingEvaluationDocument.url.startsWith('http')) {
+    // Si supportingEvaluationDocument est une chaîne (URL directe), l'utiliser
+    if (typeof this.supportingEvaluationDocument === 'string') {
+      return this.supportingEvaluationDocument;
+    }
+    
+    // Si c'est un objet avec une propriété url
+    if (this.supportingEvaluationDocument.url) {
       return this.supportingEvaluationDocument.url;
     }
     
     // Sinon, utiliser le chemin relatif
-    return this.supportingEvaluationDocument.path || this.supportingEvaluationDocument.url || '#';
+    return this.supportingEvaluationDocument.path || '#';
+  }
+
+  // Méthode pour obtenir le nom du document d'évaluation
+  getEvaluationDocumentName(): string {
+    if (!this.supportingEvaluationDocument) {
+      return 'Document d\'évaluation';
+    }
+    
+    // Si supportingEvaluationDocument est une chaîne, extraire le nom du fichier
+    if (typeof this.supportingEvaluationDocument === 'string') {
+      const url = this.supportingEvaluationDocument;
+      const fileName = url.split('/').pop() || 'Document d\'évaluation';
+      return fileName;
+    }
+    
+    // Si c'est un objet avec une propriété name
+    return this.supportingEvaluationDocument.name || 'Document d\'évaluation';
   }
 }
