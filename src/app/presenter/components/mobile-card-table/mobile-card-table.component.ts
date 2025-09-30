@@ -1,12 +1,13 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { BadgeComponent } from '@components/badge/badge.component';
 
 @Component({
   selector: 'app-mobile-card-table',
   templateUrl: './mobile-card-table.component.html',
   standalone: true,
-  imports: [ButtonModule, BadgeComponent],
+  imports: [ButtonModule, TooltipModule, BadgeComponent],
   styleUrls: ['./mobile-card-table.component.scss'],
 })
 export class MobileCardTableComponent {
@@ -25,5 +26,33 @@ export class MobileCardTableComponent {
       return col.displayFields.map((field: any) => row[field]).join(' - ');
     }
     return row[col.field] ?? '—';
+  }
+
+  getTruncatedValue(row: any, col: any): string {
+    const value = this.getFormattedValue(row, col);
+    if (!value) return '';
+    
+    const maxLength = col.maxLength || 30;
+    const stringValue = String(value);
+    
+    if (stringValue.length <= maxLength) {
+      return stringValue;
+    }
+    
+    return stringValue.substring(0, maxLength) + '...';
+  }
+
+  getTooltipValue(row: any, col: any): string | undefined {
+    const value = this.getFormattedValue(row, col);
+    if (!value) return undefined;
+    
+    const maxLength = col.maxLength || 30;
+    const stringValue = String(value);
+    
+    if (stringValue.length <= maxLength) {
+      return undefined; // Pas de tooltip si le texte n'est pas tronqué
+    }
+    
+    return stringValue;
   }
 }

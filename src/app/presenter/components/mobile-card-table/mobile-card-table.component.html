@@ -14,7 +14,13 @@
     <div class="card-section">
       <div class="label">{{ col.header }}</div>
       <div class="value">
-        {{ getFormattedValue(row, col) || '—' }}
+        <span 
+          [pTooltip]="getTooltipValue(row, col)"
+          tooltipPosition="top"
+          [tooltipDisabled]="!getTooltipValue(row, col)"
+          class="truncated-text">
+          {{ getTruncatedValue(row, col) || '—' }}
+        </span>
       </div>
     </div>
     }

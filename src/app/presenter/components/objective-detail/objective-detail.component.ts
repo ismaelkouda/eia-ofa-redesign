@@ -39,6 +39,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     return result;
   }
 
+  // Propriété calculée pour déterminer si on est dans le contexte monitoring-achievements
+  get isMonitoringAchievements(): boolean {
+    return this.mode === 'define-achievements';
+  }
+
   krCount = 0;
   maxKrs = 5;
   smartDefinition: {

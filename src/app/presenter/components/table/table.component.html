@@ -63,14 +63,20 @@
           {{ row[col.field] }}
         </span>
         <ng-container *ngIf="col.displayFields && col.displayFields.length; else singleField">
-          <span *ngFor="let field of col.displayFields; let last = last">
-            @if (getNestedValue(row, field) != null) {
-            @if (containsValue(field)) {
-            {{ '[' + getNestedValue(row, field) + ']' }}
-            } @else {
-            {{ getNestedValue(row, field) }}
-            }
-            }
+          <span 
+            [pTooltip]="getMultiFieldTooltip(row, col)"
+            tooltipPosition="top"
+            [tooltipDisabled]="!getMultiFieldTooltip(row, col)"
+            class="truncated-text">
+            <span *ngFor="let field of col.displayFields; let last = last">
+              @if (getNestedValue(row, field) != null) {
+              @if (containsValue(field)) {
+              {{ '[' + getNestedValue(row, field) + ']' }}
+              } @else {
+              {{ getNestedValue(row, field) }}
+              }
+              }
+            </span>
           </span>
         </ng-container>
         <ng-template #singleField>
@@ -79,8 +85,12 @@
               col.isButton ||
               col.isDoubleButton ||
               (stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui')
-            ">
-            {{ getFormattedValue(row, col) }}
+            "
+            [pTooltip]="getTooltipValue(row, col)"
+            tooltipPosition="top"
+            [tooltipDisabled]="!getTooltipValue(row, col)"
+            class="truncated-text">
+            {{ getTruncatedValue(row, col) }}
           </span>
         </ng-template>
       </td>

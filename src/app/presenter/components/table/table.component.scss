@@ -43,6 +43,12 @@
   vertical-align: middle;
 }
 
+// Centrer les badges de statut dans les cellules
+.custom-table td .badge {
+  display: inline-block;
+  margin: 0 auto;
+}
+
 .custom-table td,
 .custom-table th {
   padding: 8px 12px;

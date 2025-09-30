@@ -198,6 +198,33 @@ export class TableComponent implements OnChanges, OnInit {
     return stringValue;
   }
 
+  getMultiFieldTooltip(row: any, column: ColumnDefinition): string | undefined {
+    if (!column.displayFields || column.displayFields.length === 0) {
+      return undefined;
+    }
+    
+    const values: string[] = [];
+    column.displayFields.forEach(field => {
+      const value = this.getNestedValue(row, field);
+      if (value != null) {
+        if (this.containsValue(field)) {
+          values.push('[' + value + ']');
+        } else {
+          values.push(value);
+        }
+      }
+    });
+    
+    const fullText = values.join(' ');
+    const maxLength = column.maxLength || 30;
+    
+    if (fullText.length <= maxLength) {
+      return undefined; // Pas de tooltip si le texte n'est pas tronqué
+    }
+    
+    return fullText;
+  }
+
   onCurrentPageChange(currentPage: number) {
     this.currentPage = currentPage;
     

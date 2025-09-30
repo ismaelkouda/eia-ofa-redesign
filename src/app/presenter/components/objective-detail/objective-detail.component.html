@@ -31,8 +31,20 @@
       </div>
     </ng-container>
 
+    <!-- Sections pour monitoring-achievements -->
+    <ng-container *ngIf="isMonitoringAchievements && !isSirType">
+      <div class="sidebar-section">
+        <div class="sidebar-header">Fixé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.fixedBy?.employeeId || objective?.fixedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.fixedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.fixedBy?.email || '—' }}</p>
+        </div>
+      </div>
+    </ng-container>
+
     <!-- Sections pour l'évaluation -->
-    <ng-container *ngIf="context === 'evaluation'">
+    <ng-container *ngIf="context === 'evaluation' && !isMonitoringAchievements">
       <div class="sidebar-section">
         <div class="sidebar-header">Effectué par</div>
         <div class="sidebar-content">
