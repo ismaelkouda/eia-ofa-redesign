@@ -212,4 +212,27 @@ export const FINAL_CAMPAIGN_ROUTES: Routes = [
       title: "Contribution EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
     }
   },
+  // Reporting Routes
+  {
+    path: 'reporting',
+    loadComponent: () =>
+      import('./reporting/ui/reporting.component').then(
+        (m) => m.FinalCampaignReportingComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Reporting EIA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
+  {
+    path: 'reporting/:tab',
+    loadComponent: () =>
+      import('./reporting/ui/reporting.component').then(
+        (m) => m.FinalCampaignReportingComponent
+      ),
+    data: {
+      reuseComponent: true,
+      title: "Reporting EIA - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.",
+    }
+  },
 ]; 

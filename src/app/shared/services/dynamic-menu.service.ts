@@ -357,26 +357,23 @@ export class DynamicMenuService {
 
       const data = JSON.parse(digitalSpaceData);
 
-      // Chercher le module dans les catégories
-      if (data.Administration) {
-        const module = data.Administration.find((m: any) => m.id === moduleId);
-        if (module && module.settings && module.settings.routes) {
-          return module.settings.routes;
-        }
-      }
-
-      // Chercher dans d'autres catégories si nécessaire
-      for (const category of Object.keys(data)) {
-        if (data[category] && Array.isArray(data[category])) {
-          const module = data[category].find((m: any) => m.id === moduleId);
-          if (module && module.settings && module.settings.routes) {
-            return module.settings.routes;
+      // Chercher le module dans les modules
+      if (data.modules) {
+        for (const category of Object.keys(data.modules)) {
+          const categoryData = data.modules[category];
+          if (categoryData && categoryData.items && Array.isArray(categoryData.items)) {
+            const module = categoryData.items.find((m: any) => m.id === moduleId);
+            if (module && module.routes && Array.isArray(module.routes)) {
+              // Filtrer seulement les routes avec active: true
+              return module.routes.filter((route: any) => route.active === true);
+            }
           }
         }
       }
 
       return null;
     } catch (error) {
+      console.error('Erreur lors de la récupération des routes depuis l\'API:', error);
       return null;
     }
   }
@@ -395,13 +392,6 @@ export class DynamicMenuService {
     return await this.getSubMenus(moduleId);
   }
 
-  /**
-   * Construit le menu dynamique selon le profil utilisateur
-   */
-  public async buildDynamicMenu(): Promise<Menu[]> {
-    const userProfile = await this.getUserProfile();
-    return userProfile === 'vch' ? MENUVCH : MENUAGENT;
-  }
 
   /**
    * Obtient le menu pour le profil utilisateur actuel
@@ -445,5 +435,149 @@ export class DynamicMenuService {
     window.addEventListener('localStorageUserChanged', () => {
       this.refreshMenuForCurrentUser();
     });
+  }
+
+  /**
+   * Construit le menu dynamique complet depuis l'API Digital Space
+   */
+  async buildDynamicMenu(): Promise<Menu[]> {
+    try {
+      const digitalSpaceData = localStorage.getItem('digital-space-data');
+      if (!digitalSpaceData) {
+        console.warn('Digital Space data not available, using fallback menu');
+        return this.getFallbackMenu();
+      }
+
+      const data = JSON.parse(digitalSpaceData);
+      const menu: Menu[] = [];
+
+      // Ajouter le tableau de bord
+      menu.push({
+        id: 0,
+        level: 1,
+        title: 'Tableau de bord',
+        icon: 'home',
+        path: '/statistics',
+        type: 'link',
+        active: true,
+      });
+
+      // Traiter chaque catégorie de modules
+      if (data.modules) {
+        for (const [categoryKey, categoryData] of Object.entries(data.modules)) {
+          const category = categoryData as any;
+          
+          // Vérifier si la catégorie est visible
+          if (!category.visible) {
+            continue;
+          }
+
+          // Ajouter le titre de la catégorie
+          if (category.title) {
+            menu.push({
+              headTitle1: category.title.toUpperCase(),
+            });
+          }
+
+          // Traiter chaque module de la catégorie
+          if (category.items && Array.isArray(category.items)) {
+            for (const module of category.items) {
+              // Vérifier si le module est visible et actif
+              if (!module.visible || !module.active) {
+                continue;
+              }
+
+              // Récupérer les routes actives du module
+              const activeRoutes = (module.routes && Array.isArray(module.routes)) ? 
+                module.routes.filter((route: any) => route && route.active === true) : [];
+
+              if (activeRoutes.length === 0) {
+                continue;
+              }
+
+              // Créer l'entrée du menu pour le module
+              const menuItem: Menu = {
+                id: this.generateMenuId(module.id),
+                level: 1,
+                title: module.name || 'Module',
+                icon: this.getIconFromPath(module.icon),
+                type: activeRoutes.length > 1 ? 'sub' : 'link',
+                active: false,
+                children: activeRoutes.map((route: any) => ({
+                  path: route.path,
+                  title: route.title,
+                  type: 'link',
+                  active: true,
+                  level: 2,
+                })),
+              };
+
+              // Si c'est un lien simple (une seule route), utiliser le path directement
+              if (activeRoutes.length === 1) {
+                menuItem.path = activeRoutes[0].path;
+                menuItem.type = 'link';
+                delete menuItem.children;
+              }
+
+              menu.push(menuItem);
+            }
+          }
+        }
+      }
+
+      return menu;
+    } catch (error) {
+      console.error('Erreur lors de la construction du menu dynamique:', error);
+      return this.getFallbackMenu();
+    }
+  }
+
+  /**
+   * Génère un ID unique pour le menu
+   */
+  private generateMenuId(moduleId: string): number {
+    // Convertir l'ID du module en nombre simple
+    let hash = 0;
+    for (let i = 0; i < moduleId.length; i++) {
+      const char = moduleId.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convertir en 32bit integer
+    }
+    return Math.abs(hash);
+  }
+
+  /**
+   * Extrait l'icône du chemin de l'icône
+   */
+  private getIconFromPath(iconPath: string | undefined): string {
+    if (!iconPath) return 'home';
+    
+    // Extraire le nom de l'icône du chemin
+    const iconName = iconPath.split('/').pop()?.replace('.svg', '') || 'home';
+    
+    // Mapping des icônes vers les icônes Feather
+    const iconMapping: { [key: string]: string } = {
+      'api-declinaison': 'calendar',
+      'eia-mi-parcours': 'user-check',
+      'eia-annuelle': 'user-check',
+      'api-evaluation-mi': 'bar-chart-2',
+      'api-evaluation-annuelle': 'bar-chart-2',
+      'mon-databook': 'book',
+      'mes-eia': 'file-text',
+      'mes-api': 'file-text',
+      'mes-formations': 'book-open',
+      'mes-feedback': 'message-circle',
+      'suivi-des-realisations': 'trending-up',
+    };
+
+    return iconMapping[iconName] || 'home';
+  }
+
+  /**
+   * Retourne le menu de fallback en cas d'erreur
+   */
+  private getFallbackMenu(): Menu[] {
+    // Retourner le menu agent par défaut
+    return MENUAGENT;
   }
 } 

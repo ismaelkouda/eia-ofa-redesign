@@ -1,0 +1,207 @@
+// Styles pour le module Reporting
+.reporting-container {
+  padding: 0;
+}
+
+.reporting-tabs {
+  .nav-tabs {
+    border-bottom: 2px solid #e9ecef;
+    
+    .nav-item {
+      margin-bottom: -2px;
+      
+      .nav-link {
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #6c757d;
+        font-weight: 500;
+        padding: 12px 24px;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          border-color: #dee2e6;
+          color: #495057;
+          background-color: #f8f9fa;
+        }
+        
+        &.active {
+          color: #009432;
+          border-bottom-color: #009432;
+          background-color: transparent;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}
+
+.reporting-content {
+  min-height: 600px;
+  position: relative;
+}
+
+.no-data-message,
+.loading-message,
+.error-message,
+.no-tabs-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+  padding: 2rem;
+  
+  .no-data-icon,
+  .loading-icon,
+  .error-icon,
+  .no-tabs-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+  
+  .no-data-icon {
+    color: #dee2e6;
+  }
+  
+  .loading-icon {
+    color: #009432;
+  }
+  
+  .error-icon {
+    color: #dc3545;
+  }
+  
+  .no-tabs-icon {
+    color: #adb5bd;
+  }
+  
+  h3 {
+    color: #495057;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: #6c757d;
+    font-size: 1rem;
+    max-width: 400px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    
+    &.btn-primary {
+      background-color: #009432;
+      border-color: #009432;
+      color: white;
+      
+      &:hover {
+        background-color: #007a2a;
+        border-color: #007a2a;
+        transform: translateY(-1px);
+      }
+    }
+  }
+}
+
+.no-tabs-message {
+  .no-tabs-icon {
+    color: #adb5bd;
+  }
+  
+  h3 {
+    color: #495057;
+  }
+  
+  p {
+    color: #6c757d;
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+  
+  p:last-child {
+    font-size: 0.95rem;
+    color: #adb5bd;
+  }
+}
+
+// Styles pour les cartes (réutilisés des autres modules)
+.campaign-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  
+  .card-header {
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 20px 25px;
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      
+      .module-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #333;
+        margin: 0;
+        position: relative;
+        padding-left: 15px;
+
+        &:before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 5px;
+          height: 25px;
+          background-color: #009432;
+          border-radius: 3px;
+        }
+      }
+    }
+  }
+  
+  .card-body {
+    padding: 2rem;
+    background: #f8f9fa;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .reporting-tabs {
+    .nav-tabs {
+      .nav-item {
+        .nav-link {
+          padding: 10px 16px;
+          font-size: 0.9rem;
+        }
+      }
+    }
+  }
+  
+  .campaign-card {
+    .card-header {
+      padding: 1rem 1.5rem;
+      
+      .header-content {
+        .module-title {
+          font-size: 1.25rem;
+        }
+      }
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+    }
+  }
+}

@@ -61,13 +61,19 @@ export class NavmenuService {
       const dynamicMenu = await this.dynamicMenuService.buildDynamicMenu();
       if (dynamicMenu.length > 0) {
         this.item.next(dynamicMenu);
+        this.menuItems = dynamicMenu;
       } else {
-        this.dynamicMenuService.detectAndSetModuleFromCurrentUrl();
+        // Fallback vers le menu statique
+        const fallbackMenu = await this.dynamicMenuService.getMenuForProfile();
+        this.item.next(fallbackMenu);
+        this.menuItems = fallbackMenu;
       }
     } catch (error) {
       console.warn('NavmenuService: Erreur lors de l\'initialisation du menu dynamique:', error);
-      // En cas d'erreur, essayer la détection depuis l'URL
-      this.dynamicMenuService.detectAndSetModuleFromCurrentUrl();
+      // En cas d'erreur, utiliser le menu statique
+      const fallbackMenu = await this.dynamicMenuService.getMenuForProfile();
+      this.item.next(fallbackMenu);
+      this.menuItems = fallbackMenu;
     }
   }
 
@@ -134,6 +140,21 @@ export class NavmenuService {
    * Force la reconstruction du menu dynamique
    */
   async forceRebuildDynamicMenu(): Promise<void> {
-    await this.dynamicMenuService.forceRebuildDynamicMenu();
+    await this.initializeDynamicMenu();
+  }
+
+  /**
+   * Reconstruit le menu depuis l'API Digital Space
+   */
+  async rebuildMenuFromAPI(): Promise<void> {
+    try {
+      const dynamicMenu = await this.dynamicMenuService.buildDynamicMenu();
+      if (dynamicMenu.length > 0) {
+        this.item.next(dynamicMenu);
+        this.menuItems = dynamicMenu;
+      }
+    } catch (error) {
+      console.error('Erreur lors de la reconstruction du menu depuis l\'API:', error);
+    }
   }
 }
