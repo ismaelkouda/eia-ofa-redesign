@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.44](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.43...dev.0.1.44) (2025-10-01)
+
+
+### Features
+
+* Add objective evaluation postponement feature ([cedbd18](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cedbd18be33ec7826cfaf37ad04a7d9f85e23263))
+
 ### [0.1.43](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.42...dev.0.1.43) (2025-09-30)
 
 
