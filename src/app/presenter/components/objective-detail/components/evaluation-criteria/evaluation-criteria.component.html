@@ -25,6 +25,31 @@
     }
   </div>
 
+  <!-- POSTPONE SECTION -->
+  @if (isEvaluateMode && mode !== 'simulate' && mode !== 'view') {
+    <div class="postpone-section mb-4 p-4 border rounded-3" [class.active]="isPostponed">
+      <div class="form-check d-flex align-items-center">
+        <input class="form-check-input me-3" 
+               type="checkbox" 
+               id="postponeEvaluation" 
+               [(ngModel)]="isPostponed"
+               (change)="onPostponeChange()">
+        <div class="flex-grow-1">
+          <label class="form-check-label fw-bold fs-6 mb-0" for="postponeEvaluation">
+            <i class="pi pi-clock me-2"></i>
+            Reporter l'évaluation de l'objectif
+          </label>
+          @if (isPostponed) {
+            <div class="mt-2 text-muted">
+              <i class="pi pi-info-circle me-1"></i>
+              <small class="fw-medium">L'évaluation sera reportée. Seul le commentaire est obligatoire.</small>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
   <!-- BODY GRID -->
   <div class="eval-table eval-body" [class.eval-mode]="isEvaluateMode">
     <!-- LEFT SIDE: rows for each criterion -->
@@ -45,8 +70,8 @@
         <textarea class="form-control level-description-input"
                   [(ngModel)]="crit.level"
                   (ngModelChange)="onLevelChange(crit)"
-                  [disabled]="isLevelInputDisabled"
-                  [class.disabled]="isLevelInputDisabled"
+                  [disabled]="isLevelInputDisabled || isPostponed"
+                  [class.disabled]="isLevelInputDisabled || isPostponed"
                   placeholder="Décrivez le niveau de réalisation pour la note {{ crit.value }}"
                   rows="3"></textarea>
       </div>
@@ -61,11 +86,11 @@
                    [value]="crit.id"
                    [checked]="selectedEvaluation === crit.id"
                    (change)="onEvaluationChange(crit.id, $event)"
-                   [disabled]="mode === 'accept' || isViewMode"
+                   [disabled]="mode === 'accept' || isViewMode || isPostponed"
                    class="form-check-input"/>
             <label [for]="'eval-' + crit.id" 
                    class="form-check-label" 
-                   [class.disabled]="mode === 'accept' || isViewMode">
+                   [class.disabled]="mode === 'accept' || isViewMode || isPostponed">
               {{ crit.value }}
             </label>
           </div>
@@ -83,7 +108,13 @@
                   (input)="onGlobalCommentChange($event)"
                   [disabled]="mode === 'accept' || isViewMode"
                   [class.disabled]="isViewMode"
-                  placeholder="…  Saisir ici le commentaire  …"></textarea>
+                  [class.required]="isPostponed"
+                  [placeholder]="isPostponed ? 'Commentaire obligatoire pour le report...' : '…  Saisir ici le commentaire  …'"></textarea>
+        @if (isPostponed && (!globalComment || globalComment.trim() === '')) {
+          <div class="text-danger small mt-1">
+            <i class="pi pi-exclamation-triangle"></i> Commentaire obligatoire pour reporter l'évaluation
+          </div>
+        }
       </div>
 
       <!-- RIGHT SIDE: ONE justification cell spanning ALL rows -->
@@ -118,9 +149,9 @@
                    class="d-none"
                    id="global-justif"
                    (change)="onGlobalJustificationChange($event)"
-                   [disabled]="mode === 'accept' || isViewMode"
+                   [disabled]="mode === 'accept' || isViewMode || isPostponed"
                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
-            <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept' || isViewMode">
+            <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept' || isViewMode || isPostponed">
               <i class="pi pi-upload" [class.has-file]="globalJustifName || supportingEvaluationDocument"></i>
             </label>
             @if (globalJustifName) { 

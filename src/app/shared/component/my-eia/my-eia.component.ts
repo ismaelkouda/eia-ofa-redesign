@@ -302,10 +302,16 @@ export class MyEiaComponent implements OnInit, OnChanges {
       if (statusFromUrl === 'accepted' && this.getUserRole() === 'n1') {
         this.isViewOnly = true;
         
-        // Rediriger vers la synthèse globale après un délai
-        setTimeout(() => {
-          this.navigateToSyntheseGlobale();
-        }, 100);
+        // Rediriger vers la synthèse globale après un délai seulement si pas en mode visualisation pure
+        // Vérifier si isViewOnly=true dans l'URL (bouton Visualiser) vs action Accepter
+        const urlParams = new URLSearchParams(window.location.search);
+        const isViewOnlyFromUrl = urlParams.get('isViewOnly') === 'true';
+        
+        if (!isViewOnlyFromUrl) {
+          setTimeout(() => {
+            this.navigateToSyntheseGlobale();
+          }, 100);
+        }
       }
       
       // Si N+1 arrive avec un statut "validated", mettre en mode visualisation complet (pas de redirection)
@@ -401,7 +407,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
           this.userEiaNumber = eiaNumber;
           
           // Si on est en mode acceptation, naviguer directement vers l'onglet Synthèse globale
-          if (this.isAcceptanceMode) {
+          if (this.isAcceptanceMode && !this.isViewOnly) {
             // Trouver l'index de l'onglet Synthèse globale
             setTimeout(() => {
               this.navigateToSyntheseGlobale();
@@ -417,7 +423,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
             this.saveTypeSheetProperties();
             
             // Vérifier si on doit naviguer vers la synthèse globale
-            if (this.evaluation.shouldNavigateToSynthese) {
+            if (this.evaluation.shouldNavigateToSynthese && !this.isViewOnly) {
               setTimeout(() => {
                 this.navigateToSyntheseGlobale();
               }, 100);
@@ -440,7 +446,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
                 this.refreshEvaluationData();
                 
                 // Vérifier si on doit naviguer vers la synthèse globale
-                if (this.evaluation.shouldNavigateToSynthese || this.isAcceptanceMode) {
+                if ((this.evaluation.shouldNavigateToSynthese || this.isAcceptanceMode) && !this.isViewOnly) {
                   setTimeout(() => {
                     this.navigateToSyntheseGlobale();
                   }, 100);
@@ -485,7 +491,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
             this.refreshEvaluationData();
             
             // Vérifier si on doit naviguer vers la synthèse globale
-            if (this.evaluation.shouldNavigateToSynthese || this.isAcceptanceMode) {
+            if ((this.evaluation.shouldNavigateToSynthese || this.isAcceptanceMode) && !this.isViewOnly) {
               setTimeout(() => {
                 this.navigateToSyntheseGlobale();
               }, 100);
@@ -2708,13 +2714,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   // Méthode pour vérifier si le bouton Accepter doit être affiché en mode view-only
   shouldShowAcceptButtonInViewOnly(): boolean {
-    // En mode view-only, ne jamais afficher le bouton Accepter pour le statut "approved"
-    if (this.evaluation?.agent_evaluation_status === 'approved') {
-      return false;
-    }
-    
-    // En mode view-only, afficher le bouton Accepter seulement si c'est le mode acceptation
-    return this.isAcceptanceMode;
+    // En mode view-only, ne jamais afficher le bouton Accepter
+    // Le mode view-only est uniquement pour la visualisation, pas pour les actions
+    return false;
   }
 
   // Méthode pour vérifier si le bouton Valider N+1 doit être affiché

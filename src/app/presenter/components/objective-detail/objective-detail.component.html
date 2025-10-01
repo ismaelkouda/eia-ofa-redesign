@@ -317,6 +317,7 @@
             [completedComment]="objective?.comment || ''"
             [supportingEvaluationDocument]="objective?.supportingEvaluationDocument"
             (levelsChange)="onLevelsChange($event)"
+            (postponeChange)="onPostponeChange($event)"
           ></app-evaluation-criteria>
         </div>
       </div>

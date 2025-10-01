@@ -21,6 +21,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() completedComment: string = ''; // Nouveau: commentaire d'évaluation pour pré-remplir la zone de commentaire
   @Input() supportingEvaluationDocument: any = null; // Document d'évaluation
   @Output() levelsChange = new EventEmitter<any[]>();
+  @Output() postponeChange = new EventEmitter<boolean>();
   
   criteriaRefValues: any[] = [];
   isLoading = true;
@@ -32,6 +33,9 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   globalComment = '';
   globalJustifName = '';
   globalJustifFile: File | null = null;
+
+  // Propriété pour le report d'évaluation
+  isPostponed = false;
 
   // Propriétés pour les documents
 
@@ -81,6 +85,11 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
+    }
+    
+    // Réinitialiser le report en mode simulation ou visualisation
+    if (changes['mode'] && (this.mode === 'simulate' || this.mode === 'view')) {
+      this.isPostponed = false;
     }
     
     // Aussi essayer de sélectionner si les critères sont déjà chargés
@@ -306,15 +315,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     }
   }
 
-  // Méthode pour obtenir les données d'évaluation complètes
-  getEvaluationData(): any {
-    return {
-      selectedEvaluation: this.selectedEvaluation,
-      globalComment: this.globalComment,
-      globalJustifName: this.globalJustifName,
-      globalJustifFile: this.globalJustifFile
-    };
-  }
 
   // Méthode pour initialiser le commentaire global
   private initializeGlobalComment(): void {
@@ -392,5 +392,42 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     
     // Si c'est un objet avec une propriété name
     return this.supportingEvaluationDocument.name || 'Document d\'évaluation';
+  }
+
+  // Méthode pour gérer le changement de report
+  onPostponeChange(): void {
+    this.postponeChange.emit(this.isPostponed);
+    
+    // Si on active le report, désélectionner l'évaluation et vider les niveaux
+    if (this.isPostponed) {
+      this.selectedEvaluation = null;
+      this.criteriaRefValues.forEach(crit => {
+        crit.level = '';
+      });
+      this.levelsChange.emit(this.criteriaRefValues);
+    }
+  }
+
+  // Méthode pour vérifier si l'évaluation est valide (commentaire obligatoire si reporté)
+  isEvaluationValid(): boolean {
+    // En mode simulation ou visualisation, ne pas prendre en compte le report
+    if (this.mode === 'simulate' || this.mode === 'view') {
+      return this.selectedEvaluation !== null;
+    }
+    
+    if (this.isPostponed) {
+      return !!(this.globalComment && this.globalComment.trim() !== '');
+    }
+    return this.selectedEvaluation !== null;
+  }
+
+  // Méthode pour obtenir les données d'évaluation
+  getEvaluationData(): any {
+    return {
+      selectedEvaluation: this.selectedEvaluation,
+      globalComment: this.globalComment,
+      globalJustifFile: this.globalJustifFile,
+      isPostponed: this.isPostponed
+    };
   }
 }

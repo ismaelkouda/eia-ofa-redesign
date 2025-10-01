@@ -1242,10 +1242,16 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   hasEvaluationData(): boolean {
-    // Vérifier qu'un critère d'évaluation est sélectionné
+    // Vérifier qu'un critère d'évaluation est sélectionné ou que l'évaluation est reportée
     const evaluationData = this.objectiveDetailComponent?.getEvaluationData?.();
     if (!evaluationData) return false;
     
+    // Si l'évaluation est reportée, vérifier qu'il y a un commentaire
+    if (evaluationData.isPostponed) {
+      return evaluationData.globalComment && evaluationData.globalComment.trim() !== '';
+    }
+    
+    // Sinon, vérifier qu'un critère d'évaluation est sélectionné
     return evaluationData.selectedEvaluation !== null && evaluationData.selectedEvaluation !== undefined;
   }
 
@@ -1321,10 +1327,17 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       return;
     }
 
-    // Vérifier qu'un critère d'évaluation est sélectionné
-    if (!evaluationData.selectedEvaluation) {
+    // Vérifier qu'un critère d'évaluation est sélectionné ou que l'évaluation est reportée
+    if (!evaluationData.selectedEvaluation && !evaluationData.isPostponed) {
       this.isSavingEvaluation = false;
-      this.notificationService.warning('Veuillez sélectionner un critère d\'évaluation');
+      this.notificationService.warning('Veuillez sélectionner un critère d\'évaluation ou reporter l\'évaluation');
+      return;
+    }
+    
+    // Si l'évaluation est reportée, vérifier qu'il y a un commentaire
+    if (evaluationData.isPostponed && (!evaluationData.globalComment || evaluationData.globalComment.trim() === '')) {
+      this.isSavingEvaluation = false;
+      this.notificationService.warning('Veuillez renseigner un commentaire pour reporter l\'évaluation');
       return;
     }
 
@@ -1366,7 +1379,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     const payload = {
       apiEvalNumber: apiEvalNumber,
       evaluationType: evaluationType,
-      isEvaluated: true,
+      isEvaluated: !evaluationData.isPostponed, // false si reporté, true si évalué
       headingEvaluationId: evaluationData.selectedEvaluation,
       supportingDocument: evaluationData.globalJustifFile || null,
       comment: evaluationData.globalComment || ''

@@ -65,12 +65,12 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
   private loadEvaluationData() {
     const eiaNumber = this.route.snapshot.params['eiaNumber'];
     const typeSheet = this.route.snapshot.queryParams['typeSheet'] || 'normal';
-    const isViewOnly = this.route.snapshot.queryParams['isViewOnly'];
+    const isViewOnlyFromUrl = this.route.snapshot.queryParams['isViewOnly'] === 'true';
 
     console.log('🔍 EiaViewFinalComponent Debug:');
     console.log('- EIA Number:', eiaNumber);
     console.log('- Type Sheet:', typeSheet);
-    console.log('- Is View Only:', isViewOnly);
+    console.log('- Is View Only from URL:', isViewOnlyFromUrl);
     console.log('- Current URL:', window.location.href);
 
     if (eiaNumber) {
@@ -80,16 +80,13 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
         next: (response) => {
 
           const mappedEvaluation = this.mapEvaluationApiResponse(response.data);
-          // Déterminer le mode selon le typeSheet
-          // Si typeSheet est 'normal' ou 'simulated', c'est un mode évaluation (pas en visualisation)
-          const isViewOnly = !this.isEvaluationMode();
-          mappedEvaluation.isViewOnly = isViewOnly;
+          // Si isViewOnly=true dans l'URL, forcer le mode visualisation
+          mappedEvaluation.isViewOnly = isViewOnlyFromUrl;
           mappedEvaluation.typeSheet = typeSheet;
           this.evaluation = mappedEvaluation;
           
           // Mettre à jour le titre selon le mode
-          const isEvaluationMode = this.isEvaluationMode();
-          const modeText = isEvaluationMode ? 'Évaluation' : 'Visualisation';
+          const modeText = isViewOnlyFromUrl ? 'Visualisation' : 'Évaluation';
           this.title.setTitle(
             `${modeText} Fiche EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.`
           );
@@ -108,53 +105,6 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
     }
   }
 
-  private isEvaluationMode(): boolean {
-    // Vérifier si on est sur une route d'évaluation
-    const currentPath = window.location.pathname;
-    const isEvaluationRoute = currentPath.includes('/evaluation/');
-    
-    // Si on a un typeSheet 'normal' ou 'simulated' dans les query params, c'est un mode évaluation
-    const typeSheet = this.route.snapshot.queryParams['typeSheet'];
-    const hasEvaluationTypeSheet = typeSheet === 'normal' || typeSheet === 'simulated';
-    
-    // Vérifier si isViewOnly est explicitement défini dans les query params
-    const isViewOnly = this.route.snapshot.queryParams['isViewOnly'];
-    const isExplicitlyViewOnly = isViewOnly === 'true';
-    
-    // Vérifier le statut depuis l'URL ET depuis l'évaluation pour forcer le mode view-only
-    const statusFromUrl = this.route.snapshot.queryParams['status'];
-    const statusFromEvaluation = this.evaluation?.agent_evaluation_status;
-    const status = statusFromUrl || statusFromEvaluation;
-    const shouldForceViewOnly = status === 'accepted' || status === 'validated' || status === 'approved';
-
-    console.log('🔍 isEvaluationMode Debug:');
-    console.log('- Current Path:', currentPath);
-    console.log('- Is Evaluation Route:', isEvaluationRoute);
-    console.log('- Type Sheet:', typeSheet);
-    console.log('- Has Evaluation Type Sheet:', hasEvaluationTypeSheet);
-    console.log('- Is View Only:', isViewOnly);
-    console.log('- Is Explicitly View Only:', isExplicitlyViewOnly);
-    console.log('- Status From URL:', statusFromUrl);
-    console.log('- Status From Evaluation:', statusFromEvaluation);
-    console.log('- Should Force View Only:', shouldForceViewOnly);
-
-    // PRIORITÉ 1: Si isViewOnly est explicitement 'true', forcer le mode visualisation
-    if (isExplicitlyViewOnly) {
-      console.log('✅ Mode visualisation forcé par isViewOnly=true');
-      return false; // Mode visualisation
-    }
-    
-    // PRIORITÉ 2: Si le statut force le mode view-only, forcer le mode visualisation (même avec typeSheet=normal)
-    if (shouldForceViewOnly) {
-      console.log('✅ Mode visualisation forcé par statut');
-      return false; // Mode visualisation
-    }
-    
-    // PRIORITÉ 3: Sinon, utiliser la logique normale
-    const result = isEvaluationRoute || hasEvaluationTypeSheet;
-    console.log('✅ Mode évaluation déterminé:', result);
-    return result;
-  }
 
   private mapEvaluationApiResponse(apiData: any): any {
     if (!apiData) return {};

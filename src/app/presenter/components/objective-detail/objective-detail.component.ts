@@ -912,6 +912,13 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     return this.evaluationCriteriaComponent?.getEvaluationData?.() || null;
   }
 
+  // Méthode pour gérer le changement de report
+  onPostponeChange(isPostponed: boolean): void {
+    // Cette méthode peut être utilisée pour des actions supplémentaires
+    // quand l'état de report change
+    console.log('Évaluation reportée:', isPostponed);
+  }
+
 
   // Méthode pour construire l'URL du document de référence
   getDocumentUrl(document: any): string {
