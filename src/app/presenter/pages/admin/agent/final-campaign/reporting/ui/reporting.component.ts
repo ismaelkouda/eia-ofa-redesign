@@ -41,6 +41,13 @@ export class FinalCampaignReportingComponent implements OnInit, OnDestroy {
 
   // Onglets disponibles (masqués si pas d'URL)
   availableTabs: string[] = [];
+  
+  // Mapping des identifiants d'onglets vers les noms d'URL
+  private tabUrlMapping: { [key: string]: string } = {
+    'direction': 'direction',
+    'entity': 'entity',
+    'eia': 'api'  // L'onglet 'eia' utilise 'api' dans l'URL
+  };
 
   // Subscription pour éviter les fuites mémoire
   private routeParamsSubscription: Subscription | null = null;
@@ -83,13 +90,10 @@ export class FinalCampaignReportingComponent implements OnInit, OnDestroy {
     this.http.get(fullUrl).subscribe({
       next: (response: any) => {
         if (response?.data) {
-          // Priorité aux propriétés attendues (quand elles seront ajoutées)
-          this.directionGrafanaUrl = response.data.declinaisonsByDirection || 
-                                   response.data.monitoringExecutionEmployee || '';
-          this.entityGrafanaUrl = response.data.declinaisonsByEntity || 
-                                 response.data.monitoringExecutionAdmin || '';
-          this.eiaGrafanaUrl = response.data.declinaisonsIPA || 
-                              response.data.evaluationResultAdmin || '';
+          // Mapping correct des propriétés pour le reporting
+          this.directionGrafanaUrl = response.data.evaluationIPAByDirection || '';
+          this.entityGrafanaUrl = response.data.evaluationIPAByEntity || '';
+          this.eiaGrafanaUrl = response.data.evaluationIPA || '';
           // Déterminer les onglets disponibles
           this.updateAvailableTabs();
           
@@ -121,18 +125,33 @@ export class FinalCampaignReportingComponent implements OnInit, OnDestroy {
 
   private initializeTabFromUrl(): void {
     const urlTab = this.route.snapshot.params['tab'];
-    if (urlTab && this.availableTabs.includes(urlTab)) {
-      this.selectedTab = urlTab;
+    
+    // Mapping inverse : de l'URL vers l'identifiant d'onglet
+    const tabFromUrl = this.getTabFromUrl(urlTab);
+    
+    if (tabFromUrl && this.availableTabs.includes(tabFromUrl)) {
+      this.selectedTab = tabFromUrl;
       console.log(`🎯 Onglet initialisé depuis l'URL: ${this.selectedTab}`);
     } else if (this.availableTabs.length > 0) {
       this.selectedTab = this.availableTabs[0];
       console.log(`🎯 Premier onglet disponible sélectionné: ${this.selectedTab}`);
     }
   }
+  
+  private getTabFromUrl(urlTab: string): string | null {
+    // Mapping inverse : 'api' dans l'URL correspond à 'eia' dans le code
+    if (urlTab === 'api') return 'eia';
+    if (urlTab === 'direction') return 'direction';
+    if (urlTab === 'entity') return 'entity';
+    return urlTab;
+  }
 
   private handleTabChange(tab: string): void {
-    if (tab && this.availableTabs.includes(tab)) {
-      this.selectedTab = tab;
+    // Mapping inverse : de l'URL vers l'identifiant d'onglet
+    const tabFromUrl = this.getTabFromUrl(tab);
+    
+    if (tabFromUrl && this.availableTabs.includes(tabFromUrl)) {
+      this.selectedTab = tabFromUrl;
       this.loadReportingData();
     }
   }
@@ -175,8 +194,11 @@ export class FinalCampaignReportingComponent implements OnInit, OnDestroy {
     console.log(`🔄 Changement d'onglet: ${this.selectedTab} → ${tab}`);
     this.selectedTab = tab;
     
+    // Utiliser le mapping d'URL pour l'onglet API
+    const urlTab = this.tabUrlMapping[tab] || tab;
+    
     // Mettre à jour l'URL sans recharger la page
-    this.router.navigate(['/final-campaign/reporting', tab], { replaceUrl: true });
+    this.router.navigate(['/final-campaign/reporting', urlTab], { replaceUrl: true });
     
     // Recharger les données pour le nouvel onglet
     this.loadReportingData();
@@ -206,7 +228,7 @@ export class FinalCampaignReportingComponent implements OnInit, OnDestroy {
       case 'entity':
         return 'Entité';
       case 'eia':
-        return 'EIA';
+        return 'API';
       default:
         return 'Direction';
     }
