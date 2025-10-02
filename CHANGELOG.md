@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.47](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.45...dev.0.1.47) (2025-10-02)
+
+
+### Features
+
+* Add dynamic Grafana URL loading and fix reporting mappings ([04987f8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/04987f8741cf9cd1e4128330ba239b5da6c7ca12))
+
 ### [0.1.46](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.1.37...test.0.1.46) (2025-10-02)
 
 
