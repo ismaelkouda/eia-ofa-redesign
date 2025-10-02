@@ -525,6 +525,9 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       case 'terminé':
       case 'effectué':
         return 'Effectué';
+      case 'submitted':
+      case 'soumis':
+        return 'Soumis';
       default:
         return 'Non défini';
     }

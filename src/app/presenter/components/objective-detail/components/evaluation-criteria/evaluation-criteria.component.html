@@ -26,7 +26,7 @@
   </div>
 
   <!-- POSTPONE SECTION -->
-  @if (isEvaluateMode && mode !== 'simulate' && mode !== 'view') {
+  @if (mode === 'evaluate') {
     <div class="postpone-section mb-4 p-4 border rounded-3" [class.active]="isPostponed">
       <div class="form-check d-flex align-items-center">
         <input class="form-check-input me-3" 

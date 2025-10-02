@@ -30,6 +30,18 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
     return this.finalCampaignRepository.getMyStructureCollaborators(page, filters);
   }
 
+  getMyStructureCollaboratorsApi(page?: number, filters?: any): Observable<any> {
+    return this.finalCampaignRepository.getMyStructureCollaboratorsApi(page, filters);
+  }
+
+  updateApiHierarchicalAttachment(payload: { apiEvalNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
+    return this.finalCampaignRepository.updateApiHierarchicalAttachment(payload);
+  }
+
+  getMyApiEvalStatus(): Observable<any> {
+    return this.finalCampaignRepository.getMyApiEvalStatus();
+  }
+
   // Objective evaluation endpoint
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
     return this.finalCampaignRepository.evaluateObjective(objectiveCode, payload, context);
@@ -55,10 +67,6 @@ export class FinalCampaignUseCases implements EmployeeListUseCases {
     return this.finalCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType, apiEvalNumber);
   }
 
-  // API evaluation status endpoint
-  getMyApiEvalStatus(): Observable<any> {
-    return this.finalCampaignRepository.getMyApiEvalStatus();
-  }
 
   // Bulk accept objectives endpoint
   bulkAcceptObjectives(payload: { apiEvalNumber: string; acceptedComment: string; evaluationRatingByAgent?: number; platformEvaluationRatingByAgent?: number; canClose?: boolean }): Observable<any> {

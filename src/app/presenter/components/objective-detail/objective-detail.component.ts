@@ -24,7 +24,7 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' | 'submitted' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -167,6 +167,18 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
     // Pour le mode accept, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'accept') {
+      this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
+        accordion1: false, // Fermer la définition de l'objectif
+        accordion2: false, // Fermer les OKR
+        accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
+        accordion4: this.context === 'evaluation' ? true : false, // Ouvrir l'accordéon des commentaires en contexte évaluation
+      };
+      return;
+    }
+
+    // Pour le mode submitted (auto-évaluation), ouvrir l'accordéon des critères d'évaluation
+    if (this.mode === 'submitted') {
       this.accordionState = {
         parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
@@ -421,7 +433,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   // Méthode spécifique pour le composant evaluation-criteria
-  getEvaluationCriteriaMode(): 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' {
+  getEvaluationCriteriaMode(): 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' | 'submitted' {
     switch (this.mode) {
       case 'view':
         return 'view';
@@ -443,6 +455,8 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         return 'evaluate';
       case 'simulate':
         return 'simulate';
+      case 'submitted':
+        return 'submitted';
       default:
         return 'view';
     }
@@ -462,6 +476,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     
     // Pour le mode "create", seuls les champs SMART sont obligatoires
     if (this.mode === 'create') {
+      return hasSmartFields;
+    }
+    
+    // Pour le mode "fix", seuls les champs SMART sont obligatoires (pas d'OKR requis)
+    if (this.mode === 'fix') {
       return hasSmartFields;
     }
     

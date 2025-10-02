@@ -29,6 +29,24 @@
           <p><strong>Email :</strong> {{ objective?.reviewedBy?.email || '—' }}</p>
         </div>
       </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Accepté par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.acceptedBy?.employeeId || objective?.acceptedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.acceptedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.acceptedBy?.email || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Validé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.validatedBy?.employeeId || objective?.validatedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.validatedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.validatedBy?.email || '—' }}</p>
+        </div>
+      </div>
     </ng-container>
 
     <!-- Sections pour monitoring-achievements -->

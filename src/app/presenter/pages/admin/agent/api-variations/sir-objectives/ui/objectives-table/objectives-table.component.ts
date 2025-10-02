@@ -1127,6 +1127,76 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     });
   }
 
+  onFixObjective(objective: any): void {
+    // Appel de l'API pour récupérer les détails à jour avant d'ouvrir la modale
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: true,
+          scrollable: true,
+        });
+        // Toujours forcer le mode 'fix' pour cette méthode
+        modalRef.componentInstance.mode = 'fix';
+        modalRef.componentInstance.actionTitle = "Fixer l'objectif";
+        modalRef.componentInstance.objective = response['data'];
+        modalRef.componentInstance.category = this.selectedCategory;
+        modalRef.componentInstance.employee = response['data'].employee;
+        modalRef.componentInstance.strategicAxisUniqId = this.selectedCategory?.uniqId || '';
+        modalRef.componentInstance.context = 'declination'; // Contexte déclinaison pour API-variations
+        
+        // Gérer le résultat du modal
+        modalRef.result.then((result: any) => {
+          if (result) {
+            // Rafraîchir le tableau (le message de succès est déjà affiché par le modal)
+            this.loadObjectivesByTab();
+          }
+        }).catch(() => {
+          // Modal fermé sans action
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des détails de l\'objectif:', error);
+        this.notificationService.error('Erreur lors du chargement des détails de l\'objectif');
+      }
+    });
+  }
+
+  onReviewObjective(objective: any): void {
+    // Appel de l'API pour récupérer les détails à jour avant d'ouvrir la modale
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: true,
+          scrollable: true,
+        });
+        // Mode 'validateReview' pour utiliser l'API de revue spécifique
+        modalRef.componentInstance.mode = 'validateReview';
+        modalRef.componentInstance.actionTitle = "Faire la revue";
+        modalRef.componentInstance.objective = response['data'];
+        modalRef.componentInstance.category = this.selectedCategory;
+        modalRef.componentInstance.employee = response['data'].employee;
+        modalRef.componentInstance.strategicAxisUniqId = this.selectedCategory?.uniqId || '';
+        modalRef.componentInstance.context = 'declination'; // Contexte déclinaison pour API-variations
+        
+        // Gérer le résultat du modal
+        modalRef.result.then((result: any) => {
+          if (result) {
+            // Rafraîchir le tableau (le message de succès est déjà affiché par le modal)
+            this.loadObjectivesByTab();
+          }
+        }).catch(() => {
+          // Modal fermé sans action
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des détails de l\'objectif:', error);
+        this.notificationService.error('Erreur lors du chargement des détails de l\'objectif');
+      }
+    });
+  }
+
   onEvaluateObjective(objective: any): void {
     // Déterminer le contexte d'évaluation basé sur l'URL actuelle
     const currentPath = window.location.pathname;
@@ -1146,7 +1216,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
           fullscreen: true,
           scrollable: true,
         });
-        modalRef.componentInstance.mode = this.isSimulationMode ? 'simulate' : 'evaluate';
+        // Déterminer le mode selon le contexte d'évaluation
+        let modalMode: string;
+        if (this.isSimulationMode) {
+          modalMode = 'simulate';
+        } else if (evaluationContext === 'submitted') {
+          modalMode = 'submitted';
+        } else {
+          modalMode = 'evaluate';
+        }
+        modalRef.componentInstance.mode = modalMode;
         modalRef.componentInstance.actionTitle = `${this.isSimulationMode ? 'Simulation' : 'Évaluation'} de l'objectif - ${response['data'].objectiveCode}`;
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;

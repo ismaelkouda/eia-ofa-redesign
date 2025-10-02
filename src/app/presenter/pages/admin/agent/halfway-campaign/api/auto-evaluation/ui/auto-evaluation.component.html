@@ -5,7 +5,7 @@
         <h2 class="campaign-title">API Réalisations</h2>
         
         <!-- Bouton Soumettre l'auto-évaluation -->
-        @if (selectedMainTab === 'api') {
+        @if (selectedMainTab === 'api' && showSubmitButton) {
           <button 
             class="btn btn-success"
             (click)="confirmSubmitAutoEvaluation()"

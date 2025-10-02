@@ -12,6 +12,7 @@ export const ApiVariationsEndpoints = {
   GET_ALL_N1: 'goal-setting/v1.0/collaborators/my-n1',
   GET_ALL_N2: 'goal-setting/v1.0/collaborators/my-n2',
   GET_ALL_COLLABORATORS: 'goal-setting/v1.0/collaborators',
+  GET_MY_STRUCTURE_COLLABORATORS_API: 'goal-setting/v1.0/collaborators/my-structure-collaborators',
   SCHEDULE_API: 'goal-setting/v1.0/individual-perfs-agree/plan',
   GET_MY_OBJECTIVES: 'goal-setting/v1.0/objectives/my-objectives',
   FIX_OBJECTIVE: 'goal-setting/v1.0/objectives/fix/{code}',
@@ -52,10 +53,14 @@ export const ApiVariationsEndpoints = {
   GET_API_N1: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-n1',
   GET_API_N2: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-n2',
   GET_API_ALL_COLLABORATORS: 'goal-setting/v1.0/ipa-evaluations/collaborators',
+  GET_API_MY_STRUCTURE_COLLABORATORS: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-structure-collaborators',
+  UPDATE_API_HIERARCHICAL_ATTACHMENT: 'goal-setting/v1.0/ipa-evaluations/collaborators/update-hierarchical-attachment',
+  GET_MY_API_EVAL_STATUS: 'goal-setting/v1.0/ipa-evaluations/my-api-eval-status',
   
   // Reassignment Endpoints
   GET_MY_STRUCTURE_COLLABORATORS: 'evaluations/v1.0/collaborators/my-structure-collaborators',
   HIERARCHICAL_ATTACHMENT: 'evaluations/v1.0/collaborators/hierarchical-attachment',
+  UPDATE_HIERARCHICAL_ATTACHMENT: 'goal-setting/v1.0/collaborators/update-hierarchical-attachment',
   
   // Training Endpoints
   GET_TRAINING_DEMANDS_SKILLS_TO_DEVELOP: 'evaluations/v1.0/trainings/demands/skills-to-develop/{eiaNumber}/{typeSheet}',

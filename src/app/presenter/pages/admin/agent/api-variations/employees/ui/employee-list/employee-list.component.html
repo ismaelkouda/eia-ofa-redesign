@@ -84,3 +84,10 @@
   [objectiveCode]="getEmployeeApiNumber(selectedEmployee) || ''"
   (closed)="onCloseJournalModal()"
 />
+
+<app-reassignment-modal
+  [visible]="showReassignmentModal"
+  [employeeId]="getEmployeeApiNumber(selectedEmployeeForReassignment)"
+  (submit)="onReassignmentSubmit($event)"
+  (close)="closeReassignmentModal()"
+/>

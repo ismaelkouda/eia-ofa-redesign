@@ -191,6 +191,16 @@ import Swal from 'sweetalert2';
             <span *ngIf="isSavingEvaluation" class="spinner-border spinner-border-sm me-2"></span>
             <i class="pi pi-save me-2"></i> Enregistrer la simulation
           </button>
+          <button
+            *ngIf="mode === 'submitted'"
+            type="button"
+            class="btn btn-success px-4"
+            (click)="onSaveEvaluation()"
+            [disabled]="isSavingEvaluation || !hasEvaluationData()"
+          >
+            <span *ngIf="isSavingEvaluation" class="spinner-border spinner-border-sm me-2"></span>
+            <i class="pi pi-save me-2"></i> Enregistrer l'auto-évaluation
+          </button>
         </div>
       </div>
     }
@@ -353,7 +363,7 @@ import Swal from 'sweetalert2';
   ],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' | 'submitted' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -512,11 +522,14 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   get modalTitle(): string {
-    if (this.actionTitle) return this.actionTitle;
-    
     const code = this.objective?.objectiveCode || this.objective?.reference || '';
     const codeDisplay = code ? ` - ${code}` : '';
     const moduleName = this.getModuleName();
+    
+    // Si actionTitle est défini, l'utiliser (il contient déjà le code)
+    if (this.actionTitle) {
+      return this.actionTitle;
+    }
     
     // Titres dynamiques selon le module et le mode
     const getActionTitle = (action: string): string => {
@@ -550,6 +563,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
           return getActionTitle('Évaluer');
         case 'simulate':
           return getActionTitle('Simuler l\'évaluation');
+        case 'submitted':
+          return getActionTitle('Auto-évaluation');
         default:
           return `Détails de l'objectif${codeDisplay}`;
       }
@@ -581,13 +596,15 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         return getActionTitle('Évaluer');
       case 'simulate':
         return getActionTitle('Simuler l\'évaluation');
+      case 'submitted':
+        return getActionTitle('Auto-évaluation');
       default:
         return `Détails de l'objectif${codeDisplay}`;
     }
   }
 
   get showActionButtons(): boolean {
-    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'define-achievements' || this.mode === 'evaluate' || this.mode === 'simulate';
+    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'define-achievements' || this.mode === 'evaluate' || this.mode === 'simulate' || this.mode === 'submitted';
   }
 
   get isParentObjectiveSelected(): boolean {

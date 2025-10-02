@@ -232,6 +232,13 @@ export class EmployeeComponent implements OnInit {
     });
   }
 
+  openReassignmentModalApi(employeeId: string) {
+    // Cette méthode sera appelée par le composant EmployeeListComponent
+    // Elle peut être utilisée pour gérer la réaffectation dans les contextes de campagne API
+    console.log('openReassignmentModalApi appelée avec employeeId:', employeeId);
+    // La logique de réaffectation est gérée dans EmployeeListComponent
+  }
+
   private mapTitle(type: string): string {
     switch (type) {
       case 'me':
@@ -242,6 +249,8 @@ export class EmployeeComponent implements OnInit {
         return 'Mes N-2';
       case 'all-my-collaborators':
         return 'Tous mes collaborateurs';
+      case 'my-structure':
+        return 'Ma structure';
       default:
         return 'Employés';
     }

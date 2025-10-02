@@ -39,6 +39,7 @@ import { FilterDataService } from '@shared/services/filter-data.service';
 import { CampaignSettingsUseCases } from '@application/use-cases/modules/campaign-settings/campaign-settings.usecases';
 import { CAMPAIGN_SETTINGS_REPOSITORY } from '@core/tokens/modules/campaign-settings/campaign-settings-repository.token';
 import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campaign-settings/campaign-settings.repository.impl';
+import { ReassignmentModalComponent } from '@shared/component/reassignment-modal/reassignment-modal.component';
 
 @Component({
   selector: 'app-employee-list',
@@ -53,6 +54,7 @@ import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campa
     CalendarModalComponent,
     StatisticsCardsComponent,
     ObjectiveJournalModalComponent,
+    ReassignmentModalComponent,
   ],
   providers: [
     // Default providers for API variations
@@ -87,6 +89,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     'categorie',
     'totalGoals',
     'status',
+    'nPlusOne.firstName',
+    'nPlusOne.lastName',
+    'nPlusTwo.firstName',
+    'nPlusTwo.lastName',
   ];
   searchTerm: string = '';
   data: Pagination = {
@@ -113,6 +119,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   selectedEmployee: any = null;
   loadingJournalCode: string | null = null;
   matriculeFilter: string = '';
+  showReassignmentModal = false;
+  selectedEmployeeForReassignment: any = null;
 
   private getEmployeeUseCases(): EmployeeListUseCases {
     // Détecter le contexte selon l'URL complète
@@ -199,11 +207,13 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       if (!this.type) {
         this.setDocumentTitle('n1');
         this.tableTitle = this.mapTableTitle('n1');
+        this.columns = this.initColumns();
         this.initActionButtons();
         this.currentView = 'n1';
       } else {
         this.setDocumentTitle(this.type);
         this.tableTitle = this.mapTableTitle(this.type);
+        this.columns = this.initColumns();
         this.initActionButtons();
         this.currentView = this.type;
       }
@@ -250,6 +260,11 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         
         // getAllCollaborators accepte maintenant les paramètres de filtres
         request$ = employeeUseCases.getAllCollaborators(currentPage, filters);
+        break;
+      case 'my-structure':
+        
+        // getMyStructureCollaboratorsApi utilise l'endpoint goal-setting/v1.0/collaborators/my-structure-collaborators
+        request$ = employeeUseCases.getMyStructureCollaboratorsApi(currentPage, filters);
         break;
       default:
         this.isLoadingObjectives = false;
@@ -308,6 +323,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         return 'Liste de mes N-2';
       case 'all-my-collaborators':
         return 'Liste de tous mes collaborateurs';
+      case 'my-structure':
+        return 'Liste de ma structure';
       default:
         return 'Liste des employés';
     }
@@ -327,6 +344,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         break;
       case 'all-my-collaborators':
         prefix = 'Tous mes collaborateurs';
+        break;
+      case 'my-structure':
+        prefix = 'Ma structure';
         break;
       default:
         prefix = 'Employés';
@@ -454,11 +474,41 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   private initColumns(): ColumnDefinition[] {
+    if (this.type === 'my-structure') {
+      return [
+        { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
+        { field: 'fullName', header: 'Nom & Prénoms' },
+        { field: 'positionString', header: 'Poste', width: '300' },
+        { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
+        { 
+          field: 'nPlusOne', 
+          header: 'N+1', 
+          centerAlign: true,
+          width: '200',
+          formatter: (value: any) => {
+            if (!value) return '-';
+            return `${value.firstName} ${value.lastName}`;
+          }
+        },
+        { 
+          field: 'nPlusTwo', 
+          header: 'N+2', 
+          centerAlign: true,
+          width: '200',
+          formatter: (value: any) => {
+            if (!value) return '-';
+            return `${value.firstName} ${value.lastName}`;
+          }
+        },
+        { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
+      ];
+    }
+    
     return [
       { field: 'employeeId', header: 'Mle', centerAlign: true, width: '80' },
       { field: 'fullName', header: 'Nom & Prénoms' },
       { field: 'positionString', header: 'Poste', width: '300' },
-              { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
+      { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
       { field: 'totalGoals', header: '# Objectifs', centerAlign: true },
       { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
     ];
@@ -843,6 +893,23 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     if (!employee) return '';
     const year = employee.year || employee.apiYear || new Date().getFullYear();
     return `API-${employee.employeeId}-${year}`;
+  }
+
+  openReassignmentModalApi(employeeId: string) {
+    // Trouver l'employé correspondant pour construire l'apiNumber
+    const employee = this.employees.find((emp: any) => emp.employeeId === employeeId);
+    this.selectedEmployeeForReassignment = employee;
+    this.showReassignmentModal = true;
+  }
+
+  closeReassignmentModal() {
+    this.showReassignmentModal = false;
+    this.selectedEmployeeForReassignment = null;
+  }
+
+  onReassignmentSubmit(payload: any) {
+    // Recharger les données après réaffectation
+    this.loadObjectivesByCategory();
   }
 
   ngOnDestroy(): void {

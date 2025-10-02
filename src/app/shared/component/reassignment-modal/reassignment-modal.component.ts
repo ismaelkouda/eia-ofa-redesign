@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { Observable } from 'rxjs';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
@@ -168,6 +169,8 @@ import { ToastManagerService } from '@core/services/toast-manager.service';
 export class ReassignmentModalComponent implements OnInit {
   @Input() visible: boolean = false;
   @Input() eiaNumber: string = '';
+  @Input() employeeId: string = ''; // Pour le contexte API-variations (contient l'apiNumber)
+  @Input() apiEvalNumber: string = ''; // Pour le contexte final-campaign/api et halfway-campaign/api
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() submit = new EventEmitter<any>();
   @Output() close = new EventEmitter<void>();
@@ -259,12 +262,37 @@ export class ReassignmentModalComponent implements OnInit {
 
     this.isSubmitting = true;
 
-    const payload = {
-      eiaNumber: this.eiaNumber,
-      nPlusOneId: this.selectedNPlusOne!,
-      nPlusTwoId: this.selectedNPlusTwo!
-    };
-    this.apiVariations.hierarchicalAttachment(payload).subscribe({
+    // Déterminer le contexte et construire le payload approprié
+    let payload: any;
+    let apiCall: Observable<any>;
+
+    if (this.apiEvalNumber) {
+      // Contexte final-campaign/api ou halfway-campaign/api
+      payload = {
+        apiEvalNumber: this.apiEvalNumber,
+        nPlusOneId: this.selectedNPlusOne!,
+        nPlusTwoId: this.selectedNPlusTwo!
+      };
+      apiCall = this.apiVariations.updateApiHierarchicalAttachment(payload);
+    } else if (this.employeeId) {
+      // Contexte API-variations
+      payload = {
+        apiNumber: this.employeeId,
+        nPlusOneId: this.selectedNPlusOne!,
+        nPlusTwoId: this.selectedNPlusTwo!
+      };
+      apiCall = this.apiVariations.updateHierarchicalAttachment(payload);
+    } else {
+      // Contexte EIA
+      payload = {
+        eiaNumber: this.eiaNumber,
+        nPlusOneId: this.selectedNPlusOne!,
+        nPlusTwoId: this.selectedNPlusTwo!
+      };
+      apiCall = this.apiVariations.hierarchicalAttachment(payload);
+    }
+
+    apiCall.subscribe({
       next: (response) => {
         this.toastManager.showToast({
           message: 'Réaffectation effectuée avec succès',

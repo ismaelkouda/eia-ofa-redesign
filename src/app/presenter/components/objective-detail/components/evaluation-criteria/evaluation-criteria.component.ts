@@ -13,7 +13,7 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./evaluation-criteria.component.scss'],
 })
 export class EvaluationCriteriaComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' | 'submitted' = 'view';
   @Input() levelsOfAchievement: any[] = [];
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
   @Input() objectiveStatus: string = ''; // Nouveau: statut de l'objectif pour déterminer si la description est modifiable
@@ -87,8 +87,8 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       }, 100);
     }
     
-    // Réinitialiser le report en mode simulation ou visualisation
-    if (changes['mode'] && (this.mode === 'simulate' || this.mode === 'view')) {
+    // Réinitialiser le report si ce n'est pas le mode evaluate
+    if (changes['mode'] && this.mode !== 'evaluate') {
       this.isPostponed = false;
     }
     
@@ -233,7 +233,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     const result = this.context === 'declination' 
       ? (this.mode === 'evaluate' || this.mode === 'simulate')
       : this.context === 'evaluation' 
-        ? (this.mode !== 'view' || this.shouldShowEvaluationInViewMode())
+        ? (this.mode !== 'view' && this.mode !== 'submitted' || this.shouldShowEvaluationInViewMode())
         : (this.mode === 'evaluate' || this.mode === 'simulate');
     
     

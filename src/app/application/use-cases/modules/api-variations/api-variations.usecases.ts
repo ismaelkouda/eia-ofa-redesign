@@ -253,8 +253,20 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.getMyStructureCollaborators(page);
   }
 
+  getMyStructureCollaboratorsApi(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getMyStructureCollaboratorsApi(page, filters);
+  }
+
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
     return this.apiVariationRepo.hierarchicalAttachment(payload);
+  }
+
+  updateHierarchicalAttachment(payload: { apiNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
+    return this.apiVariationRepo.updateHierarchicalAttachment(payload);
+  }
+
+  updateApiHierarchicalAttachment(payload: { apiEvalNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
+    return this.apiVariationRepo.updateApiHierarchicalAttachment(payload);
   }
 
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any> {

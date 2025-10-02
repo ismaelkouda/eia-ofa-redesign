@@ -51,6 +51,10 @@ export class AutoEvaluationComponent implements OnInit {
   // Propriétés pour la soumission de l'auto-évaluation
   isSubmittingAutoEvaluation = false;
   private currentModalRef: any = null;
+  
+  // Propriétés pour le statut API
+  apiStatus: string = '';
+  showSubmitButton = true;
 
   constructor(
     private title: Title,
@@ -67,6 +71,7 @@ export class AutoEvaluationComponent implements OnInit {
 
   async ngOnInit() {
     await this.loadUserInfo();
+    await this.loadApiStatus();
   }
 
   private async loadUserInfo(): Promise<void> {
@@ -85,6 +90,29 @@ export class AutoEvaluationComponent implements OnInit {
       console.error('Erreur lors du chargement des informations utilisateur:', error);
     } finally {
       this.isLoadingUser = false;
+    }
+  }
+
+  private async loadApiStatus(): Promise<void> {
+    try {
+      this.halfwayCampaignUseCases.getMyApiEvalStatus().subscribe({
+        next: (response) => {
+          console.log('✅ Statut API récupéré (Halfway):', response);
+          this.apiStatus = response?.data?.status || response?.status || response?.apiStatus || '';
+          
+          // Cacher le bouton si l'API est déjà soumise
+          this.showSubmitButton = this.apiStatus !== 'submitted';
+          console.log('🔍 showSubmitButton (Halfway):', this.showSubmitButton, 'apiStatus:', this.apiStatus);
+        },
+        error: (error) => {
+          console.error('❌ Erreur lors du chargement du statut API (Halfway):', error);
+          // En cas d'erreur, afficher le bouton par défaut
+          this.showSubmitButton = true;
+        }
+      });
+    } catch (error) {
+      console.error('❌ Erreur lors du chargement du statut API (Halfway):', error);
+      this.showSubmitButton = true;
     }
   }
 

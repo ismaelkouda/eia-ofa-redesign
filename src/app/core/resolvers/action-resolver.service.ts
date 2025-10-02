@@ -46,7 +46,7 @@ export class ActionResolverService {
     // Si c'est un contexte API-variations, gérer les actions selon le statut pour n1, n2, all-my-collaborators
     // MAIS seulement si ce n'est PAS un contexte de campagne API (pour éviter les duplications)
     if (this.isApiVariationsContext() && !this.isCampaignApiContext()) {
-      if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
+      if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2' || currentView === 'my-structure') {
         // Gérer les actions selon le statut pour API-variations
         console.log('🔍 DEBUG: Contexte API-variations détecté, statut:', statut, 'currentView:', currentView);
         
@@ -148,11 +148,11 @@ export class ActionResolverService {
             });
           }
         } else if (statut === 'validated' || statut === Status.VALIDE) {
-          if (currentView === 'n2') {
-            console.log('✅ DEBUG: Ajout de l\'action Approuver pour n2 (API-variations) - statut validated');
+          if (currentView === 'n2' || currentView === 'all-my-collaborators') {
+            console.log('✅ DEBUG: Ajout de l\'action Approuver pour n2/all-collaborators (API-variations) - statut validated');
             actions.push({
               label: '',
-              icon: 'pi pi-check-circle',
+              icon: 'pi pi-thumbs-up',
               tooltipLabel: 'Approuver',
               styleClass: `p-button-success mr-10 ${baseClass}`,
               callback: () => {
@@ -172,12 +172,19 @@ export class ActionResolverService {
           }
         }
         
+        // Pour my-structure : Ajouter l'action de réaffectation pour tous les statuts
+        if (currentView === 'my-structure') {
+          console.log('✅ DEBUG: Ajout de l\'action Réaffecter pour my-structure (API-variations)');
+          this.addReassignmentActionApi(actions, row, context, baseClass);
+        }
+        
         // Toujours ajouter "Visualiser"
         actions.push({
           label: '',
           icon: 'pi pi-eye',
           tooltipLabel: 'Visualiser',
           styleClass: `p-button-info ${baseClass}`,
+          disabled: false,
           callback: () => {
             if (row) {
               localStorage.setItem('employee', JSON.stringify(row));
@@ -1429,6 +1436,19 @@ export class ActionResolverService {
           // Pour final-campaign API ou halfway-campaign API, afficher des actions différentes selon le statut
           const currentTab = context?.tab || 'api';
       
+      // Pour N+2 et all-my-collaborators, toujours afficher "Visualiser" peu importe l'onglet
+      if (this.isEmployeeN2ApiContext() || this.isEmployeeAllCollaboratorsApiContext()) {
+        actions.push({
+          label: '',
+          icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+          tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+          styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+          disabled: isLoading,
+          callback: () => context?.onViewObjective?.(row),
+        });
+        return actions;
+      }
+      
       if (currentTab === 'structure') {
         // Pour l'onglet "Objectifs entité", afficher seulement "Visualiser"
         actions.push({
@@ -1546,34 +1566,25 @@ export class ActionResolverService {
             }
             }
           } else if (this.isEmployeeN2ApiContext()) {
-            // Pour /api/employee/n2, gérer les actions selon le statut
-            const status = row.status;
-            if (status === 'validated' || status === Status.VALIDE) {
-              // Approuver pour validated
-              actions.push({
-                label: '',
-                icon: 'pi pi-check-circle',
-                tooltipLabel: 'Approuver',
-                styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'approve'),
-              });
-            } else {
-              // Visualiser par défaut
-              actions.push({
-                label: '',
-                icon: 'pi pi-eye',
-                tooltipLabel: 'Visualiser',
-                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view', context),
-              });
-            }
+            // Cette logique est maintenant gérée plus haut dans le code
+            // Pour /api/employee/n2, toujours afficher "Visualiser" peu importe le statut
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Visualiser',
+              styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+              disabled: false,
+              callback: () => this.navigateToDetails(row, 'view', context),
+            });
           } else if (this.isEmployeeAllCollaboratorsApiContext()) {
+            // Cette logique est maintenant gérée plus haut dans le code
             // Pour /api/employee/all-my-collaborators, toujours afficher "Visualiser"
             actions.push({
               label: '',
               icon: 'pi pi-eye',
               tooltipLabel: 'Visualiser',
               styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+              disabled: false,
               callback: () => this.navigateToDetails(row, 'view'),
             });
           } else if (row.status === 'completed' || row.status === Status.TERMINE || row.status === Status.COMPLETE) {
@@ -1645,6 +1656,118 @@ export class ActionResolverService {
         }
       }
       
+      return actions;
+    }
+    
+    // Actions spécifiques pour le contexte API-variations
+    if (this.isApiVariationsContext()) {
+      console.log('🔍 DEBUG: Contexte API-variations détecté dans getObjectiveActions');
+      console.log('- Current path:', window.location.pathname);
+      console.log('- Row status:', row.status);
+      console.log('- Row apiStatus:', row.apiStatus);
+      console.log('- User role:', userRole);
+      
+      // Actions communes : Visualiser et Voir le journal (toujours disponibles)
+      actions.push({
+        label: '',
+        icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+        tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+        styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+        disabled: isLoading,
+        callback: () => context?.onViewObjective?.(row),
+      });
+      
+      actions.push({
+        label: '',
+        icon: isLoadingJournal ? 'pi pi-spin pi-spinner' : 'pi pi-book',
+        tooltipLabel: isLoadingJournal ? 'Chargement...' : 'Voir le journal',
+        styleClass: `p-button-secondary ${baseClass} p-button-sm mr-10`,
+        disabled: isLoadingJournal,
+        callback: () => context?.onViewJournal?.(row),
+      });
+      
+      // Actions spécifiques selon le rôle et le statut
+      const status = row.status;
+      const apiStatus = row.apiStatus;
+      
+      if (userRole === 'me') {
+        // Agent (me) : Accepter si apiStatus == reviewed
+        if (apiStatus === 'reviewed') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Accepter',
+            styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onAcceptObjective?.(row),
+          });
+        }
+      } else if (userRole === 'n1') {
+        // N+1 : Logique selon l'apiStatus
+        
+        // Si apiStatus est "fixé", afficher "Faire la revue" (pas "Fixer")
+        if (apiStatus === 'fixé' || apiStatus === 'fixed') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Faire la revue',
+            styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onReviewObjective?.(row),
+          });
+        } else {
+          // Pour les autres apiStatus, afficher "Fixer" si le statut le permet
+          const canFix = (status === 'initialized' || status === 'initialisé' || 
+                         status === 'fixed' || status === 'fixé') && 
+                         apiStatus !== 'revue' && apiStatus !== 'accepté' && 
+                         apiStatus !== 'validé' && apiStatus !== 'approuvé';
+          
+          if (canFix) {
+            actions.push({
+              label: '',
+              icon: 'pi pi-check-circle',
+              tooltipLabel: 'Fixer',
+              styleClass: `p-button-warning ${baseClass} p-button-sm mr-10`,
+              callback: () => {
+                // Pour API-variations, toujours naviguer vers le mode fix
+                if (context?.route) {
+                  const cleanEmployee = { ...row };
+                  delete cleanEmployee.actions;
+                  this.router.navigate(
+                    ['details', row.employeeId, 'fix'],
+                    { relativeTo: context?.route, state: { employee: cleanEmployee } }
+                  );
+                } else {
+                  // Fallback si pas de route disponible - utiliser onFixObjective pour forcer le mode fix
+                  context?.onFixObjective?.(row);
+                }
+              },
+            });
+          }
+        }
+        
+        // N+1 : Valider si apiStatus == accepted
+        if (apiStatus === 'accepted') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Valider',
+            styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onValidateObjective?.(row),
+          });
+        }
+      } else if (userRole === 'n2' || userRole === 'all-my-collaborators') {
+        // N+2 et all-my-collaborators : Approuver si apiStatus == validated
+        if (apiStatus === 'validated') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-thumbs-up',
+            tooltipLabel: 'Approuver',
+            styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onApproveObjective?.(row),
+          });
+        }
+      }
+      
+      console.log('✅ DEBUG: Actions générées pour API-variations:', actions);
       return actions;
     }
     
@@ -2269,29 +2392,24 @@ export class ActionResolverService {
           });
           
           if (isPlanned && planDateReached) {
-            // Date atteinte : Valider
+            // Date atteinte : Évaluer
             actions.push({
               label: '',
               icon: 'pi pi-check',
-              tooltipLabel: 'Valider',
+              tooltipLabel: 'Évaluer',
               styleClass: `p-button-success ${baseClassValue}`,
               callback: () => {
-                // Utiliser la méthode du composant si disponible, sinon navigation par défaut
-                if (context?.onValidateObjective) {
-                  context.onValidateObjective(row);
-                } else {
-                  if (row) {
-                    localStorage.setItem('employee', JSON.stringify(row));
-                  }
-                  if (context?.route) {
-                    // Créer un objet propre sans les fonctions pour éviter DataCloneError
-                    const cleanEmployee = { ...row };
-                    delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-              this.router.navigate(
-                ['details', row.employeeId, 'validate'],
-                { relativeTo: context?.route, state: { employee: cleanEmployee } }
-              );
-                  }
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                  // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                  const cleanEmployee = { ...row };
+                  delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                  this.router.navigate(
+                    ['details', row.employeeId, 'evaluate'],
+                    { relativeTo: context.route, state: { employee: cleanEmployee } }
+                  );
                 }
               },
             });
@@ -2432,9 +2550,6 @@ export class ActionResolverService {
     }
     
     // Logique pour all-my-collaborators, n1, n2 : ajouter "Visualiser" seulement si pas déjà ajouté
-    // Note: Les actions "Visualiser" sont déjà ajoutées dans les cas spécifiques ci-dessus
-    // Cette section est commentée pour éviter les duplications
-    /*
     if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
       // Vérifier si une action "Visualiser" existe déjà
       const hasVisualiserAction = actions.some(action => action.tooltipLabel === 'Visualiser');
@@ -2451,16 +2566,16 @@ export class ActionResolverService {
               localStorage.setItem('employee', JSON.stringify(row));
             }
             // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
-            console.log('🔍 DEBUG: Action "Visualiser" (2ème endroit) appelée');
+            console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
             console.log('- Context:', context);
             console.log('- Has onViewObjective:', !!context?.onViewObjective);
             console.log('- Row:', row);
             
             if (context?.onViewObjective) {
-              console.log('✅ Utilisation du callback modal (2ème endroit)');
+              console.log('✅ Utilisation du callback modal (Campaign API)');
               context.onViewObjective(row);
             } else if (context?.route) {
-              console.log('⚠️ Fallback: redirection car callback non disponible (2ème endroit)');
+              console.log('⚠️ Fallback: redirection car callback non disponible (Campaign API)');
               // Fallback: redirection si le callback n'est pas disponible
               const cleanEmployee = { ...row };
               delete cleanEmployee.actions;
@@ -2469,13 +2584,48 @@ export class ActionResolverService {
                 { relativeTo: context.route, state: { employee: cleanEmployee } }
               );
             } else {
-              console.log('❌ Aucun callback ni route disponible (2ème endroit)');
+              console.log('❌ Aucun callback ni route disponible (Campaign API)');
             }
           },
         });
       }
     }
-    */
+
+    // Gérer my-structure pour les contextes de campagne API
+    if (currentView === 'my-structure') {
+      console.log('✅ DEBUG: Ajout des actions pour my-structure (Campaign API)');
+      
+      // Ajouter l'action Réaffecter
+      this.addReassignmentActionApi(actions, row, context, baseClassValue);
+      
+      // Ajouter l'action Visualiser
+      actions.push({
+        label: '',
+        icon: 'pi pi-eye',
+        tooltipLabel: 'Visualiser',
+        styleClass: `p-button-info ${baseClassValue}`,
+        disabled: false,
+        callback: () => {
+          if (row) {
+            localStorage.setItem('employee', JSON.stringify(row));
+          }
+          console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+          
+          if (context?.onViewObjective) {
+            context.onViewObjective(row);
+          } else if (context?.route) {
+            const cleanEmployee = { ...row };
+            delete cleanEmployee.actions;
+            this.router.navigate(
+              ['details', row.employeeId, 'view'],
+              { relativeTo: context?.route, state: { employee: cleanEmployee } }
+            );
+          } else {
+            console.log('❌ Aucun callback ni route disponible (Campaign API)');
+          }
+        },
+      });
+    }
 
     return actions;
   }
@@ -2581,6 +2731,25 @@ export class ActionResolverService {
             context?.openReassignmentModal?.(eiaNumber);
           } else {
             console.error('ActionResolver - Réaffecter - Aucun eiaNumber trouvé dans la ligne:', row);
+          }
+        },
+      });
+    }
+  }
+
+  private addReassignmentActionApi(actions: TableActionButton[], row: any, context: any, baseClassValue: string): void {
+    if (this.getUserRole() === 'my-structure') {
+      actions.push({
+        label: '',
+        icon: 'pi pi-users',
+        tooltipLabel: 'Réaffecter',
+        styleClass: `p-button-info ${baseClassValue}`,
+        callback: () => {
+          const employeeId = row.employeeId || row.id;
+          if (employeeId) {
+            context?.openReassignmentModalApi?.(employeeId);
+          } else {
+            console.error('ActionResolver - Réaffecter API - Aucun employeeId trouvé dans la ligne:', row);
           }
         },
       });
