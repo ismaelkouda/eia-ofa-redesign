@@ -33,7 +33,7 @@
         placeholder="Saisir la cible"
       />
     </div>
-    <div class="col-md-2">
+    <div class="col-md-3">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Délai <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
@@ -41,12 +41,12 @@
       <input
         *ngIf="!isViewMode"
         (input)="onUpdate('delai', $any($event.target).value)"
-        type="date"
+        type="text"
         class="form-control"
         [class.disabled-input]="isAcceptMode || isValidateMode"
         [disabled]="isDisabledMode"
         [value]="objective?.deadline || smartDefinition.delai || ''"
-        [min]="today"
+        placeholder="Saisir le délai"
       />
     </div>
     <div class="col-md-4">
@@ -72,7 +72,7 @@
         placeholder="Saisir un indicateur"
       />
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <label class="form-label"> Document de référence </label>
       <div *ngIf="isViewMode" class="document-display">
         <button
