@@ -2073,7 +2073,7 @@ export class ActionResolverService {
         // Vérifier d'abord si c'est une campagne API pour les actions d'évaluation
         const isCampaignApi = this.isCampaignApiContext();
         
-        if (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE') {
+        if (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE' || employeeStatus === Status.SOUMIS || employeeStatus === 'submitted') {
           if (isCampaignApi) {
             // Pour les campagnes API, afficher les actions d'évaluation
             const isPlannedRaw = context?.employee?.isPlanned;
