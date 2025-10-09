@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.50](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.49...dev.0.1.50) (2025-10-09)
+
+
+### Features
+
+* add download button for API evaluation sheet in synthesis view ([da80f16](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/da80f16009f7eb3202c20e898dafc5cf013d9c83))
+* enhance dashboard labels and add evaluation buttons for all collaborators ([824424a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/824424aee9d278f504fd0c92b6d05456cb0d6194))
+
+
+### Bug Fixes
+
+* show "Effectuer l'évaluation" button even when employee status is submitted ([3cd475c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3cd475cc861481ecc6eb142e766ecd74e6cb92a9))
+
 ### [0.1.49](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.47...dev.0.1.49) (2025-10-06)
 
 
