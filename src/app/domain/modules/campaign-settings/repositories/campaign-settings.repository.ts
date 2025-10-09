@@ -6,4 +6,5 @@ export interface CampaignSettingsRepository {
   getPositions(): Observable<Position[]>;
   getOrganizationalEntities(type?: string): Observable<OrganizationalEntity[]>;
   getOrganizationalEntitiesSelect(): Observable<OrganizationalEntity[]>;
+  getMyCollaboratorsSelect(): Observable<any[]>;
 } 

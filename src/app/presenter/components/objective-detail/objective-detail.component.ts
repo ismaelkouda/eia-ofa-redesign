@@ -324,6 +324,28 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           this.comment = this.objective.reviewedComment;
         }
         break;
+      case 'view':
+        // En mode vue, afficher le commentaire approprié selon le contexte
+        if (this.context === 'declination') {
+          // En déclinaison, afficher le reviewedComment
+          if (this.objective?.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+            this.comment = this.objective.reviewedComment;
+          }
+        } else {
+          // En évaluation, afficher le commentaire selon le statut de l'objectif
+          if (this.objective?.completedComment && this.objective.completedComment.trim() !== '') {
+            this.comment = this.objective.completedComment;
+          } else if (this.objective?.submittedComment && this.objective.submittedComment.trim() !== '') {
+            this.comment = this.objective.submittedComment;
+          } else if (this.objective?.acceptedComment && this.objective.acceptedComment.trim() !== '') {
+            this.comment = this.objective.acceptedComment;
+          } else if (this.objective?.validatedComment && this.objective.validatedComment.trim() !== '') {
+            this.comment = this.objective.validatedComment;
+          } else if (this.objective?.approvedComment && this.objective.approvedComment.trim() !== '') {
+            this.comment = this.objective.approvedComment;
+          }
+        }
+        break;
     }
   }
 
@@ -589,18 +611,33 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
             content: this.objective.acceptedComment
           });
         }
-        if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+        
+        // Déterminer le contexte pour afficher le bon champ de validation
+        const currentPath = window.location.pathname;
+        const isApiAnnuel = currentPath.includes('/api/') && !currentPath.includes('api-variations');
+        
+        if (isApiAnnuel) {
+          // En API Annuel, toujours afficher le champ de validation (N+1)
           comments.push({
             label: 'Commentaire de validation (N+1) :',
-            content: this.objective.validatedComment
+            content: this.objective.reviewedComment || ''
           });
+        } else {
+          // En déclinaison, afficher seulement si le commentaire existe
+          if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+            comments.push({
+              label: 'Commentaire de validation (N+1) :',
+              content: this.objective.validatedComment
+            });
+          }
+          if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+            comments.push({
+              label: 'Commentaire de revue (N+1) :',
+              content: this.objective.reviewedComment
+            });
+          }
         }
-        if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
-          comments.push({
-            label: 'Commentaire de revue (N+1) :',
-            content: this.objective.reviewedComment
-          });
-        }
+        
         if (this.objective.approvedComment && this.objective.approvedComment.trim() !== '') {
           comments.push({
             label: 'Commentaire d\'approbation (N+2) :',
@@ -634,12 +671,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
             content: this.objective.acceptedComment
           });
         }
-        if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
-          comments.push({
-            label: 'Commentaire de revue (N+1) :',
-            content: this.objective.reviewedComment
-          });
-        }
+        // Toujours afficher le champ de validation (N+1), même s'il est vide
+        comments.push({
+          label: 'Commentaire de validation (N+1) :',
+          content: this.objective.reviewedComment || ''
+        });
         break;
       case 'approve':
         // Pour l'approbation, afficher TOUS les commentaires du processus dans l'ordre chronologique

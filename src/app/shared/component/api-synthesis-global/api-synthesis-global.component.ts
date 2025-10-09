@@ -77,7 +77,8 @@ export class ApiSynthesisGlobalComponent implements OnInit {
       completed: data.completedComment,
       accepted: data.acceptedComment,
       validated: data.validatedComment,
-      approved: data.approvedComment
+      approved: data.approvedComment,
+      n1Evaluation: data.n1EvaluationComment || data.reviewedComment
     };
   }
 
@@ -191,7 +192,88 @@ export class ApiSynthesisGlobalComponent implements OnInit {
   downloadIpaEvaluationSheet(): void {
     const sheetUrl = this.getIpaEvaluationSheet();
     if (sheetUrl) {
-      window.open(sheetUrl, '_blank');
+      try {
+        // Vérifier que l'URL est valide
+        if (sheetUrl.startsWith('http://') || sheetUrl.startsWith('https://')) {
+          // Ouvrir dans un nouvel onglet
+          const newWindow = window.open(sheetUrl, '_blank');
+          
+          // Vérifier si l'ouverture a réussi (peut être bloquée par le navigateur)
+          if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+            console.error('❌ Impossible d\'ouvrir le fichier. Le popup a été bloqué par le navigateur.');
+            // Fallback : essayer de forcer le téléchargement
+            this.forceDownload(sheetUrl);
+          } else {
+            console.log('✅ Fichier ouvert dans un nouvel onglet');
+          }
+        } else {
+          console.error('❌ URL invalide:', sheetUrl);
+        }
+      } catch (error) {
+        console.error('❌ Erreur lors de l\'ouverture du fichier:', error);
+        // Fallback : essayer de forcer le téléchargement
+        this.forceDownload(sheetUrl);
+      }
+    } else {
+      console.error('❌ Aucune URL de fiche d\'évaluation disponible');
+    }
+  }
+
+  // Méthode de fallback pour forcer le téléchargement
+  private forceDownload(url: string): void {
+    try {
+      // Créer un lien temporaire pour forcer le téléchargement
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.download = ''; // Forcer le téléchargement
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      console.log('✅ Téléchargement forcé initié');
+    } catch (error) {
+      console.error('❌ Erreur lors du téléchargement forcé:', error);
+    }
+  }
+
+  // Méthode pour vérifier si l'API est approuvée
+  isApproved(): boolean {
+    const status = this.getStatus();
+    const hasApprovedComment = this.getComments()?.approved;
+    
+    // L'API est considérée comme approuvée si :
+    // 1. Le statut global est 'approved'
+    // 2. OU s'il y a un commentaire d'approbation
+    return status === 'approved' || !!(hasApprovedComment && hasApprovedComment.trim() !== '');
+  }
+
+  // Méthode pour télécharger un document de justification
+  downloadDocument(documentUrl: string): void {
+    if (documentUrl) {
+      try {
+        // Vérifier que l'URL est valide
+        if (documentUrl.startsWith('http://') || documentUrl.startsWith('https://')) {
+          // Ouvrir dans un nouvel onglet
+          const newWindow = window.open(documentUrl, '_blank');
+          
+          // Vérifier si l'ouverture a réussi (peut être bloquée par le navigateur)
+          if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+            console.error('❌ Impossible d\'ouvrir le fichier. Le popup a été bloqué par le navigateur.');
+            // Fallback : essayer de forcer le téléchargement
+            this.forceDownload(documentUrl);
+          } else {
+            console.log('✅ Document ouvert dans un nouvel onglet');
+          }
+        } else {
+          console.error('❌ URL invalide:', documentUrl);
+        }
+      } catch (error) {
+        console.error('❌ Erreur lors de l\'ouverture du document:', error);
+        // Fallback : essayer de forcer le téléchargement
+        this.forceDownload(documentUrl);
+      }
+    } else {
+      console.error('❌ Aucune URL de document disponible');
     }
   }
 }

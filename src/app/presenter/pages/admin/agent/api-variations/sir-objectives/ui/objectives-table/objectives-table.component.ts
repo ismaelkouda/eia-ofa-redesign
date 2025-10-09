@@ -830,8 +830,49 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   onViewObjective(row: any): void {
     // Vérifier d'abord si c'est un objectif SIR basé sur les données de la liste
     const isSirFromList = row.type === 'sir';
+    
+    // Déterminer le contexte selon l'URL
+    const currentPath = window.location.pathname;
+    let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
+
+    // Logique plus spécifique pour déterminer le contexte
+    if (currentPath.includes('/eia/')) {
+      // Si l'URL contient '/eia/', c'est le contexte évaluation
+      context = 'evaluation';
+    } else if (currentPath.includes('api-variations')) {
+      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+      context = 'declination';
+    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      // Pour les campagnes (final-campaign ou halfway-campaign), 
+      // le contexte est toujours "evaluation"
+      context = 'evaluation';
+    } else if (currentPath.includes('/api/')) {
+      // Pour les campagnes API (final-campaign/api/ ou halfway-campaign/api/), 
+      // le contexte est toujours "evaluation" car on est dans le contexte API
+      context = 'evaluation';
+    }
+
+    // Choisir la bonne API selon le contexte
+    let objectiveObservable;
+    if (context === 'declination') {
+      // En mode déclinaison, utiliser l'API goal-setting
+      objectiveObservable = this.apiVariations.findOne(row.objectiveCode);
+    } else {
+      // En mode évaluation, utiliser l'API ipa-evaluations
+      const isFinalCampaign = currentPath.includes('/final-campaign/');
+      const isHalfwayCampaign = currentPath.includes('/halfway-campaign/');
+      
+      if (isFinalCampaign) {
+        objectiveObservable = this.finalCampaignUseCases.findOneForEvaluation(row.objectiveCode, 'normal');
+      } else if (isHalfwayCampaign) {
+        objectiveObservable = this.halfwayCampaignUseCases.findOneForEvaluation(row.objectiveCode, 'normal');
+      } else {
+        objectiveObservable = this.apiVariations.findOneForEvaluation(row.objectiveCode, 'normal');
+      }
+    }
+
     // Charger les détails de l'objectif et ouvrir le modal
-    this.apiVariations.findOne(row.objectiveCode).subscribe({
+    objectiveObservable.subscribe({
       next: (response) => {
         // Utiliser le type de la liste pour déterminer le modal à ouvrir
         if (isSirFromList) {
@@ -925,19 +966,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
           // le contexte est toujours "evaluation"
           context = 'evaluation';
         } else if (currentPath.includes('/api/')) {
-          // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
-          if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
-            context = 'evaluation';
-          } else {
-            context = 'declination';
-          }
+          // Pour les campagnes API (final-campaign/api/ ou halfway-campaign/api/), 
+          // le contexte est toujours "evaluation" car on est dans le contexte API
+          context = 'evaluation';
         }
 
         modalRef.componentInstance.mode = 'view';
         modalRef.componentInstance.objective = response['data']; // Utiliser les données complètes de l'API
         modalRef.componentInstance.employee = response['data'].employee;
         modalRef.componentInstance.isSirView = true;
-        modalRef.componentInstance.context = context;
+        modalRef.componentInstance.context = context; // Passer le contexte correct
         
         // S'assurer que l'état des accordéons est mis à jour après que toutes les propriétés soient définies
         setTimeout(() => {

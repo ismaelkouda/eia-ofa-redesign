@@ -26,4 +26,8 @@ export class CampaignSettingsUseCases {
   getOrganizationalEntitiesSelect(): Observable<OrganizationalEntity[]> {
     return this.campaignSettingsRepo.getOrganizationalEntitiesSelect();
   }
+
+  getMyCollaboratorsSelect(): Observable<any[]> {
+    return this.campaignSettingsRepo.getMyCollaboratorsSelect();
+  }
 } 

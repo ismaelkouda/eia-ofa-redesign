@@ -101,9 +101,10 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
           console.log('✅ Statut API récupéré:', response);
           this.apiStatus = response?.data?.status || response?.status || response?.apiStatus || '';
           
-          // Cacher le bouton si l'API est déjà soumise
-          this.showSubmitButton = this.apiStatus !== 'submitted';
-          console.log('🔍 showSubmitButton:', this.showSubmitButton, 'apiStatus:', this.apiStatus);
+          // Afficher le bouton uniquement si le statut est 'initialized'
+          const statusLower = this.apiStatus?.toLowerCase() || '';
+          this.showSubmitButton = statusLower === 'initialized';
+          console.log('🔍 showSubmitButton:', this.showSubmitButton, 'apiStatus:', this.apiStatus, 'statusLower:', statusLower);
         },
         error: (error) => {
           console.error('❌ Erreur lors du chargement du statut API:', error);

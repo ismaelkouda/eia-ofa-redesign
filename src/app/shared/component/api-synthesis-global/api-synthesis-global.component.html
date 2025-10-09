@@ -163,11 +163,28 @@
                   <div class="step-header">
                     <h6 class="step-title">Évaluation par N+1</h6>
                     <span class="step-badge submitted" [ngClass]="getComments()?.submitted ? 'submitted' : 'pending'">
-                      {{ getComments()?.submitted ? 'Soumis' : 'En attente' }}
+                      {{ getComments()?.submitted ? 'Soumis' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
                     <p>{{ getComments()?.submitted || 'Aucun commentaire disponible' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="hasComments() && getComments()?.n1Evaluation" class="comment-step">
+                <div class="step-indicator n1-evaluation">
+                  <i class="pi pi-user-edit"></i>
+                </div>
+                <div class="step-content">
+                  <div class="step-header">
+                    <h6 class="step-title">Commentaire d'évaluation N+1</h6>
+                    <span class="step-badge n1-evaluation">
+                      Commentaire
+                    </span>
+                  </div>
+                  <div class="step-comment">
+                    <p>{{ getComments()?.n1Evaluation }}</p>
                   </div>
                 </div>
               </div>
@@ -180,7 +197,7 @@
                   <div class="step-header">
                     <h6 class="step-title">Acceptation par l'agent</h6>
                     <span class="step-badge completed" [ngClass]="getComments()?.completed ? 'completed' : 'pending'">
-                      {{ getComments()?.completed ? 'Effectué' : 'En attente' }}
+                      {{ getComments()?.completed ? 'Effectué' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
@@ -190,18 +207,18 @@
               </div>
 
               <div *ngIf="hasComments()" class="comment-step">
-                <div class="step-indicator accepted">
-                  <i class="pi pi-thumbs-up"></i>
+                <div class="step-indicator validated">
+                  <i class="pi pi-check"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
                     <h6 class="step-title">Validation par N+1</h6>
-                    <span class="step-badge accepted" [ngClass]="getComments()?.accepted ? 'accepted' : 'pending'">
-                      {{ getComments()?.accepted ? 'Accepté' : 'En attente' }}
+                    <span class="step-badge validated" [ngClass]="getComments()?.validated ? 'validated' : 'pending'">
+                      {{ getComments()?.validated ? 'Validé' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments()?.accepted || 'Aucun commentaire disponible' }}</p>
+                    <p>{{ getComments()?.validated || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
@@ -213,8 +230,8 @@
                 <div class="step-content">
                   <div class="step-header">
                     <h6 class="step-title">Approbation par N+2</h6>
-                    <span class="step-badge approved" [ngClass]="getComments()?.approved ? 'approved' : 'pending'">
-                      {{ getComments()?.approved ? 'Approuvé' : 'En attente' }}
+                    <span class="step-badge approved" [ngClass]="(getStatus() === 'approved' || getComments()?.approved) ? 'approved' : 'pending'">
+                      {{ (getStatus() === 'approved' || getComments()?.approved) ? 'Approuvé' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
@@ -290,7 +307,14 @@
                     </div>
                     <div class="item-content">
                       <h6 class="item-title">Document Soumis</h6>
-                      <p class="item-text">{{ getJustificationDocuments().submitted }}</p>
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-primary download-btn"
+                        (click)="downloadDocument(getJustificationDocuments().submitted)"
+                        title="Télécharger le document soumis">
+                        <i class="pi pi-download me-2"></i>
+                        Télécharger
+                      </button>
                     </div>
                   </div>
                   
@@ -300,7 +324,14 @@
                     </div>
                     <div class="item-content">
                       <h6 class="item-title">Document Réalisé</h6>
-                      <p class="item-text">{{ getJustificationDocuments().completed }}</p>
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-primary download-btn"
+                        (click)="downloadDocument(getJustificationDocuments().completed)"
+                        title="Télécharger le document réalisé">
+                        <i class="pi pi-download me-2"></i>
+                        Télécharger
+                      </button>
                     </div>
                   </div>
                   
@@ -310,7 +341,14 @@
                     </div>
                     <div class="item-content">
                       <h6 class="item-title">Document Simulé</h6>
-                      <p class="item-text">{{ getJustificationDocuments().simulated }}</p>
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-primary download-btn"
+                        (click)="downloadDocument(getJustificationDocuments().simulated)"
+                        title="Télécharger le document simulé">
+                        <i class="pi pi-download me-2"></i>
+                        Télécharger
+                      </button>
                     </div>
                   </div>
                 </div>

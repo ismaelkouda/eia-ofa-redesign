@@ -125,17 +125,21 @@
 
 
     <div class="d-flex align-items-center gap-3 mb-1 flex-wrap" *ngIf="mode === 'create' || mode === 'fix'">
-      <p-dropdown
-        [options]="parentObjectives"
-        [(ngModel)]="selectedParentObjective"
-        optionLabel="value"
-        placeholder="Choisir un objectif parent"
-        [showClear]="true"
-        [filter]="true"
-        styleClass="dropdown-objective"
-        [style]="{ width: '350px' }"
-      ></p-dropdown>
-
+      <div class="d-flex align-items-center gap-2">
+        <label class="form-label mb-0" *ngIf="mode === 'create'">
+          Objectif parent <span class="text-danger">*</span>
+        </label>
+        <p-dropdown
+          [options]="parentObjectives"
+          [(ngModel)]="selectedParentObjective"
+          optionLabel="value"
+          placeholder="Choisir un objectif parent"
+          [showClear]="true"
+          [filter]="true"
+          styleClass="dropdown-objective"
+          [style]="{ width: '350px' }"
+        ></p-dropdown>
+      </div>
     </div>
 
     <!-- Accordion pour l'objectif parent -->
@@ -334,6 +338,7 @@
             [note]="objective?.note"
             [completedComment]="objective?.comment || ''"
             [supportingEvaluationDocument]="objective?.supportingEvaluationDocument"
+            [objective]="objective"
             (levelsChange)="onLevelsChange($event)"
             (postponeChange)="onPostponeChange($event)"
           ></app-evaluation-criteria>
@@ -367,7 +372,7 @@
       </div>
     </div>
 
-    <div *ngIf="!isSirType && isCommentMode && !(mode === 'accept' && context === 'evaluation') && !(mode === 'validate' && context === 'evaluation')" class="comment-section">
+    <div *ngIf="!isSirType && isCommentMode && !(mode === 'accept' && context === 'evaluation')" class="comment-section">
       <div class="comment-input-container">
         <div class="comment-header">
           <i class="pi pi-comment me-2"></i>

@@ -50,6 +50,24 @@
     </div>
   }
 
+  <!-- EVALUATION STATUS INFO FOR VIEW MODE -->
+  @if (mode === 'view' && hasBeenPostponed()) {
+    <div class="evaluation-status-info mb-4 p-4 border rounded-3" style="background-color: #fff3cd; border-color: #ffc107;">
+      <div class="d-flex align-items-center">
+        <i class="pi pi-clock me-3 fs-4" style="color: #856404;"></i>
+        <div>
+          <h5 class="mb-2 fw-bold" style="color: #856404;">
+            <i class="pi pi-info-circle me-2"></i>
+            Évaluation reportée
+          </h5>
+          <p class="mb-0 fs-6" style="color: #6c5b00;">
+            L'évaluation de cet objectif a été reportée. Seul le commentaire a été fourni.
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+
   <!-- BODY GRID -->
   <div class="eval-table eval-body" [class.eval-mode]="isEvaluateMode">
     <!-- LEFT SIDE: rows for each criterion -->
@@ -149,9 +167,9 @@
                    class="d-none"
                    id="global-justif"
                    (change)="onGlobalJustificationChange($event)"
-                   [disabled]="mode === 'accept' || isViewMode || isPostponed"
+                   [disabled]="mode === 'accept' || isViewMode"
                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
-            <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept' || isViewMode || isPostponed">
+            <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept' || isViewMode">
               <i class="pi pi-upload" [class.has-file]="globalJustifName || supportingEvaluationDocument"></i>
             </label>
             @if (globalJustifName) { 

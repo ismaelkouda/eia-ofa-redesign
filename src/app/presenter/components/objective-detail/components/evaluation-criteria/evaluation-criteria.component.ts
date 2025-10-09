@@ -20,6 +20,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() note: any = null; // Nouveau: note sélectionnée pour pré-sélectionner le critère
   @Input() completedComment: string = ''; // Nouveau: commentaire d'évaluation pour pré-remplir la zone de commentaire
   @Input() supportingEvaluationDocument: any = null; // Document d'évaluation
+  @Input() objective: any = null; // Objectif complet pour accéder à isEvaluated
   @Output() levelsChange = new EventEmitter<any[]>();
   @Output() postponeChange = new EventEmitter<boolean>();
   
@@ -85,6 +86,12 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
+    }
+    
+    // Initialiser isPostponed basé sur isEvaluated
+    if (changes['objective'] && this.objective) {
+      this.initializePostponeState();
+      this.initializeGlobalCommentFromObjective();
     }
     
     // Réinitialiser le report si ce n'est pas le mode evaluate
@@ -392,6 +399,37 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     
     // Si c'est un objet avec une propriété name
     return this.supportingEvaluationDocument.name || 'Document d\'évaluation';
+  }
+
+  // Méthode pour initialiser l'état du report basé sur isEvaluated
+  initializePostponeState(): void {
+    if (this.objective && this.mode === 'evaluate') {
+      // Si isEvaluated est false, cela signifie que l'évaluation a été reportée
+      // Si isEvaluated est true, l'évaluation a été faite normalement
+      this.isPostponed = this.objective.isEvaluated === false;
+    }
+  }
+
+  // Méthode pour vérifier si un objectif a été reporté
+  hasBeenPostponed(): boolean {
+    if (!this.objective) return false;
+    
+    // Si isEvaluated est explicitement false, c'est reporté
+    return this.objective.isEvaluated === false;
+  }
+
+  // Méthode pour initialiser le commentaire global basé sur l'objectif
+  initializeGlobalCommentFromObjective(): void {
+    if (this.objective && this.mode === 'evaluate') {
+      // Si l'évaluation est reportée (isEvaluated: false), afficher le completedComment
+      if (this.objective.isEvaluated === false && this.objective.completedComment) {
+        this.globalComment = this.objective.completedComment;
+      }
+      // Sinon, utiliser le completedComment normal
+      else if (this.objective.completedComment) {
+        this.globalComment = this.objective.completedComment;
+      }
+    }
   }
 
   // Méthode pour gérer le changement de report

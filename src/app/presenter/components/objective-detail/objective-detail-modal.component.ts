@@ -146,7 +146,7 @@ import Swal from 'sweetalert2';
             type="button"
             class="btn btn-success"
             (click)="onValidateObjective()"
-            [disabled]="(context === 'evaluation' ? false : (!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '')) || isValidating"
+            [disabled]="(!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '') || isValidating"
           >
             <span *ngIf="isValidating" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-check me-1"></i> Valider
@@ -427,12 +427,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       this.context = 'declination';
     } else if (currentPath.includes('/api/')) {
       // Pour les campagnes (final-campaign/api/ ou halfway-campaign/api/), 
-      // déterminer selon le mode dans l'URL
-      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate') || currentPath.includes('/auto-evaluation')) {
-        this.context = 'evaluation';
-      } else {
-        this.context = 'declination';
-      }
+      // le contexte est toujours "evaluation" car on est dans le contexte API
+      this.context = 'evaluation';
     }
   }
 
@@ -473,10 +469,41 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   private loadObjectiveWithContext(): void {
     if (!this.objective?.objectiveCode) return;
 
+    // Vérifier si l'objectif a déjà des données complètes selon le contexte
+    const currentPath = window.location.pathname;
+    const isApiAnnuel = currentPath.includes('/api/') && !currentPath.includes('api-variations');
+    const isDeclinaison = currentPath.includes('api-variations') || this.context === 'declination';
+    
+    let hasCompleteData = false;
+    
+    // Si on est en mode 'view' et qu'on a déjà des données, ne pas recharger
+    if (this.mode === 'view' && this.objective && Object.keys(this.objective).length > 0) {
+      hasCompleteData = true;
+    } else if (isDeclinaison) {
+      // En déclinaison, vérifier si on a déjà les données de déclinaison
+      hasCompleteData = this.objective.reviewedComment !== undefined;
+    } else if (isApiAnnuel) {
+      // En API Annuel, vérifier si on a déjà les données d'évaluation
+      hasCompleteData = this.objective.completedComment !== undefined || 
+                       this.objective.submittedComment !== undefined ||
+                       this.objective.acceptedComment !== undefined ||
+                       this.objective.validatedComment !== undefined ||
+                       this.objective.approvedComment !== undefined;
+    } else {
+      // Pour les autres contextes, vérifier les données générales
+      hasCompleteData = this.objective.completedComment !== undefined || 
+                       this.objective.submittedComment !== undefined ||
+                       this.objective.reviewedComment !== undefined;
+    }
+
+    if (hasCompleteData) {
+      // L'objectif a déjà des données complètes pour ce contexte, ne pas faire d'appel API supplémentaire
+      return;
+    }
+
     // Déterminer le contexte d'évaluation
     const evaluationContext = this.determineEvaluationContext();
     // Déterminer quel service utiliser selon le contexte
-    const currentPath = window.location.pathname;
     const isFinalCampaign = currentPath.includes('/final-campaign/');
     const isHalfwayCampaign = currentPath.includes('/halfway-campaign/');
 
@@ -1452,30 +1479,67 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   private extractCommentByEvaluationType(objectiveData: any, evaluationContext: string): void {
     let comment = '';
-    // Récupérer le commentaire selon le type d'évaluation
-    switch (evaluationContext) {
-      case 'submitted':
-        // Auto-évaluation
-        comment = objectiveData?.submittedComment || '';
-        
-        break;
-      case 'simulated':
-        // Simulation
-        comment = objectiveData?.simulatedComment || '';
-        
-        break;
-      case 'normal':
-      default:
-        // Évaluation normale
-        comment = objectiveData?.completedComment || '';
-        
-        break;
+    
+    // Déterminer le contexte d'affichage selon l'URL et le mode
+    const currentPath = window.location.pathname;
+    const isApiAnnuel = currentPath.includes('/api/') && !currentPath.includes('api-variations');
+    const isDeclinaison = currentPath.includes('api-variations') || this.context === 'declination';
+    
+    // Récupérer le commentaire selon le contexte et le type d'évaluation
+    if (isDeclinaison) {
+      // En mode déclinaison, utiliser le reviewedComment
+      comment = objectiveData?.reviewedComment || '';
+    } else if (isApiAnnuel) {
+      // En mode API Annuel, utiliser le commentaire approprié selon le mode
+      switch (this.mode) {
+        case 'edit':
+        case 'validateReview':
+          comment = objectiveData?.reviewedComment || '';
+          break;
+        case 'accept':
+          comment = objectiveData?.acceptedComment || '';
+          break;
+        case 'approve':
+          comment = objectiveData?.approvedComment || '';
+          break;
+        case 'validate':
+          comment = objectiveData?.validatedComment || '';
+          break;
+        default:
+          // Pour les autres modes, utiliser le commentaire selon le contexte d'évaluation
+          switch (evaluationContext) {
+            case 'submitted':
+              comment = objectiveData?.submittedComment || '';
+              break;
+            case 'simulated':
+              comment = objectiveData?.simulatedComment || '';
+              break;
+            case 'normal':
+            default:
+              comment = objectiveData?.completedComment || '';
+              break;
+          }
+          break;
+      }
+    } else {
+      // Pour les autres contextes, utiliser la logique par défaut
+      switch (evaluationContext) {
+        case 'submitted':
+          comment = objectiveData?.submittedComment || '';
+          break;
+        case 'simulated':
+          comment = objectiveData?.simulatedComment || '';
+          break;
+        case 'normal':
+        default:
+          comment = objectiveData?.completedComment || '';
+          break;
+      }
     }
     
     // Mettre à jour l'objectif avec le commentaire récupéré
     if (comment) {
       this.objective = { ...this.objective, comment };
-    } else {
     }
   }
 

@@ -1278,8 +1278,97 @@ export class ActionResolverService {
     // Vérifier si "Visualiser" n'est pas déjà présent pour éviter les duplications
     const hasVisualizeAction = actions.some(action => action.tooltipLabel === 'Visualiser');
     
-    if ((currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2' || currentView === 'me') && !hasVisualizeAction) {
-      // Ajouter "Visualiser" en plus des actions existantes (ne pas les supprimer)
+    // Logique spéciale pour all-my-collaborators : ajouter les 3 boutons d'évaluation
+    if (currentView === 'all-my-collaborators') {
+      const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+      
+      if (eiaNumber) {
+        const isFinalCampaign = this.isFinalCampaignContext();
+        const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+        
+        // Bouton Évaluation normale
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Fiche évaluation',
+          styleClass: `p-button-info ${baseClassValue}`,
+          callback: () => {
+            const rowDataWithView = {
+              ...row,
+              isSimulated: false,
+              isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS',
+              isViewOnly: true
+            };
+            
+            localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+            
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'normal', 
+                isViewOnly: 'true',
+                isSimulated: 'false',
+                isSubmitted: rowDataWithView.isSubmitted.toString()
+              }
+            });
+          },
+        });
+
+        // Bouton Auto-évaluation
+        actions.push({
+          label: '',
+          icon: 'pi pi-user',
+          tooltipLabel: 'Fiche auto-évaluation',
+          styleClass: `p-button-success ${baseClassValue}`,
+          callback: () => {
+            const rowDataWithView = {
+              ...row,
+              isSimulated: false,
+              isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS',
+              isViewOnly: true
+            };
+            
+            localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+            
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'submitted', 
+                isViewOnly: 'true',
+                isSimulated: 'false',
+                isSubmitted: rowDataWithView.isSubmitted.toString()
+              }
+            });
+          },
+        });
+
+        // Bouton Simulation
+        actions.push({
+          label: '',
+          icon: 'pi pi-play',
+          tooltipLabel: 'Fiche simulation',
+          styleClass: `p-button-warning ${baseClassValue}`,
+          callback: () => {
+            const rowDataWithView = {
+              ...row,
+              isSimulated: true,
+              isSubmitted: false,
+              isViewOnly: true
+            };
+            
+            localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+            
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'simulated', 
+                isViewOnly: 'true',
+                isSimulated: 'true',
+                isSubmitted: 'false'
+              }
+            });
+          },
+        });
+      }
+    } else if ((currentView === 'n1' || currentView === 'n2' || currentView === 'me') && !hasVisualizeAction) {
+      // Logique pour les autres vues : ajouter "Visualiser" en plus des autres actions
       actions.push({
         label: '',
         icon: 'pi pi-eye',
@@ -1293,36 +1382,24 @@ export class ActionResolverService {
             let basePath: string = '';
             
             // Construire le chemin selon le contexte
-            if (currentView === 'all-my-collaborators') {
-              basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
-            } else if (currentView === 'n1') {
+            if (currentView === 'n1') {
               basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
             } else if (currentView === 'n2') {
               basePath = isFinalCampaign ? '/final-campaign/eia/employee/n2/evaluation' : '/halfway-campaign/eia/employee/n2/evaluation';
             } else if (currentView === 'me') {
-              // Pour la vue 'me', utiliser le composant MyEiaComponent en mode visualisation
-              // Utiliser la même logique que les autres vues mais avec le composant MyEiaComponent
               basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
             }
             
-            console.log(`🔍 ${currentView.toUpperCase()} Navigation Debug:`);
-            console.log('- Current URL:', this.router.url);
-            console.log('- Base path:', basePath);
-            console.log('- EIA Number:', eiaNumber);
-            
             if (basePath) {
-              // Préparer les données pour la visualisation en mode readonly
               const rowDataWithView = {
                 ...row,
                 isSimulated: false,
                 isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS',
-                isViewOnly: true // Forcer le mode readonly
+                isViewOnly: true
               };
               
-              // Stocker les données de la ligne pour les récupérer dans le composant
               localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
               
-              // Navigation standard pour toutes les vues
               this.router.navigate([basePath, eiaNumber], {
                 queryParams: { 
                   typeSheet: 'normal', 
@@ -1331,8 +1408,6 @@ export class ActionResolverService {
                   isSubmitted: rowDataWithView.isSubmitted.toString()
                 }
               });
-            } else {
-              console.error(`ActionResolver - Aucun basePath défini pour currentView: ${currentView}`);
             }
           }
         },
@@ -1437,7 +1512,7 @@ export class ActionResolverService {
           const currentTab = context?.tab || 'api';
       
       // Pour N+2 et all-my-collaborators, toujours afficher "Visualiser" peu importe l'onglet
-      if (this.isEmployeeN2ApiContext() || this.isEmployeeAllCollaboratorsApiContext()) {
+      if (this.isEmployeeAllCollaboratorsApiContext()) {
         actions.push({
           label: '',
           icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
@@ -1448,6 +1523,8 @@ export class ActionResolverService {
         });
         return actions;
       }
+      
+      // Pour le contexte N2, on continue la logique plus bas pour gérer les différents statuts
       
       if (currentTab === 'structure') {
         // Pour l'onglet "Objectifs entité", afficher seulement "Visualiser"
@@ -1566,16 +1643,40 @@ export class ActionResolverService {
             }
             }
           } else if (this.isEmployeeN2ApiContext()) {
-            // Cette logique est maintenant gérée plus haut dans le code
-            // Pour /api/employee/n2, toujours afficher "Visualiser" peu importe le statut
-            actions.push({
-              label: '',
-              icon: 'pi pi-eye',
-              tooltipLabel: 'Visualiser',
-              styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-              disabled: false,
-              callback: () => this.navigateToDetails(row, 'view', context),
+            // Pour /api/employee/n2, afficher l'action appropriée selon le statut
+            const status = row.status;
+            const apiStatus = row.apiStatus;
+            
+            console.log('🔍 N2 Context - Row data:', {
+              objectiveCode: row.objectiveCode,
+              status: status,
+              apiStatus: apiStatus,
+              isN2Context: this.isEmployeeN2ApiContext(),
+              currentPath: window.location.pathname
             });
+            
+            if (status === 'validated' || status === Status.VALIDE || apiStatus === 'validated') {
+              // Approuver pour validated
+              console.log('✅ Adding Approve button for N2 context');
+              actions.push({
+                label: '',
+                icon: 'pi pi-check-circle',
+                tooltipLabel: 'Approuver',
+                styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+                callback: () => this.navigateToDetails(row, 'approve', context),
+              });
+            } else {
+              // Visualiser pour les autres statuts
+              console.log('👁️ Adding View button for N2 context');
+              actions.push({
+                label: '',
+                icon: 'pi pi-eye',
+                tooltipLabel: 'Visualiser',
+                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+                disabled: false,
+                callback: () => this.navigateToDetails(row, 'view', context),
+              });
+            }
           } else if (this.isEmployeeAllCollaboratorsApiContext()) {
             // Cette logique est maintenant gérée plus haut dans le code
             // Pour /api/employee/all-my-collaborators, toujours afficher "Visualiser"
@@ -2132,7 +2233,7 @@ export class ActionResolverService {
 
   private isEmployeeN2ApiContext(): boolean {
     const path = window.location.pathname;
-    return path.includes('/api/employee/n2');
+    return path.includes('/api/employee/n2') || path.includes('/employee/n2');
   }
 
   private isEmployeeAllCollaboratorsApiContext(): boolean {
