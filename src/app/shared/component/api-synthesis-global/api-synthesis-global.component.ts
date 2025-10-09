@@ -175,4 +175,23 @@ export class ApiSynthesisGlobalComponent implements OnInit {
     if (!text || text === '—') return false;
     return text.length > maxLength;
   }
+
+  // Méthode pour obtenir l'URL de la fiche d'évaluation API
+  getIpaEvaluationSheet(): string | null {
+    return this.synthesisData?.data?.ipaEvaluationSheet || null;
+  }
+
+  // Méthode pour vérifier si la fiche d'évaluation API est disponible
+  hasIpaEvaluationSheet(): boolean {
+    const sheetUrl = this.getIpaEvaluationSheet();
+    return !!(sheetUrl && sheetUrl.trim() !== '');
+  }
+
+  // Méthode pour télécharger/ouvrir la fiche d'évaluation API
+  downloadIpaEvaluationSheet(): void {
+    const sheetUrl = this.getIpaEvaluationSheet();
+    if (sheetUrl) {
+      window.open(sheetUrl, '_blank');
+    }
+  }
 }

@@ -19,6 +19,16 @@
             <h2 class="mb-1 text-uppercase fs-4">Synthèse Globale API</h2>
             <p class="text-muted">Accord de Performance Individuel - Année 2025</p>
           </div>
+          <div class="download-section" *ngIf="hasIpaEvaluationSheet()">
+            <button 
+              type="button" 
+              class="btn btn-success"
+              (click)="downloadIpaEvaluationSheet()"
+              title="Télécharger la fiche d'évaluation API">
+              <i class="pi pi-download me-2"></i>
+              Télécharger la fiche
+            </button>
+          </div>
         </div>
 
         <!-- Informations Agent -->
