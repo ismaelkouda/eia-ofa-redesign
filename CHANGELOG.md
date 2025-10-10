@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.51](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.50...dev.0.1.51) (2025-10-10)
+
+
+### Features
+
+* Add global evaluation synthesis component with EIA & API integration ([1e9d2b5](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1e9d2b55b7c80ee79a7794dbaa03290d27cfb895))
+
 ### [0.1.50](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.49...dev.0.1.50) (2025-10-09)
 
 
