@@ -51,6 +51,13 @@
               [isLoading]="isLoadingSynthesis"
               [user]="user">
             </app-api-synthesis-global>
+          } @else if (selectedMainTab === 'global-synthesis') {
+            <!-- Contenu de la synthèse globale EIA & API -->
+            <app-global-evaluation-synthesis
+              [evaluationType]="'submitted'"
+              [apiEvalNumber]="user?.apiEvalNumber"
+              [apiCallFunction]="getGlobalEvaluationSynthesisApiCall()">
+            </app-global-evaluation-synthesis>
           } @else {
             <!-- Table des objectifs pour les autres onglets -->
             <app-objectives-table

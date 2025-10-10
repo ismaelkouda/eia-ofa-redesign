@@ -14,11 +14,12 @@ import { NotificationService } from '@core/services/notification.service';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
 import { ConfirmSubmitModalComponent } from './confirm-submit-modal.component';
+import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-evaluation-synthesis/global-evaluation-synthesis.component';
 
 @Component({
   selector: 'app-auto-evaluation-final-api',
   standalone: true,
-  imports: [ObjectivesTableComponent, UserInfoCardComponent, JsonPipe, ApiSynthesisGlobalComponent, ConfirmSubmitModalComponent],
+  imports: [ObjectivesTableComponent, UserInfoCardComponent, JsonPipe, ApiSynthesisGlobalComponent, ConfirmSubmitModalComponent, GlobalEvaluationSynthesisComponent],
   providers: [
     ReportingUseCases,
     ...REPORTING_PROVIDERS,
@@ -39,6 +40,7 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API' },
     { key: 'synthesis', label: 'Synthèse globale' },
+    { key: 'global-synthesis', label: 'SYNTHÈSE GLOBALE EIA & API' },
   ];
   selectedMainTab = 'api';
   objectifs: any[] = [];
@@ -48,6 +50,10 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
   // Données pour la synthèse globale
   globalSynthesis: any = null;
   isLoadingSynthesis = false;
+  
+  // Données pour la synthèse globale EIA & API
+  globalEvaluationSynthesis: any = null;
+  isLoadingGlobalEvaluationSynthesis = false;
   
   // Propriétés pour la soumission de l'auto-évaluation
   isSubmittingAutoEvaluation = false;
@@ -125,6 +131,11 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     if (key === 'synthesis') {
       this.loadGlobalSynthesis();
     }
+    
+    // Charger la synthèse globale EIA & API si l'onglet est sélectionné
+    if (key === 'global-synthesis') {
+      this.loadGlobalEvaluationSynthesis();
+    }
   }
 
   // Méthode publique pour forcer le rechargement de la synthèse globale
@@ -170,6 +181,33 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
         
       }
     });
+  }
+
+  private loadGlobalEvaluationSynthesis(): void {
+    this.globalEvaluationSynthesis = null;
+    this.isLoadingGlobalEvaluationSynthesis = true;
+    
+    const params = {
+      evaluationType: 'submitted', // auto-evaluation = submitted
+      apiEvalNumber: this.user?.apiEvalNumber
+    };
+    
+    this.reportingUseCases.getGlobalEvaluationsSynthesis(params).subscribe({
+      next: (response) => {
+        this.globalEvaluationSynthesis = response;
+        this.isLoadingGlobalEvaluationSynthesis = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de la synthèse globale EIA & API:', error);
+        this.isLoadingGlobalEvaluationSynthesis = false;
+      }
+    });
+  }
+
+  getGlobalEvaluationSynthesisApiCall() {
+    return (params: any) => {
+      return this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
+    };
   }
 
   refreshTable(): void {

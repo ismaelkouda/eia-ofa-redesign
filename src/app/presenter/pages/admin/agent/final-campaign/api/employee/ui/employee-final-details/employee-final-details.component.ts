@@ -23,6 +23,7 @@ import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provid
 import { BadgeComponent } from '@components/badge/badge.component';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
+import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-evaluation-synthesis/global-evaluation-synthesis.component';
 import { JsonPipe } from '@angular/common';
 
 @Component({
@@ -32,7 +33,7 @@ import { JsonPipe } from '@angular/common';
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
     ModalConfirmComponent, BadgeComponent, UserInfoCardComponent,
-    ApiSynthesisGlobalComponent, JsonPipe
+    ApiSynthesisGlobalComponent, GlobalEvaluationSynthesisComponent, JsonPipe
   ],
   providers: [
     ApiVariationsUseCases,
@@ -49,6 +50,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   mainTabs = [
     { key: 'api', label: 'API' },
     { key: 'synthesis', label: 'Synthèse globale' },
+    { key: 'global-synthesis', label: 'SYNTHÈSE GLOBALE EIA & API' },
   ];
   selectedMainTab = 'api';
 
@@ -153,6 +155,8 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     this.selectedMainTab = key;
     if (key === 'synthesis') {
       this.loadGlobalSynthesis();
+    } else if (key === 'global-synthesis') {
+      // Pas besoin de charger ici, le composant se charge automatiquement
     } else {
       this.loadObjectives();
     }
@@ -700,10 +704,17 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     });
   }
 
+  getGlobalEvaluationSynthesisApiCall() {
+    return (params: any) => {
+      return this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
+    };
+  }
+
   getTabTitle(tab: string): string {
     const titles: { [key: string]: string } = {
       'api': 'Objectifs API',
-      'synthesis': 'Synthèse globale des évaluations'
+      'synthesis': 'Synthèse globale des évaluations',
+      'global-synthesis': 'Synthèse globale EIA & API'
     };
     return titles[tab] || tab;
   }

@@ -7,6 +7,7 @@ import { EiaCompetencesComponent } from './competences/eia-competences.component
 import { EiaFormationsComponent } from './formations/eia-formations.component';
 import { EiaCareerComponent } from './career/eia-career.component';
 import { SyntheseGlobaleComponent } from './synthese-globale/synthese-globale.component';
+import { GlobalEvaluationSynthesisComponent } from '../global-evaluation-synthesis/global-evaluation-synthesis.component';
 import { Router, ActivatedRoute } from '@angular/router';
 import { StorageService } from 'src/app/core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
@@ -31,6 +32,8 @@ import { EvaluationSkill, CompetenceEvaluationPayload } from '@domain/models/com
 import { COMPETENCES_REPOSITORY } from '@core/tokens/modules/competences/competences-repository.token';
 import { CompetencesRepositoryImpl } from '@data/repositories/modules/competences/competences.repository.impl';
 import { DateFrPipe } from 'src/app/shared/pipes/date-fr.pipe';
+import { ReportingUseCases } from '@application/use-cases/modules/reporting/reporting.usecases';
+import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 
 interface GState {
   opacity: number;
@@ -40,7 +43,7 @@ interface GState {
   selector: 'app-my-eia',
   templateUrl: './my-eia.component.html',
   styleUrls: ['./my-eia.component.scss'],
-  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent, EiaFormationsComponent, EiaCareerComponent, ModalConfirmComponent, SyntheseGlobaleComponent, DateFrPipe, EvaluationAcceptanceModalComponent],
+  imports: [FormsModule, NgFor, CommonModule, TooltipModule, EiaCompetencesComponent, EiaFormationsComponent, EiaCareerComponent, ModalConfirmComponent, SyntheseGlobaleComponent, GlobalEvaluationSynthesisComponent, DateFrPipe, EvaluationAcceptanceModalComponent],
   standalone: true,
   providers: [
     ApiVariationsUseCases,
@@ -50,7 +53,9 @@ interface GState {
     { provide: COMPETENCES_REPOSITORY, useClass: CompetencesRepositoryImpl },
     SaveEvaluationSheetUseCase,
     CareerEvaluationUseCase,
-    CompetenceEvaluationUseCase
+    CompetenceEvaluationUseCase,
+    ReportingUseCases,
+    ...REPORTING_PROVIDERS
   ],
 })
 export class MyEiaComponent implements OnInit, OnChanges {
@@ -201,6 +206,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     private saveEvaluationSheetUseCase: SaveEvaluationSheetUseCase,
     private careerEvaluationUseCase: CareerEvaluationUseCase,
     private competenceEvaluationUseCase: CompetenceEvaluationUseCase,
+    private reportingUseCases: ReportingUseCases,
     private cdr: ChangeDetectorRef
   ) {
     // S'abonner aux événements de progression PDF
@@ -2775,15 +2781,25 @@ export class MyEiaComponent implements OnInit, OnChanges {
     }
 
     const userRole = this.getUserRole();
+    let categories = [...this.evaluation.categories];
+    
+    // Ajouter la catégorie "SYNTHÈSE GLOBALE EIA & API" si elle n'existe pas déjà
+    const hasGlobalSynthesis = categories.some((cat: any) => cat.title === 'SYNTHÈSE GLOBALE EIA & API');
+    if (!hasGlobalSynthesis) {
+      categories.push({
+        title: 'SYNTHÈSE GLOBALE EIA & API',
+        sections: []
+      });
+    }
     
     // Pour les N+1, masquer l'onglet CARRIERE SAUF en mode auto-évaluation
     if (userRole === 'n1' && !this.isAutoEvaluation) {
-      const filteredCategories = this.evaluation.categories.filter((category: any) => 
+      const filteredCategories = categories.filter((category: any) => 
         category.title !== 'CARRIERE'
       );
       
       // Si l'onglet sélectionné est CARRIERE et qu'il est masqué, rediriger vers le premier onglet disponible
-      const selectedCategory = this.evaluation?.categories?.[this.selectedCategoryIndex];
+      const selectedCategory = categories[this.selectedCategoryIndex];
       if (selectedCategory?.title === 'CARRIERE' && filteredCategories.length > 0) {
         this.selectedCategoryIndex = 0;
         this.selectedSectionIndex = 0;
@@ -2795,7 +2811,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     
     // Pour tous les autres rôles ou en mode auto-évaluation, afficher toutes les catégories
     
-    return this.evaluation.categories;
+    return categories;
   }
 
   // Méthode pour obtenir l'index filtré correspondant à l'index sélectionné
@@ -2922,21 +2938,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
     return eiaNumber || '';
   }
 
-  // Méthode pour déterminer l'evaluationType basé sur le currentTypeSheet
-  private getEvaluationType(): string {
-    // En mode auto-évaluation, utiliser 'submitted' au lieu de 'normal'
-    if (this.isAutoEvaluation) {
-      return 'submitted';
-    }
-    
-    // Si on est en mode simulation, utiliser 'simulated'
-    if (this.currentTypeSheet === 'simulated') {
-      return 'simulated';
-    }
-    
-    // Pour toutes les autres actions, utiliser 'normal'
-    return 'normal';
-  }
 
   onCompetenceSelectionChange(allSelected: boolean) {
     this.competencesAllSelected = allSelected;
@@ -4185,5 +4186,31 @@ export class MyEiaComponent implements OnInit, OnChanges {
   get eiaNumberForTemplate(): string {
     const eiaNumber = this.getEiaNumber();
     return eiaNumber;
+  }
+
+  getGlobalEvaluationSynthesisApiCall() {
+    return (params: any) => {
+      return this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
+    };
+  }
+
+  getEvaluationType(): 'normal' | 'submitted' | 'simulated' {
+    // En mode auto-évaluation, utiliser 'submitted' au lieu de 'normal'
+    if (this.isAutoEvaluation) {
+      return 'submitted';
+    }
+    
+    // Si on est en mode simulation, utiliser 'simulated'
+    if (this.currentTypeSheet === 'simulated' || this.typeSheet === 'simulated') {
+      return 'simulated';
+    }
+    
+    // Si typeSheet est 'submitted', utiliser 'submitted'
+    if (this.typeSheet === 'submitted') {
+      return 'submitted';
+    }
+    
+    // Pour toutes les autres actions, utiliser 'normal'
+    return 'normal';
   }
 }

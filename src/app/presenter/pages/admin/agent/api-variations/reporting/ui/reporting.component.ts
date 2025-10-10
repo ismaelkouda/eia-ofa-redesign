@@ -301,7 +301,7 @@ export class ReportingComponent implements OnInit, OnDestroy {
 
     try {
       // Charger les données de synthèse globale des évaluations
-      this.reportingRepository.getGlobalEvaluationsSynthesis().subscribe({
+      this.reportingRepository.getGlobalEvaluationsSynthesis({evaluationType: 'normal'}).subscribe({
         next: (data) => {
           this.reportingData = data;
           this.isLoadingReportingData = false;
@@ -360,7 +360,7 @@ export class ReportingComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
     
     // Recharger les données de synthèse globale
-    this.reportingRepository.getGlobalEvaluationsSynthesis().subscribe({
+    this.reportingRepository.getGlobalEvaluationsSynthesis({evaluationType: 'normal'}).subscribe({
       next: (data) => {
         console.log(`✅ Données Direction chargées avec succès:`, data);
         this.reportingData = data;
@@ -385,7 +385,7 @@ export class ReportingComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
     
     // Recharger les données de synthèse globale
-    this.reportingRepository.getGlobalEvaluationsSynthesis().subscribe({
+    this.reportingRepository.getGlobalEvaluationsSynthesis({evaluationType: 'normal'}).subscribe({
       next: (data) => {
         console.log(`✅ Données Entité chargées avec succès:`, data);
         this.reportingData = data;

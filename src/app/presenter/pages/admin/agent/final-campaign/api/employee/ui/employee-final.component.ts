@@ -20,6 +20,7 @@ import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.
 import { EvaluationAcceptModalComponent } from '@components/modals/evaluation-accept-modal/evaluation-accept-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
+import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-evaluation-synthesis/global-evaluation-synthesis.component';
 
 @Component({
   selector: 'app-employee-final-api',
@@ -33,7 +34,8 @@ import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-glo
     ModalConfirmComponent,
     EvaluationAcceptModalComponent,
     JsonPipe,
-    ApiSynthesisGlobalComponent
+    ApiSynthesisGlobalComponent,
+    GlobalEvaluationSynthesisComponent
   ],
   providers: [
     ReportingUseCases,
@@ -56,6 +58,7 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API Finale' },
     { key: 'synthesis', label: 'Synthèse globale' },
+    { key: 'global-synthesis', label: 'SYNTHÈSE GLOBALE EIA & API' },
   ];
   selectedMainTab = 'api';
   objectifs: any[] = [];
@@ -309,6 +312,12 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
         
       }
     });
+  }
+
+  getGlobalEvaluationSynthesisApiCall() {
+    return (params: any) => {
+      return this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
+    };
   }
 
   ngOnDestroy(): void {

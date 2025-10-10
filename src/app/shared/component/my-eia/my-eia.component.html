@@ -239,6 +239,12 @@
           (submitButtonStateChange)="onSyntheseGlobaleStateChange($event)"
           (agentCommentChange)="onAgentCommentChange($event)">
         </app-synthese-globale>
+      } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'SYNTHÈSE GLOBALE EIA & API') {
+        <app-global-evaluation-synthesis
+          [evaluationType]="getEvaluationType()"
+          [eiaNumber]="eiaNumberForTemplate"
+          [apiCallFunction]="getGlobalEvaluationSynthesisApiCall()">
+        </app-global-evaluation-synthesis>
       } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('formations')) {
         <app-eia-formations 
           [formationsData]="formationsData"
