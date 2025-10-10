@@ -185,17 +185,17 @@
       font-size: 1.2rem;
     }
     
-    // Style spécial pour la table finale
-    &.final-evaluation-table {
-      thead {
-        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-        
-        th {
-          color: #343a40;
-          font-weight: 700;
-          border-bottom: 3px solid #adb5bd;
-        }
-      }
+          // Style spécial pour la table finale
+          &.final-evaluation-table {
+            thead {
+              background: #000000;
+
+              th {
+                color: #ffffff;
+                font-weight: 700;
+                border-bottom: 3px solid #adb5bd;
+              }
+            }
       
       .final-row {
         background-color: #f8fff8;

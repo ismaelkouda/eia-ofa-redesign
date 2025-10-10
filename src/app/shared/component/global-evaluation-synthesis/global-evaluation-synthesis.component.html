@@ -66,74 +66,74 @@
           </div>
         </div>
 
-        <!-- Contribution EIA -->
-        <div class="mb-4" *ngIf="data?.eiaEvaluation">
-          <h4 class="fw-bold mb-3 text-uppercase">Contribution EIA</h4>
-          <div class="table-responsive">
-            <table class="table contribution-table">
-              <thead>
-                <tr>
-                  <th class="text-center">Note</th>
-                  <th class="text-center">Contribution</th>
-                  <th class="text-center">Appréciation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="fw-bold note-eia">{{ data?.eiaEvaluation?.result?.note || '—' }}</td>
-                  <td class="fw-bold" [ngClass]="getContributionClass(data?.eiaEvaluation?.result?.appreciation || '')">{{ data?.eiaEvaluation?.result?.appreciation || '—' }}</td>
-                  <td>{{ data?.eiaEvaluation?.result?.description || '—' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+               <!-- Contribution EIA -->
+               <div class="mb-4" *ngIf="data?.eiaEvaluation">
+                 <h4 class="fw-bold mb-3 text-uppercase">Contribution EIA</h4>
+                 <div class="table-responsive">
+                   <table class="table contribution-table">
+                     <thead>
+                       <tr>
+                         <th class="text-center">Moyenne</th>
+                         <th class="text-center">Contribution</th>
+                         <th class="text-center">Appréciation</th>
+                       </tr>
+                     </thead>
+                     <tbody>
+                       <tr>
+                         <td class="fw-bold note-eia">{{ data?.eiaEvaluation?.result?.average || '—' }}</td>
+                         <td class="fw-bold" [ngClass]="getContributionClass(data?.eiaEvaluation?.result?.appreciation || '')">{{ data?.eiaEvaluation?.result?.appreciation || '—' }}</td>
+                         <td>{{ data?.eiaEvaluation?.result?.description || '—' }}</td>
+                       </tr>
+                     </tbody>
+                   </table>
+                 </div>
+               </div>
 
-        <!-- Contribution API -->
-        <div class="mb-4" *ngIf="data?.apiEvaluation">
-          <h4 class="fw-bold mb-3 text-uppercase">Contribution API</h4>
-          <div class="table-responsive">
-            <table class="table contribution-table">
-              <thead>
-                <tr>
-                  <th class="text-center">Note</th>
-                  <th class="text-center">Contribution</th>
-                  <th class="text-center">Appréciation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="fw-bold note-api">{{ data?.apiEvaluation?.result?.note || '—' }}</td>
-                  <td class="fw-bold" [ngClass]="getContributionClass(data?.apiEvaluation?.result?.appreciation || '')">{{ data?.apiEvaluation?.result?.appreciation || '—' }}</td>
-                  <td>{{ data?.apiEvaluation?.result?.description || '—' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+               <!-- Contribution API -->
+               <div class="mb-4" *ngIf="data?.apiEvaluation">
+                 <h4 class="fw-bold mb-3 text-uppercase">Contribution API</h4>
+                 <div class="table-responsive">
+                   <table class="table contribution-table">
+                     <thead>
+                       <tr>
+                         <th class="text-center">Moyenne</th>
+                         <th class="text-center">Contribution</th>
+                         <th class="text-center">Appréciation</th>
+                       </tr>
+                     </thead>
+                     <tbody>
+                       <tr>
+                         <td class="fw-bold note-api">{{ data?.apiEvaluation?.result?.average || '—' }}</td>
+                         <td class="fw-bold" [ngClass]="getContributionClass(data?.apiEvaluation?.result?.appreciation || '')">{{ data?.apiEvaluation?.result?.appreciation || '—' }}</td>
+                         <td>{{ data?.apiEvaluation?.result?.description || '—' }}</td>
+                       </tr>
+                     </tbody>
+                   </table>
+                 </div>
+               </div>
 
-        <!-- Contribution Finale -->
-        <div class="mb-4" *ngIf="data?.globalEvaluation">
-          <h4 class="fw-bold mb-3 text-uppercase">Contribution Finale : 50% EIA + 50% API</h4>
-          <div class="table-responsive">
-            <table class="table contribution-table final-evaluation-table">
-              <thead>
-                <tr>
-                  <th class="text-center">Note</th>
-                  <th class="text-center">Contribution</th>
-                  <th class="text-center">Appréciation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="final-row">
-                  <td class="fw-bold note-final">{{ data?.globalEvaluation?.average || '—' }}</td>
-                  <td class="fw-bold" [ngClass]="getContributionClass(data?.globalEvaluation?.appreciation || '')">{{ data?.globalEvaluation?.appreciation || '—' }}</td>
-                  <td>{{ data?.globalEvaluation?.description || '—' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+               <!-- Contribution Finale -->
+               <div class="mb-4" *ngIf="data?.globalEvaluation">
+                 <h4 class="fw-bold mb-3 text-uppercase">Contribution Finale : 50% EIA + 50% API</h4>
+                 <div class="table-responsive">
+                   <table class="table contribution-table final-evaluation-table">
+                     <thead>
+                       <tr>
+                         <th class="text-center">Moyenne</th>
+                         <th class="text-center">Contribution</th>
+                         <th class="text-center">Appréciation</th>
+                       </tr>
+                     </thead>
+                     <tbody>
+                       <tr class="final-row">
+                         <td class="fw-bold note-final">{{ data?.globalEvaluation?.average || '—' }}</td>
+                         <td class="fw-bold" [ngClass]="getContributionClass(data?.globalEvaluation?.appreciation || '')">{{ data?.globalEvaluation?.appreciation || '—' }}</td>
+                         <td>{{ data?.globalEvaluation?.description || '—' }}</td>
+                       </tr>
+                     </tbody>
+                   </table>
+                 </div>
+               </div>
 
         <!-- No data state -->
         <div *ngIf="!data" class="text-center p-4">

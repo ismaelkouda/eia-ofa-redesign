@@ -121,7 +121,7 @@ export class GlobalEvaluationSynthesisComponent implements OnInit {
     return [
       { contribution: 'Insuffisant', range: '≤ 95', appreciation: 'Vont très largement au-delà des objectifs fixés et des missions confiées.' },
       { contribution: 'Normal', range: '[95 ; 110 [', appreciation: 'Vont au-delà des objectifs fixés et des missions confiées.' },
-      { contribution: 'Significatif', range: '[110 ; 125 [', appreciation: 'Répondent pleinement à tous les objectifs fixés et aux missions confiées.' },
+      { contribution: 'Significative', range: '[110 ; 125 [', appreciation: 'Répondent pleinement à tous les objectifs fixés et aux missions confiées.' },
       { contribution: 'Exceptionnel', range: '≥ 125', appreciation: 'Répondent partiellement aux objectifs fixés et aux missions confiées.' }
     ];
   }
@@ -130,17 +130,17 @@ export class GlobalEvaluationSynthesisComponent implements OnInit {
     if (!contribution) return '';
     
     const contributionLower = contribution.toLowerCase();
-    
+
     if (contributionLower.includes('insuffisant')) {
       return 'contribution-insuffisant';
     } else if (contributionLower.includes('normal')) {
       return 'contribution-normal';
-    } else if (contributionLower.includes('significatif')) {
+    } else if (contributionLower.includes('significative') || contributionLower.includes('significatif')) {
       return 'contribution-significatif';
     } else if (contributionLower.includes('exceptionnel')) {
       return 'contribution-exceptionnel';
     }
-    
+
     return '';
   }
 }

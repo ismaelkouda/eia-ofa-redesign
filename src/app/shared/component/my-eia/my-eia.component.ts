@@ -2782,15 +2782,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     const userRole = this.getUserRole();
     let categories = [...this.evaluation.categories];
-    
-    // Ajouter la catégorie "SYNTHÈSE GLOBALE EIA & API" si elle n'existe pas déjà
-    const hasGlobalSynthesis = categories.some((cat: any) => cat.title === 'SYNTHÈSE GLOBALE EIA & API');
-    if (!hasGlobalSynthesis) {
-      categories.push({
-        title: 'SYNTHÈSE GLOBALE EIA & API',
-        sections: []
-      });
-    }
+
+    // Ne plus ajouter statiquement la catégorie "SYNTHÈSE GLOBALE EIA & API" 
+    // car elle vient déjà de l'API
     
     // Pour les N+1, masquer l'onglet CARRIERE SAUF en mode auto-évaluation
     if (userRole === 'n1' && !this.isAutoEvaluation) {
@@ -4199,18 +4193,30 @@ export class MyEiaComponent implements OnInit, OnChanges {
     if (this.isAutoEvaluation) {
       return 'submitted';
     }
-    
+
     // Si on est en mode simulation, utiliser 'simulated'
     if (this.currentTypeSheet === 'simulated' || this.typeSheet === 'simulated') {
       return 'simulated';
     }
-    
+
     // Si typeSheet est 'submitted', utiliser 'submitted'
     if (this.typeSheet === 'submitted') {
       return 'submitted';
     }
-    
+
     // Pour toutes les autres actions, utiliser 'normal'
     return 'normal';
   }
+
+  getCurrentTitle(): string {
+    return this.evaluation?.categories?.[this.selectedCategoryIndex]?.title || '';
+  }
+
+  isGlobalSynthesisEiaApi(): boolean {
+    const currentTitle = this.getCurrentTitle();
+    // Normaliser les espaces (remplacer les espaces insécables par des espaces normaux)
+    const normalizedCurrentTitle = currentTitle.replace(/\u00A0/g, ' ');
+    return normalizedCurrentTitle === 'SYNTHÈSE GLOBALE EIA & API';
+  }
+
 }
