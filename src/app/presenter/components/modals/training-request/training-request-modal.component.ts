@@ -54,7 +54,7 @@ import Swal from 'sweetalert2';
                 </div>
                 <div class="info-row">
                   <span class="label">Poste :</span>
-                  <span class="value">{{ requester?.poste || 'N/A' }}</span>
+                  <span class="value poste-truncated" [title]="requester?.poste || 'N/A'">{{ requester?.poste || 'N/A' }}</span>
                 </div>
                 <div class="info-row">
                   <span class="label">Email :</span>
@@ -81,7 +81,7 @@ import Swal from 'sweetalert2';
                 </div>
                 <div class="info-row">
                   <span class="label">Poste :</span>
-                  <span class="value">{{ beneficiary?.poste || 'N/A' }}</span>
+                  <span class="value poste-truncated" [title]="beneficiary?.poste || 'N/A'">{{ beneficiary?.poste || 'N/A' }}</span>
                 </div>
                 <div class="info-row">
                   <span class="label">Email :</span>
@@ -124,10 +124,31 @@ import Swal from 'sweetalert2';
               </div>
             }
             
-            <!-- Section Informations Générales -->
-            <div class="form-section" (click)="onSectionClick('informations-generales')">
-              <div class="section-header">Informations Générales</div>
-              <div class="section-content">
+            <!-- Onglets -->
+            <div class="form-tabs">
+              <ul class="nav nav-tabs">
+                @for (tab of tabs; track tab.id) {
+                  <li class="nav-item">
+                    <a 
+                      class="nav-link" 
+                      [class.active]="isTabActive(tab.id)"
+                      (click)="selectTab(tab.id)"
+                      href="javascript:void(0);"
+                      role="button"
+                    >
+                      <i [class]="tab.icon" class="me-2"></i>
+                      {{ tab.label }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <!-- Contenu des onglets -->
+            <div class="tab-content">
+              <!-- Onglet 1: Informations Générales -->
+              @if (activeTab === 'general') {
+                <div class="tab-pane active">
             <!-- Motivation - Champ plein largeur -->
             <div class="form-group motivation-section" (click)="$event.stopPropagation()">
               <label class="form-label">Motivation de la demande *</label>
@@ -275,337 +296,362 @@ import Swal from 'sweetalert2';
               </div>
             </div>
 
-            <!-- Compétences à acquérir - Multiselect moderne -->
-            @if (!hideCompetenciesField) {
-              <div class="form-section competencies-section" (click)="$event.stopPropagation()">
-                <div class="section-header">
-                  <i class="pi pi-star me-2"></i>
-                  Compétences à acquérir *
-                </div>
-                <div class="section-content">
-                  <div class="competencies-multiselect">
-                    <!-- Zone de recherche -->
-                    <div class="search-container">
-                      <div class="search-input-wrapper">
-                        <i class="pi pi-search search-icon"></i>
-                        <input 
-                          type="text" 
-                          class="search-input" 
-                          placeholder="Rechercher une compétence..."
-                          [(ngModel)]="competencySearchTerm"
-                          (input)="filterCompetencies()"
-                          [disabled]="mode === 'view'"
-                        />
-                      </div>
-                    </div>
-
-                    <!-- Compétences sélectionnées -->
-                    @if (trainingRequest.competenciesToAcquire?.length > 0) {
-                      <div class="selected-competencies">
-                        <div class="selected-header">
-                          <span class="selected-count">{{ trainingRequest.competenciesToAcquire.length }} sélectionnée(s)</span>
-                          @if (mode !== 'view') {
-                            <button 
-                              type="button" 
-                              class="clear-all-btn"
-                              (click)="clearAllCompetencies()"
-                            >
-                              <i class="pi pi-times"></i> Tout effacer
-                            </button>
-                          }
-                        </div>
-                        <div class="selected-tags">
-                          @for (compId of trainingRequest.competenciesToAcquire; track compId) {
-                            @if (getCompetencyById(compId)) {
-                              <div class="selected-tag">
-                                <span class="tag-content">
-                                  <span class="tag-name">{{ getCompetencyById(compId)?.name }}</span>
-                                  @if (getCompetencyById(compId)?.code) {
-                                    <span class="tag-code">{{ getCompetencyById(compId)?.code }}</span>
-                                  }
-                                </span>
-                                @if (mode !== 'view') {
-                                  <button 
-                                    type="button" 
-                                    class="remove-tag-btn"
-                                    (click)="removeCompetency(compId)"
-                                  >
-                                    <i class="pi pi-times"></i>
-                                  </button>
-                                }
-                              </div>
-                            }
-                          }
-                        </div>
-                      </div>
-                    }
-
-                    <!-- Liste des compétences disponibles -->
-                    <div class="available-competencies">
-                      <div class="available-header">
-                        <span class="available-title">Compétences disponibles</span>
-                        <span class="available-count">{{ filteredCompetencies.length }} disponible(s)</span>
-                      </div>
-                      <div class="competencies-list">
-                        @if (filteredCompetencies.length === 0) {
-                          <div class="no-results">
-                            <i class="pi pi-search"></i>
-                            <p>Aucune compétence trouvée</p>
+                      <!-- Compétences à acquérir - Multiselect moderne -->
+                      @if (!hideCompetenciesField) {
+                        <div class="form-section competencies-section" (click)="$event.stopPropagation()">
+                          <div class="section-header">
+                            Compétences à acquérir *
                           </div>
-                        } @else {
-                          @for (competency of filteredCompetencies; track competency.id) {
-                            <div 
-                              class="competency-option"
-                              [class.selected]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
-                              [class.disabled]="mode === 'view'"
-                              (click)="toggleCompetency(competency.id)"
-                            >
-                              <div class="option-content">
-                                <div class="option-checkbox">
-                                  <i class="pi" [class.pi-check]="trainingRequest.competenciesToAcquire?.includes(competency.id)" [class.pi-circle]="!trainingRequest.competenciesToAcquire?.includes(competency.id)"></i>
+                          <div class="section-content">
+                            <div class="competencies-multiselect">
+                              <!-- Zone de recherche -->
+                              <div class="search-container">
+                                <div class="search-input-wrapper">
+                                  <i class="pi pi-search search-icon"></i>
+                                  <input 
+                                    type="text" 
+                                    class="search-input" 
+                                    placeholder="Rechercher une compétence..."
+                                    [(ngModel)]="competencySearchTerm"
+                                    (input)="filterCompetencies()"
+                                    [disabled]="mode === 'view'"
+                                  />
                                 </div>
-                                <div class="option-details">
-                                  <span class="option-name">{{ competency.name }}</span>
-                                  @if (competency.code) {
-                                    <span class="option-code">{{ competency.code }}</span>
+                              </div>
+
+                              <!-- Compétences sélectionnées -->
+                              @if (trainingRequest.competenciesToAcquire?.length > 0) {
+                                <div class="selected-competencies">
+                                  <div class="selected-header">
+                                    <span class="selected-count">{{ trainingRequest.competenciesToAcquire.length }} sélectionnée(s)</span>
+                                    @if (mode !== 'view') {
+                                      <button 
+                                        type="button" 
+                                        class="clear-all-btn"
+                                        (click)="clearAllCompetencies()"
+                                      >
+                                        <i class="pi pi-times"></i> Tout effacer
+                                      </button>
+                                    }
+                                  </div>
+                                  <div class="selected-tags">
+                                    @for (compId of trainingRequest.competenciesToAcquire; track compId) {
+                                      @if (getCompetencyById(compId)) {
+                                        <div class="selected-tag">
+                                          <span class="tag-content">
+                                            <span class="tag-name">{{ getCompetencyById(compId)?.name }}</span>
+                                            @if (getCompetencyById(compId)?.code) {
+                                              <span class="tag-code">{{ getCompetencyById(compId)?.code }}</span>
+                                            }
+                                          </span>
+                                          @if (mode !== 'view') {
+                                            <button 
+                                              type="button" 
+                                              class="remove-tag-btn"
+                                              (click)="removeCompetency(compId)"
+                                            >
+                                              <i class="pi pi-times"></i>
+                                            </button>
+                                          }
+                                        </div>
+                                      }
+                                    }
+                                  </div>
+                                </div>
+                              }
+
+                              <!-- Liste des compétences disponibles -->
+                              <div class="available-competencies">
+                                <div class="available-header">
+                                  <span class="available-title">Compétences disponibles</span>
+                                  <span class="available-count">{{ filteredCompetencies.length }} disponible(s)</span>
+                                </div>
+                                <div class="competencies-list">
+                                  @if (filteredCompetencies.length === 0) {
+                                    <div class="no-results">
+                                      <i class="pi pi-search"></i>
+                                      <p>Aucune compétence trouvée</p>
+                                    </div>
+                                  } @else {
+                                    @for (competency of filteredCompetencies; track competency.id) {
+                                      <div 
+                                        class="competency-option"
+                                        [class.selected]="trainingRequest.competenciesToAcquire?.includes(competency.id)"
+                                        [class.disabled]="mode === 'view'"
+                                        (click)="toggleCompetency(competency.id)"
+                                      >
+                                        <div class="option-content">
+                                          <div class="option-checkbox">
+                                            <i class="pi" [class.pi-check]="trainingRequest.competenciesToAcquire?.includes(competency.id)" [class.pi-circle]="!trainingRequest.competenciesToAcquire?.includes(competency.id)"></i>
+                                          </div>
+                                          <div class="option-details">
+                                            <span class="option-name">{{ competency.name }}</span>
+                                            @if (competency.code) {
+                                              <span class="option-code">{{ competency.code }}</span>
+                                            }
+                                          </div>
+                                        </div>
+                                      </div>
+                                    }
                                   }
                                 </div>
                               </div>
                             </div>
+                          </div>
+                        </div>
+                      }
+                </div>
+              }
+
+              <!-- Onglet 2: Planning & Logistique -->
+              @if (activeTab === 'planning') {
+                <div class="tab-pane active">
+
+                      <!-- Planning, Localisation, Durée, Budget - 3 colonnes -->
+                      <div class="form-row three-columns" (click)="$event.stopPropagation()">
+                        <div class="form-group">
+                          <label class="form-label">Période souhaitée *</label>
+                          @if (mode === 'view') {
+                            <div class="form-control view-mode-display">
+                              {{ getDisplayValueForDropdown(trainingRequest.desiredPeriod, periods, 'id', 'name') || 'N/A' }}
+                            </div>
+                          } @else {
+                            <select 
+                              class="form-control" 
+                              [(ngModel)]="trainingRequest.desiredPeriod"
+                            >
+                              <option value="">Sélectionner</option>
+                              @for (period of periods; track period.id) {
+                                <option [value]="period.id">{{ period.name }}</option>
+                              }
+                            </select>
                           }
-                        }
+                        </div>
+
+                        <div class="form-group">
+                          <label class="form-label">Lieu souhaité *</label>
+                          @if (mode === 'view') {
+                            <div class="form-control view-mode-display">
+                              {{ getDisplayValueForDropdown(trainingRequest.desiredLocation, locations, 'id', 'name') || 'N/A' }}
+                            </div>
+                          } @else {
+                            <select 
+                              class="form-control" 
+                              [(ngModel)]="trainingRequest.desiredLocation"
+                            >
+                              @for (location of locations; track location.id) {
+                                <option [value]="location.id">{{ location.name }}</option>
+                              }
+                            </select>
+                          }
+                        </div>
+
+                        <div class="form-group">
+                          <label class="form-label">Durée (j) *</label>
+                          <input 
+                            type="number" 
+                            class="form-control" 
+                            [(ngModel)]="trainingRequest.duration"
+                            placeholder="Nombre de jours"
+                            [readonly]="mode === 'view'"
+                          />
+                        </div>
+
+                        <div class="form-group">
+                          <label class="form-label">Budget *</label>
+                          @if (mode === 'view') {
+                            <div class="form-control view-mode-display">
+                              {{ getDisplayValueForDropdown(trainingRequest.budget, budgets, 'id', 'name') || 'N/A' }}
+                            </div>
+                          } @else {
+                            <select 
+                              class="form-control" 
+                              [(ngModel)]="trainingRequest.budget"
+                            >
+                              <option value="">Sélectionner</option>
+                              @for (budget of budgets; track budget.id) {
+                                <option [value]="budget.id">{{ budget.name }}</option>
+                              }
+                            </select>
+                          }
+                        </div>
+
+                        <div class="form-group">
+                          <label class="form-label">Période d'évaluation *</label>
+                          @if (mode === 'view') {
+                            <div class="form-control view-mode-display">
+                              {{ getDisplayValueForDropdown(trainingRequest.evaluationPeriod, evaluationPeriods, 'id', 'name') || 'N/A' }}
+                            </div>
+                          } @else {
+                            <select 
+                              class="form-control" 
+                              [(ngModel)]="trainingRequest.evaluationPeriod"
+                            >
+                              <option value="">Sélectionner</option>
+                              @for (evalPeriod of evaluationPeriods; track evalPeriod.id) {
+                                <option [value]="evalPeriod.id">{{ evalPeriod.name }}</option>
+                              }
+                            </select>
+                          }
+                        </div>
+
+                        <div class="form-group">
+                          <label class="form-label">Mesure de l'efficacité de la formation *</label>
+                          <input 
+                            type="text" 
+                            class="form-control" 
+                            [(ngModel)]="trainingRequest.effectivenessMeasure"
+                            placeholder="Décrivez comment mesurer l'efficacité de la formation..."
+                            [readonly]="mode === 'view'"
+                          />
+                        </div>
+                      </div>
+
+                      <!-- Nouveaux champs ajoutés -->
+                      <div class="form-row three-columns" (click)="$event.stopPropagation()">
+                        <div class="form-group">
+                          <label class="form-label">Cabinet ou Formateur proposé *</label>
+                          @if (mode === 'view') {
+                            <div class="form-control view-mode-display">
+                              {{ getDisplayValueForDropdown(trainingRequest.proposedTrainer, proposedTrainerOptions, 'id', 'name') || 'N/A' }}
+                            </div>
+                          } @else {
+                            <select 
+                              class="form-control" 
+                              [(ngModel)]="trainingRequest.proposedTrainer"
+                            >
+                              <option value="">Sélectionner</option>
+                              @for (trainer of proposedTrainerOptions; track trainer.id) {
+                                <option [value]="trainer.id">{{ trainer.name }}</option>
+                              }
+                            </select>
+                          }
+                        </div>
+
+                        <div class="form-group">
+                          <label class="form-label">Formation à fort impact ? *</label>
+                          @if (mode === 'view') {
+                            <div class="form-control view-mode-display">
+                              {{ getDisplayValueForDropdown(trainingRequest.highImpactTraining, highImpactOptions, 'id', 'name') || 'N/A' }}
+                            </div>
+                          } @else {
+                            <select 
+                              class="form-control" 
+                              [(ngModel)]="trainingRequest.highImpactTraining"
+                            >
+                              <option value="">Sélectionner</option>
+                              @for (impact of highImpactOptions; track impact.id) {
+                                <option [value]="impact.id">{{ impact.name }}</option>
+                              }
+                            </select>
+                          }
+                        </div>
+                      </div>
+
+                      <!-- Éléments à préciser - Checkboxes -->
+                      <div class="form-group logistics-section" (click)="$event.stopPropagation()">
+                        <label class="form-label">Éléments à préciser *</label>
+                        <div class="logistics-checkboxes">
+                          @for (item of logisticsItems; track item.id) {
+                            <div class="form-check">
+                              <input 
+                                class="form-check-input" 
+                                type="checkbox" 
+                                [id]="'logistics-' + item.id"
+                                [checked]="trainingRequest.logisticsItems?.includes(item.id)"
+                                [disabled]="mode === 'view'"
+                                (change)="onLogisticsItemChange(item.id, $event)"
+                              />
+                              <label class="form-check-label" [for]="'logistics-' + item.id">
+                                {{ item.name }}
+                              </label>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                </div>
+              }
+
+              <!-- Onglet 3: Intitulé de la Formation -->
+              @if (activeTab === 'training') {
+                <div class="tab-pane active">
+                  <div class="training-title-container">
+                    <div class="training-title-options">
+                      <div class="option-card" 
+                           [class.selected]="trainingRequest.trainingTitleSource === 'catalogue'"
+                           (click)="selectTrainingTitleSource('catalogue')"
+                           [class.disabled]="mode === 'view'">
+                        <div class="option-header">
+                          <input 
+                            class="form-check-input" 
+                            type="radio" 
+                            name="trainingTitleSource" 
+                            id="catalogue"
+                            value="catalogue"
+                            [(ngModel)]="trainingRequest.trainingTitleSource"
+                            [disabled]="mode === 'view'"
+                            (change)="onTrainingTitleSourceChange()"
+                          />
+                          <label class="option-title" for="catalogue">
+                            <i class="pi pi-book me-2"></i>
+                            Issu du catalogue
+                          </label>
+                        </div>
+                        <div class="option-description">
+                          Sélectionner une formation depuis le catalogue disponible
+                        </div>
+                      </div>
+
+                      <div class="option-card" 
+                           [class.selected]="trainingRequest.trainingTitleSource === 'saisie'"
+                           (click)="selectTrainingTitleSource('saisie')"
+                           [class.disabled]="mode === 'view'">
+                        <div class="option-header">
+                          <input 
+                            class="form-check-input" 
+                            type="radio" 
+                            name="trainingTitleSource" 
+                            id="saisie"
+                            value="saisie"
+                            [(ngModel)]="trainingRequest.trainingTitleSource"
+                            [disabled]="mode === 'view'"
+                            (change)="onTrainingTitleSourceChange()"
+                          />
+                          <label class="option-title" for="saisie">
+                            <i class="pi pi-pencil me-2"></i>
+                            Saisi par le demandeur
+                          </label>
+                        </div>
+                        <div class="option-description">
+                          Saisir manuellement l'intitulé de la formation
+                        </div>
+                      </div>
+
+                      <div class="option-card" 
+                           [class.selected]="trainingRequest.trainingTitleSource === 'autre'"
+                           (click)="selectTrainingTitleSource('autre')"
+                           [class.disabled]="mode === 'view'">
+                        <div class="option-header">
+                          <input 
+                            class="form-check-input" 
+                            type="radio" 
+                            name="trainingTitleSource" 
+                            id="autre"
+                            value="autre"
+                            [(ngModel)]="trainingRequest.trainingTitleSource"
+                            [disabled]="mode === 'view'"
+                            (change)="onTrainingTitleSourceChange()"
+                          />
+                          <label class="option-title" for="autre">
+                            <i class="pi pi-users me-2"></i>
+                            Choix par Structure Formation
+                          </label>
+                        </div>
+                        <div class="option-description">
+                          La Structure Formation identifiera la formation adéquate
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-            }
-
-            <!-- Planning, Localisation, Durée, Budget - 3 colonnes -->
-            <div class="form-row three-columns" (click)="$event.stopPropagation()">
-              <div class="form-group">
-                <label class="form-label">Période souhaitée *</label>
-                @if (mode === 'view') {
-                  <div class="form-control view-mode-display">
-                    {{ getDisplayValueForDropdown(trainingRequest.desiredPeriod, periods, 'id', 'name') || 'N/A' }}
-                  </div>
-                } @else {
-                  <select 
-                    class="form-control" 
-                    [(ngModel)]="trainingRequest.desiredPeriod"
-                  >
-                    <option value="">Sélectionner</option>
-                    @for (period of periods; track period.id) {
-                      <option [value]="period.id">{{ period.name }}</option>
-                    }
-                  </select>
-                }
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Lieu souhaité *</label>
-                @if (mode === 'view') {
-                  <div class="form-control view-mode-display">
-                    {{ getDisplayValueForDropdown(trainingRequest.desiredLocation, locations, 'id', 'name') || 'N/A' }}
-                  </div>
-                } @else {
-                  <select 
-                    class="form-control" 
-                    [(ngModel)]="trainingRequest.desiredLocation"
-                  >
-                    @for (location of locations; track location.id) {
-                      <option [value]="location.id">{{ location.name }}</option>
-                    }
-                  </select>
-                }
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Durée (j) *</label>
-                <input 
-                  type="number" 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.duration"
-                  placeholder="Nombre de jours"
-                  [readonly]="mode === 'view'"
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Budget *</label>
-                @if (mode === 'view') {
-                  <div class="form-control view-mode-display">
-                    {{ getDisplayValueForDropdown(trainingRequest.budget, budgets, 'id', 'name') || 'N/A' }}
-                  </div>
-                } @else {
-                  <select 
-                    class="form-control" 
-                    [(ngModel)]="trainingRequest.budget"
-                  >
-                    <option value="">Sélectionner</option>
-                    @for (budget of budgets; track budget.id) {
-                      <option [value]="budget.id">{{ budget.name }}</option>
-                    }
-                  </select>
-                }
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Période d'évaluation *</label>
-                @if (mode === 'view') {
-                  <div class="form-control view-mode-display">
-                    {{ getDisplayValueForDropdown(trainingRequest.evaluationPeriod, evaluationPeriods, 'id', 'name') || 'N/A' }}
-                  </div>
-                } @else {
-                  <select 
-                    class="form-control" 
-                    [(ngModel)]="trainingRequest.evaluationPeriod"
-                  >
-                    <option value="">Sélectionner</option>
-                    @for (evalPeriod of evaluationPeriods; track evalPeriod.id) {
-                      <option [value]="evalPeriod.id">{{ evalPeriod.name }}</option>
-                    }
-                  </select>
-                }
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Mesure de l'efficacité de la formation *</label>
-                <input 
-                  type="text" 
-                  class="form-control" 
-                  [(ngModel)]="trainingRequest.effectivenessMeasure"
-                  placeholder="Décrivez comment mesurer l'efficacité de la formation..."
-                  [readonly]="mode === 'view'"
-                />
-              </div>
-            </div>
-
-            <!-- Nouveaux champs ajoutés -->
-            <div class="form-row three-columns" (click)="$event.stopPropagation()">
-              <div class="form-group">
-                <label class="form-label">Cabinet ou Formateur proposé *</label>
-                @if (mode === 'view') {
-                  <div class="form-control view-mode-display">
-                    {{ getDisplayValueForDropdown(trainingRequest.proposedTrainer, proposedTrainerOptions, 'id', 'name') || 'N/A' }}
-                  </div>
-                } @else {
-                  <select 
-                    class="form-control" 
-                    [(ngModel)]="trainingRequest.proposedTrainer"
-                  >
-                    <option value="">Sélectionner</option>
-                    @for (trainer of proposedTrainerOptions; track trainer.id) {
-                      <option [value]="trainer.id">{{ trainer.name }}</option>
-                    }
-                  </select>
-                }
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Formation à fort impact ? *</label>
-                @if (mode === 'view') {
-                  <div class="form-control view-mode-display">
-                    {{ getDisplayValueForDropdown(trainingRequest.highImpactTraining, highImpactOptions, 'id', 'name') || 'N/A' }}
-                  </div>
-                } @else {
-                  <select 
-                    class="form-control" 
-                    [(ngModel)]="trainingRequest.highImpactTraining"
-                  >
-                    <option value="">Sélectionner</option>
-                    @for (impact of highImpactOptions; track impact.id) {
-                      <option [value]="impact.id">{{ impact.name }}</option>
-                    }
-                  </select>
-                }
-              </div>
-            </div>
-
-            <!-- Éléments à préciser - Checkboxes -->
-            <div class="form-group logistics-section" (click)="$event.stopPropagation()">
-              <label class="form-label">Éléments à préciser *</label>
-              <div class="logistics-checkboxes">
-                @for (item of logisticsItems; track item.id) {
-                  <div class="form-check">
-                    <input 
-                      class="form-check-input" 
-                      type="checkbox" 
-                      [id]="'logistics-' + item.id"
-                      [checked]="trainingRequest.logisticsItems?.includes(item.id)"
-                      [disabled]="mode === 'view'"
-                      (change)="onLogisticsItemChange(item.id, $event)"
-                    />
-                    <label class="form-check-label" [for]="'logistics-' + item.id">
-                      {{ item.name }}
-                    </label>
-                  </div>
-                }
-              </div>
-            </div>
-
-
-          </div>
-        </div>
-
-            <!-- Section Intitulé de la Formation -->
-            <div class="form-section" (click)="onSectionClick('intitule-formation')">
-              <div class="section-header">Intitulé de la Formation</div>
-              <div class="section-content">
-                @if (showTrainingTitleOptions) {
-                  <div class="radio-group" (click)="$event.stopPropagation()">
-                    <div class="form-check">
-                      <input 
-                        class="form-check-input" 
-                        type="radio" 
-                        name="trainingTitleSource" 
-                        id="catalogue"
-                        value="catalogue"
-                        [(ngModel)]="trainingRequest.trainingTitleSource"
-                        [disabled]="mode === 'view'"
-                        (change)="onTrainingTitleSourceChange()"
-                      />
-                      <label class="form-check-label" for="catalogue">
-                        Issu du catalogue
-                      </label>
-                    </div>
-                    <div class="form-check">
-                      <input 
-                        class="form-check-input" 
-                        type="radio" 
-                        name="trainingTitleSource" 
-                        id="saisie"
-                        value="saisie"
-                        [(ngModel)]="trainingRequest.trainingTitleSource"
-                        [disabled]="mode === 'view'"
-                        (change)="onTrainingTitleSourceChange()"
-                      />
-                      <label class="form-check-label" for="saisie">
-                        Saisi par le demandeur
-                      </label>
-                    </div>
-                    <div class="form-check">
-                      <input 
-                        class="form-check-input" 
-                        type="radio" 
-                        name="trainingTitleSource" 
-                        id="autre"
-                        value="autre"
-                        [(ngModel)]="trainingRequest.trainingTitleSource"
-                        [disabled]="mode === 'view'"
-                        (change)="onTrainingTitleSourceChange()"
-                      />
-                      <label class="form-check-label" for="autre">
-                        Choix par Structure Formation
-                      </label>
-                    </div>
-                  </div>
-                } @else {
-                  <div class="instruction-text">
-                    <i class="pi pi-info-circle me-2"></i>
-                    Cliquez pour sélectionner le type d'intitulé de formation
-                  </div>
-                }
 
                 @if (trainingRequest.trainingTitleSource === 'catalogue') {
                   <div class="form-group mt-3" (click)="$event.stopPropagation()">
@@ -680,18 +726,20 @@ import Swal from 'sweetalert2';
                   </div>
                 }
 
-                @if (trainingRequest.trainingTitleSource === 'autre') {
-                  <div class="form-group mt-3" (click)="$event.stopPropagation()">
-                    <input 
-                      type="text" 
-                      class="form-control" 
-                      value="La Structure Formation identifiera la Formation adéquate"
-                      disabled
-                      readonly
-                    />
+                      @if (trainingRequest.trainingTitleSource === 'autre') {
+                        <div class="form-group mt-3" (click)="$event.stopPropagation()">
+                          <input 
+                            type="text" 
+                            class="form-control" 
+                            value="La Structure Formation identifiera la Formation adéquate"
+                            disabled
+                            readonly
+                          />
+                        </div>
+                      }
                   </div>
-                }
-              </div>
+                </div>
+              }
             </div>
           </div>
         </div>
@@ -752,6 +800,14 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   isSaving = false;
   isInitiating = false;
   currentDate = new Date().toISOString().split('T')[0];
+  
+  // Onglets
+  activeTab: string = 'general';
+  tabs = [
+    { id: 'general', label: 'Informations Générales', icon: 'pi pi-info-circle' },
+    { id: 'planning', label: 'Planning & Logistique', icon: 'pi pi-calendar' },
+    { id: 'training', label: 'Intitulé Formation', icon: 'pi pi-book' }
+  ];
 
   // Données pour les dropdowns
   trainingTypes: any[] = [];
@@ -766,7 +822,6 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   isLoadingCatalogs = false;
   isLoadingTrainingTypes = false;
   isLoadingDomains = false;
-  showTrainingTitleOptions = false;
   
   // Nouvelles données pour les nouveaux champs
   proposedTrainerOptions: any[] = [];
@@ -884,10 +939,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         this.loadTrainingCatalogs();
       }
       
-      // Activer l'affichage des options pour l'intitulé de formation en mode view
-      if (this.mode === 'view') {
-        this.showTrainingTitleOptions = true;
-      }
+      // Les options sont maintenant toujours affichées
       
       // En mode view, forcer le chargement des domaines si nécessaire
       if (this.mode === 'view' && this.trainingRequest.trainingType) {
@@ -1300,7 +1352,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       desiredDuration: this.trainingRequest.duration,
       desiredPeriod: this.trainingRequest.desiredPeriod,
       location: this.getLocationName(this.trainingRequest.desiredLocation),
-      postTrainingEvaluationPeriod: this.trainingRequest.evaluationPeriod,
+      postTrainingEvaluationPeriod: this.getEvaluationPeriodName(this.trainingRequest.evaluationPeriod),
       budget: this.trainingRequest.budget,
       motivation: this.trainingRequest.motivation,
       efficacyMeasurement: this.trainingRequest.effectivenessMeasure,
@@ -1377,6 +1429,13 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     }
   }
 
+  selectTrainingTitleSource(source: string): void {
+    if (this.mode === 'view') return;
+    
+    this.trainingRequest.trainingTitleSource = source;
+    this.onTrainingTitleSourceChange();
+  }
+
   onLogisticsItemChange(itemId: string, event: any): void {
     if (this.mode === 'view') return;
     
@@ -1400,6 +1459,11 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   getLocationName(locationId: string): string {
     const location = this.locations.find(l => l.id === locationId);
     return location ? location.name : locationId;
+  }
+
+  getEvaluationPeriodName(periodId: string): string {
+    const period = this.evaluationPeriods.find(p => p.id === periodId);
+    return period ? period.name : periodId;
   }
 
   getSkillsToDisplay(): any[] {
@@ -1449,15 +1513,22 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         // Logique pour afficher les détails des informations générales
         break;
       case 'intitule-formation':
-        // Activer l'affichage des options
-        this.showTrainingTitleOptions = true;
-        // Si aucun type n'est sélectionné, sélectionner par défaut "Issu du catalogue"
-        if (!this.trainingRequest.trainingTitleSource) {
-          this.trainingRequest.trainingTitleSource = 'catalog';
-          this.loadTrainingCatalogs();
-        }
+        // Les options sont maintenant toujours affichées
         break;
     }
+  }
+
+  // Méthodes pour gérer les onglets
+  selectTab(tabId: string): void {
+    this.activeTab = tabId;
+  }
+
+  isTabActive(tabId: string): boolean {
+    return this.activeTab === tabId;
+  }
+
+  getTabClass(tabId: string): string {
+    return this.isTabActive(tabId) ? 'nav-link active' : 'nav-link';
   }
 
   // Méthodes utilitaires pour améliorer l'affichage en mode view

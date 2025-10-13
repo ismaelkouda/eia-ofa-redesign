@@ -35,8 +35,16 @@ export class ReportingRepositoryImpl extends ReportingRepository {
     return this.http.get(`${this.reportingBaseUrl}reporting/v1.0/api-achievements/dashboard`);
   }
 
-  override getGlobalEvaluationsSynthesis(): Observable<any> {
-    return this.http.get(`${this.reportingBaseUrl}reporting/v1.0/global-evaluations-synthesis`);
+  override getGlobalEvaluationsSynthesis(params: {evaluationType: string, apiEvalNumber?: string, eiaNumber?: string}): Observable<any> {
+    const queryParams = new URLSearchParams();
+    queryParams.set('evaluationType', params.evaluationType);
+    if (params.apiEvalNumber) {
+      queryParams.set('apiEvalNumber', params.apiEvalNumber);
+    }
+    if (params.eiaNumber) {
+      queryParams.set('eiaNumber', params.eiaNumber);
+    }
+    return this.http.get(`${this.reportingBaseUrl}reporting/v1.0/global-evaluations-synthesis?${queryParams.toString()}`);
   }
 
   override getApiGlobalSynthesis(apiNumber: string, typeEvaluation: string): Observable<any> {

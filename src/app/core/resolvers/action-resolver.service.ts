@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TableActionButton } from '@core/interfaces/table';
 import { Status } from '@core/constants/status.enum';
@@ -9,7 +9,8 @@ import { TableRefreshService } from '@core/services/table-refresh.service';
 @Injectable({ providedIn: 'root' })
 export class ActionResolverService {
   constructor(
-    private router: Router, 
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
     private modalService: NgbModal,
     private tableRefreshService: TableRefreshService
   ) {}
@@ -20,6 +21,13 @@ export class ActionResolverService {
     type: string,
     context?: any
   ): TableActionButton[] {
+    console.log('🚀 DEBUG: getActionsByStatutAndView appelée avec:', {
+      row,
+      currentView,
+      type,
+      context
+    });
+    
     const statut = row.status;
     const actions: TableActionButton[] = [];
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
@@ -35,11 +43,184 @@ export class ActionResolverService {
       return this.getCampaignApiActions(row, currentView, context, actions, baseClass);
     }
 
+    // Si c'est un contexte API-variations, gérer les actions selon le statut pour n1, n2, all-my-collaborators
+    // MAIS seulement si ce n'est PAS un contexte de campagne API (pour éviter les duplications)
+    if (this.isApiVariationsContext() && !this.isCampaignApiContext()) {
+      if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2' || currentView === 'my-structure') {
+        // Gérer les actions selon le statut pour API-variations
+        console.log('🔍 DEBUG: Contexte API-variations détecté, statut:', statut, 'currentView:', currentView);
+        
+        if (statut === 'initialized' || statut === Status.INITIALISE) {
+          if (currentView === 'n1') {
+            console.log('✅ DEBUG: Ajout de l\'action Fixer pour n1 (API-variations)');
+            actions.push({
+              label: '',
+              icon: 'emoji-fix-icon',
+              tooltipLabel: 'Fixer',
+              styleClass: `p-button-light mr-10 ${baseClass}`,
+              callback: () => {
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                  const cleanEmployee = { ...row };
+                  delete cleanEmployee.actions;
+                  this.router.navigate(
+                    ['details', row.employeeId, 'fix'],
+                    { relativeTo: context?.route, state: { employee: cleanEmployee } }
+                  );
+                }
+              },
+            });
+          }
+        } else if (statut === 'fixed' || statut === Status.FIXE) {
+          if (currentView === 'n1') {
+            const isPlanned = row.isPlanned;
+            const planForDate = row.planForDate;
+            const now = new Date();
+            let planDateReached = false;
+            if (planForDate) {
+              const planDate = new Date(planForDate.replace(' ', 'T'));
+              planDateReached = planDate <= now;
+            }
+            
+            // Toujours ajouter l'action "Planifier" (ou "Réplanifier" si déjà planifié)
+            console.log('✅ DEBUG: Ajout de l\'action Planifier pour n1 (API-variations)');
+            actions.push({
+              label: '',
+              icon: 'pi pi-calendar',
+              tooltipLabel: isPlanned ? 'Réplanifier' : 'Planifier',
+              styleClass: `p-button-warning mr-10 ${baseClass}`,
+              callback: () => {
+                if (context?.openPlanification) {
+                  context.openPlanification(row);
+                } else {
+                  console.log('❌ DEBUG: openPlanification non disponible dans le contexte');
+                }
+              },
+            });
+            
+            // Si la date est atteinte, ajouter aussi l'action "Faire la revue"
+            if (isPlanned && planDateReached) {
+              console.log('✅ DEBUG: Ajout de l\'action "Faire la revue" pour n1 (API-variations) - date atteinte');
+              actions.push({
+                label: '',
+                icon: 'pi pi-check',
+                tooltipLabel: 'Faire la revue',
+                styleClass: `p-button-success mr-10 ${baseClass}`,
+                callback: () => {
+                  if (row) {
+                    localStorage.setItem('employee', JSON.stringify(row));
+                  }
+                  if (context?.route) {
+                    const cleanEmployee = { ...row };
+                    delete cleanEmployee.actions;
+                    this.router.navigate(
+                      ['details', row.employeeId, 'review'],
+                      { relativeTo: context?.route, state: { employee: cleanEmployee } }
+                    );
+                  }
+                },
+              });
+            }
+          }
+        } else if (statut === 'accepted' || statut === Status.ACCEPTE_OBJECTIF) {
+          if (currentView === 'n1') {
+            console.log('✅ DEBUG: Ajout de l\'action Valider pour n1 (API-variations) - statut accepted');
+            actions.push({
+              label: '',
+              icon: 'pi pi-check',
+              tooltipLabel: 'Valider',
+              styleClass: `p-button-success mr-10 ${baseClass}`,
+              callback: () => {
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                  const cleanEmployee = { ...row };
+                  delete cleanEmployee.actions;
+                  this.router.navigate(
+                    ['details', row.employeeId, 'validate'],
+                    { relativeTo: context?.route, state: { employee: cleanEmployee } }
+                  );
+                }
+              },
+            });
+          }
+        } else if (statut === 'validated' || statut === Status.VALIDE) {
+          if (currentView === 'n2' || currentView === 'all-my-collaborators') {
+            console.log('✅ DEBUG: Ajout de l\'action Approuver pour n2/all-collaborators (API-variations) - statut validated');
+            actions.push({
+              label: '',
+              icon: 'pi pi-thumbs-up',
+              tooltipLabel: 'Approuver',
+              styleClass: `p-button-success mr-10 ${baseClass}`,
+              callback: () => {
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                  const cleanEmployee = { ...row };
+                  delete cleanEmployee.actions;
+                  this.router.navigate(
+                    ['details', row.employeeId, 'approve'],
+                    { relativeTo: context?.route, state: { employee: cleanEmployee } }
+                  );
+                }
+              },
+            });
+          }
+        }
+        
+        // Pour my-structure : Ajouter l'action de réaffectation pour tous les statuts
+        if (currentView === 'my-structure') {
+          console.log('✅ DEBUG: Ajout de l\'action Réaffecter pour my-structure (API-variations)');
+          this.addReassignmentActionApi(actions, row, context, baseClass);
+        }
+        
+        // Toujours ajouter "Visualiser"
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Visualiser',
+          styleClass: `p-button-info ${baseClass}`,
+          disabled: false,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            console.log('🔍 DEBUG: Action "Visualiser" (API-variations) appelée');
+            
+            if (context?.onViewObjective) {
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'view'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            }
+          },
+        });
+        return actions;
+      }
+    }
+
     // Sinon, utiliser la logique API existante
+    console.log('🔍 DEBUG getActionsByStatutAndView:', {
+      statut,
+      currentView,
+      type,
+      row: row
+    });
+    
     switch (statut) {
       case 'initialized':
       case Status.INITIALISE:
+        console.log('🔍 DEBUG: Statut initialized détecté, currentView:', currentView);
         if (currentView === 'n1') {
+          console.log('✅ DEBUG: Ajout de l\'action Fixer pour n1');
           actions.push({
             label: '',
             icon: 'emoji-fix-icon',
@@ -55,11 +236,13 @@ export class ActionResolverService {
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
                   ['details', row.employeeId, 'fix'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                  { relativeTo: context?.route, state: { employee: cleanEmployee } }
                 );
               }
             },
           });
+        } else {
+          console.log('❌ DEBUG: currentView n\'est pas n1:', currentView);
         }
         break;
       case 'fixed':
@@ -90,7 +273,7 @@ export class ActionResolverService {
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
                 this.router.navigate(
                   ['details', row.employeeId, 'review'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
+                  { relativeTo: context?.route, state: { employee: cleanEmployee } }
                 );
                 }
               },
@@ -133,10 +316,10 @@ export class ActionResolverService {
                 // Créer un objet propre sans les fonctions pour éviter DataCloneError
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                this.router.navigate(
-                  ['details', row.employeeId, 'validate'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
-                );
+              this.router.navigate(
+                ['details', row.employeeId, 'validate'],
+                { relativeTo: context?.route, state: { employee: cleanEmployee } }
+              );
               }
             },
           });
@@ -167,14 +350,26 @@ export class ActionResolverService {
             if (row) {
               localStorage.setItem('employee', JSON.stringify(row));
             }
-            if (context?.route) {
-              // Créer un objet propre sans les fonctions pour éviter DataCloneError
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+            
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible');
+              // Fallback: redirection si le callback n'est pas disponible
               const cleanEmployee = { ...row };
-              delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+              delete cleanEmployee.actions;
               this.router.navigate(
                 ['details', row.employeeId, 'view'],
-                { relativeTo: context.route, state: { employee: cleanEmployee } }
+                { relativeTo: context?.route, state: { employee: cleanEmployee } }
               );
+            } else {
+              console.log('❌ Aucun callback ni route disponible');
             }
           },
         });
@@ -190,6 +385,11 @@ export class ActionResolverService {
     baseActions?: TableActionButton[],
     baseClass?: string
   ): TableActionButton[] {
+    console.log('🔍 DEBUG: getEIAActions appelée');
+    console.log('- Row:', row);
+    console.log('- CurrentView:', currentView);
+    console.log('- Context:', context);
+    console.log('- Has onViewObjective:', !!context?.onViewObjective);
     const statut = row.status;
     const actions: TableActionButton[] = baseActions || [];
     const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
@@ -219,8 +419,14 @@ export class ActionResolverService {
                 const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
                 
                 if (eiaNumber) {
+                  // Utiliser la même logique que pour n2 avec des chemins absolus
                   const isFinalCampaign = this.isFinalCampaignContext();
-                  const basePath = isFinalCampaign ? '/final-campaign/eia/view' : '/halfway-campaign/eia/view';
+                  const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+                  
+                  console.log('🔍 ALL-MY-COLLABORATORS Navigation Debug:');
+                  console.log('- Current URL:', this.router.url);
+                  console.log('- Base path:', basePath);
+                  console.log('- EIA Number:', eiaNumber);
                   
                   // Préparer les données pour la visualisation
                   const rowDataWithView = {
@@ -232,14 +438,14 @@ export class ActionResolverService {
                   // Stocker les données de la ligne pour les récupérer dans le composant
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
-                  this.router.navigate([basePath, eiaNumber], {
-                    queryParams: { 
-                      typeSheet: 'normal', 
-                      isViewOnly: 'true',
-                      isSimulated: rowDataWithView.isSimulated.toString(),
-                      isSubmitted: rowDataWithView.isSubmitted.toString()
-                    }
-                  });
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'normal', 
+                isViewOnly: 'true',
+                isSimulated: rowDataWithView.isSimulated.toString(),
+                isSubmitted: rowDataWithView.isSubmitted.toString()
+              }
+            });
                 }
               },
             });
@@ -251,9 +457,10 @@ export class ActionResolverService {
               callback: () => {
                 const eiaNumber = row.eiaNumber;
                 if (eiaNumber) {
-                  const isFinalCampaign = this.isFinalCampaignContext();
-                  const basePath = isFinalCampaign ? '/final-campaign/eia/view' : '/halfway-campaign/eia/view';
-                  this.router.navigate([basePath, eiaNumber], {
+                  // Construire le chemin relatif au contexte actuel
+                  const basePath = this.buildRelativePath(context, 'view', eiaNumber);
+                  this.router.navigate([basePath], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'simulated',
                       isSimulated: 'true',
@@ -299,6 +506,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithSimulation));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'simulated',
                       isSimulated: 'true',
@@ -332,6 +540,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithEvaluation));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -385,6 +594,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { 
                     typeSheet: 'normal', 
                     isViewOnly: 'true',
@@ -440,6 +650,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithSimulation));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'simulated',
                       isSimulated: 'true',
@@ -477,6 +688,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithEvaluation));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -514,6 +726,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -560,6 +773,7 @@ export class ActionResolverService {
                   
                   // Pour l'acceptation, utiliser typeSheet "normal" pour permettre à l'agent d'accepter
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -597,6 +811,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { 
                     typeSheet: 'normal', 
                     isViewOnly: 'true',
@@ -632,6 +847,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { 
                     typeSheet: 'normal', 
                     isViewOnly: 'true',
@@ -666,6 +882,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -709,6 +926,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -746,6 +964,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithValidate));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -783,6 +1002,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { 
                     typeSheet: 'normal', 
                     isViewOnly: 'true',
@@ -817,6 +1037,7 @@ export class ActionResolverService {
                   localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
                   
                   this.router.navigate([basePath, eiaNumber], {
+                    relativeTo: context?.route,
                     queryParams: { 
                       typeSheet: 'normal', 
                       status: row.status,
@@ -853,6 +1074,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -878,6 +1100,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -903,6 +1126,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -927,6 +1151,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -958,6 +1183,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -983,6 +1209,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -1008,6 +1235,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -1032,6 +1260,7 @@ export class ActionResolverService {
                 localStorage.setItem('selectedEiaRow', JSON.stringify(row));
                 
                 this.router.navigate([basePath, eiaNumber], {
+                  relativeTo: context?.route,
                   queryParams: { typeSheet: 'normal', status: row.status }
                 });
               } else {
@@ -1044,10 +1273,159 @@ export class ActionResolverService {
         }
         break;
     }
+    
+    // Logique pour all-my-collaborators, n1, n2, me : ajouter "Visualiser" en plus des autres actions
+    // Vérifier si "Visualiser" n'est pas déjà présent pour éviter les duplications
+    const hasVisualizeAction = actions.some(action => action.tooltipLabel === 'Visualiser');
+    
+    // Logique spéciale pour all-my-collaborators : ajouter les 3 boutons d'évaluation
+    if (currentView === 'all-my-collaborators') {
+      const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+      
+      if (eiaNumber) {
+        const isFinalCampaign = this.isFinalCampaignContext();
+        const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+        
+        // Bouton Évaluation normale
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Fiche évaluation',
+          styleClass: `p-button-info ${baseClassValue}`,
+          callback: () => {
+            const rowDataWithView = {
+              ...row,
+              isSimulated: false,
+              isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS',
+              isViewOnly: true
+            };
+            
+            localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+            
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'normal', 
+                isViewOnly: 'true',
+                isSimulated: 'false',
+                isSubmitted: rowDataWithView.isSubmitted.toString()
+              }
+            });
+          },
+        });
+
+        // Bouton Auto-évaluation
+        actions.push({
+          label: '',
+          icon: 'pi pi-user',
+          tooltipLabel: 'Fiche auto-évaluation',
+          styleClass: `p-button-success ${baseClassValue}`,
+          callback: () => {
+            const rowDataWithView = {
+              ...row,
+              isSimulated: false,
+              isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS',
+              isViewOnly: true
+            };
+            
+            localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+            
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'submitted', 
+                isViewOnly: 'true',
+                isSimulated: 'false',
+                isSubmitted: rowDataWithView.isSubmitted.toString()
+              }
+            });
+          },
+        });
+
+        // Bouton Simulation
+        actions.push({
+          label: '',
+          icon: 'pi pi-play',
+          tooltipLabel: 'Fiche simulation',
+          styleClass: `p-button-warning ${baseClassValue}`,
+          callback: () => {
+            const rowDataWithView = {
+              ...row,
+              isSimulated: true,
+              isSubmitted: false,
+              isViewOnly: true
+            };
+            
+            localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+            
+            this.router.navigate([basePath, eiaNumber], {
+              queryParams: { 
+                typeSheet: 'simulated', 
+                isViewOnly: 'true',
+                isSimulated: 'true',
+                isSubmitted: 'false'
+              }
+            });
+          },
+        });
+      }
+    } else if ((currentView === 'n1' || currentView === 'n2' || currentView === 'me') && !hasVisualizeAction) {
+      // Logique pour les autres vues : ajouter "Visualiser" en plus des autres actions
+      actions.push({
+        label: '',
+        icon: 'pi pi-eye',
+        tooltipLabel: 'Visualiser',
+        styleClass: `p-button-info ${baseClassValue}`,
+        callback: () => {
+          const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
+          
+          if (eiaNumber) {
+            const isFinalCampaign = this.isFinalCampaignContext();
+            let basePath: string = '';
+            
+            // Construire le chemin selon le contexte
+            if (currentView === 'n1') {
+              basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
+            } else if (currentView === 'n2') {
+              basePath = isFinalCampaign ? '/final-campaign/eia/employee/n2/evaluation' : '/halfway-campaign/eia/employee/n2/evaluation';
+            } else if (currentView === 'me') {
+              basePath = isFinalCampaign ? '/final-campaign/eia/me/view' : '/halfway-campaign/eia/me/view';
+            }
+            
+            if (basePath) {
+              const rowDataWithView = {
+                ...row,
+                isSimulated: false,
+                isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS',
+                isViewOnly: true
+              };
+              
+              localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+              
+              this.router.navigate([basePath, eiaNumber], {
+                queryParams: { 
+                  typeSheet: 'normal', 
+                  isViewOnly: 'true',
+                  isSimulated: rowDataWithView.isSimulated.toString(),
+                  isSubmitted: rowDataWithView.isSubmitted.toString()
+                }
+              });
+            }
+          }
+        },
+      });
+    }
+    
     return actions;
   }
 
   getObjectiveActions(row: any, context?: any, isSimulationMode?: boolean): TableActionButton[] {
+    console.log('🔍 DEBUG: getObjectiveActions appelée');
+    console.log('- Row:', row);
+    console.log('- Context:', context);
+    console.log('- Has onViewObjective:', !!context?.onViewObjective);
+    console.log('- Row status:', row.status);
+    console.log('- Current path:', window.location.pathname);
+    console.log('- Is N1 API context:', this.isEmployeeN1ApiContext());
+    
     const baseClass = 'p-button-rounded p-button-text table-action-btn mr-2';
     const userRole = this.getUserRole();
     const actions: TableActionButton[] = [];
@@ -1055,8 +1433,11 @@ export class ActionResolverService {
     const isLoading = context?.loadingObjectiveCode === row.objectiveCode;
     const isLoadingJournal = context?.loadingJournalCode === row.objectiveCode;
 
-    // Vérifier si on est sur une page de détails avec le mode "evaluate"
+    // Vérifier si on est en mode view
     const currentPath = window.location.pathname;
+    const isViewMode = currentPath.includes('/view');
+
+    // Vérifier si on est sur une page de détails avec le mode "evaluate"
     const isDetailsEvaluatePage = currentPath.includes('/details/') && currentPath.includes('/evaluate');
     
     if (isDetailsEvaluatePage) {
@@ -1129,6 +1510,21 @@ export class ActionResolverService {
 
           // Pour final-campaign API ou halfway-campaign API, afficher des actions différentes selon le statut
           const currentTab = context?.tab || 'api';
+      
+      // Pour N+2 et all-my-collaborators, toujours afficher "Visualiser" peu importe l'onglet
+      if (this.isEmployeeAllCollaboratorsApiContext()) {
+        actions.push({
+          label: '',
+          icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+          tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+          styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+          disabled: isLoading,
+          callback: () => context?.onViewObjective?.(row),
+        });
+        return actions;
+      }
+      
+      // Pour le contexte N2, on continue la logique plus bas pour gérer les différents statuts
       
       if (currentTab === 'structure') {
         // Pour l'onglet "Objectifs entité", afficher seulement "Visualiser"
@@ -1215,7 +1611,7 @@ export class ActionResolverService {
                 icon: 'pi pi-eye',
                 tooltipLabel: 'Visualiser',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view'),
+                callback: () => this.navigateToDetails(row, 'view', context),
               });
             } else if (status === 'accepted' || status === Status.ACCEPTE_OBJECTIF) {
               // Valider pour accepted
@@ -1233,7 +1629,7 @@ export class ActionResolverService {
                 icon: 'pi pi-eye',
                 tooltipLabel: 'Visualiser',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view'),
+                callback: () => this.navigateToDetails(row, 'view', context),
               });
             } else {
               // Visualiser par défaut
@@ -1242,39 +1638,54 @@ export class ActionResolverService {
                 icon: 'pi pi-eye',
                 tooltipLabel: 'Visualiser',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view'),
+                callback: () => this.navigateToDetails(row, 'view', context),
               });
             }
             }
           } else if (this.isEmployeeN2ApiContext()) {
-            // Pour /api/employee/n2, gérer les actions selon le statut
+            // Pour /api/employee/n2, afficher l'action appropriée selon le statut
             const status = row.status;
-            if (status === 'validated' || status === Status.VALIDE) {
+            const apiStatus = row.apiStatus;
+            
+            console.log('🔍 N2 Context - Row data:', {
+              objectiveCode: row.objectiveCode,
+              status: status,
+              apiStatus: apiStatus,
+              isN2Context: this.isEmployeeN2ApiContext(),
+              currentPath: window.location.pathname
+            });
+            
+            if (status === 'validated' || status === Status.VALIDE || apiStatus === 'validated') {
               // Approuver pour validated
+              console.log('✅ Adding Approve button for N2 context');
               actions.push({
                 label: '',
                 icon: 'pi pi-check-circle',
                 tooltipLabel: 'Approuver',
                 styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'approve'),
+                callback: () => this.navigateToDetails(row, 'approve', context),
               });
             } else {
-              // Visualiser par défaut
+              // Visualiser pour les autres statuts
+              console.log('👁️ Adding View button for N2 context');
               actions.push({
                 label: '',
                 icon: 'pi pi-eye',
                 tooltipLabel: 'Visualiser',
                 styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                callback: () => this.navigateToDetails(row, 'view'),
+                disabled: false,
+                callback: () => this.navigateToDetails(row, 'view', context),
               });
             }
           } else if (this.isEmployeeAllCollaboratorsApiContext()) {
+            // Cette logique est maintenant gérée plus haut dans le code
             // Pour /api/employee/all-my-collaborators, toujours afficher "Visualiser"
             actions.push({
               label: '',
               icon: 'pi pi-eye',
               tooltipLabel: 'Visualiser',
               styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+              disabled: false,
               callback: () => this.navigateToDetails(row, 'view'),
             });
           } else if (row.status === 'completed' || row.status === Status.TERMINE || row.status === Status.COMPLETE) {
@@ -1332,15 +1743,7 @@ export class ActionResolverService {
           });
 
           // Actions conditionnelles selon le statut pour les campagnes
-          if (row.status === 'initialized' || row.status === 'initialise') {
-            actions.push({
-              label: '',
-              icon: 'pi pi-edit',
-              tooltipLabel: 'Modifier',
-              styleClass: `p-button-warning ${baseClass} p-button-sm mr-10`,
-              callback: () => context?.onEditObjective?.(row),
-            });
-          }
+          // L'action "Modifier" a été retirée car les modifications ne sont pas possibles
 
           if (row.status === 'fixed' || row.status === 'fixe') {
             actions.push({
@@ -1356,7 +1759,132 @@ export class ActionResolverService {
       
       return actions;
     }
-
+    
+    // Actions spécifiques pour le contexte API-variations
+    if (this.isApiVariationsContext()) {
+      console.log('🔍 DEBUG: Contexte API-variations détecté dans getObjectiveActions');
+      console.log('- Current path:', window.location.pathname);
+      console.log('- Row status:', row.status);
+      console.log('- Row apiStatus:', row.apiStatus);
+      console.log('- User role:', userRole);
+      
+      // Actions communes : Visualiser et Voir le journal (toujours disponibles)
+      actions.push({
+        label: '',
+        icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+        tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
+        styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+        disabled: isLoading,
+        callback: () => context?.onViewObjective?.(row),
+      });
+      
+      actions.push({
+        label: '',
+        icon: isLoadingJournal ? 'pi pi-spin pi-spinner' : 'pi pi-book',
+        tooltipLabel: isLoadingJournal ? 'Chargement...' : 'Voir le journal',
+        styleClass: `p-button-secondary ${baseClass} p-button-sm mr-10`,
+        disabled: isLoadingJournal,
+        callback: () => context?.onViewJournal?.(row),
+      });
+      
+      // Actions spécifiques selon le rôle et le statut
+      const status = row.status;
+      const apiStatus = row.apiStatus;
+      
+      if (userRole === 'me') {
+        // Agent (me) : Accepter si apiStatus == reviewed
+        if (apiStatus === 'reviewed') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Accepter',
+            styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onAcceptObjective?.(row),
+          });
+        }
+      } else if (userRole === 'n1') {
+        // N+1 : Logique selon l'apiStatus
+        
+        // Si apiStatus est "fixé", afficher "Faire la revue" (pas "Fixer")
+        if (apiStatus === 'fixé' || apiStatus === 'fixed') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Faire la revue',
+            styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onReviewObjective?.(row),
+          });
+        } else {
+          // Pour les autres apiStatus, afficher "Fixer" si le statut le permet
+          const canFix = (status === 'initialized' || status === 'initialisé' || 
+                         status === 'fixed' || status === 'fixé') && 
+                         apiStatus !== 'revue' && apiStatus !== 'accepté' && 
+                         apiStatus !== 'validé' && apiStatus !== 'approuvé';
+          
+          if (canFix) {
+            actions.push({
+              label: '',
+              icon: 'pi pi-check-circle',
+              tooltipLabel: 'Fixer',
+              styleClass: `p-button-warning ${baseClass} p-button-sm mr-10`,
+              callback: () => {
+                // Pour API-variations, toujours naviguer vers le mode fix
+                if (context?.route) {
+                  const cleanEmployee = { ...row };
+                  delete cleanEmployee.actions;
+                  this.router.navigate(
+                    ['details', row.employeeId, 'fix'],
+                    { relativeTo: context?.route, state: { employee: cleanEmployee } }
+                  );
+                } else {
+                  // Fallback si pas de route disponible - utiliser onFixObjective pour forcer le mode fix
+                  context?.onFixObjective?.(row);
+                }
+              },
+            });
+          }
+        }
+        
+        // N+1 : Valider si apiStatus == accepted
+        if (apiStatus === 'accepted') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-check',
+            tooltipLabel: 'Valider',
+            styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onValidateObjective?.(row),
+          });
+        }
+      } else if (userRole === 'n2' || userRole === 'all-my-collaborators') {
+        // N+2 et all-my-collaborators : Approuver si apiStatus == validated
+        if (apiStatus === 'validated') {
+          actions.push({
+            label: '',
+            icon: 'pi pi-thumbs-up',
+            tooltipLabel: 'Approuver',
+            styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
+            callback: () => context?.onApproveObjective?.(row),
+          });
+        }
+      }
+      
+      console.log('✅ DEBUG: Actions générées pour API-variations:', actions);
+      return actions;
+    }
+    
+    // En mode view, afficher seulement l'action "Visualiser"
+    if (isViewMode) {
+      actions.push({
+        label: '',
+        icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+        tooltipLabel: 'Visualiser',
+        styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+        disabled: isLoading,
+        callback: () => context?.onViewObjective?.(row),
+      });
+      return actions;
+    }
+    
     // Action de visualisation toujours disponible (pour les autres modules)
     actions.push({
       label: '',
@@ -1445,26 +1973,12 @@ export class ActionResolverService {
               });
             }
             
-            // N+1 peut modifier tant que l'objectif n'est pas accepté
-            actions.push({
-              label: '',
-              icon: 'pi pi-pencil',
-              tooltipLabel: 'Modifier',
-              styleClass: `p-button-info ${baseClass}`,
-              callback: () => context?.onEditObjective?.(row),
-            });
+            // L'action "Modifier" a été retirée car les modifications ne sont pas possibles
           }
           break;
         case Status.REVU:
           if (userRole === 'n1') {
-            // N+1 peut modifier tant que l'objectif n'est pas accepté
-            actions.push({
-              label: '',
-              icon: 'pi pi-pencil',
-              tooltipLabel: 'Modifier',
-              styleClass: `p-button-info ${baseClass}`,
-              callback: () => context?.onEditObjective?.(row),
-            });
+            // L'action "Modifier" a été retirée car les modifications ne sont pas possibles
           }
           break;
         case Status.VALIDE:
@@ -1504,6 +2018,13 @@ export class ActionResolverService {
     
     // Pour la vue SIR, aucune action en masse n'est disponible
     if (userRole === 'sir') {
+      return [];
+    }
+    
+    // Vérifier si on est en mode view (lecture seule)
+    const isViewMode = this.isViewMode(context);
+    if (isViewMode) {
+      console.log('🔍 Mode view détecté - aucune action en masse disponible');
       return [];
     }
     
@@ -1552,7 +2073,7 @@ export class ActionResolverService {
         // Vérifier d'abord si c'est une campagne API pour les actions d'évaluation
         const isCampaignApi = this.isCampaignApiContext();
         
-        if (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE') {
+        if (employeeStatus === Status.INITIALISE || employeeStatus === 'INITIALISE' || employeeStatus === Status.SOUMIS || employeeStatus === 'submitted') {
           if (isCampaignApi) {
             // Pour les campagnes API, afficher les actions d'évaluation
             const isPlannedRaw = context?.employee?.isPlanned;
@@ -1685,10 +2206,15 @@ export class ActionResolverService {
     const path = window.location.pathname;
     return path.includes('/final-campaign/api/');
   }
-  
+
   private isHalfwayCampaignApiContext(): boolean {
     const path = window.location.pathname;
     return path.includes('/halfway-campaign/api/');
+  }
+
+  private isApiVariationsContext(): boolean {
+    const path = window.location.pathname;
+    return path.includes('/api-variations/');
   }
 
   private isCampaignApiContext(): boolean {
@@ -1707,7 +2233,7 @@ export class ActionResolverService {
 
   private isEmployeeN2ApiContext(): boolean {
     const path = window.location.pathname;
-    return path.includes('/api/employee/n2');
+    return path.includes('/api/employee/n2') || path.includes('/employee/n2');
   }
 
   private isEmployeeAllCollaboratorsApiContext(): boolean {
@@ -1715,8 +2241,10 @@ export class ActionResolverService {
     return path.includes('/api/employee/all-my-collaborators');
   }
 
-  private navigateToDetails(row: any, action: string): void {
+  private navigateToDetails(row: any, action: string, context?: any): void {
     console.info('navigateToDetails called with action:', action);
+    console.log('- Context:', context);
+    console.log('- Has onViewObjective:', !!context?.onViewObjective);
     
     if (row && row.objectiveCode) {
       // Si l'action est 'validate', ouvrir le modal d'évaluation avec champs désactivés
@@ -1731,6 +2259,13 @@ export class ActionResolverService {
         return;
       }
       
+      // Pour l'action 'view', utiliser le callback du contexte si disponible
+      if (action === 'view' && context?.onViewObjective) {
+        console.log('✅ Utilisation du callback modal dans navigateToDetails');
+        context.onViewObjective(row);
+        return;
+      }
+      
       // Pour les autres actions, utiliser la navigation classique
       const currentPath = window.location.pathname;
       const basePath = currentPath.replace(/\/api\/employee\/(n1|n2|all-my-collaborators)$/, '');
@@ -1741,6 +2276,7 @@ export class ActionResolverService {
       
       if (employeeId) {
         const targetPath = `${basePath}/api/employee/${userType}/details/${employeeId}/${action}`;
+        console.log('⚠️ Fallback: navigation classique dans navigateToDetails');
         this.router.navigate([targetPath]);
       } else {
         console.warn('Employee ID not found for navigation');
@@ -1846,6 +2382,11 @@ export class ActionResolverService {
     baseActions?: TableActionButton[],
     baseClass?: string
   ): TableActionButton[] {
+    console.log('🔍 DEBUG: getCampaignApiActions appelée');
+    console.log('- Row:', row);
+    console.log('- CurrentView:', currentView);
+    console.log('- Context:', context);
+    console.log('- Has onViewObjective:', !!context?.onViewObjective);
     const statut = row.status;
     const actions: TableActionButton[] = baseActions || [];
     const baseClassValue = baseClass || 'p-button-rounded p-button-text table-action-btn mr-2';
@@ -1959,22 +2500,17 @@ export class ActionResolverService {
               tooltipLabel: 'Valider',
               styleClass: `p-button-success ${baseClassValue}`,
               callback: () => {
-                // Utiliser la méthode du composant si disponible, sinon navigation par défaut
-                if (context?.onValidateObjective) {
-                  context.onValidateObjective(row);
-                } else {
-                  if (row) {
-                    localStorage.setItem('employee', JSON.stringify(row));
-                  }
-                  if (context?.route) {
-                    // Créer un objet propre sans les fonctions pour éviter DataCloneError
-                    const cleanEmployee = { ...row };
-                    delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                    this.router.navigate(
-                      ['details', row.employeeId, 'validate'],
-                      { relativeTo: context.route, state: { employee: cleanEmployee } }
-                    );
-                  }
+                if (row) {
+                  localStorage.setItem('employee', JSON.stringify(row));
+                }
+                if (context?.route) {
+                  // Créer un objet propre sans les fonctions pour éviter DataCloneError
+                  const cleanEmployee = { ...row };
+                  delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+                  this.router.navigate(
+                    ['details', row.employeeId, 'evaluate'],
+                    { relativeTo: context.route, state: { employee: cleanEmployee } }
+                  );
                 }
               },
             });
@@ -2027,7 +2563,7 @@ export class ActionResolverService {
                 const basePath = currentPath.replace(/\/api\/employee\/(n1|n2|all-my-collaborators)$/, '');
                 const userType = this.getCurrentUserType();
                 const targetPath = `${basePath}/api/employee/${userType}/details/${row.employeeId}/view`;
-                this.router.navigate([targetPath]);
+                this.router.navigate([targetPath], { relativeTo: context?.route });
               }
             },
           });
@@ -2051,10 +2587,10 @@ export class ActionResolverService {
                 // Créer un objet propre sans les fonctions pour éviter DataCloneError
                 const cleanEmployee = { ...row };
                 delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
-                this.router.navigate(
-                  ['details', row.employeeId, 'validate'],
-                  { relativeTo: context.route, state: { employee: cleanEmployee } }
-                );
+              this.router.navigate(
+                ['details', row.employeeId, 'validate'],
+                { relativeTo: context?.route, state: { employee: cleanEmployee } }
+              );
               }
             },
           });
@@ -2114,25 +2650,79 @@ export class ActionResolverService {
         break;
     }
     
-    // Logique pour all-my-collaborators : toujours afficher "Visualiser"
-    if (currentView === 'all-my-collaborators') {
+    // Logique pour all-my-collaborators, n1, n2 : ajouter "Visualiser" seulement si pas déjà ajouté
+    if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
+      // Vérifier si une action "Visualiser" existe déjà
+      const hasVisualiserAction = actions.some(action => action.tooltipLabel === 'Visualiser');
+      
+      if (!hasVisualiserAction) {
+        // Ajouter "Visualiser" seulement si pas déjà présent
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Visualiser',
+          styleClass: `p-button-info ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+            
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (Campaign API)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (Campaign API)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'view'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (Campaign API)');
+            }
+          },
+        });
+      }
+    }
+
+    // Gérer my-structure pour les contextes de campagne API
+    if (currentView === 'my-structure') {
+      console.log('✅ DEBUG: Ajout des actions pour my-structure (Campaign API)');
+      
+      // Ajouter l'action Réaffecter
+      this.addReassignmentActionApi(actions, row, context, baseClassValue);
+      
+      // Ajouter l'action Visualiser
       actions.push({
         label: '',
         icon: 'pi pi-eye',
         tooltipLabel: 'Visualiser',
         styleClass: `p-button-info ${baseClassValue}`,
+        disabled: false,
         callback: () => {
           if (row) {
             localStorage.setItem('employee', JSON.stringify(row));
           }
-          if (context?.route) {
-            // Créer un objet propre sans les fonctions pour éviter DataCloneError
+          console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+          
+          if (context?.onViewObjective) {
+            context.onViewObjective(row);
+          } else if (context?.route) {
             const cleanEmployee = { ...row };
-            delete cleanEmployee.actions; // Supprimer les actions qui contiennent des fonctions
+            delete cleanEmployee.actions;
             this.router.navigate(
               ['details', row.employeeId, 'view'],
-              { relativeTo: context.route, state: { employee: cleanEmployee } }
+              { relativeTo: context?.route, state: { employee: cleanEmployee } }
             );
+          } else {
+            console.log('❌ Aucun callback ni route disponible (Campaign API)');
           }
         },
       });
@@ -2246,5 +2836,67 @@ export class ActionResolverService {
         },
       });
     }
+  }
+
+  private addReassignmentActionApi(actions: TableActionButton[], row: any, context: any, baseClassValue: string): void {
+    if (this.getUserRole() === 'my-structure') {
+      actions.push({
+        label: '',
+        icon: 'pi pi-users',
+        tooltipLabel: 'Réaffecter',
+        styleClass: `p-button-info ${baseClassValue}`,
+        callback: () => {
+          const employeeId = row.employeeId || row.id;
+          if (employeeId) {
+            context?.openReassignmentModalApi?.(employeeId);
+          } else {
+            console.error('ActionResolver - Réaffecter API - Aucun employeeId trouvé dans la ligne:', row);
+          }
+        },
+      });
+    }
+  }
+
+  // Méthode helper pour construire le chemin relatif au contexte actuel
+  private buildRelativePath(context: any, action: string, id?: string): string {
+    // Utiliser l'URL actuelle du router
+    const currentUrl = this.router.url;
+    
+    // Pour les actions "view", utiliser les routes d'évaluation existantes
+    if (action === 'view') {
+      if (id) {
+        return `evaluation/${id}`;
+      }
+      return 'evaluation';
+    }
+    
+    if (id) {
+      return `${action}/${id}`;
+    }
+    
+    return action;
+  }
+
+  private isViewMode(context?: any): boolean {
+    // Vérifier les paramètres d'URL pour le mode view
+    const urlParams = new URLSearchParams(window.location.search);
+    const isViewOnly = urlParams.get('isViewOnly') === 'true' || urlParams.get('viewOnly') === 'true';
+    
+    // Vérifier le contexte pour le mode view
+    const contextViewMode = context?.isViewMode || context?.viewMode || context?.isViewOnly;
+    
+    // Vérifier si l'URL contient des patterns de view
+    const currentPath = window.location.pathname;
+    const isViewPath = currentPath.includes('/view') || (currentPath.includes('/details/') && currentPath.includes('/view'));
+    
+    console.log('🔍 Détection mode view:', {
+      isViewOnly,
+      contextViewMode,
+      isViewPath,
+      currentPath,
+      searchParams: window.location.search
+    });
+    
+    return isViewOnly || contextViewMode || isViewPath;
   }
 }

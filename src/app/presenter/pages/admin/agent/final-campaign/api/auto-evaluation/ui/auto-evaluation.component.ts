@@ -14,11 +14,12 @@ import { NotificationService } from '@core/services/notification.service';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
 import { ConfirmSubmitModalComponent } from './confirm-submit-modal.component';
+import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-evaluation-synthesis/global-evaluation-synthesis.component';
 
 @Component({
   selector: 'app-auto-evaluation-final-api',
   standalone: true,
-  imports: [ObjectivesTableComponent, UserInfoCardComponent, JsonPipe, ApiSynthesisGlobalComponent, ConfirmSubmitModalComponent],
+  imports: [ObjectivesTableComponent, UserInfoCardComponent, JsonPipe, ApiSynthesisGlobalComponent, ConfirmSubmitModalComponent, GlobalEvaluationSynthesisComponent],
   providers: [
     ReportingUseCases,
     ...REPORTING_PROVIDERS,
@@ -39,6 +40,7 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API' },
     { key: 'synthesis', label: 'Synthèse globale' },
+    { key: 'global-synthesis', label: 'SYNTHÈSE GLOBALE EIA & API' },
   ];
   selectedMainTab = 'api';
   objectifs: any[] = [];
@@ -49,9 +51,17 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
   globalSynthesis: any = null;
   isLoadingSynthesis = false;
   
+  // Données pour la synthèse globale EIA & API
+  globalEvaluationSynthesis: any = null;
+  isLoadingGlobalEvaluationSynthesis = false;
+  
   // Propriétés pour la soumission de l'auto-évaluation
   isSubmittingAutoEvaluation = false;
   private currentModalRef: any = null;
+  
+  // Propriétés pour le statut API
+  apiStatus: string = '';
+  showSubmitButton = true;
 
   constructor(
     private title: Title,
@@ -68,6 +78,7 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
 
   async ngOnInit() {
     await this.loadUserInfo();
+    await this.loadApiStatus();
   }
 
   private async loadUserInfo(): Promise<void> {
@@ -89,12 +100,41 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     }
   }
 
+  private async loadApiStatus(): Promise<void> {
+    try {
+      this.finalCampaignUseCases.getMyApiEvalStatus().subscribe({
+        next: (response) => {
+          console.log('✅ Statut API récupéré:', response);
+          this.apiStatus = response?.data?.status || response?.status || response?.apiStatus || '';
+          
+          // Afficher le bouton uniquement si le statut est 'initialized'
+          const statusLower = this.apiStatus?.toLowerCase() || '';
+          this.showSubmitButton = statusLower === 'initialized';
+          console.log('🔍 showSubmitButton:', this.showSubmitButton, 'apiStatus:', this.apiStatus, 'statusLower:', statusLower);
+        },
+        error: (error) => {
+          console.error('❌ Erreur lors du chargement du statut API:', error);
+          // En cas d'erreur, afficher le bouton par défaut
+          this.showSubmitButton = true;
+        }
+      });
+    } catch (error) {
+      console.error('❌ Erreur lors du chargement du statut API:', error);
+      this.showSubmitButton = true;
+    }
+  }
+
   selectMainTab(key: string): void {
     this.selectedMainTab = key;
     
     // Charger la synthèse globale si l'onglet est sélectionné
     if (key === 'synthesis') {
       this.loadGlobalSynthesis();
+    }
+    
+    // Charger la synthèse globale EIA & API si l'onglet est sélectionné
+    if (key === 'global-synthesis') {
+      this.loadGlobalEvaluationSynthesis();
     }
   }
 
@@ -143,6 +183,33 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     });
   }
 
+  private loadGlobalEvaluationSynthesis(): void {
+    this.globalEvaluationSynthesis = null;
+    this.isLoadingGlobalEvaluationSynthesis = true;
+    
+    const params = {
+      evaluationType: 'submitted', // auto-evaluation = submitted
+      apiEvalNumber: this.user?.apiEvalNumber
+    };
+    
+    this.reportingUseCases.getGlobalEvaluationsSynthesis(params).subscribe({
+      next: (response) => {
+        this.globalEvaluationSynthesis = response;
+        this.isLoadingGlobalEvaluationSynthesis = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de la synthèse globale EIA & API:', error);
+        this.isLoadingGlobalEvaluationSynthesis = false;
+      }
+    });
+  }
+
+  getGlobalEvaluationSynthesisApiCall() {
+    return (params: any) => {
+      return this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
+    };
+  }
+
   refreshTable(): void {
     if (this.objectivesTableComponent) {
       this.objectivesTableComponent.loadObjectivesByTab();
@@ -184,10 +251,8 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     // Appel API réel
     this.finalCampaignUseCases.submitAutoEvaluation(payload).subscribe({
       next: (response) => {
-        // Utiliser le message de l'API s'il existe, sinon pas de message
-        if (response?.message) {
-          this.notificationService.success(response.message);
-        }
+        // Afficher toujours un message personnalisé pour l'auto-évaluation
+        this.notificationService.success('Auto-évaluation soumise avec succès !');
         this.refreshTable();
         this.isSubmittingAutoEvaluation = false;
         // Fermer le modal seulement en cas de succès

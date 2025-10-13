@@ -3,55 +3,41 @@
     <div class="card-header">
       <div class="header-content d-flex justify-content-between align-items-center">
         <h2 class="campaign-title">API Réalisations</h2>
-        
+
         <!-- Bouton Soumettre l'auto-évaluation -->
-        @if (selectedMainTab === 'api') {
-          <button 
-            class="btn btn-success"
-            (click)="confirmSubmitAutoEvaluation()"
-            [disabled]="isSubmittingAutoEvaluation"
-            [class.loading]="isSubmittingAutoEvaluation">
-            @if (isSubmittingAutoEvaluation) {
-              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-            }
-            {{ isSubmittingAutoEvaluation ? 'Soumission...' : 'Soumettre l\'auto-évaluation' }}
-          </button>
+        @if (selectedMainTab === 'api' && showSubmitButton) {
+        <button class="btn btn-success" (click)="confirmSubmitAutoEvaluation()" [disabled]="isSubmittingAutoEvaluation"
+          [class.loading]="isSubmittingAutoEvaluation">
+          @if (isSubmittingAutoEvaluation) {
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          }
+          {{ isSubmittingAutoEvaluation ? 'Soumission...' : 'Soumettre l\'auto-évaluation' }}
+        </button>
         }
       </div>
     </div>
     <div class="card-body">
       <div class="auto-evaluation-container">
-        <app-user-info-card 
-          [user]="user" 
-          [isLoading]="isLoadingUser">
+        <app-user-info-card [user]="user" [isLoading]="isLoadingUser">
         </app-user-info-card>
 
         <!-- Section Onglets -->
         <div class="auto-evaluation-tabs">
           <ul class="nav nav-tabs main-tabs mb-4">
             @for (tab of mainTabs; track tab.key) {
-              <li class="nav-item">
-                <a
-                  class="nav-link"
-                  [class.active]="selectedMainTab === tab.key"
-                  (click)="selectMainTab(tab.key)"
-                  href="javascript:void(0);"
-                >
-                  {{ tab.label }}
-                </a>
-              </li>
+            <li class="nav-item">
+              <a class="nav-link" [class.active]="selectedMainTab === tab.key" (click)="selectMainTab(tab.key)"
+                href="javascript:void(0);">
+                {{ tab.label }}
+              </a>
+            </li>
             }
           </ul>
 
-          <app-objectives-table
-            [tab]="selectedMainTab"
-            [title]="getTabTitle(selectedMainTab)"
-            [currentStatus]="currentStatus"
-            [contextType]="'evaluation'"
-          ></app-objectives-table>
+          <app-objectives-table [tab]="selectedMainTab" [title]="getTabTitle(selectedMainTab)"
+            [currentStatus]="currentStatus" [contextType]="'evaluation'"></app-objectives-table>
         </div>
       </div>
     </div>
   </div>
 </div>
-

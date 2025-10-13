@@ -1,0 +1,149 @@
+<div *ngIf="isLoading" class="synthese-skeleton-loader">
+  <div class="skeleton skeleton-title" style="height:32px;width:60%;margin-bottom:16px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:90%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:80%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:70%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+</div>
+
+<div *ngIf="!isLoading">
+  <div id="global-evaluation-synthesis-pdf" class="fiche-synthese-wrapper container-fluid">
+    <div class="card shadow-sm rounded-3">
+      <div class="card-body p-4">
+
+        <!-- Header -->
+        <div class="fiche-header d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3">
+          <div class="logo-bloc">
+            <img src="assets/images/logo/logo.png" alt="Logo" width="220" />
+          </div>
+          <div class="text-center flex-grow-1">
+            <h2 class="mb-1 text-uppercase fs-4">Synthèse Globale EIA & API</h2>
+            <p class="text-muted">Évaluation Individuelle Annuelle & Accord de Performance Individuel - Année 2025</p>
+          </div>
+          <div class="download-section" *ngIf="data?.globalEvaluationSynthesisSheet">
+            <button 
+              type="button" 
+              class="btn btn-success"
+              (click)="downloadSynthesisSheet()"
+              title="Télécharger la fiche de synthèse globale">
+              <i class="pi pi-download me-2"></i>
+              Télécharger la fiche
+            </button>
+          </div>
+        </div>
+
+        <!-- Informations Agent -->
+        <div class="agent-info-compact mb-4" *ngIf="data?.agent">
+          <div><strong>Nom :</strong> <span class="info-value">{{ data?.agent?.lastName || '—' }}</span></div>
+          <div><strong>Prénoms :</strong> <span class="info-value">{{ data?.agent?.firstName || '—' }}</span></div>
+          <div><strong>Matricule :</strong> <span class="info-value">{{ data?.agent?.employeeId || '—' }}</span></div>
+          <div><strong>Structure :</strong> <span class="info-value">{{ data?.agent?.organizationalEntityCode || '—' }}</span></div>
+          <div><strong>Poste :</strong> <span class="info-value">{{ data?.agent?.positionString || '—' }}</span></div>
+          <div><strong>Ancienneté Poste :</strong> <span class="info-value">{{ data?.agent?.seniorityInPosition || '—' }}</span></div>
+          <div><strong>Catégorie :</strong> <span class="info-value">{{ data?.agent?.categoryCode || '—' }}</span></div>
+          <div><strong>Ancienneté Catégorie :</strong> <span class="info-value">{{ data?.agent?.seniorityInCategory || '—' }}</span></div>
+        </div>
+
+        <!-- Légende -->
+        <div class="mb-4">
+          <h4 class="fw-bold mb-3 text-uppercase">Légende des contributions</h4>
+          <div class="table-responsive">
+            <table class="table contribution-table">
+              <thead>
+                <tr>
+                  <th class="text-center">Contribution</th>
+                  <th class="text-center">Plage</th>
+                  <th class="text-center">Appréciation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of getLegendData()">
+                  <td class="fw-bold" [ngClass]="getContributionClass(item.contribution)">{{ item.contribution }}</td>
+                  <td>{{ item.range }}</td>
+                  <td>{{ item.appreciation }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+               <!-- Contribution EIA -->
+               <div class="mb-4" *ngIf="data?.eiaEvaluation">
+                 <h4 class="fw-bold mb-3 text-uppercase">Contribution EIA</h4>
+                 <div class="table-responsive">
+                   <table class="table contribution-table">
+                     <thead>
+                       <tr>
+                         <th class="text-center">Moyenne</th>
+                         <th class="text-center">Contribution</th>
+                         <th class="text-center">Appréciation</th>
+                       </tr>
+                     </thead>
+                     <tbody>
+                       <tr>
+                         <td class="fw-bold note-eia">{{ data?.eiaEvaluation?.result?.average || '—' }}</td>
+                         <td class="fw-bold" [ngClass]="getContributionClass(data?.eiaEvaluation?.result?.appreciation || '')">{{ data?.eiaEvaluation?.result?.appreciation || '—' }}</td>
+                         <td>{{ data?.eiaEvaluation?.result?.description || '—' }}</td>
+                       </tr>
+                     </tbody>
+                   </table>
+                 </div>
+               </div>
+
+               <!-- Contribution API -->
+               <div class="mb-4" *ngIf="data?.apiEvaluation">
+                 <h4 class="fw-bold mb-3 text-uppercase">Contribution API</h4>
+                 <div class="table-responsive">
+                   <table class="table contribution-table">
+                     <thead>
+                       <tr>
+                         <th class="text-center">Moyenne</th>
+                         <th class="text-center">Contribution</th>
+                         <th class="text-center">Appréciation</th>
+                       </tr>
+                     </thead>
+                     <tbody>
+                       <tr>
+                         <td class="fw-bold note-api">{{ data?.apiEvaluation?.result?.average || '—' }}</td>
+                         <td class="fw-bold" [ngClass]="getContributionClass(data?.apiEvaluation?.result?.appreciation || '')">{{ data?.apiEvaluation?.result?.appreciation || '—' }}</td>
+                         <td>{{ data?.apiEvaluation?.result?.description || '—' }}</td>
+                       </tr>
+                     </tbody>
+                   </table>
+                 </div>
+               </div>
+
+               <!-- Contribution Finale -->
+               <div class="mb-4" *ngIf="data?.globalEvaluation">
+                 <h4 class="fw-bold mb-3 text-uppercase">Contribution Finale : 50% EIA + 50% API</h4>
+                 <div class="table-responsive">
+                   <table class="table contribution-table final-evaluation-table">
+                     <thead>
+                       <tr>
+                         <th class="text-center">Moyenne</th>
+                         <th class="text-center">Contribution</th>
+                         <th class="text-center">Appréciation</th>
+                       </tr>
+                     </thead>
+                     <tbody>
+                       <tr class="final-row">
+                         <td class="fw-bold note-final">{{ data?.globalEvaluation?.average || '—' }}</td>
+                         <td class="fw-bold" [ngClass]="getContributionClass(data?.globalEvaluation?.appreciation || '')">{{ data?.globalEvaluation?.appreciation || '—' }}</td>
+                         <td>{{ data?.globalEvaluation?.description || '—' }}</td>
+                       </tr>
+                     </tbody>
+                   </table>
+                 </div>
+               </div>
+
+        <!-- No data state -->
+        <div *ngIf="!data" class="text-center p-4">
+          <div class="alert alert-info" role="alert">
+            <i class="pi pi-info-circle me-2"></i>
+            <strong>Aucune donnée disponible :</strong> Aucune donnée de synthèse globale EIA & API n'est disponible pour le moment.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

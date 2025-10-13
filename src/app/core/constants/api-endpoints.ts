@@ -71,8 +71,4 @@ export const API_ENDPOINTS = {
 
   CAMPAIGN_AND_BASE_SETTINGS_LINK_EMPLOYEES_ENTITY: 'campaign-and-base-settings/v1.0/link-employees-entity',
   CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_ENTITY: 'campaign-and-base-settings/v1.0/link-employees-entity',
-
-
-  CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS: 'campaign-and-base-settings/v1.0/performance-years',
-  CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS: 'campaign-and-base-settings/v1.0/campaigns',
 };

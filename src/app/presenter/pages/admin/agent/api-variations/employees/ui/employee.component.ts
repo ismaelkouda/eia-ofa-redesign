@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild, Inject, Optional } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -11,6 +12,12 @@ import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
 import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
@@ -39,6 +46,14 @@ import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfwa
     { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
     HalfwayCampaignUseCases,
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
+    // Default providers for API variations
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    // Campaign providers
+    FinalCampaignUseCases,
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    HalfwayCampaignUseCases,
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
   ],
 })
 export class EmployeeComponent implements OnInit {
@@ -49,11 +64,13 @@ export class EmployeeComponent implements OnInit {
   apiNumber: string = '';
   isAcceptingAll: boolean = false;
   isAcceptingApi: boolean = false;
+  isAcceptingApi: boolean = false;
   
   @ViewChild(EmployeeMeComponent) employeeMeComponent!: EmployeeMeComponent;
   
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private router: Router,
     @Optional() @Inject('FinalCampaignUseCases') private finalCampaignUseCases: FinalCampaignUseCases,
     @Optional() @Inject('HalfwayCampaignUseCases') private halfwayCampaignUseCases: HalfwayCampaignUseCases,
@@ -84,6 +101,9 @@ export class EmployeeComponent implements OnInit {
         this.currentStatus = res?.data?.status || '';
         this.apiNumber = res?.data?.apiNumber || '';
         this.currentStep = this.currentStatus;
+      },
+      error: (error: any) => {
+        console.error('EmployeeComponent: Error getting API status:', error);
       },
       error: (error: any) => {
         console.error('EmployeeComponent: Error getting API status:', error);
@@ -138,6 +158,8 @@ export class EmployeeComponent implements OnInit {
           apiNumber: this.apiNumber,
           employeeId: '',
           year: new Date().getFullYear().toString(),
+          acceptedComment: comment,
+          canClose: false // canClose = false pour "Accepter tous"
           acceptedComment: comment,
           canClose: false // canClose = false pour "Accepter tous"
         };
@@ -242,6 +264,8 @@ export class EmployeeComponent implements OnInit {
         return 'Mes N-2';
       case 'all-my-collaborators':
         return 'Tous mes collaborateurs';
+      case 'my-structure':
+        return 'Ma structure';
       default:
         return 'Employés';
     }

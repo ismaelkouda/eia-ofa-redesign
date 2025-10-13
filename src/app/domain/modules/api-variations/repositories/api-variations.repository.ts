@@ -25,7 +25,7 @@ export interface ApiVariationsRepository {
   storeObjective(payload: any): Observable<any>;
   updateObjective(code: string, payload: any): Observable<any>;
   fixAllObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
-  getMyParentsObjectives(): Observable<any>;
+  getMyParentsObjectives(strategicAxisUniqId: string): Observable<any>;
   bulkReviewObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
   bulkAcceptObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
   bulkValidateObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any>;
@@ -66,7 +66,10 @@ export interface ApiVariationsRepository {
   
   // Reassignment Methods
   getMyStructureCollaborators(page: number): Observable<any>;
+  getMyStructureCollaboratorsApi(page: number, filters?: any): Observable<any>;
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;
+  updateHierarchicalAttachment(payload: { apiNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;
+  updateApiHierarchicalAttachment(payload: { apiEvalNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;
   
   // Training Methods
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any>;

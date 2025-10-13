@@ -89,6 +89,7 @@
         [eiaNumber]="selectedRow?.eiaNumber || selectedRow?.employeeId || ''"
         [existingPlanDate]="selectedRow?.planForDate || ''"
         [context]="'eia'"
+        [actionType]="'revue mi-parcours'"
         (submit)="handlePlanSubmit($event)"
         (close)="closePlanModal()"
         (success)="handlePlanSuccess($event)"

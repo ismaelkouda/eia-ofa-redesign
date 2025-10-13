@@ -43,4 +43,11 @@ export class CampaignSettingsRepositoryImpl implements CampaignSettingsRepositor
       map(response => response?.data || [])
     );
   }
+
+  getMyCollaboratorsSelect(): Observable<any[]> {
+    const url = `${this.baseUrl}${CampaignSettingsEndpoints.GET_MY_COLLABORATORS_SELECT}`;
+    return this.http.get<any>(url).pipe(
+      map(response => response?.data || [])
+    );
+  }
 } 

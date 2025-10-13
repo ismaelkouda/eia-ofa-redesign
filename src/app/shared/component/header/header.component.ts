@@ -178,27 +178,25 @@ export class HeaderComponent {
     this.moduleChangeService.changeModule(module);
 
     // Logique de redirection selon activeCampaign
-    console.log("module.activeCampaign", module);
-    return
-    // if (module.activeCampaign && module.activeCampaign.id) {
-    //   // Module avec activeCampaign - rediriger vers statistics
+    if (module.activeCampaign && module.activeCampaign.id) {
+      // Module avec activeCampaign - rediriger vers statistics
 
-    //   localStorage.setItem('activeCampaignId', module.activeCampaign.id);
-    //   this.router.navigate(['/statistics']);
-    // } else {
-    //   // Module sans activeCampaign - rediriger vers la première route du module
+      localStorage.setItem('activeCampaignId', module.activeCampaign.id);
+      this.router.navigate(['/statistics']);
+    } else {
+      // Module sans activeCampaign - rediriger vers la première route du module
 
-    //   localStorage.removeItem('activeCampaignId');
-    //   const defaultPath = this.getDefaultPathForModule(module.id);
-    //   console.log('Header: Navigation vers:', defaultPath);
-    //   console.log('Header: URL actuelle avant navigation:', this.router.url);
+      localStorage.removeItem('activeCampaignId');
+      const defaultPath = this.getDefaultPathForModule(module.id);
+      console.log('Header: Navigation vers:', defaultPath);
+      console.log('Header: URL actuelle avant navigation:', this.router.url);
 
-    //   this.router.navigateByUrl(defaultPath).then(success => {
+      this.router.navigateByUrl(defaultPath).then(success => {
 
-    //   }).catch(error => {
-    //     console.error('Header: Erreur de navigation:', error);
-    //   });
-    // }
+      }).catch(error => {
+        console.error('Header: Erreur de navigation:', error);
+      });
+    }
   }
 
   searchTerm(term: any) {

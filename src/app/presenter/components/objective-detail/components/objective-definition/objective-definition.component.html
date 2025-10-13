@@ -17,7 +17,7 @@
   </div>
   <br />
   <div class="row g-2">
-    <div class="col-md-2">
+    <div class="col-md-3">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Cible <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
@@ -33,23 +33,23 @@
         placeholder="Saisir la cible"
       />
     </div>
-    <div class="col-md-2">
+    <div class="col-md-3">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Délai <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="deadline-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{ objective?.deadline ? (objective.deadline | date:'dd/MM/yyyy') : (smartDefinition.delai || '—') }}</div>
+      <div *ngIf="isViewMode" class="deadline-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{ objective?.deadline || smartDefinition.delai || '—' }}</div>
       <input
         *ngIf="!isViewMode"
         (input)="onUpdate('delai', $any($event.target).value)"
-        type="date"
+        type="text"
         class="form-control"
         [class.disabled-input]="isAcceptMode || isValidateMode"
         [disabled]="isDisabledMode"
         [value]="objective?.deadline || smartDefinition.delai || ''"
-        [min]="today"
+        placeholder="Saisir le délai"
       />
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Indicateurs <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
@@ -78,6 +78,7 @@
         <button
           *ngIf="objective?.supportingDocument"
           class="btn btn-sm btn-outline-primary download-btn"
+          (click)="downloadDocument()"
         >
           <i class="pi pi-download me-2"></i>
           Télécharger le document
@@ -92,16 +93,26 @@
           <div class="d-flex align-items-center justify-content-between">
             <span class="text-muted small">
               <i class="pi pi-file me-1"></i>
-              Document actuel: {{ objective.supportingDocument.name || 'Document téléchargé' }}
+              Document actuel: {{ getDocumentName() }}
             </span>
-            <button
-              type="button"
-              class="btn btn-sm btn-outline-secondary"
-              (click)="removeExistingDocument()"
-              title="Supprimer le document actuel"
-            >
-              <i class="pi pi-times"></i>
-            </button>
+            <div class="d-flex gap-1">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary"
+                (click)="downloadDocument()"
+                title="Télécharger le document actuel"
+              >
+                <i class="pi pi-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                (click)="removeExistingDocument()"
+                title="Supprimer le document actuel"
+              >
+                <i class="pi pi-times"></i>
+              </button>
+            </div>
           </div>
         </div>
         <!-- Affichage du nouveau document sélectionné -->

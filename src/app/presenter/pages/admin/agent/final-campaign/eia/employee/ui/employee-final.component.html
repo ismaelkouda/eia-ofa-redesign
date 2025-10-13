@@ -72,7 +72,7 @@
           [paginationItems]="data"
           (currentPageChange)="onCurrentPageChanged($event)"
           [globalFilterFields]="globalFilterFields"
-          widthColumnAction="190"
+          widthColumnAction="250"
         />
       }
 
@@ -85,6 +85,7 @@
         [eiaNumber]="selectedRow?.eiaNumber || selectedRow?.employeeId || ''"
         [existingPlanDate]="selectedRow?.planForDate || ''"
         [context]="'eia'"
+        [actionType]="'évaluation EIA'"
         (submit)="handlePlanSubmit($event)"
         (close)="closePlanModal()"
         (success)="handlePlanSuccess($event)"

@@ -23,6 +23,10 @@ import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provid
 import { BadgeComponent } from '@components/badge/badge.component';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
+<<<<<<< HEAD
+=======
+import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-evaluation-synthesis/global-evaluation-synthesis.component';
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
 import { JsonPipe } from '@angular/common';
 
 @Component({
@@ -32,7 +36,11 @@ import { JsonPipe } from '@angular/common';
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
     ModalConfirmComponent, BadgeComponent, UserInfoCardComponent,
+<<<<<<< HEAD
     ApiSynthesisGlobalComponent, JsonPipe
+=======
+    ApiSynthesisGlobalComponent, GlobalEvaluationSynthesisComponent, JsonPipe
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   ],
   providers: [
     ApiVariationsUseCases,
@@ -49,6 +57,10 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   mainTabs = [
     { key: 'api', label: 'API' },
     { key: 'synthesis', label: 'Synthèse globale' },
+<<<<<<< HEAD
+=======
+    { key: 'global-synthesis', label: 'SYNTHÈSE GLOBALE EIA & API' },
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   ];
   selectedMainTab = 'api';
 
@@ -153,6 +165,11 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     this.selectedMainTab = key;
     if (key === 'synthesis') {
       this.loadGlobalSynthesis();
+<<<<<<< HEAD
+=======
+    } else if (key === 'global-synthesis') {
+      // Pas besoin de charger ici, le composant se charge automatiquement
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
     } else {
       this.loadObjectives();
     }
@@ -525,6 +542,12 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       case 'terminé':
       case 'effectué':
         return 'Effectué';
+<<<<<<< HEAD
+=======
+      case 'submitted':
+      case 'soumis':
+        return 'Soumis';
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
       default:
         return 'Non défini';
     }
@@ -697,10 +720,24 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     });
   }
 
+<<<<<<< HEAD
   getTabTitle(tab: string): string {
     const titles: { [key: string]: string } = {
       'api': 'Objectifs API',
       'synthesis': 'Synthèse globale des évaluations'
+=======
+  getGlobalEvaluationSynthesisApiCall() {
+    return (params: any) => {
+      return this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
+    };
+  }
+
+  getTabTitle(tab: string): string {
+    const titles: { [key: string]: string } = {
+      'api': 'Objectifs API',
+      'synthesis': 'Synthèse globale des évaluations',
+      'global-synthesis': 'Synthèse globale EIA & API'
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
     };
     return titles[tab] || tab;
   }

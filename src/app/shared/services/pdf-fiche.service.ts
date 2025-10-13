@@ -1181,7 +1181,7 @@ export class PdfFicheService {
 
           // Notes et appréciations
           note_competences: this.getEiaScore(evaluation) || '',
-          note_globale: evaluation?.globalAppreciation || evaluation?.appreciation || this.getScoreAppreciation(evaluation?.globalScored) || '',
+          note_globale: evaluation?.globalScored || evaluation?.globalAppreciation || evaluation?.appreciation || this.getScoreAppreciation(evaluation?.globalScored) || '',
 
           // Cases à cocher pour l'appréciation
           appreciation_exceptionnelle: appreciation === 'Exceptionnelle' ? 'checked' : 'unchecked',
@@ -1778,19 +1778,18 @@ export class PdfFicheService {
     // Essayer plusieurs sources pour la note EIA
     let score = '';
     
-    // 1. Essayer normalResult.note
-    if (evaluation?.normalResult) {
+    // 1. Essayer globalScored en premier (données les plus récentes)
+    if (evaluation?.globalScored) {
+      score = evaluation.globalScored.toString();
+    }
+    
+    // 2. Essayer normalResult.note
+    if (!score && evaluation?.normalResult) {
       const normalResultScore = this.getNormalResultValue(evaluation.normalResult, 'note');
 
       if (normalResultScore && normalResultScore !== '0') {
         score = normalResultScore;
       }
-    }
-    
-    // 2. Essayer globalScored
-    if (!score && evaluation?.globalScored) {
-
-      score = evaluation.globalScored.toString();
     }
     
     // 3. Essayer normalScore
@@ -1817,11 +1816,9 @@ export class PdfFicheService {
     
     // 6. Calculer depuis workbooks si disponible
     if (!score && evaluation?.workbooks) {
-
       const totalScore = this.calculateTotalScoreFromWorkbooks(evaluation.workbooks);
       if (totalScore > 0) {
         score = totalScore.toString();
-
       }
     }
 

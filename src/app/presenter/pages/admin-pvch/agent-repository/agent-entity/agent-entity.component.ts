@@ -107,9 +107,19 @@ export class AgentEntityComponent implements OnInit {
   
   // Propriétés pour les tableaux PrimeNG
   loading = false;
+  
+
+  
+  // Propriétés pour les tableaux PrimeNG
+  loading = false;
   globalFilter = '';
   selectedLinks: AgentEntity[] = [];
 
+  
+  // Filtres
+  filterItems: FilterItem[] = [];
+  
+  // Options de filtres
   
   // Filtres
   filterItems: FilterItem[] = [];

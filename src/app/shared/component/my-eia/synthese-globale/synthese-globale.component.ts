@@ -83,6 +83,11 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   // Méthode pour vérifier si une zone de commentaire doit être activée selon le rôle et statut
   isCommentZoneEnabled(zone: 'agent' | 'n1' | 'n2'): boolean {
+    // En mode visualisation, aucune zone de commentaire n'est activée
+    if (this.isViewOnly) {
+      return false;
+    }
+    
     // En mode acceptation, seul le commentaire agent est activé
     if (this.isAcceptanceMode) {
       return zone === 'agent';
@@ -106,8 +111,8 @@ export class SyntheseGlobaleComponent implements OnInit {
         return userRole === 'n1' && (this.typeSheet === 'normal' || status === 'accepted' || status === 'validated') && !this.isViewOnly;
       
       case 'n2':
-        // N+2 peut commenter si statut "validated" même en mode view-only
-        return userRole === 'n2' && status === 'validated';
+        // N+2 peut commenter si statut "validated" mais pas en mode view-only
+        return userRole === 'n2' && status === 'validated' && !this.isViewOnly;
       
       default:
         return false;
@@ -116,6 +121,11 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   // Méthode pour obtenir le placeholder selon le rôle et statut
   getCommentPlaceholder(zone: 'agent' | 'n1' | 'n2'): string {
+    // Si la zone est désactivée (mode visualisation), afficher un message informatif
+    if (!this.isCommentZoneEnabled(zone)) {
+      return 'Aucun commentaire renseigné';
+    }
+    
     const userRole = this.getUserRole();
     const status = this.evaluation?.agent_evaluation_status;
     
@@ -238,6 +248,11 @@ export class SyntheseGlobaleComponent implements OnInit {
   }
   
   isTextareaDisabled(section: string): boolean {
+    // En mode visualisation, tout est désactivé
+    if (this.isViewOnly) {
+      return true;
+    }
+    
     // En mode acceptation, seul le commentaire agent est activé
     if (this.isAcceptanceMode) {
       return section !== 'agent';
@@ -251,17 +266,6 @@ export class SyntheseGlobaleComponent implements OnInit {
     // Si le statut est "approved", tout est désactivé
     const status = this.evaluation?.agent_evaluation_status;
     if (status === 'approved') {
-      return true;
-    }
-    
-    // Pour N+2 avec statut "validated", permettre la saisie même en mode view-only
-    const userRole = this.getUserRole();
-    if (userRole === 'n2' && status === 'validated' && section === 'n2') {
-      return false;
-    }
-    
-    // En mode visualisation, tout est désactivé sauf pour N+2 validé
-    if (this.isViewOnly) {
       return true;
     }
     
@@ -360,6 +364,22 @@ export class SyntheseGlobaleComponent implements OnInit {
     } catch (error) {
       console.error('Erreur lors de la récupération de l\'appréciation:', error);
       return 'Pas évalué';
+    }
+  }
+
+  // Nouvelle méthode pour récupérer la moyenne depuis result.moyenne
+  getMoyenne(): string {
+    try {
+      const resultData = this.syntheseData?.data?.result;
+      
+      if (resultData && resultData.moyenne !== undefined && resultData.moyenne !== null) {
+        return resultData.moyenne.toString();
+      }
+      
+      return '—';
+    } catch (error) {
+      console.error('Erreur lors de la récupération de la moyenne:', error);
+      return '—';
     }
   }
 

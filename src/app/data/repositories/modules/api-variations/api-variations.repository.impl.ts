@@ -193,8 +193,8 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     );
   }
 
-  getMyParentsObjectives(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_PARENTS_OBJECTIVES}`);
+  getMyParentsObjectives(strategicAxisUniqId: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_PARENTS_OBJECTIVES}?strategicAxisUniqId=${strategicAxisUniqId}`);
   }
 
   bulkReviewObjectives(payload: { apiNumber: string; employeeId: string; year: string }): Observable<any> {
@@ -445,8 +445,36 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(url);
   }
 
+  getMyStructureCollaboratorsApi(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_MY_STRUCTURE_COLLABORATORS_API}?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get<any>(url);
+  }
+
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.HIERARCHICAL_ATTACHMENT}`;
+    const headers = HttpHeadersService.modalRequest();
+    return this.http.post<any>(url, payload, { headers });
+  }
+
+  updateHierarchicalAttachment(payload: { apiNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.UPDATE_HIERARCHICAL_ATTACHMENT}`;
+    const headers = HttpHeadersService.modalRequest();
+    return this.http.post<any>(url, payload, { headers });
+  }
+
+  updateApiHierarchicalAttachment(payload: { apiEvalNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.UPDATE_API_HIERARCHICAL_ATTACHMENT}`;
     const headers = HttpHeadersService.modalRequest();
     return this.http.post<any>(url, payload, { headers });
   }

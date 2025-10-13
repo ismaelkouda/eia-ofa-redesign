@@ -24,19 +24,25 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./objective-detail.component.scss'],
 })
 export class ObjectiveDetailComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' | 'submitted' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
   @Input() isSirView: boolean = false;
   @Input() quarter: string = 'q1';
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
+  @Input() strategicAxisUniqId: string = ''; // ID de l'axe stratégique pour récupérer les objectifs parents
 
   // Propriété calculée pour déterminer si l'objectif est de type SIR
   get isSirType(): boolean {
     const result = this.isSirView || (this.objective && this.objective.type === 'sir');
     
     return result;
+  }
+
+  // Propriété calculée pour déterminer si on est dans le contexte monitoring-achievements
+  get isMonitoringAchievements(): boolean {
+    return this.mode === 'define-achievements';
   }
 
   krCount = 0;
@@ -68,7 +74,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   okrAccordionStateByQuarter: { [quarter: string]: { [key: number]: boolean } } = {};
 
   // Propriétés pour les documents
-  minioUrl: string = '';
 
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
@@ -80,11 +85,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    this.loadMinioUrl();
+    // this.loadMinioUrl(); // Supprimé : ne plus appeler l'API campaign-and-base-settings/v1.0/variables
     this.initializeFromObjective();
     this.setInitialAccordionState();
     this.updateKrCounter();
-    if (this.mode === 'create' || this.mode === 'fix') {
+    if ((this.mode === 'create' || this.mode === 'fix') && this.context === 'declination') {
       this.loadParentObjectives();
     }
     if (this.mode === 'define-achievements') {
@@ -108,7 +113,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
     if (changes['mode'] && !changes['mode'].firstChange) {
       this.setInitialAccordionState();
-      if (changes['mode'].currentValue === 'create' || changes['mode'].currentValue === 'fix') {
+      if ((changes['mode'].currentValue === 'create' || changes['mode'].currentValue === 'fix') && this.context === 'declination') {
         this.loadParentObjectives();
       }
       if (changes['mode'].currentValue === 'define-achievements') {
@@ -143,7 +148,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
-        accordion4: false, // Fermer les commentaires
+        accordion4: this.context === 'evaluation' ? true : false, // Ouvrir l'accordéon des commentaires en contexte évaluation
       };
       return;
     }
@@ -155,7 +160,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
-        accordion4: false, // Fermer l'accordéon des commentaires
+        accordion4: this.context === 'evaluation' ? true : false, // Ouvrir l'accordéon des commentaires en contexte évaluation
       };
       return;
     }
@@ -167,7 +172,19 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
-        accordion4: false, // Fermer l'accordéon des commentaires
+        accordion4: this.context === 'evaluation' ? true : false, // Ouvrir l'accordéon des commentaires en contexte évaluation
+      };
+      return;
+    }
+
+    // Pour le mode submitted (auto-évaluation), ouvrir l'accordéon des critères d'évaluation
+    if (this.mode === 'submitted') {
+      this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
+        accordion1: false, // Fermer la définition de l'objectif
+        accordion2: false, // Fermer les OKR
+        accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
+        accordion4: this.context === 'evaluation' ? true : false, // Ouvrir l'accordéon des commentaires en contexte évaluation
       };
       return;
     }
@@ -307,6 +324,28 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
           this.comment = this.objective.reviewedComment;
         }
         break;
+      case 'view':
+        // En mode vue, afficher le commentaire approprié selon le contexte
+        if (this.context === 'declination') {
+          // En déclinaison, afficher le reviewedComment
+          if (this.objective?.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+            this.comment = this.objective.reviewedComment;
+          }
+        } else {
+          // En évaluation, afficher le commentaire selon le statut de l'objectif
+          if (this.objective?.completedComment && this.objective.completedComment.trim() !== '') {
+            this.comment = this.objective.completedComment;
+          } else if (this.objective?.submittedComment && this.objective.submittedComment.trim() !== '') {
+            this.comment = this.objective.submittedComment;
+          } else if (this.objective?.acceptedComment && this.objective.acceptedComment.trim() !== '') {
+            this.comment = this.objective.acceptedComment;
+          } else if (this.objective?.validatedComment && this.objective.validatedComment.trim() !== '') {
+            this.comment = this.objective.validatedComment;
+          } else if (this.objective?.approvedComment && this.objective.approvedComment.trim() !== '') {
+            this.comment = this.objective.approvedComment;
+          }
+        }
+        break;
     }
   }
 
@@ -416,7 +455,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   // Méthode spécifique pour le composant evaluation-criteria
-  getEvaluationCriteriaMode(): 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' {
+  getEvaluationCriteriaMode(): 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' | 'submitted' {
     switch (this.mode) {
       case 'view':
         return 'view';
@@ -438,6 +477,8 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         return 'evaluate';
       case 'simulate':
         return 'simulate';
+      case 'submitted':
+        return 'submitted';
       default:
         return 'view';
     }
@@ -454,6 +495,16 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     const hasCriteria = this.evaluationCriteriaComponent?.criteriaRefValues?.length > 0;
     const hasAtLeastOneLevel = this.levelsOfAchievementArray.length > 0;
     
+    
+    // Pour le mode "create", seuls les champs SMART sont obligatoires
+    if (this.mode === 'create') {
+      return hasSmartFields;
+    }
+    
+    // Pour le mode "fix", seuls les champs SMART sont obligatoires (pas d'OKR requis)
+    if (this.mode === 'fix') {
+      return hasSmartFields;
+    }
     
     // Pour le mode "edit", ne pas exiger les niveaux d'atteinte
     if (this.mode === 'edit') {
@@ -496,7 +547,13 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   private loadParentObjectives(): void {
-    this.apiVariationsUseCases.getMyParentsObjectives().subscribe({
+    if (!this.strategicAxisUniqId) {
+      console.warn('strategicAxisUniqId is required to load parent objectives');
+      this.parentObjectives = [];
+      return;
+    }
+
+    this.apiVariationsUseCases.getMyParentsObjectives(this.strategicAxisUniqId).subscribe({
       next: (response) => {
         const data = response?.data || [];
         this.parentObjectives = data.map((obj: any) => ({
@@ -534,6 +591,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
 
     const comments: { label: string; content: string }[] = [];
 
+    // Si on est dans le contexte d'évaluation, gérer les commentaires d'évaluation
+    if (this.context === 'evaluation') {
+      return this.getEvaluationComments();
+    }
+
     switch (this.mode) {
       case 'view':
         // Pour la visualisation, afficher tous les commentaires disponibles
@@ -549,18 +611,33 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
             content: this.objective.acceptedComment
           });
         }
-        if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+        
+        // Déterminer le contexte pour afficher le bon champ de validation
+        const currentPath = window.location.pathname;
+        const isApiAnnuel = currentPath.includes('/api/') && !currentPath.includes('api-variations');
+        
+        if (isApiAnnuel) {
+          // En API Annuel, toujours afficher le champ de validation (N+1)
           comments.push({
             label: 'Commentaire de validation (N+1) :',
-            content: this.objective.validatedComment
+            content: this.objective.reviewedComment || ''
           });
+        } else {
+          // En déclinaison, afficher seulement si le commentaire existe
+          if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+            comments.push({
+              label: 'Commentaire de validation (N+1) :',
+              content: this.objective.validatedComment
+            });
+          }
+          if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+            comments.push({
+              label: 'Commentaire de revue (N+1) :',
+              content: this.objective.reviewedComment
+            });
+          }
         }
-        if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
-          comments.push({
-            label: 'Commentaire de revue (N+1) :',
-            content: this.objective.reviewedComment
-          });
-        }
+        
         if (this.objective.approvedComment && this.objective.approvedComment.trim() !== '') {
           comments.push({
             label: 'Commentaire d\'approbation (N+2) :',
@@ -587,22 +664,43 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }
         break;
       case 'validate':
-        // Pour la validation, afficher le commentaire de l'agent
+        // Pour la validation, afficher le commentaire de l'agent ET le commentaire de revue
         if (this.hasAgentComment) {
           comments.push({
             label: 'Commentaire de l\'agent :',
             content: this.objective.acceptedComment
           });
         }
+        // Toujours afficher le champ de validation (N+1), même s'il est vide
+        comments.push({
+          label: 'Commentaire de validation (N+1) :',
+          content: this.objective.reviewedComment || ''
+        });
         break;
       case 'approve':
-        // Pour l'approbation, afficher le commentaire de l'agent ET le commentaire de validation (N+1)
+        // Pour l'approbation, afficher TOUS les commentaires du processus dans l'ordre chronologique
+        // 1. Commentaire de fixation (N+1)
+        if (this.objective.fixedComment && this.objective.fixedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de fixation (N+1) :',
+            content: this.objective.fixedComment
+          });
+        }
+        // 2. Commentaire de l'agent (acceptation)
         if (this.hasAgentComment) {
           comments.push({
             label: 'Commentaire de l\'agent :',
             content: this.objective.acceptedComment
           });
         }
+        // 3. Commentaire de revue (N+1)
+        if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+          comments.push({
+            label: 'Commentaire de revue (N+1) :',
+            content: this.objective.reviewedComment
+          });
+        }
+        // 4. Commentaire de validation (N+1)
         if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
           comments.push({
             label: 'Commentaire de validation (N+1) :',
@@ -644,6 +742,63 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }
         break;
     }
+    return comments;
+  }
+
+  // Méthode pour récupérer les commentaires spécifiques à la section évaluation
+  private getEvaluationComments(): { label: string; content: string }[] {
+    if (!this.objective) return [];
+
+    const comments: { label: string; content: string }[] = [];
+
+    // Commentaire d'évaluation (commentaire global de l'évaluation)
+    if (this.objective.comment && this.objective.comment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire d\'évaluation :',
+        content: this.objective.comment
+      });
+    }
+
+    // Commentaire de fixation (N+1) si disponible
+    if (this.objective.fixedComment && this.objective.fixedComment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire de fixation (N+1) :',
+        content: this.objective.fixedComment
+      });
+    }
+
+    // Commentaire de l'agent si disponible
+    if (this.hasAgentComment) {
+      comments.push({
+        label: 'Commentaire de l\'agent :',
+        content: this.objective.acceptedComment
+      });
+    }
+
+    // Commentaire de validation (N+1) si disponible
+    if (this.objective.validatedComment && this.objective.validatedComment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire de validation (N+1) :',
+        content: this.objective.validatedComment
+      });
+    }
+
+    // Commentaire de revue (N+1) si disponible
+    if (this.objective.reviewedComment && this.objective.reviewedComment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire de revue (N+1) :',
+        content: this.objective.reviewedComment
+      });
+    }
+
+    // Commentaire d'approbation (N+2) si disponible
+    if (this.objective.approvedComment && this.objective.approvedComment.trim() !== '') {
+      comments.push({
+        label: 'Commentaire d\'approbation (N+2) :',
+        content: this.objective.approvedComment
+      });
+    }
+
     return comments;
   }
 
@@ -812,36 +967,32 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     return this.evaluationCriteriaComponent?.getEvaluationData?.() || null;
   }
 
-  // Méthode pour charger l'URL MinIO depuis l'API variables
-  private loadMinioUrl(): void {
-    this.http.get(`${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`).subscribe({
-      next: (response: any) => {
-        if (response?.data?.minioUrl) {
-          this.minioUrl = response.data.minioUrl;
-        } else {
-          console.warn('⚠️ No minioUrl found in API response');
-        }
-      },
-      error: (error) => {
-        console.error('❌ Erreur lors du chargement de l\'URL MinIO:', error);
-      }
-    });
+  // Méthode pour gérer le changement de report
+  onPostponeChange(isPostponed: boolean): void {
+    // Cette méthode peut être utilisée pour des actions supplémentaires
+    // quand l'état de report change
+    console.log('Évaluation reportée:', isPostponed);
   }
+
 
   // Méthode pour construire l'URL du document de référence
   getDocumentUrl(document: any): string {
-    if (!document || !this.minioUrl) {
+    if (!document) {
       return '#';
     }
     
-    const documentPath = document.path || document.url || '';
-    const fullUrl = `${this.minioUrl}/${documentPath}`;
-    return fullUrl;
+    // Si le document a déjà une URL complète, l'utiliser directement
+    if (document.url && document.url.startsWith('http')) {
+      return document.url;
+    }
+    
+    // Sinon, retourner le chemin relatif
+    return document.path || document.url || '#';
   }
 
   // Méthode pour vérifier si l'URL du document est prête
   isDocumentUrlReady(document: any): boolean {
-    return !!(document && this.minioUrl && (document.path || document.url));
+    return !!(document && (document.path || document.url));
   }
 
   // Méthode pour gérer le clic sur le document

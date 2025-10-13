@@ -29,10 +29,40 @@
           <p><strong>Email :</strong> {{ objective?.reviewedBy?.email || '—' }}</p>
         </div>
       </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Accepté par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.acceptedBy?.employeeId || objective?.acceptedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.acceptedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.acceptedBy?.email || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Validé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.validatedBy?.employeeId || objective?.validatedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.validatedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.validatedBy?.email || '—' }}</p>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Sections pour monitoring-achievements -->
+    <ng-container *ngIf="isMonitoringAchievements && !isSirType">
+      <div class="sidebar-section">
+        <div class="sidebar-header">Fixé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.fixedBy?.employeeId || objective?.fixedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.fixedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.fixedBy?.email || '—' }}</p>
+        </div>
+      </div>
     </ng-container>
 
     <!-- Sections pour l'évaluation -->
-    <ng-container *ngIf="context === 'evaluation'">
+    <ng-container *ngIf="context === 'evaluation' && !isMonitoringAchievements">
       <div class="sidebar-section">
         <div class="sidebar-header">Effectué par</div>
         <div class="sidebar-content">
@@ -95,17 +125,21 @@
 
 
     <div class="d-flex align-items-center gap-3 mb-1 flex-wrap" *ngIf="mode === 'create' || mode === 'fix'">
-      <p-dropdown
-        [options]="parentObjectives"
-        [(ngModel)]="selectedParentObjective"
-        optionLabel="value"
-        placeholder="Choisir un objectif parent"
-        [showClear]="true"
-        [filter]="true"
-        styleClass="dropdown-objective"
-        [style]="{ width: '350px' }"
-      ></p-dropdown>
-
+      <div class="d-flex align-items-center gap-2">
+        <label class="form-label mb-0" *ngIf="mode === 'create'">
+          Objectif parent <span class="text-danger">*</span>
+        </label>
+        <p-dropdown
+          [options]="parentObjectives"
+          [(ngModel)]="selectedParentObjective"
+          optionLabel="value"
+          placeholder="Choisir un objectif parent"
+          [showClear]="true"
+          [filter]="true"
+          styleClass="dropdown-objective"
+          [style]="{ width: '350px' }"
+        ></p-dropdown>
+      </div>
     </div>
 
     <!-- Accordion pour l'objectif parent -->
@@ -129,7 +163,8 @@
           <div *ngIf="selectedParentObjective || objective?.parentObjective" class="parent-objective-display">
             <div class="parent-objective-form">
               <div class="row g-2">
-                <div class="col-md-6">
+                <!-- Première ligne : Code, Échéance, Cible, Indicateur -->
+                <div class="col-md-3">
                   <label class="form-label">Code</label>
                   <input 
                     type="text" 
@@ -138,7 +173,7 @@
                     readonly
                   >
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label class="form-label">Échéance</label>
                   <input 
                     type="text" 
@@ -147,15 +182,7 @@
                     readonly
                   >
                 </div>
-                <div class="col-12">
-                  <label class="form-label">Description</label>
-                  <textarea 
-                    class="form-control" 
-                    rows="2" 
-                    readonly
-                  >{{ selectedParentObjective?.label || objective?.parentObjective?.description || '' }}</textarea>
-                </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label class="form-label">Cible</label>
                   <input 
                     type="text" 
@@ -164,7 +191,7 @@
                     readonly
                   >
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-3">
                   <label class="form-label">Indicateur</label>
                   <input 
                     type="text" 
@@ -172,6 +199,15 @@
                     [value]="selectedParentObjective?.indicator || objective?.parentObjective?.indicator || ''" 
                     readonly
                   >
+                </div>
+                <!-- Deuxième ligne : Description -->
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    readonly
+                  >{{ selectedParentObjective?.label || objective?.parentObjective?.description || '' }}</textarea>
                 </div>
               </div>
             </div>
@@ -204,37 +240,6 @@
       </div>
     </div>
 
-    <!-- Section Document de référence -->
-    <div class="accordion" [class.active]="accordionState['accordion-documents']" id="accordion-documents" *ngIf="!isSirType && mode !== 'define-achievements' && objective?.supportingDocument">
-      <div class="accordion-header" (click)="toggleAccordion('accordion-documents')">
-        <div class="header-left">
-          <span>Document de référence</span>
-        </div>
-        <span class="accordion-icon">&#9660;</span>
-      </div>
-      <div class="accordion-content">
-        <div class="accordion-body">
-          <div class="document-section">
-            <div class="document-item" *ngIf="objective?.supportingDocument">
-              <div class="document-info">
-                <i class="pi pi-file me-2"></i>
-                <span class="document-name">{{ objective.supportingDocument.name || 'Document de référence' }}</span>
-              </div>
-              <div class="document-actions">
-                <a [href]="getDocumentUrl(objective.supportingDocument)" 
-                   target="_blank" 
-                   class="btn btn-sm btn-outline-primary"
-                   [class.disabled]="!isDocumentUrlReady(objective.supportingDocument)"
-                   (click)="onDocumentClick($event, objective.supportingDocument)">
-                  <i class="pi pi-download me-1"></i>
-                  Télécharger
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2" *ngIf="!isSirType && mode !== 'define-achievements'">
       <div class="accordion-header" (click)="toggleAccordion('accordion2')">
@@ -333,14 +338,16 @@
             [note]="objective?.note"
             [completedComment]="objective?.comment || ''"
             [supportingEvaluationDocument]="objective?.supportingEvaluationDocument"
+            [objective]="objective"
             (levelsChange)="onLevelsChange($event)"
+            (postponeChange)="onPostponeChange($event)"
           ></app-evaluation-criteria>
         </div>
       </div>
     </div>
 
     <!-- Nouvel accordéon pour les commentaires -->
-    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirType && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate' && context !== 'evaluation'">
+    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirType && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate'">
       <div class="accordion-header" (click)="toggleAccordion('accordion4')">
         <div class="header-left">
           <span>Commentaires</span>
@@ -365,7 +372,7 @@
       </div>
     </div>
 
-    <div *ngIf="!isSirType && isCommentMode && !(mode === 'accept' && context === 'evaluation') && !(mode === 'validate' && context === 'evaluation')" class="comment-section">
+    <div *ngIf="!isSirType && isCommentMode && !(mode === 'accept' && context === 'evaluation')" class="comment-section">
       <div class="comment-input-container">
         <div class="comment-header">
           <i class="pi pi-comment me-2"></i>

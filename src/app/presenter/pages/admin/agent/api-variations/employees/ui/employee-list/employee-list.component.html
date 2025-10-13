@@ -72,6 +72,7 @@
   [apiNumber]="selectedRow?.apiEvalNumber || selectedRow?.apiNumber || ''"
   [existingPlanDate]="selectedRow?.planForDate || ''"
   [context]="getPlanificationContext()"
+  [actionType]="getPlanificationActionType()"
   (submit)="handlePlanSubmit($event)"
   (close)="closePlanModal()"
 />
@@ -82,4 +83,11 @@
   [journal]="journalEntries"
   [objectiveCode]="getEmployeeApiNumber(selectedEmployee) || ''"
   (closed)="onCloseJournalModal()"
+/>
+
+<app-reassignment-modal
+  [visible]="showReassignmentModal"
+  [employeeId]="getEmployeeApiNumber(selectedEmployeeForReassignment)"
+  (submit)="onReassignmentSubmit($event)"
+  (close)="closeReassignmentModal()"
 />

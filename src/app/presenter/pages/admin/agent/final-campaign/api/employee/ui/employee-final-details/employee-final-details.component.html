@@ -100,6 +100,15 @@
               [user]="employee">
             </app-api-synthesis-global>
           }
+
+          @if (selectedMainTab === 'global-synthesis') {
+            <!-- Contenu de la synthèse globale EIA & API -->
+            <app-global-evaluation-synthesis
+              [evaluationType]="isSimulationMode ? 'simulated' : 'normal'"
+              [apiEvalNumber]="employee?.apiEvalNumber"
+              [apiCallFunction]="getGlobalEvaluationSynthesisApiCall()">
+            </app-global-evaluation-synthesis>
+          }
         </div>
       </div>
     </div>

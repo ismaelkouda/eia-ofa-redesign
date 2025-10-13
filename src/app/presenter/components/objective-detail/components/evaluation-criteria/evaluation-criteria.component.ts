@@ -13,14 +13,16 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./evaluation-criteria.component.scss'],
 })
 export class EvaluationCriteriaComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'evaluate' | 'simulate' | 'submitted' = 'view';
   @Input() levelsOfAchievement: any[] = [];
   @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
   @Input() objectiveStatus: string = ''; // Nouveau: statut de l'objectif pour déterminer si la description est modifiable
   @Input() note: any = null; // Nouveau: note sélectionnée pour pré-sélectionner le critère
   @Input() completedComment: string = ''; // Nouveau: commentaire d'évaluation pour pré-remplir la zone de commentaire
   @Input() supportingEvaluationDocument: any = null; // Document d'évaluation
+  @Input() objective: any = null; // Objectif complet pour accéder à isEvaluated
   @Output() levelsChange = new EventEmitter<any[]>();
+  @Output() postponeChange = new EventEmitter<boolean>();
   
   criteriaRefValues: any[] = [];
   isLoading = true;
@@ -33,8 +35,10 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   globalJustifName = '';
   globalJustifFile: File | null = null;
 
+  // Propriété pour le report d'évaluation
+  isPostponed = false;
+
   // Propriétés pour les documents
-  minioUrl: string = '';
 
   constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) {}
 
@@ -83,6 +87,17 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
+    }
+    
+    // Initialiser isPostponed basé sur isEvaluated
+    if (changes['objective'] && this.objective) {
+      this.initializePostponeState();
+      this.initializeGlobalCommentFromObjective();
+    }
+    
+    // Réinitialiser le report si ce n'est pas le mode evaluate
+    if (changes['mode'] && this.mode !== 'evaluate') {
+      this.isPostponed = false;
     }
     
     // Aussi essayer de sélectionner si les critères sont déjà chargés
@@ -226,7 +241,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     const result = this.context === 'declination' 
       ? (this.mode === 'evaluate' || this.mode === 'simulate')
       : this.context === 'evaluation' 
-        ? (this.mode !== 'view' || this.shouldShowEvaluationInViewMode())
+        ? (this.mode !== 'view' && this.mode !== 'submitted' || this.shouldShowEvaluationInViewMode())
         : (this.mode === 'evaluate' || this.mode === 'simulate');
     
     
@@ -234,16 +249,24 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   private shouldShowEvaluationInViewMode(): boolean {
-    // Pour le contexte d'évaluation, afficher les colonnes d'évaluation 
-    // même en mode view si l'objectif est dans un état qui nécessite l'évaluation
-    const status = (this.objectiveStatus || '').toLowerCase();
-    return status === 'accepted' || status === 'validated' || status === 'approved' || 
-           status === 'completed' || status === 'submitted';
+    // Pour le contexte d'évaluation, toujours afficher les colonnes d'évaluation 
+    // même en mode view pour permettre la visualisation des données d'évaluation
+    console.log('🔍 shouldShowEvaluationInViewMode - objectiveStatus:', this.objectiveStatus);
+    console.log('🔍 shouldShowEvaluationInViewMode - context:', this.context);
+    console.log('🔍 shouldShowEvaluationInViewMode - mode:', this.mode);
+    
+    // En mode évaluation, toujours afficher les colonnes d'évaluation
+    return this.context === 'evaluation';
   }
 
   get isLevelInputDisabled(): boolean {
     // En mode view, toujours désactiver tout
     if (this.mode === 'view') {
+      return true;
+    }
+    
+    // En mode accept, désactiver les descriptions des niveaux de réalisation
+    if (this.mode === 'accept') {
       return true;
     }
     
@@ -300,15 +323,6 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     }
   }
 
-  // Méthode pour obtenir les données d'évaluation complètes
-  getEvaluationData(): any {
-    return {
-      selectedEvaluation: this.selectedEvaluation,
-      globalComment: this.globalComment,
-      globalJustifName: this.globalJustifName,
-      globalJustifFile: this.globalJustifFile
-    };
-  }
 
   // Méthode pour initialiser le commentaire global
   private initializeGlobalComment(): void {
@@ -350,27 +364,109 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     }
   }
 
-  // Méthode pour charger l'URL MinIO
-  private loadMinioUrl(): void {
-    this.http.get(`${environment.apiBaseUrl}/campaign-and-base-settings/v1.0/variables`).subscribe({
-      next: (response: any) => {
-        if (response && response.data && response.data.minioUrl) {
-          this.minioUrl = response.data.minioUrl;
-        }
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement de l\'URL MinIO:', error);
-      }
-    });
-  }
 
   // Méthode pour construire l'URL du document d'évaluation
   getEvaluationDocumentUrl(): string {
-    if (!this.supportingEvaluationDocument || !this.minioUrl) {
+    if (!this.supportingEvaluationDocument) {
       return '#';
     }
     
-    const documentPath = this.supportingEvaluationDocument.path || this.supportingEvaluationDocument.url || '';
-    return `${documentPath}`;
+    // Si supportingEvaluationDocument est une chaîne (URL directe), l'utiliser
+    if (typeof this.supportingEvaluationDocument === 'string') {
+      return this.supportingEvaluationDocument;
+    }
+    
+    // Si c'est un objet avec une propriété url
+    if (this.supportingEvaluationDocument.url) {
+      return this.supportingEvaluationDocument.url;
+    }
+    
+    // Sinon, utiliser le chemin relatif
+    return this.supportingEvaluationDocument.path || '#';
+  }
+
+  // Méthode pour obtenir le nom du document d'évaluation
+  getEvaluationDocumentName(): string {
+    if (!this.supportingEvaluationDocument) {
+      return 'Document d\'évaluation';
+    }
+    
+    // Si supportingEvaluationDocument est une chaîne, extraire le nom du fichier
+    if (typeof this.supportingEvaluationDocument === 'string') {
+      const url = this.supportingEvaluationDocument;
+      const fileName = url.split('/').pop() || 'Document d\'évaluation';
+      return fileName;
+    }
+    
+    // Si c'est un objet avec une propriété name
+    return this.supportingEvaluationDocument.name || 'Document d\'évaluation';
+  }
+
+  // Méthode pour initialiser l'état du report basé sur isEvaluated
+  initializePostponeState(): void {
+    if (this.objective && this.mode === 'evaluate') {
+      // Si isEvaluated est false, cela signifie que l'évaluation a été reportée
+      // Si isEvaluated est true, l'évaluation a été faite normalement
+      this.isPostponed = this.objective.isEvaluated === false;
+    }
+  }
+
+  // Méthode pour vérifier si un objectif a été reporté
+  hasBeenPostponed(): boolean {
+    if (!this.objective) return false;
+    
+    // Si isEvaluated est explicitement false, c'est reporté
+    return this.objective.isEvaluated === false;
+  }
+
+  // Méthode pour initialiser le commentaire global basé sur l'objectif
+  initializeGlobalCommentFromObjective(): void {
+    if (this.objective && this.mode === 'evaluate') {
+      // Si l'évaluation est reportée (isEvaluated: false), afficher le completedComment
+      if (this.objective.isEvaluated === false && this.objective.completedComment) {
+        this.globalComment = this.objective.completedComment;
+      }
+      // Sinon, utiliser le completedComment normal
+      else if (this.objective.completedComment) {
+        this.globalComment = this.objective.completedComment;
+      }
+    }
+  }
+
+  // Méthode pour gérer le changement de report
+  onPostponeChange(): void {
+    this.postponeChange.emit(this.isPostponed);
+    
+    // Si on active le report, désélectionner l'évaluation et vider les niveaux
+    if (this.isPostponed) {
+      this.selectedEvaluation = null;
+      this.criteriaRefValues.forEach(crit => {
+        crit.level = '';
+      });
+      this.levelsChange.emit(this.criteriaRefValues);
+    }
+  }
+
+  // Méthode pour vérifier si l'évaluation est valide (commentaire obligatoire si reporté)
+  isEvaluationValid(): boolean {
+    // En mode simulation ou visualisation, ne pas prendre en compte le report
+    if (this.mode === 'simulate' || this.mode === 'view') {
+      return this.selectedEvaluation !== null;
+    }
+    
+    if (this.isPostponed) {
+      return !!(this.globalComment && this.globalComment.trim() !== '');
+    }
+    return this.selectedEvaluation !== null;
+  }
+
+  // Méthode pour obtenir les données d'évaluation
+  getEvaluationData(): any {
+    return {
+      selectedEvaluation: this.selectedEvaluation,
+      globalComment: this.globalComment,
+      globalJustifFile: this.globalJustifFile,
+      isPostponed: this.isPostponed
+    };
   }
 }

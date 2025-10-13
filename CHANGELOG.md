@@ -2,6 +2,137 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+<<<<<<< HEAD
+=======
+### [0.1.53](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.52...dev.0.1.53) (2025-10-10)
+
+
+### Bug Fixes
+
+* Correct contribution legend and styling for Global Evaluation Synthesis ([3f31099](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3f310990a2b03fc184e8da6b874043efa4bbe1d1))
+
+### [0.1.52](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.51...dev.0.1.52) (2025-10-10)
+
+
+### Features
+
+* Add Global Evaluation Synthesis component with EIA & API integration ([f71f93f](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/f71f93f5a4b2400ba939370f32ba00f4788f0b7e))
+
+### [0.1.51](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.50...dev.0.1.51) (2025-10-10)
+
+
+### Features
+
+* Add global evaluation synthesis component with EIA & API integration ([1e9d2b5](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1e9d2b55b7c80ee79a7794dbaa03290d27cfb895))
+
+### [0.1.50](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.49...dev.0.1.50) (2025-10-09)
+
+
+### Features
+
+* add download button for API evaluation sheet in synthesis view ([da80f16](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/da80f16009f7eb3202c20e898dafc5cf013d9c83))
+* enhance dashboard labels and add evaluation buttons for all collaborators ([824424a](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/824424aee9d278f504fd0c92b6d05456cb0d6194))
+
+
+### Bug Fixes
+
+* show "Effectuer l'évaluation" button even when employee status is submitted ([3cd475c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3cd475cc861481ecc6eb142e766ecd74e6cb92a9))
+
+### [0.1.49](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.47...dev.0.1.49) (2025-10-06)
+
+
+### Features
+
+* improve objective-detail modal layout ([47a37ee](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/47a37ee9904bc6f2b81e84a1a95f04a2ee33801b))
+
+### [0.1.48](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.1.46...test.0.1.48) (2025-10-02)
+
+
+### Features
+
+* Add dynamic Grafana URL loading and fix reporting mappings ([04987f8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/04987f8741cf9cd1e4128330ba239b5da6c7ca12))
+
+### [0.1.47](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.45...dev.0.1.47) (2025-10-02)
+
+
+### Features
+
+* Add dynamic Grafana URL loading and fix reporting mappings ([04987f8](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/04987f8741cf9cd1e4128330ba239b5da6c7ca12))
+
+### [0.1.46](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/test.0.1.37...test.0.1.46) (2025-10-02)
+
+
+### Features
+
+* Add comments accordion to evaluation section and fix action resolver ([5f9856b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5f9856b368bda69469aa7ee14e12b6d9bfebb975))
+* add custom success message for auto-evaluation submission ([a48f180](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a48f180e55ebae5e43670d05d0364a8f75be3f4f))
+* Add dynamic sidebar menu and final-campaign reporting ([8503fb7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8503fb7749b58f67e515116ba2fe15ed59ad5c53))
+* Add objective evaluation postponement feature ([cedbd18](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cedbd18be33ec7826cfaf37ad04a7d9f85e23263))
+* agents ([a701655](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a701655291974ba0df4b1ead955bdb0a30582a6e))
+* implement API status management and evaluation improvements ([6afd9ac](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6afd9ac8efbb30271c8a333b4569b81c25b3a435))
+* implement the capital humain flow ([9e20ed9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/9e20ed9dd6e97cf5b44d02c30aff7971c5f78ac3))
+* **reporting:** Force data refresh on every tab click ([8d39b79](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8d39b799f9d3bea031c3e3012748ff8207363337))
+* UI/UX improvements and various fixes ([861fff9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/861fff91a5bb6569b9d1ec58d0e7ddfe49796623))
+
+
+### Bug Fixes
+
+* conflits ([063e5c3](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/063e5c3adf97d67805ab4825907868d31a3dcccf))
+* Multiple UI and data consistency improvements ([de8fc51](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/de8fc51538b3d6df25e3f91b0110008dbec87a4a))
+* resolve compilation errors and merge conflicts ([e03e344](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e03e3447666012045ed0b49c8f391a96069d5acb))
+* resolve EIA validation and export button issues ([1f32309](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1f323095ea05806f9cefd6a6b24a10d138610c63))
+
+### [0.1.45](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.44...dev.0.1.45) (2025-10-02)
+
+
+### Features
+
+* implement API status management and evaluation improvements ([6afd9ac](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6afd9ac8efbb30271c8a333b4569b81c25b3a435))
+
+### [0.1.44](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.43...dev.0.1.44) (2025-10-01)
+
+
+### Features
+
+* Add objective evaluation postponement feature ([cedbd18](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cedbd18be33ec7826cfaf37ad04a7d9f85e23263))
+
+### [0.1.43](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.42...dev.0.1.43) (2025-09-30)
+
+
+### Bug Fixes
+
+* resolve EIA validation and export button issues ([1f32309](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/1f323095ea05806f9cefd6a6b24a10d138610c63))
+
+### [0.1.42](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.41...dev.0.1.42) (2025-09-30)
+
+
+### Features
+
+* UI/UX improvements and various fixes ([861fff9](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/861fff91a5bb6569b9d1ec58d0e7ddfe49796623))
+
+### [0.1.41](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.40...dev.0.1.41) (2025-09-30)
+
+
+### Features
+
+* Add dynamic sidebar menu and final-campaign reporting ([8503fb7](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8503fb7749b58f67e515116ba2fe15ed59ad5c53))
+
+### [0.1.40](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.39...dev.0.1.40) (2025-09-29)
+
+
+### Bug Fixes
+
+* Multiple UI and data consistency improvements ([de8fc51](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/de8fc51538b3d6df25e3f91b0110008dbec87a4a))
+
+### [0.1.39](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.38...dev.0.1.39) (2025-09-29)
+
+
+### Features
+
+* Add comments accordion to evaluation section and fix action resolver ([5f9856b](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/5f9856b368bda69469aa7ee14e12b6d9bfebb975))
+* add custom success message for auto-evaluation submission ([a48f180](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/a48f180e55ebae5e43670d05d0364a8f75be3f4f))
+
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
 ### [0.1.38](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.36...dev.0.1.38) (2025-09-26)
 
 

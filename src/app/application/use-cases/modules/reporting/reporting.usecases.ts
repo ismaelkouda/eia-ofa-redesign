@@ -24,8 +24,8 @@ export class ReportingUseCases {
     return this.reportingRepository.getApiAchievementsDashboard();
   }
 
-  getGlobalEvaluationsSynthesis(): Observable<any> {
-    return this.reportingRepository.getGlobalEvaluationsSynthesis();
+  getGlobalEvaluationsSynthesis(params: {evaluationType: string, apiEvalNumber?: string, eiaNumber?: string}): Observable<any> {
+    return this.reportingRepository.getGlobalEvaluationsSynthesis(params);
   }
 
   getApiGlobalSynthesis(apiNumber: string, typeEvaluation: string): Observable<any> {

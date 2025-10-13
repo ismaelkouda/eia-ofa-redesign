@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { TableComponent } from 'src/app/presenter/components/table/table.component';
-import { ColumnDefinition, ActionButton } from '@core/interfaces/table';
+import { ColumnDefinition } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { MyEiaComponent } from 'src/app/shared/component/my-eia/my-eia.component';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
@@ -51,24 +51,24 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     { field: 'planForDate', header: 'Date de RDV' },
     { field: 'status', header: 'Statuts', isBadge: true },
   ];
-  actionButtons: ActionButton[] = [
-    {
-      label: 'Visualiser',
-      icon: 'pi pi-eye',
-      action: 'voir',
-      styleClass: 'btn-primary'
-    }
-  ];
   data: Pagination = {
     count: 10,
     currentPage: 1,
-    lastPage: 0,
-    perPage: 0,
+    lastPage: 1,
+    perPage: 10,
+    total: 0,
+  };
+  paginationData: Pagination = {
+    count: 10,
+    currentPage: 1,
+    lastPage: 1,
+    perPage: 10,
     total: 0,
   };
   searchTerm = '';
   globalFilterFields = ['campaignName', 'year', 'startDate', 'endDate', 'rdvDate', 'plannedDate', 'status'];
   tableTitle = 'Auto-évaluations';
+  isViewOnlyMode = false; // Mode visualisation uniquement
   private subscription: Subscription;
   private dataSubscription: Subscription;
   private isDataLoading = false;
@@ -89,6 +89,11 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+<<<<<<< HEAD
+=======
+    // Vérifier si on est en mode visualisation
+    this.checkViewOnlyMode();
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
 
     this.loadUserInfo();
     this.loadData();
@@ -96,7 +101,13 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     // Écouter les changements de route pour recharger les données
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url.includes('/final-campaign/eia/me')) {
+<<<<<<< HEAD
 
+=======
+        // Vérifier le mode visualisation à chaque navigation
+        this.checkViewOnlyMode();
+        
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
         // Forcer le rechargement en réinitialisant le flag
         this.isDataLoading = false;
         this.loadData();
@@ -113,6 +124,17 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     }
   }
 
+<<<<<<< HEAD
+=======
+  private checkViewOnlyMode(): void {
+    // Vérifier les paramètres de l'URL pour détecter le mode visualisation
+    const urlParams = new URLSearchParams(window.location.search);
+    this.isViewOnlyMode = urlParams.get('isViewOnly') === 'true';
+    
+    console.log('🔍 Mode visualisation détecté:', this.isViewOnlyMode);
+  }
+
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   onVoir(evaluation: any) {
 
     // Récupérer l'eiaNumber depuis l'évaluation ou l'utilisateur
@@ -132,6 +154,13 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
       console.error('FINAL: No eiaNumber found in evaluation');
       this.notificationService.error('Numéro EIA non trouvé');
     }
+  }
+
+  onCurrentPageChanged(page: number): void {
+    this.data.currentPage = page;
+    this.paginationData.currentPage = page;
+    // Pas besoin de recharger les données car la pagination est côté client
+    // Les données sont déjà chargées et la pagination se fait dans le composant table
   }
 
   // Méthode pour mapper la réponse API (copiée depuis MyEiaComponent)
@@ -179,9 +208,6 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     this.searchTerm = term;
   }
 
-  onCurrentPageChanged(page: number) {
-    this.data.currentPage = page;
-  }
 
   onActionTriggered(event: any) {
     if (event.action === 'voir') {
@@ -264,7 +290,7 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
 
         this.evaluations = response?.data?.map((evaluation: any) => {
           // Utiliser ActionResolverService pour déterminer les actions selon le statut
-          const actions = this.actionResolver.getActionsByStatutAndView(
+          let actions = this.actionResolver.getActionsByStatutAndView(
             evaluation, 
             'me', 
             'eia',
@@ -277,6 +303,14 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
             }
           );
           
+          // En mode visualisation, ne garder que l'action "Visualiser"
+          if (this.isViewOnlyMode) {
+            actions = actions.filter(action => 
+              action.tooltipLabel === 'Visualiser' || 
+              action.tooltipLabel === 'Voir'
+            );
+          }
+          
           return {
             ...evaluation,
             actions: actions
@@ -284,7 +318,17 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
         }) || [];
         
         this.data.total = this.evaluations.length;
-        this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;
+        this.data.lastPage = this.data.perPage > 0 ? Math.ceil(this.data.total / this.data.perPage) : 1;
+        
+        // Mettre à jour paginationData pour la pagination - s'assurer que les valeurs sont cohérentes
+        this.paginationData = { 
+          ...this.data,
+          total: this.evaluations.length,
+          lastPage: this.data.lastPage,
+          currentPage: this.data.currentPage,
+          perPage: this.data.perPage
+        };
+        
         this.isLoading = false;
         this.isDataLoading = false;
 
@@ -298,4 +342,5 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
       }
     });
   }
+
 } 

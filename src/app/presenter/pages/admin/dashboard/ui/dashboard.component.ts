@@ -211,6 +211,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
             this.applicationsByCategory = appsByCategory;
             this.isLoading = false;
             this.cdr.detectChanges();
+            
+            // Reconstruire le menu de la sidebar avec les nouvelles données
+            this.navmenuService.rebuildMenuFromAPI();
           },
           (error) => {
             console.error('Erreur lors du chargement des applications:', error);

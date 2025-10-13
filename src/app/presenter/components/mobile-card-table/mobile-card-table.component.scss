@@ -36,6 +36,15 @@
   font-weight: 500;
 }
 
+.truncated-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: help;
+}
+
 .card-actions {
   display: flex;
   justify-content: flex-end;

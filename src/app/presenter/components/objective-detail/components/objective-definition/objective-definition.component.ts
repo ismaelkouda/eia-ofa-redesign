@@ -60,6 +60,48 @@ export class ObjectiveDefinitionComponent {
     }
   }
 
+  downloadDocument() {
+    if (!this.objective?.supportingDocument) {
+      return;
+    }
+    
+    let documentUrl: string;
+    
+    // Si supportingDocument est une chaîne (URL directe), l'utiliser
+    if (typeof this.objective.supportingDocument === 'string') {
+      documentUrl = this.objective.supportingDocument;
+    }
+    // Si c'est un objet avec une propriété url
+    else if (this.objective.supportingDocument.url) {
+      documentUrl = this.objective.supportingDocument.url;
+    }
+    // Sinon, utiliser le chemin relatif
+    else {
+      documentUrl = this.objective.supportingDocument.path || '#';
+    }
+    
+    if (documentUrl && documentUrl !== '#') {
+      window.open(documentUrl, '_blank');
+    }
+  }
+
+  // Méthode pour obtenir le nom du document de référence
+  getDocumentName(): string {
+    if (!this.objective?.supportingDocument) {
+      return 'Document de référence';
+    }
+    
+    // Si supportingDocument est une chaîne, extraire le nom du fichier
+    if (typeof this.objective.supportingDocument === 'string') {
+      const url = this.objective.supportingDocument;
+      const fileName = url.split('/').pop() || 'Document de référence';
+      return fileName;
+    }
+    
+    // Si c'est un objet avec une propriété name
+    return this.objective.supportingDocument.name || 'Document de référence';
+  }
+
   // Méthodes pour la troncature et le tooltip
   truncateText(text: string, maxLength: number): string {
     if (!text || text === '—') return text;

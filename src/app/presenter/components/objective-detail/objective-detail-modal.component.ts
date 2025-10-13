@@ -51,13 +51,18 @@ import Swal from 'sweetalert2';
         [isSirView]="isSirView"
         [context]="context"
         [quarter]="quarter"
+        [strategicAxisUniqId]="strategicAxisUniqId"
       ></app-objective-detail>
     </div>
 
     @if (showActionButtons) {
       <div class="modal-footer d-flex justify-content-end align-items-center px-4 py-3">
         <div *ngIf="(!objectiveDetailComponent?.isFormValid && (isSaving || isUpdating))" class="alert alert-danger w-100 mb-2 position-absolute top-0 start-0">
-          Merci de remplir tous les champs obligatoires, d'ajouter au moins un OKR et de définir au moins un critère d'évaluation.
+          @if (mode === 'create') {
+            Merci de remplir tous les champs obligatoires (Description, Cible, Délai, Indicateurs).
+          } @else {
+            Merci de remplir tous les champs obligatoires, d'ajouter au moins un OKR et de définir au moins un critère d'évaluation.
+          }
         </div>
         <div class="d-flex gap-3">
           <button 
@@ -141,7 +146,7 @@ import Swal from 'sweetalert2';
             type="button"
             class="btn btn-success"
             (click)="onValidateObjective()"
-            [disabled]="(context === 'evaluation' ? false : (!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '')) || isValidating"
+            [disabled]="(!objectiveDetailComponent?.comment || objectiveDetailComponent?.comment?.trim() === '') || isValidating"
           >
             <span *ngIf="isValidating" class="spinner-border spinner-border-sm me-1"></span>
             <i class="pi pi-check me-1"></i> Valider
@@ -185,6 +190,16 @@ import Swal from 'sweetalert2';
           >
             <span *ngIf="isSavingEvaluation" class="spinner-border spinner-border-sm me-2"></span>
             <i class="pi pi-save me-2"></i> Enregistrer la simulation
+          </button>
+          <button
+            *ngIf="mode === 'submitted'"
+            type="button"
+            class="btn btn-success px-4"
+            (click)="onSaveEvaluation()"
+            [disabled]="isSavingEvaluation || !hasEvaluationData()"
+          >
+            <span *ngIf="isSavingEvaluation" class="spinner-border spinner-border-sm me-2"></span>
+            <i class="pi pi-save me-2"></i> Enregistrer l'auto-évaluation
           </button>
         </div>
       </div>
@@ -348,7 +363,7 @@ import Swal from 'sweetalert2';
   ],
 })
 export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
-  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' = 'view';
+  @Input() mode: 'view' | 'create' | 'edit' | 'comment' | 'fixAll' | 'fix' | 'accept' | 'approve' | 'validateReview' | 'validate' | 'define-achievements' | 'evaluate' | 'simulate' | 'submitted' = 'view';
   @Input() objective: any;
   @Input() category: any;
   @Input() employee: any;
@@ -359,6 +374,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   @Input() isSirView: boolean = false;
   @Input() quarter: string = 'q1';
   @Input() canClose: boolean = false; // Nouveau: propriété pour déterminer si l'API peut être fermée
+  @Input() strategicAxisUniqId: string = ''; // ID de l'axe stratégique pour récupérer les objectifs parents
   @Output() bulkActionConfirmed = new EventEmitter<string>();
   public annee: string = '2025';
   
@@ -411,12 +427,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       this.context = 'declination';
     } else if (currentPath.includes('/api/')) {
       // Pour les campagnes (final-campaign/api/ ou halfway-campaign/api/), 
-      // déterminer selon le mode dans l'URL
-      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate') || currentPath.includes('/auto-evaluation')) {
-        this.context = 'evaluation';
-      } else {
-        this.context = 'declination';
-      }
+      // le contexte est toujours "evaluation" car on est dans le contexte API
+      this.context = 'evaluation';
     }
   }
 
@@ -457,24 +469,59 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   private loadObjectiveWithContext(): void {
     if (!this.objective?.objectiveCode) return;
 
+    // Vérifier si l'objectif a déjà des données complètes selon le contexte
+    const currentPath = window.location.pathname;
+    const isApiAnnuel = currentPath.includes('/api/') && !currentPath.includes('api-variations');
+    const isDeclinaison = currentPath.includes('api-variations') || this.context === 'declination';
+    
+    let hasCompleteData = false;
+    
+    // Si on est en mode 'view' et qu'on a déjà des données, ne pas recharger
+    if (this.mode === 'view' && this.objective && Object.keys(this.objective).length > 0) {
+      hasCompleteData = true;
+    } else if (isDeclinaison) {
+      // En déclinaison, vérifier si on a déjà les données de déclinaison
+      hasCompleteData = this.objective.reviewedComment !== undefined;
+    } else if (isApiAnnuel) {
+      // En API Annuel, vérifier si on a déjà les données d'évaluation
+      hasCompleteData = this.objective.completedComment !== undefined || 
+                       this.objective.submittedComment !== undefined ||
+                       this.objective.acceptedComment !== undefined ||
+                       this.objective.validatedComment !== undefined ||
+                       this.objective.approvedComment !== undefined;
+    } else {
+      // Pour les autres contextes, vérifier les données générales
+      hasCompleteData = this.objective.completedComment !== undefined || 
+                       this.objective.submittedComment !== undefined ||
+                       this.objective.reviewedComment !== undefined;
+    }
+
+    if (hasCompleteData) {
+      // L'objectif a déjà des données complètes pour ce contexte, ne pas faire d'appel API supplémentaire
+      return;
+    }
+
     // Déterminer le contexte d'évaluation
     const evaluationContext = this.determineEvaluationContext();
     // Déterminer quel service utiliser selon le contexte
-    const currentPath = window.location.pathname;
     const isFinalCampaign = currentPath.includes('/final-campaign/');
     const isHalfwayCampaign = currentPath.includes('/halfway-campaign/');
 
     let objectiveObservable;
 
-    if (isFinalCampaign) {
-      // En mode final-campaign, utiliser FinalCampaignUseCases
-      objectiveObservable = this.finalCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
-    } else if (isHalfwayCampaign) {
-      // En mode halfway-campaign, utiliser HalfwayCampaignUseCases
-      objectiveObservable = this.halfwayCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+    // Choisir l'endpoint selon le contexte
+    if (this.context === 'declination') {
+      // En mode déclinaison, utiliser l'endpoint goal-setting (uniquement via ApiVariationsUseCases)
+      objectiveObservable = this.apiVariationsUseCases.findOne(this.objective.objectiveCode);
     } else {
-      // Par défaut, utiliser ApiVariationsUseCases
-      objectiveObservable = this.apiVariationsUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+      // En mode évaluation, utiliser l'endpoint ipa-evaluations
+      if (isFinalCampaign) {
+        objectiveObservable = this.finalCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+      } else if (isHalfwayCampaign) {
+        objectiveObservable = this.halfwayCampaignUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+      } else {
+        objectiveObservable = this.apiVariationsUseCases.findOneForEvaluation(this.objective.objectiveCode, evaluationContext);
+      }
     }
 
     // Récupérer les données de l'objectif avec le bon contexte
@@ -502,11 +549,14 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   get modalTitle(): string {
-    if (this.actionTitle) return this.actionTitle;
-    
     const code = this.objective?.objectiveCode || this.objective?.reference || '';
     const codeDisplay = code ? ` - ${code}` : '';
     const moduleName = this.getModuleName();
+    
+    // Si actionTitle est défini, l'utiliser (il contient déjà le code)
+    if (this.actionTitle) {
+      return this.actionTitle;
+    }
     
     // Titres dynamiques selon le module et le mode
     const getActionTitle = (action: string): string => {
@@ -540,6 +590,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
           return getActionTitle('Évaluer');
         case 'simulate':
           return getActionTitle('Simuler l\'évaluation');
+        case 'submitted':
+          return getActionTitle('Auto-évaluation');
         default:
           return `Détails de l'objectif${codeDisplay}`;
       }
@@ -571,13 +623,15 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
         return getActionTitle('Évaluer');
       case 'simulate':
         return getActionTitle('Simuler l\'évaluation');
+      case 'submitted':
+        return getActionTitle('Auto-évaluation');
       default:
         return `Détails de l'objectif${codeDisplay}`;
     }
   }
 
   get showActionButtons(): boolean {
-    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'define-achievements' || this.mode === 'evaluate' || this.mode === 'simulate';
+    return this.mode === 'edit' || this.mode === 'comment' || this.mode === 'create' || this.mode === 'fixAll' || this.mode === 'fix' || this.mode === 'accept' || this.mode === 'approve' || this.mode === 'validateReview' || this.mode === 'validate' || this.mode === 'define-achievements' || this.mode === 'evaluate' || this.mode === 'simulate' || this.mode === 'submitted';
   }
 
   get isParentObjectiveSelected(): boolean {
@@ -1232,10 +1286,16 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   }
 
   hasEvaluationData(): boolean {
-    // Vérifier qu'un critère d'évaluation est sélectionné
+    // Vérifier qu'un critère d'évaluation est sélectionné ou que l'évaluation est reportée
     const evaluationData = this.objectiveDetailComponent?.getEvaluationData?.();
     if (!evaluationData) return false;
     
+    // Si l'évaluation est reportée, vérifier qu'il y a un commentaire
+    if (evaluationData.isPostponed) {
+      return evaluationData.globalComment && evaluationData.globalComment.trim() !== '';
+    }
+    
+    // Sinon, vérifier qu'un critère d'évaluation est sélectionné
     return evaluationData.selectedEvaluation !== null && evaluationData.selectedEvaluation !== undefined;
   }
 
@@ -1311,10 +1371,17 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       return;
     }
 
-    // Vérifier qu'un critère d'évaluation est sélectionné
-    if (!evaluationData.selectedEvaluation) {
+    // Vérifier qu'un critère d'évaluation est sélectionné ou que l'évaluation est reportée
+    if (!evaluationData.selectedEvaluation && !evaluationData.isPostponed) {
       this.isSavingEvaluation = false;
-      this.notificationService.warning('Veuillez sélectionner un critère d\'évaluation');
+      this.notificationService.warning('Veuillez sélectionner un critère d\'évaluation ou reporter l\'évaluation');
+      return;
+    }
+    
+    // Si l'évaluation est reportée, vérifier qu'il y a un commentaire
+    if (evaluationData.isPostponed && (!evaluationData.globalComment || evaluationData.globalComment.trim() === '')) {
+      this.isSavingEvaluation = false;
+      this.notificationService.warning('Veuillez renseigner un commentaire pour reporter l\'évaluation');
       return;
     }
 
@@ -1356,7 +1423,7 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
     const payload = {
       apiEvalNumber: apiEvalNumber,
       evaluationType: evaluationType,
-      isEvaluated: true,
+      isEvaluated: !evaluationData.isPostponed, // false si reporté, true si évalué
       headingEvaluationId: evaluationData.selectedEvaluation,
       supportingDocument: evaluationData.globalJustifFile || null,
       comment: evaluationData.globalComment || ''
@@ -1412,30 +1479,67 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
 
   private extractCommentByEvaluationType(objectiveData: any, evaluationContext: string): void {
     let comment = '';
-    // Récupérer le commentaire selon le type d'évaluation
-    switch (evaluationContext) {
-      case 'submitted':
-        // Auto-évaluation
-        comment = objectiveData?.submittedComment || '';
-        
-        break;
-      case 'simulated':
-        // Simulation
-        comment = objectiveData?.simulatedComment || '';
-        
-        break;
-      case 'normal':
-      default:
-        // Évaluation normale
-        comment = objectiveData?.completedComment || '';
-        
-        break;
+    
+    // Déterminer le contexte d'affichage selon l'URL et le mode
+    const currentPath = window.location.pathname;
+    const isApiAnnuel = currentPath.includes('/api/') && !currentPath.includes('api-variations');
+    const isDeclinaison = currentPath.includes('api-variations') || this.context === 'declination';
+    
+    // Récupérer le commentaire selon le contexte et le type d'évaluation
+    if (isDeclinaison) {
+      // En mode déclinaison, utiliser le reviewedComment
+      comment = objectiveData?.reviewedComment || '';
+    } else if (isApiAnnuel) {
+      // En mode API Annuel, utiliser le commentaire approprié selon le mode
+      switch (this.mode) {
+        case 'edit':
+        case 'validateReview':
+          comment = objectiveData?.reviewedComment || '';
+          break;
+        case 'accept':
+          comment = objectiveData?.acceptedComment || '';
+          break;
+        case 'approve':
+          comment = objectiveData?.approvedComment || '';
+          break;
+        case 'validate':
+          comment = objectiveData?.validatedComment || '';
+          break;
+        default:
+          // Pour les autres modes, utiliser le commentaire selon le contexte d'évaluation
+          switch (evaluationContext) {
+            case 'submitted':
+              comment = objectiveData?.submittedComment || '';
+              break;
+            case 'simulated':
+              comment = objectiveData?.simulatedComment || '';
+              break;
+            case 'normal':
+            default:
+              comment = objectiveData?.completedComment || '';
+              break;
+          }
+          break;
+      }
+    } else {
+      // Pour les autres contextes, utiliser la logique par défaut
+      switch (evaluationContext) {
+        case 'submitted':
+          comment = objectiveData?.submittedComment || '';
+          break;
+        case 'simulated':
+          comment = objectiveData?.simulatedComment || '';
+          break;
+        case 'normal':
+        default:
+          comment = objectiveData?.completedComment || '';
+          break;
+      }
     }
     
     // Mettre à jour l'objectif avec le commentaire récupéré
     if (comment) {
       this.objective = { ...this.objective, comment };
-    } else {
     }
   }
 

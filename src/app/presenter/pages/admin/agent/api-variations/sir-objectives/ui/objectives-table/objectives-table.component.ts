@@ -117,6 +117,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   loadingJournalCode: string | null = null;
   isLoadingCategories = false;
   initialCategorySet = false;
+  isCreatingObjective = false; // Flag pour empêcher les clics multiples
   
   // Propriétés pour les résultats
   result: any = null;
@@ -829,8 +830,49 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   onViewObjective(row: any): void {
     // Vérifier d'abord si c'est un objectif SIR basé sur les données de la liste
     const isSirFromList = row.type === 'sir';
+    
+    // Déterminer le contexte selon l'URL
+    const currentPath = window.location.pathname;
+    let context: 'evaluation' | 'declination' = 'declination'; // Par défaut déclinaison
+
+    // Logique plus spécifique pour déterminer le contexte
+    if (currentPath.includes('/eia/')) {
+      // Si l'URL contient '/eia/', c'est le contexte évaluation
+      context = 'evaluation';
+    } else if (currentPath.includes('api-variations')) {
+      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+      context = 'declination';
+    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      // Pour les campagnes (final-campaign ou halfway-campaign), 
+      // le contexte est toujours "evaluation"
+      context = 'evaluation';
+    } else if (currentPath.includes('/api/')) {
+      // Pour les campagnes API (final-campaign/api/ ou halfway-campaign/api/), 
+      // le contexte est toujours "evaluation" car on est dans le contexte API
+      context = 'evaluation';
+    }
+
+    // Choisir la bonne API selon le contexte
+    let objectiveObservable;
+    if (context === 'declination') {
+      // En mode déclinaison, utiliser l'API goal-setting
+      objectiveObservable = this.apiVariations.findOne(row.objectiveCode);
+    } else {
+      // En mode évaluation, utiliser l'API ipa-evaluations
+      const isFinalCampaign = currentPath.includes('/final-campaign/');
+      const isHalfwayCampaign = currentPath.includes('/halfway-campaign/');
+      
+      if (isFinalCampaign) {
+        objectiveObservable = this.finalCampaignUseCases.findOneForEvaluation(row.objectiveCode, 'normal');
+      } else if (isHalfwayCampaign) {
+        objectiveObservable = this.halfwayCampaignUseCases.findOneForEvaluation(row.objectiveCode, 'normal');
+      } else {
+        objectiveObservable = this.apiVariations.findOneForEvaluation(row.objectiveCode, 'normal');
+      }
+    }
+
     // Charger les détails de l'objectif et ouvrir le modal
-    this.apiVariations.findOne(row.objectiveCode).subscribe({
+    objectiveObservable.subscribe({
       next: (response) => {
         // Utiliser le type de la liste pour déterminer le modal à ouvrir
         if (isSirFromList) {
@@ -924,19 +966,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
           // le contexte est toujours "evaluation"
           context = 'evaluation';
         } else if (currentPath.includes('/api/')) {
-          // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
-          if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
-            context = 'evaluation';
-          } else {
-            context = 'declination';
-          }
+          // Pour les campagnes API (final-campaign/api/ ou halfway-campaign/api/), 
+          // le contexte est toujours "evaluation" car on est dans le contexte API
+          context = 'evaluation';
         }
 
         modalRef.componentInstance.mode = 'view';
         modalRef.componentInstance.objective = response['data']; // Utiliser les données complètes de l'API
         modalRef.componentInstance.employee = response['data'].employee;
         modalRef.componentInstance.isSirView = true;
-        modalRef.componentInstance.context = context;
+        modalRef.componentInstance.context = context; // Passer le contexte correct
         
         // S'assurer que l'état des accordéons est mis à jour après que toutes les propriétés soient définies
         setTimeout(() => {
@@ -1000,22 +1039,55 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   createObjectif(objective?: Objectif): void {
+    // Empêcher les clics multiples
+    if (this.isCreatingObjective) {
+      console.log('⚠️ Création d\'objectif déjà en cours, clic ignoré');
+      return;
+    }
+    
+    this.isCreatingObjective = true;
+    console.log('🚀 createObjectif appelé');
+    console.log('📊 Données disponibles:', {
+      selectedCategory: this.selectedCategory,
+      employee: this.employee,
+      strategicAxisUniqId: this.selectedCategory?.uniqId
+    });
+    
+    // Vérifier si un modal est déjà ouvert
+    const existingModals = document.querySelectorAll('.modal.show');
+    if (existingModals.length > 0) {
+      console.log('⚠️ Modal déjà ouvert, fermeture des modals existants');
+      existingModals.forEach(modal => {
+        const modalElement = modal as HTMLElement;
+        modalElement.style.display = 'none';
+        modalElement.classList.remove('show');
+      });
+    }
+    
     const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
       backdrop: 'static',
       fullscreen: true,
       scrollable: true,
     });
+    
+    console.log('✅ Modal ouvert:', modalRef);
+    
     modalRef.componentInstance.mode = 'create';
     modalRef.componentInstance.category = this.selectedCategory;
     modalRef.componentInstance.employee = this.employee;
+    modalRef.componentInstance.strategicAxisUniqId = this.selectedCategory?.uniqId || '';
     
     // Gérer le résultat du modal
     modalRef.result.then((result: any) => {
+      console.log('📝 Modal fermé avec résultat:', result);
+      this.isCreatingObjective = false; // Réinitialiser le flag
       if (result) {
         // Rafraîchir le tableau
         this.loadObjectivesByTab();
       }
-    }).catch(() => {
+    }).catch((error) => {
+      console.log('❌ Modal fermé avec erreur:', error);
+      this.isCreatingObjective = false; // Réinitialiser le flag
       // Modal fermé sans action
     });
   }
@@ -1031,11 +1103,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
   }
 
   onActionTriggered(action: string) {
+    console.log('🎯 Action déclenchée:', action);
     switch (action) {
       case 'new-objective':
+        console.log('📝 Création d\'objectif via new-objective');
         this.createNewObjective();
         break;
       case 'create-objective':
+        console.log('📝 Création d\'objectif via create-objective');
         this.createNewObjective();
         break;
       case 'refresh':
@@ -1075,6 +1150,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
         modalRef.componentInstance.employee = response['data'].employee;
+        modalRef.componentInstance.strategicAxisUniqId = this.selectedCategory?.uniqId || '';
         
         // Gérer le résultat du modal
         modalRef.result.then((result: any) => {
@@ -1085,6 +1161,76 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
         }).catch(() => {
           // Modal fermé sans action
         });
+      }
+    });
+  }
+
+  onFixObjective(objective: any): void {
+    // Appel de l'API pour récupérer les détails à jour avant d'ouvrir la modale
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: true,
+          scrollable: true,
+        });
+        // Toujours forcer le mode 'fix' pour cette méthode
+        modalRef.componentInstance.mode = 'fix';
+        modalRef.componentInstance.actionTitle = "Fixer l'objectif";
+        modalRef.componentInstance.objective = response['data'];
+        modalRef.componentInstance.category = this.selectedCategory;
+        modalRef.componentInstance.employee = response['data'].employee;
+        modalRef.componentInstance.strategicAxisUniqId = this.selectedCategory?.uniqId || '';
+        modalRef.componentInstance.context = 'declination'; // Contexte déclinaison pour API-variations
+        
+        // Gérer le résultat du modal
+        modalRef.result.then((result: any) => {
+          if (result) {
+            // Rafraîchir le tableau (le message de succès est déjà affiché par le modal)
+            this.loadObjectivesByTab();
+          }
+        }).catch(() => {
+          // Modal fermé sans action
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des détails de l\'objectif:', error);
+        this.notificationService.error('Erreur lors du chargement des détails de l\'objectif');
+      }
+    });
+  }
+
+  onReviewObjective(objective: any): void {
+    // Appel de l'API pour récupérer les détails à jour avant d'ouvrir la modale
+    this.apiVariations.findOne(objective.objectiveCode).subscribe({
+      next: (response) => {
+        const modalRef = this.modalService.open(ObjectiveDetailModalComponent, {
+          backdrop: 'static',
+          fullscreen: true,
+          scrollable: true,
+        });
+        // Mode 'validateReview' pour utiliser l'API de revue spécifique
+        modalRef.componentInstance.mode = 'validateReview';
+        modalRef.componentInstance.actionTitle = "Faire la revue";
+        modalRef.componentInstance.objective = response['data'];
+        modalRef.componentInstance.category = this.selectedCategory;
+        modalRef.componentInstance.employee = response['data'].employee;
+        modalRef.componentInstance.strategicAxisUniqId = this.selectedCategory?.uniqId || '';
+        modalRef.componentInstance.context = 'declination'; // Contexte déclinaison pour API-variations
+        
+        // Gérer le résultat du modal
+        modalRef.result.then((result: any) => {
+          if (result) {
+            // Rafraîchir le tableau (le message de succès est déjà affiché par le modal)
+            this.loadObjectivesByTab();
+          }
+        }).catch(() => {
+          // Modal fermé sans action
+        });
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des détails de l\'objectif:', error);
+        this.notificationService.error('Erreur lors du chargement des détails de l\'objectif');
       }
     });
   }
@@ -1108,7 +1254,16 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
           fullscreen: true,
           scrollable: true,
         });
-        modalRef.componentInstance.mode = this.isSimulationMode ? 'simulate' : 'evaluate';
+        // Déterminer le mode selon le contexte d'évaluation
+        let modalMode: string;
+        if (this.isSimulationMode) {
+          modalMode = 'simulate';
+        } else if (evaluationContext === 'submitted') {
+          modalMode = 'submitted';
+        } else {
+          modalMode = 'evaluate';
+        }
+        modalRef.componentInstance.mode = modalMode;
         modalRef.componentInstance.actionTitle = `${this.isSimulationMode ? 'Simulation' : 'Évaluation'} de l'objectif - ${response['data'].objectiveCode}`;
         modalRef.componentInstance.objective = response['data'];
         modalRef.componentInstance.category = this.selectedCategory;
@@ -1613,13 +1768,15 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy  {
     const isInitialized = this.employee?.status === Status.INITIALISE;
     const isFixed = this.employee?.status === Status.FIXE;
     const isCampaignApiDetails = path.includes('/final-campaign/api/employee/') || path.includes('/halfway-campaign/api/employee/');
+    const isViewMode = path.includes('/view'); // Détecter le mode view
     const buttons = [
       {
         label: 'Ajouter un objectif',
         icon: 'pi pi-plus',
         styleClass: 'btn btn-success text-white',
         action: 'create-objective',
-        show: isN1 && isApiTab && (isInitialized || isFixed) && !isCampaignApiDetails,
+        show: isN1 && isApiTab && (isInitialized || isFixed) && !isCampaignApiDetails && !isViewMode,
+        disabled: this.isCreatingObjective,
       },
       {
         label: 'Rafraîchir',

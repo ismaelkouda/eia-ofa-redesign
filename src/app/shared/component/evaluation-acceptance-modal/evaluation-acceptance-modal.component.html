@@ -1,79 +1,83 @@
-<div class="modal-header">
-  <h4 class="modal-title text-white">
-    <i class="pi pi-star-fill text-warning"></i>
-    Évaluation de l'entretien EIA
-  </h4>
-  <button type="button" class="btn-close" (click)="close()" aria-label="Close"></button>
-</div>
-
-<div class="modal-body">
-  <div class="evaluation-info">
-    <div class="employee-info">
-      <strong>Agent :</strong> {{ employeeName }}
+<div class="modal-overlay" (click)="onCancel()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        <i [class]="icon" class="me-2"></i>
+        {{ title }}
+      </h3>
+      <button class="close-btn" (click)="onCancel()">
+        <i class="pi pi-times"></i>
+      </button>
     </div>
-    <div class="eia-info">
-      <strong>EIA :</strong> {{ eiaNumber }}
+    
+    <div class="modal-body">
+      <div class="message-section">
+        <p class="modal-message">{{ message }}</p>
+      </div>
+
+      <!-- Evaluation Section -->
+      <div class="evaluation-section">
+        <h4 class="section-title">Évaluation</h4>
+        
+        <div class="rating-group">
+          <app-star-rating
+            label="Évaluation par l'agent"
+            [(ngModel)]="evaluationRatingByAgent"
+            [maxStars]="5"
+            [showValue]="true"
+            [disabled]="isLoading"
+            (ratingChange)="onEvaluationChange($event)">
+          </app-star-rating>
+        </div>
+
+        <div class="rating-group">
+          <app-star-rating
+            label="Évaluation de la plateforme"
+            [(ngModel)]="platformEvaluationRatingByAgent"
+            [maxStars]="5"
+            [showValue]="true"
+            [disabled]="isLoading"
+            (ratingChange)="onPlatformEvaluationChange($event)">
+          </app-star-rating>
+        </div>
+      </div>
+
+      <!-- Agent Comment Section -->
+      <div *ngIf="submittedComment" class="agent-comment-section">
+        <h4 class="section-title">Commentaire de l'agent</h4>
+        <div class="agent-comment-display">
+          <p class="agent-comment-text">{{ submittedComment }}</p>
+        </div>
+      </div>
+
+      <!-- Comment Section -->
+      <div class="comment-section">
+        <h4 class="section-title">Votre commentaire</h4>
+        <div class="form-group">
+          <textarea 
+            class="form-control textarea-no-resize" 
+            [(ngModel)]="comment"
+            placeholder="Saisir un commentaire..."
+            rows="3"
+            maxlength="500"
+            [disabled]="isLoading">
+          </textarea>
+          <div class="char-counter">{{ comment.length }}/500</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-cancel" (click)="onCancel()" [disabled]="isLoading">
+        {{ cancelText }}
+      </button>
+      <button 
+        class="btn btn-confirm" 
+        (click)="onConfirm()" 
+        [disabled]="!isFormValid() || isLoading">
+        <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1"></span>
+        {{ isLoading ? 'Traitement en cours...' : confirmText }}
+      </button>
     </div>
   </div>
-
-  <div class="rating-section">
-    <h5>Évaluation du déroulement de l'entretien</h5>
-    <div class="stars-container">
-      <div class="stars">
-        @for (star of [1, 2, 3, 4, 5]; track star) {
-          <i 
-            class="pi pi-star-fill" 
-            [class]="getStarClass(star, evaluationRatingByAgent)"
-            (click)="setEvaluationRating(star)"
-            title="{{ getRatingText(star) }}">
-          </i>
-        }
-      </div>
-      <div class="rating-text">
-        {{ getRatingText(evaluationRatingByAgent) }}
-      </div>
-    </div>
-  </div>
-
-  <div class="rating-section">
-    <h5>Évaluation de la plateforme digitale des EIA</h5>
-    <div class="stars-container">
-      <div class="stars">
-        @for (star of [1, 2, 3, 4, 5]; track star) {
-          <i 
-            class="pi pi-star-fill" 
-            [class]="getStarClass(star, platformEvaluationRatingByAgent)"
-            (click)="setPlatformEvaluationRating(star)"
-            title="{{ getRatingText(star) }}">
-          </i>
-        }
-      </div>
-      <div class="rating-text">
-        {{ getRatingText(platformEvaluationRatingByAgent) }}
-      </div>
-    </div>
-  </div>
-
-  <div class="validation-message" *ngIf="evaluationRatingByAgent === 0 || platformEvaluationRatingByAgent === 0">
-    <i class="pi pi-exclamation-triangle text-warning"></i>
-    Veuillez évaluer le déroulement de l'entretien et la plateforme digitale avant de continuer.
-  </div>
-</div>
-
-<div class="modal-footer">
-  <button 
-    type="button" 
-    class="btn btn-secondary" 
-    (click)="close()"
-    [disabled]="isLoading">
-    Annuler
-  </button>
-  <button 
-    type="button" 
-    class="btn btn-success" 
-    (click)="submitEvaluation()"
-    [disabled]="evaluationRatingByAgent === 0 || platformEvaluationRatingByAgent === 0 || isLoading">
-    <i class="pi" [ngClass]="isLoading ? 'pi-spin pi-spinner' : 'pi-check'"></i>
-    {{ isLoading ? 'Traitement...' : 'Accepter l\'évaluation' }}
-  </button>
 </div> 

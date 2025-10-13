@@ -28,6 +28,8 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { PaginatedResponse } from '@domain/models/pagination.model';
 import { TooltipModule } from 'primeng/tooltip';
 import { SplitButtonModule } from 'primeng/splitbutton';
+import { TooltipModule } from 'primeng/tooltip';
+
 
 @Component({
   selector: 'app-table',
@@ -121,7 +123,6 @@ export class TableComponent implements OnChanges, OnInit {
   }
 
   private detectDataTypeAndInitialize(): void {
-
     // Si on a des données de pagination côté serveur, ne rien faire de plus
     if (this.hasServerSidePagination) {
       return;
@@ -199,45 +200,42 @@ export class TableComponent implements OnChanges, OnInit {
     return stringValue;
   }
 
-  // getTruncatedValue(row: any, column: ColumnDefinition): string {
-  //   const value = this.getFormattedValue(row, column);
-  //   if (!value) return '';
+  getMultiFieldTooltip(row: any, column: ColumnDefinition): string | undefined {
+    if (!column.displayFields || column.displayFields.length === 0) {
+      return undefined;
+    }
     
-  //   const maxLength = column.maxLength || 30;
-  //   const stringValue = String(value);
+    const values: string[] = [];
+    column.displayFields.forEach(field => {
+      const value = this.getNestedValue(row, field);
+      if (value != null) {
+        if (this.containsValue(field)) {
+          values.push('[' + value + ']');
+        } else {
+          values.push(value);
+        }
+      }
+    });
     
-  //   if (stringValue.length <= maxLength) {
-  //     return stringValue;
-  //   }
+    const fullText = values.join(' ');
+    const maxLength = column.maxLength || 30;
     
-  //   return stringValue.substring(0, maxLength) + '...';
-  // }
-
-  // getTooltipValue(row: any, column: ColumnDefinition): string | undefined {
-  //   const value = this.getFormattedValue(row, column);
-  //   if (!value) return undefined;
+    if (fullText.length <= maxLength) {
+      return undefined; // Pas de tooltip si le texte n'est pas tronqué
+    }
     
-  //   const maxLength = column.maxLength || 30;
-  //   const stringValue = String(value);
-    
-  //   if (stringValue.length <= maxLength) {
-  //     return undefined;
-  //   }
-    
-  //   return stringValue;
-  // }
+    return fullText;
+  }
 
   onCurrentPageChange(currentPage: number) {
     this.currentPage = currentPage;
-    console.log('currentPage', currentPage);
-      this.currentPageChange.emit(currentPage);
     
+    // Mettre à jour paginationItems si il existe
+    if (this.paginationItems) {
+      this.paginationItems.currentPage = currentPage;
+    }
     
     // Si on a des données de pagination côté serveur, émettre l'événement
-    // if (this.hasServerSidePagination) {
-    //   this.currentPageChange.emit(currentPage);
-    //   return;
-    // }
     if (this.hasServerSidePagination) {
       this.currentPageChange.emit(currentPage);
       return;
@@ -246,6 +244,9 @@ export class TableComponent implements OnChanges, OnInit {
     // Sinon, paginer côté client
     this.paginate();
     this.cdr.detectChanges();
+    
+    // Émettre l'événement pour notifier le composant parent
+    this.currentPageChange.emit(currentPage);
   }
 
   onButtonClick(event: MouseEvent, button: any, row: any): void {

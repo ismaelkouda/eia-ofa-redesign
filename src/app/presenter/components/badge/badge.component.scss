@@ -1,8 +1,12 @@
 .badge {
     background-color: #4caf50;
     color: white;
-    padding: 0.30em 0.6em;
+    padding: 0.4em 0.8em;
     border-radius: 0.4rem;
-    font-size: 0.96rem;
+    font-size: 0.9rem;
     font-weight: 600;
+    display: inline-block;
+    text-align: center;
+    min-width: 80px;
+    white-space: nowrap;
 }
