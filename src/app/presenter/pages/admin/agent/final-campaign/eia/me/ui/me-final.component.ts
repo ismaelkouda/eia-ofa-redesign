@@ -24,8 +24,8 @@ import { environment } from 'src/environments/environment';
   standalone: true,
   imports: [
     CommonModule,
-    TranslateModule, 
-    TableComponent, 
+    TranslateModule,
+    TableComponent,
     UserInfoCardComponent,
     MyEiaComponent
   ],
@@ -47,7 +47,7 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     { field: 'campaignName', displayFields: ['campaign.name'], header: 'Campagne' },
     { field: 'year', displayFields: ['campaign.year'], header: 'Année' },
     { field: 'startDate', displayFields: ['campaign.startDate'], header: 'Date début' },
-    { field: 'endDate', displayFields: ['campaign.endDate'],  header: 'Date fin' },
+    { field: 'endDate', displayFields: ['campaign.endDate'], header: 'Date fin' },
     { field: 'planForDate', header: 'Date de RDV' },
     { field: 'status', header: 'Statuts', isBadge: true },
   ];
@@ -89,25 +89,18 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-<<<<<<< HEAD
-=======
     // Vérifier si on est en mode visualisation
     this.checkViewOnlyMode();
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
 
     this.loadUserInfo();
     this.loadData();
-    
+
     // Écouter les changements de route pour recharger les données
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url.includes('/final-campaign/eia/me')) {
-<<<<<<< HEAD
-
-=======
         // Vérifier le mode visualisation à chaque navigation
         this.checkViewOnlyMode();
-        
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
+
         // Forcer le rechargement en réinitialisant le flag
         this.isDataLoading = false;
         this.loadData();
@@ -124,17 +117,14 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     }
   }
 
-<<<<<<< HEAD
-=======
   private checkViewOnlyMode(): void {
     // Vérifier les paramètres de l'URL pour détecter le mode visualisation
     const urlParams = new URLSearchParams(window.location.search);
     this.isViewOnlyMode = urlParams.get('isViewOnly') === 'true';
-    
+
     console.log('🔍 Mode visualisation détecté:', this.isViewOnlyMode);
   }
 
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   onVoir(evaluation: any) {
 
     // Récupérer l'eiaNumber depuis l'évaluation ou l'utilisateur
@@ -219,11 +209,11 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
 
   private async loadUserInfo() {
     this.isLoadingUserInfo = true;
-    
+
     try {
       // Récupérer les informations utilisateur depuis le storage
       const user = await this.storageService.getData('user');
-      
+
       if (user) {
 
         this.userInfo = {
@@ -273,15 +263,15 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
 
       return;
     }
-    
+
     this.isDataLoading = true;
     this.isLoading = true;
-    
+
     // Annuler la souscription précédente si elle existe
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    
+
     // Vider les données précédentes pour forcer le rechargement
     this.evaluations = [];
 
@@ -291,8 +281,8 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
         this.evaluations = response?.data?.map((evaluation: any) => {
           // Utiliser ActionResolverService pour déterminer les actions selon le statut
           let actions = this.actionResolver.getActionsByStatutAndView(
-            evaluation, 
-            'me', 
+            evaluation,
+            'me',
             'eia',
             {
               onViewEIA: (row: any) => this.onVoir(row),
@@ -302,33 +292,33 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
               openPlanification: (row: any) => this.onVoir(row)
             }
           );
-          
+
           // En mode visualisation, ne garder que l'action "Visualiser"
           if (this.isViewOnlyMode) {
-            actions = actions.filter(action => 
-              action.tooltipLabel === 'Visualiser' || 
+            actions = actions.filter(action =>
+              action.tooltipLabel === 'Visualiser' ||
               action.tooltipLabel === 'Voir'
             );
           }
-          
+
           return {
             ...evaluation,
             actions: actions
           };
         }) || [];
-        
+
         this.data.total = this.evaluations.length;
         this.data.lastPage = this.data.perPage > 0 ? Math.ceil(this.data.total / this.data.perPage) : 1;
-        
+
         // Mettre à jour paginationData pour la pagination - s'assurer que les valeurs sont cohérentes
-        this.paginationData = { 
+        this.paginationData = {
           ...this.data,
           total: this.evaluations.length,
           lastPage: this.data.lastPage,
           currentPage: this.data.currentPage,
           perPage: this.data.perPage
         };
-        
+
         this.isLoading = false;
         this.isDataLoading = false;
 

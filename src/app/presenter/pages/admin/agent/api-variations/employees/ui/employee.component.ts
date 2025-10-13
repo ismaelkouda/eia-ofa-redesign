@@ -1,6 +1,9 @@
 import { Component, OnInit, ViewChild, Inject, Optional } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+<<<<<<< HEAD
 import { ActivatedRoute, Router } from '@angular/router';
+=======
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
 import { CommonModule } from '@angular/common';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -18,12 +21,15 @@ import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campai
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
 import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
+<<<<<<< HEAD
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
 import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
 import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
 import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
+=======
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
 
 @Component({
   selector: 'app-employee',
@@ -46,6 +52,7 @@ import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfwa
     { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
     HalfwayCampaignUseCases,
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
+<<<<<<< HEAD
     // Default providers for API variations
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
@@ -54,6 +61,8 @@ import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfwa
     { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
     HalfwayCampaignUseCases,
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
+=======
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   ],
 })
 export class EmployeeComponent implements OnInit {
@@ -64,14 +73,20 @@ export class EmployeeComponent implements OnInit {
   apiNumber: string = '';
   isAcceptingAll: boolean = false;
   isAcceptingApi: boolean = false;
+<<<<<<< HEAD
   isAcceptingApi: boolean = false;
+=======
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   
   @ViewChild(EmployeeMeComponent) employeeMeComponent!: EmployeeMeComponent;
   
   constructor(
     private route: ActivatedRoute,
     private router: Router,
+<<<<<<< HEAD
     private router: Router,
+=======
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
     @Optional() @Inject('FinalCampaignUseCases') private finalCampaignUseCases: FinalCampaignUseCases,
     @Optional() @Inject('HalfwayCampaignUseCases') private halfwayCampaignUseCases: HalfwayCampaignUseCases,
     @Optional() private apiVariations: ApiVariationsUseCases,
@@ -104,9 +119,12 @@ export class EmployeeComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('EmployeeComponent: Error getting API status:', error);
+<<<<<<< HEAD
       },
       error: (error: any) => {
         console.error('EmployeeComponent: Error getting API status:', error);
+=======
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
       }
     });
   }
@@ -160,8 +178,11 @@ export class EmployeeComponent implements OnInit {
           year: new Date().getFullYear().toString(),
           acceptedComment: comment,
           canClose: false // canClose = false pour "Accepter tous"
+<<<<<<< HEAD
           acceptedComment: comment,
           canClose: false // canClose = false pour "Accepter tous"
+=======
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
         };
         const useCases = this.getUseCases();
         if (!useCases) {
@@ -254,6 +275,16 @@ export class EmployeeComponent implements OnInit {
     });
   }
 
+<<<<<<< HEAD
+=======
+  openReassignmentModalApi(employeeId: string) {
+    // Cette méthode sera appelée par le composant EmployeeListComponent
+    // Elle peut être utilisée pour gérer la réaffectation dans les contextes de campagne API
+    console.log('openReassignmentModalApi appelée avec employeeId:', employeeId);
+    // La logique de réaffectation est gérée dans EmployeeListComponent
+  }
+
+>>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   private mapTitle(type: string): string {
     switch (type) {
       case 'me':

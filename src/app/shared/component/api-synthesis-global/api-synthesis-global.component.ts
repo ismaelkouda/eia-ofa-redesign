@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
@@ -10,14 +10,12 @@ import { TooltipModule } from 'primeng/tooltip';
   templateUrl: './api-synthesis-global.component.html',
   styleUrls: ['./api-synthesis-global.component.scss'],
 })
-export class ApiSynthesisGlobalComponent implements OnInit {
+export class ApiSynthesisGlobalComponent {
   @Input() synthesisData: any = null;
   @Input() isLoading: boolean = false;
   @Input() user: any = null;
 
   constructor() { }
-
-  ngOnInit(): void { }
 
   // Méthodes pour extraire les données de synthèse
   getAgentInfo(): any {
@@ -77,6 +75,7 @@ export class ApiSynthesisGlobalComponent implements OnInit {
       completed: data.completedComment,
       accepted: data.acceptedComment,
       validated: data.validatedComment,
+
       approved: data.approvedComment,
       n1Evaluation: data.n1EvaluationComment || data.reviewedComment
     };
@@ -176,6 +175,7 @@ export class ApiSynthesisGlobalComponent implements OnInit {
     if (!text || text === '—') return false;
     return text.length > maxLength;
   }
+
 
   // Méthode pour obtenir l'URL de la fiche d'évaluation API
   getIpaEvaluationSheet(): string | null {

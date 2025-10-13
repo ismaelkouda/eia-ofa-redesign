@@ -12,31 +12,28 @@
 
       <!-- Ligne Liste des exercices avec recherche et actions -->
       <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
-            <div class="col-auto mb-2 mb-sm-0">
-              <h2 class="mb-0">
-                <strong>
-                  Liaison Agents-Entités :
-                  <span class="text-success">{{ exercises.length ?? 0 }}</span>
-                  [<span>
-                    {{ 'GENERAL.PAGE' | translate }}
-                    <span class="text-success">{{ data?.currentPage ?? 1 }}</span>
-                    {{ 'GENERAL.OF_TOTAL' | translate }}
-                    {{ data?.lastPage ?? 1 }}
-                  </span>]
-                </strong>
-              </h2>
-            </div>
+        <div class="col-auto mb-2 mb-sm-0">
+          <h2 class="mb-0">
+            <strong>
+              Liaison Agents-Entités :
+              <span class="text-success">{{ exercises.length ?? 0 }}</span>
+              [<span>
+                {{ 'GENERAL.PAGE' | translate }}
+                <span class="text-success">{{ data?.currentPage ?? 1 }}</span>
+                {{ 'GENERAL.OF_TOTAL' | translate }}
+                {{ data?.lastPage ?? 1 }}
+              </span>]
+            </strong>
+          </h2>
+        </div>
 
-            <div class="col d-flex flex-wrap justify-content-end align-items-center gap-3">
-              <app-action-buttons 
-                [buttons]="actionButtons" 
-                (actionTriggered)="onActionTriggered($event)">
-              </app-action-buttons>
+        <div class="col d-flex flex-wrap justify-content-end align-items-center gap-3">
+          <app-action-buttons [buttons]="actionButtons" (actionTriggered)="onActionTriggered($event)">
+          </app-action-buttons>
 
-              <app-search (search)="onSearch($event)"></app-search>
-            </div>
-          </div>
-
+          <app-search (search)="onSearch($event)"></app-search>
+        </div>
+      </div>
       <app-table [columns]="columns" [data]="exercises" [totalRecords]="data.total" [filterTerm]="searchTerm"
         [actionButtons]="actionButtonsTable" [paginationItems]="data" [globalFilterFields]="globalFilterFields"
         [callbackFunction]="navigateByUrl.bind(this)" (currentPageChange)="loadExercisesData($event)"

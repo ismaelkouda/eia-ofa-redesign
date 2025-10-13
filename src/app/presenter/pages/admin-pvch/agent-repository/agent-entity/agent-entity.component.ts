@@ -102,28 +102,18 @@ export class AgentEntityComponent implements OnInit {
   selectedAgentsForReassignment: any[] = [];
   newEntityForReassignment: any = null;
   newRoleForReassignment: string = '';
-  
 
-  
-  // Propriétés pour les tableaux PrimeNG
-  loading = false;
-  
 
-  
+
   // Propriétés pour les tableaux PrimeNG
   loading = false;
   globalFilter = '';
   selectedLinks: AgentEntity[] = [];
 
-  
+
   // Filtres
   filterItems: FilterItem[] = [];
-  
-  // Options de filtres
-  
-  // Filtres
-  filterItems: FilterItem[] = [];
-  
+
   // Options de filtres
   entityTypeOptions = [
     { label: 'Direction', value: 'direction' },
@@ -145,7 +135,7 @@ export class AgentEntityComponent implements OnInit {
   ];
 
   private agentsEntityService = inject(AgentsEntityService);
-    private agentsService = inject(AgentsService);
+  private agentsService = inject(AgentsService);
   columns: ColumnDefinition[] = [];
   actionButtons: ActionButton[];
   actionButtonsTable: TableActionButton[];
@@ -167,7 +157,7 @@ export class AgentEntityComponent implements OnInit {
     'organizationalEntityName',
     'employeesCount',
   ];
-  
+
   generalDirections: any[] = [];
   directionCode: string = '';
   organizationnalEntityCode: string = '';
@@ -784,7 +774,16 @@ export class AgentEntityComponent implements OnInit {
 
   // Méthode pour actualiser les données
   refreshData(): void {
-    this.loadAgentEntitiesData(this.data.currentPage);
+    this.loading = true;
+    console.log('Actualisation des données...');
+
+    // Simuler un délai de chargement
+    setTimeout(() => {
+      // Ici, vous pouvez ajouter la logique pour recharger les données
+      // Par exemple, recharger les affectations actives, les entités, etc.
+      // Pour l'instant, on simule juste le rechargement
+      this.loading = false;
+    }, 1000);
   }
 
   // Méthode pour exporter les données

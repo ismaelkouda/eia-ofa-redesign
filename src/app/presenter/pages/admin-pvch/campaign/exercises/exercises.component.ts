@@ -22,11 +22,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 
-import {
-import {
-  CreateExerciseModalComponent,
-  EditExerciseModalComponent
-} from './modals';
+
 import Swal from 'sweetalert2';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
@@ -50,6 +46,7 @@ import { AgentsService } from '@pages/admin-pvch/agent-repository/agents/service
 import { ConfirmDialogComponent } from '@shared/component/confirm-dialog/confirm-dialog.component';
 import { AgentsListComponent } from './agents-list.component';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
+import { CreateExerciseModalComponent, EditExerciseModalComponent } from './modals';
 
 
 @Component({
@@ -96,10 +93,7 @@ export class ExercisesComponent implements OnInit {
 
   data: Pagination = {
     count: 50,
-    count: 50,
     currentPage: 1,
-    lastPage: 0,
-    perPage: 0,
     lastPage: 0,
     perPage: 0,
     total: 0,
@@ -124,10 +118,6 @@ export class ExercisesComponent implements OnInit {
   form!: FormGroup;
   exercises: Exercise[] = [];
   filterItems: FilterItem[] = [];
-  actionButtons: ActionButton[];
-  columns: ColumnDefinition[] = [];
-  actionButtonsTable: TableActionButton[];
-  globalFilterFields = ['employeeId', 'fullName', 'organizationalEntityName', 'gender', 'contractType', 'organizationalEntityName', 'direction', 'classification'];
   actionButtons: ActionButton[];
   columns: ColumnDefinition[] = [];
   actionButtonsTable: TableActionButton[];
@@ -414,7 +404,6 @@ export class ExercisesComponent implements OnInit {
 
   createExercise(): void {
     const modalRef = this.modalService.open(CreateExerciseModalComponent, {
-    const modalRef = this.modalService.open(CreateExerciseModalComponent, {
       size: 'lg',
       centered: true,
       backdrop: 'static',
@@ -431,7 +420,6 @@ export class ExercisesComponent implements OnInit {
   }
 
   editExercise(exercise: Exercise): void {
-    const modalRef = this.modalService.open(EditExerciseModalComponent, {
     const modalRef = this.modalService.open(EditExerciseModalComponent, {
       size: 'lg',
       centered: true,

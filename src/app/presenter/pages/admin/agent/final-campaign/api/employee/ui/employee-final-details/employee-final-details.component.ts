@@ -23,10 +23,7 @@ import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provid
 import { BadgeComponent } from '@components/badge/badge.component';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
 import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
-<<<<<<< HEAD
-=======
 import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-evaluation-synthesis/global-evaluation-synthesis.component';
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
 import { JsonPipe } from '@angular/common';
 
 @Component({
@@ -36,11 +33,7 @@ import { JsonPipe } from '@angular/common';
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
     ModalConfirmComponent, BadgeComponent, UserInfoCardComponent,
-<<<<<<< HEAD
-    ApiSynthesisGlobalComponent, JsonPipe
-=======
     ApiSynthesisGlobalComponent, GlobalEvaluationSynthesisComponent, JsonPipe
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   ],
   providers: [
     ApiVariationsUseCases,
@@ -57,10 +50,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   mainTabs = [
     { key: 'api', label: 'API' },
     { key: 'synthesis', label: 'Synthèse globale' },
-<<<<<<< HEAD
-=======
     { key: 'global-synthesis', label: 'SYNTHÈSE GLOBALE EIA & API' },
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
   ];
   selectedMainTab = 'api';
 
@@ -82,7 +72,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   isBulkValidating = false;
   showConfirmBulkApprove = false;
   isBulkApproving = false;
-  
+
   bulkStates = {
     fix: { loading: false, show: false },
     review: { loading: false, show: false },
@@ -98,12 +88,12 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     validate: (payload: any) => this.finalCampaignUseCases.bulkValidateObjectives(payload),
     approve: (payload: any) => this.finalCampaignUseCases.bulkApproveObjectives(payload)
   };
-  
+
   isSimulationMode = false;
   currentMode: string = 'view';
   objectives: any[] = [];
   context: 'evaluation' | 'declination' = 'evaluation';
-  
+
   // Données pour la synthèse globale
   globalSynthesis: any = null;
   isLoadingSynthesis = false;
@@ -128,7 +118,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       localStorage.setItem('employee', JSON.stringify(this.employee));
     }
     this.hidePlannedLegend = this.router.url.startsWith('/final-campaign/api/employee/n1/details/');
-    
+
     // Détecter si nous sommes en mode simulation via le paramètre de route ou le state
     const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
@@ -165,11 +155,8 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     this.selectedMainTab = key;
     if (key === 'synthesis') {
       this.loadGlobalSynthesis();
-<<<<<<< HEAD
-=======
     } else if (key === 'global-synthesis') {
       // Pas besoin de charger ici, le composant se charge automatiquement
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
     } else {
       this.loadObjectives();
     }
@@ -186,7 +173,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
   loadObjectives(): void {
     if (!this.selectedCategory?.uniqId) return;
-    
+
     const strategicAxisUniqId = this.selectedCategory.uniqId;
     const orgEntityCode = this.getOrgEntityCode();
 
@@ -224,18 +211,18 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
   updateBulkActions(objectives: any[]) {
     this.objectives = Array.isArray(objectives) ? objectives : [];
-    
+
     // Utiliser l'ActionResolverService pour générer les actions en masse
-    const actions = this.actionResolver.getObjectiveBulkActions(objectives || [], { 
+    const actions = this.actionResolver.getObjectiveBulkActions(objectives || [], {
       employee: this.employee,
       employeeStatus: this.employee?.status,
       onEvaluateAllObjectivesWithComment: (canClose: boolean = false) => this.onEvaluateAllObjectivesWithComment(canClose)
     });
-    
+
     // En mode simulation, filtrer les boutons d'évaluation
     if (this.isSimulationMode) {
-      this.bulkActionButtons = (actions || []).filter(action => 
-        !action.action?.includes('evaluate') && 
+      this.bulkActionButtons = (actions || []).filter(action =>
+        !action.action?.includes('evaluate') &&
         !action.label?.toLowerCase().includes('évaluation') &&
         !action.label?.toLowerCase().includes('evaluation')
       );
@@ -285,10 +272,10 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         message = 'Merci de saisir un commentaire pour la validation en masse :';
         showCommentInput = true;
         break;
-        case 'validate-api':
-          message = 'Merci de saisir un commentaire pour la validation de l\'API :';
-          showCommentInput = true;
-          break;
+      case 'validate-api':
+        message = 'Merci de saisir un commentaire pour la validation de l\'API :';
+        showCommentInput = true;
+        break;
       case 'approve-api':
         message = 'Merci de saisir un commentaire pour l\'approbation de l\'API :';
         confirmText = 'Oui, approuver l\'API';
@@ -390,7 +377,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       // Ajouter canClose au FormData
       formData.append('canClose', payload.canClose ? 'true' : 'false');
       // completedJustificationDocument peut être vide selon l'image
-      
+
       actionObservable = this.apiVariations.bulkCompleteObjectives(this.employee?.apiEvalNumber || '', formData);
     } else {
       // Utiliser les actions existantes
@@ -403,18 +390,18 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         if (modalRef) {
           modalRef.close();
         }
-        
+
         // Afficher le message de succès
         this.showSuccessMessage(type, action || '');
-        
+
         // Debug: Log des valeurs pour comprendre le problème
-        
+
         // Si c'est "Fixer tous les objectifs", "Revue en masse", "Valider tous les objectifs", "Approuver tous les objectifs" ou "Évaluer tous les objectifs" (canClose = false), rafraîchir juste le tableau
-        if ((type === 'fix' && action === 'fix-all-objectives') || 
-            (type === 'review' && action === 'review-all-objectives') ||
-            (type === 'validate' && action === 'validate-all-objectives') ||
-            (type === 'approve' && action === 'approve-all-objectives') ||
-            (type === 'evaluate' && action === 'evaluate-all-objectives')) {
+        if ((type === 'fix' && action === 'fix-all-objectives') ||
+          (type === 'review' && action === 'review-all-objectives') ||
+          (type === 'validate' && action === 'validate-all-objectives') ||
+          (type === 'approve' && action === 'approve-all-objectives') ||
+          (type === 'evaluate' && action === 'evaluate-all-objectives')) {
           // Rafraîchir les objectifs sans fermer la vue avec un petit délai
           setTimeout(() => {
             this.loadObjectives();
@@ -430,7 +417,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         if (modalRef) {
           modalRef.componentInstance.isLoading = false;
         }
-        
+
         // Afficher un message d'erreur spécifique selon le type d'action
         let errorMessage = 'Une erreur est survenue lors de l\'opération';
         if (type === 'approve') {
@@ -440,13 +427,13 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         } else if (type === 'validate') {
           errorMessage = 'Erreur lors de la validation de l\'API';
         }
-        
+
         this.toastManager.showToast({
           message: errorMessage,
           type: 'error',
           context: `api-${type}-error`
         });
-        
+
         console.error('Erreur lors de l\'opération:', error);
       }
     });
@@ -542,12 +529,9 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       case 'terminé':
       case 'effectué':
         return 'Effectué';
-<<<<<<< HEAD
-=======
       case 'submitted':
       case 'soumis':
         return 'Soumis';
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
       default:
         return 'Non défini';
     }
@@ -647,7 +631,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       .then(() => {
         this.closeModal(modalRef);
         this.notificationService.success('Tous les objectifs ont été évalués avec succès');
-        
+
         if (canClose) {
           // Pour "Évaluer l'API", naviguer vers la liste des employés
           const currentType = this.getCurrentUserType();
@@ -669,7 +653,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
   private showSuccessMessage(type: string, action: string): void {
     let message = '';
-    
+
     switch (type) {
       case 'fix':
         message = action === 'fix-api' ? 'L\'API a été fixée avec succès' : 'Tous les objectifs ont été fixés avec succès';
@@ -692,7 +676,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       default:
         message = 'Opération effectuée avec succès';
     }
-    
+
     this.notificationService.success(message);
   }
 
@@ -700,7 +684,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   loadGlobalSynthesis(): void {
     this.isLoadingSynthesis = true;
     this.globalSynthesis = null;
-    
+
     // Utiliser la nouvelle API spécifique aux évaluations API
     const apiNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || 'API-EVAL2109-2025';
     // En mode simulation, utiliser 'simulated' au lieu de 'normal'
@@ -708,7 +692,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response: any) => {
-        
+
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
       },
@@ -720,12 +704,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     });
   }
 
-<<<<<<< HEAD
-  getTabTitle(tab: string): string {
-    const titles: { [key: string]: string } = {
-      'api': 'Objectifs API',
-      'synthesis': 'Synthèse globale des évaluations'
-=======
   getGlobalEvaluationSynthesisApiCall() {
     return (params: any) => {
       return this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
@@ -737,7 +715,6 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       'api': 'Objectifs API',
       'synthesis': 'Synthèse globale des évaluations',
       'global-synthesis': 'Synthèse globale EIA & API'
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
     };
     return titles[tab] || tab;
   }

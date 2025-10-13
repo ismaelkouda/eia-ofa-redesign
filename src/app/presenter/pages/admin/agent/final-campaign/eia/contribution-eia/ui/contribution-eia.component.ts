@@ -1,14 +1,8 @@
-<<<<<<< HEAD
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { GrafanaIframeComponent } from '@shared/component/grafana-iframe/grafana-iframe.component';
-=======
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { GrafanaIframeComponent } from '@shared/component/grafana-iframe/grafana-iframe.component';
 import { environment } from 'src/environments/environment';
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
 
 @Component({
   selector: 'app-contribution-eia',
@@ -16,15 +10,6 @@ import { environment } from 'src/environments/environment';
   imports: [CommonModule, GrafanaIframeComponent],
   template: `
     <app-grafana-iframe
-<<<<<<< HEAD
-      grafanaLinkKey="SuiviExecutionParAppreciation"
-      title="Contribution EIA"
-      headerColor="#28a745">
-    </app-grafana-iframe>
-  `
-})
-export class ContributionEiaComponent {}
-=======
       *ngIf="grafanaUrl"
       [grafanaLinkKey]="grafanaUrl"
       title="Contribution EIA"
@@ -43,7 +28,7 @@ export class ContributionEiaComponent {}
 export class ContributionEiaComponent implements OnInit {
   grafanaUrl: string = '';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   ngOnInit(): void {
     this.loadGrafanaUrls();
@@ -69,4 +54,3 @@ export class ContributionEiaComponent implements OnInit {
     });
   }
 }
->>>>>>> 66fd092f22533f5d81f4ea5a5bfc077004d40c2a
