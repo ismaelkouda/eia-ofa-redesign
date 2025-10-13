@@ -4,6 +4,8 @@ import { ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angula
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ExercisesService } from '../services/exercises.service';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-edit-exercise-modal',
@@ -22,6 +24,17 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
     
     <div class="modal-body">
       <form [formGroup]="form">
+        <div class="row mb-3">
+          <div class="col-12">
+            <label for="description" class="form-label">Description</label>
+            <input
+              type="text"
+              class="form-control form-control-lg"
+              id="description"
+              formControlName="description"
+            />
+          </div>
+        </div>
         <div class="row mb-3">
           <div class="col-12">
             <label class="form-label">Exercice</label>
@@ -201,9 +214,11 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
     }
   `]
 })
+
 export class EditExerciseModalComponent implements OnInit {
-  @Input() exerciseId!: number;
+  @Input() exerciseId!: string;
   @Input() exerciseLabel!: string;
+  @Input() exerciseDescription!: string;
   @Input() exerciseStartDate!: string;
   @Input() exerciseEndDate!: string;
   
@@ -212,7 +227,9 @@ export class EditExerciseModalComponent implements OnInit {
 
   constructor(
     private formBuilder: FormBuilder,
-    public activeModal: NgbActiveModal
+    public activeModal: NgbActiveModal,
+    private exercisesService: ExercisesService,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -221,6 +238,7 @@ export class EditExerciseModalComponent implements OnInit {
 
   initForm(): void {
     this.form = this.formBuilder.group({
+      description: [this.exerciseDescription, Validators.required],
       endDate: [this.exerciseEndDate, Validators.required]
     });
   }
@@ -235,23 +253,32 @@ export class EditExerciseModalComponent implements OnInit {
     }
   }
 
+  
+
   onSave(): void {
     if (this.form.valid) {
       this.isSaving = true;
-      
-      // TODO: Appel API pour modifier l'exercice
-      const exerciseData = {
-        id: this.exerciseId,
-        endDate: this.form.value.endDate
-      };
-      
-      setTimeout(() => {
-        this.isSaving = false;
-        this.activeModal.close({ success: true, data: exerciseData });
-      }, 1000);
+      const payload = {...this.form.value, startDate: this.exerciseStartDate };
+      this.exercisesService.updateExercise(payload, this.exerciseId).subscribe({
+        next: (result: any) => {
+          if (result.error === false) {
+            this.notificationService.success(result.message);
+            this.form.reset();
+            this.activeModal.close({ success: true, data: payload });
+            this.isSaving = false;
+
+          }
+        },
+        error: (err: any) => {
+          console.error('Erreur de requête', err);
+            this.isSaving = false;
+        }
+      });
     } else {
-      // Marquer le champ comme touché pour afficher les erreurs
-      this.form.get('endDate')?.markAsTouched();
+      Object.keys(this.form.controls).forEach(key => {
+        const control = this.form.get(key);
+        control?.markAsTouched();
+      });
     }
   }
 

@@ -50,10 +50,10 @@ export class AddAgentComponent implements OnInit {
   today = new Date();
 
   situationsFamiliales: DropdownOption[] = [
-    { name: 'Célibataire', value: 'celibataire' },
-    { name: 'Marié(e)', value: 'marie' },
-    { name: 'Divorcé(e)', value: 'divorce' },
-    { name: 'Veuf/Veuve', value: 'veuf' }
+    { name: 'Célibataire', value: 'C' },
+    { name: 'Marié(e)', value: 'M' },
+    { name: 'Divorcé(e)', value: 'D' },
+    { name: 'Veuf/Veuve', value: 'V' }
   ];
 
   civilities: DropdownOption[] = [
@@ -257,11 +257,11 @@ export class AddAgentComponent implements OnInit {
       organizationalEntityCode: ['', [Validators.required]],
 
       positionCode: ['', [Validators.required]],
-      nPlusOne: ['', [Validators.required]],
-      nPlusTwo: ['', [Validators.required]],
+      nPlusOneId: ['', [Validators.required]],
+      nPlusTwoId: ['', [Validators.required]],
 
       directorId: ['', [Validators.required]],
-      respoStruct: ['', [Validators.required]],
+      respoStructId: ['', [Validators.required]],
       // casRh: ['', [Validators.required]],
 
     });
@@ -286,9 +286,9 @@ export class AddAgentComponent implements OnInit {
           this.agentForm.patchValue(data);
           if (this.isEditMode) {
             this.agentForm.get('directorId')?.patchValue(data.director.employeeId);
-            this.agentForm.get('respoStruct')?.patchValue(data.respoStruct.employeeId);
-            this.agentForm.get('nPlusTwo')?.patchValue(data.nPlusTwo.employeeId);
-            this.agentForm.get('nPlusOne')?.patchValue(data.nPlusOne.employeeId);
+            this.agentForm.get('respoStructId')?.patchValue(data.respoStruct.employeeId);
+            this.agentForm.get('nPlusTwoId')?.patchValue(data.nPlusTwo.employeeId);
+            this.agentForm.get('nPlusOneId')?.patchValue(data.nPlusOne.employeeId);
           }
 
         });
@@ -357,9 +357,9 @@ export class AddAgentComponent implements OnInit {
   get organizationalEntityCode() { return this.agentForm.get('organizationalEntityCode'); }
   get positionCode() { return this.agentForm.get('positionCode'); }
   get directorId() { return this.agentForm.get('directorId'); }
-  get respoStruct() { return this.agentForm.get('respoStruct'); }
-  get nPlus1Control() { return this.agentForm.get('nPlusOne'); }
-  get nPlus2Control() { return this.agentForm.get('nPlusTwo'); }
+  get respoStructId() { return this.agentForm.get('respoStructId'); }
+  get nPlusOneId() { return this.agentForm.get('nPlusOneId'); }
+  get nPlusTwoId() { return this.agentForm.get('nPlusTwoId'); }
 
   get isAddMode(): boolean { return this.mode === 'add'; }
   get isEditMode(): boolean { return this.mode === 'edit'; }

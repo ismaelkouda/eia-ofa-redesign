@@ -5,6 +5,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Status } from '@core/constants/status.enum';
+import { ExercisesService } from '../services/exercises.service';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-create-exercise-modal',
@@ -25,28 +27,28 @@ import { Status } from '@core/constants/status.enum';
       <form [formGroup]="form">
         <div class="row">
           <div class="col-12 mb-3">
-            <label for="label" class="form-label">Libellé *</label>
+            <label for="description" class="form-label">Description *</label>
             <input
               type="text"
               class="form-control form-control-lg"
-              id="label"
-              formControlName="label"
+              id="description"
+              formControlName="description"
               placeholder="Ex: Exercice EIA 2024"
             />
-            <div class="invalid-feedback" *ngIf="form.get('label')?.invalid && form.get('label')?.touched">
-              Le libellé est requis
+            <div class="invalid-feedback" *ngIf="form.get('description')?.invalid && form.get('description')?.touched">
+              Description est requis
             </div>
           </div>
         </div>
         
         <div class="row">
           <div class="col-12 mb-3">
-            <label for="year" class="form-label">Année *</label>
+            <label for="name" class="form-label">Année *</label>
             <input
               type="number"
               class="form-control form-control-lg"
-              id="year"
-              formControlName="year"
+              id="name"
+              formControlName="name"
               readonly
               [style.background-color]="'#f8f9fa'"
             />
@@ -241,27 +243,35 @@ import { Status } from '@core/constants/status.enum';
   `]
 })
 export class CreateExerciseModalComponent implements OnInit {
-  @Input() form!: FormGroup;
-  
+  form!: FormGroup;
+
   today = new Date();
   isSaving = false;
 
   constructor(
     private activeModal: NgbActiveModal,
-    private formBuilder: FormBuilder
-  ) {}
+    private formBuilder: FormBuilder,
+    private exercisesService: ExercisesService,
+    private notificationService: NotificationService
+  ) { }
 
   ngOnInit(): void {
-    // Initialiser l'année courante
-    this.form.patchValue({
-      year: new Date().getFullYear()
+    this.initForm();
+  }
+
+  private initForm(): void {
+    this.form = this.formBuilder.group({
+      name: [new Date().getFullYear(), Validators.required],
+      description: ['', Validators.required],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
     });
   }
 
   public validateDateRange(): void {
     const startDate = this.form.get('startDate')?.value;
     const endDate = this.form.get('endDate')?.value;
-    
+
     if (startDate && endDate) {
       if (new Date(endDate) <= new Date(startDate)) {
         this.form.get('endDate')?.setErrors({ invalidDateRange: true });
@@ -274,48 +284,25 @@ export class CreateExerciseModalComponent implements OnInit {
   onSave(): void {
     if (this.form.valid) {
       this.isSaving = true;
-      
-      // TODO: Appel API pour créer l'exercice avec les 4 campagnes par défaut
-      const exerciseData = {
-        ...this.form.value,
-        campaigns: [
-          {
-            name: 'EIA à Mi-Parcours',
-            startDate: this.form.value.startDate,
-            endDate: this.form.value.endDate,
-            year: this.form.value.year,
-            status: Status.PENDING
-          },
-          {
-            name: 'API à Mi-Parcours',
-            startDate: this.form.value.startDate,
-            endDate: this.form.value.endDate,
-            year: this.form.value.year,
-            status: Status.PENDING
-          },
-          {
-            name: 'EIA Finale',
-            startDate: this.form.value.startDate,
-            endDate: this.form.value.endDate,
-            year: this.form.value.year,
-            status: Status.PENDING
-          },
-          {
-            name: 'API Finale',
-            startDate: this.form.value.startDate,
-            endDate: this.form.value.endDate,
-            year: this.form.value.year,
-            status: Status.PENDING
+      const payload = this.form.value;
+      this.exercisesService.storeExercise(payload).subscribe({
+        next: (result: any) => {
+          if (result.error === false) {
+            this.notificationService.success(result.message);
+            this.form.reset();
+            this.activeModal.close({ success: true, data: payload });
+            this.isSaving = false;
           }
-        ]
-      };
-      
-      setTimeout(() => {
-        this.isSaving = false;
-        this.activeModal.close({ success: true, data: exerciseData });
-      }, 1000);
+        },
+        error: (err: any) => {
+          console.error('Erreur de requête', err);
+            this.isSaving = false;
+        },
+        complete: () => {
+          this.isSaving = false;
+        }
+      });
     } else {
-      // Marquer tous les champs comme touchés pour afficher les erreurs
       Object.keys(this.form.controls).forEach(key => {
         const control = this.form.get(key);
         control?.markAsTouched();

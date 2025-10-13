@@ -4,6 +4,8 @@ import { ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angula
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NotificationService } from '@core/services/notification.service';
+import { ExercisesService } from '../services/exercises.service';
 
 @Component({
   selector: 'app-edit-campaign-modal',
@@ -23,7 +25,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
     <div class="modal-body">
       <form [formGroup]="form">
         <div class="row mb-3">
-          <div class="col-12">
+          <div class="col-md-6 mb-3">
             <label class="form-label">Campagne</label>
             <input
               type="text"
@@ -33,36 +35,114 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
               [style.background-color]="'#f8f9fa'"
             />
           </div>
+           
+           <div class="col-md-6 mb-3">
+             <label for="exerciseYear" class="form-label">Année</label>
+             <input
+               type="text"
+               class="form-control form-control-lg"
+               id="exerciseYear"
+               [value]="exerciseYear"
+               readonly
+               [style.background-color]="'#f8f9fa'"
+             />
+           </div>
+        </div>
+
+        <div class="row mb-3">
+
+          <div class="col-md-6">
+            <label for="campaignCategory" class="form-label">Categorie</label>
+            <!-- <p-dropdown id="category" formControlName="category"
+                [options]="categories" optionLabel="label" optionValue="code"
+                placeholder="Choisir une catégorie" class="w-100"
+                [class.is-invalid]="form.get('category')?.invalid && form.get('category')?.touched">
+            </p-dropdown>
+            <div class="invalid-feedback" *ngIf="form.get('category')?.invalid && form.get('category')?.touched">
+              <span *ngIf="form.get('category')?.errors?.['required']">Le categorie est obligatoire</span>
+            </div> -->
+            <input
+               type="text"
+               class="form-control form-control-lg"
+               id="campaignCategory"
+               [value]="campaignCategory"
+               readonly
+               [style.background-color]="'#f8f9fa'"
+             />
+          </div>
+
+          <div class="col-md-6">
+            <label for="campaignType" class="form-label">Type</label>
+            <!-- <p-dropdown id="type" formControlName="type"
+                [options]="types" optionLabel="label" optionValue="code"
+                placeholder="Choisir une catégorie" class="w-100"
+                [class.is-invalid]="form.get('type')?.invalid && form.get('type')?.touched">
+            </p-dropdown>
+            <div class="invalid-feedback" *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
+              <span *ngIf="form.get('type')?.errors?.['required']">Le type est obligatoire</span>
+            </div> -->
+            <input
+               type="text"
+               class="form-control form-control-lg"
+               id="campaignType"
+               [value]="campaignType"
+               readonly
+               [style.background-color]="'#f8f9fa'"
+             />
+          </div>
+
         </div>
         
-        <div class="row mb-3">
-          <div class="col-md-6">
-            <label for="startDate" class="form-label">Date début</label>
+        <div class="row">
+           <div class="col-md-6 mb-3">
+             <label for="startDate" class="form-label">Date début *</label>
+             <input
+               type="date"
+               class="form-control form-control-lg"
+               id="startDate"
+               formControlName="startDate"
+               [min]="today.toISOString().split('T')[0]"
+               (change)="validateDateRange()"
+             />
+             <div class="invalid-feedback" *ngIf="form.get('startDate')?.invalid && form.get('startDate')?.touched">
+               <span *ngIf="form.get('startDate')?.hasError('required')">La date de début est requise</span>
+               <span *ngIf="form.get('startDate')?.hasError('min')">La date ne peut pas être antérieure à aujourd'hui</span>
+             </div>
+           </div>
+           
+           <div class="col-md-6 mb-3">
+             <label for="endDate" class="form-label">Date fin *</label>
+             <input
+               type="date"
+               class="form-control form-control-lg"
+               id="endDate"
+               formControlName="endDate"
+               [min]="today.toISOString().split('T')[0]"
+               (change)="validateDateRange()"
+             />
+             <div class="invalid-feedback" *ngIf="form.get('endDate')?.invalid && form.get('endDate')?.touched">
+               <span *ngIf="form.get('endDate')?.hasError('required')">La date de fin est requise</span>
+               <span *ngIf="form.get('endDate')?.hasError('min')">La date ne peut pas être antérieure à aujourd'hui</span>
+               <span *ngIf="form.get('endDate')?.hasError('invalidDateRange')">La date de fin doit être postérieure à la date de début</span>
+             </div>
+           </div>
+         </div>
+
+         <div class="row">
+          <div class="col-12 mb-3">
+            <label for="description" class="form-label">Description *</label>
             <input
-              type="date"
+              type="text"
               class="form-control form-control-lg"
-              [value]="campaignStartDate"
-              readonly
-              [style.background-color]="'#f8f9fa'"
+              id="description"
+              formControlName="description"
+              placeholder="Ex: Exercice EIA 2024"
             />
-          </div>
-          
-          <div class="col-md-6">
-            <label for="endDate" class="form-label">Date fin *</label>
-            <input
-              type="date"
-              class="form-control form-control-lg"
-              id="endDate"
-              formControlName="endDate"
-              [min]="campaignStartDate"
-              (change)="validateDateRange()"
-            />
-            <div class="invalid-feedback" *ngIf="form.get('endDate')?.invalid && form.get('endDate')?.touched">
-              <span *ngIf="form.get('endDate')?.hasError('required')">La date de fin est requise</span>
-              <span *ngIf="form.get('endDate')?.hasError('min')">La date de fin doit être postérieure à la date de début</span>
+            <div class="invalid-feedback" *ngIf="form.get('description')?.invalid && form.get('description')?.touched">
+              Description est requis
             </div>
           </div>
-        </div>
+          </div>
 
         <div class="alert alert-info">
           <i class="pi pi-info-circle me-2"></i>
@@ -201,35 +281,54 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
     }
   `]
 })
+
 export class EditCampaignModalComponent implements OnInit {
-  @Input() campaignId!: number;
+  @Input() exerciseYear!: string;
+  @Input() campaignId!: string;
   @Input() campaignName!: string;
+  @Input() campaignCategory!: string;
+  @Input() campaignType!: string;
+  @Input() campaignDescription!: string;
   @Input() campaignStartDate!: string;
   @Input() campaignEndDate!: string;
-  
+
+  today = new Date();
   form!: FormGroup;
   isSaving = false;
 
   constructor(
     private formBuilder: FormBuilder,
-    public activeModal: NgbActiveModal
-  ) {}
+    public activeModal: NgbActiveModal,
+    private exercisesService: ExercisesService,
+    private notificationService: NotificationService
+  ) { }
 
   ngOnInit(): void {
+    console.log("this.campaignId", this.campaignId);
+    console.log("this.exerciseYear", this.exerciseYear);
+    console.log("this.campaignDescription", this.campaignDescription);
+    console.log("this.campaignName", this.campaignName);
+    console.log("this.campaignStartDate", this.campaignStartDate);
+    console.log("this.campaignEndDate", this.campaignEndDate);
+
     this.initForm();
   }
 
   initForm(): void {
     this.form = this.formBuilder.group({
+      name: [this.campaignName, Validators.required],
+      description: [this.campaignDescription, Validators.required],
+      startDate: [this.campaignStartDate, Validators.required],
       endDate: [this.campaignEndDate, Validators.required]
     });
   }
 
   validateDateRange(): void {
+    const startDate = this.form.get('startDate')?.value;
     const endDate = this.form.get('endDate')?.value;
-    
-    if (endDate && this.campaignStartDate && endDate <= this.campaignStartDate) {
-      this.form.get('endDate')?.setErrors({ min: true });
+
+    if (startDate && endDate && startDate > endDate) {
+      this.form.get('endDate')?.setErrors({ invalidDateRange: true });
     } else {
       this.form.get('endDate')?.setErrors(null);
     }
@@ -238,17 +337,22 @@ export class EditCampaignModalComponent implements OnInit {
   onSave(): void {
     if (this.form.valid) {
       this.isSaving = true;
-      
-      // TODO: Appel API pour modifier la campagne
-      const campaignData = {
-        id: this.campaignId,
-        endDate: this.form.value.endDate
-      };
-      
-      setTimeout(() => {
-        this.isSaving = false;
-        this.activeModal.close({ success: true, data: campaignData });
-      }, 1000);
+      const payload = { ...this.form.value};
+      this.exercisesService.updateExercise(payload, this.campaignId).subscribe({
+        next: (result: any) => {
+          if (result.error === false) {
+            this.notificationService.success(result.message);
+            this.form.reset();
+            this.activeModal.close({ success: true, data: payload });
+            this.isSaving = false;
+
+          }
+        },
+        error: (err: any) => {
+          console.error('Erreur de requête', err);
+          this.isSaving = false;
+        }
+      });
     } else {
       // Marquer le champ comme touché pour afficher les erreurs
       this.form.get('endDate')?.markAsTouched();

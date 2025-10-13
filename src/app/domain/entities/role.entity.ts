@@ -1,11 +1,11 @@
 export class RoleEntity {
-  nom: string;
+  name: string;
   description: string;
-  menu: string[];
+  permissions: string[];
 
   constructor(data?: Partial<RoleEntity>) {
-    this.nom = data?.nom || '';
+    this.name = data?.name || '';
     this.description = data?.description || '';
-    this.menu = data?.menu || [];
+    this.permissions = data?.permissions || [];
   }
 }

@@ -500,9 +500,9 @@ export class HeaderComponent {
       '/entities/org-chart': 'entities-org-chart',
 
       // Routes Administration VCH - Paramètres & Sécurité
-      '/security/users': 'security-users',
-      '/security/profiles': 'profiles-authorizations',
-      '/security/access-log': 'access-log'
+      '/parametres-securite/users': 'security-users',
+      '/parametres-securite/profiles-authorizations': 'profiles-authorizations',
+      '/parametres-securite/access-log': 'access-logs'
     };
 
     // Chercher une correspondance exacte ou partielle

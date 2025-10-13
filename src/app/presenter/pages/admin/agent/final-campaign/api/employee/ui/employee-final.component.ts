@@ -26,7 +26,7 @@ import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-eva
   selector: 'app-employee-final-api',
   standalone: true,
   imports: [
-    ObjectivesTableComponent, 
+    ObjectivesTableComponent,
     UserInfoCardComponent,
     EvaluationStepperComponent,
     CommonModule,
@@ -51,9 +51,9 @@ import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-eva
 })
 export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
   @Input() currentStatus: string = '';
-  
+
   @ViewChild(ObjectivesTableComponent) objectivesTableComponent!: ObjectivesTableComponent;
-  
+
   mainTabs = [
     { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API Finale' },
@@ -65,20 +65,20 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
   user: any = {};
   isLoadingUser = true;
   private subscriptions = new Subscription();
-  
+
   // Données pour la synthèse globale
   globalSynthesis: any = null;
   isLoadingSynthesis = false;
-  
+
   // Stepper properties
   stepperStatus: string = '';
   isLoadingStepper = true;
-  
+
   // Accept button properties
   showAcceptButton = false;
   isAccepting = false;
   isAcceptingApi = false;
-  
+
   // Evaluation properties
   evaluationRatingByAgent: number = 0;
   platformEvaluationRatingByAgent: number = 0;
@@ -122,7 +122,7 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
 
   selectMainTab(tabKey: string): void {
     this.selectedMainTab = tabKey;
-    
+
     // Charger la synthèse globale si l'onglet est sélectionné
     if (tabKey === 'synthesis') {
       this.loadGlobalSynthesis();
@@ -169,13 +169,13 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     // En mode déclinaison, ce serait "reviewed"
     const isEvaluationMode = true; // final-campaign est toujours en mode évaluation
     const requiredStatus = isEvaluationMode ? 'completed' : 'reviewed';
-    
+
     this.showAcceptButton = this.stepperStatus === requiredStatus;
   }
 
   onAcceptAll(): void {
     if (this.isAccepting) return;
-    
+
     // Ouvrir le modal de confirmation
     this.openAcceptAllConfirmation();
   }
@@ -207,14 +207,14 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
 
   private performAcceptAll(comment: string = ''): void {
     this.isAccepting = true;
-    
+
     // Appeler l'API pour accepter tous les objectifs
     const payload = {
       apiEvalNumber: this.user?.apiEvalNumber || `API-EVAL${this.user?.employeeId}-${new Date().getFullYear()}`,
       acceptedComment: comment || 'J\'ai accepté tous les objectifs',
       canClose: false // canClose = false pour "Accepter tous"
     };
-    
+
     this.finalCampaignUseCases.bulkAcceptObjectives(payload).subscribe({
       next: (response: any) => {
         this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
@@ -232,7 +232,7 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
 
   onAcceptApi(): void {
     if (this.isAcceptingApi) return;
-    
+
     // Ouvrir le modal de confirmation
     this.openAcceptApiConfirmation();
   }
@@ -263,7 +263,7 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
 
   private performAcceptApi(comment: string = '', evaluationRating: number = 0, platformRating: number = 0): void {
     this.isAcceptingApi = true;
-    
+
     // Appeler l'API pour accepter l'API avec canClose = true
     const payload = {
       apiEvalNumber: this.user?.apiEvalNumber || `API-EVAL${this.user?.employeeId}-${new Date().getFullYear()}`,
@@ -272,7 +272,7 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
       platformEvaluationRatingByAgent: platformRating,
       canClose: true // canClose = true pour "Accepter l'API"
     };
-    
+
     this.finalCampaignUseCases.bulkAcceptObjectives(payload).subscribe({
       next: (response: any) => {
         this.notificationService.success('L\'API a été acceptée avec succès');
@@ -292,14 +292,14 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
     // Forcer le rechargement en vidant d'abord les données existantes
     this.globalSynthesis = null;
     this.isLoadingSynthesis = true;
-    
+
     // Utiliser la nouvelle API spécifique aux évaluations API
     const apiNumber = this.user?.apiEvalNumber || `API-EVAL${this.user?.employeeId}-${new Date().getFullYear()}`;
     const typeEvaluation = 'normal'; // evaluation = normal
-    
+
     // Ajouter un timestamp pour éviter le cache et forcer le rechargement
     const timestamp = Date.now();
-    
+
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response) => {
         this.globalSynthesis = response;
@@ -309,7 +309,7 @@ export class EmployeeFinalApiComponent implements OnInit, OnDestroy {
         console.error('=== ERREUR API ===');
         console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
-        
+
       }
     });
   }

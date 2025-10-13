@@ -17,7 +17,7 @@ import { environment } from 'src/environments/environment';
   standalone: true,
   imports: [
     CommonModule,
-    TranslateModule, 
+    TranslateModule,
     MyEiaComponent
   ],
   providers: [
@@ -84,13 +84,13 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
           mappedEvaluation.isViewOnly = isViewOnlyFromUrl;
           mappedEvaluation.typeSheet = typeSheet;
           this.evaluation = mappedEvaluation;
-          
+
           // Mettre à jour le titre selon le mode
           const modeText = isViewOnlyFromUrl ? 'Visualisation' : 'Évaluation';
           this.title.setTitle(
             `${modeText} Fiche EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.`
           );
-          
+
           this.isLoading = false;
 
         },

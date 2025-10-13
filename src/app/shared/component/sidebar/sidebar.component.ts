@@ -642,9 +642,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/entities/hierarchy': 'fas fa-sitemap',
       '/entities/position-links': 'fas fa-link',
       '/entities/org-chart': 'fas fa-project-diagram',
-      '/security/users': 'fas fa-user-shield',
-      '/security/profiles': 'fas fa-user-cog',
-      '/security/access-log': 'fas fa-clipboard-list',
+      '/parametres-securite/users': 'fas fa-user-shield',
+      '/parametres-securite/profiles-authorizations': 'fas fa-user-cog',
+      '/parametres-securite/access-logs': 'fas fa-clipboard-list',
     };
     
     return iconMap[path] || 'fas fa-circle';

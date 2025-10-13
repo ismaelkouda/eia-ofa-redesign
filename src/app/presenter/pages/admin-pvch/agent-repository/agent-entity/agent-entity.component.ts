@@ -102,18 +102,18 @@ export class AgentEntityComponent implements OnInit {
   selectedAgentsForReassignment: any[] = [];
   newEntityForReassignment: any = null;
   newRoleForReassignment: string = '';
-  
 
-  
+
+
   // Propriétés pour les tableaux PrimeNG
   loading = false;
   globalFilter = '';
   selectedLinks: AgentEntity[] = [];
 
-  
+
   // Filtres
   filterItems: FilterItem[] = [];
-  
+
   // Options de filtres
   entityTypeOptions = [
     { label: 'Direction', value: 'direction' },
@@ -135,7 +135,7 @@ export class AgentEntityComponent implements OnInit {
   ];
 
   private agentsEntityService = inject(AgentsEntityService);
-    private agentsService = inject(AgentsService);
+  private agentsService = inject(AgentsService);
   columns: ColumnDefinition[] = [];
   actionButtons: ActionButton[];
   actionButtonsTable: TableActionButton[];
@@ -157,7 +157,7 @@ export class AgentEntityComponent implements OnInit {
     'organizationalEntityName',
     'employeesCount',
   ];
-  
+
   generalDirections: any[] = [];
   directionCode: string = '';
   organizationnalEntityCode: string = '';
@@ -265,6 +265,12 @@ export class AgentEntityComponent implements OnInit {
 
   private initActionButtons() {
     return [
+      {
+        label: 'Lier un Agent',
+        icon: 'pi pi-plus',
+        styleClass: 'p-button-lg p-button-rounded btn-success mr-10',
+        action: 'add-agent',
+      },
       {
         label: 'Rafraîchir',
         icon: 'pi pi-refresh',
@@ -419,6 +425,9 @@ export class AgentEntityComponent implements OnInit {
 
   onActionTriggered(action: string) {
     switch (action) {
+      case 'add-agent':
+        this.addAgentEntity();
+        break;
       case 'refresh':
         this.loadAgentEntitiesData(this.data.currentPage);
         break;
@@ -439,7 +448,6 @@ export class AgentEntityComponent implements OnInit {
   }
 
   callbackFunctionDirection(value: any) {
-    console.log("directionCode", value);
     this.directionCode = value ? value.code : '';
   }
 
@@ -768,7 +776,7 @@ export class AgentEntityComponent implements OnInit {
   refreshData(): void {
     this.loading = true;
     console.log('Actualisation des données...');
-    
+
     // Simuler un délai de chargement
     setTimeout(() => {
       // Ici, vous pouvez ajouter la logique pour recharger les données

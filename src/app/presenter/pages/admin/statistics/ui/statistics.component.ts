@@ -218,11 +218,11 @@ export class StatisticsComponent implements OnInit {
       
       // Modules Administration VCH - Paramètres & Sécurité
       case 'security-users':
-        return '/security/users';
+        return '/parametres-securite/users';
       case 'profiles-authorizations':
-        return '/security/profiles';
+        return '/parametres-securite/profiles-authorizations';
       case 'access-log':
-        return '/security/access-log';
+        return '/parametres-securite/access-logs';
       
       default:
         return '/dashboard';

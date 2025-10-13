@@ -1,0 +1,661 @@
+// Variables
+$primary-color: #007bff;
+$success-color: #28a745;
+$danger-color: #dc3545;
+$border-color: #dee2e6;
+$fieldset-border-color: #000;
+$fieldset-bg: #f8f9fa;
+
+// Container principal
+// .container-fluid {
+//   padding: 1rem;
+//   max-width: 1400px;
+//   margin: 0 auto;
+// }
+
+// Card principal
+.card {
+  border: none;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+  border-radius: 15px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.card-body {
+  padding: 2rem;
+  background: #ffffff;
+}
+
+// Titre dans le card body
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin: 0;
+  display: flex;
+  align-items: center;
+
+  i {
+    color: $success-color;
+    font-size: 1.8rem;
+    margin-right: 0.75rem;
+  }
+}
+
+.radio-group {
+  display: flex;
+  gap: 1rem;
+
+  .radio-option {
+    position: relative;
+
+    input[type='radio'] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    label {
+      display: inline-block;
+      padding: 0.6rem 1.5rem;
+      border: 2px solid #ced4da;
+      border-radius: 30px;
+      font-weight: 500;
+      color: #6c757d;
+      cursor: pointer;
+      transition: all 0.25s ease-in-out;
+      user-select: none;
+
+      &:hover {
+        border-color: #2ecc71;
+        color: #2ecc71;
+      }
+    }
+
+    input[type='radio']:checked + label {
+      background-color: #2ecc71;
+      border-color: #2ecc71;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 0 6px rgba(46, 204, 113, 0.4);
+    }
+  }
+}
+
+.form-check-label {
+  font-size: 1.1rem;
+  cursor: pointer;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Nom et Prénoms de l'agent
+.agent-name-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  min-width: auto;
+  text-align: left;
+}
+
+// Badge matricule
+.matricule-badge {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  min-width: 80px;
+  text-align: center;
+}
+
+// Fieldset styling
+.form-fieldset {
+  border: 2px solid $fieldset-border-color;
+  border-radius: 0.5rem;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  background-color: rgba(248, 249, 250, 0.3);
+  position: relative;
+
+  &:last-of-type {
+    margin-bottom: 1rem;
+  }
+}
+
+.fieldset-legend {
+  background-color: $fieldset-border-color;
+  color: white;
+  padding: 0.5rem 1.5rem;
+  border-radius: 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  display: inline-block;
+  position: absolute;
+  top: -1.25rem;
+  left: 1.5rem;
+  min-width: 280px;
+  max-width: 350px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+// Légendes plus grandes pour les deux derniers fieldsets
+.fieldset-legend-large {
+  font-size: 0.95rem;
+  padding: 0.5rem 1.5rem;
+  min-width: 380px;
+  max-width: 480px;
+  top: -1.5rem;
+  left: 1.5rem;
+  white-space: nowrap;
+}
+
+// Labels
+.form-label {
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+
+  .text-danger {
+    color: $danger-color !important;
+  }
+}
+
+// Inputs
+.form-control {
+  border: 1px solid $border-color;
+  border-radius: 0.375rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease-in-out;
+  height: 48px;
+  line-height: 1.5;
+
+  &:focus {
+    border-color: $primary-color;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    outline: none;
+  }
+
+  &.is-invalid {
+    border-color: $danger-color;
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+  }
+}
+
+// Input type date
+input[type='date'] {
+  height: 48px;
+
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+// Dropdowns PrimeNG
+::ng-deep .p-dropdown {
+  width: 100%;
+  height: 48px;
+
+  .p-dropdown-label {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  .p-dropdown-trigger {
+    width: 2.5rem;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &.p-focus {
+    border-color: $primary-color;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+}
+
+// Textarea
+textarea.form-control {
+  resize: none;
+  // min-height: 80px;
+  // max-height: 80px;
+  // height: 80px;
+  line-height: 1.5;
+}
+
+// Validation
+.invalid-feedback {
+  display: block;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+// Espacement des lignes
+.row {
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Colonnes
+.col-md-3,
+.col-md-4,
+.col-md-6,
+.col-12 {
+  padding: 0 0.75rem;
+}
+
+// Barre d'actions
+.form-actions {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid $border-color;
+}
+
+// Boutons
+.btn {
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  transition: all 0.15s ease-in-out;
+
+  &.btn-outline-secondary {
+    border-color: $border-color;
+    color: #6c757d;
+
+    &:hover {
+      background-color: #6c757d;
+      border-color: #6c757d;
+      color: white;
+    }
+  }
+
+  &.btn-danger {
+    background-color: $danger-color;
+    border-color: $danger-color;
+    color: white;
+
+    &:hover {
+      background-color: #c82333;
+      border-color: #bd2130;
+      color: white;
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+  }
+}
+
+// Styles CSS personnalisés pour les boutons PrimeNG
+.form-actions {
+  button[type='button'],
+  button[type='submit'] {
+    // Styles de base pour tous les boutons
+    padding: 0.75rem 1.5rem !important;
+    font-size: 1rem !important;
+    height: 48px !important;
+    line-height: 1.5 !important;
+    border-radius: 0.375rem !important;
+    font-weight: 600 !important;
+    transition: all 0.15s ease-in-out !important;
+    border: none !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    min-width: 120px !important;
+
+    // Icône
+    .p-button-icon {
+      font-size: 1rem !important;
+    }
+
+    // Texte
+    .p-button-label {
+      font-size: 1rem !important;
+      font-weight: 600 !important;
+    }
+  }
+
+  // Bouton Annuler (rouge)
+  button[type='button'] {
+    background-color: $danger-color !important;
+    color: white !important;
+
+    &:hover {
+      background-color: darken($danger-color, 10%) !important;
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+  }
+
+  // Bouton Enregistrer (vert)
+  button[type='submit'] {
+    background-color: $success-color !important;
+    color: white !important;
+
+    &:hover {
+      background-color: darken($success-color, 10%) !important;
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+    }
+
+    // État de chargement
+    &:disabled {
+      opacity: 0.7 !important;
+      cursor: not-allowed !important;
+    }
+  }
+}
+
+// Styles globaux pour les boutons PrimeNG
+:host ::ng-deep {
+  .p-button {
+    &.p-button-lg {
+      padding: 0.75rem 1.5rem !important;
+      font-size: 1rem !important;
+      height: auto !important;
+      line-height: 1.5 !important;
+      min-height: 48px !important;
+      border-radius: 0.375rem !important;
+      font-weight: 600 !important;
+      transition: all 0.15s ease-in-out !important;
+    }
+
+    &.p-button-success {
+      background-color: $success-color !important;
+      border-color: $success-color !important;
+
+      .p-button-label,
+      .p-button-icon {
+        color: white !important;
+      }
+
+      &:not(.p-disabled):hover {
+        background-color: darken($success-color, 10%) !important;
+        border-color: darken($success-color, 10%) !important;
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+      }
+    }
+
+    &.p-button-danger {
+      background-color: $danger-color !important;
+      border-color: $danger-color !important;
+
+      .p-button-label,
+      .p-button-icon {
+        color: white !important;
+      }
+
+      &:not(.p-disabled):hover {
+        background-color: darken($danger-color, 10%) !important;
+        border-color: darken($danger-color, 10%) !important;
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+      }
+    }
+  }
+}
+
+// Boutons PrimeNG - harmoniser les tailles
+.form-actions {
+  .p-button {
+    // Taille harmonisée pour tous les boutons
+    &.p-button-lg {
+      padding: 0.75rem 1.5rem !important;
+      font-size: 1rem !important;
+      height: auto !important;
+      line-height: 1.5 !important;
+      min-height: 48px !important;
+      border-radius: 0.375rem !important;
+      font-weight: 600 !important;
+      transition: all 0.15s ease-in-out !important;
+    }
+  }
+
+  // Bouton Enregistrer
+  .save-button {
+    background-color: $success-color !important;
+    border-color: $success-color !important;
+
+    .p-button-label {
+      color: white !important;
+    }
+
+    .p-button-icon {
+      color: white !important;
+    }
+
+    &:not(.p-disabled):hover {
+      background-color: darken($success-color, 10%) !important;
+      border-color: darken($success-color, 10%) !important;
+
+      .p-button-label,
+      .p-button-icon {
+        color: white !important;
+      }
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+    }
+  }
+
+  // Bouton Annuler
+  .p-button-danger {
+    background-color: $danger-color !important;
+    border-color: $danger-color !important;
+
+    .p-button-label {
+      color: white !important;
+    }
+
+    .p-button-icon {
+      color: white !important;
+    }
+
+    &:not(.p-disabled):hover {
+      background-color: darken($danger-color, 10%) !important;
+      border-color: darken($danger-color, 10%) !important;
+
+      .p-button-label,
+      .p-button-icon {
+        color: white !important;
+      }
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .container-fluid {
+    padding: 0.5rem;
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  // Titre et informations de l'agent
+  .d-flex.justify-content-between.align-items-center {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 1rem !important;
+
+    .d-flex.align-items-center.gap-3 {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 0.5rem !important;
+    }
+
+    .agent-name-text {
+      font-size: 1.3rem;
+      min-width: auto;
+      padding: 0;
+    }
+
+    .matricule-badge {
+      font-size: 0.9rem;
+      padding: 0.4rem 0.8rem;
+      min-width: 70px;
+    }
+
+    .btn-danger {
+      align-self: flex-end;
+    }
+  }
+
+  .form-fieldset {
+    padding: 1rem;
+  }
+
+  .fieldset-legend {
+    font-size: 0.9rem;
+    min-width: 250px;
+    max-width: 320px;
+    left: 1rem;
+    top: -1rem;
+    padding: 0.4rem 1rem;
+  }
+
+  .fieldset-legend-large {
+    font-size: 0.9rem;
+    min-width: 320px;
+    max-width: 420px;
+    padding: 0.4rem 1rem;
+    top: -1.25rem;
+  }
+
+  .col-md-3,
+  .col-md-4,
+  .col-md-6 {
+    margin-bottom: 1rem;
+  }
+
+  .form-actions {
+    .d-flex {
+      flex-direction: column;
+      gap: 1rem !important;
+    }
+
+    .btn {
+      width: 100%;
+    }
+  }
+}
+
+// Optimisations pour éviter le scroll
+.form-fieldset {
+  max-height: none;
+  overflow: visible;
+}
+
+// Amélioration de l'espacement
+.mb-3 {
+  margin-bottom: 1rem !important;
+}
+
+// Optimisation des hauteurs
+.form-control,
+::ng-deep .p-dropdown {
+  height: 48px;
+  min-height: 48px;
+}
+
+// Styles pour les champs désactivés en mode visualisation
+.form-control[readonly],
+.form-select[readonly],
+textarea[readonly] {
+  background-color: #f8f9fa !important;
+  color: #495057 !important;
+  border-color: #dee2e6 !important;
+  cursor: not-allowed !important;
+
+  &:focus {
+    box-shadow: none !important;
+    border-color: #dee2e6 !important;
+  }
+
+  &::placeholder {
+    color: #adb5bd !important;
+  }
+}
+
+// Style spécial pour les labels en mode visualisation
+.form-label.view-mode {
+  color: #6c757d !important;
+  font-weight: 500 !important;
+}
+
+// Indicateur visuel pour le mode visualisation
+.view-mode-indicator {
+  position: relative;
+
+  &::before {
+    content: 'Mode lecture seule';
+    position: absolute;
+    top: -10px;
+    right: 0;
+    background: #6c757d;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    z-index: 10;
+  }
+}
+
+// Style pour les fieldsets en mode visualisation
+.form-fieldset.view-mode {
+  background-color: #f8f9fa !important;
+  border-color: #dee2e6 !important;
+
+  .fieldset-legend {
+    color: #6c757d !important;
+    background-color: #e9ecef !important;
+  }
+}

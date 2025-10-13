@@ -1,5 +1,3 @@
-
-
 <div class="container-fluid">
   <div class="card courses-card">
     <div class="card-header">
@@ -11,147 +9,40 @@
     </div>
 
     <div class="card-body">
-        <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
-        
-        <hr />
-        
-        <!-- Ligne Liste des exercices avec recherche et actions -->
-        <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
-          <div class="col-auto mb-2 mb-sm-0">
-            <h2 class="mb-0">
-              <strong>
-                Liste des exercices :
-                <span class="text-success">{{ exercises.length }}</span>
-                [<span>
-                  Page
-                  <span class="text-success">{{ data.currentPage }}</span>
-                  sur
-                  {{ data.lastPage }}
-                </span>]
-              </strong>
-            </h2>
-          </div>
-        
-          <div class="col d-flex flex-wrap justify-content-end gap-3">
-            <div class="d-flex gap-2">
-              <button 
-                type="button" 
-                class="btn btn-lg custom-main-btn"
-                (click)="onActionTriggered('create')"
-              >
-                <i class="pi pi-plus me-2"></i>
-                Nouvel exercice
-              </button>
-              <button 
-                type="button" 
-                class="btn btn-outline-success btn-lg"
-                (click)="onActionTriggered('export')"
-              >
-                <i class="pi pi-download me-2"></i>
-                Exporter
-              </button>
-            </div>
-            
-            <app-search (search)="onSearch($event)"></app-search>
-          </div>
+
+      <!-- Ligne Liste des exercices avec recherche et actions -->
+      <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+        <div class="col-auto mb-2 mb-sm-0">
+          <h2 class="mb-0">
+            <strong>
+              Liaison Agents-Entités :
+              <span class="text-success">{{ exercises.length ?? 0 }}</span>
+              [<span>
+                {{ 'GENERAL.PAGE' | translate }}
+                <span class="text-success">{{ data?.currentPage ?? 1 }}</span>
+                {{ 'GENERAL.OF_TOTAL' | translate }}
+                {{ data?.lastPage ?? 1 }}
+              </span>]
+            </strong>
+          </h2>
         </div>
-        
-        <!-- Table PrimeNG pour les exercices -->
-        <p-table 
-          [value]="exercises" 
-          [paginator]="true" 
-          [rows]="10"
-          [showCurrentPageReport]="true"
-          [rowsPerPageOptions]="[10, 25, 50]"
-          [globalFilterFields]="globalFilterFields"
-          [sortMode]="'multiple'"
-          [scrollable]="true"
-          scrollHeight="400px"
-          [tableStyle]="{'min-width': '50rem'}"
-          currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} exercices"
-          [loading]="loading"
-          styleClass="p-datatable-sm p-datatable-gridlines"
-          responsiveLayout="scroll"
-        >
-          <!-- En-têtes de colonnes -->
-          <ng-template pTemplate="header">
-            <tr>
-              <th style="width: 200px;">LIBELLÉ</th>
-              <th style="width: 100px;">ANNÉE</th>
-              <th style="width: 120px;">DATE DÉBUT</th>
-              <th style="width: 120px;">DATE FIN</th>
-              <th style="width: 120px;">NB CAMPAGNES</th>
-              <th style="width: 100px;">ACTIVES</th>
-              <th style="width: 100px;">FERMÉES</th>
-              <th style="width: 100px;">EN ATTENTE</th>
-              <th style="width: 200px;" class="text-center">ACTIONS</th>
-            </tr>
-          </ng-template>
 
-          <!-- Corps du tableau -->
-          <ng-template pTemplate="body" let-exercise>
-            <tr>
-              <td>
-                <div class="d-flex align-items-center">
-                  <i class="pi pi-calendar me-2 text-primary"></i>
-                  <strong>{{ exercise.label }}</strong>
-                </div>
-              </td>
-              <td class="text-center">
-                <span class="badge bg-info">{{ exercise.year }}</span>
-              </td>
-              <td class="text-center">{{ exercise.startDate | date:'dd/MM/yyyy' }}</td>
-              <td class="text-center">{{ exercise.endDate | date:'dd/MM/yyyy' }}</td>
-              <td class="text-center">
-                <span class="badge bg-secondary">{{ exercise.nbCampaigns }}</span>
-              </td>
-              <td class="text-center">
-                <span class="badge bg-success">{{ exercise.nbActive }}</span>
-              </td>
-              <td class="text-center">
-                <span class="badge bg-secondary">{{ exercise.nbClosed }}</span>
-              </td>
-              <td class="text-center">
-                <span class="badge bg-warning">{{ exercise.nbPending }}</span>
-              </td>
-              <td class="text-center">
-                <div class="d-flex gap-2 justify-content-center">
-                  <button 
-                    class="btn btn-info btn-sm action-btn" 
-                    (click)="viewCampaigns(exercise)" 
-                    title="Voir les campagnes">
-                    <i class="pi pi-eye"></i>
-                  </button>
-                  <button 
-                    class="btn btn-warning btn-sm action-btn" 
-                    (click)="editExercise(exercise)" 
-                    title="Modifier">
-                    <i class="pi pi-pencil"></i>
-                  </button>
-                  <button 
-                    class="btn btn-danger btn-sm action-btn" 
-                    (click)="deleteExercise(exercise)" 
-                    title="Supprimer">
-                    <i class="pi pi-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </ng-template>
+        <div class="col d-flex flex-wrap justify-content-end align-items-center gap-3">
+          <app-action-buttons [buttons]="actionButtons" (actionTriggered)="onActionTriggered($event)">
+          </app-action-buttons>
 
-          <!-- Aucune donnée -->
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="9" class="text-center p-4">
-                <div class="d-flex flex-column align-items-center">
-                  <i class="pi pi-calendar text-muted" style="font-size: 3rem;"></i>
-                  <p class="text-muted mt-2">Aucun exercice trouvé</p>
-                  <p class="text-muted small">Cliquez sur "Nouvel exercice" pour créer votre premier exercice</p>
-                </div>
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
+          <app-search (search)="onSearch($event)"></app-search>
+        </div>
       </div>
+      <app-table [columns]="columns" [data]="exercises" [totalRecords]="data.total" [filterTerm]="searchTerm"
+        [actionButtons]="actionButtonsTable" [paginationItems]="data" [globalFilterFields]="globalFilterFields"
+        [callbackFunction]="navigateByUrl.bind(this)" (currentPageChange)="loadExercisesData($event)"
+        widthColumnAction="300">
+      </app-table>
+
     </div>
   </div>
+</div>
+
+<app-confirm-dialog #confirmDialog (confirmFunction)="enableDisableExercise()" [title]="dialogTitle"
+  [text]="text"></app-confirm-dialog>

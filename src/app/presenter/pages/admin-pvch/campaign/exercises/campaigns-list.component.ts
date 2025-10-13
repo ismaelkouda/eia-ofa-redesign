@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -13,11 +13,17 @@ import { Status } from '@core/constants/status.enum';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
 import { TranslateModule } from '@ngx-translate/core';
-import { 
+import {
   CreateCampaignModalComponent,
   EditCampaignModalComponent
 } from './modals';
 import Swal from 'sweetalert2';
+import { Pagination } from '@core/interfaces/pagination';
+import { ActionButton, ColumnDefinition, TableActionButton } from '@core/interfaces/table';
+import { ExercisesService } from './services/exercises.service';
+import { ExportService } from '@core/services/export.service';
+import { TableComponent } from '@components/table/table.component';
+import { AgentsListComponent } from './agents-list.component';
 
 // Interfaces
 export interface Exercise {
@@ -36,20 +42,16 @@ export interface Exercise {
 }
 
 export interface Campaign {
-  id: number;
+  id: string;
   name: string;
+  type: string;
+  category: string;
+  description: string;
   startDate: string;
   endDate: string;
   year: number;
-  status: Status.PENDING | Status.ACTIVE | Status.CLOSED;
-  exerciseId: number;
-}
-
-export interface TableActionButton {
-  label: string;
-  icon: string;
-  styleClass: string;
-  callback: () => void;
+  status: Status.PENDING | Status.STARTED | Status.CLOSED;
+  exerciseYear: number;
 }
 
 @Component({
@@ -59,7 +61,7 @@ export interface TableActionButton {
     CommonModule,
     FormsModule,
     SearchComponent,
-    FilterComponent,
+    TableComponent,
     TableModule,
     InputTextModule,
     ButtonModule,
@@ -69,10 +71,9 @@ export interface TableActionButton {
   styleUrls: ['./campaigns-list.component.scss'],
 })
 export class CampaignsListComponent implements OnInit {
-  exercise: Exercise | null = null;
+  // exercise: Exercise | null = null;
   campaigns: Campaign[] = [];
-  campaignFilterFields = ['name', 'year', 'startDate', 'endDate', 'status'];
-  
+  exerciseYear: string;
   campaignSearchTerm: string = '';
   campaignData = {
     count: 10,
@@ -81,259 +82,305 @@ export class CampaignsListComponent implements OnInit {
     perPage: 10,
     total: 0,
   };
-  
+
   filterItems: FilterItem[] = [];
   isLoadingCampaigns = false;
+
+  data: Pagination = {
+    count: 50,
+    currentPage: 1,
+    lastPage: 0,
+    perPage: 0,
+    total: 0,
+  };
+  actionButtons: ActionButton[];
+  columns: ColumnDefinition[] = [];
+  actionButtonsTable: TableActionButton[];
+  globalFilterFields = ['name', 'year', 'startDate', 'endDate', 'status'];
+  loading = false;
+  searchTerm: string = '';
+  private exercisesService = inject(ExercisesService);
 
   constructor(
     private modalService: NgbModal,
     private notificationService: NotificationService,
     private titleService: Title,
     private router: Router,
-    private route: ActivatedRoute
-  ) {}
+    private route: ActivatedRoute,
+    private exportService: ExportService,
+  ) { }
 
   ngOnInit(): void {
-    this.initFilterItems();
+
+    this.columns = this.initColumns();
+    this.actionButtons = this.initActionButtons();
+    this.actionButtonsTable = this.initActionButtonsTable();
+    // this.initFilterItems();
     this.loadExerciseAndCampaigns();
   }
 
-  initFilterItems(): void {
-    this.filterItems = [
-      {
-        col: 2,
-        data: [
-          { label: 'Toutes', value: '' },
-          { label: '2024', value: '2024' },
-          { label: '2023', value: '2023' },
-          { label: '2022', value: '2022' }
-        ],
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Année'
-      },
-      {
-        col: 2,
-        data: [
-          { label: 'Tous', value: '' },
-          { label: 'Actif', value: 'active' },
-          { label: 'Fermé', value: 'closed' },
-          { label: 'En attente', value: 'pending' }
-        ],
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Statut'
-      }
-    ];
-  }
-
   loadExerciseAndCampaigns(): void {
-    const exerciseId = this.route.snapshot.paramMap.get('exerciseId');
-    if (!exerciseId) {
+    this.exerciseYear = this.route.snapshot.paramMap.get('exerciseYear') as string;
+    if (!this.exerciseYear) {
       this.notificationService.error('ID de l\'exercice manquant');
       this.router.navigate(['/admin-pvch/campaign/exercises']);
       return;
     }
 
-    this.loadExercise(parseInt(exerciseId));
-    this.loadCampaigns(parseInt(exerciseId));
+    this.loadCampaignsData(this.data.currentPage);
   }
 
-  loadExercise(exerciseId: number): void {
-    // TODO: Appel API pour charger l'exercice
-    // Simulation de données
-    setTimeout(() => {
-      this.exercise = {
-        id: exerciseId,
-        uuid: `ex-${new Date().getFullYear()}-${exerciseId.toString().padStart(3, '0')}`,
-        label: `Exercice EIA ${new Date().getFullYear()}`,
-        startDate: `${new Date().getFullYear()}-01-01`,
-        endDate: `${new Date().getFullYear()}-12-31`,
-        year: new Date().getFullYear(),
-        nbCampaigns: 4,
-        nbActive: 1,
-        nbClosed: 1,
-        nbPending: 2,
-        createdAt: `${new Date().getFullYear()}-01-01`,
-        updatedAt: `${new Date().getFullYear()}-01-01`
-      };
-      
-      this.titleService.setTitle(`Campagnes - ${this.exercise.label} - HrValue`);
-    }, 500);
+  loadCampaignsData(currentPage: any): void {
+    this.loading = true;
+    this.exercisesService.getCampaigns(currentPage, this.exerciseYear)
+      .subscribe({
+        next: (result) => {
+          if (!result.error && result.data) {
+            this.data = result.data;
+            this.campaigns = result.data.map((user: any) => {
+              return {
+                ...user,
+                actions: this.getActionButtonsForUserProfile(user),
+              };
+            });
+          }
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error('Erreur de requête', err);
+          this.loading = false;
+        },
+      });
   }
 
-  loadCampaigns(exerciseId: number): void {
-    this.isLoadingCampaigns = true;
-    // TODO: Appel API pour charger les campagnes de l'exercice
-    // Simulation de données avec les 4 campagnes par défaut
-    setTimeout(() => {
-      const campaignsData: Campaign[] = [
-        {
-          id: 1,
-          name: 'EIA à Mi-Parcours',
-          startDate: '2024-01-15',
-          endDate: '2024-02-15',
-          year: 2024,
-          status: Status.PENDING,
-          exerciseId: exerciseId
-        },
-        {
-          id: 2,
-          name: 'API à Mi-Parcours',
-          startDate: '2024-02-01',
-          endDate: '2024-03-01',
-          year: 2024,
-          status: Status.ACTIVE,
-          exerciseId: exerciseId
-        },
-        {
-          id: 3,
-          name: 'EIA Finale',
-          startDate: '2024-03-01',
-          endDate: '2024-04-01',
-          year: 2024,
-          status: Status.PENDING,
-          exerciseId: exerciseId
-        },
-        {
-          id: 4,
-          name: 'API Finale',
-          startDate: '2024-04-01',
-          endDate: '2024-05-01',
-          year: 2024,
-          status: Status.CLOSED,
-          exerciseId: exerciseId
+  public getActionButtonsForUserProfile(r: any): TableActionButton[] {
+    const commonButtons: TableActionButton[] = [
+      {
+        label: '',
+        icon: 'pi pi-users',
+        styleClass: 'btn btn-outline-secondary btn-sm action-btn',
+        callback: (rowData: any) => this.agentCampaign(rowData)
+      },
+      {
+        label: '',
+        icon: 'pi pi-pencil',
+        styleClass: 'btn btn-warning btn-sm action-btn',
+        callback: (rowData: any) => this.editCampaign(rowData)
+      },
+    ];
+
+    const statusButton: TableActionButton =
+      r.status === "started"
+        ? {
+          label: '',
+          icon: 'pi pi-lock',
+          styleClass: 'btn btn-danger btn-sm action-btn',
+          callback: () => this.toggleCampaignStatus(r)
         }
-      ];
-      
-      // Ajouter les actions à chaque campagne
-      this.campaigns = campaignsData.map(campaign => ({
-        ...campaign,
-        actions: this.getCampaignActions(campaign)
-      }));
-      
-      this.campaignData.total = this.campaigns.length;
-      this.isLoadingCampaigns = false;
-    }, 1000);
+        : {
+          label: '',
+          icon: 'pi pi-unlock',
+          styleClass: 'btn btn-success btn-sm action-btn',
+          callback: () => this.toggleCampaignStatus(r)
+        };
+
+    return [...commonButtons, statusButton];
   }
 
-  getCampaignActions(campaign: Campaign): TableActionButton[] {
-    const actions: TableActionButton[] = [];
-    
-    // Bouton Modifier - toujours disponible
-    actions.push({
-      label: 'Modifier',
-      icon: 'pencil',
-      styleClass: 'btn-warning btn-sm',
-      callback: () => this.editCampaign(campaign)
-    });
-    
-    // Bouton Activer/Désactiver - selon le statut
-    if (campaign.status === Status.ACTIVE) {
-      actions.push({
-        label: 'Désactiver',
-        icon: 'pause',
-        styleClass: 'btn-warning btn-sm',
-        callback: () => this.toggleCampaignStatus(campaign)
-      });
-    } else if (campaign.status === Status.PENDING) {
-      actions.push({
-        label: 'Activer',
-        icon: 'play',
-        styleClass: 'btn-success btn-sm',
-        callback: () => this.toggleCampaignStatus(campaign)
-      });
-    } else if (campaign.status === Status.CLOSED) {
-      actions.push({
-        label: 'Réactiver',
-        icon: 'replay',
-        styleClass: 'btn-info btn-sm',
-        callback: () => this.toggleCampaignStatus(campaign)
-      });
-    }
-    
-    return actions;
+  refreshData(): void {
+    this.loadCampaignsData(this.data.currentPage);
   }
+
+  private initColumns(): ColumnDefinition[] {
+    return [
+      { field: 'description', header: 'Description', width: '400' },
+      {
+        field: 'name',
+        header: 'ANNÉE',
+        width: '200'
+      },
+      {
+        field: 'startDate',
+        header: 'DATE DÉBUT',
+        centerAlign: true,
+        width: '200'
+      },
+      {
+        field: 'endDate',
+        header: 'DATE FIN',
+        centerAlign: true,
+        width: '200'
+      },
+      {
+        field: 'status',
+        header: 'STATUT',
+        centerAlign: true,
+        isBadge: true,
+        width: '150'
+      }
+    ];
+  }
+
+  private initActionButtonsTable() {
+    return [
+
+    ];
+  }
+
+  onActionTriggered(action: string) {
+    switch (action) {
+      case 'add-campaign':
+        this.createCampaign();
+        break;
+      case 'refresh':
+        this.loadCampaignsData(this.data.currentPage);
+        break;
+      case 'export-xls':
+        this.exportService.exportToExcel(this.campaigns, this.columns, 'Liste des campagnes');
+        break;
+      case 'export':
+        this.exportCampaigns();
+        break;
+    }
+  }
+
+  private initActionButtons() {
+    return [
+      {
+        label: 'Rafraîchir',
+        icon: 'pi pi-refresh',
+        styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
+        action: 'refresh',
+      },
+      {
+        label: 'Exporter',
+        icon: 'pi pi-file-excel',
+        styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
+        action: 'export-xls',
+      },
+    ];
+  }
+
+  // getCampaignActions(campaign: Campaign): TableActionButton[] {
+  //   const actions: TableActionButton[] = [];
+
+  //   // Bouton Modifier - toujours disponible
+  //   actions.push({
+  //     label: 'Modifier',
+  //     icon: 'pencil',
+  //     styleClass: 'btn-warning btn-sm',
+  //     callback: () => this.editCampaign(campaign)
+  //   });
+
+  //   // Bouton Activer/Désactiver - selon le statut
+  //   if (campaign.status === Status.ACTIVE) {
+  //     actions.push({
+  //       label: 'Désactiver',
+  //       icon: 'pause',
+  //       styleClass: 'btn-warning btn-sm',
+  //       callback: () => this.toggleCampaignStatus(campaign)
+  //     });
+  //   } else if (campaign.status === Status.PENDING) {
+  //     actions.push({
+  //       label: 'Activer',
+  //       icon: 'play',
+  //       styleClass: 'btn-success btn-sm',
+  //       callback: () => this.toggleCampaignStatus(campaign)
+  //     });
+  //   } else if (campaign.status === Status.CLOSED) {
+  //     actions.push({
+  //       label: 'Réactiver',
+  //       icon: 'replay',
+  //       styleClass: 'btn-info btn-sm',
+  //       callback: () => this.toggleCampaignStatus(campaign)
+  //     });
+  //   }
+
+  //   return actions;
+  // }
 
   createCampaign(): void {
-    if (!this.exercise) {
+    if (!this.exerciseYear) {
       this.notificationService.error('Aucun exercice sélectionné');
       return;
     }
 
-    const modalRef = this.modalService.open(CreateCampaignModalComponent, { 
+    const modalRef = this.modalService.open(CreateCampaignModalComponent, {
       size: 'lg',
       centered: true,
       backdrop: 'static',
       keyboard: false
     });
-    
-    modalRef.componentInstance.exerciseId = this.exercise.id;
-    modalRef.componentInstance.exerciseLabel = this.exercise.label;
-    modalRef.componentInstance.exerciseYear = this.exercise.year;
-    
+
+    modalRef.componentInstance.exerciseYear = this.exerciseYear;
     modalRef.result.then((result) => {
       if (result.success) {
         this.notificationService.success('Campagne créée avec succès');
-        this.loadCampaigns(this.exercise!.id);
+        this.loadCampaignsData(this.data.currentPage);
       }
     }).catch(() => {
       // Modal fermé sans action
     });
   }
 
+  agentCampaign(campaign: Campaign): void {
+    this.router.navigate([campaign.id], { relativeTo: this.route });
+  }
+
   editCampaign(campaign: Campaign): void {
-    const modalRef = this.modalService.open(EditCampaignModalComponent, { 
+    const modalRef = this.modalService.open(EditCampaignModalComponent, {
       size: 'lg',
       centered: true,
       backdrop: 'static',
       keyboard: false
     });
-    
+
+    modalRef.componentInstance.exerciseYear = this.exerciseYear;
     modalRef.componentInstance.campaignId = campaign.id;
     modalRef.componentInstance.campaignName = campaign.name;
+    modalRef.componentInstance.campaignCategory = campaign.category;
+    modalRef.componentInstance.campaignType = campaign.type;
+    modalRef.componentInstance.campaignDescription = campaign.description;
     modalRef.componentInstance.campaignStartDate = campaign.startDate;
     modalRef.componentInstance.campaignEndDate = campaign.endDate;
-    
+
     modalRef.result.then((result) => {
       if (result.success) {
         this.notificationService.success('Date de fin de la campagne modifiée avec succès');
-        this.loadCampaigns(this.exercise!.id);
+        this.loadCampaignsData(this.data.currentPage);
       }
     }).catch(() => {
       // Modal fermé sans action
     });
   }
 
+  exportCampaigns(): void {
+    this.exportService.exportToExcel(this.campaigns, this.columns, 'Liste des campagnes');
+  }
+
   toggleCampaignStatus(campaign: Campaign): void {
-    let newStatus: Status;
     let message: string;
     let confirmTitle: string;
     let confirmText: string;
-    
-    // Logique de transition des statuts
-    if (campaign.status === Status.ACTIVE) {
-      newStatus = Status.CLOSED;
+
+    if (campaign.status === Status.STARTED) {
       message = 'Campagne désactivée et fermée';
       confirmTitle = 'Désactiver la campagne';
       confirmText = `Êtes-vous sûr de vouloir désactiver et fermer la campagne "${campaign.name}" ?`;
     } else if (campaign.status === Status.PENDING) {
-      newStatus = Status.ACTIVE;
-      message = 'Campagne activée';
-      confirmTitle = 'Activer la campagne';
-      confirmText = `Êtes-vous sûr de vouloir activer la campagne "${campaign.name}" ?`;
+      message = 'Campagne démarrée';
+      confirmTitle = 'Démarrer la campagne';
+      confirmText = `Êtes-vous sûr de vouloir demarrer la campagne "${campaign.name}" ?`;
     } else if (campaign.status === Status.CLOSED) {
-      newStatus = Status.PENDING;
       message = 'Campagne réactivée et mise en attente';
       confirmTitle = 'Réactiver la campagne';
       confirmText = `Êtes-vous sûr de vouloir réactiver la campagne "${campaign.name}" ?`;
     } else {
-      newStatus = Status.PENDING;
       message = 'Statut de la campagne modifié';
       confirmTitle = 'Modifier le statut';
       confirmText = `Êtes-vous sûr de vouloir modifier le statut de la campagne "${campaign.name}" ?`;
     }
-    
+
     Swal.fire({
       title: confirmTitle,
       text: confirmText,
@@ -346,15 +393,37 @@ export class CampaignsListComponent implements OnInit {
       reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
-        // TODO: Appel API pour changer le statut
-        campaign.status = newStatus;
-        this.notificationService.success(message);
+        if (campaign.status === Status.PENDING || campaign.status === Status.CLOSED) {
+          this.exercisesService.startCampaign(campaign.id).subscribe({
+            next: (result) => {
+              if (!result.error) {
+                this.notificationService.success(result.message as string);
+                this.loadCampaignsData(this.data.currentPage);
+              }
+            },
+            error: (err) => {
+              console.error('Erreur de requête', err);
+            },
+          });
+        } else if (campaign.status === Status.STARTED) {
+          this.exercisesService.closeCampaign(campaign.id).subscribe({
+            next: (result) => {
+              if (!result.error) {
+                this.notificationService.success(result.message as string);
+                this.loadCampaignsData(this.data.currentPage);
+              }
+            },
+            error: (err) => {
+              console.error('Erreur de requête', err);
+            },
+          });
+        }
       }
     });
   }
 
   backToExercises(): void {
-    this.router.navigate(['/campaign/exercises']);
+    this.router.navigate([`/campaign/exercises`]);
   }
 
   onSearch(term: string): void {

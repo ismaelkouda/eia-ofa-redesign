@@ -81,33 +81,7 @@ import { CAMPAIGN_SETTINGS_REPOSITORY } from '@core/tokens/modules/campaign-sett
   ],
 })
 export class AgentsComponent implements OnInit, OnDestroy {
-  filteredAgents: any[] = [];
 
-  cadres: any[] = [];
-  agentsMaitrise: any[] = [];
-  ouvriersEmployes: any[] = [];
-
-  filters = {
-    direction: '',
-    structure: '',
-    classification: '',
-    employeeId: '',
-    name: ''
-  };
-
-  data: Pagination = {
-    count: 50,
-    currentPage: 1,
-    lastPage: 0,
-    perPage: 0,
-    total: 0,
-  };
-
-  filterItems: FilterItem[] = [];
-  actionButtons: ActionButton[];
-  actionButtonsTable: TableActionButton[];
-
-  // Modal d'ajout en masse
   showBulkAddModal = false;
   selectedFile: File | null = null;
   fileName = 'Aucun fichier choisi';
@@ -119,6 +93,26 @@ export class AgentsComponent implements OnInit, OnDestroy {
     acceptExtensions: '.xlsx,.xls,.csv'
   };
 
+  filters = {
+    direction: '',
+    structure: '',
+    classification: '',
+    employeeId: '',
+    name: ''
+  };
+  data: Pagination = {
+    count: 50,
+    currentPage: 1,
+    lastPage: 0,
+    perPage: 0,
+    total: 0,
+  };
+  cadres: any[] = [];
+  agentsMaitrise: any[] = [];
+  ouvriersEmployes: any[] = [];
+  filterItems: FilterItem[] = [];
+  actionButtons: ActionButton[];
+  actionButtonsTable: TableActionButton[];
   loading = false;
   globalFilter = '';
   selectedAgents: Employee[] = [];
@@ -126,7 +120,7 @@ export class AgentsComponent implements OnInit, OnDestroy {
   columns: ColumnDefinition[] = [];
   globalFilterFields = ['employeeId', 'fullName', 'organizationalEntityName', 'gender', 'contractType', 'organizationalEntityName', 'direction', 'classification'];
   searchTerm: string = '';
-
+  filteredAgents: any[] = [];
   private agentsService = inject(AgentsService);
 
   public readonly isLoading$ = this.agentsService.isLoading$;
@@ -155,7 +149,7 @@ export class AgentsComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private filterDataService: FilterDataService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.titleService.setTitle('Liste des Agents - HrValue centralise la gestion des agents et du capital humain');
@@ -197,7 +191,9 @@ export class AgentsComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadAgentsDatas(currentPage: number): void {    
+  loadAgentsDatas(currentPage: number): void {
+    console.log('🔄 === DÉBUT du chargement des données ===', currentPage);
+    
     this.isLoading = true;
 
     this.agentsService
@@ -211,7 +207,7 @@ export class AgentsComponent implements OnInit, OnDestroy {
             this.requetsOE = result.data.OE.data;
             this.requestsAMPagination = result.data.AM;
             this.requestsICPagination = result.data.IC;
-            
+
             this.requestsOEPagination = result.data.OE;
           }
 
@@ -233,7 +229,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
       { field: 'contractType', header: 'TYPE CONTRAT', centerAlign: true, width: '120' },
       { field: 'organizationalEntityName', header: 'STRUCTURE', width: '350' },
       { field: 'directionCode', header: 'DIRECTION', width: '150' },
-      // { field: 'classification', header: 'CLASSIFICATION', width: '150' },
     ];
   }
 
@@ -341,7 +336,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
   }
 
   onFilter() {
-    console.log('GENERALE Filtres appliqués, rechargement des données...', this.filters);
     this.loadAgentsDatas(this.data.currentPage);
   }
 

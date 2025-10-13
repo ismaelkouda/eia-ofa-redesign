@@ -43,6 +43,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) {}
 
   ngOnInit(): void {
+    this.loadMinioUrl();
     this.headingEvaluationUseCases.getHeadingEvaluationsForIPA().subscribe({
       next: (res) => {
         // S'assurer que la structure respecte l'API et ajouter la propriété level

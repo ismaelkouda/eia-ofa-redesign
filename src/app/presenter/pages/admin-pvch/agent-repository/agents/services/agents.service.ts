@@ -110,7 +110,9 @@ export class AgentsService {
       .pipe(
         tap((response: Result) => {
           const payload = response?.data;
-          this.agentDetails.next(payload ?? {});
+          console.log('payload', payload);
+          
+          this.agentDetails.next(payload);
         }),
         catchError((error) => {
           return of(null);

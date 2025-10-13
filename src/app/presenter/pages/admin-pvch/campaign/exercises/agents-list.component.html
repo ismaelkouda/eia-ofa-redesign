@@ -1,0 +1,177 @@
+<div class="container-fluid">
+    <div class="card courses-card">
+        <div class="card-header">
+            <div class="header-content d-flex justify-content-between align-items-center">
+                <h2 class="courses-title">
+                    Agents de l'exercice [{{ exerciseYear }}]
+                </h2>
+
+                <button type="button" class="btn btn-outline-secondary btn-lg" (click)="backToExercises()">
+                    Fermer
+                </button>
+            </div>
+        </div>
+
+        <div class="card-body">
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+
+      <hr />
+
+            <p-tabView>
+                <p-tabPanel header="Cadres ({{ requestsICPagination?.total ?? 0 }})">
+                    <div class="tab-content">
+                        <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+                            <div class="col-auto mb-2 mb-sm-0">
+                                <h2 class="mb-0">
+                                    <strong>
+                                        Liste des agents :
+                                        <span class="text-success">{{ requestsICPagination?.total ?? 0 }}</span>
+                                        [<span>
+                                            {{ 'GENERAL.PAGE' | translate }}
+                                            <span class="text-success">{{ requestsICPagination?.currentPage ?? 1
+                                                }}</span>
+                                            {{ 'GENERAL.OF_TOTAL' | translate }}
+                                            {{ requestsICPagination?.lastPage ?? 1 }}
+                                        </span>]
+                                    </strong>
+                                </h2>
+                            </div>
+
+                            <div class="col d-flex flex-wrap justify-content-end align-items-center align gap-3">
+                                <div class="d-flex gap-2">
+                                    <!-- <button type="button" class="btn btn-lg custom-main-btn"
+                                        (click)="onActionTriggered('add-campaign')">
+                                        <i class="pi pi-plus me-2"></i>
+                                        Nouvelle campagne
+                                    </button> -->
+                                    <button type="button" class="btn btn-outline-secondary btn-lg"
+                                        (click)="refreshData()">
+                                        <i class="pi pi-refresh me-2"></i>
+                                        Actualiser
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success btn-lg"
+                                        (click)="onActionTriggered('export')">
+                                        <i class="pi pi-download me-2"></i>
+                                        Exporter
+                                    </button>
+                                </div>
+
+                                <app-search (search)="onSearch($event)"></app-search>
+                            </div>
+                        </div>
+
+                        <app-table [columns]="columns" [data]="requetsIC"
+                            [totalRecords]="requestsICPagination?.total ?? 0" [filterTerm]="searchTerm"
+                            [actionButtons]="actionButtonsTable" [paginationItems]="requestsICPagination"
+                            [globalFilterFields]="globalFilterFields" (currentPageChange)="loadAgentsData($event)"
+                            widthColumnAction="250">
+                        </app-table>
+                    </div>
+                </p-tabPanel>
+                <p-tabPanel header="Agents Maîtrise ({{ requestsAMPagination?.total ?? 0 }})">
+                    <div class="tab-content">
+                        <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+                            <div class="col-auto mb-2 mb-sm-0">
+                                <h2 class="mb-0">
+                                    <strong>
+                                        Liste des agents :
+                                        <span class="text-success">{{ requestsAMPagination?.total ?? 0 }}</span>
+                                        [<span>
+                                            {{ 'GENERAL.PAGE' | translate }}
+                                            <span class="text-success">{{ requestsAMPagination?.currentPage ?? 1
+                                                }}</span>
+                                            {{ 'GENERAL.OF_TOTAL' | translate }}
+                                            {{ requestsAMPagination?.lastPage ?? 1 }}
+                                        </span>]
+                                    </strong>
+                                </h2>
+                            </div>
+
+                            <div class="col d-flex flex-wrap justify-content-end align-items-center align gap-3">
+                                <div class="d-flex gap-2">
+                                    <!-- <button type="button" class="btn btn-lg custom-main-btn"
+                                        (click)="onActionTriggered('add-campaign')">
+                                        <i class="pi pi-plus me-2"></i>
+                                        Nouvelle campagne
+                                    </button> -->
+                                    <button type="button" class="btn btn-outline-secondary btn-lg"
+                                        (click)="refreshData()">
+                                        <i class="pi pi-refresh me-2"></i>
+                                        Actualiser
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success btn-lg"
+                                        (click)="onActionTriggered('export')">
+                                        <i class="pi pi-download me-2"></i>
+                                        Exporter
+                                    </button>
+                                </div>
+
+                                <app-search (search)="onSearch($event)"></app-search>
+                            </div>
+                        </div>
+
+                        <app-table [columns]="columns" [data]="requetsAM"
+                            [totalRecords]="requestsAMPagination?.total ?? 0" [filterTerm]="searchTerm"
+                            [actionButtons]="actionButtonsTable" [paginationItems]="requestsAMPagination"
+                            [globalFilterFields]="globalFilterFields" (currentPageChange)="loadAgentsData($event)"
+                            widthColumnAction="250">
+                        </app-table>
+                    </div>
+                </p-tabPanel>
+
+                <p-tabPanel header="Ouvriers Employés ({{ requestsOEPagination?.total ?? 0 }})">
+                    <div class="tab-content">
+                        <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+                            <div class="col-auto mb-2 mb-sm-0">
+                                <h2 class="mb-0">
+                                    <strong>
+                                        Liste des agents :
+                                        <span class="text-success">{{ requestsOEPagination?.total ?? 0 }}</span>
+                                        [<span>
+                                            {{ 'GENERAL.PAGE' | translate }}
+                                            <span class="text-success">{{ requestsOEPagination?.currentPage ?? 1
+                                                }}</span>
+                                            {{ 'GENERAL.OF_TOTAL' | translate }}
+                                            {{ requestsOEPagination?.lastPage ?? 1 }}
+                                        </span>]
+                                    </strong>
+                                </h2>
+                            </div>
+
+                            <div class="col d-flex flex-wrap justify-content-end align-items-center align gap-3">
+                                <div class="d-flex gap-2">
+                                    <!-- <button type="button" class="btn btn-lg custom-main-btn"
+                                        (click)="onActionTriggered('add-campaign')">
+                                        <i class="pi pi-plus me-2"></i>
+                                        Nouvelle campagne
+                                    </button> -->
+                                    <button type="button" class="btn btn-outline-secondary btn-lg"
+                                        (click)="refreshData()">
+                                        <i class="pi pi-refresh me-2"></i>
+                                        Actualiser
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success btn-lg"
+                                        (click)="onActionTriggered('export')">
+                                        <i class="pi pi-download me-2"></i>
+                                        Exporter
+                                    </button>
+                                </div>
+
+                                <app-search (search)="onSearch($event)"></app-search>
+                            </div>
+                        </div>
+
+                        <app-table [columns]="columns" [data]="requetsOE"
+                            [totalRecords]="requestsOEPagination?.total ?? 0" [filterTerm]="searchTerm"
+                            [actionButtons]="actionButtonsTable" [paginationItems]="requestsOEPagination"
+                            [globalFilterFields]="globalFilterFields" (currentPageChange)="loadAgentsData($event)"
+                            widthColumnAction="250">
+                        </app-table>
+                    </div>
+                </p-tabPanel>
+
+            </p-tabView>
+
+        </div>
+    </div>
+</div>
