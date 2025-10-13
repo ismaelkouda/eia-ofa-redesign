@@ -26,6 +26,17 @@ import { NotificationService } from '@core/services/notification.service';
       <form [formGroup]="form">
         <div class="row mb-3">
           <div class="col-12">
+            <label for="description" class="form-label">Description</label>
+            <input
+              type="text"
+              class="form-control form-control-lg"
+              id="description"
+              formControlName="description"
+            />
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-12">
             <label class="form-label">Exercice</label>
             <input
               type="text"
@@ -203,9 +214,11 @@ import { NotificationService } from '@core/services/notification.service';
     }
   `]
 })
+
 export class EditExerciseModalComponent implements OnInit {
-  @Input() exerciseId!: number;
+  @Input() exerciseId!: string;
   @Input() exerciseLabel!: string;
+  @Input() exerciseDescription!: string;
   @Input() exerciseStartDate!: string;
   @Input() exerciseEndDate!: string;
   
@@ -225,6 +238,7 @@ export class EditExerciseModalComponent implements OnInit {
 
   initForm(): void {
     this.form = this.formBuilder.group({
+      description: [this.exerciseDescription, Validators.required],
       endDate: [this.exerciseEndDate, Validators.required]
     });
   }
@@ -244,8 +258,8 @@ export class EditExerciseModalComponent implements OnInit {
   onSave(): void {
     if (this.form.valid) {
       this.isSaving = true;
-      const payload = this.form.value;
-      this.exercisesService.storeExercise(payload).subscribe({
+      const payload = {...this.form.value, startDate: this.exerciseStartDate };
+      this.exercisesService.updateExercise(payload, this.exerciseId).subscribe({
         next: (result: any) => {
           if (result.error === false) {
             this.notificationService.success(result.message);
@@ -257,6 +271,7 @@ export class EditExerciseModalComponent implements OnInit {
         },
         error: (err: any) => {
           console.error('Erreur de requête', err);
+            this.isSaving = false;
         }
       });
     } else {

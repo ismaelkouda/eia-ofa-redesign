@@ -1,0 +1,65 @@
+<div class="modal-overlay" *ngIf="visible" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Exporter la fiche d'objectifs</h3>
+      <button class="close-button" (click)="closeModal()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p class="modal-description">
+        Sélectionnez les axes stratégiques que vous souhaitez inclure dans l'export :
+      </p>
+
+      @if (isLoadingAxes) {
+        <div class="loading-container">
+          <i class="pi pi-spin pi-spinner"></i>
+          <span>Chargement des axes stratégiques...</span>
+        </div>
+      } @else {
+        <div class="axes-selection">
+          <div class="select-all-container">
+            <label class="checkbox-label">
+              <input 
+                type="checkbox" 
+                [(ngModel)]="selectAll" 
+                (change)="onSelectAllChange()"
+                class="checkbox-input">
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-text">Tout sélectionner</span>
+            </label>
+          </div>
+
+          <div class="axes-list">
+            @for (axis of strategicAxes; track axis.id) {
+              <label class="checkbox-label axis-item">
+                <input 
+                  type="checkbox" 
+                  [value]="axis.id"
+                  [checked]="selectedAxes.includes(axis.id)"
+                  (change)="onAxisChange(axis.id)"
+                  class="checkbox-input">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-text">{{ axis.name }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeModal()">
+        Annuler
+      </button>
+      <button 
+        class="btn btn-primary" 
+        (click)="onExport()"
+        [disabled]="selectedAxes.length === 0 || isLoadingAxes">
+        <i class="pi pi-download"></i>
+        Exporter ({{ selectedAxes.length }})
+      </button>
+    </div>
+  </div>
+</div>

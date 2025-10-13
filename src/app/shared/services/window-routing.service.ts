@@ -52,7 +52,6 @@ export class WindowRoutingService {
   updateWindowRoute(url: string): void {
     // Cette méthode sera appelée quand une navigation se produit
     // Elle peut être étendue pour gérer les routes spécifiques aux fenêtres
-    console.log('Route updated:', url);
   }
 
   getWindowRoute(windowId: string): WindowRoute | undefined {

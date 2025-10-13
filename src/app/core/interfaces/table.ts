@@ -13,6 +13,9 @@ export interface ColumnDefinition {
   affectFunction?: (data: any) => void;
   displayFields?: string[];
   formatter?: (value: any) => any;
+  hasTooltip?: boolean;
+  maxLength?: number;
+  tooltipPosition?: 'top' | 'bottom' | 'left' | 'right';
 }
 
 export interface ActionButton {

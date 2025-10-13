@@ -37,8 +37,8 @@ export const API_ENDPOINTS = {
   TRIGGER_ELEMENT: 'declencheur-besoins',
   SUPERVISION_PROFILE: 'referentiel-supervision/profil-supervisions',
   SPEAKERS_PVCH: 'intervenants-pvch',
-  SECURITY_PARAMETER: 'parametres-securite',
-  PERMISSIONS_MODEL: 'parametres-securite/profil-utilisateurs/get-permissions-model',
+  SECURITY_PARAMETER: 'auth/v1.0/parametres-securite/profile-users',
+  USERS: "auth/v1.0/users",
   HEADER_STATS_SECTOR: 'secteurs/header-stats',
   SLA_OBJECTIVES: 'referentiel-supervision/objectifs-sla',
   POSTE_SELECT_FIELD: 'postes/select-field',
@@ -51,6 +51,8 @@ export const API_ENDPOINTS = {
   REPORTING_OBJECTIVE_JOURNAL: 'reporting/v1.0/objectives/{objectiveCode}',
   REPORTING_EMPLOYEE_JOURNAL: 'reporting/v1.0/individual-perfs-agree/{apiNumber}',
   COLLABORATOR_DASHBOARD: 'evaluations/v1.0/collaborators/my-dashboard',
+  API_GLOBAL_SYNTHESIS: 'goal-setting/v1.0/ipa-evaluations/{apiNumber}/{typeEvaluation}/global-synthesis',
+
 
   CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES: 'campaign-and-base-settings/v1.0/employees',
   CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEE_DETAILS: 'campaign-and-base-settings/v1.0/employees/:id',

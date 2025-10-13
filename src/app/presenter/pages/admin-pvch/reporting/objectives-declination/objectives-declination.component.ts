@@ -182,13 +182,11 @@ export class ObjectivesDeclinationComponent implements OnInit {
 
   // Méthodes pour les filtres
   onFilter(): void {
-    console.log('Filtre appliqué');
     // Logique de filtrage à implémenter
   }
 
   // Méthodes pour les actions
   exportReport(): void {
-    console.log('Export du rapport');
     // Logique d'export à implémenter
   }
 
@@ -214,13 +212,11 @@ export class ObjectivesDeclinationComponent implements OnInit {
   }
 
   downloadEntityReport(entity: EntityObjective): void {
-    console.log('Téléchargement du rapport pour:', entity.entityName);
     // Logique de téléchargement à implémenter
   }
 
   // Méthodes pour les objectifs
   viewObjectiveDetails(objective: Objective): void {
-    console.log('Voir les détails de l\'objectif:', objective.objectiveName);
     // Logique à implémenter
   }
 

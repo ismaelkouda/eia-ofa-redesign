@@ -162,13 +162,11 @@ export class CampaignExecutionComponent implements OnInit {
 
   // Méthodes pour les filtres
   onFilter(): void {
-    console.log('Filtre appliqué');
     // Logique de filtrage à implémenter
   }
 
   // Méthodes pour les actions
   exportReport(): void {
-    console.log('Export du rapport');
     // Logique d'export à implémenter
   }
 
@@ -193,13 +191,11 @@ export class CampaignExecutionComponent implements OnInit {
   }
 
   downloadCampaignReport(campaign: CampaignExecution): void {
-    console.log('Téléchargement du rapport pour:', campaign.campaignName);
     // Logique de téléchargement à implémenter
   }
 
   // Méthodes pour les entités
   viewEntityCampaigns(entity: EntityExecution): void {
-    console.log('Voir les campagnes de l\'entité:', entity.entityName);
     // Logique à implémenter
   }
 

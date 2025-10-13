@@ -1,13 +1,14 @@
-<div class="container-fluid p-0">
+<div class="container-fluid p-0" [class.accept-mode]="isAcceptMode || isValidateMode">
   <div class="row g-2">
     <div class="col-12">
-      <label class="form-label">
-        Description <span *ngIf="!isViewMode" class="text-danger">*</span>
+      <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
+        Description <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
       <input
         type="text"
         class="form-control"
-        [disabled]="isViewMode"
+        [disabled]="isDisabledMode"
+        [class.disabled-input]="isAcceptMode || isValidateMode"
         (input)="onUpdate('description', $any($event.target).value)"
         [value]="objective?.description || smartDefinition.description || ''"
         placeholder="Saisir la description de l'objectif"
@@ -16,49 +17,62 @@
   </div>
   <br />
   <div class="row g-2">
-    <div class="col-md-3">
-      <label class="form-label">
-        Cible <span *ngIf="!isViewMode" class="text-danger">*</span>
+    <div class="col-md-2">
+      <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
+        Cible <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="target-display">{{ objective?.target || smartDefinition.cible || '—' }}</div>
+      <div *ngIf="isViewMode" class="target-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{ objective?.target || smartDefinition.cible || '—' }}</div>
       <input
         *ngIf="!isViewMode"
         (input)="onUpdate('cible', $any($event.target).value)"
         type="text"
         class="form-control"
+        [class.disabled-input]="isAcceptMode || isValidateMode"
+        [disabled]="isDisabledMode"
         [value]="objective?.target || smartDefinition.cible || ''"
         placeholder="Saisir la cible"
       />
     </div>
-    <div class="col-md-3">
-      <label class="form-label">
-        Délai <span *ngIf="!isViewMode" class="text-danger">*</span>
+    <div class="col-md-2">
+      <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
+        Délai <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="deadline-display">{{ objective?.deadline ? (objective.deadline | date:'dd/MM/yyyy') : (smartDefinition.delai || '—') }}</div>
+      <div *ngIf="isViewMode" class="deadline-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{ objective?.deadline ? (objective.deadline | date:'dd/MM/yyyy') : (smartDefinition.delai || '—') }}</div>
       <input
         *ngIf="!isViewMode"
         (input)="onUpdate('delai', $any($event.target).value)"
         type="date"
         class="form-control"
+        [class.disabled-input]="isAcceptMode || isValidateMode"
+        [disabled]="isDisabledMode"
         [value]="objective?.deadline || smartDefinition.delai || ''"
         [min]="today"
       />
     </div>
-    <div class="col-md-3">
-      <label class="form-label">
-        Indicateurs <span *ngIf="!isViewMode" class="text-danger">*</span>
+    <div class="col-md-4">
+      <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
+        Indicateurs <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="indicator-display">{{ objective?.indicator || smartDefinition.indicateurs || '—' }}</div>
+      <div *ngIf="isViewMode" class="indicator-display" [class.disabled-display]="isAcceptMode || isValidateMode">
+        <span 
+          [pTooltip]="isTextTruncated(objective?.indicator || smartDefinition.indicateurs || '—', 30) ? (objective?.indicator || smartDefinition.indicateurs || '—') : undefined"
+          tooltipPosition="top"
+          [class.truncated]="isTextTruncated(objective?.indicator || smartDefinition.indicateurs || '—', 30)">
+          {{ truncateText(objective?.indicator || smartDefinition.indicateurs || '—', 30) }}
+        </span>
+      </div>
       <input
         *ngIf="!isViewMode"
         type="text"
         class="form-control"
+        [disabled]="isDisabledMode"
+        [class.disabled-input]="isAcceptMode || isValidateMode"
         (input)="onUpdate('indicateurs', $any($event.target).value)"
         [value]="objective?.indicator || smartDefinition.indicateurs || ''"
         placeholder="Saisir un indicateur"
       />
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
       <label class="form-label"> Document de référence </label>
       <div *ngIf="isViewMode" class="document-display">
         <button
@@ -72,7 +86,52 @@
           >Aucun document chargé</span
         >
       </div>
-      <input *ngIf="!isViewMode" type="file" class="form-control" (change)="onFileChange($event)" />
+      <div *ngIf="!isViewMode" class="document-edit-display">
+        <!-- Affichage du document existant -->
+        <div *ngIf="objective?.supportingDocument && !supportingDocument" class="existing-document mb-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="text-muted small">
+              <i class="pi pi-file me-1"></i>
+              Document actuel: {{ objective.supportingDocument.name || 'Document téléchargé' }}
+            </span>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              (click)="removeExistingDocument()"
+              title="Supprimer le document actuel"
+            >
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+        <!-- Affichage du nouveau document sélectionné -->
+        <div *ngIf="supportingDocument" class="new-document mb-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="text-success small">
+              <i class="pi pi-upload me-1"></i>
+              Nouveau document: {{ supportingDocument.name }}
+            </span>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              (click)="removeNewDocument()"
+              title="Supprimer le nouveau document"
+            >
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+        <!-- Input de fichier -->
+        <input 
+          type="file" 
+          class="form-control" 
+          (change)="onFileChange($event)"
+          [disabled]="!!supportingDocument"
+        />
+        <small class="text-muted" *ngIf="supportingDocument">
+          Désélectionnez le nouveau document pour en choisir un autre
+        </small>
+      </div>
     </div>
   </div>
 

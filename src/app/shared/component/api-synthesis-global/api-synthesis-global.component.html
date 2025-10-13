@@ -1,0 +1,316 @@
+<div *ngIf="isLoading" class="synthese-skeleton-loader">
+  <div class="skeleton skeleton-title" style="height:32px;width:60%;margin-bottom:16px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:90%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:80%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+  <div class="skeleton skeleton-block" style="height:20px;width:70%;margin-bottom:10px;background:#eee;border-radius:6px;"></div>
+</div>
+
+<div *ngIf="!isLoading">
+  <div id="api-synthesis-pdf" class="fiche-synthese-wrapper container-fluid">
+    <div class="card shadow-sm rounded-3">
+      <div class="card-body p-4">
+
+        <!-- Header -->
+        <div class="fiche-header d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-3">
+          <div class="logo-bloc">
+            <img src="assets/images/logo/logo.png" alt="Logo" width="220" />
+          </div>
+          <div class="text-center flex-grow-1">
+            <h2 class="mb-1 text-uppercase fs-4">Synthèse Globale API</h2>
+            <p class="text-muted">Accord de Performance Individuel - Année 2025</p>
+          </div>
+        </div>
+
+        <!-- Informations Agent -->
+        <div class="agent-info-compact mb-4" *ngIf="getAgentInfo()">
+          <div><strong>Nom :</strong> 
+            <span class="info-value" 
+                  [pTooltip]="getAgentInfo().lastName || '—'" 
+                  tooltipPosition="top"
+                  [class.truncated]="isTextTruncated(getAgentInfo().lastName, 20)">
+              {{ truncateText(getAgentInfo().lastName || '—', 20) }}
+            </span>
+          </div>
+          <div><strong>Prénoms :</strong> 
+            <span class="info-value" 
+                  [pTooltip]="getAgentInfo().firstName || '—'" 
+                  tooltipPosition="top"
+                  [class.truncated]="isTextTruncated(getAgentInfo().firstName, 15)">
+              {{ truncateText(getAgentInfo().firstName || '—', 15) }}
+            </span>
+          </div>
+          <div><strong>Matricule :</strong> <span class="info-value">{{ getAgentInfo().employeeId || '—' }}</span></div>
+          <div><strong>Structure :</strong> <span class="info-value">{{ getAgentInfo().organizationalEntityCode || '—' }}</span></div>
+          <div><strong>Poste :</strong> 
+            <span class="info-value" 
+                  [pTooltip]="getAgentInfo().position || '—'" 
+                  tooltipPosition="top"
+                  [class.truncated]="isTextTruncated(getAgentInfo().position, 30)">
+              {{ truncateText(getAgentInfo().position || '—', 30) }}
+            </span>
+          </div>
+          <div><strong>Catégorie :</strong> <span class="info-value">{{ getAgentInfo().categoryCode || '—' }}</span></div>
+        </div>
+
+        <!-- Hiérarchie -->
+        <div class="mb-4" *ngIf="getNPlusOne() || getNPlusTwo()">
+          <h4 class="fw-bold mb-2 text-uppercase">Hiérarchie</h4>
+          <div class="agent-info-compact">
+            <div *ngIf="getNPlusOne()">
+              <strong>N+1 :</strong> 
+              <span class="info-value">{{ getNPlusOne().firstName }} {{ getNPlusOne().lastName }} ({{ getNPlusOne().employeeId }})</span>
+            </div>
+            <div *ngIf="getNPlusTwo()">
+              <strong>N+2 :</strong> 
+              <span class="info-value">{{ getNPlusTwo().firstName }} {{ getNPlusTwo().lastName }} ({{ getNPlusTwo().employeeId }})</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message si pas de données -->
+        <div *ngIf="!hasData()" class="alert alert-info" role="alert">
+          <i class="pi pi-info-circle me-2"></i>
+          <strong>Aucune donnée disponible :</strong> Aucune synthèse globale n'est disponible pour le moment.
+        </div>
+
+        <!-- Contenu de la synthèse -->
+        <div *ngIf="hasData()">
+          
+          <!-- Statut de l'évaluation -->
+          <div class="mb-4">
+            <h4 class="fw-bold mb-2 text-uppercase">Statut de l'Évaluation API :
+              <span class="text-primary">{{ getStatusLabel(getStatus()) }}</span>
+            </h4>
+          </div>
+
+          <!-- Informations de la campagne -->
+          <div class="mb-4" *ngIf="getCampaignInfo()">
+            <h4 class="fw-bold mb-2 text-uppercase">Informations de la Campagne :
+              <span class="text-primary">{{ getCampaignInfo().start_date || '—' }} - {{ getCampaignInfo().end_date || '—' }}</span>
+            </h4>
+          </div>
+
+          <!-- Résultats de l'évaluation -->
+          <div class="mb-4" *ngIf="hasResult()">
+            <h4 class="fw-bold mb-3 text-uppercase">
+              Résultats de l'Évaluation
+            </h4>
+            <div class="result-grid">
+              <div class="result-card">
+                <div class="result-header">
+                  <h5 class="result-title">Note Globale</h5>
+                  <span class="result-badge badge-primary">{{ getResult().note !== undefined ? formatNumber(getResult().note) : '—' }}</span>
+                </div>
+                <div class="result-content">
+                  <div class="result-item">
+                    <span class="result-label">Appréciation :</span>
+                    <span class="result-value">
+                      <span class="badge" [ngClass]="getAppreciationClass(getResult().appreciation)">
+                        {{ getResult().appreciation || '—' }}
+                      </span>
+                    </span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Moyenne :</span>
+                    <span class="result-value">{{ formatNumber(getResult().average) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="result-card">
+                <div class="result-header">
+                  <h5 class="result-title">Objectifs</h5>
+                </div>
+                <div class="result-content">
+                  <div class="result-item">
+                    <span class="result-label">Total objectifs :</span>
+                    <span class="result-value">{{ getResult().totalObjectives !== undefined ? formatNumber(getResult().totalObjectives) : '—' }}</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Total évalués :</span>
+                    <span class="result-value">{{ getResult().totalObjectivesEvaluated !== undefined ? formatNumber(getResult().totalObjectivesEvaluated) : '—' }}</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Taux d'objectifs évalués :</span>
+                    <span class="result-value">{{ formatPercentage(getResult().totalObjectivesEvaluatedPercent) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Commentaires par étape -->
+          <div class="mb-4" *ngIf="hasComments()">
+            <h4 class="fw-bold mb-3 text-uppercase">
+              Commentaires par Étape du Processus
+            </h4>
+            <div class="comments-timeline">
+              <div *ngIf="hasComments()" class="comment-step">
+                <div class="step-indicator submitted">
+                  <i class="pi pi-send"></i>
+                </div>
+                <div class="step-content">
+                  <div class="step-header">
+                    <h6 class="step-title">Évaluation par N+1</h6>
+                    <span class="step-badge submitted" [ngClass]="getComments()?.submitted ? 'submitted' : 'pending'">
+                      {{ getComments()?.submitted ? 'Soumis' : 'En attente' }}
+                    </span>
+                  </div>
+                  <div class="step-comment">
+                    <p>{{ getComments()?.submitted || 'Aucun commentaire disponible' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="hasComments()" class="comment-step">
+                <div class="step-indicator completed">
+                  <i class="pi pi-check-circle"></i>
+                </div>
+                <div class="step-content">
+                  <div class="step-header">
+                    <h6 class="step-title">Acceptation par l'agent</h6>
+                    <span class="step-badge completed" [ngClass]="getComments()?.completed ? 'completed' : 'pending'">
+                      {{ getComments()?.completed ? 'Effectué' : 'En attente' }}
+                    </span>
+                  </div>
+                  <div class="step-comment">
+                    <p>{{ getComments()?.completed || 'Aucun commentaire disponible' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="hasComments()" class="comment-step">
+                <div class="step-indicator accepted">
+                  <i class="pi pi-thumbs-up"></i>
+                </div>
+                <div class="step-content">
+                  <div class="step-header">
+                    <h6 class="step-title">Validation par N+1</h6>
+                    <span class="step-badge accepted" [ngClass]="getComments()?.accepted ? 'accepted' : 'pending'">
+                      {{ getComments()?.accepted ? 'Accepté' : 'En attente' }}
+                    </span>
+                  </div>
+                  <div class="step-comment">
+                    <p>{{ getComments()?.accepted || 'Aucun commentaire disponible' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="hasComments()" class="comment-step">
+                <div class="step-indicator approved">
+                  <i class="pi pi-star"></i>
+                </div>
+                <div class="step-content">
+                  <div class="step-header">
+                    <h6 class="step-title">Approbation par N+2</h6>
+                    <span class="step-badge approved" [ngClass]="getComments()?.approved ? 'approved' : 'pending'">
+                      {{ getComments()?.approved ? 'Approuvé' : 'En attente' }}
+                    </span>
+                  </div>
+                  <div class="step-comment">
+                    <p>{{ getComments()?.approved || 'Aucun commentaire disponible' }}</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Justifications -->
+          <div class="mb-4" *ngIf="hasJustificationComments() || hasJustificationDocuments()">
+            <h4 class="fw-bold mb-3 text-uppercase">
+              <i class="pi pi-file-text text-success me-2"></i>
+              Justifications et Documents
+            </h4>
+            
+            <div class="justification-grid">
+              <!-- Commentaires de justification -->
+              <div *ngIf="hasJustificationComments()" class="justification-section">
+                <div class="section-header">
+                  <h5 class="section-title">
+                    <i class="pi pi-comment text-info me-2"></i>
+                    Commentaires de Justification
+                  </h5>
+                </div>
+                <div class="justification-items">
+                  <div *ngIf="getJustificationComments().submitted" class="justification-item">
+                    <div class="item-icon info">
+                      <i class="pi pi-send"></i>
+                    </div>
+                    <div class="item-content">
+                      <h6 class="item-title">Soumission</h6>
+                      <p class="item-text">{{ getJustificationComments().submitted }}</p>
+                    </div>
+                  </div>
+                  
+                  <div *ngIf="getJustificationComments().completed" class="justification-item">
+                    <div class="item-icon primary">
+                      <i class="pi pi-check-circle"></i>
+                    </div>
+                    <div class="item-content">
+                      <h6 class="item-title">Réalisation</h6>
+                      <p class="item-text">{{ getJustificationComments().completed }}</p>
+                    </div>
+                  </div>
+                  
+                  <div *ngIf="getJustificationComments().simulated" class="justification-item">
+                    <div class="item-icon secondary">
+                      <i class="pi pi-cog"></i>
+                    </div>
+                    <div class="item-content">
+                      <h6 class="item-title">Simulation</h6>
+                      <p class="item-text">{{ getJustificationComments().simulated }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Documents de justification -->
+              <div *ngIf="hasJustificationDocuments()" class="justification-section">
+                <div class="section-header">
+                  <h5 class="section-title">
+                    <i class="pi pi-file text-warning me-2"></i>
+                    Documents de Justification
+                  </h5>
+                </div>
+                <div class="justification-items">
+                  <div *ngIf="getJustificationDocuments().submitted" class="justification-item">
+                    <div class="item-icon info">
+                      <i class="pi pi-file"></i>
+                    </div>
+                    <div class="item-content">
+                      <h6 class="item-title">Document Soumis</h6>
+                      <p class="item-text">{{ getJustificationDocuments().submitted }}</p>
+                    </div>
+                  </div>
+                  
+                  <div *ngIf="getJustificationDocuments().completed" class="justification-item">
+                    <div class="item-icon primary">
+                      <i class="pi pi-file"></i>
+                    </div>
+                    <div class="item-content">
+                      <h6 class="item-title">Document Réalisé</h6>
+                      <p class="item-text">{{ getJustificationDocuments().completed }}</p>
+                    </div>
+                  </div>
+                  
+                  <div *ngIf="getJustificationDocuments().simulated" class="justification-item">
+                    <div class="item-icon secondary">
+                      <i class="pi pi-file"></i>
+                    </div>
+                    <div class="item-content">
+                      <h6 class="item-title">Document Simulé</h6>
+                      <p class="item-text">{{ getJustificationDocuments().simulated }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

@@ -27,6 +27,7 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { PaginatedResponse } from '@domain/models/pagination.model';
 import { TooltipModule } from 'primeng/tooltip';
+import { SplitButtonModule } from 'primeng/splitbutton';
 
 @Component({
   selector: 'app-table',
@@ -38,6 +39,7 @@ import { TooltipModule } from 'primeng/tooltip';
     ButtonModule,
     DropdownModule,
     BadgeComponent,
+    SplitButtonModule,
     PaginationComponent,
     TooltipModule,
     OverlayPanelModule,
@@ -78,11 +80,10 @@ export class TableComponent implements OnChanges, OnInit {
   @Input() hidePlannedLegend: boolean = false;
   @ViewChild('actionOverlay') actionOverlay!: OverlayPanel;
   selectedRow: any = null;
+  hasServerSidePagination: boolean = false;
   selectedRowActions: any[] = [];
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private router: Router, private breakpointObserver: BreakpointObserver
-  ) {
+  constructor(private cdr: ChangeDetectorRef, private router: Router, 
+    private breakpointObserver: BreakpointObserver) {
   }
 
   ngOnInit() {
@@ -97,12 +98,12 @@ export class TableComponent implements OnChanges, OnInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] || changes['filterTerm'] || changes['paginationItems']) {
       this.applyFilter();
-      // this.paginate();
+      this.paginate();
       this.cdr.detectChanges();
     }
-    // if (changes['currentPage'] || changes['itemsPerPage']) {
-    //   this.paginate();
-    // }    
+    if (changes['currentPage'] || changes['itemsPerPage']) {
+      this.paginate();
+    }    
   }
 
   onActionTriggered(event: { action: any; row: any }) {
@@ -121,6 +122,10 @@ export class TableComponent implements OnChanges, OnInit {
 
   private detectDataTypeAndInitialize(): void {
 
+    // Si on a des données de pagination côté serveur, ne rien faire de plus
+    if (this.hasServerSidePagination) {
+      return;
+    }
 
     // Pour les données simples, s'assurer que totalRecords est correct
     if (this.data && Array.isArray(this.data)) {
@@ -137,17 +142,17 @@ export class TableComponent implements OnChanges, OnInit {
 
   paginate(): void {
     // Si on a des données de pagination côté serveur, ne pas paginer côté client
-    // if (this.hasServerSidePagination) {
-    //   this.filteredData = this.data; // Utiliser directement les données de l'API
-    //   this.totalRecords = this.paginationItems.total || this.data.length;
-    //   return;
-    // }
+    if (this.hasServerSidePagination) {
+      this.filteredData = this.data || []; // Utiliser directement les données de l'API
+      this.totalRecords = this.paginationItems.total || (this.data?.length || 0);
+      return;
+    }
     
     // Pagination côté client
-    const dataToPaginate = this.filterTerm ? this.filteredData : this.data;
+    const dataToPaginate = this.filterTerm ? this.filteredData : (this.data || []);
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
-    if (this.data) {
+    if (this.data && this.data.length > 0) {
       this.filteredData = this.data.slice(start, end);
       this.totalRecords = this.data.length;
     }
@@ -164,6 +169,34 @@ export class TableComponent implements OnChanges, OnInit {
       return column.formatter(this.getNestedValue(row, column.field));
     }
     return this.getNestedValue(row, column.field);
+  }
+
+  getTruncatedValue(row: any, column: ColumnDefinition): string {
+    const value = this.getFormattedValue(row, column);
+    if (!value) return '';
+    
+    const maxLength = column.maxLength || 30;
+    const stringValue = String(value);
+    
+    if (stringValue.length <= maxLength) {
+      return stringValue;
+    }
+    
+    return stringValue.substring(0, maxLength) + '...';
+  }
+
+  getTooltipValue(row: any, column: ColumnDefinition): string | undefined {
+    const value = this.getFormattedValue(row, column);
+    if (!value) return undefined;
+    
+    const maxLength = column.maxLength || 30;
+    const stringValue = String(value);
+    
+    if (stringValue.length <= maxLength) {
+      return undefined;
+    }
+    
+    return stringValue;
   }
 
   // getTruncatedValue(row: any, column: ColumnDefinition): string {
@@ -196,12 +229,19 @@ export class TableComponent implements OnChanges, OnInit {
 
   onCurrentPageChange(currentPage: number) {
     this.currentPage = currentPage;
+    console.log('currentPage', currentPage);
+      this.currentPageChange.emit(currentPage);
+    
     
     // Si on a des données de pagination côté serveur, émettre l'événement
     // if (this.hasServerSidePagination) {
     //   this.currentPageChange.emit(currentPage);
     //   return;
     // }
+    if (this.hasServerSidePagination) {
+      this.currentPageChange.emit(currentPage);
+      return;
+    }
     
     // Sinon, paginer côté client
     this.paginate();
@@ -306,17 +346,9 @@ export class TableComponent implements OnChanges, OnInit {
 
   showActions(event: Event, row: any) {
     event.stopPropagation();
-    console.log('=== DEBUG: showActions called ===');
-    console.log('Event:', event);
-    console.log('Row:', row);
-    console.log('Row.actions:', row.actions);
-    console.log('Row.actions length:', row.actions?.length);
-    console.log('ActionOverlay exists:', !!this.actionOverlay);
 
     this.selectedRow = row;
     this.selectedRowActions = row.actions || [];
-    console.log('SelectedRowActions:', this.selectedRowActions);
-    console.log('SelectedRowActions length:', this.selectedRowActions.length);
 
     // Utiliser un resolver pour s'assurer que l'overlay panel est initialisé
     this.resolveOverlayPanel().then(() => {

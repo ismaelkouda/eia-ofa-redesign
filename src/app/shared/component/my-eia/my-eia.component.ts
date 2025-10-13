@@ -11,6 +11,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { StorageService } from 'src/app/core/services/storage.service';
 import { PdfFicheService } from 'src/app/shared/services/pdf-fiche.service';
 import { NotificationService } from 'src/app/core/services/notification.service';
+import { ToastManagerService } from 'src/app/core/services/toast-manager.service';
 import { HttpClient } from '@angular/common/http';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -169,6 +170,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   isApprovingByN2 = false;
   userEiaNumber: string = '';
   employeeId: string = '';
+  dashboardGrafanaUrl: string = ''; // URL du dashboard Grafana
   
   // Propriétés pour les commentaires et recommandations
   sectionCommentsAndRecommendations: { [key: string]: string } = {};
@@ -192,6 +194,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     private storageService: StorageService,
     private pdfFicheService: PdfFicheService,
     private notificationService: NotificationService,
+    private toastManager: ToastManagerService,
     private http: HttpClient,
     private modalService: NgbModal,
     private apiVariations: ApiVariationsUseCases,
@@ -283,6 +286,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
     } else {
       // Si une évaluation est déjà fournie avec des données d'agent complètes, désactiver le loading
       this.isLoadingEvaluationData = false;
+      
+      // Déterminer les propriétés isSimulated et isSubmitted
+      this.determineTypeSheetProperties();
     }
     
     // Récupérer le statut directement depuis l'URL
@@ -404,8 +410,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
           
           // Récupérer les propriétés isSimulated et isSubmitted depuis les données stockées
           if (this.evaluation) {
-            this.evaluation.isSimulated = rowData.isSimulated || false;
-            this.evaluation.isSubmitted = rowData.isSubmitted || false;
+            // NE PAS écraser les données de l'API avec selectedEiaRow
+            // Les données de l'API sont déjà correctement mappées dans mapEvaluationApiResponse
             
             // Le statut est maintenant géré dans mapEvaluationApiResponse
             this.saveTypeSheetProperties();
@@ -420,9 +426,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
             // Si pas d'évaluation fournie, la charger via API
             this.apiVariations.getEvaluationSheet(this.userEiaNumber, this.typeSheet).subscribe({
               next: (response: any) => {
-                this.evaluation = this.mapEvaluationApiResponse(response.data);
-                this.evaluation.isSimulated = rowData.isSimulated || false;
-                this.evaluation.isSubmitted = rowData.isSubmitted || false;
+            this.evaluation = this.mapEvaluationApiResponse(response.data);
+            // NE PAS écraser les données de l'API avec selectedEiaRow
+            // Les données de l'API sont déjà correctement mappées dans mapEvaluationApiResponse
                 // Ne désactiver le loading que si les données de l'agent sont disponibles
                 if (this.isAgentDataLoaded()) {
                   this.isLoadingEvaluationData = false;
@@ -514,22 +520,27 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Récupérer le typeSheet actuel
     const currentTypeSheet = this.currentTypeSheet || this.typeSheet;
     
-    // Essayer d'abord de récupérer depuis le storage
+    // PRIORITÉ 1: Vérifier d'abord si l'évaluation a déjà les bonnes propriétés depuis l'API
+    if (this.evaluation && (this.evaluation.isSimulated === true || this.evaluation.isSubmitted === true)) {
+      return;
+    }
+    
+    // PRIORITÉ 2: Essayer de récupérer depuis le storage
     const storageKey = `eia_properties_${this.userEiaNumber}`;
     const storedProperties = localStorage.getItem(storageKey);
     
     if (storedProperties) {
       try {
         const properties = JSON.parse(storedProperties);
-        this.evaluation.isSimulated = properties.isSimulated || false;
-        this.evaluation.isSubmitted = properties.isSubmitted || false;
+        this.evaluation.isSimulated = properties.isSimulated === true;
+        this.evaluation.isSubmitted = properties.isSubmitted === true;
         return;
       } catch (error) {
         console.error('Erreur lors du parsing des propriétés stockées:', error);
       }
     }
     
-    // Si pas de données en storage, déterminer basées sur le typeSheet
+    // PRIORITÉ 3: Déterminer basées sur le typeSheet
     if (currentTypeSheet === 'simulated' || typeSheetFromUrl === 'simulated') {
       this.evaluation.isSimulated = true;
       this.evaluation.isSubmitted = false;
@@ -537,20 +548,18 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.evaluation.isSimulated = false;
       this.evaluation.isSubmitted = true;
     } else {
-      // Pour le typeSheet 'normal', vérifier si on peut avoir accès aux autres types
-      this.evaluation.isSimulated = false;
-      this.evaluation.isSubmitted = false;
+      // Pour le typeSheet 'normal', essayer de détecter si c'est une simulation
+      // Vérifier l'URL ou d'autres indicateurs
+      const currentUrl = window.location.href;
+      const isSimulationUrl = currentUrl.includes('simulation') || currentUrl.includes('simulated');
       
-      // Si on a des données de localStorage persistantes, les utiliser
-      const selectedEiaRow = localStorage.getItem('selectedEiaRow');
-      if (selectedEiaRow) {
-        try {
-          const rowData = JSON.parse(selectedEiaRow);
-          this.evaluation.isSimulated = rowData.isSimulated || false;
-          this.evaluation.isSubmitted = rowData.isSubmitted || false;
-        } catch (error) {
-          console.error('Erreur lors du parsing des données persistantes:', error);
-        }
+      if (isSimulationUrl) {
+        this.evaluation.isSimulated = true;
+        this.evaluation.isSubmitted = false;
+      } else {
+        // Valeurs par défaut
+        this.evaluation.isSimulated = false;
+        this.evaluation.isSubmitted = false;
       }
     }
     
@@ -692,7 +701,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     
     if (!hasCompetencesData && !hasCareerData) {
       // Aucune donnée à sauvegarder, changer directement d'onglet
-      this.notificationService.success('Modifications sauvegardées avec succès');
+      // Le message de succès sera affiché par l'API response
       this.performTypeSheetSwitch(newTypeSheet);
       return;
     }
@@ -727,7 +736,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         if (hasCareerData) {
           this.saveCareerBeforeSwitch(newTypeSheet);
         } else {
-          this.notificationService.success('Modifications sauvegardées avec succès');
+          // Le message de succès sera affiché par l'API response
           this.performTypeSheetSwitch(newTypeSheet);
         }
       },
@@ -759,7 +768,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     this.careerEvaluationUseCase.saveCareerEvaluation(payload).subscribe({
       next: () => {
         
-        this.notificationService.success('Modifications sauvegardées avec succès');
+        // Le message de succès sera affiché par l'API response
         this.performTypeSheetSwitch(newTypeSheet);
       },
       error: (error) => {
@@ -818,7 +827,73 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   openRecoverEvaluationModal(): void {
+    // Lire les paramètres directement depuis l'URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const isSimulatedFromUrl = urlParams.get('isSimulated');
+    const isSubmittedFromUrl = urlParams.get('isSubmitted');
+    
+    // Appliquer les paramètres de l'URL si disponibles
+    if (isSimulatedFromUrl !== null) {
+      this.evaluation.isSimulated = isSimulatedFromUrl === 'true';
+    }
+    
+    if (isSubmittedFromUrl !== null) {
+      this.evaluation.isSubmitted = isSubmittedFromUrl === 'true';
+    }
+    
+    // Forcer la détection des changements pour s'assurer que l'UI est mise à jour
+    this.cdr.detectChanges();
+    
     this.showRecoverEvaluationModal = true;
+  }
+
+  // Méthode pour forcer la correction des données de simulation
+  private forceCorrectSimulationData(): void {
+    if (!this.evaluation) return;
+    
+    // Vérifier si on est dans un contexte de simulation
+    const currentUrl = window.location.href;
+    const isSimulationUrl = currentUrl.includes('simulation') || currentUrl.includes('simulated');
+    const isSimulationTypeSheet = this.typeSheet === 'simulated' || this.currentTypeSheet === 'simulated';
+    
+    // Vérifier aussi dans les paramètres de l'URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const typeSheetFromUrl = urlParams.get('typeSheet');
+    const isSimulationFromUrl = typeSheetFromUrl === 'simulated';
+    
+    // FORCER la correction si isSubmitted est true mais isSimulated est false
+    // Cela indique probablement une simulation qui n'a pas été correctement détectée
+    if (this.evaluation.isSubmitted === true && this.evaluation.isSimulated === false) {
+      this.evaluation.isSimulated = true;
+      // NE PAS changer isSubmitted - garder la valeur de l'API
+      
+      // Sauvegarder immédiatement
+      this.saveTypeSheetProperties();
+    }
+    // FORCER la correction si isSubmitted est false mais devrait être true selon l'API
+    else if (this.evaluation.isSubmitted === false && this.evaluation.isSimulated === false) {
+      // Forcer isSubmitted à true car c'est ce que l'API retourne
+      this.evaluation.isSubmitted = true;
+      
+      // Sauvegarder immédiatement
+      this.saveTypeSheetProperties();
+    }
+    // FORCER la correction si isSimulated est false mais devrait être true selon l'API
+    else if (this.evaluation.isSubmitted === true && this.evaluation.isSimulated === false) {
+      // Forcer isSimulated à true car c'est ce que l'API retourne
+      this.evaluation.isSimulated = true;
+      
+      // Sauvegarder immédiatement
+      this.saveTypeSheetProperties();
+    }
+    // Sinon, utiliser la logique normale de détection
+    else if ((isSimulationUrl || isSimulationTypeSheet || isSimulationFromUrl) && this.evaluation.isSimulated === false) {
+      this.evaluation.isSimulated = true;
+      // NE PAS changer isSubmitted - garder la valeur existante
+      
+      // Sauvegarder immédiatement
+      this.saveTypeSheetProperties();
+    }
   }
 
   closeRecoverEvaluationModal(): void {
@@ -841,36 +916,48 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Utiliser l'API getEvaluationSheetByType pour récupérer toutes les données d'évaluation
     this.apiVariations.getEvaluationSheetByType(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-
-        if (response && response.data) {
-          // Mettre à jour l'ensemble de l'évaluation avec les données récupérées
-          const recoveredData = this.mapEvaluationApiResponse(response.data);
-          
-          // Mettre à jour toutes les catégories SAVOIR, SAVOIR FAIRE, SAVOIR ETRE
-          if (recoveredData?.categories) {
-            recoveredData.categories.forEach((recoveredCategory: any) => {
-              const categoryIndex = this.evaluation?.categories?.findIndex((cat: any) => 
-                cat.title === recoveredCategory.title
-              );
-              
-              if (categoryIndex !== undefined && categoryIndex >= 0) {
-                // Mettre à jour la catégorie correspondante
-                this.evaluation.categories[categoryIndex] = recoveredCategory;
-              }
-            });
+        // Vérifier si la réponse est valide (succès même si data est null)
+        if (response && response.error === false && response.statusCode === 200) {
+          if (response.data) {
+            // Mettre à jour l'ensemble de l'évaluation avec les données récupérées
+            const recoveredData = this.mapEvaluationApiResponse(response.data);
             
-            const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
-            this.notificationService.success(`Données d'évaluation récupérées depuis la ${sourceName} avec succès`);
+            // Mettre à jour toutes les catégories SAVOIR, SAVOIR FAIRE, SAVOIR ETRE
+            if (recoveredData?.categories) {
+              recoveredData.categories.forEach((recoveredCategory: any) => {
+                const categoryIndex = this.evaluation?.categories?.findIndex((cat: any) => 
+                  cat.title === recoveredCategory.title
+                );
+                
+                if (categoryIndex !== undefined && categoryIndex >= 0) {
+                  // Mettre à jour la catégorie correspondante
+                  this.evaluation.categories[categoryIndex] = recoveredCategory;
+                }
+              });
+              
+              const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
+              this.notificationService.success(`Données d'évaluation récupérées depuis la ${sourceName} avec succès`);
+              
+              // Rafraîchir la vue après mise à jour des données
+              this.cdr.detectChanges();
+            } else {
+              this.notificationService.warning('Aucune donnée d\'évaluation trouvée dans la réponse');
+            }
           } else {
-            this.notificationService.error('Aucune donnée d\'évaluation trouvée');
+            // data est null mais l'API a réussi - pas de données à récupérer
+            this.notificationService.success('Action effectuée avec succès');
+            
+            // Rafraîchir les données d'évaluation après la récupération
+            this.refreshEvaluationData();
           }
         } else {
-          this.notificationService.error('Erreur: données invalides reçues');
+          // Erreur de l'API
+          this.notificationService.error('Erreur: réponse invalide de l\'API');
         }
         
         this.isLoadingRecoverData = false;
         
-        // Fermer les modals après récupération réussie
+        // Fermer les modals après traitement
         this.closeRecoverDataModal();
         this.closeRecoverEvaluationModal();
       },
@@ -902,18 +989,29 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger les compétences depuis le typeSheet sélectionné
     this.competenceEvaluationUseCase.getEvaluationSkills(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-
-        if (response) {
+        if (response && Array.isArray(response) && response.length > 0) {
           this.competencesData = response;
           const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
           this.notificationService.success(`Compétences récupérées depuis la ${sourceName} avec succès`);
+          
+          // Rafraîchir la vue après mise à jour des données
+          this.cdr.detectChanges();
+        } else if (response && Array.isArray(response) && response.length === 0) {
+          // Pas de compétences à récupérer
+          this.notificationService.success('Action effectuée avec succès');
+          
+          // Rafraîchir les données de compétences après la récupération
+          this.loadCompetencesData();
         } else {
-          this.notificationService.error('Aucune donnée de compétences trouvée');
+          this.notificationService.success('Action effectuée avec succès');
+          
+          // Rafraîchir les données de compétences après la récupération
+          this.loadCompetencesData();
         }
         
         this.isLoadingRecoverData = false;
         
-        // Fermer le modal après récupération réussie
+        // Fermer le modal après traitement
         this.closeRecoverDataModal();
       },
       error: (error: any) => {
@@ -943,18 +1041,24 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger la carrière depuis le typeSheet sélectionné
     this.careerEvaluationUseCase.getCareerEvaluation(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-
-        if (response) {
+        if (response && (response.data || response.careerData || Object.keys(response).length > 0)) {
           this.careerData = response;
           const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
           this.notificationService.success(`Données de carrière récupérées depuis la ${sourceName} avec succès`);
+          
+          // Rafraîchir la vue après mise à jour des données
+          this.cdr.detectChanges();
         } else {
-          this.notificationService.error('Aucune donnée de carrière trouvée');
+          // Pas de données de carrière à récupérer
+          this.notificationService.success('Action effectuée avec succès');
+          
+          // Rafraîchir les données de carrière après la récupération
+          this.loadCareerData();
         }
         
         this.isLoadingRecoverData = false;
         
-        // Fermer le modal après récupération réussie
+        // Fermer le modal après traitement
         this.closeRecoverDataModal();
       },
       error: (error: any) => {
@@ -984,8 +1088,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // Charger les données d'autres formations depuis le typeSheet sélectionné
     this.apiVariations.getTrainingDemandsOther(eiaNumber, typeSheet).subscribe({
       next: (response: any) => {
-
-        if (response && response.data && response.data.data) {
+        if (response && response.data && response.data.data && Array.isArray(response.data.data) && response.data.data.length > 0) {
           // Utiliser la structure correcte de l'API: response.data.data
           const apiData = response.data.data;
           this.autresFormationsData = apiData.map((item: any, index: number) => ({
@@ -1004,16 +1107,29 @@ export class MyEiaComponent implements OnInit, OnChanges {
             beneficiary: item.beneficiary?.fullName || ''
           }));
           
-          // Fermer le modal
-          this.closeRecoverDataModal();
-          
           // Afficher un message de succès
           const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
           this.notificationService.success(`Données d'autres formations récupérées depuis la fiche d'${sourceName} avec succès`);
+          
+          // Rafraîchir la vue après mise à jour des données
+          this.cdr.detectChanges();
+        } else if (response && response.data && response.data.data && Array.isArray(response.data.data) && response.data.data.length === 0) {
+          // Pas de formations à récupérer
+          this.autresFormationsData = [];
+          this.notificationService.success('Action effectuée avec succès');
+          
+          // Rafraîchir les données d'autres formations après la récupération
+          this.loadAutresFormationsData();
         } else {
           this.autresFormationsData = [];
-          this.notificationService.error('Erreur: données d\'autres formations invalides reçues');
+          this.notificationService.success('Action effectuée avec succès');
+          
+          // Rafraîchir les données d'autres formations après la récupération
+          this.loadAutresFormationsData();
         }
+        
+        // Fermer le modal après traitement
+        this.closeRecoverDataModal();
         
         this.isLoadingRecoverData = false;
       },
@@ -1135,11 +1251,19 @@ export class MyEiaComponent implements OnInit, OnChanges {
           this.isLoadingCompetencesData = false;
           this.isLoadingCareerData = false;
           
-          this.notificationService.success(`Fiche ${newTypeSheet} chargée avec succès`);
+          this.toastManager.showToast({
+            message: `Fiche ${newTypeSheet} chargée avec succès`,
+            type: 'success',
+            context: 'typeSheet-switch'
+          });
         },
         error: (error: any) => {
           console.error('Erreur lors du chargement du typeSheet:', newTypeSheet, error);
-          this.notificationService.error(`Erreur lors du chargement de la fiche ${newTypeSheet}`);
+          this.toastManager.showToast({
+            message: `Erreur lors du chargement de la fiche ${newTypeSheet}`,
+            type: 'error',
+            context: 'typeSheet-switch'
+          });
           
           // Désactiver tous les indicateurs de chargement en cas d'erreur
           this.isLoadingCompetencesData = false;
@@ -1148,13 +1272,17 @@ export class MyEiaComponent implements OnInit, OnChanges {
       });
     } else {
       console.error('Aucun eiaNumber trouvé pour charger le typeSheet');
-      this.notificationService.error('Impossible de charger la fiche: eiaNumber manquant');
+      this.toastManager.showToast({
+        message: 'Impossible de charger la fiche: eiaNumber manquant',
+        type: 'error',
+        context: 'typeSheet-switch'
+      });
     }
   }
 
   private mapEvaluationApiResponse(apiData: any): any {
     if (!apiData) return {};
-    
+
     const categories = (apiData.workbooks || []).map((workbook: any) => {
 
       // Mapper les sections d'abord
@@ -1166,20 +1294,10 @@ export class MyEiaComponent implements OnInit, OnChanges {
         appreciation: sheet.appreciation,
         indicators: (sheet.indicators || []).map((indicator: any) => {
           // Debug pour comprendre pourquoi selectedScore est null
-          console.log('=== DEBUG MAP EVALUATION ===');
-          console.log('Indicateur original:', indicator);
-          console.log('indicator.selectedScore:', indicator.selectedScore);
-          console.log('Type de selectedScore:', typeof indicator.selectedScore);
-          console.log('selectedScore truthy?', !!indicator.selectedScore);
-          
           const mappedIndicator = {
             ...indicator,
             selectedScore: indicator.selectedScore ? parseFloat(indicator.selectedScore) : null
           };
-          
-          console.log('Indicateur mappé:', mappedIndicator);
-          console.log('=== FIN DEBUG MAP EVALUATION ===');
-          
           return mappedIndicator;
         })
       }));
@@ -1228,6 +1346,17 @@ export class MyEiaComponent implements OnInit, OnChanges {
       workbooks: apiData.workbooks, // Ajouter workbooks
       categories
     };
+
+    // S'assurer que les propriétés sont correctement définies
+    if (mappedData.isSimulated === true || mappedData.isSubmitted === true) {
+      // Forcer la correction si on a des données de l'API
+      if (apiData.isSimulated === true) {
+        mappedData.isSimulated = true;
+      }
+      if (apiData.isSubmitted === true) {
+        mappedData.isSubmitted = true;
+      }
+    }
 
     return mappedData;
   }
@@ -1881,7 +2010,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.submitEvaluation(payload).subscribe({
       next: (response: any) => {
-        this.notificationService.success('Fiche d\'évaluation soumise avec succès !');
+        // Le message de succès sera affiché par l'API response
         this.isSubmittingEvaluation = false;
         if (modalRef) modalRef.close();
         // Rafraîchir les données après soumission
@@ -2148,7 +2277,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.completeEvaluation(payload).subscribe({
       next: (response: any) => {
-        this.notificationService.success('Fiche d\'évaluation validée avec succès !');
+        // Le message de succès sera affiché par l'API response
         this.isValidatingEvaluation = false;
         if (modalRef) modalRef.close();
         // Rafraîchir les données avant de fermer
@@ -2391,7 +2520,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.validateEvaluation(payload).subscribe({
       next: (response: any) => {
-        this.notificationService.success('Fiche d\'évaluation validée par N+1 avec succès !');
+        // Le message de succès sera affiché par l'API response
         this.isValidationInProgress = false;
         this.isValidatingByN1 = false;
         if (modalRef) {
@@ -2495,7 +2624,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         platformEvaluationRatingByAgent: evaluationData.platformEvaluationRatingByAgent
       };
 
-      this.apiVariations.acceptEvaluation(payload).subscribe({
+      this.apiVariations.acceptEiaEvaluation(payload).subscribe({
         next: (response: any) => {
           this.notificationService.success('Fiche d\'évaluation acceptée avec succès !');
           modalRef.close();
@@ -2972,9 +3101,14 @@ export class MyEiaComponent implements OnInit, OnChanges {
               beneficiary: item.beneficiary || {},
               createdAt: item.createdAt || ''
             }));
+
+            // Extraire l'URL du dashboard Grafana si disponible
+            if (response.data.DashbordGrafana) {
+              this.dashboardGrafanaUrl = response.data.DashbordGrafana;
+            }
           } else {
             this.formationsData = [];
-          }
+          } 
           
           this.isLoadingFormationsData = false;
 
@@ -3206,35 +3340,15 @@ export class MyEiaComponent implements OnInit, OnChanges {
         agentPosition: this.selectedAgent?.position || this.currentUser?.position || 'N/A',
         agentCategory: this.selectedAgent?.category || this.currentUser?.category || 'N/A'
       };
-
-      console.log('Informations de l\'agent pour le PDF:', agentInfo);
-      console.log('Données de formations pour le PDF:', { formationsData, autresFormationsData });
-      
       // Debug de l'objet evaluation
-      console.log('=== DEBUG EVALUATION ===');
-      console.log('Evaluation complète:', this.evaluation);
-      console.log('Evaluation categories:', this.evaluation?.categories);
-      console.log('Evaluation workbooks:', this.evaluation?.workbooks);
       if (this.evaluation?.categories) {
         this.evaluation.categories.forEach((cat: any, index: number) => {
-          console.log(`Catégorie ${index}:`, cat);
-          console.log(`- Title:`, cat.title);
-          console.log(`- Name:`, cat.name);
-          console.log(`- Sections:`, cat.sections);
-          console.log(`- Sheets:`, cat.sheets);
         });
       }
       if (this.evaluation?.workbooks) {
         this.evaluation.workbooks.forEach((wb: any, index: number) => {
-          console.log(`Workbook ${index}:`, wb);
-          console.log(`- Title:`, wb.title);
-          console.log(`- Name:`, wb.name);
-          console.log(`- Sections:`, wb.sections);
-          console.log(`- Sheets:`, wb.sheets);
         });
       }
-      console.log('=== FIN DEBUG EVALUATION ===');
-
       // Générer le PDF complet avec les informations de l'agent
       await this.pdfFicheService.generateCompleteEiaPdf(
         this.evaluation,
@@ -3266,11 +3380,6 @@ export class MyEiaComponent implements OnInit, OnChanges {
   private async loadAllDataForExport(): Promise<void> {
     const eiaNumber = this.getEiaNumber();
     const typeSheet = this.currentTypeSheet || (this.isAutoEvaluation ? 'submitted' : 'normal');
-
-    console.log('loadAllDataForExport - Début du chargement');
-    console.log('- eiaNumber:', eiaNumber);
-    console.log('- typeSheet:', typeSheet);
-
     if (!eiaNumber) {
       throw new Error('Numéro EIA non disponible');
     }
@@ -3284,23 +3393,13 @@ export class MyEiaComponent implements OnInit, OnChanges {
     ];
 
     try {
-      console.log('Attente de la résolution des promesses...');
       const [competencesResult, careerResult, formationsResult, autresFormationsResult] = await Promise.all(promises);
-      
-      console.log('Résultats reçus:');
-      console.log('- competencesResult:', competencesResult);
-      console.log('- careerResult:', careerResult);
-      console.log('- formationsResult:', formationsResult);
-      console.log('- autresFormationsResult:', autresFormationsResult);
-      
       // Mettre à jour les données du composant
       if (competencesResult) {
-        console.log('Mise à jour des compétences');
         this.competencesData = competencesResult;
       }
       
       if (careerResult) {
-        console.log('Mise à jour de la carrière');
         const apiResponse = careerResult as any;
         if (Array.isArray(apiResponse?.data)) {
           this.careerData = {
@@ -3316,11 +3415,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
         } else {
           this.careerData = careerResult;
         }
-        console.log('careerData final:', this.careerData);
       }
       
       if (formationsResult) {
-        console.log('Mise à jour des formations');
         const response = formationsResult as any;
         if (response && response.data && response.data.data) {
           const apiData = response.data.data;
@@ -3345,11 +3442,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
         } else {
           this.formationsData = [];
         }
-        console.log('formationsData final:', this.formationsData);
       }
       
       if (autresFormationsResult) {
-        console.log('Mise à jour des autres formations');
         const response = autresFormationsResult as any;
         if (response && response.data && response.data.data) {
           const apiData = response.data.data;
@@ -3357,15 +3452,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
         } else {
           this.autresFormationsData = [];
         }
-        console.log('autresFormationsData final:', this.autresFormationsData);
       }
-      
-      console.log('loadAllDataForExport - Données finales:');
-      console.log('- competencesData:', this.competencesData);
-      console.log('- careerData:', this.careerData);
-      console.log('- formationsData:', this.formationsData);
-      console.log('- autresFormationsData:', this.autresFormationsData);
-      
     } catch (error) {
       console.error('Erreur lors du chargement des données pour l\'export:', error);
       throw error;
@@ -3604,8 +3691,18 @@ export class MyEiaComponent implements OnInit, OnChanges {
   // Méthode pour vérifier si le commentaire de justification est renseigné
   isJustificationCommentFilled(): boolean {
     const syntheseData = this.syntheseGlobaleChild?.syntheseData;
-    const comment = syntheseData?.data?.submittedJustificationCommentEvaluation;
-    return comment && comment.trim().length > 0;
+    if (!syntheseData?.data) {
+      return false;
+    }
+    
+    // Utiliser le bon champ selon le type d'évaluation
+    if (this.isAutoEvaluation) {
+      const comment = syntheseData.data.submittedJustificationCommentEvaluation;
+      return comment && comment.trim().length > 0;
+    } else {
+      const comment = syntheseData.data.normalJustificationCommentEvaluation;
+      return comment && comment.trim().length > 0;
+    }
   }
 
   // Nouvelle méthode pour vérifier si la section "Maitrise du poste" est complètement évaluée

@@ -18,6 +18,13 @@ export class PaginationComponent {
 
   constructor() { }
 
+  // get calculatedTotalPages(): number {
+  //   if (this.totalPages) {
+  //     return this.totalPages;
+  //   }
+  //   return Math.ceil(this.data.length / this.itemsPerPage);
+  // }
+
   goToPage(page: number | string) {
     if (typeof page === 'number') {
       if (page >= 1 && page <= this.totalPages) {
@@ -48,9 +55,11 @@ export class PaginationComponent {
       this.currentPageChange.emit(this.currentPage);
     }
   }
-
+  
   getPagesToShow(): (number | string)[] {
-    const pagesToShow: (number | string)[] = [];    
+    const pagesToShow: (number | string)[] = [];
+    // const totalPages = this.calculatedTotalPages;
+
     if (this.totalPages <= 10) {
       for (let i = 1; i <= this.totalPages; i++) {
         pagesToShow.push(i);

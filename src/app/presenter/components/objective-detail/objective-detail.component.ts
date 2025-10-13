@@ -6,6 +6,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-objective-detail',
@@ -28,6 +30,14 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   @Input() employee: any;
   @Input() isSirView: boolean = false;
   @Input() quarter: string = 'q1';
+  @Input() context: 'evaluation' | 'declination' = 'evaluation'; // Nouveau: contexte pour différencier évaluation vs déclinaison
+
+  // Propriété calculée pour déterminer si l'objectif est de type SIR
+  get isSirType(): boolean {
+    const result = this.isSirView || (this.objective && this.objective.type === 'sir');
+    
+    return result;
+  }
 
   krCount = 0;
   maxKrs = 5;
@@ -42,19 +52,35 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   accordionState: { [key: string]: boolean } = {};
   @Output() commentChange = new EventEmitter<string>();
   comment: string = '';
-  isEvaluated: boolean = true; // Par défaut, l'objectif est évalué
 
   // Propriétés pour le mode define-achievements
   okrAchievements: any[] = [];
   okrAccordionState: { [key: number]: boolean } = {};
+  
+  // Propriétés pour les accordéons par trimestre
+  quartersWithData: string[] = [];
+  quarterAccordionState: { [key: string]: boolean } = {};
+  
+  // Cache pour les données des trimestres
+  quarterDataCache: { [quarter: string]: any[] } = {};
+  
+  // État des accordéons OKR par trimestre
+  okrAccordionStateByQuarter: { [quarter: string]: { [key: number]: boolean } } = {};
+
+  // Propriétés pour les documents
+  minioUrl: string = '';
 
   @ViewChild(KeyResultsComponent) keyResultsComponent!: KeyResultsComponent;
   @ViewChild(EvaluationCriteriaComponent) evaluationCriteriaComponent!: EvaluationCriteriaComponent;
   @ViewChild(ObjectiveDefinitionComponent) objectiveDefinitionComponent!: ObjectiveDefinitionComponent;
 
-  constructor(private apiVariationsUseCases: ApiVariationsUseCases) {}
+  constructor(
+    private apiVariationsUseCases: ApiVariationsUseCases,
+    private http: HttpClient
+  ) {}
 
   ngOnInit(): void {
+    this.loadMinioUrl();
     this.initializeFromObjective();
     this.setInitialAccordionState();
     this.updateKrCounter();
@@ -67,11 +93,18 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         this.initializeOkrAchievements();
       }, 100);
     }
+    
+    // Debug pour voir les données de l'objectif
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['objective'] && changes['objective'].currentValue) {
       this.initializeFromObjective();
+      this.setInitialAccordionState(); // Mettre à jour l'état des accordéons après changement d'objectif
+      // Si on est en mode define-achievements, initialiser les données
+      if (this.mode === 'define-achievements') {
+        this.initializeOkrAchievements();
+      }
     }
     if (changes['mode'] && !changes['mode'].firstChange) {
       this.setInitialAccordionState();
@@ -85,15 +118,19 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }, 100);
       }
     }
+    if (changes['isSirView'] && !changes['isSirView'].firstChange) {
+      this.setInitialAccordionState();
+    }
   }
 
-  private setInitialAccordionState(): void {
+  setInitialAccordionState(): void {
     // Pour le mode define-achievements, ouvrir seulement l'accordéon des réalisations
     if (this.mode === 'define-achievements') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false,
-        accordion3: true, // Ouvrir l'accordéon des réalisations
+        accordion3: false, // Les accordéons de réalisations sont gérés par quarterAccordionState
         accordion4: false,
       };
       return;
@@ -102,6 +139,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode evaluate, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'evaluate') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
@@ -113,6 +151,19 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour le mode simulate, ouvrir seulement l'accordéon des critères d'évaluation
     if (this.mode === 'simulate') {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
+        accordion1: false, // Fermer la définition de l'objectif
+        accordion2: false, // Fermer les OKR
+        accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
+        accordion4: false, // Fermer l'accordéon des commentaires
+      };
+      return;
+    }
+
+    // Pour le mode accept, ouvrir seulement l'accordéon des critères d'évaluation
+    if (this.mode === 'accept') {
+      this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: false, // Fermer la définition de l'objectif
         accordion2: false, // Fermer les OKR
         accordion3: true, // Ouvrir l'accordéon des critères d'évaluation
@@ -124,6 +175,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Pour la vue SIR, ne montrer que l'accordéon 1 (Définition SMART)
     if (this.isSirView) {
       this.accordionState = {
+        parentObjective: false, // Fermer l'accordéon de l'objectif parent
         accordion1: true,
         accordion2: false,
         accordion3: false,
@@ -133,11 +185,12 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     }
     
     // Déterminer si l'accordéon des critères doit être ouvert
-    const shouldOpenCriteria = this.isEvaluated && (this.mode === 'edit' || this.mode === 'view');
+    const shouldOpenCriteria = (this.mode === 'edit' || this.mode === 'view');
     
     switch (this.mode) {
       case 'view':
         this.accordionState = {
+          parentObjective: !!(this.selectedParentObjective || this.objective?.parentObjective), // Ouvrir l'accordéon de l'objectif parent s'il existe
           accordion1: true,
           accordion2: true,
           accordion3: shouldOpenCriteria,
@@ -146,6 +199,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'create':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: false,
@@ -154,6 +208,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'edit':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: shouldOpenCriteria,
@@ -162,6 +217,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         break;
       case 'fix':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true,
           accordion2: true,
           accordion3: false,
@@ -169,11 +225,11 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         };
         break;
       case 'comment':
-      case 'accept':
       case 'approve':
       case 'validateReview':
       case 'validate':
         this.accordionState = {
+          parentObjective: false, // Fermer l'accordéon de l'objectif parent par défaut
           accordion1: true, // Ouvrir le premier accordéon pour voir les détails de l'objectif
           accordion2: false,
           accordion3: shouldOpenCriteria,
@@ -193,14 +249,15 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         indicateurs: this.objective.indicator || '',
       };
 
-      // Initialiser isEvaluated
-      this.isEvaluated = this.objective.isEvaluated !== undefined ? this.objective.isEvaluated : true;
 
       // Initialiser l'objectif parent si disponible
       if (this.objective.parentObjective) {
         this.selectedParentObjective = {
           label: this.objective.parentObjective.description,
           value: this.objective.parentObjective.id || this.objective.parentObjective.objectiveCode,
+          target: this.objective.parentObjective.target,
+          indicator: this.objective.parentObjective.indicator,
+          deadline: this.objective.parentObjective.deadline
         };
       } else {
         this.selectedParentObjective = null;
@@ -334,7 +391,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   // Méthode pour mapper les modes vers les modes acceptés par les composants enfants
-  getChildMode(): 'view' | 'create' {
+  getChildMode(): 'view' | 'create' | 'accept' {
     switch (this.mode) {
       case 'view':
         return 'view';
@@ -345,7 +402,9 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'fix':
         return 'create';
       case 'comment':
+        return 'view';
       case 'accept':
+        return 'accept';
       case 'approve':
       case 'validateReview':
       case 'validate':
@@ -368,7 +427,9 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
       case 'fix':
         return 'create';
       case 'comment':
+        return 'view';
       case 'accept':
+        return 'accept';
       case 'approve':
       case 'validateReview':
       case 'validate':
@@ -393,21 +454,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     const hasCriteria = this.evaluationCriteriaComponent?.criteriaRefValues?.length > 0;
     const hasAtLeastOneLevel = this.levelsOfAchievementArray.length > 0;
     
-    // Log pour déboguer
-    console.log('Form validation:', {
-      hasSmartFields,
-      hasAtLeastOneOKR,
-      hasCriteria,
-      hasAtLeastOneLevel,
-      isEvaluated: this.isEvaluated,
-      levelsOfAchievementArray: this.levelsOfAchievementArray,
-      mode: this.mode
-    });
-    
-    // Si l'objectif n'est pas évalué, ne pas exiger les critères et niveaux
-    if (!this.isEvaluated) {
-      return hasSmartFields && hasAtLeastOneOKR;
-    }
     
     // Pour le mode "edit", ne pas exiger les niveaux d'atteinte
     if (this.mode === 'edit') {
@@ -431,8 +477,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     
     const payload = this.evaluationCriteriaComponent.getCriteriaPayload();
     const displayedCriteria = this.evaluationCriteriaComponent.displayedCriteria;
-    
-    
+
     return payload || [];
   }
 
@@ -456,7 +501,10 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         const data = response?.data || [];
         this.parentObjectives = data.map((obj: any) => ({
           label: obj.description,
-          value: obj.objectiveCode
+          value: obj.objectiveCode,
+          target: obj.target,
+          indicator: obj.indicator,
+          deadline: obj.deadline
         }));
       },
       error: () => {
@@ -471,7 +519,6 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
   }
 
   onLevelsChange(levels: any[]): void {
-    console.log('Levels changed in parent:', levels);
     // Les niveaux sont maintenant mis à jour dans le composant enfant
     // Cette méthode peut être utilisée pour des actions supplémentaires si nécessaire
   }
@@ -597,43 +644,216 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         }
         break;
     }
-    
-    console.log('Comments to display for mode', this.mode, ':', comments);
     return comments;
   }
 
   // Méthodes pour le mode define-achievements
   private initializeOkrAchievements(): void {
     if (this.objective && this.objective.okr) {
-      this.okrAchievements = this.objective.okr.map((okr: any) => ({
-        ...okr,
-        achievement: '' // Initialiser avec une chaîne vide
-      }));
+      // Vider le cache pour forcer la relecture des données
+      this.quarterDataCache = {};
+      
       // Initialiser l'état de l'accordion (tous fermés par défaut)
       this.okrAccordionState = {};
-      this.okrAchievements.forEach((_, index) => {
-        this.okrAccordionState[index] = false;
-      });
+      
+      // Déterminer quels trimestres ont des données
+      this.determineQuartersWithData();
     }
+  }
+
+  private determineQuartersWithData(): void {
+    this.quartersWithData = [];
+    this.quarterAccordionState = {};
+    
+    if (!this.objective || !this.objective.okr) return;
+    
+    // Mapping correct des trimestres vers les champs
+    const quarterFieldMap: { [key: string]: string } = {
+      'q1': 'achievementOne',
+      'q2': 'achievementTwo', 
+      'q3': 'achievementThree',
+      'q4': 'achievementFour'
+    };
+    
+    const quarters = ['q1', 'q2', 'q3', 'q4'];
+    
+    quarters.forEach(quarter => {
+      const achievementField = quarterFieldMap[quarter];
+      const hasData = this.objective.okr.some((okr: any) => {
+        return okr[achievementField] && okr[achievementField].trim() !== '';
+      });
+      
+      // Inclure le trimestre s'il a des données OU s'il s'agit du trimestre actuel
+      if (hasData || quarter === this.quarter) {
+        this.quartersWithData.push(quarter);
+        // Ouvrir par défaut le trimestre actuel, fermer les autres
+        this.quarterAccordionState[quarter] = quarter === this.quarter;
+      }
+    });
+  }
+
+  // Méthode pour déterminer si un trimestre est éditable
+  isQuarterEditable(quarter: string): boolean {
+    // Seul le trimestre actuel est éditable
+    return quarter === this.quarter;
   }
 
   toggleOkrAccordion(index: number): void {
     this.okrAccordionState[index] = !this.okrAccordionState[index];
   }
 
-  getQuarterLabel(): string {
+  toggleOkrAccordionForQuarter(quarter: string, index: number): void {
+    if (!this.okrAccordionStateByQuarter[quarter]) {
+      this.okrAccordionStateByQuarter[quarter] = {};
+    }
+    this.okrAccordionStateByQuarter[quarter][index] = !this.okrAccordionStateByQuarter[quarter][index];
+  }
+
+  isOkrAccordionOpenForQuarter(quarter: string, index: number): boolean {
+    return this.okrAccordionStateByQuarter[quarter]?.[index] || false;
+  }
+
+  toggleQuarterAccordion(quarter: string): void {
+    this.quarterAccordionState[quarter] = !this.quarterAccordionState[quarter];
+  }
+
+  getOkrsForQuarter(quarter: string): any[] {
+    if (!this.objective || !this.objective.okr) return [];
+    
+    // Mapping correct des trimestres vers les champs
+    const quarterFieldMap: { [key: string]: string } = {
+      'q1': 'achievementOne',
+      'q2': 'achievementTwo', 
+      'q3': 'achievementThree',
+      'q4': 'achievementFour'
+    };
+    
+    const achievementField = quarterFieldMap[quarter];
+    if (!achievementField) return [];
+    // Vérifier le cache d'abord
+    if (this.quarterDataCache[quarter]) {
+      return this.quarterDataCache[quarter];
+    }
+    
+    // Créer les données pour ce trimestre
+    const quarterData = this.objective.okr.map((okr: any, index: number) => {
+      const achievementValue = okr[achievementField] || '';
+      // Initialiser l'état de l'accordéon pour ce trimestre si nécessaire
+      if (!this.okrAccordionStateByQuarter[quarter]) {
+        this.okrAccordionStateByQuarter[quarter] = {};
+      }
+      if (this.okrAccordionStateByQuarter[quarter][index] === undefined) {
+        this.okrAccordionStateByQuarter[quarter][index] = false;
+      }
+      
+      const okrWithAchievement = {
+        ...okr,
+        achievement: achievementValue,
+        // Méthode pour sauvegarder la valeur
+        saveAchievement: (value: string) => {
+          okr[achievementField] = value;
+          // Mettre à jour la propriété achievement aussi
+          okrWithAchievement.achievement = value;
+        }
+      };
+      
+      return okrWithAchievement;
+    });
+    // Mettre en cache
+    this.quarterDataCache[quarter] = quarterData;
+    
+    return quarterData;
+  }
+
+  getAchievementDate(okr: any, quarter: string): string | null {
+    if (!okr || this.mode !== 'define-achievements') return null;
+    
+    const quarterFieldMap: { [key: string]: string } = {
+      'q1': 'achievementOneAt',
+      'q2': 'achievementTwoAt', 
+      'q3': 'achievementThreeAt',
+      'q4': 'achievementFourAt'
+    };
+    
+    const dateField = quarterFieldMap[quarter];
+    return okr[dateField] || null;
+  }
+
+  formatAchievementDate(dateString: string): string {
+    if (!dateString) return '';
+    
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch (error) {
+      return dateString;
+    }
+  }
+
+  getQuarterLabel(quarter: string): string {
     const quarterMap: { [key: string]: string } = {
       'q1': 'Q1',
       'q2': 'Q2', 
       'q3': 'Q3',
       'q4': 'Q4'
     };
-    return quarterMap[this.quarter] || this.quarter.toUpperCase();
+    return quarterMap[quarter] || quarter.toUpperCase();
   }
 
   getEvaluationData(): any {
     // Cette méthode sera appelée par le composant evaluation-criteria
     // Elle retourne les données d'évaluation collectées
     return this.evaluationCriteriaComponent?.getEvaluationData?.() || null;
+  }
+
+  // Méthode pour charger l'URL MinIO depuis l'API variables
+  private loadMinioUrl(): void {
+    this.http.get(`${environment.apiBaseUrl}campaign-and-base-settings/v1.0/variables`).subscribe({
+      next: (response: any) => {
+        if (response?.data?.minioUrl) {
+          this.minioUrl = response.data.minioUrl;
+        } else {
+          console.warn('⚠️ No minioUrl found in API response');
+        }
+      },
+      error: (error) => {
+        console.error('❌ Erreur lors du chargement de l\'URL MinIO:', error);
+      }
+    });
+  }
+
+  // Méthode pour construire l'URL du document de référence
+  getDocumentUrl(document: any): string {
+    if (!document || !this.minioUrl) {
+      return '#';
+    }
+    
+    const documentPath = document.path || document.url || '';
+    const fullUrl = `${this.minioUrl}/${documentPath}`;
+    return fullUrl;
+  }
+
+  // Méthode pour vérifier si l'URL du document est prête
+  isDocumentUrlReady(document: any): boolean {
+    return !!(document && this.minioUrl && (document.path || document.url));
+  }
+
+  // Méthode pour gérer le clic sur le document
+  onDocumentClick(event: Event, document: any): void {
+    if (!this.isDocumentUrlReady(document)) {
+      event.preventDefault();
+      console.warn('⚠️ Document URL not ready, preventing default action');
+      return;
+    }
+
+    const url = this.getDocumentUrl(document);
+    // Forcer l'ouverture dans un nouvel onglet
+    window.open(url, '_blank');
   }
 }

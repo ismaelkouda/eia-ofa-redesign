@@ -18,6 +18,7 @@ import { RouteReuseStrategy } from '@angular/router';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { environment } from '../../../../../../environments/environment';
 import { CampaignContextService } from '@core/services/campaign-context.service';
+import { NavmenuService } from '@shared/services/navmenu.service';
 
 type UserProfile = 'agent' | 'vch';
 
@@ -41,7 +42,8 @@ function generateUUID() {
     SignOutUseCase,
     HttpClient,
     StorageService,
-    CampaignContextService
+    CampaignContextService,
+    NavmenuService
   ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -124,7 +126,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private title: Title,
     private storageService: StorageService,
     private cdr: ChangeDetectorRef,
-    private campaignContextService: CampaignContextService
+    private campaignContextService: CampaignContextService,
+    private navmenuService: NavmenuService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -175,7 +178,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
         
         // Forcer la mise à jour du menu une fois que l'utilisateur est chargé
-        console.log('Dashboard: Utilisateur chargé, profil:', this.user?.isAdmin ? 'vch' : 'agent');
       }
     } catch (error) {
       console.error('Error loading user info:', error);
@@ -189,7 +191,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     });
   }
-
 
   loadApplications(): void {
     if (this.applicationsSubscription) {
@@ -239,8 +240,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-
-
   generateFakeNotifications(): void {
     this.notifications = [
       {
@@ -283,11 +282,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   openApplication(app: Application, event?: MouseEvent): void {
     event?.preventDefault();
     event?.stopPropagation();
-        
-    console.log('=== DEBUG openApplication ===');
-    console.log('Application:', app);
-    console.log('activeCampaign:', app.activeCampaign);
-    
     // Stocker le module actuel dans le localStorage
     localStorage.setItem('current-module-id', app.id);
 
@@ -296,22 +290,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
       // Sauvegarder dans le service ET directement dans le localStorage
       this.campaignContextService.setActiveCampaignId(app.activeCampaign.id);
       localStorage.setItem('activeCampaignId', app.activeCampaign.id);
-      
-      console.log('✅ Campaign ID stored successfully:', app.activeCampaign.id);
-      console.log('✅ Campaign ID saved in localStorage:', app.activeCampaign.id);
-      
       // Vérifier que l'ID est bien sauvegardé
       const storedId = this.campaignContextService.getActiveCampaignId();
-      console.log('✅ Campaign ID verified in service:', storedId);
-      
       // Vérifier le localStorage
       const localStorageId = localStorage.getItem('activeCampaignId');
-      console.log('✅ Campaign ID in localStorage:', localStorageId);
-      
       // Rediriger seulement si l'ID est bien sauvegardé
       if (localStorageId === app.activeCampaign.id) {
-        console.log('✅ Campaign ID confirmé, redirection vers /statistics');
-        console.log('🔄 AVANT navigation - localStorage:', localStorage.getItem('activeCampaignId'));
+        
         this.router.navigate(['/statistics']);
       } else {
         console.error('❌ Erreur: Campaign ID non sauvegardé correctement');
@@ -322,15 +307,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       // Module sans campagne active (historiques, administration)
       this.campaignContextService.clearActiveCampaignId();
       localStorage.removeItem('activeCampaignId');
-      console.log('ℹ️ Module sans campagne active, redirection vers la première route');
-      
       // Rediriger vers la première route du module au lieu de /statistics
       const firstRoute = this.getDefaultPathForModule(app.id);
       if (firstRoute) {
-        console.log('🔄 Redirection vers la première route du module:', firstRoute);
         this.router.navigate([firstRoute]);
       } else {
-        console.log('⚠️ Aucune route trouvée, redirection vers /statistics par défaut');
         this.router.navigate(['/statistics']);
       }
     }
@@ -341,18 +322,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const currentId = localStorage.getItem('activeCampaignId');
     
     if (currentId === campaignId) {
-      console.log('✅ Campaign ID confirmé après vérification immédiate');
       this.router.navigate(['/statistics']);
     } else {
       // Forcer la sauvegarde et rediriger
-      console.log('🔄 Forçage de la sauvegarde du Campaign ID');
       this.campaignContextService.setActiveCampaignId(campaignId);
       localStorage.setItem('activeCampaignId', campaignId);
       
       // Vérification finale
       const finalId = localStorage.getItem('activeCampaignId');
       if (finalId === campaignId) {
-        console.log('✅ Campaign ID confirmé après forçage, redirection vers /statistics');
         this.router.navigate(['/statistics']);
       } else {
         console.error('❌ Échec critique de sauvegarde du Campaign ID');
@@ -507,6 +485,5 @@ export class DashboardComponent implements OnInit, OnDestroy {
   hasActiveCampaign(): boolean {
     return this.campaignContextService.hasActiveCampaign();
   }
-
 
 }

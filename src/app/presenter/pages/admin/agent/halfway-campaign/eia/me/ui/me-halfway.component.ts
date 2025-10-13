@@ -89,52 +89,41 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     private router: Router,
     private actionResolver: ActionResolverService
   ) {
-    console.log('MeHalfwayEiaComponent constructor called');
-    console.log('apiVariations service:', this.apiVariations);
-    console.log('apiBaseUrl:', this.apiBaseUrl);
+
     this.title.setTitle(
       'Mon Évaluation EIA Mi-Parcours - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
     );
   }
 
   ngOnInit() {
-    console.log('MeHalfwayEiaComponent ngOnInit called');
-    
+
     // Vérifier si on est en mode acceptation (URL contient /view/ et typeSheet=normal)
     const urlParams = new URLSearchParams(window.location.search);
     const typeSheetFromUrl = urlParams.get('typeSheet');
     const currentUrl = this.router.url;
-    
-    console.log('MeHalfwayEiaComponent: currentUrl:', currentUrl);
-    console.log('MeHalfwayEiaComponent: typeSheetFromUrl:', typeSheetFromUrl);
-    console.log('MeHalfwayEiaComponent: currentUrl.includes("/view/"):', currentUrl.includes('/view/'));
-    console.log('MeHalfwayEiaComponent: typeSheetFromUrl === "normal":', typeSheetFromUrl === 'normal');
-    
+
     if (currentUrl.includes('/view/') && typeSheetFromUrl === 'normal') {
       // Mode acceptation : extraire l'eiaNumber de l'URL et afficher MyEiaComponent
       const urlParts = currentUrl.split('/');
-      console.log('MeHalfwayEiaComponent: urlParts:', urlParts);
+
       const eiaNumberIndex = urlParts.findIndex(part => part.includes('EIA-'));
-      console.log('MeHalfwayEiaComponent: eiaNumberIndex:', eiaNumberIndex);
-      
+
       if (eiaNumberIndex !== -1) {
         this.currentEiaNumber = urlParts[eiaNumberIndex];
         this.currentTypeSheet = typeSheetFromUrl || 'normal';
         this.showEiaComponent = true;
-        console.log('MeHalfwayEiaComponent: Mode acceptation détecté, eiaNumber:', this.currentEiaNumber);
-        console.log('MeHalfwayEiaComponent: showEiaComponent:', this.showEiaComponent);
+
         return;
       }
     }
-    
-    console.log('MeHalfwayEiaComponent: Mode normal, affichage de la table');
+
     this.loadUserInfo();
     this.loadData();
     
     // Écouter les changements de route pour recharger les données
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url.includes('/halfway-campaign/eia/me')) {
-        console.log('Navigation detected to EIA me page, reloading data');
+
         // Forcer le rechargement en réinitialisant le flag
         this.isDataLoading = false;
         this.loadData();
@@ -158,14 +147,10 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
       // Vérifier le statut pour déterminer si on doit forcer le mode view-only
       const status = evaluation?.agent_evaluation_status || evaluation?.status;
       const shouldForceViewOnly = status === 'accepted' || status === 'validated' || status === 'approved';
-      
-      console.log('HALFWAY: Status:', status, 'shouldForceViewOnly:', shouldForceViewOnly);
-      
+
       const targetRoute = ['/halfway-campaign/eia/me/view', eiaNumber];
       const queryParams = shouldForceViewOnly ? { isViewOnly: 'true' } : {};
-      
-      console.log('HALFWAY: Navigating to route:', targetRoute, 'with queryParams:', queryParams);
-      
+
       this.router.navigate(targetRoute, { queryParams });
     } else {
       this.notificationService.error('Numéro EIA non trouvé');
@@ -240,7 +225,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
       const user = await this.storageService.getData('user');
       
       if (user) {
-        console.log('User info loaded from storage:', user);
+
         this.userInfo = {
           firstName: user.firstName || user.first_name || '',
           lastName: user.lastName || user.last_name || '',
@@ -282,11 +267,10 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
   }
 
   private loadData() {
-    console.log('=== HALFWAY CAMPAIGN: Loading data ===');
-    
+
     // Éviter les appels multiples
     if (this.isDataLoading) {
-      console.log('HALFWAY: Data already loading, skipping...');
+
       return;
     }
     
@@ -300,11 +284,10 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
     
     // Vider les données précédentes pour forcer le rechargement
     this.evaluations = [];
-    
-    console.log('HALFWAY: Calling API with campaignType: halfway');
+
     this.dataSubscription = this.apiVariations.getMyEia('halfway').subscribe({
       next: (response) => {
-        console.log('HALFWAY: API response received:', response);
+
         this.evaluations = response?.data?.map((evaluation: any) => {
           // Utiliser ActionResolverService pour déterminer les actions selon le statut
           const actions = this.actionResolver.getActionsByStatutAndView(
@@ -330,7 +313,7 @@ export class MeHalfwayEiaComponent implements OnInit, OnDestroy {
         this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;
         this.isLoading = false;
         this.isDataLoading = false;
-        console.log('HALFWAY: Data loaded successfully, evaluations count:', this.evaluations.length);
+
       },
       error: (error) => {
         console.error('HALFWAY: API Error:', error);

@@ -1,5 +1,6 @@
-<div class="main-container" [class.no-sidebar]="isSirView">
-  <div class="sidebar" *ngIf="!isSirView">
+<div class="main-container" [class.no-sidebar]="isSirType">
+  <div class="sidebar" *ngIf="!isSirType">
+    <!-- Section Agent (commune aux deux contextes) -->
     <div class="sidebar-section">
       <div class="sidebar-header">Agent</div>
       <div class="sidebar-content">
@@ -9,37 +10,91 @@
       </div>
     </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-header">Fixé par</div>
-      <div class="sidebar-content">
-        <p><strong>Matricule :</strong> {{ objective?.fixedBy?.employeeId || objective?.fixedBy?.matricule || '—' }}</p>
-        <p><strong>Nom complet :</strong> {{ objective?.fixedBy?.fullName || '—' }}</p>
-        <p><strong>Email :</strong> {{ objective?.fixedBy?.email || '—' }}</p>
+    <!-- Sections pour la déclinaison -->
+    <ng-container *ngIf="context === 'declination' && !isSirType">
+      <div class="sidebar-section">
+        <div class="sidebar-header">Fixé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.fixedBy?.employeeId || objective?.fixedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.fixedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.fixedBy?.email || '—' }}</p>
+        </div>
       </div>
-    </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-header">Révu par</div>
-      <div class="sidebar-content">
-        <p><strong>Matricule :</strong> {{ objective?.reviewedBy?.employeeId || objective?.reviewedBy?.matricule || '—' }}</p>
-        <p><strong>Nom complet :</strong> {{ objective?.reviewedBy?.fullName || '—' }}</p>
-        <p><strong>Email :</strong> {{ objective?.reviewedBy?.email || '—' }}</p>
+      <div class="sidebar-section">
+        <div class="sidebar-header">Révu par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.reviewedBy?.employeeId || objective?.reviewedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.reviewedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.reviewedBy?.email || '—' }}</p>
+        </div>
       </div>
-    </div>
+    </ng-container>
+
+    <!-- Sections pour l'évaluation -->
+    <ng-container *ngIf="context === 'evaluation'">
+      <div class="sidebar-section">
+        <div class="sidebar-header">Effectué par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.completedBy?.employeeId || objective?.completedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.completedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.completedBy?.email || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Accepté par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.acceptedBy?.employeeId || objective?.acceptedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.acceptedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.acceptedBy?.email || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Validé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.validatedBy?.employeeId || objective?.validatedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.validatedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.validatedBy?.email || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Approuvé par</div>
+        <div class="sidebar-content">
+          <p><strong>Matricule :</strong> {{ objective?.approvedBy?.employeeId || objective?.approvedBy?.matricule || '—' }}</p>
+          <p><strong>Nom complet :</strong> {{ objective?.approvedBy?.fullName || '—' }}</p>
+          <p><strong>Email :</strong> {{ objective?.approvedBy?.email || '—' }}</p>
+        </div>
+      </div>
+    </ng-container>
   </div>
 
   <div class="main-content">
-    <div class="status-bar" *ngIf="!isSirView">
-      <span>Fixé : [{{ objective?.fixedAt ? (objective.fixedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
-      <span>Révu : [{{ objective?.reviewedAt ? (objective.reviewedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
-      <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
-      <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+    
+    <!-- Status bar -->
+    <div class="status-bar" [class.sir-status-bar]="isSirType" *ngIf="!isSirType">
+      <!-- Status bar pour la déclinaison -->
+      <ng-container *ngIf="context === 'declination'">
+        <span>Fixé : [{{ objective?.fixedAt ? (objective.fixedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Révu : [{{ objective?.reviewedAt ? (objective.reviewedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+      </ng-container>
+
+      <!-- Status bar pour l'évaluation -->
+      <ng-container *ngIf="context === 'evaluation'">
+        <span>Soumis : [{{ objective?.submittedAt ? (objective.submittedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Effectué : [{{ objective?.completedAt ? (objective.completedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Accepté : [{{ objective?.acceptedAt ? (objective.acceptedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Validé : [{{ objective?.validatedAt ? (objective.validatedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+        <span>Approuvé : [{{ objective?.approvedAt ? (objective.approvedAt | date:'yyyy-MM-dd HH:mm:ss') : '-- : --' }}]</span>
+      </ng-container>
     </div>
 
 
     <div class="d-flex align-items-center gap-3 mb-1 flex-wrap" *ngIf="mode === 'create' || mode === 'fix'">
-      <span class="badge-strategic-axis">{{ category?.name }}</span>
-
       <p-dropdown
         [options]="parentObjectives"
         [(ngModel)]="selectedParentObjective"
@@ -51,40 +106,79 @@
         [style]="{ width: '350px' }"
       ></p-dropdown>
 
-      <!-- Section d'évaluation alignée avec le dropdown
-        <div class="evaluation-row" *ngIf="mode === 'create' || mode === 'fix'">
-          <div class="evaluation-question">
-            <i class="pi pi-chart-line me-2"></i>
-            <span>Cet objectif doit-il être évalué ?</span>
-          </div>
-          <div class="evaluation-toggle">
-            <div class="form-check form-switch">
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
-                id="isEvaluatedToggle" 
-                [(ngModel)]="isEvaluated"
-                [checked]="isEvaluated"
-              >
-              <label class="form-check-label" for="isEvaluatedToggle">
-                {{ isEvaluated ? 'Oui' : 'Non' }}
-              </label>
+    </div>
+
+    <!-- Accordion pour l'objectif parent -->
+    <div class="accordion" [class.active]="accordionState['parentObjective']" id="parentObjective" 
+         *ngIf="(selectedParentObjective || objective?.parentObjective) && !isSirType">
+      <div class="accordion-header" (click)="toggleAccordion('parentObjective')">
+        <div class="header-left">
+          <span>Objectif parent</span>
+          <span class="accordion-badge" *ngIf="selectedParentObjective">
+            {{ selectedParentObjective?.label || '' }}
+          </span>
+          <span class="accordion-badge" *ngIf="objective?.parentObjective && !selectedParentObjective">
+            {{ objective.parentObjective.objectiveCode }}
+          </span>
+        </div>
+        <span class="accordion-icon">&#9660;</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          <!-- Affichage de l'objectif parent sélectionné ou existant -->
+          <div *ngIf="selectedParentObjective || objective?.parentObjective" class="parent-objective-display">
+            <div class="parent-objective-form">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label class="form-label">Code</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.value || objective?.parentObjective?.objectiveCode || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Échéance</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.deadline || objective?.parentObjective?.deadline || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    readonly
+                  >{{ selectedParentObjective?.label || objective?.parentObjective?.description || '' }}</textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Cible</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.target || objective?.parentObjective?.target || ''" 
+                    readonly
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Indicateur</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    [value]="selectedParentObjective?.indicator || objective?.parentObjective?.indicator || ''" 
+                    readonly
+                  >
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      -->
-      <div class="parent-objective-container"
-           *ngIf="selectedParentObjective">
-        <span class="parent-objective-badge">
-          <i class="pi pi-sitemap"></i> Objectif parent
-        </span>
-        <span class="parent-objective-label">
-          {{ selectedParentObjective?.label || '' }}
-        </span>
       </div>
     </div>
-
-
 
     <div class="accordion" [class.active]="accordionState['accordion1']" id="accordion1">
       <div class="accordion-header" (click)="toggleAccordion('accordion1')">
@@ -93,6 +187,9 @@
           <span class="accordion-badge" *ngIf="mode === 'view'">{{
             objective?.objectiveCode || '—'
           }}</span>
+          <span class="badge-strategic-axis ms-2" *ngIf="objective?.strategicAxis?.name || category?.name">
+            {{ objective?.strategicAxis?.name || category?.name }}
+          </span>
         </div>
         <span class="accordion-icon">&#9660;</span>
       </div>
@@ -107,7 +204,39 @@
       </div>
     </div>
 
-    <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2" *ngIf="!isSirView && mode !== 'define-achievements'">
+    <!-- Section Document de référence -->
+    <div class="accordion" [class.active]="accordionState['accordion-documents']" id="accordion-documents" *ngIf="!isSirType && mode !== 'define-achievements' && objective?.supportingDocument">
+      <div class="accordion-header" (click)="toggleAccordion('accordion-documents')">
+        <div class="header-left">
+          <span>Document de référence</span>
+        </div>
+        <span class="accordion-icon">&#9660;</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          <div class="document-section">
+            <div class="document-item" *ngIf="objective?.supportingDocument">
+              <div class="document-info">
+                <i class="pi pi-file me-2"></i>
+                <span class="document-name">{{ objective.supportingDocument.name || 'Document de référence' }}</span>
+              </div>
+              <div class="document-actions">
+                <a [href]="getDocumentUrl(objective.supportingDocument)" 
+                   target="_blank" 
+                   class="btn btn-sm btn-outline-primary"
+                   [class.disabled]="!isDocumentUrlReady(objective.supportingDocument)"
+                   (click)="onDocumentClick($event, objective.supportingDocument)">
+                  <i class="pi pi-download me-1"></i>
+                  Télécharger
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion" [class.active]="accordionState['accordion2']" id="accordion2" *ngIf="!isSirType && mode !== 'define-achievements'">
       <div class="accordion-header" (click)="toggleAccordion('accordion2')">
         <div class="header-left">
           <span>Détermination des Résultats Clés OKR</span>
@@ -125,53 +254,69 @@
     </div>
 
     <!-- Section Réalisations pour le mode define-achievements -->
-    <div class="accordion" [class.active]="accordionState['accordion3']" id="accordion3" *ngIf="mode === 'define-achievements'">
-      <div class="accordion-header" (click)="toggleAccordion('accordion3')">
-        <div class="header-left">
-          <span>Définition des réalisations {{ getQuarterLabel() }}</span>
-        </div>
-        <span class="accordion-icon">&#9660;</span>
-      </div>
-      <div class="accordion-content">
-        <div class="accordion-body">
-          <div class="realizations-container">
-            <div class="okr-accordion">
-              @for (okr of okrAchievements; track okr.uniqId; let i = $index) {
-                <div class="okr-accordion-item">
-                  <div class="okr-accordion-header" (click)="toggleOkrAccordion(i)">
-                    <div class="okr-title-section">
-                      <span class="okr-number">OKR {{ i + 1 }}</span>
-                      <span class="okr-separator">-</span>
-                      <span class="okr-title">{{ okr.name }}</span>
-                    </div>
-                    <div class="okr-accordion-controls">
-                      <div class="okr-status">
-                        <i class="pi pi-circle-fill" [class.text-success]="okr.achievement && okr.achievement.trim() !== ''" 
-                           [class.text-muted]="!okr.achievement || okr.achievement.trim() === ''"></i>
-                      </div>
-                      <span class="okr-accordion-icon" [class.expanded]="okrAccordionState[i]">&#9660;</span>
-                    </div>
-                  </div>
-                  
-                  <div class="okr-accordion-content" [class.expanded]="okrAccordionState[i]">
-                    <div class="achievement-section">
-                      <textarea 
-                        class="achievement-textarea"
-                        [(ngModel)]="okr.achievement"
-                        rows="3"
-                        placeholder="Décrivez les réalisations concrètes pour ce trimestre..."
-                      ></textarea>
-                    </div>
-                  </div>
-                </div>
+    <div *ngIf="mode === 'define-achievements'">
+      @for (quarter of quartersWithData; track quarter) {
+        <div class="accordion" [class.active]="quarterAccordionState[quarter]" [id]="'quarter-' + quarter">
+          <div class="accordion-header" (click)="toggleQuarterAccordion(quarter)">
+            <div class="header-left">
+              <span>Définition des réalisations {{ getQuarterLabel(quarter) }}</span>
+              @if (!isQuarterEditable(quarter)) {
+                <span class="read-only-badge">Lecture seule</span>
               }
+            </div>
+            <span class="accordion-icon">&#9660;</span>
+          </div>
+          <div class="accordion-content">
+            <div class="accordion-body">
+              <div class="realizations-container">
+                <div class="okr-accordion">
+                  @for (okr of getOkrsForQuarter(quarter); track okr.uniqId; let i = $index) {
+                    <div class="okr-accordion-item">
+                      <div class="okr-accordion-header" (click)="toggleOkrAccordionForQuarter(quarter, i)">
+                        <div class="okr-title-section">
+                          <span class="okr-number">OKR {{ i + 1 }}</span>
+                          <span class="okr-separator">-</span>
+                          <span class="okr-title">{{ okr.name }}</span>
+                        </div>
+                        <div class="okr-accordion-controls">
+                          <div class="okr-status">
+                            <i class="pi pi-circle-fill" [class.text-success]="okr.achievement && okr.achievement.trim() !== ''" 
+                               [class.text-muted]="!okr.achievement || okr.achievement.trim() === ''"></i>
+                          </div>
+                          <span class="okr-accordion-icon" [class.expanded]="isOkrAccordionOpenForQuarter(quarter, i)">&#9660;</span>
+                        </div>
+                      </div>
+                      
+                      <div class="okr-accordion-content" [class.expanded]="isOkrAccordionOpenForQuarter(quarter, i)">
+                        <div class="achievement-section">
+                          <textarea 
+                            class="achievement-textarea"
+                            [ngModel]="okr.achievement"
+                            (ngModelChange)="okr.saveAchievement($event)"
+                            [disabled]="!isQuarterEditable(quarter)"
+                            rows="3"
+                            [placeholder]="isQuarterEditable(quarter) ? 'Décrivez les réalisations concrètes pour ' + getQuarterLabel(quarter) + '...' : 'Trimestre en lecture seule - ' + getQuarterLabel(quarter)"
+                          ></textarea>
+                          
+                          <!-- Affichage de la date d'achievement -->
+                          <div *ngIf="getAchievementDate(okr, quarter)" class="achievement-date-info">
+                            <i class="pi pi-clock me-1"></i>
+                            <span class="date-label">Renseigné le :</span>
+                            <span class="date-value">{{ formatAchievementDate(getAchievementDate(okr, quarter)!) }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      }
     </div>
 
-    <div class="accordion" [class.active]="accordionState['accordion3']" id="accordion3" *ngIf="!isSirView && mode !== 'define-achievements'">
+    <div class="accordion" [class.active]="accordionState['accordion3']" id="accordion3" *ngIf="!isSirType && mode !== 'define-achievements'">
       <div class="accordion-header" (click)="toggleAccordion('accordion3')">
         <div class="header-left">
           <span>Critères d'évaluation</span>
@@ -183,6 +328,11 @@
           <app-evaluation-criteria 
             [mode]="getEvaluationCriteriaMode()"
             [levelsOfAchievement]="objective?.levelsOfAchievement || []"
+            [context]="context"
+            [objectiveStatus]="objective?.status || ''"
+            [note]="objective?.note"
+            [completedComment]="objective?.comment || ''"
+            [supportingEvaluationDocument]="objective?.supportingEvaluationDocument"
             (levelsChange)="onLevelsChange($event)"
           ></app-evaluation-criteria>
         </div>
@@ -190,7 +340,7 @@
     </div>
 
     <!-- Nouvel accordéon pour les commentaires -->
-    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirView && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate'">
+    <div class="accordion" [class.active]="accordionState['accordion4']" id="accordion4" *ngIf="!isSirType && (isCommentMode || mode === 'view') && commentsToDisplay.length > 0 && mode !== 'simulate' && context !== 'evaluation'">
       <div class="accordion-header" (click)="toggleAccordion('accordion4')">
         <div class="header-left">
           <span>Commentaires</span>
@@ -215,11 +365,11 @@
       </div>
     </div>
 
-    <div *ngIf="!isSirView && isCommentMode" class="comment-section">
+    <div *ngIf="!isSirType && isCommentMode && !(mode === 'accept' && context === 'evaluation') && !(mode === 'validate' && context === 'evaluation')" class="comment-section">
       <div class="comment-input-container">
         <div class="comment-header">
           <i class="pi pi-comment me-2"></i>
-          <strong>Votre commentaire :</strong>
+          <strong>Votre commentaire <span class="text-danger">*</span> :</strong>
         </div>
         <div class="comment-input-content">
           <textarea

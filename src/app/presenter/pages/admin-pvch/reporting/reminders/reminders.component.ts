@@ -205,13 +205,11 @@ export class RemindersComponent implements OnInit {
 
   // Méthodes pour les filtres
   onFilter(): void {
-    console.log('Filtre appliqué');
     // Logique de filtrage à implémenter
   }
 
   // Méthodes pour les actions
   exportReport(): void {
-    console.log('Export du rapport');
     // Logique d'export à implémenter
   }
 
@@ -237,19 +235,16 @@ export class RemindersComponent implements OnInit {
   }
 
   sendReminder(reminder: Reminder): void {
-    console.log('Envoi de relance pour:', reminder.recipientName);
     // Logique d'envoi de relance à implémenter
   }
 
   // Méthodes pour les entités
   viewEntityReminders(entity: EntityReminder): void {
-    console.log('Voir les relances de l\'entité:', entity.entityName);
     // Logique à implémenter
   }
 
   // Méthodes pour les types
   viewTypeReminders(type: TypeReminder): void {
-    console.log('Voir les relances du type:', type.reminderType);
     // Logique à implémenter
   }
 

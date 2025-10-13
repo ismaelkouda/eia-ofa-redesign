@@ -19,4 +19,16 @@ export class ReportingUseCases {
   getEmployeeJournal(apiNumber: string): Observable<JournalEntry[]> {
     return this.reportingRepository.getEmployeeJournal(apiNumber);
   }
+
+  getApiAchievementsDashboard(): Observable<any> {
+    return this.reportingRepository.getApiAchievementsDashboard();
+  }
+
+  getGlobalEvaluationsSynthesis(): Observable<any> {
+    return this.reportingRepository.getGlobalEvaluationsSynthesis();
+  }
+
+  getApiGlobalSynthesis(apiNumber: string, typeEvaluation: string): Observable<any> {
+    return this.reportingRepository.getApiGlobalSynthesis(apiNumber, typeEvaluation);
+  }
 }

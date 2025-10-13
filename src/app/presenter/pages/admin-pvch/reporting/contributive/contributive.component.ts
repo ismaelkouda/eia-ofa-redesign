@@ -294,12 +294,10 @@ export class ContributiveComponent implements OnInit {
 
   onFilter(): void {
     // Logique de filtrage
-    console.log('Filtrage appliqué');
   }
 
   exportReport(): void {
     // Logique d'export
-    console.log('Export du rapport');
   }
 
   refreshData(): void {
@@ -318,16 +316,13 @@ export class ContributiveComponent implements OnInit {
   }
 
   downloadEvaluationReport(evaluation: ContributiveEvaluation): void {
-    console.log('Téléchargement du rapport pour:', evaluation.agentName);
   }
 
   viewComparativeDetails(comparison: ComparativeData): void {
-    console.log('Détails comparatifs pour:', comparison.agentName);
   }
 
   loadEvaluationCriteria(evaluation: ContributiveEvaluation): void {
     // Simuler le chargement des critères
-    console.log('Chargement des critères pour:', evaluation.agentName);
   }
 
   // Méthodes utilitaires

@@ -4,7 +4,7 @@
     <div class="card-header">
       <div class="d-flex justify-content-between align-items-center">
         <h2 class="courses-title mb-0">Liaison Agents-Entités</h2>
-        <div class="d-flex gap-2">
+        <!-- <div class="d-flex gap-2">
           <button type="button" class="btn btn-lg custom-main-btn" (click)="addAgentEntity()">
             <i class="pi pi-plus me-2"></i>
             Lier un Agent
@@ -17,7 +17,7 @@
             <i class="pi pi-download me-2"></i>
             Exporter
           </button>
-        </div>
+        </div> -->
       </div>
     </div>
 
@@ -31,30 +31,30 @@
         <div class="col-auto mb-2 mb-sm-0">
           <h2 class="mb-0">
             <strong>
-              Liaison Agents-Entités :
-              <span class="text-success">{{ data?.total ?? 0 }}</span>
+              {{ 'GENERAL.FILTER_RESULT' | translate }}
+              <span class="text-success">{{ agentEntities?.length }}</span>
               [<span>
                 {{ 'GENERAL.PAGE' | translate }}
-                <span class="text-success">{{ data?.currentPage ?? 1 }}</span>
+                <span class="text-success">{{ data?.currentPage }}</span>
                 {{ 'GENERAL.OF_TOTAL' | translate }}
-                {{ data?.lastPage ?? 1 }}
-              </span>]
+                {{ data?.lastPage }} </span>]
             </strong>
           </h2>
         </div>
 
-        <div class="col d-flex flex-wrap justify-content-end gap-3">
+        <div class="col d-flex flex-wrap justify-content-end align-items-center">
           <app-action-buttons [buttons]="actionButtons" (actionTriggered)="onActionTriggered($event)">
           </app-action-buttons>
 
-          <app-search (search)="onSearch($event)"></app-search>
+          <app-search (search)="onSearch($event)" style="width: 200px"></app-search>
         </div>
       </div>
 
       <div class="table-container">
         <app-table [columns]="columns" [data]="agentEntities" [totalRecords]="data.total" [filterTerm]="searchTerm"
           [actionButtons]="actionButtonsTable" [paginationItems]="data" [globalFilterFields]="globalFilterFields"
-          [callbackFunction]="navigateByUrl.bind(this)" (currentPageChange)="loadAgentEntitiesData($event)" widthColumnAction="190"></app-table>
+          [callbackFunction]="navigateByUrl.bind(this)" (currentPageChange)="loadAgentEntitiesData($event)"
+          widthColumnAction="190"></app-table>
       </div>
     </div>
   </div>

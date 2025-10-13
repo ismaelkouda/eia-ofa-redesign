@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
     <div class="modal-overlay" (click)="onCancel()">
       <div class="modal-container" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3 class="modal-title">Évaluer tous les objectifs</h3>
+          <h3 class="modal-title">{{ modalTitle }}</h3>
           <button class="close-btn" (click)="onCancel()">
             <i class="pi pi-times"></i>
           </button>
@@ -35,7 +35,7 @@ import { FormsModule } from '@angular/forms';
           <div class="form-group">
             <label class="form-label">
               <i class="pi pi-file"></i>
-              Document de justification
+              Pièce jointe
             </label>
             <div class="file-upload-area" (click)="fileInput.click()" [class.has-file]="selectedFile">
               <input #fileInput type="file" (change)="onFileChange($event)" accept=".pdf,.doc,.docx" style="display: none;">
@@ -57,19 +57,19 @@ import { FormsModule } from '@angular/forms';
           <div class="form-group">
             <label class="form-label">
               <i class="pi pi-info-circle"></i>
-              Commentaire de justification
+              Commentaire pour la pièce jointe
               <span *ngIf="selectedFile" class="required-asterisk">*</span>
             </label>
             <textarea 
               class="form-control textarea-no-resize" 
               [(ngModel)]="completedJustificationComment"
-              placeholder="Saisir un commentaire de justification..."
+              placeholder="Saisir un commentaire ..."
               rows="2"
               maxlength="500">
             </textarea>
             <div class="char-counter">{{ completedJustificationComment.length }}/500</div>
             <div *ngIf="hasJustificationError()" class="error-message">
-              Le commentaire de justification est requis quand un document est fourni
+              Le commentaire pour la pièce jointe est requis quand un document est fourni
             </div>
           </div>
         </div>
@@ -83,7 +83,7 @@ import { FormsModule } from '@angular/forms';
             (click)="onConfirm()" 
             [disabled]="!isFormValid() || isLoading">
             <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1"></span>
-            {{ isLoading ? 'Évaluation en cours...' : 'Évaluer tous les objectifs' }}
+            {{ isLoading ? 'Évaluation en cours...' : buttonText }}
           </button>
         </div>
       </div>
@@ -310,6 +310,8 @@ import { FormsModule } from '@angular/forms';
 })
 export class BulkEvaluationCompactModalComponent {
   @Input() isLoading = false;
+  @Input() modalTitle = 'Évaluer tous les objectifs';
+  @Input() buttonText = 'Évaluer tous les objectifs';
   @Output() confirm = new EventEmitter<any>();
   @Output() cancel = new EventEmitter<void>();
 

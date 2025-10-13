@@ -6,8 +6,12 @@ import { StatisticsCardsComponent } from '@components/statistics-cards/statistic
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
 import { StorageService } from '@core/services/storage.service';
 import { NotificationService } from '@core/services/notification.service';
+import { ToastManagerService } from '@core/services/toast-manager.service';
 import { ActionResolverService } from 'src/app/core/resolvers/action-resolver.service';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
@@ -18,6 +22,8 @@ import { ReportingUseCases } from 'src/app/application/use-cases/modules/reporti
 import { REPORTING_PROVIDERS } from '@domain/services/reporting/reporting.provider';
 import { BadgeComponent } from '@components/badge/badge.component';
 import { UserInfoCardComponent } from '@shared/component/user-info-card/user-info-card.component';
+import { ApiSynthesisGlobalComponent } from '@shared/component/api-synthesis-global/api-synthesis-global.component';
+import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-employee-final-details-api',
@@ -25,12 +31,15 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
   imports: [
     ObjectivesTableComponent, CommonModule,
     StatisticsCardsComponent, ActionButtonsComponent,
-    ModalConfirmComponent, BadgeComponent, UserInfoCardComponent
+    ModalConfirmComponent, BadgeComponent, UserInfoCardComponent,
+    ApiSynthesisGlobalComponent, JsonPipe
   ],
   providers: [
     ApiVariationsUseCases,
+    FinalCampaignUseCases,
     ReportingUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
     ...REPORTING_PROVIDERS
   ],
   templateUrl: './employee-final-details.component.html',
@@ -39,6 +48,7 @@ import { UserInfoCardComponent } from '@shared/component/user-info-card/user-inf
 export class EmployeeFinalDetailsApiComponent implements OnInit {
   mainTabs = [
     { key: 'api', label: 'API' },
+    { key: 'synthesis', label: 'Synthèse globale' },
   ];
   selectedMainTab = 'api';
 
@@ -49,7 +59,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   connectedUser: any;
   isLoadingCategories = false;
   hidePlannedLegend: boolean = false;
-  bulkActionButton: any = null;
+  bulkActionButtons: any[] = [];
   showConfirmFixAll = false;
   isFixingAll = false;
   showConfirmBulkReview = false;
@@ -72,23 +82,32 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   private bulkActionMap = {
     fix: (payload: any) => this.apiVariations.fixAllObjectives(payload),
     review: (payload: any) => this.apiVariations.bulkReviewObjectives(payload),
-    accept: (payload: any) => this.apiVariations.bulkAcceptObjectives(payload),
-    validate: (payload: any) => this.apiVariations.bulkValidateObjectives(payload),
-    approve: (payload: any) => this.apiVariations.bulkApproveObjectives(payload)
+    accept: (payload: any) => this.finalCampaignUseCases.bulkAcceptObjectives(payload),
+    validate: (payload: any) => this.finalCampaignUseCases.bulkValidateObjectives(payload),
+    approve: (payload: any) => this.finalCampaignUseCases.bulkApproveObjectives(payload)
   };
   
   isSimulationMode = false;
+  currentMode: string = 'view';
   objectives: any[] = [];
+  context: 'evaluation' | 'declination' = 'evaluation';
+  
+  // Données pour la synthèse globale
+  globalSynthesis: any = null;
+  isLoadingSynthesis = false;
 
   constructor(
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private location: Location,
     private apiVariations: ApiVariationsUseCases,
+    private finalCampaignUseCases: FinalCampaignUseCases,
+    private reportingUseCases: ReportingUseCases,
     private storageService: StorageService,
     private actionResolver: ActionResolverService,
     private modalService: NgbModal,
     private notificationService: NotificationService,
+    private toastManager: ToastManagerService,
     private viewContainerRef: ViewContainerRef
   ) {
     const navigation = this.router.getCurrentNavigation();
@@ -101,9 +120,11 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     // Détecter si nous sommes en mode simulation via le paramètre de route ou le state
     const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
+    this.currentMode = routeMode || 'view';
   }
 
   async ngOnInit(): Promise<void> {
+    this.detectContext();
     this.connectedUser = await this.storageService.getData('user');
     if (this.employee) {
       this.loadCategories();
@@ -130,7 +151,11 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
   selectMainTab(key: string): void {
     this.selectedMainTab = key;
-    this.loadObjectives();
+    if (key === 'synthesis') {
+      this.loadGlobalSynthesis();
+    } else {
+      this.loadObjectives();
+    }
   }
 
   selectCategory(category: any): void {
@@ -181,19 +206,24 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   }
 
   updateBulkActions(objectives: any[]) {
-    console.log('updateBulkActions called with:', objectives);
     this.objectives = Array.isArray(objectives) ? objectives : [];
-    // Pour les campagnes API, créer une action personnalisée selon le mode
+    
+    // Utiliser l'ActionResolverService pour générer les actions en masse
+    const actions = this.actionResolver.getObjectiveBulkActions(objectives || [], { 
+      employee: this.employee,
+      employeeStatus: this.employee?.status,
+      onEvaluateAllObjectivesWithComment: (canClose: boolean = false) => this.onEvaluateAllObjectivesWithComment(canClose)
+    });
+    
+    // En mode simulation, filtrer les boutons d'évaluation
     if (this.isSimulationMode) {
-      // En mode simulation, ne pas afficher de bouton d'action globale
-      this.bulkActionButton = null;
+      this.bulkActionButtons = (actions || []).filter(action => 
+        !action.action?.includes('evaluate') && 
+        !action.label?.toLowerCase().includes('évaluation') &&
+        !action.label?.toLowerCase().includes('evaluation')
+      );
     } else {
-      this.bulkActionButton = {
-        label: 'Évaluer tous les objectifs',
-        icon: 'pi pi-check',
-        styleClass: 'btn btn-success btn-sm',
-        action: 'evaluate-all-objectives'
-      };
+      this.bulkActionButtons = actions || [];
     }
   }
 
@@ -210,13 +240,25 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         confirmText = 'Oui, simuler';
         icon = 'pi pi-play';
         break;
-      case 'evaluate-all-objectives':
-        // Ouvrir le modal de saisie des commentaires et justificatifs
-        this.openBulkEvaluationModal();
+      case 'evaluate-api':
+        // Ouvrir le modal de saisie des commentaires et justificatifs (canClose = true)
+        this.openBulkEvaluationModal(true);
         return;
       case 'fix-all-objectives':
         message = 'Voulez-vous vraiment fixer tous les objectifs ?';
         confirmText = 'Oui, fixer';
+        break;
+      case 'fix-api':
+        message = 'Voulez-vous vraiment fixer l\'API ?';
+        confirmText = 'Oui, fixer l\'API';
+        break;
+      case 'review-all-objectives':
+        message = 'Voulez-vous vraiment faire la revue en masse ?';
+        confirmText = 'Oui, revue en masse';
+        break;
+      case 'review-api':
+        message = 'Voulez-vous vraiment faire la revue de l\'API ?';
+        confirmText = 'Oui, revue de l\'API';
         break;
       case 'validate-review-bulk':
         message = 'Merci de saisir un commentaire pour la validation de la revue en masse :';
@@ -224,6 +266,15 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
         break;
       case 'validate-all-objectives':
         message = 'Merci de saisir un commentaire pour la validation en masse :';
+        showCommentInput = true;
+        break;
+        case 'validate-api':
+          message = 'Merci de saisir un commentaire pour la validation de l\'API :';
+          showCommentInput = true;
+          break;
+      case 'approve-api':
+        message = 'Merci de saisir un commentaire pour l\'approbation de l\'API :';
+        confirmText = 'Oui, approuver l\'API';
         showCommentInput = true;
         break;
       case 'approve-all-objectives':
@@ -246,33 +297,57 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
     // Écouter l'événement de confirmation
     modalRef.componentInstance.confirmAction.subscribe((comment: string) => {
-      this.confirmBulkAction(this.getBulkTypeFromAction(action), comment, modalRef);
+      this.confirmBulkAction(this.getBulkTypeFromAction(action), comment, modalRef, action);
     });
   }
 
   getBulkTypeFromAction(action: string): 'fix' | 'review' | 'accept' | 'validate' | 'approve' | 'simulate' | 'evaluate' {
     switch (action) {
       case 'simulate-all-objectives': return 'simulate';
-      case 'evaluate-all-objectives': return 'evaluate';
+      case 'evaluate-api': return 'evaluate';
       case 'fix-all-objectives': return 'fix';
+      case 'fix-api': return 'fix';
+      case 'review-all-objectives': return 'review';
+      case 'review-api': return 'review';
       case 'validate-review-bulk': return 'review';
       case 'validate-all-objectives': return 'validate';
+      case 'validate-api': return 'validate';
       case 'approve-all-objectives': return 'approve';
+      case 'approve-api': return 'approve';
       default: return 'fix';
     }
   }
 
-  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve' | 'simulate' | 'evaluate', comment: string = '', modalRef?: any) {
+  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve' | 'simulate' | 'evaluate', comment: string = '', modalRef?: any, action?: string) {
     // Activer le loading sur le modal
     if (modalRef) {
       modalRef.componentInstance.isLoading = true;
     }
 
     const payload: any = {
-      apiNumber: this.employee?.apiNumber,
       employeeId: this.employee?.employeeId,
       year: this.employee?.year
     };
+
+    // Utiliser la bonne clé selon le contexte
+    if (this.context === 'evaluation') {
+      payload.apiEvalNumber = this.employee?.apiEvalNumber;
+    } else {
+      payload.apiNumber = this.employee?.apiNumber;
+    }
+
+    // Ajouter la propriété canClose pour les actions de fix, review, evaluate, validate et approve
+    if (type === 'fix') {
+      payload.canClose = action === 'fix-api';
+    } else if (type === 'review') {
+      payload.canClose = action === 'review-api';
+    } else if (type === 'evaluate') {
+      payload.canClose = action === 'evaluate-api';
+    } else if (type === 'validate') {
+      payload.canClose = action === 'validate-api';
+    } else if (type === 'approve') {
+      payload.canClose = action === 'approve-api';
+    }
 
     // Ajouter le commentaire au payload selon le type d'action
     if (type === 'validate' && comment) {
@@ -281,6 +356,8 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       payload.approvedComment = comment;
     } else if (type === 'review' && comment) {
       payload.reviewedComment = comment;
+    } else if (type === 'evaluate' && comment) {
+      payload.completedComment = comment;
     }
 
     // Pour les actions de simulation et d'évaluation, utiliser les méthodes appropriées
@@ -291,8 +368,10 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     } else if (type === 'evaluate') {
       // Pour l'évaluation, créer un FormData avec les données nécessaires
       const formData = new FormData();
-      formData.append('completedComment', 'Évaluation complétée en masse');
+      formData.append('completedComment', comment || 'Évaluation complétée en masse');
       formData.append('completedJustificationComment', 'Justification pour l\'évaluation en masse');
+      // Ajouter canClose au FormData
+      formData.append('canClose', payload.canClose ? 'true' : 'false');
       // completedJustificationDocument peut être vide selon l'image
       
       actionObservable = this.apiVariations.bulkCompleteObjectives(this.employee?.apiEvalNumber || '', formData);
@@ -303,19 +382,55 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
 
     actionObservable.subscribe({
       next: () => {
-        // Fermer le modal et naviguer seulement après succès de l'API
+        // Fermer le modal après succès de l'API
         if (modalRef) {
           modalRef.close();
         }
-        // Détecter le type d'utilisateur actuel pour la redirection
-        const currentType = this.getCurrentUserType();
-        this.router.navigate([`/final-campaign/api/employee/${currentType}`]);
+        
+        // Afficher le message de succès
+        this.showSuccessMessage(type, action || '');
+        
+        // Debug: Log des valeurs pour comprendre le problème
+        
+        // Si c'est "Fixer tous les objectifs", "Revue en masse", "Valider tous les objectifs", "Approuver tous les objectifs" ou "Évaluer tous les objectifs" (canClose = false), rafraîchir juste le tableau
+        if ((type === 'fix' && action === 'fix-all-objectives') || 
+            (type === 'review' && action === 'review-all-objectives') ||
+            (type === 'validate' && action === 'validate-all-objectives') ||
+            (type === 'approve' && action === 'approve-all-objectives') ||
+            (type === 'evaluate' && action === 'evaluate-all-objectives')) {
+          // Rafraîchir les objectifs sans fermer la vue avec un petit délai
+          setTimeout(() => {
+            this.loadObjectives();
+          }, 500);
+        } else {
+          // Pour "Fixer l'API", "Revue de l'API", "Valider l'API", "Évaluer l'API" et autres actions, naviguer vers la liste
+          const currentType = this.getCurrentUserType();
+          this.router.navigate([`/final-campaign/api/employee/${currentType}`]);
+        }
       },
-      error: () => {
+      error: (error) => {
         // Désactiver le loading en cas d'erreur et garder le modal ouvert
         if (modalRef) {
           modalRef.componentInstance.isLoading = false;
         }
+        
+        // Afficher un message d'erreur spécifique selon le type d'action
+        let errorMessage = 'Une erreur est survenue lors de l\'opération';
+        if (type === 'approve') {
+          errorMessage = 'Erreur lors de l\'approbation de l\'API';
+        } else if (type === 'accept') {
+          errorMessage = 'Erreur lors de l\'acceptation de l\'API';
+        } else if (type === 'validate') {
+          errorMessage = 'Erreur lors de la validation de l\'API';
+        }
+        
+        this.toastManager.showToast({
+          message: errorMessage,
+          type: 'error',
+          context: `api-${type}-error`
+        });
+        
+        console.error('Erreur lors de l\'opération:', error);
       }
     });
   }
@@ -333,6 +448,30 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     }
     // Fallback par défaut
     return 'n1';
+  }
+
+  onEvaluateAllObjectivesWithComment(canClose: boolean = false): void {
+    this.onBulkAction(canClose ? 'evaluate-api' : 'evaluate-all-objectives');
+  }
+
+  private detectContext(): void {
+    const currentPath = window.location.pathname;
+    if (currentPath.includes('/eia/')) {
+      this.context = 'evaluation';
+    } else if (currentPath.includes('api-variations')) {
+      this.context = 'declination';
+    } else if (currentPath.includes('final-campaign') || currentPath.includes('halfway-campaign')) {
+      // Pour les campagnes (final-campaign ou halfway-campaign), 
+      // le contexte est toujours "evaluation"
+      this.context = 'evaluation';
+    } else if (currentPath.includes('/api/')) {
+      // Pour les autres cas avec /api/, déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        this.context = 'evaluation';
+      } else {
+        this.context = 'declination';
+      }
+    }
   }
 
   onClose() {
@@ -382,6 +521,10 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       case 'closed':
       case 'clôturé':
         return 'Clôturé';
+      case 'completed':
+      case 'terminé':
+      case 'effectué':
+        return 'Effectué';
       default:
         return 'Non défini';
     }
@@ -424,17 +567,21 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     }
   }
 
-  openBulkEvaluationModal(): void {
+  openBulkEvaluationModal(canClose: boolean = false): void {
     const modalComponentRef: ComponentRef<BulkEvaluationCompactModalComponent> = this.viewContainerRef.createComponent(BulkEvaluationCompactModalComponent);
     const modalElement = modalComponentRef.location.nativeElement;
     document.body.appendChild(modalElement);
+
+    // Définir le titre et le texte du bouton selon l'action
+    modalComponentRef.instance.modalTitle = canClose ? 'Effectuer l\'évaluation' : 'Évaluer tous les objectifs';
+    modalComponentRef.instance.buttonText = canClose ? 'Effectuer l\'évaluation' : 'Évaluer tous les objectifs';
 
     modalComponentRef.instance.confirm.subscribe((data: {
       completedComment: string;
       completedJustificationComment: string;
       completedJustificationDocument: File | null;
     }) => {
-      this.performBulkEvaluation(data, modalComponentRef);
+      this.performBulkEvaluation(data, modalComponentRef, canClose);
     });
 
     modalComponentRef.instance.cancel.subscribe(() => {
@@ -450,7 +597,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     completedComment: string;
     completedJustificationComment: string;
     completedJustificationDocument: File | null;
-  }, modalRef: ComponentRef<BulkEvaluationCompactModalComponent>): void {
+  }, modalRef: ComponentRef<BulkEvaluationCompactModalComponent>, canClose: boolean = false): void {
     modalRef.instance.isLoading = true;
 
     // Utiliser l'apiEvalNumber de l'employé pour l'évaluation globale
@@ -464,6 +611,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     const formData = new FormData();
     formData.append('completedComment', data.completedComment);
     formData.append('completedJustificationComment', data.completedJustificationComment);
+    formData.append('canClose', canClose ? 'true' : 'false');
     if (data.completedJustificationDocument) {
       formData.append('completedJustificationDocument', data.completedJustificationDocument);
     }
@@ -476,15 +624,84 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
       .then(() => {
         this.closeModal(modalRef);
         this.notificationService.success('Tous les objectifs ont été évalués avec succès');
-        // Recharger les données et revenir à la route précédente
-        this.loadCategories();
-        setTimeout(() => {
-          this.location.back();
-        }, 1000);
+        
+        if (canClose) {
+          // Pour "Évaluer l'API", naviguer vers la liste des employés
+          const currentType = this.getCurrentUserType();
+          this.router.navigate([`/final-campaign/api/employee/${currentType}`]);
+        } else {
+          // Pour "Évaluer tous les objectifs", rafraîchir seulement le tableau
+          this.loadCategories();
+        }
       })
       .catch((error) => {
         modalRef.instance.isLoading = false;
         console.error('Erreur bulk evaluation:', error);
       });
+  }
+
+  onReviewAllObjectives(canClose: boolean = false): void {
+    // Cette méthode sera appelée depuis le modal
+  }
+
+  private showSuccessMessage(type: string, action: string): void {
+    let message = '';
+    
+    switch (type) {
+      case 'fix':
+        message = action === 'fix-api' ? 'L\'API a été fixée avec succès' : 'Tous les objectifs ont été fixés avec succès';
+        break;
+      case 'review':
+        message = action === 'review-api' ? 'L\'API a été révisée avec succès' : 'Tous les objectifs ont été révisés avec succès';
+        break;
+      case 'accept':
+        message = action === 'accept-api' ? 'L\'API a été acceptée avec succès' : 'Tous les objectifs ont été acceptés avec succès';
+        break;
+      case 'validate':
+        message = action === 'validate-api' ? 'L\'API a été validée avec succès' : 'Tous les objectifs ont été validés avec succès';
+        break;
+      case 'approve':
+        message = action === 'approve-api' ? 'L\'API a été approuvée avec succès' : 'Tous les objectifs ont été approuvés avec succès';
+        break;
+      case 'evaluate':
+        message = action === 'evaluate-api' ? 'L\'API a été évaluée avec succès' : 'Tous les objectifs ont été évalués avec succès';
+        break;
+      default:
+        message = 'Opération effectuée avec succès';
+    }
+    
+    this.notificationService.success(message);
+  }
+
+  // Méthodes pour la synthèse globale
+  loadGlobalSynthesis(): void {
+    this.isLoadingSynthesis = true;
+    this.globalSynthesis = null;
+    
+    // Utiliser la nouvelle API spécifique aux évaluations API
+    const apiNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || 'API-EVAL2109-2025';
+    // En mode simulation, utiliser 'simulated' au lieu de 'normal'
+    const typeEvaluation = this.isSimulationMode ? 'simulated' : 'normal';
+
+    this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
+      next: (response: any) => {
+        
+        this.globalSynthesis = response;
+        this.isLoadingSynthesis = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement de la synthèse globale API:', error);
+        this.isLoadingSynthesis = false;
+        this.notificationService.error('Erreur lors du chargement de la synthèse globale API');
+      }
+    });
+  }
+
+  getTabTitle(tab: string): string {
+    const titles: { [key: string]: string } = {
+      'api': 'Objectifs API',
+      'synthesis': 'Synthèse globale des évaluations'
+    };
+    return titles[tab] || tab;
   }
 } 

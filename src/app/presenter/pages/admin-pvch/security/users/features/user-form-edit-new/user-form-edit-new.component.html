@@ -1,0 +1,154 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-5">
+            <div class="d-flex align-items-center gap-3">
+              <h2 [innerHTML]="addTitle"></h2>
+            </div>
+            <button
+              pButton
+              label="Fermer"
+              type="button"
+              class="p-button-lg p-button-rounded btn-danger text-white"
+              (click)="onClose()"
+            ></button>
+          </div>
+          @if (!isLoading) {
+            <fieldset>
+              <form
+                class="theme-form"
+                [formGroup]="userForm"
+                (keydown.enter)="onSubmit()"
+              >
+                <legend>
+                  {{ 'Informations génerales' }}
+                </legend>
+                <div class="row mx-0 mt-3">
+                  <div class="col-12 col-lg-3 mb-4" *ngIf="action == 'edit'">
+                    <app-input-type
+                      type="input"
+                      [disabled]="true"
+                      labelText="Matricule"
+                      [required]="true"
+                      [value]="user.employeeId"
+                    ></app-input-type>
+                  </div>
+                  <div class="col-12 col-lg-3 mb-4" *ngIf="action == 'add'">
+                    <label>Matricule <span class="ms-1">*</span></label>
+                    <input
+                      class="form-control"
+                      (keypress)="onChangeInput($event)"
+                      (ngModelChange)="setEmail()"
+                      type="number"
+                      formControlName="employeeId"
+                    />
+                    <div
+                      class="text text-danger mt-2"
+                      *ngIf="
+                        userForm.controls['employeeId'].touched &&
+                        userForm.controls['employeeId'].hasError('required')
+                      "
+                    >
+                      {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-3 mb-4">
+                    <label>Nom <span class="ms-1">*</span></label>
+                    <input
+                      class="form-control"
+                      type="text"
+                      formControlName="lastName"
+                    />
+                    <div
+                      class="text text-danger mt-2"
+                      *ngIf="
+                        userForm.controls['lastName'].touched &&
+                        userForm.controls['lastName'].hasError('required')
+                      "
+                    >
+                      {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-6 mb-4">
+                    <label>Prénom(s) <span class="ms-1">*</span></label>
+                    <input
+                      class="form-control"
+                      type="text"
+                      formControlName="firstName"
+                    />
+                    <div
+                      class="text text-danger mt-2"
+                      *ngIf="
+                        userForm.controls['firstName'].touched &&
+                        userForm.controls['firstName'].hasError('required')
+                      "
+                    >
+                      {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-3 mb-4">
+                    <app-input-type
+                      type="input"
+                      [disabled]="true"
+                      labelText="Adresse e-mail"
+                      [required]="true"
+                      [value]="email"
+                    ></app-input-type>
+                  </div>
+
+                  <div class="col-12 col-lg-3 mb-4">
+                    <label
+                      >Profil Utilisateur <span class="ms-1">*</span></label
+                    >
+                    <p-dropdown
+                      [options]="userProfiles"
+                      [filter]="true"
+                      [showClear]="true"
+                      formControlName="uniqId"
+                      optionLabel="name"
+                      optionValue="uniqId"
+                      filterBy="name"
+                      placeholder="Sélectionner"
+                      [style]="{
+                        width: '100%',
+                      }"
+                    >
+                    </p-dropdown>
+                    <div
+                      class="text text-danger mt-2"
+                      *ngIf="
+                        userForm.controls['uniqId'].touched &&
+                        userForm.controls['uniqId'].hasError(
+                          'required'
+                        )
+                      "
+                    >
+                      {{ 'GENERAL.REQUIRED_FIELD' | translate }}
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </fieldset>
+          } @else {
+            <div class="mt-4">
+              <ngx-skeleton-loader count="10"></ngx-skeleton-loader>
+            </div>
+          }
+          <div class="d-flex justify-content-end align-items-center mt-4">
+            <button
+              pButton
+              [icon]="isLoadingButton ? 'pi pi-spin pi-spinner' : ''"
+              [label]="this.action == 'edit' ? 'Modifier' : 'Enregistrer'"
+              [disabled]="!userForm.valid || isLoadingButton"
+              type="submit"
+              class="p-button-lg p-button-rounded btn-custom-success text-white"
+              (click)="onSubmit()"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

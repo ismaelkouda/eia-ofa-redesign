@@ -14,21 +14,25 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
   ) {}
 
   // Employee list endpoints
-  getAllCollaborators(): Observable<any> {
-    return this.halfwayCampaignRepository.getAllCollaborators();
+  getAllCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.halfwayCampaignRepository.getAllCollaborators(page, filters);
   }
 
-  getMyN1(): Observable<any> {
-    return this.halfwayCampaignRepository.getMyN1();
+  getMyN1(page?: number, filters?: any): Observable<any> {
+    return this.halfwayCampaignRepository.getMyN1(page, filters);
   }
 
-  getMyN2(): Observable<any> {
-    return this.halfwayCampaignRepository.getMyN2();
+  getMyN2(page?: number, filters?: any): Observable<any> {
+    return this.halfwayCampaignRepository.getMyN2(page, filters);
+  }
+
+  getMyStructureCollaborators(page?: number, filters?: any): Observable<any> {
+    return this.halfwayCampaignRepository.getMyStructureCollaborators(page, filters);
   }
 
   // Objective evaluation endpoint
-  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
-    return this.halfwayCampaignRepository.evaluateObjective(objectiveCode, payload);
+  evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
+    return this.halfwayCampaignRepository.evaluateObjective(objectiveCode, payload, context);
   }
 
   // Employee journal endpoint
@@ -36,8 +40,43 @@ export class HalfwayCampaignUseCases implements EmployeeListUseCases {
     return this.halfwayCampaignRepository.getEmployeeJournal(apiNumber);
   }
 
+  // Find one objective for evaluation
+  findOneForEvaluation(code: string, context?: 'submitted' | 'normal' | 'simulated'): Observable<any> {
+    return this.halfwayCampaignRepository.findOneForEvaluation(code, context);
+  }
+
   // Planification endpoint
   planifyEmployee(employeeId: string, planForDate: string): Observable<any> {
     return this.halfwayCampaignRepository.planifyEmployee(employeeId, planForDate);
+  }
+
+  // Objectives endpoint
+  getMyObjectives(strategicAxisUniqId: string, employeeId: string, evaluationType?: string, apiEvalNumber?: string): Observable<any> {
+    return this.halfwayCampaignRepository.getMyObjectives(strategicAxisUniqId, employeeId, evaluationType, apiEvalNumber);
+  }
+
+  // API evaluation status endpoint
+  getMyApiEvalStatus(): Observable<any> {
+    return this.halfwayCampaignRepository.getMyApiEvalStatus();
+  }
+
+  // Bulk accept objectives endpoint
+  bulkAcceptObjectives(payload: { apiEvalNumber: string; acceptedComment: string; evaluationRatingByAgent?: number; platformEvaluationRatingByAgent?: number; canClose?: boolean }): Observable<any> {
+    return this.halfwayCampaignRepository.bulkAcceptObjectives(payload);
+  }
+
+  // Bulk validate objectives endpoint
+  bulkValidateObjectives(payload: any): Observable<any> {
+    return this.halfwayCampaignRepository.bulkValidateObjectives(payload);
+  }
+
+  // Bulk approve objectives endpoint
+  bulkApproveObjectives(payload: any): Observable<any> {
+    return this.halfwayCampaignRepository.bulkApproveObjectives(payload);
+  }
+
+  // Submit auto evaluation endpoint
+  submitAutoEvaluation(payload: { apiEvalNumber: string; submittedComment?: string; submittedJustificationComment?: string }): Observable<any> {
+    return this.halfwayCampaignRepository.submitAutoEvaluation(payload);
   }
 }

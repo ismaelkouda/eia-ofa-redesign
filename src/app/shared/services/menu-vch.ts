@@ -88,9 +88,9 @@ export const MENUVCH: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/security/users', title: 'Utilisateurs', type: 'link' },
-      { path: '/security/profiles', title: 'Profils & Habilitations', type: 'link' },
-      { path: '/security/access-log', title: 'Journal des accès', type: 'link' }
+      { path: '/parametres-securite/users', title: 'Utilisateurs', type: 'link' },
+      { path: '/parametres-securite/profiles-authorizations', title: 'Profils & Habilitations', type: 'link' },
+      { path: '/parametres-securite/access-logs', title: 'Journal des accès', type: 'link' }
     ]
   }
 ];

@@ -23,6 +23,15 @@ export class SyntheseGlobaleComponent implements OnInit {
   activeAccordion: string = 'n1';
   isLoadingSynthese = false;
   syntheseData: any = null;
+  
+  // Propriété pour gérer le modèle du commentaire de justification
+  get justificationCommentModel(): string {
+    return this.getJustificationComment();
+  }
+  
+  set justificationCommentModel(value: string) {
+    this.setJustificationComment(value);
+  }
 
   constructor(private router: Router, private apiVariationsUseCases: ApiVariationsUseCases, private storageService: StorageService) {}
 
@@ -39,7 +48,6 @@ export class SyntheseGlobaleComponent implements OnInit {
     // En mode acceptation, ouvrir automatiquement l'accordion agent
     if (this.isAcceptanceMode) {
       this.activeAccordion = 'agent';
-      console.log('SyntheseGlobale: Mode acceptation détecté, ouverture de l\'accordion agent');
     }
     
     // Pour N+2 avec statut "validated", ouvrir automatiquement l'accordion N+2
@@ -47,13 +55,11 @@ export class SyntheseGlobaleComponent implements OnInit {
     const status = this.evaluation?.agent_evaluation_status;
     if (userRole === 'n2' && status === 'validated') {
       this.activeAccordion = 'n2';
-      console.log('SyntheseGlobale: N+2 avec statut validated détecté, ouverture de l\'accordion n2');
     }
     
     // Pour le statut "approved", ne pas ouvrir automatiquement d'accordion (mode consultation)
     if (status === 'approved') {
       this.activeAccordion = '';
-      console.log('SyntheseGlobale: Statut approved détecté, aucun accordion ouvert automatiquement');
     }
     
     // Détecter le mode auto-évaluation et ajuster le typeSheet si nécessaire
@@ -155,23 +161,15 @@ export class SyntheseGlobaleComponent implements OnInit {
     
     // En mode auto-évaluation, récupérer depuis l'utilisateur connecté
     if (this.mode === 'agent-only') {
-      console.log('SyntheseGlobale - loadGlobalSynthese - Mode auto-évaluation, récupération depuis utilisateur connecté');
       const user = await this.storageService.getData('user');
       eiaNumber = user?.eiaNumber || user?.campaign?.eiaNumber || '';
-      console.log('SyntheseGlobale - loadGlobalSynthese - eiaNumber depuis utilisateur connecté:', eiaNumber);
     } else {
       // Utiliser la méthode robuste pour récupérer l'eiaNumber
       eiaNumber = this.getEiaNumber();
     }
-    
-    console.log('SyntheseGlobale - loadGlobalSynthese - eiaNumber:', eiaNumber, 'evaluation:', this.evaluation);
-    console.log('SyntheseGlobale - loadGlobalSynthese - typeSheet:', this.typeSheet);
-    
     // Utiliser le typeSheet passé en input ou 'submitted' par défaut
     const typeSheet = this.typeSheet || 'submitted';
-    console.log('SyntheseGlobale - loadGlobalSynthese - typeSheet final:', typeSheet);
     if (eiaNumber) {
-      console.log('SyntheseGlobale - loadGlobalSynthese - Appel API avec eiaNumber:', eiaNumber, 'typeSheet:', typeSheet);
       this.apiVariationsUseCases.getGlobalSynthese(eiaNumber, typeSheet).subscribe({
         next: (data) => {
           this.syntheseData = data;
@@ -221,8 +219,15 @@ export class SyntheseGlobaleComponent implements OnInit {
       this.syntheseData.data.mobilityComment = '';
     }
     
-    if (!this.syntheseData.data.submittedJustificationCommentEvaluation) {
-      this.syntheseData.data.submittedJustificationCommentEvaluation = '';
+    // Initialiser les propriétés de commentaire de justification selon le type d'évaluation
+    if (this.isAutoEvaluationMode()) {
+      if (!this.syntheseData.data.submittedJustificationCommentEvaluation) {
+        this.syntheseData.data.submittedJustificationCommentEvaluation = '';
+      }
+    } else {
+      if (!this.syntheseData.data.normalJustificationCommentEvaluation) {
+        this.syntheseData.data.normalJustificationCommentEvaluation = '';
+      }
     }
   }
 
@@ -286,6 +291,13 @@ export class SyntheseGlobaleComponent implements OnInit {
     return this.mode === 'agent-only';
   }
 
+  // Méthode spécifique pour désactiver les radio buttons du tableau d'appréciation
+  isAppreciationRadioDisabled(): boolean {
+    // Les radio buttons du tableau d'appréciation sont toujours désactivés
+    // car ils ne sont que pour l'affichage de la valeur sélectionnée
+    return true;
+  }
+
   // Nouvelle méthode pour les champs Date et Nom & Signature qui doivent toujours être désactivés
   isDateSignatureFieldDisabled(): boolean {
     // Ces champs doivent toujours être désactivés, peu importe le statut
@@ -334,20 +346,41 @@ export class SyntheseGlobaleComponent implements OnInit {
     try {
       // D'abord essayer d'utiliser les données de l'évaluation principale
       if (this.evaluation?.globalAppreciation) {
-        return this.evaluation.globalAppreciation;
+        return this.translateAppreciation(this.evaluation.globalAppreciation);
       }
       
       // Sinon utiliser les données de la synthèse
       const resultData = this.syntheseData?.data?.result;
       
       if (resultData && resultData.appreciation) {
-        return resultData.appreciation;
+        return this.translateAppreciation(resultData.appreciation);
       }
       
       return 'Pas évalué';
     } catch (error) {
       console.error('Erreur lors de la récupération de l\'appréciation:', error);
       return 'Pas évalué';
+    }
+  }
+
+  // Méthode pour traduire les appréciations
+  private translateAppreciation(appreciation: string): string {
+    if (!appreciation) return 'Pas évalué';
+    
+    switch (appreciation.toLowerCase()) {
+      case 'not-evaluated':
+        return 'Pas évalué';
+      case 'exceptionnelle':
+        return 'Exceptionnelle';
+      case 'significative':
+        return 'Significative';
+      case 'normale':
+      case 'normale / conforme':
+        return 'Normale';
+      case 'insuffisante':
+        return 'Insuffisante';
+      default:
+        return appreciation; // Retourner la valeur originale si pas de traduction
     }
   }
 
@@ -364,8 +397,8 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   // Nouvelle méthode pour vérifier si le commentaire de justification est renseigné
   isJustificationCommentFilled(): boolean {
-    const comment = this.syntheseData?.data?.submittedJustificationCommentEvaluation;
-    return comment && comment.trim().length > 0;
+    const comment = this.getJustificationComment();
+    return !!(comment && comment.trim().length > 0);
   }
 
   // Nouvelle méthode pour vérifier si le bouton soumettre doit être désactivé
@@ -429,11 +462,40 @@ export class SyntheseGlobaleComponent implements OnInit {
     return n2Comment && n2Comment.trim().length > 0;
   }
 
+  // Méthode pour déterminer si on est en mode auto-évaluation
+  private isAutoEvaluationMode(): boolean {
+    return this.mode === 'agent-only' || this.typeSheet === 'submitted';
+  }
+
+  // Méthode pour obtenir le commentaire de justification selon le type d'évaluation
+  getJustificationComment(): string {
+    if (this.isAutoEvaluationMode()) {
+      return this.syntheseData?.data?.submittedJustificationCommentEvaluation || '';
+    } else {
+      return this.syntheseData?.data?.normalJustificationCommentEvaluation || '';
+    }
+  }
+
+  // Méthode pour définir le commentaire de justification selon le type d'évaluation
+  private setJustificationComment(value: string): void {
+    if (this.isAutoEvaluationMode()) {
+      if (!this.syntheseData?.data) {
+        this.syntheseData = { data: {} };
+      }
+      this.syntheseData.data.submittedJustificationCommentEvaluation = value;
+    } else {
+      if (!this.syntheseData?.data) {
+        this.syntheseData = { data: {} };
+      }
+      this.syntheseData.data.normalJustificationCommentEvaluation = value;
+    }
+  }
+
   // Méthode pour récupérer l'eiaNumber de manière robuste
   private getEiaNumber(): string {
     // En mode auto-évaluation, récupérer depuis l'utilisateur connecté
     if (this.mode === 'agent-only') {
-      console.log('SyntheseGlobale - getEiaNumber() - Mode auto-évaluation, récupération depuis utilisateur connecté');
+      
       // Pour l'instant, retourner une chaîne vide et laisser loadGlobalSynthese gérer l'async
       return '';
     }
@@ -468,13 +530,11 @@ export class SyntheseGlobaleComponent implements OnInit {
           urlPart = urlPart.split('?')[0];
         }
         eiaNumber = urlPart;
-        console.log('SyntheseGlobale - getEiaNumber() - Récupéré depuis l\'URL (nettoyé):', eiaNumber);
+        
       }
     }
-    
-    console.log('SyntheseGlobale - getEiaNumber() returned:', eiaNumber);
+
     return eiaNumber || '';
   }
-  
 
 }

@@ -69,7 +69,6 @@ export class ExtractionsComponent implements OnInit {
   constructor(private titleService: Title) {}
 
   ngOnInit(): void {
-    console.log('Extractions Component initialized');
     this.loadData();
     this.initializeFilterItems();
     this.titleService.setTitle('Extractions - Admin PVCH');
@@ -191,8 +190,6 @@ export class ExtractionsComponent implements OnInit {
 
   onFilter(): void {
     // Logique de filtrage avancée
-    console.log('Filtrage appliqué sur les extractions');
-    
     // Récupérer les valeurs des filtres depuis filterItems
     this.updateFilterValues();
     
@@ -226,15 +223,6 @@ export class ExtractionsComponent implements OnInit {
         template.description?.toLowerCase().includes(this.nameFilter.toLowerCase());
       
       return typeMatch && nameMatch;
-    });
-    
-    console.log('Filtrage terminé', {
-      statusFilter: this.statusFilter,
-      typeFilter: this.typeFilter,
-      nameFilter: this.nameFilter,
-      filteredActive: this.filteredActiveExtractions.length,
-      filteredHistory: this.filteredExtractionHistory.length,
-      filteredTemplates: this.filteredExtractionTemplates.length
     });
   }
 
@@ -270,16 +258,13 @@ export class ExtractionsComponent implements OnInit {
 
   cancelExtraction(extraction: any): void {
     if (confirm('Êtes-vous sûr de vouloir annuler cette extraction ?')) {
-      console.log('Extraction cancelled:', extraction.id);
     }
   }
 
   downloadExtraction(extraction: any): void {
-    console.log('Downloading extraction:', extraction.id);
   }
 
   editTemplate(template: any): void {
-    console.log('Editing template:', template.id);
   }
 
   // Méthodes utilitaires

@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "remove-console-logs": "node remove-console-logs.js",
+    "remove-console-logs-bash": "chmod +x remove-console-logs.sh && ./remove-console-logs.sh",
+    "clean-logs": "npm run remove-console-logs",
+    "prebuild": "npm run remove-console-logs"
+  }
+}

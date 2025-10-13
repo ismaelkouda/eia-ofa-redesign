@@ -278,28 +278,28 @@
               <div class="row mb-3">
 
                 <div class="col-md-3">
-                  <label for="nPlusOne" class="form-label">N+1 <span class="text-danger">*</span></label>
+                  <label for="nPlusOneId" class="form-label">N+1 <span class="text-danger">*</span></label>
                   <input *ngIf="isViewMode" type="text"
                     [value]="getDropdownDisplayValue((agentDetails$|async)?.nPlusOne?.employeeId, employees)" class="form-control"
                     readonly />
-                  <p-dropdown *ngIf="!isViewMode" id="nPlusOne" formControlName="nPlusOne" [options]="employees"
+                  <p-dropdown *ngIf="!isViewMode" id="nPlusOneId" formControlName="nPlusOneId" [options]="employees"
                     optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez N+1" class="w-100"
-                    [class.is-invalid]="nPlus1Control?.invalid && nPlus1Control?.touched"></p-dropdown>
-                  <div class="invalid-feedback" *ngIf="nPlus1Control?.invalid && nPlus1Control?.touched">
-                    <span *ngIf="nPlus1Control?.errors?.['required']">Le N+1 est obligatoire</span>
+                    [class.is-invalid]="nPlusOneId?.invalid && nPlusOneId?.touched"></p-dropdown>
+                  <div class="invalid-feedback" *ngIf="nPlusOneId?.invalid && nPlusOneId?.touched">
+                    <span *ngIf="nPlusOneId?.errors?.['required']">Le N+1 est obligatoire</span>
                   </div>
                 </div>
 
                 <div class="col-md-3">
-                  <label for="nPlusTwo" class="form-label">N+2 <span class="text-danger">*</span></label>
+                  <label for="nPlusTwoId" class="form-label">N+2 <span class="text-danger">*</span></label>
                   <input *ngIf="isViewMode" type="text"
                     [value]="getDropdownDisplayValue((agentDetails$|async)?.nPlusTwo?.employeeId, employees)" class="form-control"
                     readonly />
-                  <p-dropdown *ngIf="!isViewMode" id="nPlusTwo" formControlName="nPlusTwo" [options]="employees"
+                  <p-dropdown *ngIf="!isViewMode" id="nPlusTwoId" formControlName="nPlusTwoId" [options]="employees"
                     optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez N+2" class="w-100"
-                    [class.is-invalid]="nPlus2Control?.invalid && nPlus2Control?.touched"></p-dropdown>
-                  <div class="invalid-feedback" *ngIf="nPlus2Control?.invalid && nPlus2Control?.touched">
-                    <span *ngIf="nPlus2Control?.errors?.['required']">Le N+2 est obligatoire</span>
+                    [class.is-invalid]="nPlusTwoId?.invalid && nPlusTwoId?.touched"></p-dropdown>
+                  <div class="invalid-feedback" *ngIf="nPlusTwoId?.invalid && nPlusTwoId?.touched">
+                    <span *ngIf="nPlusTwoId?.errors?.['required']">Le N+2 est obligatoire</span>
                   </div>
                 </div>
 
@@ -317,16 +317,16 @@
                 </div>
 
                 <div class="col-md-3">
-                  <label for="respoStruct" class="form-label">Respo Structure <span class="text-danger">*</span></label>
+                  <label for="respoStructId" class="form-label">Respo Structure <span class="text-danger">*</span></label>
                   <input *ngIf="isViewMode" type="text"
                     [value]="(agentDetails$|async)?.respoStruct?.firstName" class="form-control"
                     readonly />
-                  <p-dropdown *ngIf="!isViewMode" id="respoStruct" formControlName="respoStruct"
+                  <p-dropdown *ngIf="!isViewMode" id="respoStructId" formControlName="respoStructId"
                     [options]="structureManagers" optionLabel="fullName" optionValue="employeeId"
                     placeholder="Sélectionnez le responsable" class="w-100"
-                    [class.is-invalid]="respoStruct?.invalid && respoStruct?.touched"></p-dropdown>
-                  <div class="invalid-feedback" *ngIf="respoStruct?.invalid && respoStruct?.touched">
-                    <span *ngIf="respoStruct?.errors?.['required']">Le responsable est obligatoire</span>
+                    [class.is-invalid]="respoStructId?.invalid && respoStructId?.touched"></p-dropdown>
+                  <div class="invalid-feedback" *ngIf="respoStructId?.invalid && respoStructId?.touched">
+                    <span *ngIf="respoStructId?.errors?.['required']">Le responsable est obligatoire</span>
                   </div>
                 </div>
               </div>

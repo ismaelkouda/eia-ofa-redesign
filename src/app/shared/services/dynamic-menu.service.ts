@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Menu } from './navmenu.service';
+import { StorageService } from '@core/services/storage.service';
 import { MENUAGENT } from './menu-agent';
 import { MENUVCH } from './menu-vch';
-import { StorageService } from '@core/services/storage.service';
 
 export interface ModuleMapping {
   moduleId: string;
@@ -32,7 +32,9 @@ export class DynamicMenuService {
     { moduleId: 'mon-databook', menuTitle: 'Mon Databook', defaultPath: '/databook/my-information' },
     { moduleId: 'mes-eia', menuTitle: 'Mes EIA', defaultPath: '/history/eia' },
     { moduleId: 'mes-api', menuTitle: 'Mes API', defaultPath: '/history/api' },
-          { moduleId: 'suivi-des-realisations', menuTitle: 'Suivi des réalisations', defaultPath: '/monitoring-achievements/overview' },
+    { moduleId: 'mes-formations', menuTitle: 'Mes Formations', defaultPath: '/databook/my-courses' },
+    { moduleId: 'mes-feedback', menuTitle: 'Mes Feedback', defaultPath: '/databook/my-feedback' },
+    { moduleId: 'suivi-des-realisations', menuTitle: 'API Réalisations', defaultPath: '/monitoring-achievements/overview' },
     
     // Modules VCH - Applications par défaut (fallback)
     { moduleId: 'agents', menuTitle: 'Référentiel Agents / Capital Humain', defaultPath: '/agent-repository/agents' },
@@ -53,7 +55,7 @@ export class DynamicMenuService {
     { moduleId: 'referentiel-campagne', menuTitle: 'Référentiel Campagne', defaultPath: '/campaign/parametrage' },
     { moduleId: 'postes-competences', menuTitle: 'Postes & Compétences', defaultPath: '/positions/create' },
     { moduleId: 'entites-organisationnelles', menuTitle: 'Entités Organisationnelles', defaultPath: '/entities/list' },
-    { moduleId: 'parametres-securite', menuTitle: 'Paramètres & Sécurité', defaultPath: '/security/users' },
+    { moduleId: 'parametres-securite', menuTitle: 'Paramètres & Sécurité', defaultPath: '/parametres-securite/users' },
     
     // Modules de reporting individuels
     { moduleId: 'reporting-campaign-execution', menuTitle: 'Reporting', defaultPath: '/reporting/campaign-execution' },
@@ -62,7 +64,7 @@ export class DynamicMenuService {
     { moduleId: 'reporting-execution', menuTitle: 'Reporting', defaultPath: '/reporting/execution' },
     { moduleId: 'reporting-reminders', menuTitle: 'Reporting', defaultPath: '/reporting/reminders' },
     { moduleId: 'extractions', menuTitle: 'Reporting', defaultPath: '/extractions' },
-    { moduleId: 'profiles-authorizations', menuTitle: 'Paramètres & Sécurité', defaultPath: '/security/profiles' }
+    { moduleId: 'profiles-authorizations', menuTitle: 'Paramètres & Sécurité', defaultPath: '/parametres-securite/profiles-authorizations' }
   ];
 
   constructor(private storage: StorageService) {
@@ -96,7 +98,6 @@ export class DynamicMenuService {
       return 'agent';
     }
   }
-  
 
   /**
    * Rafraîchit le menu si l'utilisateur est maintenant disponible
@@ -107,22 +108,11 @@ export class DynamicMenuService {
       const user = JSON.parse(userData);
       const newProfile = user?.isAdmin === true ? 'vch' : 'agent';
       
-      // Mettre à jour le menu avec le bon profil
-      if (newProfile === 'vch') {
-        this.currentModuleMenu.next(MENUVCH);
-      } else {
-        this.currentModuleMenu.next(MENUAGENT);
-      }
+      // Reconstruire le menu dynamique
+      this.buildDynamicMenu().then((menu: Menu[]) => {
+        this.currentModuleMenu.next(menu);
+      });
     }
-  }
-
-  /**
-   * Obtient le menu approprié selon le profil utilisateur
-   */
-  private async getMenuForProfile(): Promise<Menu[]> {
-    const userProfile = await this.getUserProfile();
-    console.info(userProfile)
-    return userProfile === 'vch' ? MENUVCH : MENUAGENT;
   }
 
   /**
@@ -152,7 +142,7 @@ export class DynamicMenuService {
 
     // Filtrer le menu pour ne garder que le module correspondant
     
-    const filteredMenu = menuForProfile.filter(item => {
+    const filteredMenu = menuForProfile.filter((item: Menu) => {
       // Ne pas garder les titres de section s'il n'y a pas de contenu
       if (item.headTitle1) {
         return false;
@@ -178,8 +168,9 @@ export class DynamicMenuService {
    * Réinitialise le menu pour afficher tous les modules
    */
   async resetToFullMenu(): Promise<void> {
-    const menuForProfile = await this.getMenuForProfile();
-    this.currentModuleMenu.next(menuForProfile);
+    // Construire le menu dynamique depuis l'API
+    const dynamicMenu = await this.buildDynamicMenu();
+    this.currentModuleMenu.next(dynamicMenu);
   }
 
   /**
@@ -280,6 +271,34 @@ export class DynamicMenuService {
   }
 
   /**
+   * Met à jour le menu dynamique en temps réel
+   */
+  public async refreshDynamicMenu(): Promise<void> {
+    const dynamicMenu = await this.buildDynamicMenu();
+    this.currentModuleMenu.next(dynamicMenu);
+  }
+
+  /**
+   * Force la reconstruction du menu dynamique depuis les données API
+   */
+  public async forceRebuildDynamicMenu(): Promise<void> {
+    // Vérifier que les données sont disponibles
+    const digitalSpaceData = localStorage.getItem('digital-space-data');
+    if (!digitalSpaceData) {
+      console.warn('DynamicMenuService: Pas de données digital space disponibles pour la reconstruction');
+      return;
+    }
+
+    try {
+      const response = JSON.parse(digitalSpaceData);
+      const dynamicMenu = await this.buildDynamicMenu();
+      this.currentModuleMenu.next(dynamicMenu);
+    } catch (error) {
+      console.error('DynamicMenuService: Erreur lors de la reconstruction du menu:', error);
+    }
+  }
+
+  /**
    * Obtient le titre du module à partir de son ID
    */
   getModuleTitle(moduleId: string): string {
@@ -295,7 +314,7 @@ export class DynamicMenuService {
     if (!mapping) return false;
 
     const menuForProfile = await this.getMenuForProfile();
-    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    const menuItem = menuForProfile.find((item: Menu) => item.title === mapping.menuTitle);
     return !!(menuItem && menuItem.children && menuItem.children.length > 0);
   }
 
@@ -307,7 +326,7 @@ export class DynamicMenuService {
     if (!mapping) return [];
 
     const menuForProfile = await this.getMenuForProfile();
-    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    const menuItem = menuForProfile.find((item: Menu) => item.title === mapping.menuTitle);
     const children = menuItem && menuItem.children ? menuItem.children : [];
     return children;
   }
@@ -319,7 +338,7 @@ export class DynamicMenuService {
     const mapping = this.moduleMappings.find(m => m.moduleId === moduleId);
     if (!mapping) return null;
     const menuForProfile = await this.getMenuForProfile();
-    const menuItem = menuForProfile.find(item => item.title === mapping.menuTitle);
+    const menuItem = menuForProfile.find((item: Menu) => item.title === mapping.menuTitle);
     if (menuItem && menuItem.children && menuItem.children.length > 0) {
       return menuItem.children[0].path ?? null;
     }
@@ -363,7 +382,7 @@ export class DynamicMenuService {
   }
 
   /**
-   * Obtient les sous-menus d'un module en priorisant l'API
+   * Obtient les sous-menus d'un module depuis l'API
    */
   async getSubMenusWithAPI(moduleId: string): Promise<any[]> {
     // Essayer d'abord de récupérer les routes depuis l'API
@@ -374,6 +393,22 @@ export class DynamicMenuService {
 
     // Fallback: utiliser les menus statiques
     return await this.getSubMenus(moduleId);
+  }
+
+  /**
+   * Construit le menu dynamique selon le profil utilisateur
+   */
+  public async buildDynamicMenu(): Promise<Menu[]> {
+    const userProfile = await this.getUserProfile();
+    return userProfile === 'vch' ? MENUVCH : MENUAGENT;
+  }
+
+  /**
+   * Obtient le menu pour le profil utilisateur actuel
+   */
+  public async getMenuForProfile(): Promise<Menu[]> {
+    const userProfile = await this.getUserProfile();
+    return userProfile === 'vch' ? MENUVCH : MENUAGENT;
   }
 
   /**

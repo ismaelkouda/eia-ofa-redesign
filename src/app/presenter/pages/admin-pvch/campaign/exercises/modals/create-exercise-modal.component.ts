@@ -27,28 +27,28 @@ import { NotificationService } from '@core/services/notification.service';
       <form [formGroup]="form">
         <div class="row">
           <div class="col-12 mb-3">
-            <label for="label" class="form-label">Libellé *</label>
+            <label for="description" class="form-label">Description *</label>
             <input
               type="text"
               class="form-control form-control-lg"
-              id="label"
-              formControlName="label"
+              id="description"
+              formControlName="description"
               placeholder="Ex: Exercice EIA 2024"
             />
-            <div class="invalid-feedback" *ngIf="form.get('label')?.invalid && form.get('label')?.touched">
-              Le libellé est requis
+            <div class="invalid-feedback" *ngIf="form.get('description')?.invalid && form.get('description')?.touched">
+              Description est requis
             </div>
           </div>
         </div>
         
         <div class="row">
           <div class="col-12 mb-3">
-            <label for="year" class="form-label">Année *</label>
+            <label for="name" class="form-label">Année *</label>
             <input
               type="number"
               class="form-control form-control-lg"
-              id="year"
-              formControlName="year"
+              id="name"
+              formControlName="name"
               readonly
               [style.background-color]="'#f8f9fa'"
             />
@@ -261,10 +261,10 @@ export class CreateExerciseModalComponent implements OnInit {
 
   private initForm(): void {
     this.form = this.formBuilder.group({
-      label: ['', Validators.required],
+      name: [new Date().getFullYear(), Validators.required],
+      description: ['', Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
-      year: [new Date().getFullYear(), Validators.required]
     });
   }
 
@@ -292,11 +292,14 @@ export class CreateExerciseModalComponent implements OnInit {
             this.form.reset();
             this.activeModal.close({ success: true, data: payload });
             this.isSaving = false;
-
           }
         },
         error: (err: any) => {
           console.error('Erreur de requête', err);
+            this.isSaving = false;
+        },
+        complete: () => {
+          this.isSaving = false;
         }
       });
     } else {

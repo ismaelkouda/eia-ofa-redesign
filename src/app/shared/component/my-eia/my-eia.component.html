@@ -189,9 +189,7 @@
           }
         </div>
         
-        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && 
-             (evaluation?.isSimulated || evaluation?.isSubmitted) &&
-             (evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('savoir'))) {
+        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && !evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
           <button 
             class="recover-evaluation-btn"
             (click)="openRecoverEvaluationModal()"
@@ -241,6 +239,7 @@
           [currentUser]="currentUser"
           [selectedAgent]="selectedAgent"
           [isAutoEvaluation]="isAutoEvaluation"
+          [dashboardGrafanaUrl]="dashboardGrafanaUrl"
           (selectionChange)="onFormationSelectionChange($event)"
           (refreshRequested)="onFormationsRefreshRequested()"
           (autresFormationsRefreshRequested)="onAutresFormationsRefreshRequested()"
@@ -375,7 +374,7 @@
             <div class="results">
               <div class="competences-footer-title">SYNTHESE GLOBALE</div>
             </div>
-            <div class="footer-actions" *ngIf="!isViewOnly">
+            <div class="footer-actions">
               <button class="export-button" (click)="exportSynthesePdf()" [disabled]="isExportingPdf">
                 <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-upload'"></i> 
                 {{ isExportingPdf ? 'Génération...' : 'Exporter' }}
@@ -384,9 +383,11 @@
                 <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-download'"></i> 
                 {{ isExportingPdf ? 'Génération...' : 'Exporter fiche complète' }}
               </button>
-              <button class="recalculate-button" (click)="calculateSyntheseGlobale()">
-                <i class="pi pi-calculator"></i> Recalculer
-              </button>
+              @if (!isViewOnly) {
+                <button class="recalculate-button" (click)="calculateSyntheseGlobale()">
+                  <i class="pi pi-calculator"></i> Recalculer
+                </button>
+              }
             </div>
           } @else if (evaluation?.categories?.[selectedCategoryIndex]?.title === 'COMPETENCES REQUISES') {
             <div class="results">
@@ -671,6 +672,7 @@
               </div>
             </button>
           }
+          
         </div>
       </div>
       

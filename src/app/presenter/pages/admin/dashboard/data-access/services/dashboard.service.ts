@@ -302,12 +302,6 @@ export class ApplicationService {
               
               // Vérifier uniquement si la catégorie est visible dans l'API
               const isVisibleInAPI = apiCategory && apiCategory.visible === true;
-              
-              console.log(`Catégorie ${categoryKey}:`, {
-                visibleInAPI: isVisibleInAPI,
-                apiCategoryKey: apiCategoryKey
-              });
-              
               if (isVisibleInAPI) {
                 finalGroupedApps[categoryKey] = groupedApps[categoryKey];
               }
@@ -316,8 +310,6 @@ export class ApplicationService {
             // Si pas de données API, utiliser les applications par défaut
             finalGroupedApps = groupedApps;
           }
-          
-          console.log('Applications finales groupées:', finalGroupedApps);
           observer.next(finalGroupedApps);
           observer.complete();
         } else {
@@ -373,13 +365,6 @@ export class ApplicationService {
               
               // Vérifier uniquement si la catégorie est visible dans l'API
               const isVisibleInAPI = apiCategory && apiCategory.visible === true;
-              
-              console.log(`Catégorie ${categoryKey}:`, {
-                visibleInAPI: isVisibleInAPI,
-                apiCategoryKey: apiCategoryKey,
-                itemsCount: groupedApps[categoryKey]?.length || 0
-              });
-              
               if (isVisibleInAPI) {
                 finalGroupedApps[categoryKey] = groupedApps[categoryKey];
               }
@@ -388,8 +373,6 @@ export class ApplicationService {
             // Si pas de données API, utiliser les applications par défaut
             finalGroupedApps = groupedApps;
           }
-          
-          console.log('Applications finales groupées:', finalGroupedApps);
           observer.next(finalGroupedApps);
           observer.complete();
         } else {

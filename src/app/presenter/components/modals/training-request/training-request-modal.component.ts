@@ -136,7 +136,7 @@ import Swal from 'sweetalert2';
                 [(ngModel)]="trainingRequest.motivation"
                 placeholder="Décrivez la motivation de la demande..."
                 [readonly]="mode === 'view'"
-                rows="3"
+                rows="2"
               ></textarea>
             </div>
 
@@ -163,7 +163,7 @@ import Swal from 'sweetalert2';
                     [baseZIndex]="99999"
                     dropdownIcon="pi pi-chevron-down"
                     (onChange)="onTrainingTypeChange($event)"
-                    styleClass="w-100"
+                    styleClass="w-100 fixed-width-dropdown"
                   >
                     <ng-template pTemplate="selectedItem" let-option>
                       <div class="flex align-items-center gap-2">
@@ -221,7 +221,7 @@ import Swal from 'sweetalert2';
                     [autoZIndex]="true"
                     [baseZIndex]="99999"
                     dropdownIcon="pi pi-chevron-down"
-                    styleClass="w-100"
+                    styleClass="w-100 fixed-width-dropdown"
                   >
                     <ng-template pTemplate="selectedItem" let-option>
                       <div class="flex align-items-center gap-2">
@@ -481,6 +481,69 @@ import Swal from 'sweetalert2';
               </div>
             </div>
 
+            <!-- Nouveaux champs ajoutés -->
+            <div class="form-row three-columns" (click)="$event.stopPropagation()">
+              <div class="form-group">
+                <label class="form-label">Cabinet ou Formateur proposé *</label>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    {{ getDisplayValueForDropdown(trainingRequest.proposedTrainer, proposedTrainerOptions, 'id', 'name') || 'N/A' }}
+                  </div>
+                } @else {
+                  <select 
+                    class="form-control" 
+                    [(ngModel)]="trainingRequest.proposedTrainer"
+                  >
+                    <option value="">Sélectionner</option>
+                    @for (trainer of proposedTrainerOptions; track trainer.id) {
+                      <option [value]="trainer.id">{{ trainer.name }}</option>
+                    }
+                  </select>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Formation à fort impact ? *</label>
+                @if (mode === 'view') {
+                  <div class="form-control view-mode-display">
+                    {{ getDisplayValueForDropdown(trainingRequest.highImpactTraining, highImpactOptions, 'id', 'name') || 'N/A' }}
+                  </div>
+                } @else {
+                  <select 
+                    class="form-control" 
+                    [(ngModel)]="trainingRequest.highImpactTraining"
+                  >
+                    <option value="">Sélectionner</option>
+                    @for (impact of highImpactOptions; track impact.id) {
+                      <option [value]="impact.id">{{ impact.name }}</option>
+                    }
+                  </select>
+                }
+              </div>
+            </div>
+
+            <!-- Éléments à préciser - Checkboxes -->
+            <div class="form-group logistics-section" (click)="$event.stopPropagation()">
+              <label class="form-label">Éléments à préciser *</label>
+              <div class="logistics-checkboxes">
+                @for (item of logisticsItems; track item.id) {
+                  <div class="form-check">
+                    <input 
+                      class="form-check-input" 
+                      type="checkbox" 
+                      [id]="'logistics-' + item.id"
+                      [checked]="trainingRequest.logisticsItems?.includes(item.id)"
+                      [disabled]="mode === 'view'"
+                      (change)="onLogisticsItemChange(item.id, $event)"
+                    />
+                    <label class="form-check-label" [for]="'logistics-' + item.id">
+                      {{ item.name }}
+                    </label>
+                  </div>
+                }
+              </div>
+            </div>
+
 
           </div>
         </div>
@@ -564,7 +627,7 @@ import Swal from 'sweetalert2';
                         [autoZIndex]="true"
                         [baseZIndex]="99999"
                         dropdownIcon="pi pi-chevron-down"
-                        styleClass="w-100"
+                        styleClass="w-100 fixed-width-dropdown"
                       >
                         <ng-template pTemplate="selectedItem" let-option>
                           <div class="catalog-display">
@@ -705,6 +768,11 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   isLoadingDomains = false;
   showTrainingTitleOptions = false;
   
+  // Nouvelles données pour les nouveaux champs
+  proposedTrainerOptions: any[] = [];
+  highImpactOptions: any[] = [];
+  logisticsItems: any[] = [];
+  
   // Propriétés pour le multiselect des compétences
   competencySearchTerm = '';
   filteredCompetencies: any[] = [];
@@ -764,7 +832,11 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         trainingTitleSource: this.getTrainingTitleSource(this.trainingRequest.trainingTitleType),
         trainingTitle: this.trainingRequest.trainingTitle || this.trainingRequest.title || '',
         selectedCatalog: this.trainingRequest.trainingCatalogId || this.trainingRequest.selectedCatalog || '',
-        competenciesToAcquire: this.trainingRequest.competenciesToAcquire || []
+        competenciesToAcquire: this.trainingRequest.competenciesToAcquire || [],
+        // Nouveaux champs
+        proposedTrainer: this.trainingRequest.proposedTrainer || '',
+        logisticsItems: this.trainingRequest.logisticsItems || [],
+        highImpactTraining: this.trainingRequest.highImpactTraining || ''
       };
       
       // Mettre à jour l'objet trainingRequest avec les données mappées
@@ -798,6 +870,13 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       // Charger les domaines si on a un type de formation
       if (this.trainingRequest.trainingType) {
         this.loadTrainingDomains(this.trainingRequest.trainingType);
+      }
+      
+      // En mode view, forcer le chargement des domaines pour l'affichage (avec un délai pour éviter les boucles)
+      if (this.mode === 'view' && this.trainingRequest.trainingType && this.trainingDomains.length === 0) {
+        setTimeout(() => {
+          this.loadTrainingDomains(this.trainingRequest.trainingType);
+        }, 100);
       }
       
       // Charger les catalogues si nécessaire
@@ -856,7 +935,12 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       case 'create':
         return `Nouvelle Demande Autres Formation ${this.beneficiary?.nom || ''} [${this.beneficiary?.matricule || ''}]`;
       case 'view':
-        return `Détails Demande de Formation ${this.trainingRequest?.id || ''}`;
+        // Utiliser le code de la formation ou l'ID en fallback
+        const formationCode = this.trainingRequest?.trainingCode || 
+                             this.trainingRequest?.code || 
+                             this.trainingRequest?.trainingDemandId || 
+                             this.trainingRequest?.id || '';
+        return `Détails Demande de Formation ${formationCode}`;
       case 'initiate':
         return `Initier Demande de Formation ${this.beneficiary?.nom || ''} [${this.beneficiary?.matricule || ''}]`;
       default:
@@ -907,7 +991,11 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         effectivenessMeasure: '',
         trainingTitleSource: '',
         trainingTitle: '',
-        selectedCatalog: ''
+        selectedCatalog: '',
+        // Nouveaux champs
+        proposedTrainer: '',
+        logisticsItems: [],
+        highImpactTraining: ''
       };
     }
   }
@@ -981,6 +1069,27 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       { id: 'imputation', name: 'Imputation' },
       { id: 'autre', name: 'Autre' }
     ];
+
+    // Charger les options pour Cabinet ou Formateur proposé
+    this.proposedTrainerOptions = [
+      { id: 'local', name: 'Local' },
+      { id: 'etranger', name: 'Etranger' },
+      { id: 'gtf', name: 'GTF' }
+    ];
+
+    // Charger les options pour Formation à fort impact
+    this.highImpactOptions = [
+      { id: 'oui', name: 'OUI' },
+      { id: 'non', name: 'NON' }
+    ];
+
+    // Charger les éléments logistiques
+    this.logisticsItems = [
+      { id: 'hebergement', name: 'Hébergement' },
+      { id: 'transport', name: 'Transport' },
+      { id: 'pause_cafe', name: 'Pause-café' },
+      { id: 'dejeuner', name: 'Déjeuner' }
+    ];
   }
 
   private loadTrainingTypes(): void {
@@ -1030,12 +1139,12 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private loadCompetencies(): void {
-    if (!this.eiaNumber || !this.typeSheet) {
+    if (!this.eiaNumber) {
       this.competencies = [];
       return;
     }
 
-    this.apiVariations.getTrainingDemandsSkillsToDevelop(this.eiaNumber, this.typeSheet).subscribe({
+    this.apiVariations.getTrainingDemandsEmployeeSkill(this.eiaNumber).subscribe({
       next: (response: any) => {
         if (response && response.data && response.data.data && Array.isArray(response.data.data)) {
           // Mapper les données de l'API vers le format attendu par le modal
@@ -1197,7 +1306,11 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       efficacyMeasurement: this.trainingRequest.effectivenessMeasure,
       demandType: this.typeSheet || 'submitted',
       priority: this.trainingRequest.urgency === 'priority1' ? '1' : '2',
-      trainingTitleType: this.trainingRequest.trainingTitleSource
+      trainingTitleType: this.trainingRequest.trainingTitleSource,
+      // Nouveaux champs
+      proposedTrainer: this.trainingRequest.proposedTrainer,
+      logisticsItems: this.trainingRequest.logisticsItems || [],
+      highImpactTraining: this.trainingRequest.highImpactTraining
     };
     
     return payload;
@@ -1261,6 +1374,26 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   onTrainingTitleSourceChange(): void {
     if (this.trainingRequest.trainingTitleSource === 'catalogue') {
       this.loadTrainingCatalogs();
+    }
+  }
+
+  onLogisticsItemChange(itemId: string, event: any): void {
+    if (this.mode === 'view') return;
+    
+    if (!this.trainingRequest.logisticsItems) {
+      this.trainingRequest.logisticsItems = [];
+    }
+    
+    const isChecked = event.target.checked;
+    
+    if (isChecked) {
+      if (!this.trainingRequest.logisticsItems.includes(itemId)) {
+        this.trainingRequest.logisticsItems.push(itemId);
+      }
+    } else {
+      this.trainingRequest.logisticsItems = this.trainingRequest.logisticsItems.filter(
+        (item: string) => item !== itemId
+      );
     }
   }
 
@@ -1357,6 +1490,18 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       return '';
     }
     
+    // Vérifier d'abord si on a le nom du domaine directement dans les données
+    if (this.trainingRequest?.trainingDomainName) {
+      return this.trainingRequest.trainingDomainName;
+    }
+    if (this.trainingRequest?.domainName) {
+      return this.trainingRequest.domainName;
+    }
+    if (this.trainingRequest?.trainingDomainLabel) {
+      return this.trainingRequest.trainingDomainLabel;
+    }
+    
+    // Si les domaines ne sont pas encore chargés, retourner la valeur brute
     if (!this.trainingDomains || this.trainingDomains.length === 0) {
       return value || '';
     }
@@ -1374,7 +1519,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     });
     
     if (option) {
-      return option.label;
+      return option.label || option.name || option.title || value;
     } else {
       return value;
     }

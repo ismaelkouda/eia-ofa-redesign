@@ -1,14 +1,17 @@
 export enum Status {
   ACTIF = 'actif',
+  INACTIF = 'inactif',
   INCONNU = 'inconnu',
   CLOTURE = 'clôturé',
   ACCEPTE = 'accepté',
 
-  INITIALISE = 'initialized',
   FIXE = 'fixed',
   PLANIFIE = 'planned',
+
+  INITIALISE = 'initialized',
   SOUMIS = 'submitted',
   TERMINE = 'completed',
+  COMPLETE = 'complete',
   REVU = 'reviewed',
   ACCEPTE_OBJECTIF = 'accepted',
   VALIDE = 'validated',
@@ -18,10 +21,13 @@ export enum Status {
   PENDING = 'pending',
   ACTIVE = 'active',
   CLOSED = 'closed',
+  STARTED = 'started',
 
   // Statuts pour les évaluations EIA
   IN_PROGRESS = 'in_progress',
+  IN_PROGRESS_DASH = 'in-progress',
   CANCELLED = 'cancelled',
+  WAITING = 'waiting',
 
   // Appréciations pour les évaluations EIA
   EXCELLENT = 'excellent',
@@ -31,19 +37,25 @@ export enum Status {
   BELOW_AVERAGE = 'below_average',
   NOT_EVALUATED = 'not_evaluated',
   NOT_EVALUATED_ALT = 'not-evaluated',
+  
+  // Statuts pour OKR
+  OUI = 'oui',
+  NON = 'non',
 }
 
 export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.ACTIF]: { color: 'green', label: 'Actif' },
+  [Status.INACTIF]: { color: 'red', label: 'Inactif' },
   [Status.INCONNU]: { color: 'red', label: 'Inconnu' },
   [Status.CLOTURE]: { color: 'gray', label: 'Clôturé' },
   [Status.ACCEPTE]: { color: '#048C04', label: 'Accepté' },
 
-  [Status.INITIALISE]: { color: '#2d3436', label: 'Initialisé' },
+  [Status.INITIALISE]: { color: '#6c757d', label: 'Initialisé' },
   [Status.FIXE]: { color: '#42a5f5', label: 'Fixé' },
   [Status.PLANIFIE]: { color: '#00bcd4', label: 'Planifié' },
   [Status.SOUMIS]: { color: '#ff9800', label: 'Soumis' },
-  [Status.TERMINE]: { color: '#4caf50', label: 'Effectué' },
+  [Status.TERMINE]: { color: '#28a745', label: 'Effectué' },
+  [Status.COMPLETE]: { color: '#28a745', label: 'Effectué' },
   [Status.REVU]: { color: '#5c6bc0', label: 'Revu' },
   [Status.ACCEPTE_OBJECTIF]: { color: '#048C04', label: 'Accepté' },
   [Status.VALIDE]: { color: '#00936e', label: 'Validé' },
@@ -53,10 +65,13 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.PENDING]: { color: '#ff9800', label: 'En attente' },
   [Status.ACTIVE]: { color: '#4caf50', label: 'Actif' },
   [Status.CLOSED]: { color: '#f44336', label: 'Clôturé' },
+  [Status.STARTED]: { color: '#42a5f5', label: 'En cours' },
 
   // Statuts pour les évaluations EIA
   [Status.IN_PROGRESS]: { color: '#ff9800', label: 'En cours' },
+  [Status.IN_PROGRESS_DASH]: { color: '#ff9800', label: 'En cours' },
   [Status.CANCELLED]: { color: '#f44336', label: 'Annulé' },
+  [Status.WAITING]: { color: '#ffc107', label: 'En attente' },
 
   // Appréciations pour les évaluations EIA
   [Status.EXCELLENT]: { color: '#4caf50', label: 'Excellent' },
@@ -66,6 +81,10 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.BELOW_AVERAGE]: { color: '#f44336', label: 'En dessous de la moyenne' },
   [Status.NOT_EVALUATED]: { color: '#6c757d', label: 'Non évalué' },
   [Status.NOT_EVALUATED_ALT]: { color: '#6c757d', label: 'Non évalué' },
+  
+  // Statuts pour OKR
+  [Status.OUI]: { color: '#4caf50', label: 'Oui' },
+  [Status.NON]: { color: '#f44336', label: 'Non' },
 };
 
 // === Statuts pour les formations ===
@@ -92,6 +111,6 @@ export enum CompetenceFormationStatus {
 }
 
 export const CompetenceFormationStatusInfo: Record<CompetenceFormationStatus, { color: string; label: string }> = {
-  [CompetenceFormationStatus.INITIALIZED]: { color: '#4caf50', label: 'Initié' },
+  [CompetenceFormationStatus.INITIALIZED]: { color: '#17a2b8', label: 'Initié' },
   [CompetenceFormationStatus.NOT_INITIALIZED]: { color: '#ff9800', label: 'Non-initié' },
 };

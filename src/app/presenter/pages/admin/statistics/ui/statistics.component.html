@@ -36,11 +36,11 @@
   </div>
 
   <div *ngIf="!isLoading && !error">
-    <!-- Bloc 1: Infos Campagne -->
-    <div class="statistics-section">
+    <!-- Bloc 1: Infos Campagne - Affiché seulement si campaignInfo existe -->
+    <div class="statistics-section" *ngIf="collaboratorDashboardData?.campaignInfo">
       <div class="section-badge">Infos Campagne</div>
       <div class="statistics-grid">
-        <div class="stat-card card-{{ statistics['totalAgents'].color }}">
+        <div class="stat-card card-{{ statistics['totalAgents'].color }}" *ngIf="collaboratorDashboardData?.campaignInfo?.totalAgentsEntity !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">{{ statistics['totalAgents'].count || 0 }}</div>
@@ -51,7 +51,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['totalN1'].color }}">
+        <div class="stat-card card-{{ statistics['totalN1'].color }}" *ngIf="collaboratorDashboardData?.campaignInfo?.n1Count !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">{{ statistics['totalN1'].count || 0 }}</div>
@@ -62,7 +62,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['totalN2'].color }}">
+        <div class="stat-card card-{{ statistics['totalN2'].color }}" *ngIf="collaboratorDashboardData?.campaignInfo?.n2Count !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">{{ statistics['totalN2'].count || 0 }}</div>
@@ -73,7 +73,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['tauxEntite'].color }}">
+        <div class="stat-card card-{{ statistics['tauxEntite'].color }}" *ngIf="collaboratorDashboardData?.campaignInfo?.entityExecutionRatePct !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">{{ statistics['tauxEntite'].count || 0 }}%</div>
@@ -86,11 +86,11 @@
       </div>
     </div>
 
-    <!-- Bloc 2: Mes tâches -->
-    <div class="statistics-section">
+    <!-- Bloc 2: Mes tâches - Affiché seulement si MyTasks existe -->
+    <div class="statistics-section" *ngIf="collaboratorDashboardData?.MyTasks">
       <div class="section-badge">Mes Tâches</div>
       <div class="statistics-grid">
-        <div class="stat-card card-{{ statistics['planifiees'].color }}">
+        <div class="stat-card card-{{ statistics['planifiees'].color }}" *ngIf="collaboratorDashboardData?.MyTasks?.PlannedCount !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">{{ statistics['planifiees'].count || 0 }}</div>
@@ -101,7 +101,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['executees'].color }}">
+        <div class="stat-card card-{{ statistics['executees'].color }}" *ngIf="collaboratorDashboardData?.MyTasks?.ExecutedCount !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">{{ statistics['executees'].count || 0 }}</div>
@@ -112,7 +112,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['validees'].color }}">
+        <div class="stat-card card-{{ statistics['validees'].color }}" *ngIf="collaboratorDashboardData?.MyTasks?.ValidatedCount !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">{{ statistics['validees'].count || 0 }}</div>
@@ -123,7 +123,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['tauxExecutees'].color }}">
+        <div class="stat-card card-{{ statistics['tauxExecutees'].color }}" *ngIf="collaboratorDashboardData?.MyTasks?.ApprovedCount !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">{{ statistics['tauxExecutees'].count || 0 }}</div>
@@ -136,11 +136,11 @@
       </div>
     </div>
 
-    <!-- Bloc 3: Section dynamique (myApi, myEia, etc.) -->
-    <div class="statistics-section">
+    <!-- Bloc 3: Section dynamique (myApi, myEia, etc.) - Affiché seulement si une section dynamique existe -->
+    <div class="statistics-section" *ngIf="getLastSectionKey()">
       <div class="section-badge">{{ getLastSectionLabel() }}</div>
       <div class="statistics-grid">
-        <div class="stat-card card-{{ statistics['execution'].color }}">
+        <div class="stat-card card-{{ statistics['execution'].color }}" *ngIf="getLastSectionData()?.execution !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">
@@ -153,7 +153,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['acceptation'].color }}">
+        <div class="stat-card card-{{ statistics['acceptation'].color }}" *ngIf="getLastSectionData()?.acceptance !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">
@@ -166,7 +166,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['validation'].color }}">
+        <div class="stat-card card-{{ statistics['validation'].color }}" *ngIf="getLastSectionData()?.validation !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">
@@ -179,7 +179,7 @@
           </div>
         </div>
 
-        <div class="stat-card card-{{ statistics['approbation'].color }}">
+        <div class="stat-card card-{{ statistics['approbation'].color }}" *ngIf="getLastSectionData()?.approval !== undefined">
           <div class="card-content">
             <div class="stat-header">
               <div class="stat-value">

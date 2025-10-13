@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { ExercisesComponent } from './exercises/exercises.component';
 import { CampaignsListComponent } from './exercises/campaigns-list.component';
+import { AgentsListComponent } from './exercises/agents-list.component';
+import { UpdateAgentComponent } from './exercises/features/update-agent';
 
 export const pages: Routes = [
   {
@@ -20,12 +22,38 @@ export const pages: Routes = [
         },
       },
       {
-        path: ':exerciseId/campaigns',
-        component: CampaignsListComponent,
-        data: {
-          title: 'Campagnes - HrValue centralise la gestion des campagnes',
-          breadcrumb: 'Campagnes',
-        },
+        path: ':exerciseYear',
+        children: [
+          {
+            path: '',
+            component: CampaignsListComponent,
+            data: {
+              title: 'Campagnes - HrValue centralise la gestion des campagnes',
+              breadcrumb: 'Campagnes',
+            },
+          },
+          {
+            path: ':campaignId',
+            children: [
+              {
+                path: '',
+                component: AgentsListComponent,
+                data: {
+                  title: 'Agents - HrValue centralise la gestion des agents',
+                  breadcrumb: 'Agents',
+                },
+              },
+              {
+                path: ':agentId/edit',
+                component: UpdateAgentComponent,
+                data: {
+                  title: 'Mise à jour d\'un Agent - HrValue',
+                  breadcrumb: 'Mise à jour d\'un Agent',
+                },
+              },
+            ]
+          },
+        ]
       },
     ],
   },

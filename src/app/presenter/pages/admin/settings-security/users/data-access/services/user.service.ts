@@ -18,7 +18,7 @@ export class UserService {
   ) {}
 
   loadUsersData(currentPage: number): Observable<Result> {
-    return this.userInteractor.loadUsersData(currentPage).pipe(
+    return this.userInteractor.getUsers(currentPage).pipe(
       tap((result) => {
         if (!result.error && result.data) {
         } else {
@@ -29,7 +29,7 @@ export class UserService {
   }
 
   saveUser(userData: UserDataRequest): Observable<Result> {
-    return this.userInteractor.saveUser(userData).pipe(
+    return this.userInteractor.storeUser(userData).pipe(
       tap((result) => {
         if (!result.error && result.data) {
         } else {
@@ -61,8 +61,8 @@ export class UserService {
     );
   }
 
-  getUser(matricule: number): Observable<Result> {
-    return this.userInteractor.getUser(matricule).pipe(
+  getUser(matricule: string): Observable<Result> {
+    return this.userInteractor.getUserDetails(matricule).pipe(
       tap((result) => {
         if (!result.error && result.data) {
         } else {

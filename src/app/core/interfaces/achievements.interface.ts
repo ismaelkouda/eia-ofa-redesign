@@ -12,6 +12,7 @@ export interface SaveAchievementsPayload {
 export interface SaveAchievementsRequest {
   objectiveCode: string;
   quarter: string;
+  period: number;
   achievements: OkrAchievement[];
 }
 

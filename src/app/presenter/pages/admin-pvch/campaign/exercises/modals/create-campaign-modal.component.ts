@@ -5,7 +5,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { Status } from '@core/constants/status.enum';
+import { ExercisesService } from '../services/exercises.service';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-create-campaign-modal',
@@ -19,7 +20,7 @@ import { Status } from '@core/constants/status.enum';
   ],
   template: `
     <div class="modal-header">
-      <h4 class="modal-title">Créer une nouvelle campagne</h4>
+      <h4 class="modal-title">Créer une nouvelle campagne [{{exerciseYear}}]</h4>
       <button type="button" class="btn-close" aria-label="Close" (click)="onCancel()"></button>
     </div>
     
@@ -45,13 +46,43 @@ import { Status } from '@core/constants/status.enum';
              <input
                type="number"
                class="form-control form-control-lg"
-               id="year"
-               formControlName="year"
+               id="performanceYear"
+               formControlName="performanceYear"
                readonly
                [style.background-color]="'#f8f9fa'"
              />
            </div>
          </div>
+
+         
+
+        <div class="row mb-3">
+
+          <div class="col-md-6">
+            <label for="category" class="form-label">Categorie *</label>
+            <p-dropdown id="category" formControlName="category"
+                [options]="categories" optionLabel="label" optionValue="code"
+                placeholder="Choisir une catégorie" class="w-100"
+                [class.is-invalid]="form.get('category')?.invalid && form.get('category')?.touched">
+            </p-dropdown>
+            <div class="invalid-feedback" *ngIf="form.get('category')?.invalid && form.get('category')?.touched">
+              <span *ngIf="form.get('category')?.errors?.['required']">Le categorie est obligatoire</span>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="type" class="form-label">Type *</label>
+            <p-dropdown id="type" formControlName="type"
+                [options]="types" optionLabel="label" optionValue="code"
+                placeholder="Choisir une catégorie" class="w-100"
+                [class.is-invalid]="form.get('type')?.invalid && form.get('type')?.touched">
+            </p-dropdown>
+            <div class="invalid-feedback" *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
+              <span *ngIf="form.get('type')?.errors?.['required']">Le type est obligatoire</span>
+            </div>
+          </div>
+
+        </div>
          
          <div class="row">
            <div class="col-md-6 mb-3">
@@ -88,9 +119,25 @@ import { Status } from '@core/constants/status.enum';
            </div>
          </div>
 
+         <div class="row">
+          <div class="col-12 mb-3">
+            <label for="description" class="form-label">Description *</label>
+            <input
+              type="text"
+              class="form-control form-control-lg"
+              id="description"
+              formControlName="description"
+              placeholder="Ex: Exercice EIA 2024"
+            />
+            <div class="invalid-feedback" *ngIf="form.get('description')?.invalid && form.get('description')?.touched">
+              Description est requis
+            </div>
+          </div>
+        </div>
+
         <div class="alert alert-info">
           <i class="pi pi-info-circle me-2"></i>
-          <strong>Information :</strong> Cette campagne sera créée pour l'exercice : <strong>{{ exerciseLabel }}</strong> avec le statut <strong>En attente</strong> par défaut.
+          <strong>Information :</strong> Cette campagne sera créée pour l'exercice : <strong>{{ exerciseYear }}</strong> avec le statut <strong>En attente</strong> par défaut.
         </div>
       </form>
     </div>
@@ -239,20 +286,34 @@ import { Status } from '@core/constants/status.enum';
   `]
 })
 export class CreateCampaignModalComponent implements OnInit {
-  @Input() exerciseId!: number;
-  @Input() exerciseLabel!: string;
   @Input() exerciseYear!: number;
-  
+
   form!: FormGroup;
   isSaving = false;
   today = new Date();
-  
 
+  categories: any[] = [{ code : 'api', label: 'API' }, { code : 'eia', label: 'EIA' }];
+  types: any[] = [
+    {
+      code: 'declinaison-api',
+      label: 'Declinaison API'
+    },
+    {
+      code: 'mi-parcours',
+      label: 'EIA Mi-Parcours'
+    },
+    {
+      code: 'finale',
+      label: 'Finale'
+    }
+  ];
 
   constructor(
     private formBuilder: FormBuilder,
-    public activeModal: NgbActiveModal
-  ) {}
+    public activeModal: NgbActiveModal,
+    private exercisesService: ExercisesService,
+    private notificationService: NotificationService,
+  ) { }
 
   ngOnInit(): void {
     this.initForm();
@@ -261,16 +322,19 @@ export class CreateCampaignModalComponent implements OnInit {
   initForm(): void {
     this.form = this.formBuilder.group({
       name: ['', Validators.required],
+      description: ['', Validators.required],
+      category: ['', Validators.required],
+      type: ['', Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
-      year: [this.exerciseYear, Validators.required]
+      performanceYear: [this.exerciseYear, Validators.required]
     });
   }
 
   validateDateRange(): void {
     const startDate = this.form.get('startDate')?.value;
     const endDate = this.form.get('endDate')?.value;
-    
+
     if (startDate && endDate && startDate > endDate) {
       this.form.get('endDate')?.setErrors({ invalidDateRange: true });
     } else {
@@ -281,18 +345,21 @@ export class CreateCampaignModalComponent implements OnInit {
   onSave(): void {
     if (this.form.valid) {
       this.isSaving = true;
-      
-      // TODO: Appel API pour créer la campagne
-      const campaignData = {
-        ...this.form.value,
-        status: Status.PENDING, // Statut automatiquement défini à PENDING
-        exerciseId: this.exerciseId
-      };
-      
-      setTimeout(() => {
-        this.isSaving = false;
-        this.activeModal.close({ success: true, data: campaignData });
-      }, 1000);
+      const payload = { ...this.form.value }
+      this.exercisesService.storeCampaign(payload).subscribe({
+        next: (result: any) => {
+          if (result.error === false) {
+            this.notificationService.success(result.message);
+            this.form.reset();
+            this.activeModal.close({ success: true, data: payload });
+            this.isSaving = false;
+
+          }
+        },
+        error: (err: any) => {
+          console.error('Erreur de requête', err);
+        }
+      });
     } else {
       // Marquer tous les champs comme touchés pour afficher les erreurs
       Object.keys(this.form.controls).forEach(key => {

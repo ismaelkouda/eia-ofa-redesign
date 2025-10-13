@@ -1,0 +1,178 @@
+import { Component, Input, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TooltipModule } from 'primeng/tooltip';
+
+@Component({
+  selector: 'app-api-synthesis-global',
+  standalone: true,
+  imports: [CommonModule, FormsModule, TooltipModule],
+  templateUrl: './api-synthesis-global.component.html',
+  styleUrls: ['./api-synthesis-global.component.scss'],
+})
+export class ApiSynthesisGlobalComponent implements OnInit {
+  @Input() synthesisData: any = null;
+  @Input() isLoading: boolean = false;
+  @Input() user: any = null;
+
+  constructor() {}
+
+  ngOnInit(): void {}
+
+  // Méthodes pour extraire les données de synthèse
+  getAgentInfo(): any {
+    return this.synthesisData?.data?.agent || null;
+  }
+
+  getCampaignInfo(): any {
+    return this.synthesisData?.data?.campaign || null;
+  }
+
+  getNPlusOne(): any {
+    return this.synthesisData?.data?.nPlusOne || null;
+  }
+
+  getNPlusTwo(): any {
+    return this.synthesisData?.data?.nPlusTwo || null;
+  }
+
+  getStatus(): string {
+    return this.synthesisData?.data?.status || '—';
+  }
+
+  getStatusLabel(status: string): string {
+    const statusLabels: { [key: string]: string } = {
+      'submitted': 'Soumis',
+      'completed': 'Effectué',
+      'accepted': 'Accepté',
+      'validated': 'Validé',
+      'approved': 'Approuvé',
+      'initialized': 'Initialisé',
+      'fixed': 'Fixé',
+      'planned': 'Planifié'
+    };
+    return statusLabels[status] || status;
+  }
+
+  getStatusClass(status: string): string {
+    const statusClasses: { [key: string]: string } = {
+      'submitted': 'badge-info',
+      'completed': 'badge-primary',
+      'accepted': 'badge-success',
+      'validated': 'badge-warning',
+      'approved': 'badge-success',
+      'initialized': 'badge-secondary',
+      'fixed': 'badge-warning',
+      'planned': 'badge-info'
+    };
+    return statusClasses[status] || 'badge-secondary';
+  }
+
+  getComments(): any {
+    const data = this.synthesisData?.data;
+    if (!data) return null;
+
+    return {
+      submitted: data.submittedComment,
+      completed: data.completedComment,
+      accepted: data.acceptedComment,
+      validated: data.validatedComment,
+      approved: data.approvedComment
+    };
+  }
+
+  getJustificationComments(): any {
+    const data = this.synthesisData?.data;
+    if (!data) return null;
+
+    return {
+      submitted: data.submittedJustificationComment,
+      completed: data.completedJustificationComment,
+      simulated: data.simulatedJustificationComment
+    };
+  }
+
+  getJustificationDocuments(): any {
+    const data = this.synthesisData?.data;
+    if (!data) return null;
+
+    return {
+      submitted: data.submittedJustificationDocument,
+      completed: data.completedJustificationDocument,
+      simulated: data.simulatedJustificationDocument
+    };
+  }
+
+  getResult(): any {
+    return this.synthesisData?.data?.result || null;
+  }
+
+  hasResult(): boolean {
+    const result = this.getResult();
+    return result && (result.note !== undefined || result.appreciation !== undefined || result.average !== undefined);
+  }
+
+  getAppreciationClass(appreciation: string): string {
+    const appreciationClasses: { [key: string]: string } = {
+      'Point Fort': 'badge-success',
+      'Point Faible': 'badge-danger',
+      'Moyen': 'badge-warning',
+      'Excellent': 'badge-primary',
+      'Insuffisant': 'badge-secondary'
+    };
+    return appreciationClasses[appreciation] || 'badge-secondary';
+  }
+
+  formatNumber(value: string | number): string {
+    if (value === null || value === undefined) return '—';
+    let num: number;
+    if (typeof value === 'string') {
+      num = parseFloat(value);
+      if (isNaN(num)) return '—';
+    } else {
+      num = value;
+    }
+    // Formater avec séparateur de milliers
+    return num.toLocaleString('fr-FR');
+  }
+
+  formatPercentage(value: string | number): string {
+    if (value === null || value === undefined) return '—';
+    if (typeof value === 'string') {
+      const num = parseFloat(value);
+      return isNaN(num) ? '—' : `${num.toFixed(1)}%`;
+    }
+    return `${value.toFixed(1)}%`;
+  }
+
+  hasData(): boolean {
+    return this.synthesisData && this.synthesisData.data;
+  }
+
+  hasComments(): boolean {
+    const comments = this.getComments();
+    return comments && Object.values(comments).some(comment => comment && typeof comment === 'string' && comment.trim() !== '');
+  }
+
+  hasJustificationComments(): boolean {
+    const justificationComments = this.getJustificationComments();
+    return justificationComments && Object.values(justificationComments).some(comment => comment && typeof comment === 'string' && comment.trim() !== '');
+  }
+
+  hasJustificationDocuments(): boolean {
+    const justificationDocuments = this.getJustificationDocuments();
+    return justificationDocuments && Object.values(justificationDocuments).some(doc => doc && typeof doc === 'string' && doc.trim() !== '');
+  }
+
+  // Méthodes pour la troncature et le tooltip
+  truncateText(text: string, maxLength: number): string {
+    if (!text || text === '—') return text;
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + '...';
+  }
+
+  isTextTruncated(text: string, maxLength: number): boolean {
+    if (!text || text === '—') return false;
+    return text.length > maxLength;
+  }
+}

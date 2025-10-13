@@ -64,16 +64,67 @@
     [paginationItems]="data"
     (currentPageChange)="onCurrentPageChanged($event)"
     [globalFilterFields]="globalFilterFields"
-    widthColumnAction="190"
+    widthColumnAction="150"
     [hidePlannedLegend]="hidePlannedLegend"
   />
+  
+  <!-- Affichage des résultats pour l'onglet API -->
+  @if (tab === 'api' && (hasResult() || hasGlobalResult())) {
+    <div class="evaluation-footer">
+      <div class="results">
+        @if (hasResult()) {
+          <div>
+            Résultat de l'axe :
+            <strong>{{ result.note !== undefined ? result.note : '—' }}</strong>
+            <span class="appreciation-badge" [ngClass]="getAppreciationClass(result.appreciation)">
+              {{ result.appreciation || 'Pas évalué' }}
+            </span>
+            <span class="indicators-count">
+              ({{ result.totalObjectivesEvaluated !== undefined ? result.totalObjectivesEvaluated : '—' }}/{{ result.totalObjectives !== undefined ? result.totalObjectives : '—' }} objectifs)
+            </span>
+          </div>
+        }
+        
+        @if (hasGlobalResult()) {
+          <div>
+            Résultat Global :
+            <strong>{{ globalResult.note !== undefined ? globalResult.note : '—' }}</strong>
+            <span class="appreciation-badge" [ngClass]="getAppreciationClass(globalResult.appreciation)">
+              {{ globalResult.appreciation || 'Pas évalué' }}
+            </span>
+            <span class="indicators-count">
+              ({{ globalResult.totalObjectivesEvaluated !== undefined ? globalResult.totalObjectivesEvaluated : '—' }}/{{ globalResult.totalObjectives !== undefined ? globalResult.totalObjectives : '—' }} objectifs)
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  }
 }
 
 @if (isExportingPdf) {
   <div class="pdf-loader-overlay">
     <div class="pdf-loader-modal">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem;"></i>
-      <div>Génération en cours...</div>
+      <div class="pdf-progress-header">
+        <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #28a745;"></i>
+        <h3>Génération du PDF en cours...</h3>
+      </div>
+      
+      <div class="pdf-progress-content">
+        <div class="progress-info">
+          <p>{{ pdfProgressMessage }}</p>
+        </div>
+        
+        <div class="progress-bar-container">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="pdfProgress"></div>
+          </div>
+          <div class="progress-text">
+            Étape {{ pdfCurrentStep }}/{{ pdfTotalSteps }}
+            <span class="progress-percentage">({{ pdfProgress }}%)</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 }
@@ -83,4 +134,10 @@
   [journal]="journalEntries"
   [objectiveCode]="selectedObjective?.objectiveCode || ''"
   (closed)="onCloseJournalModal()"
+/>
+
+<app-export-objectives-modal
+  [visible]="showExportModal"
+  (visibleChange)="showExportModal = $event"
+  (exportConfirmed)="onExportConfirmed($event)"
 />

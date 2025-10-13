@@ -85,10 +85,28 @@
         </ng-template>
       </td>
 
-      <td *ngIf="row.actions?.length > 0" class="text-center">
-        <button class="btn btn-dark" type="button" (click)="showActions($event, row)">
-          Choisir
-        </button>
+      <td *ngIf="row.actions?.length > 0 || row.splitActions?.length > 0" class="text-center">
+        <ng-container *ngIf="row.actions?.length > 0">
+          <button *ngFor="let button of row.actions" pButton tooltipClass="custom-tooltip" placement="bottom"
+            type="button" [icon]="button.icon" [label]="button.label" [class]="button.styleClass"
+            (click)="button.callback(row)"></button>
+        </ng-container>
+
+        <ng-container *ngIf="row.splitActions?.length > 0">
+          <div class="dropdown d-inline-block position-static">
+            <button class="btn btn-success btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+              aria-expanded="false">
+              Choisir
+            </button>
+            <ul class="dropdown-menu">
+              <li *ngFor="let button of row.splitActions">
+                <a class="dropdown-item d-flex align-items-center" (click)="button.callback(row)">
+                  <i [class]="button.icon" class="me-2"></i> {{ button.label }}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </ng-container>
       </td>
       <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }" [ngStyle]="{ width: '100px' }">
         <p-tableCheckbox [value]="row" />

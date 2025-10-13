@@ -212,13 +212,7 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
       if (!employeeId) {
         employeeId = this.eiaNumber.split('-').pop() || '';
       }
-      
-      console.log('EmployeeId déterminé:', employeeId, 'Context:', {
-        isAutoEvaluation: this.isAutoEvaluation,
-        currentUser: this.currentUser,
-        selectedAgent: this.selectedAgent
-      });
-      
+
       // Construire le payload avec les filtres
       const payload: any = {
         employeeId: employeeId
@@ -236,9 +230,7 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
       if (this.selectedType) {
         payload.trainingType = this.selectedType;
       }
-      
-      console.log('Payload pour l\'historique:', payload);
-      
+
       this.apiVariations.getTrainingHistory(payload).subscribe({
         next: (response: any) => {          
           if (response && response.data && response.data.data) {
@@ -288,23 +280,18 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
   }
 
   applyFilters() {
-    console.log('Application des filtres:', {
-      year: this.yearFilter,
-      date: this.dateFilter,
-      type: this.selectedType
-    });
-    
+
     // Recharger les données avec les filtres appliqués
     this.loadHistoriqueData();
   }
 
   refreshData() {
-    console.log('Rafraîchissement des données');
+
     this.loadHistoriqueData();
   }
 
   resetFilters() {
-    console.log('Réinitialisation des filtres');
+
     this.clearFilters();
     this.loadHistoriqueData();
   }
@@ -317,7 +304,7 @@ export class EiaFormationsHistoriqueComponent implements OnInit {
   }
 
   exportData() {
-    console.log('Export des données');
+
     // TODO: Implémenter l'export
   }
 

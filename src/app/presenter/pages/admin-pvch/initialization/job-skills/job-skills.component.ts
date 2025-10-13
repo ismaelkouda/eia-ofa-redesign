@@ -90,7 +90,6 @@ export class JobSkillsComponent {
 
   onFileSelected(file: File): void {
     // Fichier sélectionné via le composant réutilisable
-    console.log('Fichier sélectionné:', file.name);
   }
 
   async onBulkUpload(file: File): Promise<void> {

@@ -9,6 +9,7 @@ import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/a
 import { StorageService } from '@core/services/storage.service';
 import { SaveAchievementsRequest, SaveAchievementsResponse } from '@core/interfaces/achievements.interface';
 import { QUARTER_FIELD_MAPPING } from '@core/constants/quarter.enum';
+import { HttpHeadersService } from '@core/services/http-headers.service';
 
 @Injectable()
 export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
@@ -36,6 +37,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
       if (filters.positionCode) params.append('positionCode', filters.positionCode);
       if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
       if (params.toString()) {
         url += `&${params.toString()}`;
       }
@@ -51,6 +53,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
       if (filters.positionCode) params.append('positionCode', filters.positionCode);
       if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
       if (params.toString()) {
         url += `&${params.toString()}`;
       }
@@ -66,6 +69,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
       if (filters.positionCode) params.append('positionCode', filters.positionCode);
       if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
       if (params.toString()) {
         url += `&${params.toString()}`;
       }
@@ -94,6 +98,25 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   findOne(code: string): Observable<ApiVariation> {
     return this.http.get<ApiVariation>(
       `${this.baseUrl}${ApiVariationsEndpoints.FIND_ONE.replace('{code}', code)}`,
+    );
+  }
+
+  findOneForEvaluation(code: string, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<ApiVariation> {
+    return this.http.get<ApiVariation>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/${code}/${context}`,
+    );
+  }
+
+  evaluateObjectiveAutoEvaluation(code: string, payload: any): Observable<any> {
+    const formData = new FormData();
+    Object.keys(payload).forEach(key => {
+      if (payload[key] !== null && payload[key] !== undefined) {
+        formData.append(key, payload[key]);
+      }
+    });
+    return this.http.post<any>(
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/evaluate/${code}`,
+      formData
     );
   }
 
@@ -131,6 +154,14 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_OBJECTIVES}`, {
       strategicAxisUniqId,
       employeeId,
+    });
+  }
+
+  getMyObjectivesAchievements(strategicAxisUniqId: string, employeeId: string, period: number): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}goal-setting/v1.0/objectives/my-objectives-achievements`, {
+      strategicAxisUniqId,
+      employeeId,
+      period,
     });
   }
 
@@ -195,8 +226,10 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   }
 
   bulkCompleteObjectives(apiEvalNumber: string, payload: FormData): Observable<any> {
+    // Ajouter l'apiEvalNumber au payload au lieu de l'URL
+    payload.append('apiEvalNumber', apiEvalNumber);
     return this.http.post<any>(
-      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/complete/${apiEvalNumber}`,
+      `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/complete`,
       payload
     );
   }
@@ -218,6 +251,20 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   validateObjective(code: string, payload: any): Observable<any> {
     return this.http.post<any>(
       `${this.baseUrl}${ApiVariationsEndpoints.VALIDATE_OBJECTIVE.replace('{code}', code)}`,
+      payload
+    );
+  }
+
+  validateObjectiveEvaluation(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.VALIDATE_OBJECTIVE_EVALUATION.replace('{code}', code)}`,
+      payload
+    );
+  }
+
+  approveObjectiveEvaluation(code: string, payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}${ApiVariationsEndpoints.APPROVE_OBJECTIVE_EVALUATION.replace('{code}', code)}`,
       payload
     );
   }
@@ -271,21 +318,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     return this.http.get<any>(url);
   }
 
-  getEiaAllCollaborators(page: number = 1, filters?: any): Observable<any> {
-    let url = `${this.baseUrl}${ApiVariationsEndpoints.GET_EIA_ALL_COLLABORATORS}?page=${page}`;
-    if (filters) {
-      const params = new URLSearchParams();
-      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
-      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
-      if (filters.positionCode) params.append('positionCode', filters.positionCode);
-      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
-      if (params.toString()) {
-        url += `&${params.toString()}`;
-      }
-    }
-    return this.http.get<any>(url);
-  }
-
   getMyEia(campaignType?: 'halfway' | 'final'): Observable<any> {
     return from(this.storageService.getData('user')).pipe(
       switchMap((user) => {
@@ -298,7 +330,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
           campaignType: campaignType || 'halfway', // Par défaut mi-parcours pour la compatibilité
           timestamp: Date.now() // Ajouter un timestamp pour éviter le cache
         };
-        console.log(`Repository [${campaignType?.toUpperCase() || 'HALFWAY'}]: Calling getMyEia with payload:`, payload);
+        
         return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`, payload);
       })
     );
@@ -313,8 +345,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     
     // Détecter le type de campagne basé sur l'eiaNumber
     const campaignType = eiaNumber.includes('FINALE') ? 'FINAL' : 'HALFWAY';
-    console.log(`Repository [${campaignType}]: Calling getEvaluationSheet with URL:`, `${this.baseUrl}${url}`);
-    
     return this.http.get<any>(`${this.baseUrl}${url}`);
   }
 
@@ -327,8 +357,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     
     // Détecter le type de campagne basé sur l'eiaNumber
     const campaignType = eiaNumber.includes('FINALE') ? 'FINAL' : 'HALFWAY';
-    console.log(`Repository [${campaignType}]: Calling getEvaluationSheetByType with URL:`, `${this.baseUrl}${url}`);
-    
     return this.http.get<any>(`${this.baseUrl}${url}`);
   }
 
@@ -338,7 +366,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GLOBAL_SYNTHESE
       .replace('{employeeId}', encodedEiaNumber)
       .replace('{typeSheet}', typeSheet)}`;
-    console.log('ApiVariationsRepositoryImpl - getGlobalSynthese - URL:', url);
     return this.http.get<any>(url);
   }
 
@@ -348,10 +375,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
 
   completeEvaluation(payload: any): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.COMPLETE_EVALUATION}`, payload);
-  }
-
-  acceptEvaluation(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.ACCEPT_EVALUATION}`, payload);
   }
 
   validateEvaluation(payload: any): Observable<any> {
@@ -424,13 +447,20 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
 
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.HIERARCHICAL_ATTACHMENT}`;
-    return this.http.post<any>(url, payload);
+    const headers = HttpHeadersService.modalRequest();
+    return this.http.post<any>(url, payload, { headers });
   }
 
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DEMANDS_SKILLS_TO_DEVELOP
       .replace('{eiaNumber}', eiaNumber)
       .replace('{typeSheet}', typeSheet)}`;
+    return this.http.get<any>(url);
+  }
+
+  getTrainingDemandsEmployeeSkill(eiaNumber: string): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DEMANDS_EMPLOYEE_SKILL
+      .replace('{eiaNumber}', eiaNumber)}`;
     return this.http.get<any>(url);
   }
 
@@ -454,7 +484,6 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
   getTrainingDomainsByType(trainingType: string): Observable<any> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DOMAINS_BY_TYPE}`;
     const payload = { trainingType };
-    console.log('Appel API domaines avec payload:', payload);
     return this.http.post<any>(url, payload);
   }
 
@@ -498,6 +527,9 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     // Créer le FormData selon la structure demandée
     const formData = new FormData();
     
+    // Ajouter la period au FormData
+    formData.append('period', request.period.toString());
+    
     // Mapper les réalisations selon le format attendu
     request.achievements.forEach(achievement => {
       const fieldName = QUARTER_FIELD_MAPPING[request.quarter];
@@ -505,12 +537,11 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
         formData.append(`okrAchievements[${achievement.okrId}][${fieldName}]`, achievement.achievement);
       }
     });
-    
     return this.http.post<SaveAchievementsResponse>(url, formData);
   }
 
-  evaluateObjective(objectiveCode: string, payload: any): Observable<any> {
-    const url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/evaluate/${objectiveCode}`;
+  evaluateObjective(objectiveCode: string, payload: any, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<any> {
+    const url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/${objectiveCode}/${context}`;
     
     // Convertir le payload en FormData pour gérer l'upload de fichier
     const formData = new FormData();
@@ -536,5 +567,88 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
       planForDate
     };
     return this.http.post(`${this.baseUrl}api-variations/plan`, payload);
+  }
+
+  acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }, context?: 'evaluation' | 'declination'): Observable<any> {
+    // Si le premier paramètre est un string, c'est la nouvelle signature
+    if (typeof objectiveCodeOrPayload === 'string') {
+      // Choisir l'endpoint selon le contexte (par défaut évaluation pour compatibilité)
+      const endpoint = context === 'declination' 
+        ? `goal-setting/v1.0/objectives/accept/${objectiveCodeOrPayload}`
+        : `goal-setting/v1.0/ipa-evaluations/objectives/accept/${objectiveCodeOrPayload}`;
+
+      return this.http.post(`${this.baseUrl}${endpoint}`, payload!);
+    }
+    
+    // Si c'est un appel avec un seul paramètre (ancienne signature), utiliser l'endpoint par défaut
+    if (payload === undefined && context === undefined) {
+      const oldPayload = objectiveCodeOrPayload;
+      if (oldPayload.eiaNumber) {
+        const newPayload = {
+          apiEvalNumber: oldPayload.eiaNumber,
+          acceptedComment: oldPayload.acceptedComment || oldPayload.comment || ''
+        };
+        return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, newPayload);
+      }
+      
+      return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, oldPayload);
+    }
+    
+    // Fallback pour les autres cas (ne devrait pas arriver)
+    return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, objectiveCodeOrPayload);
+  }
+
+  acceptEiaEvaluation(payload: any): Observable<any> {
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.ACCEPT_EVALUATION}`;
+    return this.http.post(url, payload);
+  }
+
+  // Méthodes spécifiques pour EIA (utilisent les endpoints evaluations/v1.0/)
+  getEiaAllCollaborators(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}evaluations/v1.0/collaborators?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get(url);
+  }
+
+  getEiaMyN1(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}evaluations/v1.0/collaborators/my-n1?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get(url);
+  }
+
+  getEiaMyN2(page: number = 1, filters?: any): Observable<any> {
+    let url = `${this.baseUrl}evaluations/v1.0/collaborators/my-n2?page=${page}`;
+    if (filters) {
+      const params = new URLSearchParams();
+      if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
+      if (filters.classificationCode) params.append('classificationCode', filters.classificationCode);
+      if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
+      if (filters.positionCode) params.append('positionCode', filters.positionCode);
+      if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (params.toString()) {
+        url += `&${params.toString()}`;
+      }
+    }
+    return this.http.get(url);
   }
 }

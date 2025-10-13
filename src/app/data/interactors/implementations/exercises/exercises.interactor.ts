@@ -8,6 +8,7 @@ import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { PaginatedResponse } from '@domain/models/pagination.model';
 import { Exercise } from '@pages/admin-pvch/campaign/exercises/interfaces/exercises';
 import { AssignmentRequest } from '@data/requests/assignment/assignment.request';
+import { Agent } from '@pages/admin-pvch/agent-repository/agents/interfaces/agents';
 
 @Injectable({ providedIn: 'root' })
 export class ExercisesInteractor {
@@ -18,17 +19,23 @@ export class ExercisesInteractor {
     return this.http.get<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}?page=${currentPage}`);
   }
 
-  public getExerciseDetails(id: string, currentPage: number = 1): Observable<Result<Exercise>> {
+  public getCampaigns(currentPage: number = 1, performanceYear: string): Observable<Result<Exercise>> {
+    return this.http.get<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}?performanceYear=${performanceYear}`,
+    );
+  }
+
+  public getCampaignDetails(currentPage: number = 1, id: string): Observable<Result<Exercise>> {
     return this.http.get<Result>(
       `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/${id}?page=${currentPage}`,
     );
   }
 
-  // public getYearsSelectField(): Observable<Result<Exercise>> {
-  //   return this.http.get<Result>(
-  //     `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_SELECT_FIELD}`,
-  //   );
-  // }
+  public getAgentsSelectField(): Observable<Result<Exercise>> {
+    return this.http.get<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_SELECT_FIELD}`,
+    );
+  }
 
   public enableExercise(id: string): Observable<Result> {
     return this.http.put<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}/${id}/enable`, {});
@@ -42,8 +49,24 @@ export class ExercisesInteractor {
     return this.http.post<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}/store`, agents);
   }
 
-  public updateExercise(agents: AssignmentRequest, id: string): Observable<Result> {
-    return this.http.post<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}/${id}/update`, agents);
+  public storeCampaign(agents: AssignmentRequest): Observable<Result> {
+    return this.http.post<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/store`, agents);
+  }
+
+  public updateExercise(agents: AssignmentRequest, exerciseId: string): Observable<Result> {
+    return this.http.post<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS}/${exerciseId}/update`, agents);
+  }
+
+  public updateCampaign(agents: AssignmentRequest, campaignId: string): Observable<Result> {
+    return this.http.post<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/${campaignId}/update`, agents);
+  }
+
+  public startCampaign(id: string): Observable<Result> {
+    return this.http.get<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/${id}/start`, {});
+  }
+
+  public closeCampaign(id: string): Observable<Result> {
+    return this.http.get<Result>(`${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/${id}/close`, {});
   }
 
   public getGeneralDirections(): Observable<Result<Exercise>> {
@@ -55,6 +78,40 @@ export class ExercisesInteractor {
   public getClassifications(): Observable<Result<Exercise>> {
     return this.http.get<Result>(
       `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CLASSIFICATIONS}`,
+    );
+  }
+
+  public getAgents(currentPage: number = 1, campaignId: string, directionCode: string, organizationalEntityCode: string, classificationCode: string, employeeId: string, fullName: string): Observable<Result<Exercise>> {
+    const agentFilterData = {
+      campaignId,
+      directionCode,
+      organizationalEntityCode,
+      classificationCode,
+      employeeId,
+      fullName
+    }
+    return this.http.post<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/agents-by-campaign?page=${currentPage}`, agentFilterData
+    );
+  }
+
+  public getAgentDetails(data: any): Observable<Result<Agent>> {
+    return this.http.post<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/agent-details`, data
+    );
+  }
+
+  public getUpdateAgents(agentUpdateData: any): Observable<Result> {
+    return this.http.post<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/update-agents-by-campaign`,
+      agentUpdateData,
+    );
+  }
+
+  public getUpdateAgentsStatus(agentUpdateData: any): Observable<Result> {
+    return this.http.post<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS}/update-status-by-campaign`,
+      agentUpdateData,
     );
   }
 }

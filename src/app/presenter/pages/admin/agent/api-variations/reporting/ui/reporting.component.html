@@ -1,0 +1,115 @@
+<div class="container-fluid">
+  <div class="card campaign-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h2 class="module-title">Reporting</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="reporting-container">
+        <!-- Onglets -->
+        <div class="reporting-tabs">
+          <ul class="nav nav-tabs main-tabs mb-4">
+            @if (isTabAvailable('direction')) {
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  [class.active]="selectedTab === 'direction'"
+                  (click)="selectTab('direction')"
+                  href="javascript:void(0);"
+                  role="button"
+                  [attr.aria-selected]="selectedTab === 'direction'"
+                >
+                  Direction
+                </a>
+              </li>
+            }
+            @if (isTabAvailable('entity')) {
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  [class.active]="selectedTab === 'entity'"
+                  (click)="selectTab('entity')"
+                  href="javascript:void(0);"
+                  role="button"
+                  [attr.aria-selected]="selectedTab === 'entity'"
+                >
+                  Entité
+                </a>
+              </li>
+            }
+            @if (isTabAvailable('api')) {
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  [class.active]="selectedTab === 'api'"
+                  (click)="selectTab('api')"
+                  href="javascript:void(0);"
+                  role="button"
+                  [attr.aria-selected]="selectedTab === 'api'"
+                >
+                  API
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <!-- Contenu des onglets -->
+        <div class="reporting-content">
+          <!-- Aucun onglet disponible -->
+          @if (availableTabs.length === 0 && !isLoadingReportingData) {
+            <div class="no-tabs-message">
+              <div class="no-tabs-icon">
+                <i class="pi pi-lock"></i>
+              </div>
+              <h3>Aucun accès autorisé</h3>
+              <p>Vous n'avez pas accès aux données de reporting pour le moment.</p>
+              <p>Contactez votre administrateur si vous pensez qu'il s'agit d'une erreur.</p>
+            </div>
+          } @else if (isLoadingReportingData) {
+            <div class="loading-message">
+              <div class="loading-icon">
+                <i class="pi pi-spin pi-spinner"></i>
+              </div>
+              <h3>Chargement des données...</h3>
+              <p>Récupération des données de reporting en cours...</p>
+            </div>
+          } @else if (errorMessage) {
+            <!-- Message d'erreur -->
+            <div class="error-message">
+              <div class="error-icon">
+                <i class="pi pi-exclamation-triangle"></i>
+              </div>
+              <h3>Erreur de chargement</h3>
+              <p>{{ errorMessage }}</p>
+              <button class="btn btn-primary" (click)="refreshReportingData()">
+                <i class="pi pi-refresh"></i> Réessayer
+              </button>
+            </div>
+          } @else if (getCurrentGrafanaUrl()) {
+            <!-- Affichage Grafana -->
+            <app-grafana-iframe
+              [grafanaLinkKey]="getCurrentGrafanaUrl()"
+              [title]="getCurrentTabTitle()"
+            ></app-grafana-iframe>
+          } @else {
+            <!-- Aucune donnée disponible -->
+            <div class="no-data-message">
+              <div class="no-data-icon">
+                <i class="pi pi-chart-line"></i>
+              </div>
+              <h3>Aucune donnée disponible</h3>
+              <p>Les données de reporting pour l'onglet "{{ getCurrentTabTitle() }}" ne sont pas encore disponibles.</p>
+              @if (hasDataForCurrentTab()) {
+                <button class="btn btn-primary" (click)="refreshReportingData()">
+                  <i class="pi pi-refresh"></i> Actualiser
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -82,24 +82,21 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     private actionResolver: ActionResolverService,
     private storageService: StorageService
   ) {
-    console.log('MeFinalEiaComponent constructor called');
-    console.log('apiVariations service:', this.apiVariations);
-    console.log('apiBaseUrl:', this.apiBaseUrl);
+
     this.title.setTitle(
       'Mon Évaluation EIA Finale - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
     );
   }
 
   ngOnInit() {
-    console.log('MeFinalEiaComponent ngOnInit called');
-    
+
     this.loadUserInfo();
     this.loadData();
     
     // Écouter les changements de route pour recharger les données
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url.includes('/final-campaign/eia/me')) {
-        console.log('Navigation detected to EIA Final me page, reloading data');
+
         // Forcer le rechargement en réinitialisant le flag
         this.isDataLoading = false;
         this.loadData();
@@ -117,24 +114,18 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   onVoir(evaluation: any) {
-    console.log('FINAL: onVoir called with evaluation:', evaluation);
-    
+
     // Récupérer l'eiaNumber depuis l'évaluation ou l'utilisateur
     const eiaNumber = evaluation?.eiaNumber || evaluation?.campaign?.eiaNumber || '';
-    console.log('FINAL: eiaNumber extracted:', eiaNumber);
-    
+
     if (eiaNumber) {
       // Vérifier le statut pour déterminer si on doit forcer le mode view-only
       const status = evaluation?.agent_evaluation_status || evaluation?.status;
       const shouldForceViewOnly = status === 'accepted' || status === 'validated' || status === 'approved';
-      
-      console.log('FINAL: Status:', status, 'shouldForceViewOnly:', shouldForceViewOnly);
-      
+
       const targetRoute = ['/final-campaign/eia/me/view', eiaNumber];
       const queryParams = shouldForceViewOnly ? { isViewOnly: 'true' } : {};
-      
-      console.log('FINAL: Navigating to route:', targetRoute, 'with queryParams:', queryParams);
-      
+
       // Rediriger vers la route de visualisation dédiée avec le contexte "me"
       this.router.navigate(targetRoute, { queryParams });
     } else {
@@ -208,7 +199,7 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
       const user = await this.storageService.getData('user');
       
       if (user) {
-        console.log('User info loaded from storage:', user);
+
         this.userInfo = {
           firstName: user.firstName || user.first_name || '',
           lastName: user.lastName || user.last_name || '',
@@ -250,11 +241,10 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
   }
 
   private loadData() {
-    console.log('=== FINAL CAMPAIGN: Loading data ===');
-    
+
     // Éviter les appels multiples
     if (this.isDataLoading) {
-      console.log('FINAL: Data already loading, skipping...');
+
       return;
     }
     
@@ -268,11 +258,10 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
     
     // Vider les données précédentes pour forcer le rechargement
     this.evaluations = [];
-    
-    console.log('FINAL: Calling API with campaignType: final');
+
     this.dataSubscription = this.apiVariations.getMyEia('final').subscribe({
       next: (response) => {
-        console.log('FINAL: API response received:', response);
+
         this.evaluations = response?.data?.map((evaluation: any) => {
           // Utiliser ActionResolverService pour déterminer les actions selon le statut
           const actions = this.actionResolver.getActionsByStatutAndView(
@@ -298,7 +287,7 @@ export class MeFinalEiaComponent implements OnInit, OnDestroy {
         this.data.lastPage = Math.ceil(this.data.total / this.data.perPage) || 1;
         this.isLoading = false;
         this.isDataLoading = false;
-        console.log('FINAL: Data loaded successfully, evaluations count:', this.evaluations.length);
+
       },
       error: (error) => {
         console.error('FINAL: API Error:', error);

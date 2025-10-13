@@ -1,3 +1,58 @@
+// Styles pour les onglets - Style classique de l'application
+.nav-tabs-wrapper {
+  margin-bottom: 1.5rem;
+  
+  .nav-tabs {
+    border-bottom: 2px solid #dee2e6;
+    margin-bottom: 0;
+    
+    .nav-item {
+      margin-right: 0;
+      
+      .nav-link {
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 12px 20px;
+        transition: all 0.3s ease;
+        position: relative;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        
+        &:hover {
+          color: #009432;
+          background-color: rgba(0, 148, 50, 0.05);
+          border-bottom-color: rgba(0, 148, 50, 0.3);
+        }
+        
+        &.active {
+          color: #009432;
+          background-color: #fff;
+          border-bottom-color: #009432;
+          font-weight: 700;
+        }
+        
+        &:focus {
+          outline: none;
+          box-shadow: none;
+        }
+      }
+    }
+  }
+}
+
+.employee-me-tabs {
+  // Contenu des onglets
+  .tab-content {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+}
+
 .api-status-badge {
   display: inline-block;
   padding: 4px 8px;
@@ -38,9 +93,30 @@
   
   &.status-completed,
   &.status-complété {
-    background-color: #e0f2f1;
-    color: #00695c;
-    border: 1px solid #80cbc4;
+    background-color: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #bbdefb;
+  }
+  
+  &.status-accepted,
+  &.status-accepté {
+    background-color: #e8f5e8;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+  }
+  
+  &.status-validated,
+  &.status-validé {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #bbdefb;
+  }
+  
+  &.status-approved,
+  &.status-approuvé {
+    background-color: #f3e5f5;
+    color: #7b1fa2;
+    border: 1px solid #ce93d8;
   }
   
   &.status-inconnu {

@@ -371,12 +371,10 @@ export class ExtractionsComponent {
 
   onFilter(): void {
     // Logique de filtrage
-    console.log('Filtrage appliqué');
   }
 
   exportReport(): void {
     // Logique d'export
-    console.log('Export du rapport');
   }
 
   refreshData(): void {
@@ -395,11 +393,9 @@ export class ExtractionsComponent {
   }
 
   downloadExtraction(extraction: ExtractionRequest): void {
-    console.log('Téléchargement de l\'extraction:', extraction.requestName);
   }
 
   cancelExtraction(extraction: ExtractionRequest): void {
-    console.log('Annulation de l\'extraction:', extraction.requestName);
   }
 
   viewDataSourceDetails(dataSource: DataSource): void {
@@ -408,22 +404,18 @@ export class ExtractionsComponent {
 
   loadExtractionHistory(extraction: ExtractionRequest): void {
     // Filtrer l'historique pour cette extraction
-    console.log('Chargement de l\'historique pour:', extraction.requestName);
   }
 
   useTemplate(template: ExtractionTemplate): void {
-    console.log('Utilisation du modèle:', template.templateName);
     // Logique pour utiliser le modèle
   }
 
   editTemplate(template: ExtractionTemplate): void {
-    console.log('Édition du modèle:', template.templateName);
     // Logique pour éditer le modèle
   }
 
   submitExtraction(): void {
     if (this.extractionForm.valid) {
-      console.log('Soumission de l\'extraction:', this.extractionForm.value);
       // Logique pour soumettre l'extraction
     }
   }
@@ -498,8 +490,6 @@ export class ExtractionsComponent {
     return labels[dataType] || dataType;
   }
 
-
-
   getDataSourceTypeLabel(type: string): string {
     const labels: { [key: string]: string } = {
       'database': 'Base de données',
@@ -554,6 +544,5 @@ export class ExtractionsComponent {
     if (progress >= 50) return 'bg-warning';
     return 'bg-info';
   }
-
 
 }

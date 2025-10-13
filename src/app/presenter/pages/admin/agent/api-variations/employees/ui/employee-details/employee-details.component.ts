@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ObjectivesTableComponent } from '@pages/admin/agent/api-variations/sir-objectives/ui/objectives-table/objectives-table.component';
 import { CommonModule, Location } from '@angular/common';
@@ -46,7 +46,7 @@ export class EmployeeDetailsComponent implements OnInit {
   connectedUser: any;
   isLoadingCategories = false;
   hidePlannedLegend: boolean = false;
-  bulkActionButton: any = null;
+  bulkActionButtons: any[] = [];
   showConfirmFixAll = false;
   isFixingAll = false;
   showConfirmBulkReview = false;
@@ -74,8 +74,15 @@ export class EmployeeDetailsComponent implements OnInit {
     approve: (payload: any) => this.apiVariations.bulkApproveObjectives(payload)
   };
   
+  isSimulationMode = false;
+  currentMode: string = 'view';
+  context: 'evaluation' | 'declination' = 'declination';
+  
+  @ViewChild(ObjectivesTableComponent) objectivesTableComponent!: ObjectivesTableComponent;
+  
   constructor(
     private router: Router,
+    private activatedRoute: ActivatedRoute,
     private location: Location,
     private apiVariations: ApiVariationsUseCases,
     private storageService: StorageService,
@@ -83,15 +90,56 @@ export class EmployeeDetailsComponent implements OnInit {
     private modalService: NgbModal
   ) {
     const navigation = this.router.getCurrentNavigation();
-    this.employee = navigation?.extras?.state?.['employee'] || (localStorage.getItem('employee') && JSON.parse(localStorage.getItem('employee')!));
+    const navigationEmployee = navigation?.extras?.state?.['employee'];
+    const localStorageEmployee = localStorage.getItem('employee') ? JSON.parse(localStorage.getItem('employee')!) : null;
+    // Prioriser les données de navigation si disponibles
+    this.employee = navigationEmployee || localStorageEmployee;
     if (this.employee) {
       localStorage.setItem('employee', JSON.stringify(this.employee));
     }
     this.hidePlannedLegend = this.router.url.startsWith('/api-variations/employee/n1/details/');
+    
+    // Détecter le mode depuis l'URL
+    const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
+    this.currentMode = routeMode || 'view';
+    this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
+    
+    // Détecter le contexte selon l'URL
+    this.detectContext();
+  }
+
+  private detectContext(): void {
+    const currentPath = window.location.pathname;
+
+    // Logique de détection du contexte
+    if (currentPath.includes('/eia/')) {
+      // Si l'URL contient '/eia/', c'est le contexte évaluation
+      this.context = 'evaluation';
+    } else if (currentPath.includes('api-variations')) {
+      // Si l'URL contient 'api-variations', c'est toujours le contexte déclinaison
+      this.context = 'declination';
+    } else if (currentPath.includes('/api/')) {
+      // Pour les campagnes (final-campaign/api/ ou halfway-campaign/api/), 
+      // déterminer selon le mode dans l'URL
+      if (currentPath.includes('/evaluate') || currentPath.includes('/simulate')) {
+        this.context = 'evaluation';
+      } else {
+        this.context = 'declination';
+      }
+    }
   }
 
   async ngOnInit(): Promise<void> {
     this.connectedUser = await this.storageService.getData('user');
+    
+    // Si pas d'employé chargé depuis la navigation, essayer de le charger depuis l'API
+    if (!this.employee) {
+      const employeeId = this.activatedRoute.snapshot.paramMap.get('employeeId');
+      if (employeeId) {
+        await this.loadEmployeeFromApi(employeeId);
+      }
+    }
+    
     if (this.employee) {
       this.loadCategories();
     }
@@ -167,12 +215,27 @@ export class EmployeeDetailsComponent implements OnInit {
     }
   }
 
+  refreshObjectives(): void {
+    // Recharger les objectifs de manière plus robuste
+    if (this.selectedCategory?.uniqId && this.selectedMainTab) {
+      this.loadObjectives();
+    } else {
+      // Si les données ne sont pas disponibles, recharger les catégories d'abord
+      this.loadCategories();
+    }
+    
+    // Rafraîchir aussi le composant objectives-table s'il est disponible
+    if (this.objectivesTableComponent) {
+      this.objectivesTableComponent.loadObjectivesByTab();
+    }
+  }
+
   updateBulkActions(objectives: any[]) {
     const actions = this.actionResolver.getObjectiveBulkActions(objectives || [], { 
       employee: this.employee,
       employeeStatus: this.employee?.status 
     });
-    this.bulkActionButton = actions.length > 0 ? actions[0] : null;
+    this.bulkActionButtons = actions || [];
   }
 
   onBulkAction(action: string) {
@@ -187,6 +250,18 @@ export class EmployeeDetailsComponent implements OnInit {
         message = 'Voulez-vous vraiment fixer tous les objectifs ?';
         confirmText = 'Oui, fixer';
         break;
+      case 'fix-api':
+        message = 'Voulez-vous vraiment fixer l\'API ?';
+        confirmText = 'Oui, fixer l\'API';
+        break;
+      case 'review-all-objectives':
+        message = 'Voulez-vous vraiment faire la revue en masse ?';
+        confirmText = 'Oui, revue en masse';
+        break;
+      case 'review-api':
+        message = 'Voulez-vous vraiment faire la revue de l\'API ?';
+        confirmText = 'Oui, revue de l\'API';
+        break;
       case 'validate-review-bulk':
         message = 'Merci de saisir un commentaire pour la validation de la revue en masse :';
         showCommentInput = true;
@@ -195,9 +270,19 @@ export class EmployeeDetailsComponent implements OnInit {
         message = 'Merci de saisir un commentaire pour la validation en masse :';
         showCommentInput = true;
         break;
+      case 'validate-api':
+        message = 'Merci de saisir un commentaire pour la validation de l\'API :';
+        confirmText = 'Oui, valider l\'API';
+        showCommentInput = true;
+        break;
       case 'approve-all-objectives':
         message = 'Merci de saisir un commentaire pour l\'approbation en masse :';
         confirmText = 'Oui, approuver';
+        showCommentInput = true;
+        break;
+      case 'approve-api':
+        message = 'Merci de saisir un commentaire pour l\'approbation de l\'API :';
+        confirmText = 'Oui, approuver l\'API';
         showCommentInput = true;
         break;
     }
@@ -215,21 +300,26 @@ export class EmployeeDetailsComponent implements OnInit {
 
     // Écouter l'événement de confirmation
     modalRef.componentInstance.confirmAction.subscribe((comment: string) => {
-      this.confirmBulkAction(this.getBulkTypeFromAction(action), comment, modalRef);
+      this.confirmBulkAction(this.getBulkTypeFromAction(action), comment, modalRef, action);
     });
   }
 
   getBulkTypeFromAction(action: string): 'fix' | 'review' | 'accept' | 'validate' | 'approve' {
     switch (action) {
       case 'fix-all-objectives': return 'fix';
+      case 'fix-api': return 'fix';
+      case 'review-all-objectives': return 'review';
+      case 'review-api': return 'review';
       case 'validate-review-bulk': return 'review';
       case 'validate-all-objectives': return 'validate';
+      case 'validate-api': return 'validate';
       case 'approve-all-objectives': return 'approve';
+      case 'approve-api': return 'approve';
       default: return 'fix';
     }
   }
 
-  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve', comment: string = '', modalRef?: any) {
+  confirmBulkAction(type: 'fix' | 'review' | 'accept' | 'validate' | 'approve', comment: string = '', modalRef?: any, action?: string) {
     // Activer le loading sur le modal
     if (modalRef) {
       modalRef.componentInstance.isLoading = true;
@@ -240,6 +330,17 @@ export class EmployeeDetailsComponent implements OnInit {
       employeeId: this.employee?.employeeId,
       year: this.employee?.year
     };
+
+    // Ajouter la propriété canClose pour les actions de fix, review, validate et approve
+    if (type === 'fix') {
+      payload.canClose = action === 'fix-api';
+    } else if (type === 'review') {
+      payload.canClose = action === 'review-api';
+    } else if (type === 'validate') {
+      payload.canClose = action === 'validate-api';
+    } else if (type === 'approve') {
+      payload.canClose = action === 'approve-api';
+    }
 
     // Ajouter le commentaire au payload selon le type d'action
     if (type === 'validate' && comment) {
@@ -252,13 +353,25 @@ export class EmployeeDetailsComponent implements OnInit {
 
     this.bulkActionMap[type](payload).subscribe({
       next: () => {
-        // Fermer le modal et naviguer seulement après succès de l'API
+        // Fermer le modal après succès de l'API
         if (modalRef) {
           modalRef.close();
         }
-        // Détecter le type d'utilisateur actuel pour la redirection
-        const currentType = this.getCurrentUserType();
-        this.router.navigate([`/api-variations/employee/${currentType}`]);
+        
+        // Si c'est une action "en masse" (canClose = false), rafraîchir juste le tableau
+        if ((type === 'fix' && action === 'fix-all-objectives') || 
+            (type === 'review' && action === 'review-all-objectives') ||
+            (type === 'validate' && action === 'validate-all-objectives') ||
+            (type === 'approve' && action === 'approve-all-objectives')) {
+          // Rafraîchir les objectifs sans fermer la vue avec un petit délai
+          setTimeout(() => {
+            this.refreshObjectives();
+          }, 500);
+        } else {
+          // Pour les actions "API" (canClose = true) et autres actions, naviguer vers la liste
+          const currentType = this.getCurrentUserType();
+          this.router.navigate([`/api-variations/employee/${currentType}`]);
+        }
       },
       error: () => {
         // Désactiver le loading en cas d'erreur et garder le modal ouvert
@@ -370,6 +483,40 @@ export class EmployeeDetailsComponent implements OnInit {
         return 'status-card status-closed';
       default:
         return 'status-card status-unknown';
+    }
+  }
+
+  onReviewAllObjectives(canClose: boolean = false): void {
+    // Cette méthode sera appelée depuis le modal
+  }
+
+  onValidateAllObjectivesWithComment(canClose: boolean = false): void {
+    // Appeler l'action en masse avec le paramètre canClose
+    this.onBulkAction(canClose ? 'validate-api' : 'validate-all-objectives');
+  }
+
+  onApproveAllObjectivesWithComment(canClose: boolean = false): void {
+    // Appeler l'action en masse avec le paramètre canClose
+    this.onBulkAction(canClose ? 'approve-api' : 'approve-all-objectives');
+  }
+
+  private async loadEmployeeFromApi(employeeId: string): Promise<void> {
+    try {
+      // Charger l'employé depuis l'API (vous devrez adapter selon votre API)
+      // Pour l'instant, on utilise une méthode générique
+      // TODO: Implémenter l'appel API pour charger l'employé
+      // this.apiVariations.getEmployeeById(employeeId).subscribe({
+      //   next: (employee) => {
+      //     this.employee = employee;
+      //     localStorage.setItem('employee', JSON.stringify(this.employee));
+      //     
+      //   },
+      //   error: (error) => {
+      //     console.error('Error loading employee from API:', error);
+      //   }
+      // });
+    } catch (error) {
+      console.error('Error loading employee from API:', error);
     }
   }
 }

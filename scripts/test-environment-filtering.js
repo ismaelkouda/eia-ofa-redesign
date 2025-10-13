@@ -53,9 +53,6 @@ const testData = {
 
 // Simulation de la logique de filtrage
 function testEnvironmentFiltering(profile, data) {
-  console.log(`\n🧪 Test pour le profil: ${profile}`);
-  console.log(`Environnement initial: ${data.environment}`);
-  
   let currentEnvironment = data.environment;
   
   // Pour les utilisateurs VCH, forcer l'environnement approprié si nécessaire
@@ -65,26 +62,18 @@ function testEnvironmentFiltering(profile, data) {
     // Si l'environnement actuel ne permet pas l'accès à l'administration, essayer un autre environnement
     const environmentConfig = data.environment_config?.[currentEnvironment];
     const hasAdminAccess = environmentConfig?.visible_categories?.includes('Administration');
-    
-    console.log(`Accès admin dans l'environnement actuel: ${hasAdminAccess}`);
-    
     if (!hasAdminAccess) {
       // Essayer d'abord 'full', puis 'grh'
       if (vchEnvironments.includes('full')) {
         currentEnvironment = 'full';
-        console.log(`→ Changement vers l'environnement: ${currentEnvironment}`);
       } else if (vchEnvironments.includes('grh')) {
         currentEnvironment = 'grh';
-        console.log(`→ Changement vers l'environnement: ${currentEnvironment}`);
       }
     }
   }
   
   const environmentConfig = data.environment_config?.[currentEnvironment];
   const visibleCategories = environmentConfig?.visible_categories || [];
-  
-  console.log(`Environnement final: ${currentEnvironment}`);
-  console.log(`Catégories visibles: ${visibleCategories.join(', ')}`);
   
   // Vérifier les catégories qui seraient affichées
   const categoriesToCheck = ['Exercice en cours', 'Historiques', 'Administration'];
@@ -108,34 +97,23 @@ function testEnvironmentFiltering(profile, data) {
     if (isVisibleInAPI && isVisibleInEnvironment) {
       visibleCategoriesFinal.push(categoryKey);
     }
-    
-    console.log(`  ${categoryKey}: API=${isVisibleInAPI}, Env=${isVisibleInEnvironment} → ${isVisibleInAPI && isVisibleInEnvironment ? 'VISIBLE' : 'CACHÉ'}`);
   });
-  
-  console.log(`\n✅ Catégories finalement visibles: ${visibleCategoriesFinal.join(', ')}`);
+
   return visibleCategoriesFinal;
 }
 
 // Tests
-console.log('🧪 Test de la logique de filtrage par environnement\n');
-
 // Test 1: Profil VCH avec environnement EIA
-console.log('='.repeat(60));
+
 const resultVCH = testEnvironmentFiltering('vch', testData);
 
 // Test 2: Profil Agent avec environnement EIA
-console.log('='.repeat(60));
+
 const resultAgent = testEnvironmentFiltering('agent', testData);
 
 // Résumé
-console.log('\n📊 Résumé des tests:');
-console.log(`Profil VCH: ${resultVCH.length > 0 ? '✅ Modules visibles' : '❌ Aucun module visible'}`);
-console.log(`Profil Agent: ${resultAgent.length > 0 ? '✅ Modules visibles' : '❌ Aucun module visible'}`);
-
 if (resultVCH.includes('Administration')) {
-  console.log('\n🎉 SUCCÈS: Les modules d\'administration sont visibles pour le profil VCH !');
   process.exit(0);
 } else {
-  console.log('\n💥 ÉCHEC: Les modules d\'administration ne sont pas visibles pour le profil VCH.');
   process.exit(1);
 }

@@ -6,11 +6,9 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { SearchComponent } from '@components/table/search/search.component';
 import { TableComponent } from '@components/table/table.component';
 import { TranslateModule } from '@ngx-translate/core';
-import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 import { ActionButton, ColumnDefinition, TableActionButton } from '@core/interfaces/table';
 import { Pagination } from '@core/interfaces/pagination';
 import { ExportService } from '@core/services/export.service';
-import { FilterComponent } from '@components/filter/filter.component';
 import { FilterItem } from '@core/interfaces/filter';
 import { TabViewModule } from 'primeng/tabview';
 import { DialogModule } from 'primeng/dialog';
@@ -19,7 +17,6 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
 import { TooltipModule } from 'primeng/tooltip';
-import { BulkUploadModalComponent, BulkUploadConfig } from '@shared/components/bulk-upload-modal';
 
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
@@ -50,6 +47,8 @@ import { ExercisesService } from './services/exercises.service';
 import { Exercise } from './interfaces/exercises';
 import { AgentsService } from '@pages/admin-pvch/agent-repository/agents/services/agents.service';
 import { ConfirmDialogComponent } from '@shared/component/confirm-dialog/confirm-dialog.component';
+import { AgentsListComponent } from './agents-list.component';
+import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
 
 
 @Component({
@@ -61,6 +60,7 @@ import { ConfirmDialogComponent } from '@shared/component/confirm-dialog/confirm
     SearchComponent,
     TableComponent,
     TranslateModule,
+    ActionButtonsComponent,
     TabViewModule,
     DialogModule,
     ButtonModule,
@@ -70,7 +70,6 @@ import { ConfirmDialogComponent } from '@shared/component/confirm-dialog/confirm
     TooltipModule,
     ReactiveFormsModule,
     ConfirmDialogComponent,
-
   ],
   templateUrl: './exercises.component.html',
   styleUrls: ['./exercises.component.scss'],
@@ -90,6 +89,7 @@ import { ConfirmDialogComponent } from '@shared/component/confirm-dialog/confirm
     FilterDataService,
   ],
 })
+
 export class ExercisesComponent implements OnInit {
 
   data: Pagination = {
@@ -126,8 +126,10 @@ export class ExercisesComponent implements OnInit {
   loading = false;
   searchTerm: string = '';
   filteredExercises: any[] = [];
-  private exercisesService = inject(ExercisesService);
   @ViewChild('confirmDialog') confirmDialog!: ConfirmDialogComponent;
+  generalDirections: any[] = [];
+  private exercisesService = inject(ExercisesService);
+  private agentsService = inject(AgentsService);
 
   constructor(
     private fb: FormBuilder,
@@ -165,10 +167,16 @@ export class ExercisesComponent implements OnInit {
             this.exercises = result.data.map((user: any) => {
               return {
                 ...user,
+                nbCampaigns: user.campaigns_statistics.total_campaigns || 0,
+                nbActive: user.campaigns_statistics.active_campaigns || 0,
+                nbClosed: user.campaigns_statistics.closed_campaigns || 0,
+                isActive: user.isActive ? 'Actif' : 'Inactif',
                 actions: this.getActionButtonsForUserProfile(user),
               };
             });
           }
+          console.log("exercises", this.exercises);
+
           this.loading = false;
         },
         error: (err) => {
@@ -178,53 +186,54 @@ export class ExercisesComponent implements OnInit {
       });
   }
 
+  refreshData(): void {
+    this.loadExercisesData(this.data.currentPage);
+  }
+
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'label', header: 'LIBELLÉ', width: '400' },
+      { field: 'description', header: 'Description', width: '300' },
       {
-        field: 'year',
+        field: 'name',
         header: 'ANNÉE',
-        width: '500'
+        width: '100'
       },
       {
         field: 'startDate',
         header: 'DATE DÉBUT',
         centerAlign: true,
-        width: '200'
+        width: '150'
       },
       {
         field: 'endDate',
         header: 'DATE FIN',
         centerAlign: true,
-        width: '200'
+        width: '150'
       },
       {
         field: 'nbCampaigns',
         header: 'NB CAMPAGNES',
         centerAlign: true,
-        isButton: true,
-        width: '200'
+        width: '150'
       },
       {
         field: 'nbActive',
         header: 'ACTIVES',
         centerAlign: true,
-        isButton: true,
-        width: '200'
+        width: '150'
       },
       {
         field: 'nbClosed',
         header: 'FERMÉES',
         centerAlign: true,
-        isButton: true,
-        width: '200'
+        width: '150'
       },
       {
-        field: 'nbPending',
-        header: 'EN ATTENTE',
+        field: 'isActive',
+        header: 'STATUT',
         centerAlign: true,
-        isButton: true,
-        width: '200'
+        isBadge: true,
+        width: '150'
       }
     ];
   }
@@ -235,7 +244,7 @@ export class ExercisesComponent implements OnInit {
         col: 3,
         data: this.listYears,
         value: this.year,
-        optionFilterLabel: 'label',
+        optionFilterLabel: 'description',
         type: 'dropdown',
         callbackFunction: this.callbackFunctionYear.bind(this),
         placeholder: 'Sélectionner',
@@ -261,11 +270,16 @@ export class ExercisesComponent implements OnInit {
   callbackFunctionStatus(value: any) {
     this.status = value ? value.code : '';
   }
+
   private initActionButtonsTable() {
-    return [];
+    return [
+
+    ];
   }
+
   public getActionButtonsForUserProfile(r: any): TableActionButton[] {
     const commonButtons: TableActionButton[] = [
+
       {
         label: '',
         icon: 'pi pi-eye',
@@ -281,17 +295,17 @@ export class ExercisesComponent implements OnInit {
     ];
 
     const statusButton: TableActionButton =
-      r.statut === 'actif'
+      r.isActive === 'Actif'
         ? {
           label: '',
           icon: 'pi pi-lock',
-          styleClass: 'p-button badge-danger p-button-sm p-button-rounded text-white',
+          styleClass: 'btn btn-danger btn-sm action-btn',
           callback: () => this.confirm(r),
         }
         : {
           label: '',
           icon: 'pi pi-unlock',
-          styleClass: 'p-button btn-success p-button-sm p-button-rounded  text-white',
+          styleClass: 'btn btn-success btn-sm action-btn',
           callback: () => this.confirm(r),
         };
 
@@ -304,11 +318,11 @@ export class ExercisesComponent implements OnInit {
     if (this.userProfileSelected.statut == 'inactif') {
       this.dialogTitle = "Confirmation d'activation";
       this.text =
-        'Êtes vous sûr(e) de vouloir activer le compte de ' + this.userProfileSelected.name + ' ?';
+        'Êtes vous sûr(e) de vouloir activer l\'exercice ' + this.userProfileSelected.name + ' ?';
     } else {
       this.dialogTitle = 'Confirmation de désactivation';
       this.text =
-        'Êtes vous sûr(e) de vouloir désactiver le compte de ' +
+        'Êtes vous sûr(e) de vouloir désactiver l\'exercice ' +
         this.userProfileSelected.name +
         ' ?';
     }
@@ -317,7 +331,7 @@ export class ExercisesComponent implements OnInit {
     this.confirmDialog.showAlert();
   }
 
-  public navigateByUrl(data: any, action?: 'view' | 'edit' | 'delete'): void {
+  public navigateByUrl(data: any, action?: 'agents' | 'view' | 'edit' | 'delete'): void {
     switch (action) {
       case 'view':
         this.viewCampaigns(data);
@@ -334,6 +348,12 @@ export class ExercisesComponent implements OnInit {
   private initActionButtons() {
     return [
       {
+        label: 'Ajouter un exercice',
+        icon: 'pi pi-plus',
+        styleClass: 'p-button-lg p-button-rounded btn-success mr-10',
+        action: 'add-exercise',
+      },
+      {
         label: 'Rafraîchir',
         icon: 'pi pi-refresh',
         styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
@@ -347,104 +367,6 @@ export class ExercisesComponent implements OnInit {
       },
     ];
   }
-
-  // initFilterItems(): void {
-  //   this.filterItems = [
-  //     {
-  //       col: 2,
-  //       data: [
-  //         { label: 'Toutes', value: '' },
-  //         { label: '2024', value: '2024' },
-  //         { label: '2023', value: '2023' },
-  //         { label: '2022', value: '2022' }
-  //       ],
-  //       type: 'dropdown',
-  //       placeholder: 'Sélectionner',
-  //       labelText: 'Année'
-  //     },
-  //     {
-  //       col: 2,
-  //       data: [
-  //         { label: 'Tous', value: '' },
-  //         { label: 'Actif', value: 'active' },
-  //         { label: 'Fermé', value: 'closed' },
-  //         { label: 'En attente', value: 'pending' }
-  //       ],
-  //       type: 'dropdown',
-  //       placeholder: 'Sélectionner',
-  //       labelText: 'Statut'
-  //     }
-  //   ];
-  // }
-
-  // loadExercises(): void {
-  //   this.loading = true;
-  //   setTimeout(() => {
-  //     const exercisesData: Exercise[] = [
-  //       {
-  //         id: 1,
-  //         uuid: 'ex-2024-001',
-  //         label: 'Exercice EIA 2024',
-  //         startDate: '2024-01-01',
-  //         endDate: '2024-12-31',
-  //         year: 2024,
-  //         nbCampaigns: 4,
-  //         nbActive: 1,
-  //         nbClosed: 1,
-  //         nbPending: 2,
-  //         createdAt: '2024-01-01',
-  //         updatedAt: '2024-01-01'
-  //       },
-  //       {
-  //         id: 2,
-  //         uuid: 'ex-2023-001',
-  //         label: 'Exercice EIA 2023',
-  //         startDate: '2023-01-01',
-  //         endDate: '2023-12-31',
-  //         year: 2023,
-  //         nbCampaigns: 4,
-  //         nbActive: 0,
-  //         nbClosed: 4,
-  //         nbPending: 0,
-  //         createdAt: '2023-01-01',
-  //         updatedAt: '2023-12-31'
-  //       }
-  //     ];
-
-  //     this.exercises = exercisesData.map(exercise => ({
-  //       ...exercise,
-  //       actions: this.getExerciseActions(exercise)
-  //     }));
-
-  //     this.data.total = this.exercises.length;
-  //     this.loading = false;
-  //   }, 1000);
-  // }
-
-
-
-  // getExerciseActions(exercise: Exercise): TableActionButton[] {
-  //   return [
-  //     {
-  //       label: 'Voir campagnes',
-  //       icon: 'eye',
-  //       styleClass: 'btn-info btn-sm',
-  //       callback: () => this.viewCampaigns(exercise)
-  //     },
-  //     {
-  //       label: 'Modifier',
-  //       icon: 'pencil',
-  //       styleClass: 'btn-warning btn-sm',
-  //       callback: () => this.editExercise(exercise)
-  //     },
-  //     {
-  //       label: 'Supprimer',
-  //       icon: 'trash',
-  //       styleClass: 'btn-danger btn-sm',
-  //       callback: () => this.deleteExercise(exercise)
-  //     }
-  //   ];
-  // }
 
 
   onActionTriggered(action: string) {
@@ -505,6 +427,7 @@ export class ExercisesComponent implements OnInit {
 
     modalRef.componentInstance.exerciseId = exercise.id;
     modalRef.componentInstance.exerciseLabel = exercise.name;
+    modalRef.componentInstance.exerciseDescription = exercise.description;
     modalRef.componentInstance.exerciseStartDate = exercise.startDate;
     modalRef.componentInstance.exerciseEndDate = exercise.endDate;
 
@@ -531,7 +454,6 @@ export class ExercisesComponent implements OnInit {
       reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
-        // TODO: Appel API pour supprimer l'exercice
         this.notificationService.success('Exercice supprimé avec succès');
         this.loadExercisesData(this.data.currentPage);
       }
@@ -544,17 +466,14 @@ export class ExercisesComponent implements OnInit {
     } else {
       this.disableUserProfile(this.userProfileSelected.id);
     }
-
-    setTimeout(() => {
-      this.loadExercisesData(this.data.currentPage);
-    }, 500);
   }
 
   enableUserProfile(matricule: string) {
     this.exercisesService.enableExercise(matricule).subscribe({
       next: (result) => {
         if (!result.error) {
-          this.notificationService.success('Profil utilisateur desactivé avec succès');
+          this.notificationService.success(result.message as string);
+          this.loadExercisesData(this.data.currentPage);
         }
       },
       error: (err) => {
@@ -567,7 +486,8 @@ export class ExercisesComponent implements OnInit {
     this.exercisesService.disableExercise(matricule).subscribe({
       next: (result) => {
         if (!result.error) {
-          this.notificationService.success('Profil utilisateur desactivé avec succès');
+          this.notificationService.success(result.message as string);
+          this.loadExercisesData(this.data.currentPage);
         }
       },
       error: (err) => {
@@ -577,7 +497,7 @@ export class ExercisesComponent implements OnInit {
   }
 
   viewCampaigns(exercise: Exercise): void {
-    this.router.navigate([exercise.id, 'campaigns'], { relativeTo: this.route });
+    this.router.navigate([exercise.name], { relativeTo: this.route });
   }
 
   importExercises(): void {
@@ -592,12 +512,10 @@ export class ExercisesComponent implements OnInit {
 
   onSearch(term: string): void {
     this.searchTerm = term;
-    // TODO: Implémenter la recherche
   }
 
   onFilter(): void {
-    // TODO: Implémenter le filtrage
-    this.notificationService.warning('Filtres appliqués');
+    this.loadExercisesData(this.data.currentPage);
   }
 
 

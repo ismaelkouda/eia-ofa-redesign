@@ -48,12 +48,10 @@ export class AutoEvaluationEiaFinalComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    console.log('AutoEvaluationEiaFinalComponent ngOnInit called');
     this.loadData();
     
     this.subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && event.url.includes('/final-campaign/eia/auto-evaluation')) {
-        console.log('Navigation detected to EIA Final auto-evaluation page, reloading data');
         this.loadData();
       }
     });
@@ -77,11 +75,8 @@ export class AutoEvaluationEiaFinalComponent implements OnInit, OnDestroy {
   }
 
   private loadData() {
-    console.log('loadData method called for Final Campaign auto-evaluation');
-    
     // Éviter les appels multiples
     if (this.isDataLoading) {
-      console.log('Data already loading, skipping...');
       return;
     }
     

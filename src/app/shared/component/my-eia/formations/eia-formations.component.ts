@@ -79,7 +79,8 @@ import { EiaFormationsTableauComponent } from './tableau/eia-formations-tableau.
           [eiaNumber]="eiaNumber"
           [typeSheet]="typeSheet"
           [isViewOnly]="isViewOnly"
-          [employeeId]="employeeId">
+          [employeeId]="employeeId"
+          [dashboardGrafanaUrl]="dashboardGrafanaUrl">
         </app-eia-formations-tableau>
       }
     </div>
@@ -110,6 +111,7 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
   @Input() currentUser: any = null; // Informations de l'utilisateur connecté
   @Input() selectedAgent: any = null; // Informations de l'agent sélectionné
   @Input() isAutoEvaluation: boolean = false; // Mode auto-évaluation
+  @Input() dashboardGrafanaUrl: string = ''; // URL du dashboard Grafana
   
   @Output() selectionChange = new EventEmitter<boolean>();
   @Output() refreshRequested = new EventEmitter<void>();
@@ -122,8 +124,6 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
 
   ngOnInit() {
     // Les données sont maintenant chargées par le parent
-    console.log('EiaFormationsComponent: ngOnInit - formationsData:', this.formationsData);
-    console.log('EiaFormationsComponent: isLoading:', this.isLoading);
   }
 
   onTabChange(tab: 'competences' | 'autres' | 'historique' | 'tableau') {
@@ -152,23 +152,18 @@ export class EiaFormationsComponent implements OnInit, DoCheck {
   }
 
   onAutresFormationsAddRequested() {
-    console.log('Autres formations add requested');
     // TODO: Implémenter l'ajout de formation
   }
 
   onAutresFormationsExportRequested() {
-    console.log('Autres formations export requested');
     // TODO: Implémenter l'export
   }
 
   onAutresFormationsRecoverRequested() {
-    console.log('Autres formations recover requested');
     // TODO: Implémenter la récupération des données
   }
 
   onAutresFormationsOpenRecoverModalRequested() {
-    console.log('=== EiaFormationsComponent: onAutresFormationsOpenRecoverModalRequested CALLED ===');
-    console.log('Autres formations open recover modal requested');
     // Émettre l'événement vers le parent pour ouvrir le modal
     this.autresFormationsOpenRecoverModalRequested.emit();
   }

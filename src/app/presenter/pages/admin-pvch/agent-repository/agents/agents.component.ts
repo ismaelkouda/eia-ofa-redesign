@@ -21,7 +21,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TooltipModule } from 'primeng/tooltip';
 import { BulkUploadModalComponent, BulkUploadConfig } from '@shared/components/bulk-upload-modal';
 import { AgentsService } from './services/agents.service';
-import { Agent } from './interfaces/agents';
+import { Agent, Employee } from './interfaces/agents';
 import { Subject } from 'rxjs';
 import { jsonToFormData } from '@shared/utils/utils';
 import { NotificationService } from '@core/services/notification.service';
@@ -115,7 +115,8 @@ export class AgentsComponent implements OnInit, OnDestroy {
   actionButtonsTable: TableActionButton[];
   loading = false;
   globalFilter = '';
-  selectedAgents: Agent[] = [];
+  selectedAgents: Employee[] = [];
+
   columns: ColumnDefinition[] = [];
   globalFilterFields = ['employeeId', 'fullName', 'organizationalEntityName', 'gender', 'contractType', 'organizationalEntityName', 'direction', 'classification'];
   searchTerm: string = '';
@@ -191,6 +192,8 @@ export class AgentsComponent implements OnInit, OnDestroy {
   }
 
   loadAgentsDatas(currentPage: number): void {
+    console.log('🔄 === DÉBUT du chargement des données ===', currentPage);
+    
     this.isLoading = true;
 
     this.agentsService
@@ -226,7 +229,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
       { field: 'contractType', header: 'TYPE CONTRAT', centerAlign: true, width: '120' },
       { field: 'organizationalEntityName', header: 'STRUCTURE', width: '350' },
       { field: 'directionCode', header: 'DIRECTION', width: '150' },
-      // { field: 'classification', header: 'CLASSIFICATION', width: '150' },
     ];
   }
 
@@ -334,7 +336,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
   }
 
   onFilter() {
-    console.log('GENERALE Filtres appliqués, rechargement des données...', this.filters);
     this.loadAgentsDatas(this.data.currentPage);
   }
 
@@ -422,14 +423,14 @@ export class AgentsComponent implements OnInit, OnDestroy {
   }
 
   // Modifier un agent
-  editAgent(agent: any) {
+  editAgent(agent: Employee) {
     console.log('Modifier l\'agent:', agent);
     // Navigation vers la page d'édition avec l'ID de l'agent
     this.router.navigate(['edit', agent.employeeId], { relativeTo: this.route });
   }
 
   // Visualiser un agent
-  viewAgent(agent: any) {
+  viewAgent(agent: Employee) {
     console.log('Visualiser l\'agent:', agent);
     // Navigation vers la page de visualisation avec l'ID de l'agent
     this.router.navigate(['view', agent.employeeId], { relativeTo: this.route });
@@ -461,7 +462,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
     if (dataToExport.length > 0) {
       this.exportService.exportToExcel(dataToExport, this.columns, fileName);
     } else {
-      console.log(`Aucun agent trouvé pour la classification: ${classification}`);
     }
   }
 
@@ -510,7 +510,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
   }
 
   saveBulkAgents(file: File): void {
-
     if (file) {
       const payload: FormData = jsonToFormData(file);
       this.agentsService.fetchCreateAgentsBulk(
@@ -525,7 +524,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
 
   downloadTemplate() {
     // TODO: Implémenter le téléchargement du modèle Excel/CSV
-    console.log('Téléchargement du modèle');
     // Créer un lien de téléchargement pour le modèle
     const link = document.createElement('a');
     link.href = 'data:text/csv;charset=utf-8,Matricule,Nom,Prénoms,Catégorie,Sexe,Type Contrat,Structure,Direction,Classification';
@@ -535,16 +533,13 @@ export class AgentsComponent implements OnInit, OnDestroy {
 
   // Méthodes utilitaires pour les tables PrimeNG
   onRowSelect(event: any) {
-    console.log('Agent sélectionné:', event.data);
   }
 
   onRowUnselect(event: any) {
-    console.log('Agent désélectionné:', event.data);
   }
 
   onSelectionChange(event: any) {
     this.selectedAgents = event;
-    console.log('Agents sélectionnés:', this.selectedAgents);
   }
 
   clearSelection() {
@@ -555,7 +550,6 @@ export class AgentsComponent implements OnInit, OnDestroy {
   applyGlobalFilter() {
     // Le filtre global est automatiquement appliqué par PrimeNG
     // Cette méthode peut être utilisée pour des logiques personnalisées
-    console.log('Filtre global appliqué:', this.globalFilter);
   }
 
   ngOnDestroy(): void {

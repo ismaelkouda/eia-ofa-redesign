@@ -1,10 +1,10 @@
 export class MatriculeUser {
-  matriculeUsers: string[];
+  employeeIdUsers: string[];
 }
 
 export class UserProfileEntity {
   uniqId: string;
-  nom: string;
+  name: string;
   description: string;
   permissions?: any[];
 }

@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, Inject, Optional } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { EmployeeListComponent } from './employee-list/employee-list.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -11,6 +11,12 @@ import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '@core/services/notification.service';
 import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.component';
+import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
+import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
 
 @Component({
   selector: 'app-employee',
@@ -25,7 +31,14 @@ import { ModalConfirmComponent } from '@components/modals/confirm/modal-confirm.
     EvaluationStepperComponent,
   ],
   providers: [
-    // No providers here - use the ones from routing modules
+    // Default providers for API variations
+    ApiVariationsUseCases,
+    { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    // Campaign providers
+    FinalCampaignUseCases,
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    HalfwayCampaignUseCases,
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
   ],
 })
 export class EmployeeComponent implements OnInit {
@@ -35,11 +48,13 @@ export class EmployeeComponent implements OnInit {
   currentStatus: string = '';
   apiNumber: string = '';
   isAcceptingAll: boolean = false;
+  isAcceptingApi: boolean = false;
   
   @ViewChild(EmployeeMeComponent) employeeMeComponent!: EmployeeMeComponent;
   
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     @Optional() @Inject('FinalCampaignUseCases') private finalCampaignUseCases: FinalCampaignUseCases,
     @Optional() @Inject('HalfwayCampaignUseCases') private halfwayCampaignUseCases: HalfwayCampaignUseCases,
     @Optional() private apiVariations: ApiVariationsUseCases,
@@ -69,6 +84,9 @@ export class EmployeeComponent implements OnInit {
         this.currentStatus = res?.data?.status || '';
         this.apiNumber = res?.data?.apiNumber || '';
         this.currentStep = this.currentStatus;
+      },
+      error: (error: any) => {
+        console.error('EmployeeComponent: Error getting API status:', error);
       }
     });
   }
@@ -85,21 +103,14 @@ export class EmployeeComponent implements OnInit {
       }
       currentRoute = currentRoute.parent;
     }
-    
-    console.log('EmployeeComponent - Route segments:', this.route.snapshot.url);
-    console.log('EmployeeComponent - Full path:', fullPath);
-    
     if (fullPath.includes('final-campaign') && this.finalCampaignUseCases) {
-      console.log('EmployeeComponent - Using FinalCampaignUseCases');
       return this.finalCampaignUseCases;
     } else if (fullPath.includes('halfway-campaign') && this.halfwayCampaignUseCases) {
-      console.log('EmployeeComponent - Using HalfwayCampaignUseCases');
       return this.halfwayCampaignUseCases;
     }
     
     // Fallback to API variations use cases
     if (this.apiVariations) {
-      console.log('EmployeeComponent - Using ApiVariationsUseCases');
       return this.apiVariations;
     }
     
@@ -127,7 +138,8 @@ export class EmployeeComponent implements OnInit {
           apiNumber: this.apiNumber,
           employeeId: '',
           year: new Date().getFullYear().toString(),
-          acceptedComment: comment
+          acceptedComment: comment,
+          canClose: false // canClose = false pour "Accepter tous"
         };
         const useCases = this.getUseCases();
         if (!useCases) {
@@ -142,12 +154,10 @@ export class EmployeeComponent implements OnInit {
             this.notificationService.success('Tous les objectifs ont été acceptés avec succès');
             modalRef.close();
             this.getCurrentStatus();
-            // Déclencher le rafraîchissement du tableau
             this.refreshObjectivesTable();
           },
           error: () => {
             this.isAcceptingAll = false;
-            // Désactiver le loading en cas d'erreur et garder le modal ouvert
             modalRef.componentInstance.isLoading = false;
           }
         });
@@ -162,6 +172,63 @@ export class EmployeeComponent implements OnInit {
     // Écouter l'événement de dismiss du modal (annulation)
     modalRef.dismissed.subscribe(() => {
       this.isAcceptingAll = false;
+    });
+  }
+
+  onAcceptApi(): void {
+    this.isAcceptingApi = true;
+    const modalRef = this.modalService.open(ModalConfirmComponent, {
+      backdrop: 'static',
+      centered: true,
+    });
+    modalRef.componentInstance.title = 'Accepter l\'API';
+    modalRef.componentInstance.message = 'Merci de saisir un commentaire pour l\'acceptation de l\'API :';
+    modalRef.componentInstance.confirmText = 'Valider';
+    modalRef.componentInstance.cancelText = 'Annuler';
+    modalRef.componentInstance.showCommentInput = true;
+
+    // Écouter l'événement de confirmation
+    modalRef.componentInstance.confirmAction.subscribe((comment: string) => {
+      if (comment) {
+        const payload = {
+          apiNumber: this.apiNumber,
+          employeeId: '',
+          year: new Date().getFullYear().toString(),
+          acceptedComment: comment,
+          canClose: true // canClose = true pour "Accepter l'API"
+        };
+        const useCases = this.getUseCases();
+        if (!useCases) {
+          console.error('Cannot accept API: no use cases available');
+          this.isAcceptingApi = false;
+          modalRef.componentInstance.isLoading = false;
+          return;
+        }
+        useCases.bulkAcceptObjectives(payload).subscribe({
+          next: () => {
+            this.isAcceptingApi = false;
+            this.notificationService.success('L\'API a été acceptée avec succès');
+            modalRef.close();
+            this.getCurrentStatus();
+            this.refreshObjectivesTable();
+            // Le tableau se rafraîchit automatiquement via refreshObjectivesTable()
+          },
+          error: () => {
+            this.isAcceptingApi = false;
+            modalRef.componentInstance.isLoading = false;
+          }
+        });
+      }
+    });
+
+    // Écouter l'événement de fermeture du modal (annulation)
+    modalRef.closed.subscribe(() => {
+      this.isAcceptingApi = false;
+    });
+
+    // Écouter l'événement de dismiss du modal (annulation)
+    modalRef.dismissed.subscribe(() => {
+      this.isAcceptingApi = false;
     });
   }
 

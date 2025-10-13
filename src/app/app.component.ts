@@ -20,7 +20,7 @@ export class AppComponent implements OnInit {
     private router: Router,
     private dynamicMenuService: DynamicMenuService
   ) {
-    this.translate.setDefaultLang('fr');
+    this.translate.setDefaultLang('fr'); 
     this.translate.use('fr');
   }
 

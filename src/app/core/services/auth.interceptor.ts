@@ -1,4 +1,4 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { HttpInterceptorFn, HttpErrorResponse, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap } from 'rxjs/operators';
@@ -27,6 +27,7 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
     }),
     catchError((error: HttpErrorResponse) => {
       const status = error.status;
+      const skipToast = req.headers.get('X-Skip-Toast') === 'true';
 
       switch (status) {
         case 401:
@@ -38,9 +39,12 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
 
         case 422:
         case 400:
-          notificationService.error(
-            error.error?.message || 'Une erreur de validation est survenue',
-          );
+          // Toujours afficher les erreurs de validation sauf si explicitement désactivé
+          if (!skipToast) {
+            notificationService.error(
+              error.error?.message || 'Une erreur de validation est survenue',
+            );
+          }
           break;
 
         case 404:
@@ -51,7 +55,10 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
         case 500:
         case 502:
         case 503:
-          // router.navigate(['error/error-500']);
+          // Toujours afficher les erreurs serveur
+          if (!skipToast) {
+            notificationService.error('Erreur serveur. Veuillez réessayer plus tard.');
+          }
           modalService.dismissAll();
           break;
 
@@ -64,3 +71,35 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+/**
+ * Détermine si l'erreur est déjà gérée par le composant
+ */
+function isComponentHandledError(req: HttpRequest<any>): boolean {
+  const url = req.url;
+  
+  // URLs qui sont gérées par les composants (modals, etc.)
+  const componentHandledPatterns = [
+    '/hierarchical-attachment',
+    '/evaluation-sheet',
+    '/competences',
+    '/career',
+    '/formations',
+    '/reassignment',
+    '/accept',
+    '/validate',
+    '/approve',
+    '/goal-setting',
+    '/global-synthesis',
+    '/ipa-evaluations',
+    '/reporting',
+    '/bulk-approve-objectives',
+    '/bulk-accept-objectives',
+    '/bulk-validate-objectives',
+    '/bulk-complete-objectives',
+    '/bulk-review-objectives',
+    '/fix-all-objectives'
+  ];
+  
+  return componentHandledPatterns.some(pattern => url.includes(pattern));
+}

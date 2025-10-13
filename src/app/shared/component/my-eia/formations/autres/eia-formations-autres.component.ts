@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { TrainingRequestModalService } from '@presenter/components/modals/training-request/training-request-modal.service';
 import { NotificationService } from '@core/services/notification.service';
+import { ToastManagerService } from '@core/services/toast-manager.service';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import Swal from 'sweetalert2';
 
@@ -148,7 +149,6 @@ export class EiaFormationsAutresComponent implements OnInit {
   @Input() typeSheet: string = 'normal';
   @Input() isViewOnly: boolean = false;
   @Input() set autresFormationsData(value: any[]) {
-    console.log('autresFormationsData changed:', value);
     this._autresFormationsData = value;
   }
   get autresFormationsData(): any[] {
@@ -175,11 +175,11 @@ export class EiaFormationsAutresComponent implements OnInit {
   constructor(
     private trainingRequestModalService: TrainingRequestModalService,
     private notificationService: NotificationService,
+    private toastManager: ToastManagerService,
     private apiVariations: ApiVariationsUseCases
   ) {}
 
     ngOnInit() {
-      console.log('ngOnInit - autresFormationsData:', this.autresFormationsData);
     }
 
    // Getter pour les données paginées
@@ -187,7 +187,6 @@ export class EiaFormationsAutresComponent implements OnInit {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
     const endIndex = startIndex + this.itemsPerPage;
     const paginatedItems = this.autresFormationsData.slice(startIndex, endIndex).map((item, index) => {
-      console.log('paginatedData - item original:', item);
       const mappedItem = {
         ...item,
         index: startIndex + index + 1,
@@ -215,8 +214,6 @@ export class EiaFormationsAutresComponent implements OnInit {
        this.currentPage = page;
      }
    }
-
-
 
   refreshData() {
     this.refreshRequested.emit();
@@ -267,33 +264,29 @@ export class EiaFormationsAutresComponent implements OnInit {
       // Récupérer le eiaNumber depuis l'agent sélectionné avec fallback vers l'eiaNumber du composant
       eiaNumber = this.selectedAgent?.eiaNumber || this.selectedAgent?.eia || this.eiaNumber || '';
     }
-
-    console.log('addFormation - eiaNumber récupéré:', eiaNumber, {
-      isAutoEvaluation: this.isAutoEvaluation,
-      currentUser: this.currentUser,
-      selectedAgent: this.selectedAgent,
-      componentEiaNumber: this.eiaNumber
-    });
-
     this.trainingRequestModalService.openCreateModal(requester, beneficiary, eiaNumber, this.typeSheet, false).subscribe({
       next: (result) => {
-        console.log('Modal fermé avec résultat:', result);
-        
         // Vérifier si la sauvegarde a réussi
         if (result && result.success && result.action === 'saved') {
-          this.notificationService.success('Demande de formation créée avec succès');
+          this.toastManager.showToast({
+            message: 'Demande de formation créée avec succès',
+            type: 'success',
+            context: 'formation-create'
+          });
           this.refreshRequested.emit();
         } else if (result && result.action === 'cancelled') {
-          console.log('Modal fermé par l\'utilisateur');
           // Pas de message de succès si l'utilisateur a annulé
         } else {
-          console.log('Modal fermé sans action spécifique');
           // Pas de message de succès si pas d'action claire
         }
       },
       error: (error) => {
         console.error('Erreur lors de la création:', error);
-        this.notificationService.error('Erreur lors de l\'ouverture du modal de création');
+        this.toastManager.showToast({
+          message: 'Erreur lors de l\'ouverture du modal de création',
+          type: 'error',
+          context: 'formation-create'
+        });
       }
     });
   }
@@ -307,10 +300,6 @@ export class EiaFormationsAutresComponent implements OnInit {
   }
 
   viewFormation(item: any): void {
-    console.log('viewFormation - item reçu:', item);
-    console.log('viewFormation - item.id:', item.id);
-    console.log('viewFormation - item.trainingDemandId:', item.trainingDemandId);
-    
     // Essayer de récupérer l'ID depuis différents champs possibles
     const trainingDemandId = item.id || item.trainingDemandId || item.demandId;
     
@@ -325,31 +314,48 @@ export class EiaFormationsAutresComponent implements OnInit {
       trainingDemandId: trainingDemandId,
       demandType: this.typeSheet
     };
-
-    console.log('viewFormation - payload:', payload);
-
+    
+    console.log('Payload pour getTrainingDemandDetails:', payload);
+    
     this.apiVariations.getTrainingDemandDetails(payload).subscribe({
-      next: (response: any) => {        
-        this.trainingRequestModalService.openViewModal(response.data).subscribe({
+      next: (response: any) => {
+        console.log('Réponse de getTrainingDemandDetails:', response);
+        
+        // Vérifier que la réponse contient des données
+        if (!response || !response.data) {
+          console.error('Réponse vide ou invalide:', response);
+          this.notificationService.error('Aucune donnée trouvée pour cette formation');
+          return;
+        }
+        
+        // Ajouter le numéro EIA à la réponse si il n'est pas présent
+        const modalData = {
+          ...response.data,
+          eiaNumber: response.data.eiaNumber || this.eiaNumber,
+          trainingDemandId: trainingDemandId,
+          typeSheet: this.typeSheet
+        };
+        
+        console.log('Données passées au modal:', modalData);
+        
+        this.trainingRequestModalService.openViewModal(modalData).subscribe({
           next: (result) => {
-            console.log('Modal fermé:', result);
+            console.log('Modal fermé avec résultat:', result);
           },
           error: (error) => {
             console.error('Erreur lors de l\'ouverture du modal:', error);
+            this.notificationService.error('Erreur lors de l\'ouverture du modal de visualisation');
           }
         });
       },
       error: (error: any) => {
+        console.error('Erreur lors de la récupération des détails:', error);
         this.notificationService.error('Erreur lors de la récupération des détails de la demande');
       }
     });
   }
 
      deleteFormation(item: any): void {
-     console.log('deleteFormation - item reçu:', item);
-     console.log('deleteFormation - item.id:', item.id);
-     console.log('deleteFormation - item.trainingDemandId:', item.trainingDemandId);
-     
      // Essayer de récupérer l'ID depuis différents champs possibles
      const trainingDemandId = item.id || item.trainingDemandId || item.demandId;
      
@@ -370,7 +376,6 @@ export class EiaFormationsAutresComponent implements OnInit {
        cancelButtonText: 'Non, annuler'
      }).then((result) => {
        if (result.isConfirmed) {
-          console.log('deleteFormation - ID utilisé pour suppression:', trainingDemandId);
           this.apiVariations.deleteTrainingDemand(trainingDemandId).subscribe({
            next: (response: any) => {
              this.notificationService.success('Demande de formation supprimée avec succès');

@@ -10,9 +10,9 @@
             </h3>
           
           <div class="d-flex gap-2 align-items-center">
-            <ng-container *ngIf="bulkActionButton">
-              <button [ngClass]="bulkActionButton.styleClass" (click)="onBulkAction(bulkActionButton.action)">
-                <i [class]="bulkActionButton.icon"></i> {{ bulkActionButton.label }}
+            <ng-container *ngFor="let actionButton of bulkActionButtons">
+              <button [ngClass]="actionButton.styleClass" (click)="onBulkAction(actionButton.action)">
+                <i [class]="actionButton.icon"></i> {{ actionButton.label }}
               </button>
             </ng-container>
             <button class="btn btn-danger btn-sm" (click)="goBack()">
@@ -37,6 +37,8 @@
               [tab]="selectedMainTab"
               [selectedCategory]="selectedCategory"
               [hidePlannedLegend]="hidePlannedLegend"
+              [isSimulationMode]="isSimulationMode"
+              [contextType]="context"
             >
             </app-objectives-table>
           }
@@ -48,6 +50,8 @@
               [tab]="selectedMainTab"
               [selectedCategory]="selectedCategory"
               [hidePlannedLegend]="hidePlannedLegend"
+              [isSimulationMode]="isSimulationMode"
+              [contextType]="context"
             >
             </app-objectives-table>
           }
@@ -59,6 +63,8 @@
               [tab]="selectedMainTab"
               [selectedCategory]="selectedCategory"
               [hidePlannedLegend]="hidePlannedLegend"
+              [isSimulationMode]="isSimulationMode"
+              [currentMode]="currentMode"
             >
             </app-objectives-table>
           }

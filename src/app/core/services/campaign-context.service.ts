@@ -26,14 +26,9 @@ export class CampaignContextService {
   }
 
   clearActiveCampaignId(): void {
-    console.log('🗑️ CampaignContextService: Effacement de l\'ID de campagne');
-    console.log('🗑️ CampaignContextService: Ancien ID:', this.activeCampaignIdSubject.value);
-    console.log('🗑️ CampaignContextService: Stack trace:', new Error().stack);
     
     this.activeCampaignIdSubject.next(null);
     localStorage.removeItem('activeCampaignId');
-    
-    console.log('🗑️ CampaignContextService: ID effacé avec succès');
   }
 
   // Méthode pour vérifier si une campagne est active

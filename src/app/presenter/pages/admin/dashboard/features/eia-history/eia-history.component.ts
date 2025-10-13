@@ -64,7 +64,7 @@ export class EiaHistoryComponent implements OnInit {
   
   // Configuration du tableau
   columns: ColumnDefinition[] = [];
-  globalFilterFields = ['eiaNumber', 'fullName', 'organizationalEntity', 'position', 'classification', 'normalAppreciation'];
+  globalFilterFields = ['fullName', 'organizationalEntity', 'position', 'classification', 'normalAppreciation'];
   searchTerm: string = '';
   data: Pagination = {
     count: 50,
@@ -107,16 +107,15 @@ export class EiaHistoryComponent implements OnInit {
   // Initialiser les colonnes du tableau
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'eiaNumber', header: 'N° EIA', width: '150' },
       { field: 'fullName', header: 'NOM', width: '180' },
-      { field: 'organizationalEntity', header: 'ENTITE', width: '180' },
-      { field: 'position', header: 'POSTE', width: '160' },
+      { field: 'organizationalEntity', header: 'ENTITE', width: '180', hasTooltip: true, maxLength: 20 },
+      { field: 'position', header: 'POSTE', width: '160', hasTooltip: true, maxLength: 20 },
       { field: 'classification', header: 'CLASS', centerAlign: true, width: '100' },
       { field: 'campaignName', header: 'CAMPAGNE', width: '130' },
       { field: 'campaignYear', header: 'ANNEE', centerAlign: true, width: '80' },
       { field: 'status', header: 'STATUT', centerAlign: true, width: '100', isBadge: true },
       { field: 'normalScore', header: 'SCORE', centerAlign: true, width: '80' },
-      { field: 'normalAppreciation', header: 'APPRECIATION', centerAlign: true, width: '130', isBadge: true },
+      { field: 'normalAppreciation', header: 'APPRECIATION', centerAlign: true, width: '130' },
       { field: 'createdAt', header: 'CREATION', centerAlign: true, width: '120' },
     ];
   }

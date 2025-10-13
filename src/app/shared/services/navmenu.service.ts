@@ -38,16 +38,60 @@ export class NavmenuService {
     private dynamicMenuService: DynamicMenuService
   ) {
     // Initialiser avec un délai pour éviter les problèmes d'initialisation
-    setTimeout(() => {
+    setTimeout(async () => {
       // S'abonner aux changements du menu dynamique
       this.dynamicMenuService.currentModuleMenu$.subscribe(menu => {
-        console.log('NavmenuService: Menu dynamique mis à jour', menu);
         this.item.next(menu);
       });
 
-      // Détecter et définir le module depuis l'URL actuelle
-      this.dynamicMenuService.detectAndSetModuleFromCurrentUrl();
+      // Initialiser le menu dynamique
+      await this.initializeDynamicMenu();
     }, 0);
+  }
+
+  /**
+   * Initialise le menu dynamique au démarrage
+   */
+  private async initializeDynamicMenu(): Promise<void> {
+    try {
+      // Attendre que les données digital space soient disponibles
+      await this.waitForDigitalSpaceData();
+      
+      // Construire le menu dynamique depuis l'API
+      const dynamicMenu = await this.dynamicMenuService.buildDynamicMenu();
+      if (dynamicMenu.length > 0) {
+        this.item.next(dynamicMenu);
+      } else {
+        this.dynamicMenuService.detectAndSetModuleFromCurrentUrl();
+      }
+    } catch (error) {
+      console.warn('NavmenuService: Erreur lors de l\'initialisation du menu dynamique:', error);
+      // En cas d'erreur, essayer la détection depuis l'URL
+      this.dynamicMenuService.detectAndSetModuleFromCurrentUrl();
+    }
+  }
+
+  /**
+   * Attend que les données digital space soient disponibles
+   */
+  private async waitForDigitalSpaceData(): Promise<void> {
+    const maxAttempts = 100; // 10 secondes maximum
+    let attempts = 0;
+    
+    while (attempts < maxAttempts) {
+      const digitalSpaceData = localStorage.getItem('digital-space-data');
+      if (digitalSpaceData) {
+        return;
+      }
+      
+      if (attempts % 10 === 0) { // Log toutes les secondes
+        
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+      attempts++;
+    }
+    
+    console.warn('NavmenuService: Timeout - données digital space non disponibles après 10 secondes');
   }
 
   private async initializeMenu(): Promise<void> {
@@ -75,8 +119,21 @@ export class NavmenuService {
    * Force le rafraîchissement du menu en émettant à nouveau les données actuelles
    */
   forceRefresh(): void {
-    console.log('NavmenuService: Force refresh du menu');
     const currentValue = this.item.value;
     this.item.next([...currentValue]); // Émettre une nouvelle référence
+  }
+
+  /**
+   * Rafraîchit le menu dynamique
+   */
+  async refreshDynamicMenu(): Promise<void> {
+    await this.dynamicMenuService.refreshDynamicMenu();
+  }
+
+  /**
+   * Force la reconstruction du menu dynamique
+   */
+  async forceRebuildDynamicMenu(): Promise<void> {
+    await this.dynamicMenuService.forceRebuildDynamicMenu();
   }
 }

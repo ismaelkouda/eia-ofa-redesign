@@ -1,0 +1,27 @@
+<div class="modal-box">
+  <div class="modal-icon"><i class="pi pi-question-circle"></i></div>
+  <h3>Confirmation de soumission</h3>
+  <p>Êtes-vous sûr de vouloir soumettre votre auto-évaluation ?</p>
+  <p class="text-muted small mb-3">Cette action ne peut pas être annulée.</p>
+  
+  <textarea
+    class="form-control mb-3"
+    [(ngModel)]="comment"
+    placeholder="Ajoutez un commentaire pour votre auto-évaluation..."
+    rows="3">
+  </textarea>
+  
+  <div class="modal-actions">
+    <button class="btn btn-cancel" (click)="dismiss()" [disabled]="isSubmitting">
+      Annuler
+    </button>
+    <button 
+      class="btn btn-confirm" 
+      (click)="confirm()"
+      [disabled]="isSubmitting">
+      <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+      {{ isSubmitting ? 'Soumission...' : 'Confirmer la soumission' }}
+    </button>
+  </div>
+</div>
+

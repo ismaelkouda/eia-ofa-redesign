@@ -33,14 +33,42 @@
   border: 1px solid #dee2e6;
   display: flex;
   width: 100%;
-  height: 55px;
+  min-height: 55px;
   box-sizing: border-box;
+  align-items: center;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
 }
 
 .badge-custom.bg-warning {
   background-color: #ffc107 !important;
   color: #212529;
   border-color: #ffc107;
+}
+
+// Styles pour le mode acceptation
+.accept-mode {
+  .disabled-label {
+    color: #6c757d !important;
+    opacity: 0.7;
+  }
+
+  .disabled-input {
+    background-color: #f8f9fa !important;
+    color: #6c757d !important;
+    border-color: #dee2e6 !important;
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .disabled-display {
+    background-color: #f8f9fa !important;
+    color: #6c757d !important;
+    border-color: #dee2e6 !important;
+    opacity: 0.7;
+  }
 }
 
 .download-btn {
@@ -69,4 +97,45 @@
 .no-focus-border:focus {
   border-color: #ced4da !important;
   box-shadow: none !important;
+}
+
+// Styles pour l'affichage des documents en mode édition
+.document-edit-display {
+  .existing-document {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 8px 12px;
+    
+    .text-muted {
+      color: #6c757d !important;
+    }
+  }
+  
+  .new-document {
+    background-color: #d1edff;
+    border: 1px solid #0d6efd;
+    border-radius: 6px;
+    padding: 8px 12px;
+    
+    .text-success {
+      color: #0d6efd !important;
+    }
+  }
+  
+  .form-control:disabled {
+    background-color: #e9ecef;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// Styles pour la troncature avec tooltip
+.truncated {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: help;
 }

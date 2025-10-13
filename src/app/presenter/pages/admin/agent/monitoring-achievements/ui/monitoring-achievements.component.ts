@@ -42,7 +42,8 @@ export class MonitoringAchievementsComponent implements OnInit {
     private title: Title,
     private storageService: StorageService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private reportingUseCases: ReportingUseCases
   ) {
     this.title.setTitle(
       'Suivi des réalisations - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.',
@@ -117,89 +118,116 @@ export class MonitoringAchievementsComponent implements OnInit {
     try {
       this.isLoadingStats = true;
       
-      // Simulation de données - à remplacer par un vrai service
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      this.overviewStats = {
-                    // Métriques principales
-            totalObjectives: {
-              count: 12,
-              label: 'Objectifs',
-              subtitle: 'Total assignés',
-              color: 'blue',
-              icon: 'target'
-            },
-            totalOkrs: {
-              count: 36,
-              label: 'OKR',
-              subtitle: 'Résultats clés',
-              color: 'green',
+      // Appel de l'API réelle
+      this.reportingUseCases.getApiAchievementsDashboard().subscribe({
+        next: (response: any) => {
+          this.processDashboardData(response);
+          this.isLoadingStats = false;
+        },
+        error: (error: any) => {
+          console.error('Error loading dashboard data:', error);
+          this.isLoadingStats = false;
+        }
+      });
+    } catch (error) {
+      console.error('Error in loadOverviewStats:', error);
+      this.isLoadingStats = false;
+    }
+  }
+
+  private processDashboardData(response: any): void {
+    const data = response?.data || {};
+    
+    this.overviewStats = {
+      // Métriques principales
+      totalObjectives: {
+        count: data.totalObjectives || 0,
+        label: 'Objectifs',
+        subtitle: 'Total assignés',
+        color: 'blue',
+        icon: 'target'
+      },
+      totalOkrs: {
+        count: data.totalOKR || 0,
+        label: 'OKR',
+        subtitle: 'Résultats clés',
+        color: 'green',
               icon: 'list-check'
             },
-            completedOkrs: {
-              count: 28,
-              label: 'OKR Renseignés',
-              subtitle: 'Réalisations définies',
+            okrFilled: {
+              count: data.totalOKRAchievementsFilled || 0,
+              label: 'Réalisations définies',
+              subtitle: 'OKR Renseignés',
               color: 'cyan',
               icon: 'check-circle'
             },
+            executionRate: {
+              count: data.executionRate || 0,
+              label: 'Taux d\'exécution',
+              subtitle: 'Pourcentage de réalisation',
+              color: 'purple',
+              icon: 'percent'
+            },
             // Métriques par trimestre
             completedQ1: {
-              count: 8,
-              label: 'Réalisés Q1',
-              subtitle: 'Sur 10 objectifs',
+              count: data.totalOKRPeriodOneCompleted || 0,
+              label: 'Réalisations Q1',
+              subtitle: 'Premier trimestre',
               color: 'orange',
               icon: 'check-circle'
             },
             completedQ2: {
-              count: 6,
-              label: 'Réalisés Q2',
-              subtitle: 'Sur 10 objectifs',
-              color: 'gray',
+              count: data.totalOKRPeriodTwoCompleted || 0,
+              label: 'Réalisations Q2',
+              subtitle: 'Deuxième trimestre',
+              color: 'blue',
               icon: 'check-circle'
             },
             completedQ3: {
-              count: 4,
-              label: 'Réalisés Q3',
-              subtitle: 'Sur 10 objectifs',
-              color: 'dark',
+              count: data.totalOKRPeriodThreeCompleted || 0,
+              label: 'Réalisations Q3',
+              subtitle: 'Troisième trimestre',
+              color: 'green',
               icon: 'check-circle'
             },
             completedQ4: {
-              count: 2,
-              label: 'Réalisés Q4',
-              subtitle: 'Sur 10 objectifs',
-              color: 'orange',
+              count: data.totalOKRPeriodFourCompleted || 0,
+              label: 'Réalisations Q4',
+              subtitle: 'Quatrième trimestre',
+              color: 'purple',
               icon: 'check-circle'
             },
             // Alertes
-            overdueObjectives: {
-              count: 3,
-              label: 'En retard',
-              subtitle: 'Nécessitent attention',
-              color: 'red',
-              icon: 'exclamation-triangle'
-            },
-            notStarted: {
-              count: 2,
-              label: 'Non commencés',
-              subtitle: 'En fin de trimestre',
-              color: 'orange',
+            waitingOkrs: {
+              count: data.totalOKRWaiting || 0,
+              label: 'En attente',
+              subtitle: 'OKR en attente',
+              color: 'yellow',
               icon: 'clock'
+            },
+            inProgressOkrs: {
+              count: data.totalOKRInProgress || 0,
+              label: 'En cours',
+              subtitle: 'OKR en progression',
+              color: 'blue',
+              icon: 'play-circle'
+            },
+            completedOkrs: {
+              count: data.totalOKRCompleted || 0,
+              label: 'Terminés',
+              subtitle: 'OKR complétés',
+              color: 'green',
+              icon: 'check-circle'
             }
       };
-    } catch (error) {
-      console.error('Erreur lors du chargement des statistiques:', error);
-    } finally {
-      this.isLoadingStats = false;
-    }
   }
 
   getMainStats(): any[] {
     return [
       this.overviewStats['totalObjectives'],
       this.overviewStats['totalOkrs'],
-      this.overviewStats['completedOkrs']
+      this.overviewStats['okrFilled'],
+      this.overviewStats['executionRate']
     ];
   }
 
@@ -214,11 +242,14 @@ export class MonitoringAchievementsComponent implements OnInit {
 
   getAlertStats(): any[] {
     const alerts = [];
-    if (this.overviewStats['overdueObjectives']) {
-      alerts.push(this.overviewStats['overdueObjectives']);
+    if (this.overviewStats['waitingOkrs']) {
+      alerts.push(this.overviewStats['waitingOkrs']);
     }
-    if (this.overviewStats['notStarted']) {
-      alerts.push(this.overviewStats['notStarted']);
+    if (this.overviewStats['inProgressOkrs']) {
+      alerts.push(this.overviewStats['inProgressOkrs']);
+    }
+    if (this.overviewStats['completedOkrs']) {
+      alerts.push(this.overviewStats['completedOkrs']);
     }
     return alerts;
   }
