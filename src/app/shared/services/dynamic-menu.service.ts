@@ -55,7 +55,7 @@ export class DynamicMenuService {
     { moduleId: 'referentiel-campagne', menuTitle: 'Référentiel Campagne', defaultPath: '/campaign/parametrage' },
     { moduleId: 'postes-competences', menuTitle: 'Postes & Compétences', defaultPath: '/positions/create' },
     { moduleId: 'entites-organisationnelles', menuTitle: 'Entités Organisationnelles', defaultPath: '/entities/list' },
-    { moduleId: 'parametres-securite', menuTitle: 'Paramètres & Sécurité', defaultPath: '/parametres-securite/users' },
+    { moduleId: 'parametres-securite', menuTitle: 'Paramètres & Sécurité', defaultPath: '/security/users' },
 
     // Modules de reporting individuels
     { moduleId: 'reporting-campaign-execution', menuTitle: 'Reporting', defaultPath: '/reporting/campaign-execution' },
@@ -64,7 +64,7 @@ export class DynamicMenuService {
     { moduleId: 'reporting-execution', menuTitle: 'Reporting', defaultPath: '/reporting/execution' },
     { moduleId: 'reporting-reminders', menuTitle: 'Reporting', defaultPath: '/reporting/reminders' },
     { moduleId: 'extractions', menuTitle: 'Reporting', defaultPath: '/extractions' },
-    { moduleId: 'profiles-authorizations', menuTitle: 'Paramètres & Sécurité', defaultPath: '/parametres-securite/profiles-authorizations' }
+    { moduleId: 'profiles-authorizations', menuTitle: 'Paramètres & Sécurité', defaultPath: '/security/profiles' }
   ];
 
   constructor(private storage: StorageService) {

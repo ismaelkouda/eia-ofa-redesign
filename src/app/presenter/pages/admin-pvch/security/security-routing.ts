@@ -58,15 +58,15 @@ export const pages: Routes = [
 
   ,
   {
-    path: 'profiles-authorizations',
+    path: 'profiles',
     children: [
       {
         path: '',
         component: ProfilesAuthorizationsComponent,
-            data: {
-              title: 'Profils et Habilitations - HrValue centralise la gestion des profiles des utilisateurs',
-              breadcrumb: "Profils et Habilitations",
-            }
+        data: {
+          title: 'Profils et Habilitations - HrValue centralise la gestion des profiles des utilisateurs',
+          breadcrumb: "Profils et Habilitations",
+        }
       },
       {
         path: 'add',
@@ -114,12 +114,12 @@ export const pages: Routes = [
     path: '',
     children: [
       {
-            path: 'access-logs',
-            component: AccessLogComponent,
-            data: {
-              title: "Journal d'accès - HrValue centralise la gestion du journal d'accès",
-              breadcrumb: "Journal des accès",
-            }
+        path: 'access-log',
+        component: AccessLogComponent,
+        data: {
+          title: "Journal d'accès - HrValue centralise la gestion du journal d'accès",
+          breadcrumb: "Journal des accès",
+        }
       },
     ]
   }

@@ -14,7 +14,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { UserProfileService } from '../../../profiles-authorizations/data-access/services/user-profile.service';
 import { StorageService } from '@core/services/storage.service';
 import { InputTypeComponent } from '@presenter/components/filter/input-type/input-type.component';
-import { onKeyPress } from 'src/app/shared/utils/utils'; 
+import { onKeyPress } from 'src/app/shared/utils/utils';
 
 @Component({
   selector: 'app-user-form-edit-new',
@@ -54,7 +54,7 @@ export class UserFormEditNewComponent implements OnInit, OnChanges {
     private notificationService: NotificationService,
     private router: Router,
     private fb: FormBuilder) {
-    
+
     this.userForm = this.fb.group({
       lastName: [undefined, Validators.required],
       firstName: [undefined, Validators.required],
@@ -72,7 +72,7 @@ export class UserFormEditNewComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes["user"] && this.action == 'edit') {
       console.log("this.user", this.user.profile);
-      
+
       this.userForm.patchValue({
         lastName: this.user.lastName,
         firstName: this.user.firstName,
@@ -114,7 +114,7 @@ export class UserFormEditNewComponent implements OnInit, OnChanges {
   saveUser() {
     this.isLoadingButton = true;
     const form = this.userForm.value;
-    
+
     this.user = form;
 
     this.user.uniqId = typeof form.uniqId == "object" ?
@@ -124,7 +124,7 @@ export class UserFormEditNewComponent implements OnInit, OnChanges {
       next: (result) => {
         if (!result.error && result.data) {
           this.notificationService.success("Utilisateur ajoutée avec succès!");
-          this.router.navigate(['/parametres-securite/users']);
+          this.router.navigate(['/security/users']);
         }
         this.isLoadingButton = false;
       },
@@ -138,7 +138,7 @@ export class UserFormEditNewComponent implements OnInit, OnChanges {
   updateUser() {
     this.isLoadingButton = true;
     const form = this.userForm.value;
-    
+
     this.user = form;
     this.user.uniqId = typeof form.uniqId == "object" ?
       form.uniqId.uniqId : form.uniqId;
@@ -147,7 +147,7 @@ export class UserFormEditNewComponent implements OnInit, OnChanges {
       next: (result) => {
         if (!result.error && result.data) {
           this.notificationService.success("Utilisateur modifiée avec succès!");
-          this.router.navigate(['/parametres-securite/users']);
+          this.router.navigate(['/security/users']);
         }
         this.isLoadingButton = false;
       },
@@ -163,7 +163,7 @@ export class UserFormEditNewComponent implements OnInit, OnChanges {
       next: (result) => {
         if (!result.error && result.data) {
           this.userProfiles = result.data;
-          console.log('this.userProfiles',this.userProfiles);
+          console.log('this.userProfiles', this.userProfiles);
         }
       },
       error: (err) => {

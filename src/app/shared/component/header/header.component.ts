@@ -353,9 +353,9 @@ export class HeaderComponent {
         return '/entities/org-chart';
 
       // Modules Administration VCH - Paramètres & Sécurité
-      case 'security-users':
+      case 'parametres-securite':
         return '/security/users';
-      case 'profiles-authorizations':
+      case 'profiles':
         return '/security/profiles';
       case 'access-log':
         return '/security/access-log';
@@ -372,7 +372,7 @@ export class HeaderComponent {
     // Écouter les changements cross-tab
     window.addEventListener('storage', (event) => {
       if (event.key === 'user') {
-        
+
         this.refreshModulesForNewProfile();
       }
     });
@@ -382,7 +382,7 @@ export class HeaderComponent {
     localStorage.setItem = (key: string, value: string) => {
       originalSetItem.call(localStorage, key, value);
       if (key === 'user') {
-        
+
         // Dispatch un événement personnalisé
         window.dispatchEvent(new CustomEvent('localStorageUserChanged'));
       }
@@ -500,9 +500,9 @@ export class HeaderComponent {
       '/entities/org-chart': 'entities-org-chart',
 
       // Routes Administration VCH - Paramètres & Sécurité
-      '/parametres-securite/users': 'security-users',
-      '/parametres-securite/profiles-authorizations': 'profiles-authorizations',
-      '/parametres-securite/access-log': 'access-logs'
+      '/security/users': 'security-users',
+      '/security/profiles-authorizations': 'profiles-authorizations',
+      '/security/access-log': 'access-logs'
     };
 
     // Chercher une correspondance exacte ou partielle

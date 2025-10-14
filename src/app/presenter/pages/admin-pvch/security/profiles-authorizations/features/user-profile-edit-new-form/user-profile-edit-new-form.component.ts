@@ -61,7 +61,7 @@ export class UserProfileEditNewFormComponent implements OnChanges {
     private notificationService: NotificationService,
     private router: Router,
     private fb: FormBuilder) {
-    
+
     this.userProfileForm = this.fb.group({
       name: [undefined, Validators.required],
       description: [undefined, Validators.required]
@@ -97,7 +97,7 @@ export class UserProfileEditNewFormComponent implements OnChanges {
       next: (result) => {
         if (!result.error && result.data) {
           this.notificationService.success("Profil utilisateur ajouté avec succès!");
-          this.router.navigate(['/parametres-securite/profiles-authorizations']);
+          this.router.navigate(['/security/profiles']);
         }
         this.isLoadingButton = false;
       },
@@ -107,7 +107,7 @@ export class UserProfileEditNewFormComponent implements OnChanges {
       }
     });
   }
-  
+
   updateUser() {
     this.isLoadingButton = true;
 
@@ -118,7 +118,7 @@ export class UserProfileEditNewFormComponent implements OnChanges {
       next: (result) => {
         if (!result.error && result.data) {
           this.notificationService.success("Profil utilisateur modifiée avec succès!");
-          this.router.navigate(['/parametres-securite/profiles-authorizations']);
+          this.router.navigate(['/security/profiles']);
         }
         this.isLoadingButton = false;
       },

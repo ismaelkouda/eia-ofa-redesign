@@ -18,11 +18,11 @@ export const MENUVCH: Menu[] = [
     level: 1,
     title: "Référentiel Agents / Capital Humain",
     icon: "users",
-    type: "sub", 
+    type: "sub",
     active: false,
     children: [
-    { path: '/agent-repository/agents', title: 'Agents', type: 'link' },
-    { path: '/agent-repository/agents-entities', title: 'Lien Agents–Entités', type: 'link' }
+      { path: '/agent-repository/agents', title: 'Agents', type: 'link' },
+      { path: '/agent-repository/agents-entities', title: 'Lien Agents–Entités', type: 'link' }
     ]
   },
   {
@@ -88,9 +88,9 @@ export const MENUVCH: Menu[] = [
     type: "sub",
     active: false,
     children: [
-      { path: '/parametres-securite/users', title: 'Utilisateurs', type: 'link' },
-      { path: '/parametres-securite/profiles-authorizations', title: 'Profils & Habilitations', type: 'link' },
-      { path: '/parametres-securite/access-logs', title: 'Journal des accès', type: 'link' }
+      { path: '/security/users', title: 'Utilisateurs', type: 'link' },
+      { path: '/security/profiles', title: 'Profils & Habilitations', type: 'link' },
+      { path: '/security/access-log', title: 'Journal des accès', type: 'link' }
     ]
   }
 ];

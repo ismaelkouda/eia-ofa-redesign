@@ -219,7 +219,7 @@ export const dashData: Routes = [
       import('../../presenter/pages/admin-pvch/entities/entities-routing').then((r) => r.pages),
   },
   {
-    path: 'parametres-securite',
+    path: 'security',
     data: {
       title: 'Paramètres & Sécurité - HrValue centralise la sécurité et les paramètres',
       breadcrumb: 'Paramètres & Sécurité',

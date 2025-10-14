@@ -74,7 +74,7 @@ export class UserProfileEditNewFormComponent implements OnInit, OnChanges {
     });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['userProfile'] && this.action == 'edit') {
@@ -105,7 +105,7 @@ export class UserProfileEditNewFormComponent implements OnInit, OnChanges {
       next: (result) => {
         if (!result.error && result.data) {
           this.notificationService.success('Profil utilisateur ajouté avec succès!');
-          this.router.navigate(['/settings-security/profiles-authorizations']);
+          this.router.navigate(['/security/profiles']);
         }
         this.isLoadingButton = false;
       },
@@ -126,7 +126,7 @@ export class UserProfileEditNewFormComponent implements OnInit, OnChanges {
       next: (result) => {
         if (!result.error && result.data) {
           this.notificationService.success('Profil utilisateur modifiée avec succès!');
-          this.router.navigate(['/settings-security/profiles-authorizations']);
+          this.router.navigate(['/security/profiles']);
         }
         this.isLoadingButton = false;
       },

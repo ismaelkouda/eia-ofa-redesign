@@ -48,7 +48,7 @@ export class StatisticsComponent implements OnInit {
     private campaignContextService: CampaignContextService,
     private statisticsService: StatisticsService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // Vérification immédiate : si pas d'activeCampaign, redirection directe
@@ -60,7 +60,7 @@ export class StatisticsComponent implements OnInit {
 
     // S'abonner aux changements d'ID de campagne
     this.campaignContextService.activeCampaignId$.subscribe(campaignId => {
-      
+
       if (campaignId) {
         this.loadCollaboratorDashboard();
       }
@@ -78,21 +78,21 @@ export class StatisticsComponent implements OnInit {
     localStorage.setItem = (key: string, value: string) => {
       originalSetItem.call(localStorage, key, value);
       if (key === 'current-module-id') {
-        
+
         setTimeout(() => this.handleModuleChange(), 100); // Petit délai pour laisser le temps au localStorage de se mettre à jour
       }
     };
 
     // Vérifier l'ID de campagne au démarrage
     const initialCampaignId = this.campaignContextService.getActiveCampaignId();
-    
+
     // Vérifier le localStorage
     const localStorageId = localStorage.getItem('activeCampaignId');
 
     const checkInterval = setInterval(() => {
       const currentId = localStorage.getItem('activeCampaignId');
       if (currentId && currentId !== localStorageId) {
-        
+
         clearInterval(checkInterval);
         // Ne pas appeler loadCollaboratorDashboard() ici pour éviter le double appel
       }
@@ -119,7 +119,7 @@ export class StatisticsComponent implements OnInit {
       const redirectPath = this.getDefaultPathForModule(currentModuleId);
       return { shouldRedirect: true, redirectPath };
     }
-    
+
     return { shouldRedirect: false, redirectPath: '' };
   }
 
@@ -136,7 +136,7 @@ export class StatisticsComponent implements OnInit {
     } else {
       // Le module n'a pas d'activeCampaign, on ne devrait pas être sur /statistics
       this.error = 'Ce module ne dispose pas de campagne active. Veuillez utiliser le menu de navigation pour accéder aux fonctionnalités du module.';
-      
+
       // NE PAS rediriger automatiquement - laisser l'utilisateur choisir
     }
   }
@@ -146,7 +146,7 @@ export class StatisticsComponent implements OnInit {
    */
   private getDefaultPathForModule(moduleId: string | null): string {
     if (!moduleId) return '/dashboard';
-    
+
     switch (moduleId) {
       // Modules Agent - Exercice en cours
       case 'api-declinaison':
@@ -159,7 +159,7 @@ export class StatisticsComponent implements OnInit {
         return '/halfway-campaign/api/employee/me';
       case 'api-eval-annuelle':
         return '/final-campaign/api/employee/me';
-      
+
       // Modules Agent - Historiques
       case 'mon-databook':
         return '/databook/my-information';
@@ -171,13 +171,13 @@ export class StatisticsComponent implements OnInit {
         return '/databook/my-courses';
       case 'mes-feedback':
         return '/databook/my-feedback';
-      
+
       // Modules Administration VCH - Référentiel Agents / Capital Humain
       case 'agents':
         return '/agent-repository/agents';
       case 'agents-entities':
         return '/agent-repository/agents-entities';
-      
+
       // Modules Administration VCH - Reporting
       case 'reporting-campaign-execution':
         return '/reporting/campaign-execution';
@@ -191,11 +191,11 @@ export class StatisticsComponent implements OnInit {
         return '/reporting/reminders';
       case 'extractions':
         return '/extractions';
-      
+
       // Modules Administration VCH - Référentiel Campagne
       case 'exercises':
         return '/campaign/exercises';
-      
+
       // Modules Administration VCH - Postes & Compétences
       case 'positions-create':
         return '/positions/create';
@@ -205,7 +205,7 @@ export class StatisticsComponent implements OnInit {
         return '/skills/create';
       case 'positions-entity-assignment':
         return '/positions/entity-assignment';
-      
+
       // Modules Administration VCH - Entités Organisationnelles
       case 'entites-organisationnelles':
         return '/entities/list';
@@ -215,15 +215,15 @@ export class StatisticsComponent implements OnInit {
         return '/entities/position-links';
       case 'entities-org-chart':
         return '/entities/org-chart';
-      
+
       // Modules Administration VCH - Paramètres & Sécurité
       case 'security-users':
-        return '/parametres-securite/users';
-      case 'profiles-authorizations':
-        return '/parametres-securite/profiles-authorizations';
+        return '/security/users';
+      case 'profiles':
+        return '/security/profiles';
       case 'access-log':
-        return '/parametres-securite/access-logs';
-      
+        return '/security/access-log';
+
       default:
         return '/dashboard';
     }
@@ -238,36 +238,36 @@ export class StatisticsComponent implements OnInit {
   }
 
   loadCollaboratorDashboard(): void {
-    
+
     // Protection contre les appels multiples simultanés
     if (this.isLoadingCollaboratorDashboard) {
       return;
     }
-    
+
     this.isLoading = true;
     this.isLoadingCollaboratorDashboard = true;
     this.error = null;
     this.collaboratorDashboardError = null;
-    
-          // Récupérer l'ID de campagne active (priorité au localStorage)
-      let campaignId = localStorage.getItem('activeCampaignId');
-      
-      if (!campaignId) {
-        // Fallback vers le service
-        campaignId = this.campaignContextService.getActiveCampaignId();
-      }
-      
-      console.info('Campaign ID récupéré (localStorage):', localStorage.getItem('activeCampaignId'));
-      console.info('Campaign ID récupéré (service):', this.campaignContextService.getActiveCampaignId());
-      console.info('Campaign ID final utilisé:', campaignId);
-      
-      if (!campaignId) {
-        console.warn('Aucun ID de campagne active trouvé, attente...');
-        this.error = 'Aucune campagne active sélectionnée. Veuillez d\'abord sélectionner un module depuis le dashboard.';
-        this.isLoading = false;
-        this.isLoadingCollaboratorDashboard = false;
-        return;
-      }
+
+    // Récupérer l'ID de campagne active (priorité au localStorage)
+    let campaignId = localStorage.getItem('activeCampaignId');
+
+    if (!campaignId) {
+      // Fallback vers le service
+      campaignId = this.campaignContextService.getActiveCampaignId();
+    }
+
+    console.info('Campaign ID récupéré (localStorage):', localStorage.getItem('activeCampaignId'));
+    console.info('Campaign ID récupéré (service):', this.campaignContextService.getActiveCampaignId());
+    console.info('Campaign ID final utilisé:', campaignId);
+
+    if (!campaignId) {
+      console.warn('Aucun ID de campagne active trouvé, attente...');
+      this.error = 'Aucune campagne active sélectionnée. Veuillez d\'abord sélectionner un module depuis le dashboard.';
+      this.isLoading = false;
+      this.isLoadingCollaboratorDashboard = false;
+      return;
+    }
     // Utiliser le nouveau service avec campaignId
     this.statisticsService.getCollaboratorDashboardStatistics(campaignId).subscribe({
       next: (response) => {
@@ -292,16 +292,16 @@ export class StatisticsComponent implements OnInit {
     // Déterminer le label de la dernière section dynamiquement
     const lastSectionKey = Object.keys(data).find(key => key !== 'campaignInfo' && key !== 'MyTasks' && key !== 'myTasks');
     const lastSectionLabel = lastSectionKey ? data[lastSectionKey]?.label || 'Mon Module' : 'Mon Module';
-    
+
     // Vérifier que lastSectionKey existe avant de l'utiliser
     if (!lastSectionKey) {
       console.warn('⚠️ Aucune section dynamique trouvée dans les données API');
     }
-    
+
     // Déterminer le texte du subtitle pour la section "Mes tâches"
     const currentModuleId = localStorage.getItem('current-module-id');
     const taskSubtitle = currentModuleId === 'api-declinaison' ? 'Déclinaisons' : 'Evaluations';
-    
+
     return {
       // Bloc 1: Infos Campagne
       totalAgents: {
@@ -411,27 +411,27 @@ export class StatisticsComponent implements OnInit {
   // Helper methods for collaborator dashboard
   getMyEiaStatus(): string {
     if (!this.collaboratorDashboardData?.myEia) return 'Non initialisé';
-    
+
     const { execution, acceptance, validation, approval } = this.collaboratorDashboardData.myEia;
-    
+
     if (approval === 'OK') return 'Approuvé';
     if (validation === 'OK') return 'Validé';
     if (acceptance === 'OK') return 'Accepté';
     if (execution === 'OK') return 'Terminé';
-    
+
     return 'En cours';
   }
 
   getMyEiaStatusColor(): string {
     if (!this.collaboratorDashboardData?.myEia) return 'gray';
-    
+
     const { execution, acceptance, validation, approval } = this.collaboratorDashboardData.myEia;
-    
+
     if (approval === 'OK') return 'green';
     if (validation === 'OK') return 'blue';
     if (acceptance === 'OK') return 'orange';
     if (execution === 'OK') return 'yellow';
-    
+
     return 'gray';
   }
 
@@ -445,7 +445,7 @@ export class StatisticsComponent implements OnInit {
 
   getCampaignPeriod(): string {
     if (!this.collaboratorDashboardData?.campaign) return '';
-    
+
     const { startDate, endDate } = this.collaboratorDashboardData.campaign;
     if (startDate && endDate) {
       return `${startDate} - ${endDate}`;
@@ -486,22 +486,22 @@ export class StatisticsComponent implements OnInit {
   // Méthode pour récupérer le label de la dernière section dynamiquement
   getLastSectionLabel(): string {
     if (!this.collaboratorDashboardData) return 'Mon Module';
-    
+
     const lastSectionKey = Object.keys(this.collaboratorDashboardData).find(
       key => key !== 'campaignInfo' && key !== 'myTasks'
     );
-    
+
     if (lastSectionKey && (this.collaboratorDashboardData as any)[lastSectionKey]?.label) {
       return (this.collaboratorDashboardData as any)[lastSectionKey].label;
     }
-    
+
     return 'Mon Module';
   }
 
   // Méthode pour récupérer la clé de la dernière section
   getLastSectionKey(): string | null {
     if (!this.collaboratorDashboardData) return null;
-    
+
     return Object.keys(this.collaboratorDashboardData).find(
       key => key !== 'campaignInfo' && key !== 'myTasks'
     ) || null;
@@ -510,12 +510,12 @@ export class StatisticsComponent implements OnInit {
   // Méthode pour récupérer les données de la dernière section
   getLastSectionData(): any {
     if (!this.collaboratorDashboardData) return null;
-    
+
     const lastSectionKey = this.getLastSectionKey();
     if (lastSectionKey) {
       return (this.collaboratorDashboardData as any)[lastSectionKey];
     }
-    
+
     return null;
   }
 }
