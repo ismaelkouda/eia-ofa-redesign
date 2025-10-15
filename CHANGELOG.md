@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.56](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.52...dev.0.1.56) (2025-10-15)
+
+
+### Bug Fixes
+
+* Correct contribution legend and styling for Global Evaluation Synthesis ([3f31099](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/3f310990a2b03fc184e8da6b874043efa4bbe1d1))
+
 ### [0.1.55](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.52...dev.0.1.55) (2025-10-15)
 
 
