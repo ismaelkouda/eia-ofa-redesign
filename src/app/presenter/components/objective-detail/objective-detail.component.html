@@ -336,7 +336,7 @@
             [context]="context"
             [objectiveStatus]="objective?.status || ''"
             [note]="objective?.note"
-            [completedComment]="objective?.comment || ''"
+            [completedComment]="getAppropriateComment()"
             [supportingEvaluationDocument]="objective?.supportingEvaluationDocument"
             [objective]="objective"
             (levelsChange)="onLevelsChange($event)"

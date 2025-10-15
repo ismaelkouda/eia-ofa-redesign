@@ -1537,10 +1537,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
       }
     }
     
-    // Mettre à jour l'objectif avec le commentaire récupéré
-    if (comment) {
-      this.objective = { ...this.objective, comment };
-    }
+    // Mettre à jour l'objectif avec le commentaire récupéré (même si vide)
+    this.objective = { ...this.objective, comment };
   }
 
 }

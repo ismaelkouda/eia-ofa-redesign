@@ -114,13 +114,13 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     }
     
     // Initialiser le commentaire global avec completedComment
-    if (changes['completedComment'] && this.completedComment) {
-      this.globalComment = this.completedComment;
+    if (changes['completedComment']) {
+      this.globalComment = this.completedComment || '';
     }
     
-    // Aussi initialiser si le commentaire existe mais n'a pas "changé"
-    if (this.completedComment && !this.globalComment) {
-      this.globalComment = this.completedComment;
+    // Aussi initialiser si le commentaire n'a pas "changé" mais qu'il existe
+    if (this.completedComment !== undefined && this.globalComment === '') {
+      this.globalComment = this.completedComment || '';
     }
   }
 
@@ -325,9 +325,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
 
   // Méthode pour initialiser le commentaire global
   private initializeGlobalComment(): void {
-    if (this.completedComment && this.completedComment.trim() !== '') {
-      this.globalComment = this.completedComment;
-    }
+    this.globalComment = this.completedComment || '';
   }
 
   // Méthode pour pré-sélectionner la note existante

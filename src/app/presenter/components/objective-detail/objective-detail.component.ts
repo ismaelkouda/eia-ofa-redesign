@@ -292,7 +292,13 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Réinitialiser le commentaire
     this.comment = '';
     
-    // Charger le commentaire existant selon le mode
+    // D'abord, vérifier si l'objectif a un commentaire générique défini par le modal
+    if (this.objective?.comment && this.objective.comment.trim() !== '') {
+      this.comment = this.objective.comment;
+      return; // Utiliser le commentaire du modal en priorité
+    }
+    
+    // Sinon, charger le commentaire existant selon le mode
     switch (this.mode) {
       case 'edit':
         // Pour le mode edit (validation de revue), charger le reviewedComment s'il existe
@@ -972,6 +978,50 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
     // Cette méthode peut être utilisée pour des actions supplémentaires
     // quand l'état de report change
     console.log('Évaluation reportée:', isPostponed);
+  }
+
+  // Méthode pour obtenir le commentaire approprié selon le mode et le contexte
+  getAppropriateComment(): string {
+    if (!this.objective) return '';
+
+    // D'abord, vérifier si l'objectif a un commentaire générique défini par le modal
+    if (this.objective.comment && this.objective.comment.trim() !== '') {
+      return this.objective.comment;
+    }
+
+    // Sinon, retourner le commentaire spécifique selon le mode et le contexte
+    switch (this.mode) {
+      case 'edit':
+      case 'validateReview':
+        return this.objective.reviewedComment || '';
+      case 'accept':
+        return this.objective.acceptedComment || '';
+      case 'approve':
+        return this.objective.approvedComment || '';
+      case 'validate':
+        return this.objective.validatedComment || '';
+      case 'view':
+        // En mode vue, afficher le commentaire approprié selon le contexte
+        if (this.context === 'declination') {
+          return this.objective.reviewedComment || '';
+        } else {
+          // En évaluation, afficher le commentaire selon le statut de l'objectif
+          return this.objective.completedComment || 
+                 this.objective.submittedComment || 
+                 this.objective.acceptedComment || 
+                 this.objective.validatedComment || 
+                 this.objective.approvedComment || '';
+        }
+      case 'evaluate':
+      case 'simulate':
+      case 'submitted':
+        // Pour les modes d'évaluation, utiliser le commentaire d'évaluation approprié
+        return this.objective.completedComment || 
+               this.objective.submittedComment || 
+               this.objective.simulatedComment || '';
+      default:
+        return this.objective.completedComment || '';
+    }
   }
 
 
