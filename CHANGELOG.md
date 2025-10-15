@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.57](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.56...dev.0.1.57) (2025-10-15)
+
+
+### Bug Fixes
+
+* Fix comment display in app-evaluation-criteria component ([e8f483d](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/e8f483de1ec91827a01e544d87b90a5abbc5d846))
+
 ### [0.1.56](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.52...dev.0.1.56) (2025-10-15)
 
 
