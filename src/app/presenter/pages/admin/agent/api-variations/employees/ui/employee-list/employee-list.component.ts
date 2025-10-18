@@ -477,14 +477,37 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     if (this.type === 'my-structure') {
       return [
         { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
-        { field: 'fullName', header: 'Nom & Prénoms' },
-        { field: 'positionString', header: 'Poste', width: '300' },
-        { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
+        { 
+          field: 'fullName', 
+          header: 'Nom & Prénoms',
+          hasTooltip: true,
+          maxLength: 30,
+          tooltipPosition: 'top' as const
+        },
+        { 
+          field: 'positionString', 
+          header: 'Poste', 
+          width: '300',
+          hasTooltip: true,
+          maxLength: 40,
+          tooltipPosition: 'top' as const
+        },
+        { 
+          field: 'orgEntity.fullName', 
+          displayFields: ['orgEntity.fullName'], 
+          header: 'Entité',
+          hasTooltip: true,
+          maxLength: 35,
+          tooltipPosition: 'top' as const
+        },
         { 
           field: 'nPlusOne', 
           header: 'N+1', 
           centerAlign: true,
           width: '200',
+          hasTooltip: true,
+          maxLength: 25,
+          tooltipPosition: 'top' as const,
           formatter: (value: any) => {
             if (!value) return '-';
             return `${value.firstName} ${value.lastName}`;
@@ -495,6 +518,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
           header: 'N+2', 
           centerAlign: true,
           width: '200',
+          hasTooltip: true,
+          maxLength: 25,
+          tooltipPosition: 'top' as const,
           formatter: (value: any) => {
             if (!value) return '-';
             return `${value.firstName} ${value.lastName}`;

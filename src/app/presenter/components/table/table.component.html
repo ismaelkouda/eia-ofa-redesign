@@ -65,18 +65,10 @@
         <ng-container *ngIf="col.displayFields && col.displayFields.length; else singleField">
           <span 
             [pTooltip]="getMultiFieldTooltip(row, col)"
-            tooltipPosition="top"
+            [tooltipPosition]="col.tooltipPosition || 'top'"
             [tooltipDisabled]="!getMultiFieldTooltip(row, col)"
             class="truncated-text">
-            <span *ngFor="let field of col.displayFields; let last = last">
-              @if (getNestedValue(row, field) != null) {
-              @if (containsValue(field)) {
-              {{ '[' + getNestedValue(row, field) + ']' }}
-              } @else {
-              {{ getNestedValue(row, field) }}
-              }
-              }
-            </span>
+            {{ getMultiFieldTruncatedValue(row, col) }}
           </span>
         </ng-container>
         <ng-template #singleField>
@@ -87,7 +79,7 @@
               (stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui')
             "
             [pTooltip]="getTooltipValue(row, col)"
-            tooltipPosition="top"
+            [tooltipPosition]="col.tooltipPosition || 'top'"
             [tooltipDisabled]="!getTooltipValue(row, col)"
             class="truncated-text">
             {{ getTruncatedValue(row, col) }}

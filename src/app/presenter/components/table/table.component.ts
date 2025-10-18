@@ -185,22 +185,22 @@ export class TableComponent implements OnChanges, OnInit {
   }
 
   getTooltipValue(row: any, column: ColumnDefinition): string | undefined {
-    const value = this.getFormattedValue(row, column);
-    if (!value) return undefined;
-    
-    const maxLength = column.maxLength || 30;
-    const stringValue = String(value);
-    
-    if (stringValue.length <= maxLength) {
+    // Vérifier si les tooltips sont activés pour cette colonne
+    if (!column.hasTooltip) {
       return undefined;
     }
     
-    return stringValue;
+    const value = this.getFormattedValue(row, column);
+    if (!value) return undefined;
+    
+    // Retourner le texte complet si les tooltips sont activés
+    // Le tooltip s'affichera même si le texte n'est pas tronqué
+    return String(value);
   }
 
-  getMultiFieldTooltip(row: any, column: ColumnDefinition): string | undefined {
+  getMultiFieldValue(row: any, column: ColumnDefinition): string {
     if (!column.displayFields || column.displayFields.length === 0) {
-      return undefined;
+      return '';
     }
     
     const values: string[] = [];
@@ -215,14 +215,37 @@ export class TableComponent implements OnChanges, OnInit {
       }
     });
     
-    const fullText = values.join(' ');
+    return values.join(' ');
+  }
+
+  getMultiFieldTruncatedValue(row: any, column: ColumnDefinition): string {
+    const fullText = this.getMultiFieldValue(row, column);
+    if (!fullText) return '';
+    
     const maxLength = column.maxLength || 30;
     
     if (fullText.length <= maxLength) {
-      return undefined; // Pas de tooltip si le texte n'est pas tronqué
+      return fullText;
     }
     
-    return fullText;
+    return fullText.substring(0, maxLength) + '...';
+  }
+
+  getMultiFieldTooltip(row: any, column: ColumnDefinition): string | undefined {
+    if (!column.displayFields || column.displayFields.length === 0) {
+      return undefined;
+    }
+    
+    // Vérifier si les tooltips sont activés pour cette colonne
+    if (!column.hasTooltip) {
+      return undefined;
+    }
+    
+    const fullText = this.getMultiFieldValue(row, column);
+    
+    // Retourner le texte complet si les tooltips sont activés
+    // Le tooltip s'affichera même si le texte n'est pas tronqué
+    return fullText || undefined;
   }
 
   onCurrentPageChange(currentPage: number) {
