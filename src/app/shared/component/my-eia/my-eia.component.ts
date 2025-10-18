@@ -77,6 +77,7 @@ export class MyEiaComponent implements OnInit, OnChanges {
   @ViewChild(EiaCareerComponent) careerChild?: EiaCareerComponent;
   @ViewChild(ModalConfirmComponent) confirmDialogChild?: ModalConfirmComponent;
   @ViewChild(SyntheseGlobaleComponent) syntheseGlobaleChild?: SyntheseGlobaleComponent;
+  @ViewChild(GlobalEvaluationSynthesisComponent) globalEvaluationSynthesisChild?: GlobalEvaluationSynthesisComponent;
   evaluationGrid = [
     { label: 'Insuffisant', score: 50 },
     { label: 'Point à améliorer', score: 75 },
@@ -3295,18 +3296,25 @@ export class MyEiaComponent implements OnInit, OnChanges {
     // L'export est autorisé en mode visualisation car c'est une action de lecture
     this.isExportingPdf = true;
     try {
-      // Utiliser les données de synthèse globale au lieu des données d'évaluation
-      const syntheseData = this.syntheseGlobaleChild?.syntheseData?.data;
-      if (!syntheseData) {
-        this.notificationService.error('Aucune donnée de synthèse disponible pour l\'export.');
+      // Récupérer les données de synthèse globale depuis l'API
+      const params = {
+        evaluationType: this.getEvaluationType(),
+        eiaNumber: this.eiaNumberForTemplate
+      };
+      
+      const response = await this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
+      
+      if (!response?.data?.eiaEvaluationSheet) {
+        this.notificationService.error('Aucune fiche d\'évaluation EIA disponible pour l\'export.');
         return;
       }
       
-       await this.pdfFicheService.generateSynthesePdf(syntheseData);
-      this.notificationService.success('PDF généré avec succès !');
+      // Ouvrir directement l'URL du PDF dans un nouvel onglet
+      window.open(response.data.eiaEvaluationSheet, '_blank');
+      this.notificationService.success('Fiche d\'évaluation EIA ouverte avec succès !');
     } catch (error) {
-      console.error('Erreur lors de la génération du PDF:', error);
-      this.notificationService.error('Erreur lors de la génération du PDF. Veuillez réessayer.');
+      console.error('Erreur lors de l\'export de la fiche EIA:', error);
+      this.notificationService.error('Erreur lors de l\'export de la fiche EIA. Veuillez réessayer.');
     } finally {
       this.isExportingPdf = false;
     }
@@ -3315,76 +3323,90 @@ export class MyEiaComponent implements OnInit, OnChanges {
   async exportCompleteEiaPdf() {
     // L'export est autorisé en mode visualisation car c'est une action de lecture
     this.isExportingPdf = true;
-    // Réinitialiser la progression
-    this.pdfProgress = 0;
-    this.pdfProgressMessage = 'Initialisation...';
-    this.pdfCurrentStep = 0;
-    this.pdfTotalSteps = 0;
     
     try {
-      // Vérifier que les données d'évaluation sont disponibles
-      if (!this.evaluation) {
-        this.notificationService.error('Aucune donnée d\'évaluation disponible pour l\'export.');
+      // Récupérer les données de synthèse globale depuis l'API
+      const params = {
+        evaluationType: this.getEvaluationType(),
+        eiaNumber: this.eiaNumberForTemplate
+      };
+      
+      const response = await this.reportingUseCases.getGlobalEvaluationsSynthesis(params).toPromise();
+      
+      if (!response?.data?.eiaEvaluationCompleteSheet) {
+        this.notificationService.error('Aucune fiche complète EIA disponible pour l\'export.');
         return;
       }
-
-      this.pdfProgressMessage = 'Chargement des données...';
-      this.pdfProgress = 20;
-
-      // Forcer le rechargement des données avant l'export
-      await this.loadAllDataForExport();
-
-      this.pdfProgressMessage = 'Génération du PDF...';
-      this.pdfProgress = 80;
-
-      // Récupérer les données fraîchement chargées
-      const competencesData = this.competencesData || [];
-      const careerData = this.careerData;
-      const formationsData = this.formationsData || [];
-      const autresFormationsData = this.autresFormationsData || [];
-
-      // Préparer les informations de l'agent pour le PDF
-      const agentInfo = {
-        agentName: this.selectedAgent?.lastName || this.currentUser?.lastName || 'N/A',
-        agentFirstName: this.selectedAgent?.firstName || this.currentUser?.firstName || 'N/A',
-        agentMatricule: this.selectedAgent?.employeeId || this.currentUser?.employeeId || 'N/A',
-        agentStructure: this.selectedAgent?.orgEntity || this.currentUser?.orgEntity || 'N/A',
-        agentPosition: this.selectedAgent?.position || this.currentUser?.position || 'N/A',
-        agentCategory: this.selectedAgent?.category || this.currentUser?.category || 'N/A'
-      };
-      // Debug de l'objet evaluation
-      if (this.evaluation?.categories) {
-        this.evaluation.categories.forEach((cat: any, index: number) => {
-        });
-      }
-      if (this.evaluation?.workbooks) {
-        this.evaluation.workbooks.forEach((wb: any, index: number) => {
-        });
-      }
-      // Générer le PDF complet avec les informations de l'agent
-      await this.pdfFicheService.generateCompleteEiaPdf(
-        this.evaluation,
-        competencesData,
-        careerData,
-        formationsData,
-        agentInfo,
-        autresFormationsData
-      );
       
-      this.pdfProgress = 100;
-      this.pdfProgressMessage = 'Export terminé !';
-      
-      this.notificationService.success('Fiche EIA complète exportée avec succès !');
+      // Ouvrir directement l'URL du PDF dans un nouvel onglet
+      window.open(response.data.eiaEvaluationCompleteSheet, '_blank');
+      this.notificationService.success('Fiche complète EIA ouverte avec succès !');
     } catch (error) {
-      console.error('Erreur lors de la génération du PDF complet:', error);
-      this.notificationService.error('Erreur lors de la génération du PDF complet. Veuillez réessayer.');
+      console.error('Erreur lors de l\'export de la fiche complète EIA:', error);
+      this.notificationService.error('Erreur lors de l\'export de la fiche complète EIA. Veuillez réessayer.');
     } finally {
       this.isExportingPdf = false;
-      // Réinitialiser la progression
-      this.pdfProgress = 0;
-      this.pdfProgressMessage = '';
-      this.pdfCurrentStep = 0;
-      this.pdfTotalSteps = 0;
+    }
+  }
+
+  // Nouvelles méthodes pour les boutons du footer de synthèse globale
+  async exportSynthesePdfFromFooter() {
+    this.isExportingPdf = true;
+    try {
+      let syntheseData: any = null;
+      
+      // Vérifier quel composant est utilisé et récupérer les données correspondantes
+      if (this.isGlobalSynthesisEiaApi()) {
+        // Cas 1: app-global-evaluation-synthesis
+        syntheseData = this.globalEvaluationSynthesisChild?.data;
+      } else {
+        // Cas 2: app-synthese-globale
+        syntheseData = this.syntheseGlobaleChild?.syntheseData?.data;
+      }
+      
+      if (!syntheseData?.eiaEvaluationSheet) {
+        this.notificationService.error('Aucune fiche d\'évaluation EIA disponible pour l\'export.');
+        return;
+      }
+      
+      // Ouvrir directement l'URL du PDF dans un nouvel onglet
+      window.open(syntheseData.eiaEvaluationSheet, '_blank');
+      this.notificationService.success('Fiche d\'évaluation EIA ouverte avec succès !');
+    } catch (error) {
+      console.error('Erreur lors de l\'export de la fiche EIA:', error);
+      this.notificationService.error('Erreur lors de l\'export de la fiche EIA. Veuillez réessayer.');
+    } finally {
+      this.isExportingPdf = false;
+    }
+  }
+
+  async exportCompleteEiaPdfFromFooter() {
+    this.isExportingPdf = true;
+    try {
+      let syntheseData: any = null;
+      
+      // Vérifier quel composant est utilisé et récupérer les données correspondantes
+      if (this.isGlobalSynthesisEiaApi()) {
+        // Cas 1: app-global-evaluation-synthesis
+        syntheseData = this.globalEvaluationSynthesisChild?.data;
+      } else {
+        // Cas 2: app-synthese-globale
+        syntheseData = this.syntheseGlobaleChild?.syntheseData?.data;
+      }
+      
+      if (!syntheseData?.eiaEvaluationCompleteSheet) {
+        this.notificationService.error('Aucune fiche complète EIA disponible pour l\'export.');
+        return;
+      }
+      
+      // Ouvrir directement l'URL du PDF dans un nouvel onglet
+      window.open(syntheseData.eiaEvaluationCompleteSheet, '_blank');
+      this.notificationService.success('Fiche complète EIA ouverte avec succès !');
+    } catch (error) {
+      console.error('Erreur lors de l\'export de la fiche complète EIA:', error);
+      this.notificationService.error('Erreur lors de l\'export de la fiche complète EIA. Veuillez réessayer.');
+    } finally {
+      this.isExportingPdf = false;
     }
   }
 

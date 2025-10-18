@@ -396,13 +396,13 @@
               <div class="competences-footer-title">SYNTHESE GLOBALE</div>
             </div>
             <div class="footer-actions">
-              <button class="export-button" (click)="exportSynthesePdf()" [disabled]="isExportingPdf">
+              <button class="export-button" (click)="exportSynthesePdfFromFooter()" [disabled]="isExportingPdf">
                 <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-upload'"></i> 
-                {{ isExportingPdf ? 'Génération...' : 'Exporter' }}
+                {{ isExportingPdf ? 'Ouverture...' : 'Exporter' }}
               </button>
-              <button class="export-complete-button" (click)="exportCompleteEiaPdf()" [disabled]="isExportingPdf">
+              <button class="export-complete-button" (click)="exportCompleteEiaPdfFromFooter()" [disabled]="isExportingPdf">
                 <i class="pi" [ngClass]="isExportingPdf ? 'pi-spin pi-spinner' : 'pi-download'"></i> 
-                {{ isExportingPdf ? 'Génération...' : 'Exporter fiche complète' }}
+                {{ isExportingPdf ? 'Ouverture...' : 'Exporter fiche complète' }}
               </button>
               @if (!isViewOnly) {
                 <button class="recalculate-button" (click)="calculateSyntheseGlobale()">

@@ -45,6 +45,8 @@ interface GlobalEvaluationData {
     description: string;
   };
   globalEvaluationSynthesisSheet: string;
+  eiaEvaluationSheet: string;
+  eiaEvaluationCompleteSheet: string;
 }
 
 @Component({
@@ -112,6 +114,48 @@ export class GlobalEvaluationSynthesisComponent implements OnInit {
       console.error('Error downloading synthesis sheet:', error);
       this.toastManager.showToast({
         message: 'Erreur lors du téléchargement de la fiche',
+        type: 'error'
+      });
+    }
+  }
+
+  downloadEiaEvaluationSheet() {
+    if (!this.data?.eiaEvaluationSheet) {
+      this.toastManager.showToast({
+        message: 'Aucune fiche d\'évaluation EIA disponible',
+        type: 'error'
+      });
+      return;
+    }
+
+    try {
+      // Ouvrir dans un nouvel onglet
+      window.open(this.data.eiaEvaluationSheet, '_blank');
+    } catch (error) {
+      console.error('Error downloading EIA evaluation sheet:', error);
+      this.toastManager.showToast({
+        message: 'Erreur lors du téléchargement de la fiche d\'évaluation',
+        type: 'error'
+      });
+    }
+  }
+
+  downloadEiaCompleteSheet() {
+    if (!this.data?.eiaEvaluationCompleteSheet) {
+      this.toastManager.showToast({
+        message: 'Aucune fiche complète EIA disponible',
+        type: 'error'
+      });
+      return;
+    }
+
+    try {
+      // Ouvrir dans un nouvel onglet
+      window.open(this.data.eiaEvaluationCompleteSheet, '_blank');
+    } catch (error) {
+      console.error('Error downloading EIA complete sheet:', error);
+      this.toastManager.showToast({
+        message: 'Erreur lors du téléchargement de la fiche complète',
         type: 'error'
       });
     }

@@ -19,14 +19,33 @@
             <h2 class="mb-1 text-uppercase fs-4">Synthèse Globale EIA & API</h2>
             <p class="text-muted">Évaluation Individuelle Annuelle & Accord de Performance Individuel - Année 2025</p>
           </div>
-          <div class="download-section" *ngIf="data?.globalEvaluationSynthesisSheet">
+          <div class="download-section d-flex gap-2" *ngIf="data?.globalEvaluationSynthesisSheet || data?.eiaEvaluationSheet || data?.eiaEvaluationCompleteSheet">
             <button 
               type="button" 
               class="btn btn-success"
+              (click)="downloadEiaEvaluationSheet()"
+              *ngIf="data?.eiaEvaluationSheet"
+              title="Exporter la fiche d'évaluation EIA">
+              <i class="pi pi-upload me-2"></i>
+              Exporter
+            </button>
+            <button 
+              type="button" 
+              class="btn btn-primary"
+              (click)="downloadEiaCompleteSheet()"
+              *ngIf="data?.eiaEvaluationCompleteSheet"
+              title="Exporter la fiche complète EIA">
+              <i class="pi pi-download me-2"></i>
+              Exporter fiche complète
+            </button>
+            <button 
+              type="button" 
+              class="btn btn-outline-success"
               (click)="downloadSynthesisSheet()"
+              *ngIf="data?.globalEvaluationSynthesisSheet"
               title="Télécharger la fiche de synthèse globale">
               <i class="pi pi-download me-2"></i>
-              Télécharger la fiche
+              Synthèse globale
             </button>
           </div>
         </div>
