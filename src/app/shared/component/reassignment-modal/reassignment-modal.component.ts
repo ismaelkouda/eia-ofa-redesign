@@ -9,6 +9,12 @@ import { Observable } from 'rxjs';
 import { ApiVariationsUseCases } from '@application/use-cases/modules/api-variations/api-variations.usecases';
 import { API_VARIATIONS_REPOSITORY } from '@core/tokens/modules/api-variations/api-variations-repository.token';
 import { ApiVariationsRepositoryImpl } from '@data/repositories/modules/api-variations/api-variations.repository.impl';
+import { FinalCampaignUseCases } from '@application/use-cases/modules/final-campaign/final-campaign.usecases';
+import { FINAL_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/final-campaign/final-campaign-repository.token';
+import { FinalCampaignRepositoryImpl } from '@data/repositories/modules/final-campaign/final-campaign.repository.impl';
+import { HalfwayCampaignUseCases } from '@application/use-cases/modules/halfway-campaign/halfway-campaign.usecases';
+import { HALFWAY_CAMPAIGN_REPOSITORY } from '@core/tokens/modules/halfway-campaign/halfway-campaign-repository.token';
+import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfway-campaign/halfway-campaign.repository.impl';
 import { CampaignSettingsUseCases } from '@application/use-cases/modules/campaign-settings/campaign-settings.usecases';
 import { CAMPAIGN_SETTINGS_REPOSITORY } from '@core/tokens/modules/campaign-settings/campaign-settings-repository.token';
 import { CampaignSettingsRepositoryImpl } from '@data/repositories/modules/campaign-settings/campaign-settings.repository.impl';
@@ -28,6 +34,10 @@ import { ToastManagerService } from '@core/services/toast-manager.service';
   providers: [
     ApiVariationsUseCases,
     { provide: API_VARIATIONS_REPOSITORY, useClass: ApiVariationsRepositoryImpl },
+    FinalCampaignUseCases,
+    { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
+    HalfwayCampaignUseCases,
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     CampaignSettingsUseCases,
     { provide: CAMPAIGN_SETTINGS_REPOSITORY, useClass: CampaignSettingsRepositoryImpl }
   ],
@@ -195,6 +205,8 @@ export class ReassignmentModalComponent implements OnInit {
 
   constructor(
     private apiVariations: ApiVariationsUseCases,
+    private finalCampaign: FinalCampaignUseCases,
+    private halfwayCampaign: HalfwayCampaignUseCases,
     private campaignSettings: CampaignSettingsUseCases,
     private toastManager: ToastManagerService
   ) {}
@@ -251,6 +263,11 @@ export class ReassignmentModalComponent implements OnInit {
   }
 
   onSubmit() {
+    console.log('🔍 DEBUG ReassignmentModal - onSubmit called');
+    console.log('🔍 DEBUG ReassignmentModal - apiEvalNumber:', this.apiEvalNumber);
+    console.log('🔍 DEBUG ReassignmentModal - employeeId:', this.employeeId);
+    console.log('🔍 DEBUG ReassignmentModal - eiaNumber:', this.eiaNumber);
+    
     if (!this.isFormValid()) {
       this.toastManager.showToast({
         message: 'Veuillez sélectionner un N+1 et un N+2',
@@ -273,7 +290,30 @@ export class ReassignmentModalComponent implements OnInit {
         nPlusOneId: this.selectedNPlusOne!,
         nPlusTwoId: this.selectedNPlusTwo!
       };
-      apiCall = this.apiVariations.updateApiHierarchicalAttachment(payload);
+      
+      // Déterminer si c'est final-campaign ou halfway-campaign basé sur l'URL
+      const currentPath = window.location.pathname;
+      console.log('🔍 DEBUG ReassignmentModal - Current path:', currentPath);
+      console.log('🔍 DEBUG ReassignmentModal - apiEvalNumber:', this.apiEvalNumber);
+      
+      // Vérifier si on est dans un contexte de campagne API
+      if (currentPath.includes('/final-campaign/api/') || currentPath.includes('/final-campaign/')) {
+        console.log('🔍 DEBUG ReassignmentModal - Using FinalCampaign API');
+        apiCall = this.finalCampaign.updateApiHierarchicalAttachment(payload);
+      } else if (currentPath.includes('/halfway-campaign/api/') || currentPath.includes('/halfway-campaign/')) {
+        console.log('🔍 DEBUG ReassignmentModal - Using HalfwayCampaign API');
+        apiCall = this.halfwayCampaign.updateApiHierarchicalAttachment(payload);
+      } else {
+        console.log('🔍 DEBUG ReassignmentModal - Using ApiVariations API (fallback)');
+        // Fallback vers apiVariations si le contexte n'est pas clair
+        // Pour api-variations, utiliser updateHierarchicalAttachment avec apiNumber
+        const apiVariationsPayload = {
+          apiNumber: this.apiEvalNumber,
+          nPlusOneId: this.selectedNPlusOne!,
+          nPlusTwoId: this.selectedNPlusTwo!
+        };
+        apiCall = this.apiVariations.updateHierarchicalAttachment(apiVariationsPayload);
+      }
     } else if (this.employeeId) {
       // Contexte API-variations
       payload = {

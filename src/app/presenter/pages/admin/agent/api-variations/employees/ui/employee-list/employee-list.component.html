@@ -87,7 +87,7 @@
 
 <app-reassignment-modal
   [visible]="showReassignmentModal"
-  [employeeId]="getEmployeeApiNumber(selectedEmployeeForReassignment)"
+  [apiEvalNumber]="getEmployeeApiNumber(selectedEmployeeForReassignment)"
   (submit)="onReassignmentSubmit($event)"
   (close)="closeReassignmentModal()"
 />

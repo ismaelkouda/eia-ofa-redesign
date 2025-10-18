@@ -1433,9 +1433,13 @@ export class ActionResolverService {
     const isLoading = context?.loadingObjectiveCode === row.objectiveCode;
     const isLoadingJournal = context?.loadingJournalCode === row.objectiveCode;
 
+
+
     // Vérifier si on est en mode view
     const currentPath = window.location.pathname;
     const isViewMode = currentPath.includes('/view');
+    
+    console.log('🔍 DEBUG ActionResolver - Début de la méthode, currentPath:', currentPath);
 
     // Vérifier si on est sur une page de détails avec le mode "evaluate"
     const isDetailsEvaluatePage = currentPath.includes('/details/') && currentPath.includes('/evaluate');
@@ -1451,15 +1455,7 @@ export class ActionResolverService {
         callback: () => context?.onEvaluateObjective?.(row),
       });
       
-      // Ajouter l'action "Visualiser"
-      actions.push({
-        label: '',
-        icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
-        tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
-        styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
-        disabled: isLoading,
-        callback: () => context?.onViewObjective?.(row),
-      });
+      // Les boutons sont déjà ajoutés par les contextes spécifiques
       
       return actions;
     }
@@ -1665,18 +1661,35 @@ export class ActionResolverService {
                 styleClass: `p-button-success ${baseClass} p-button-sm mr-10`,
                 callback: () => this.navigateToDetails(row, 'approve', context),
               });
-            } else {
-              // Visualiser pour les autres statuts
-              console.log('👁️ Adding View button for N2 context');
-              actions.push({
-                label: '',
-                icon: 'pi pi-eye',
-                tooltipLabel: 'Visualiser',
-                styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-                disabled: false,
-                callback: () => this.navigateToDetails(row, 'view', context),
-              });
             }
+            
+            // TOUJOURS ajouter les boutons Visualiser et Voir le journal pour N2
+            console.log('👁️ Adding View button for N2 context');
+            actions.push({
+              label: '',
+              icon: 'pi pi-eye',
+              tooltipLabel: 'Visualiser',
+              styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+              disabled: false,
+              callback: () => this.navigateToDetails(row, 'view', context),
+            });
+            
+            // Ajouter le bouton "Voir le journal" pour N2
+            console.log('📖 Adding Journal button for N2 context');
+            actions.push({
+              label: '',
+              icon: 'pi pi-book',
+              tooltipLabel: 'Voir le journal',
+              styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+              disabled: false,
+              callback: () => {
+                if (context?.onViewJournal) {
+                  context.onViewJournal(row);
+                } else {
+                  console.warn('ActionResolver - onViewJournal non définie pour N2 context');
+                }
+              },
+            });
           } else if (this.isEmployeeAllCollaboratorsApiContext()) {
             // Cette logique est maintenant gérée plus haut dans le code
             // Pour /api/employee/all-my-collaborators, toujours afficher "Visualiser"
@@ -1707,40 +1720,10 @@ export class ActionResolverService {
               callback: () => context?.onEvaluateObjective?.(row),
             });
             
-            // Ajouter l'action "Visualiser" pour le mode simulation
-            if (isSimulationMode) {
-              actions.push({
-                label: '',
-                icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
-                tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
-                styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
-                disabled: isLoading,
-                callback: () => {
-                  context?.onViewObjective?.(row);
-                },
-              });
-            }
+            // Les boutons "Visualiser" et "Journal" sont déjà ajoutés en début de méthode
           }
         } else {
-          // Pour les autres onglets, afficher les actions normales
-          actions.push({
-            label: '',
-            icon: isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
-            tooltipLabel: isLoading ? 'Chargement...' : 'Visualiser',
-            styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
-            disabled: isLoading,
-            callback: () => context?.onViewObjective?.(row),
-          });
-
-          // Ajouter l'action "Journal" pour les campagnes
-          actions.push({
-            label: '',
-            icon: isLoadingJournal ? 'pi pi-spin pi-spinner' : 'pi pi-book',
-            tooltipLabel: isLoadingJournal ? 'Chargement...' : 'Journal',
-            styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
-            disabled: isLoadingJournal,
-            callback: () => context?.onViewJournal?.(row),
-          });
+          // Pour les autres onglets, les boutons "Visualiser" et "Journal" sont déjà ajoutés en début de méthode
 
           // Actions conditionnelles selon le statut pour les campagnes
           // L'action "Modifier" a été retirée car les modifications ne sont pas possibles
@@ -1922,6 +1905,7 @@ export class ActionResolverService {
       if (isApiVariationsEmployeeMe && currentTab === 'structure') {
         // Pour l'onglet "Objectifs entité" dans api-variations/employee/me, ne pas ajouter d'actions supplémentaires
         // Les actions sont déjà gérées par getEmployeeMeApiActions
+        console.log('🔍 DEBUG ActionResolver - Retour pour api-variations/employee/me structure');
         return actions;
       }
       
@@ -2816,6 +2800,54 @@ export class ActionResolverService {
         break;
     }
 
+    // Ajouter les boutons Visualiser et Journal s'ils ne sont pas déjà présents
+    const hasViewButton = actions.some(action => 
+      action.tooltipLabel === 'Visualiser' || action.tooltipLabel === 'Chargement...'
+    );
+    
+    const hasJournalButton = actions.some(action => 
+      (action.tooltipLabel === 'Voir le journal' || action.tooltipLabel === 'Journal' || action.tooltipLabel === 'Chargement...') &&
+      (action.icon === 'pi pi-book' || action.icon === 'pi pi-spin pi-spinner')
+    );
+
+    // Debug logs
+    console.log('🔍 DEBUG ActionResolver - Actions actuelles:', actions.map(a => ({ tooltip: a.tooltipLabel, icon: a.icon })));
+    console.log('🔍 DEBUG ActionResolver - hasViewButton:', hasViewButton);
+    console.log('🔍 DEBUG ActionResolver - hasJournalButton:', hasJournalButton);
+    console.log('🔍 DEBUG ActionResolver - context.onViewJournal:', !!context?.onViewJournal);
+
+    if (!hasViewButton && context?.onViewObjective) {
+      const isLoadingView = context?.loadingObjectiveCode === row.objectiveCode;
+      actions.push({
+        label: '',
+        icon: isLoadingView ? 'pi pi-spin pi-spinner' : 'pi pi-eye',
+        tooltipLabel: isLoadingView ? 'Chargement...' : 'Visualiser',
+        styleClass: `p-button-dark ${baseClass} p-button-sm mr-10`,
+        disabled: isLoadingView,
+        callback: () => context?.onViewObjective?.(row),
+      });
+    }
+
+    if (!hasJournalButton) {
+      const isLoadingJournalView = context?.loadingJournalCode === row.objectiveCode;
+      actions.push({
+        label: '',
+        icon: isLoadingJournalView ? 'pi pi-spin pi-spinner' : 'pi pi-book',
+        tooltipLabel: isLoadingJournalView ? 'Chargement...' : 'Voir le journal',
+        styleClass: `p-button-info ${baseClass} p-button-sm mr-10`,
+        disabled: isLoadingJournalView,
+        callback: () => {
+          if (context?.onViewJournal) {
+            context.onViewJournal(row);
+          } else {
+            console.warn('ActionResolver - onViewJournal non définie pour la ligne:', row);
+          }
+        },
+      });
+    }
+
+    console.log('🔍 DEBUG ActionResolver - Atteint la fin de la méthode, actions count:', actions.length);
+    console.log('🔍 DEBUG ActionResolver - Actions finales:', actions.map(a => ({ tooltip: a.tooltipLabel, icon: a.icon })));
     return actions;
   }
 

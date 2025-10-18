@@ -96,7 +96,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
   }
 
   updateApiHierarchicalAttachment(payload: { apiEvalNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any> {
-    const url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators/update-hierarchical-attachment`;
+    const url = `${this.baseUrl}${ApiVariationsEndpoints.UPDATE_API_HIERARCHICAL_ATTACHMENT}`;
     const headers = HttpHeadersService.modalRequest();
     return this.http.post<any>(url, payload, { headers });
   }
