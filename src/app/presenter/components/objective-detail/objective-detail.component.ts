@@ -680,7 +680,7 @@ export class ObjectiveDetailComponent implements OnInit, OnChanges {
         // Toujours afficher le champ de validation (N+1), même s'il est vide
         comments.push({
           label: 'Commentaire de validation (N+1) :',
-          content: this.objective.reviewedComment || ''
+          content: this.objective.validatedComment || ''
         });
         break;
       case 'approve':

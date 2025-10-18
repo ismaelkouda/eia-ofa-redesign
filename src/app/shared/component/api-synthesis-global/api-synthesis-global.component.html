@@ -155,6 +155,24 @@
               Commentaires par Étape du Processus
             </h4>
             <div class="comments-timeline">
+              <!-- Commentaire d'évaluation N+1 en premier -->
+              <div *ngIf="hasComments() && getComments()?.accepted" class="comment-step">
+                <div class="step-indicator n1-evaluation">
+                  <i class="pi pi-user-edit"></i>
+                </div>
+                <div class="step-content">
+                  <div class="step-header">
+                    <h6 class="step-title">Commentaire d'évaluation N+1</h6>
+                    <span class="step-badge n1-evaluation">
+                      Commentaire
+                    </span>
+                  </div>
+                  <div class="step-comment">
+                    <p>{{ getComments()?.accepted }}</p>
+                  </div>
+                </div>
+              </div>
+
               <div *ngIf="hasComments()" class="comment-step">
                 <div class="step-indicator submitted">
                   <i class="pi pi-send"></i>
@@ -172,23 +190,6 @@
                 </div>
               </div>
 
-              <div *ngIf="hasComments() && getComments()?.n1Evaluation" class="comment-step">
-                <div class="step-indicator n1-evaluation">
-                  <i class="pi pi-user-edit"></i>
-                </div>
-                <div class="step-content">
-                  <div class="step-header">
-                    <h6 class="step-title">Commentaire d'évaluation N+1</h6>
-                    <span class="step-badge n1-evaluation">
-                      Commentaire
-                    </span>
-                  </div>
-                  <div class="step-comment">
-                    <p>{{ getComments()?.n1Evaluation }}</p>
-                  </div>
-                </div>
-              </div>
-
               <div *ngIf="hasComments()" class="comment-step">
                 <div class="step-indicator completed">
                   <i class="pi pi-check-circle"></i>
@@ -196,12 +197,12 @@
                 <div class="step-content">
                   <div class="step-header">
                     <h6 class="step-title">Acceptation par l'agent</h6>
-                    <span class="step-badge completed" [ngClass]="getComments()?.completed ? 'completed' : 'pending'">
-                      {{ getComments()?.completed ? 'Effectué' : 'Non effectué' }}
+                    <span class="step-badge completed" [ngClass]="getComments()?.n1Evaluation ? 'completed' : 'pending'">
+                      {{ getComments()?.n1Evaluation ? 'ACCEPTE' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments()?.completed || 'Aucun commentaire disponible' }}</p>
+                    <p>{{ getComments()?.n1Evaluation || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>

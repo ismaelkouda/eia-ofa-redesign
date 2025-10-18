@@ -1121,8 +1121,8 @@ export class ObjectiveDetailModalComponent implements OnInit, OnChanges {
   onValidateObjective(): void {
     const comment = this.objectiveDetailComponent?.comment;
     
-    // Pour le contexte évaluation, le commentaire n'est pas obligatoire
-    if (this.context !== 'evaluation' && (!comment || comment.trim() === '')) {
+    // Le commentaire est toujours obligatoire pour la validation
+    if (!comment || comment.trim() === '') {
       return;
     }
 
