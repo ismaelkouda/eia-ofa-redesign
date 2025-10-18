@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.58](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.57...dev.0.1.58) (2025-10-18)
+
+
+### Features
+
+* add PDF export buttons for global synthesis ([fbf9a73](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/fbf9a73061e5d92623babdc85b7ea11bd51b46cf))
+
+
+### Bug Fixes
+
+* correct reassignment modal API endpoints and button visibility ([33ae645](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/33ae64594a215a980e519c61a1682f436109905d))
+* improve tooltip display for all table columns in employee/my-structure ([cdf4a0c](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/cdf4a0cf42669e460b6b4880f1cb73c5c0448b8b))
+* make validation comment mandatory and fix comment display in objective validation ([6667ccb](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/6667ccbf99ac820255974f6aeae4cf227e9ba780))
+
 ### [0.1.57](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.56...dev.0.1.57) (2025-10-15)
 
 
