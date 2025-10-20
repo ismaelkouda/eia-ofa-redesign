@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.60](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.59...dev.0.1.60) (2025-10-20)
+
+
+### Bug Fixes
+
+* Spelling corrections and training domain display improvements ([313e715](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/313e715f6157ba7725d9f22c9890e927d2950df9))
+
 ### [0.1.59](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.58...dev.0.1.59) (2025-10-20)
 
 
