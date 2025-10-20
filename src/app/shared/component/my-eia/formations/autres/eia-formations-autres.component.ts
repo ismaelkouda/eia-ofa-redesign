@@ -14,9 +14,11 @@ import Swal from 'sweetalert2';
         <h3>DEMANDE AUTRES FORMATIONS [{{ autresFormationsData.length }}]</h3>
       </div>
       <div class="actions-right">
-        <button class="btn btn-success" (click)="addFormation()">
-          <i class="pi pi-plus"></i> Ajouter formation
-        </button>
+        @if (!isViewOnly) {
+          <button class="btn btn-success" (click)="addFormation()">
+            <i class="pi pi-plus"></i> Ajouter formation
+          </button>
+        }
         <button class="btn btn-refresh" (click)="refreshData()">
           <i class="pi pi-refresh"></i> Rafraichir
         </button>
@@ -65,7 +67,9 @@ import Swal from 'sweetalert2';
     } @else if (autresFormationsData.length === 0) {
       <div class="no-data-message">
         <p>Aucune demande de formation à afficher.</p>
-        <div class="subtitle">Cliquez sur "Ajouter formation" pour créer une nouvelle demande</div>
+        @if (!isViewOnly) {
+          <div class="subtitle">Cliquez sur "Ajouter formation" pour créer une nouvelle demande</div>
+        }
       </div>
          } @else {
        <!-- Notre propre tableau simple -->
@@ -102,12 +106,14 @@ import Swal from 'sweetalert2';
                        <i class="pi pi-eye"></i> Visualiser
                      </button>
                      
-                     <button 
-                       class="btn btn-sm btn-danger" 
-                       (click)="deleteFormation(item)"
-                       title="Supprimer la formation">
-                       <i class="pi pi-trash"></i> Supprimer
-                     </button>
+                     @if (!isViewOnly) {
+                       <button 
+                         class="btn btn-sm btn-danger" 
+                         (click)="deleteFormation(item)"
+                         title="Supprimer la formation">
+                         <i class="pi pi-trash"></i> Supprimer
+                       </button>
+                     }
                    </div>
                  </td>
                </tr>

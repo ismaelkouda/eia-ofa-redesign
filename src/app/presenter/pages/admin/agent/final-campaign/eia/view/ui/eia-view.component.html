@@ -8,7 +8,13 @@
       </div>
     </div>
   } @else if (evaluation) {
-    <app-my-eia [evaluation]="evaluation" [isViewOnly]="evaluation.isViewOnly" [typeSheet]="evaluation.typeSheet" (close)="onClose()"></app-my-eia>
+    <app-my-eia 
+      [evaluation]="evaluation" 
+      [isViewOnly]="evaluation.isViewOnly" 
+      [typeSheet]="evaluation.typeSheet"
+      [isAcceptanceMode]="evaluation.isAcceptanceMode"
+      (close)="onClose()">
+    </app-my-eia>
   } @else {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 60vh;">
       <div class="text-center">

@@ -66,11 +66,17 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
     const eiaNumber = this.route.snapshot.params['eiaNumber'];
     const typeSheet = this.route.snapshot.queryParams['typeSheet'] || 'normal';
     const isViewOnlyFromUrl = this.route.snapshot.queryParams['isViewOnly'] === 'true';
+    const statusFromUrl = this.route.snapshot.queryParams['status'];
+    const isSimulatedFromUrl = this.route.snapshot.queryParams['isSimulated'] === 'true';
+    const isSubmittedFromUrl = this.route.snapshot.queryParams['isSubmitted'] === 'true';
 
     console.log('🔍 EiaViewFinalComponent Debug:');
     console.log('- EIA Number:', eiaNumber);
     console.log('- Type Sheet:', typeSheet);
     console.log('- Is View Only from URL:', isViewOnlyFromUrl);
+    console.log('- Status from URL:', statusFromUrl);
+    console.log('- Is Simulated from URL:', isSimulatedFromUrl);
+    console.log('- Is Submitted from URL:', isSubmittedFromUrl);
     console.log('- Current URL:', window.location.href);
 
     if (eiaNumber) {
@@ -83,10 +89,32 @@ export class EiaViewFinalComponent implements OnInit, OnDestroy {
           // Si isViewOnly=true dans l'URL, forcer le mode visualisation
           mappedEvaluation.isViewOnly = isViewOnlyFromUrl;
           mappedEvaluation.typeSheet = typeSheet;
+          
+          // Mettre à jour les propriétés depuis l'URL
+          mappedEvaluation.isSimulated = isSimulatedFromUrl;
+          mappedEvaluation.isSubmitted = isSubmittedFromUrl;
+          
+          // Déterminer le mode acceptation basé sur le statut et l'URL
+          // Le mode acceptation est activé quand on vient de l'action "Accepter" (status=completed)
+          const isAcceptanceMode = statusFromUrl === 'completed' && typeSheet === 'normal' && !isViewOnlyFromUrl;
+          mappedEvaluation.isAcceptanceMode = isAcceptanceMode;
+          
+          console.log('🔍 Mode Acceptation Debug:');
+          console.log('- statusFromUrl === "completed":', statusFromUrl === 'completed');
+          console.log('- typeSheet === "normal":', typeSheet === 'normal');
+          console.log('- !isViewOnlyFromUrl:', !isViewOnlyFromUrl);
+          console.log('- isAcceptanceMode calculé:', isAcceptanceMode);
+          console.log('- mappedEvaluation.isAcceptanceMode:', mappedEvaluation.isAcceptanceMode);
+          
+          // Si on est en mode acceptation, permettre la modification des champs de carrière
+          if (isAcceptanceMode) {
+            mappedEvaluation.isViewOnly = false; // Permettre la modification en mode acceptation
+          }
+          
           this.evaluation = mappedEvaluation;
           
           // Mettre à jour le titre selon le mode
-          const modeText = isViewOnlyFromUrl ? 'Visualisation' : 'Évaluation';
+          const modeText = isAcceptanceMode ? 'Acceptation' : (isViewOnlyFromUrl ? 'Visualisation' : 'Évaluation');
           this.title.setTitle(
             `${modeText} Fiche EIA Finale - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.`
           );

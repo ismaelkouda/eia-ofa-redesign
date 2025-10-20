@@ -441,7 +441,6 @@ export class ActionResolverService {
             this.router.navigate([basePath, eiaNumber], {
               queryParams: { 
                 typeSheet: 'normal', 
-                isViewOnly: 'true',
                 isSimulated: rowDataWithView.isSimulated.toString(),
                 isSubmitted: rowDataWithView.isSubmitted.toString()
               }
@@ -545,7 +544,7 @@ export class ActionResolverService {
                       typeSheet: 'normal', 
                       status: row.status,
                       isSimulated: row.isSimulated?.toString() || 'false',
-                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                      isSubmitted: row.isSubmitted?.toString() || 'false',
                     }
                   });
                 }
@@ -693,7 +692,7 @@ export class ActionResolverService {
                       typeSheet: 'normal', 
                       status: row.status,
                       isSimulated: row.isSimulated?.toString() || 'false',
-                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                      isSubmitted: row.isSubmitted?.toString() || 'false',
                     }
                   });
                 } else {
@@ -731,7 +730,7 @@ export class ActionResolverService {
                       typeSheet: 'normal', 
                       status: row.status,
                       isSimulated: row.isSimulated?.toString() || 'false',
-                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                      isSubmitted: row.isSubmitted?.toString() || 'false',
                     }
                   });
                 } else {
@@ -778,7 +777,8 @@ export class ActionResolverService {
                       typeSheet: 'normal', 
                       status: row.status,
                       isSimulated: row.isSimulated?.toString() || 'false',
-                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                      isSubmitted: row.isSubmitted?.toString() || 'false',
+                      isViewOnly: 'true'
                     }
                   });
                 } else {
@@ -887,7 +887,7 @@ export class ActionResolverService {
                       typeSheet: 'normal', 
                       status: row.status,
                       isSimulated: row.isSimulated?.toString() || 'false',
-                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                      isSubmitted: row.isSubmitted?.toString() || 'false',
                     }
                   });
                 } else {
@@ -931,7 +931,7 @@ export class ActionResolverService {
                       typeSheet: 'normal', 
                       status: row.status,
                       isSimulated: row.isSimulated?.toString() || 'false',
-                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                      isSubmitted: row.isSubmitted?.toString() || 'false',
                     }
                   });
                 } else {
@@ -969,7 +969,7 @@ export class ActionResolverService {
                       typeSheet: 'normal', 
                       status: row.status,
                       isSimulated: row.isSimulated?.toString() || 'false',
-                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                      isSubmitted: row.isSubmitted?.toString() || 'false',
                     }
                   });
                 } else {
@@ -1042,7 +1042,7 @@ export class ActionResolverService {
                       typeSheet: 'normal', 
                       status: row.status,
                       isSimulated: row.isSimulated?.toString() || 'false',
-                      isSubmitted: row.isSubmitted?.toString() || 'false'
+                      isSubmitted: row.isSubmitted?.toString() || 'false',
                     }
                   });
                 } else {
@@ -1075,7 +1075,7 @@ export class ActionResolverService {
                 
                 this.router.navigate([basePath, eiaNumber], {
                   relativeTo: context?.route,
-                  queryParams: { typeSheet: 'normal', status: row.status }
+                  queryParams: { typeSheet: 'normal', status: row.status, isViewOnly: 'true' }
                 });
               } else {
                 console.error('ActionResolver - Visualiser Agent Validated - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -1101,7 +1101,7 @@ export class ActionResolverService {
                 
                 this.router.navigate([basePath, eiaNumber], {
                   relativeTo: context?.route,
-                  queryParams: { typeSheet: 'normal', status: row.status }
+                  queryParams: { typeSheet: 'normal', status: row.status, isViewOnly: 'true' }
                 });
               } else {
                 console.error('ActionResolver - Visualiser N+1 Validated - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -1127,7 +1127,7 @@ export class ActionResolverService {
                 
                 this.router.navigate([basePath, eiaNumber], {
                   relativeTo: context?.route,
-                  queryParams: { typeSheet: 'normal', status: row.status }
+                  queryParams: { typeSheet: 'normal', status: row.status, isViewOnly: 'true' }
                 });
               } else {
                 console.error('ActionResolver - Approuver N+2 - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -1152,7 +1152,7 @@ export class ActionResolverService {
                 
                 this.router.navigate([basePath, eiaNumber], {
                   relativeTo: context?.route,
-                  queryParams: { typeSheet: 'normal', status: row.status }
+                  queryParams: { typeSheet: 'normal', status: row.status, isViewOnly: 'true' }
                 });
               } else {
                 console.error('ActionResolver - Visualiser My-Structure Validated - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -1184,7 +1184,7 @@ export class ActionResolverService {
                 
                 this.router.navigate([basePath, eiaNumber], {
                   relativeTo: context?.route,
-                  queryParams: { typeSheet: 'normal', status: row.status }
+                  queryParams: { typeSheet: 'normal', status: row.status, isViewOnly: 'true' }
                 });
               } else {
                 console.error('ActionResolver - Visualiser Agent Approved - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -1210,7 +1210,7 @@ export class ActionResolverService {
                 
                 this.router.navigate([basePath, eiaNumber], {
                   relativeTo: context?.route,
-                  queryParams: { typeSheet: 'normal', status: row.status }
+                  queryParams: { typeSheet: 'normal', status: row.status, isViewOnly: 'true' }
                 });
               } else {
                 console.error('ActionResolver - Visualiser N+1 Approved - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -1236,7 +1236,7 @@ export class ActionResolverService {
                 
                 this.router.navigate([basePath, eiaNumber], {
                   relativeTo: context?.route,
-                  queryParams: { typeSheet: 'normal', status: row.status }
+                  queryParams: { typeSheet: 'normal', status: row.status, isViewOnly: 'true' }
                 });
               } else {
                 console.error('ActionResolver - Visualiser N+2 Approved - Aucun eiaNumber trouvé dans la ligne:', row);
@@ -1261,7 +1261,7 @@ export class ActionResolverService {
                 
                 this.router.navigate([basePath, eiaNumber], {
                   relativeTo: context?.route,
-                  queryParams: { typeSheet: 'normal', status: row.status }
+                  queryParams: { typeSheet: 'normal', status: row.status, isViewOnly: 'true' }
                 });
               } else {
                 console.error('ActionResolver - Visualiser My-Structure Approved - Aucun eiaNumber trouvé dans la ligne:', row);

@@ -89,8 +89,8 @@ import { CommonModule } from '@angular/common';
                 </td>
                 <td>
                   <div class="action-buttons">
-                    <!-- Bouton Initier - visible seulement si statut "not-initialized" -->
-                    @if (item.status === 'not-initialized') {
+                    <!-- Bouton Initier - visible seulement si statut "not-initialized" et pas en mode viewOnly -->
+                    @if (item.status === 'not-initialized' && !isViewOnly) {
                       <button 
                         class="btn btn-sm btn-primary me-1" 
                         (click)="initiateFormation(item)"
@@ -99,15 +99,18 @@ import { CommonModule } from '@angular/common';
                       </button>
                     }
                     
-                    <!-- Boutons Annuler et Visualiser - visibles seulement si statut "initialized" -->
-                    @if (item.status === 'initialized') {
+                    <!-- Bouton Annuler - visible seulement si statut "initialized" et pas en mode viewOnly -->
+                    @if (item.status === 'initialized' && !isViewOnly) {
                       <button 
                         class="btn btn-sm btn-danger me-1" 
                         (click)="cancelFormation(item)"
                         title="Annuler la formation">
                         <i class="pi pi-times"></i> Annuler
                       </button>
-                      
+                    }
+                    
+                    <!-- Bouton Visualiser - visible seulement si statut "initialized" -->
+                    @if (item.status === 'initialized') {
                       <button 
                         class="btn btn-sm btn-info" 
                         (click)="viewFormation(item)"
