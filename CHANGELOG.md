@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.1.59](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.58...dev.0.1.59) (2025-10-20)
+
+
+### Features
+
+* Add missing success messages for EIA validation actions ([8f203d6](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/commit/8f203d69a50528f403865444de127fae33d9522b))
+
 ### [0.1.58](https://gitlab.imako.digital:2222/imako-frontend/eia-ofa-redesign/compare/dev.0.1.57...dev.0.1.58) (2025-10-18)
 
 
