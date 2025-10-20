@@ -594,7 +594,7 @@ import Swal from 'sweetalert2';
                           />
                           <label class="option-title" for="catalogue">
                             <i class="pi pi-book me-2"></i>
-                            Issu du catalogue
+                            Issue du catalogue
                           </label>
                         </div>
                         <div class="option-description">
@@ -619,7 +619,7 @@ import Swal from 'sweetalert2';
                           />
                           <label class="option-title" for="saisie">
                             <i class="pi pi-pencil me-2"></i>
-                            Saisi par le demandeur
+                            Saisie par le demandeur
                           </label>
                         </div>
                         <div class="option-description">
@@ -1598,33 +1598,28 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   getDisplayValueForTrainingDomain(value: any): string {
-    console.log('🔍 getDisplayValueForTrainingDomain Debug:');
-    console.log('- value:', value);
-    console.log('- trainingRequest:', this.trainingRequest);
-    console.log('- trainingDomains length:', this.trainingDomains?.length);
-    console.log('- isLoadingDomains:', this.isLoadingDomains);
-    
     if (!value) {
       return '';
     }
     
+    // En mode visualisation, afficher simplement la valeur brute
+    if (this.mode === 'view') {
+      return value.toString();
+    }
+    
     // Vérifier d'abord si on a le nom du domaine directement dans les données
     if (this.trainingRequest?.trainingDomainName) {
-      console.log('- Using trainingDomainName:', this.trainingRequest.trainingDomainName);
       return this.trainingRequest.trainingDomainName;
     }
     if (this.trainingRequest?.domainName) {
-      console.log('- Using domainName:', this.trainingRequest.domainName);
       return this.trainingRequest.domainName;
     }
     if (this.trainingRequest?.trainingDomainLabel) {
-      console.log('- Using trainingDomainLabel:', this.trainingRequest.trainingDomainLabel);
       return this.trainingRequest.trainingDomainLabel;
     }
     
     // Si les domaines ne sont pas encore chargés, retourner un message de chargement
     if (!this.trainingDomains || this.trainingDomains.length === 0) {
-      console.log('- No domains loaded, returning loading message');
       return this.isLoadingDomains ? 'Chargement...' : 'Domaine non trouvé';
     }
     
@@ -1641,10 +1636,8 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     });
     
     if (option) {
-      console.log('- Found option:', option);
       return option.label || option.name || option.title || value;
     } else {
-      console.log('- No matching option found');
       return 'Domaine non trouvé';
     }
   }
