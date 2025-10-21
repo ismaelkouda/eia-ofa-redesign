@@ -83,14 +83,14 @@ export class SyntheseGlobaleComponent implements OnInit {
 
   // Méthode pour vérifier si une zone de commentaire doit être activée selon le rôle et statut
   isCommentZoneEnabled(zone: 'agent' | 'n1' | 'n2'): boolean {
-    // En mode visualisation, aucune zone de commentaire n'est activée
-    if (this.isViewOnly) {
-      return false;
-    }
-    
     // En mode acceptation, seul le commentaire agent est activé
     if (this.isAcceptanceMode) {
       return zone === 'agent';
+    }
+    
+    // En mode visualisation, aucune zone de commentaire n'est activée
+    if (this.isViewOnly) {
+      return false;
     }
     
     const userRole = this.getUserRole();

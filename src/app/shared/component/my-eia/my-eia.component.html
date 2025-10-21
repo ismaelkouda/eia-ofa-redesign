@@ -25,9 +25,10 @@
               }
             </span>
           </div>
-          <div class="header-status">            
+          <div class="header-status">
+            {{ debugTemplate() }}
             @if (isViewOnly) {
-              @if (shouldShowAcceptButtonInViewOnly()) {
+              @if (shouldShowAcceptButtonInViewOnly() || isAcceptanceMode) {
                 <button 
                   class="action-button accept-button" 
                   [disabled]="isAcceptButtonDisabled()"
@@ -204,7 +205,7 @@
           }
         </div>
         
-        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && !evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale')) {
+        @if (!isViewOnly && !isAutoEvaluation && typeSheet !== 'simulated' && !evaluation?.categories?.[selectedCategoryIndex]?.title?.toLowerCase().includes('synthese globale') && (evaluation?.isSimulated || evaluation?.isSubmitted)) {
           <button 
             class="recover-evaluation-btn"
             (click)="openRecoverEvaluationModal()"
@@ -314,7 +315,8 @@
           [career]="careerData" 
           [showFetchButton]="!isAutoEvaluation && !isViewOnly"
           [isLoading]="isLoadingCareerData"
-          [isViewOnly]="isViewOnly"
+          [isViewOnly]="isViewOnly && !isAcceptanceMode"
+          [isAcceptanceMode]="isAcceptanceMode"
           (save)="onCareerSave($event)" 
           (fetch)="onCareerFetch()">
         </app-eia-career>
@@ -429,7 +431,7 @@
             <div class="results">
               <div class="competences-footer-title">CARRIERE</div>
             </div>
-            <div class="footer-actions" *ngIf="!isViewOnly">
+            <div class="footer-actions" *ngIf="!isViewOnly || isAcceptanceMode">
               <button class="save-button" (click)="openConfirmDialog('career')">
                 Enregistrer
               </button>

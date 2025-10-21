@@ -64,9 +64,19 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
   private loadEvaluationData() {
     const eiaNumber = this.route.snapshot.params['eiaNumber'];
     const typeSheet = this.route.snapshot.queryParams['typeSheet'] || 'normal';
-    
-    // Détecter le mode acceptation
-    this.isAcceptanceMode = typeSheet === 'normal' && this.getUserRole() === 'me';
+    const isViewOnlyFromUrl = this.route.snapshot.queryParams['isViewOnly'] === 'true';
+    const statusFromUrl = this.route.snapshot.queryParams['status'];
+    const isSimulatedFromUrl = this.route.snapshot.queryParams['isSimulated'] === 'true';
+    const isSubmittedFromUrl = this.route.snapshot.queryParams['isSubmitted'] === 'true';
+
+    console.log('🔍 EiaViewHalfwayComponent Debug:');
+    console.log('- EIA Number:', eiaNumber);
+    console.log('- Type Sheet:', typeSheet);
+    console.log('- Is View Only from URL:', isViewOnlyFromUrl);
+    console.log('- Status from URL:', statusFromUrl);
+    console.log('- Is Simulated from URL:', isSimulatedFromUrl);
+    console.log('- Is Submitted from URL:', isSubmittedFromUrl);
+    console.log('- Current URL:', window.location.href);
 
     if (eiaNumber) {
       this.isLoading = true;
@@ -75,19 +85,24 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
         next: (response) => {
 
           const mappedEvaluation = this.mapEvaluationApiResponse(response.data);
+          // Si isViewOnly=true dans l'URL, forcer le mode visualisation
+          mappedEvaluation.isViewOnly = isViewOnlyFromUrl;
+          mappedEvaluation.typeSheet = typeSheet;
           
-          // En mode acceptation, forcer le mode visualisation
-          if (this.isAcceptanceMode) {
-            mappedEvaluation.isViewOnly = true;
-
-          } else {
-            // Déterminer le mode selon le typeSheet
-            // Si typeSheet est 'normal' ou 'simulated', c'est un mode évaluation (pas en visualisation)
-            const isViewOnly = !this.isEvaluationMode();
-            mappedEvaluation.isViewOnly = isViewOnly;
+          // Mettre à jour les propriétés depuis l'URL
+          mappedEvaluation.isSimulated = isSimulatedFromUrl;
+          mappedEvaluation.isSubmitted = isSubmittedFromUrl;
+          
+          // Déterminer le mode acceptation basé sur le statut et l'URL
+          // Le mode acceptation est activé quand on vient de l'action "Accepter" (status=completed)
+          const isAcceptanceMode = statusFromUrl === 'completed' && typeSheet === 'normal' && !isViewOnlyFromUrl;
+          mappedEvaluation.isAcceptanceMode = isAcceptanceMode;
+          
+          // Si on est en mode acceptation, permettre la modification des champs de carrière
+          if (isAcceptanceMode) {
+            mappedEvaluation.isViewOnly = false; // Permettre la modification en mode acceptation
           }
           
-          mappedEvaluation.typeSheet = typeSheet;
           // S'assurer que l'eiaNumber de l'URL est bien inclus
           mappedEvaluation.eiaNumber = mappedEvaluation.eiaNumber || eiaNumber;
           if (mappedEvaluation.campaign) {
@@ -95,16 +110,8 @@ export class EiaViewHalfwayComponent implements OnInit, OnDestroy {
           }
           this.evaluation = mappedEvaluation;
           
-          // En mode acceptation, ajouter un flag pour indiquer au composant MyEiaComponent
-          // qu'il doit naviguer vers la synthèse globale
-          if (this.isAcceptanceMode) {
-            mappedEvaluation.shouldNavigateToSynthese = true;
-
-          }
-          
           // Mettre à jour le titre selon le mode
-          const isEvaluationMode = this.isEvaluationMode();
-          const modeText = isEvaluationMode ? 'Évaluation' : 'Visualisation';
+          const modeText = isAcceptanceMode ? 'Acceptation' : (isViewOnlyFromUrl ? 'Visualisation' : 'Évaluation');
           this.title.setTitle(
             `${modeText} Fiche EIA Mi-Parcours - HrValue centralise l'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.`
           );

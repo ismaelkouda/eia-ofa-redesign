@@ -24,7 +24,7 @@
           <textarea 
             [value]="getAnswerValue(question.questionId)" 
             (input)="onInputChange(question.questionId, $event)"
-            [disabled]="isViewOnly"
+            [disabled]="isViewOnly && !isAcceptanceMode"
             name="{{question.questionId}}" 
             rows="2">
           </textarea>
@@ -37,7 +37,7 @@
           <textarea 
             [value]="item.response" 
             (input)="onInputChange(item.questionId, $event)"
-            [disabled]="isViewOnly"
+            [disabled]="isViewOnly && !isAcceptanceMode"
             name="{{item.questionId}}" 
             rows="2">
           </textarea>

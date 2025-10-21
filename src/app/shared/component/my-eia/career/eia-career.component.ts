@@ -16,13 +16,14 @@ export class EiaCareerComponent {
   @Input() showFetchButton: boolean = true;
   @Input() isLoading: boolean = false;
   @Input() isViewOnly: boolean = false; // Nouvelle propriété pour le mode visualisation
+  @Input() isAcceptanceMode: boolean = false; // Nouvelle propriété pour le mode acceptation
   @Output() save = new EventEmitter<Career>();
   @Output() fetch = new EventEmitter<void>();
 
 
   onSave() {
-    // Désactiver la sauvegarde en mode visualisation
-    if (this.isViewOnly) {
+    // Désactiver la sauvegarde en mode visualisation sauf en mode acceptation
+    if (this.isViewOnly && !this.isAcceptanceMode) {
       return;
     }
     if (this.career) {
@@ -31,8 +32,8 @@ export class EiaCareerComponent {
   }
 
   onFetch() {
-    // Désactiver la récupération en mode visualisation
-    if (this.isViewOnly) {
+    // Désactiver la récupération en mode visualisation sauf en mode acceptation
+    if (this.isViewOnly && !this.isAcceptanceMode) {
       return;
     }
     this.fetch.emit();

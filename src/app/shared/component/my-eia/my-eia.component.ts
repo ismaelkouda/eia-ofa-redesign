@@ -222,6 +222,11 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['evaluation'] || changes['isAcceptanceMode']) {
+      console.log('🔍 MyEiaComponent ngOnChanges Debug:');
+      console.log('- evaluation.isAcceptanceMode:', this.evaluation?.isAcceptanceMode);
+      console.log('- isAcceptanceMode input:', this.isAcceptanceMode);
+      console.log('- evaluation.isViewOnly:', this.evaluation?.isViewOnly);
+      console.log('- isViewOnly input:', this.isViewOnly);
       
       // Récupérer le statut depuis l'URL si l'évaluation change
       if (changes['evaluation'] && this.evaluation) {
@@ -355,9 +360,9 @@ export class MyEiaComponent implements OnInit, OnChanges {
       this.isAcceptanceMode = false;
     }
 
-    // En mode acceptation, forcer le mode visualisation sauf pour la synthèse globale
+    // En mode acceptation, forcer le mode visualisation pour empêcher la modification des autres onglets
     if (this.isAcceptanceMode) {
-      this.isViewOnly = true;      
+      this.isViewOnly = true; // Mode visualisation pour empêcher la modification des autres onglets
       // Forcer la détection de changement après un délai
       setTimeout(() => {
         this.cdr.detectChanges();
@@ -2291,7 +2296,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.completeEvaluation(payload).subscribe({
       next: (response: any) => {
-        // Le message de succès sera affiché par l'API response
+        // Afficher le message de succès
+        this.notificationService.success('Validation effectuée avec succès !');
         this.isValidatingEvaluation = false;
         if (modalRef) modalRef.close();
         // Rafraîchir les données avant de fermer
@@ -2533,7 +2539,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
 
     this.apiVariations.validateEvaluation(payload).subscribe({
       next: (response: any) => {
-        // Le message de succès sera affiché par l'API response
+        // Afficher le message de succès
+        this.notificationService.success('Validation effectuée avec succès !');
         this.isValidationInProgress = false;
         this.isValidatingByN1 = false;
         if (modalRef) {
@@ -2699,22 +2706,54 @@ export class MyEiaComponent implements OnInit, OnChanges {
     return 'n1'; // fallback
   }
 
+  // Méthode de debug pour le template
+  debugTemplate(): void {
+    console.log('🔍 Template Debug:');
+    console.log('- isViewOnly:', this.isViewOnly);
+    console.log('- shouldShowAcceptButton():', this.shouldShowAcceptButton());
+    console.log('- isAcceptanceMode:', this.isAcceptanceMode);
+  }
+
+  // Méthode pour vérifier si un onglet peut être modifié en mode acceptation
+  canEditInAcceptanceMode(categoryTitle: string): boolean {
+    if (!this.isAcceptanceMode) {
+      return !this.isViewOnly; // Logique normale si pas en mode acceptation
+    }
+    
+    // En mode acceptation, seuls l'onglet Carrière et la synthèse globale peuvent être modifiés
+    return categoryTitle === 'CARRIERE' || 
+           categoryTitle === 'SYNTHESE GLOBALE' || 
+           categoryTitle === 'SYNTHÈSE GLOBALE EIA & API';
+  }
+
   // Méthode pour vérifier si le bouton Accepter doit être affiché
   shouldShowAcceptButton(): boolean {
+    console.log('🔍 shouldShowAcceptButton Debug:');
+    console.log('- evaluation?.agent_evaluation_status:', this.evaluation?.agent_evaluation_status);
+    console.log('- isViewOnly:', this.isViewOnly);
+    console.log('- isAcceptanceMode:', this.isAcceptanceMode);
+    console.log('- getUserRole():', this.getUserRole());
 
     // Ne pas afficher le bouton Accepter si le statut est déjà "accepted" ou "approved"
     if (this.evaluation?.agent_evaluation_status === 'accepted' || this.evaluation?.agent_evaluation_status === 'approved') {
-      
+      console.log('- Rejeté: statut déjà accepted/approved');
       return false;
     }
     
-    // Ne pas afficher le bouton Accepter en mode view-only sauf si c'est le mode acceptation
-    if (this.isViewOnly && !this.isAcceptanceMode) {
-      
+    // En mode acceptation, toujours afficher le bouton
+    if (this.isAcceptanceMode) {
+      console.log('- Affiché: mode acceptation activé');
+      return true;
+    }
+    
+    // Ne pas afficher le bouton Accepter en mode view-only
+    if (this.isViewOnly) {
+      console.log('- Rejeté: mode view-only');
       return false;
     }
     
     const shouldShow = this.isAcceptanceMode || (this.evaluation?.agent_evaluation_status === 'completed' && this.getUserRole() === 'me');
+    console.log('- shouldShow calculé:', shouldShow);
     
     return shouldShow;
   }
@@ -2944,8 +2983,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   openConfirmDialog(type: 'save' | 'submit' | 'validate' | 'validateN1' | 'approveN2' | 'career' | 'synthese' | 'competences' = 'save') {
-    // En mode visualisation, interdire toutes les actions sauf validateN1 et approveN2
-    if (this.isViewOnly && type !== 'validateN1' && type !== 'approveN2') {
+    // En mode visualisation, interdire toutes les actions sauf validateN1, approveN2 et career (en mode acceptation)
+    if (this.isViewOnly && type !== 'validateN1' && type !== 'approveN2' && !(type === 'career' && this.isAcceptanceMode)) {
       console.log('🚫 Action bloquée en mode visualisation:', type);
       return;
     }
@@ -3202,8 +3241,8 @@ export class MyEiaComponent implements OnInit, OnChanges {
   }
 
   saveCareer(modalRef?: any) {
-    // Désactiver la sauvegarde en mode visualisation
-    if (this.isViewOnly) {
+    // Désactiver la sauvegarde en mode visualisation sauf en mode acceptation
+    if (this.isViewOnly && !this.isAcceptanceMode) {
       return;
     }
     if (!this.careerData || !this.careerData.answers) {

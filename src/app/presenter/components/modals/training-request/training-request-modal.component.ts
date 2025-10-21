@@ -594,7 +594,7 @@ import Swal from 'sweetalert2';
                           />
                           <label class="option-title" for="catalogue">
                             <i class="pi pi-book me-2"></i>
-                            Issu du catalogue
+                            Issue du catalogue
                           </label>
                         </div>
                         <div class="option-description">
@@ -619,7 +619,7 @@ import Swal from 'sweetalert2';
                           />
                           <label class="option-title" for="saisie">
                             <i class="pi pi-pencil me-2"></i>
-                            Saisi par le demandeur
+                            Saisie par le demandeur
                           </label>
                         </div>
                         <div class="option-description">
@@ -669,6 +669,9 @@ import Swal from 'sweetalert2';
                         [disabled]="isLoadingCatalogs"
                         [loading]="isLoadingCatalogs"
                         [showClear]="true"
+                        [filter]="true"
+                        filterBy="label,trainingCode"
+                        filterPlaceholder="Rechercher un catalogue..."
                         [appendTo]="'body'"
                         [autoZIndex]="true"
                         [baseZIndex]="99999"
@@ -864,7 +867,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         this.preFillFormWithApiData();
       }
     }
-    if (changes['trainingRequest'] && changes['trainingRequest'].currentValue?.trainingTitleSource === 'catalog') {
+    if (changes['trainingRequest'] && changes['trainingRequest'].currentValue?.trainingTitleSource === 'catalogue') {
       this.loadTrainingCatalogs();
     }
   }
@@ -876,7 +879,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       const mappedData = {
         motivation: this.trainingRequest.motivation || this.trainingRequest.motivationText || '',
         trainingType: this.trainingRequest.trainingType || this.trainingRequest.trainingTypeId || '',
-        trainingDomain: this.trainingRequest.trainingCatalogId || this.trainingRequest.trainingDomain || '',
+        trainingDomain: this.trainingRequest.trainingDomain || '',
         urgency: this.getUrgencyValue(this.trainingRequest.priority),
         desiredPeriod: this.trainingRequest.desiredPeriod || this.trainingRequest.period || '',
         desiredLocation: this.getLocationValue(this.trainingRequest.location),
@@ -935,7 +938,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       }
       
       // Charger les catalogues si nécessaire
-      if (this.trainingRequest.trainingTitleSource === 'catalog') {
+      if (this.trainingRequest.trainingTitleSource === 'catalogue') {
         this.loadTrainingCatalogs();
       }
       
@@ -944,7 +947,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       // En mode view, forcer le chargement des domaines si nécessaire
       if (this.mode === 'view' && this.trainingRequest.trainingType) {
         if (this.trainingDomains.length === 0) {
-          this.loadTrainingDomains(this.trainingRequest.trainingType);
+          this.loadTrainingDomainsForView(this.trainingRequest.trainingType);
         }
       }
     }
@@ -1053,7 +1056,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
   }
 
   private loadTrainingCatalogs(): void {
-    if (this.trainingRequest.trainingTitleSource === 'catalog' && this.trainingCatalogs.length === 0) {
+    if (this.trainingRequest.trainingTitleSource === 'catalogue' && this.trainingCatalogs.length === 0) {
       this.isLoadingCatalogs = true;
       
       this.apiVariations.getTrainingCatalogs().subscribe({
@@ -1184,7 +1187,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       }
       
       // Recharger les catalogues si nécessaire
-      if (this.trainingRequest?.trainingTitleSource === 'catalog') {
+      if (this.trainingRequest?.trainingTitleSource === 'catalogue') {
         this.loadTrainingCatalogs();
       }
     }, 100);
@@ -1260,6 +1263,44 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
         }
       },
       error: (error: any) => {
+        this.trainingDomains = [];
+        this.isLoadingDomains = false;
+      }
+    });
+  }
+
+  // Méthode spécifique pour charger les domaines en mode view
+  private loadTrainingDomainsForView(trainingType: string): void {
+    if (!trainingType) {
+      this.trainingDomains = [];
+      return;
+    }
+
+    this.isLoadingDomains = true;
+    
+    // Appel à l'API pour récupérer les domaines selon le type de formation
+    this.apiVariations.getTrainingDomainsByType(trainingType).subscribe({
+      next: (response: any) => {
+        if (response && response.data && Array.isArray(response.data)) {
+          this.trainingDomains = response.data;
+        } else if (response && Array.isArray(response)) {
+          this.trainingDomains = response;
+        } else {
+          this.trainingDomains = [];
+        }
+        
+        this.isLoadingDomains = false;
+        
+        // En mode view, forcer la mise à jour des valeurs après le chargement
+        if (this.trainingRequest?.trainingDomain) {
+          // Forcer la détection de changements
+          setTimeout(() => {
+            this.forceDomainDisplayUpdate();
+          }, 100);
+        }
+      },
+      error: (error: any) => {
+        console.error('Erreur lors du chargement des domaines en mode view:', error);
         this.trainingDomains = [];
         this.isLoadingDomains = false;
       }
@@ -1561,6 +1602,11 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       return '';
     }
     
+    // En mode visualisation, afficher simplement la valeur brute
+    if (this.mode === 'view') {
+      return value.toString();
+    }
+    
     // Vérifier d'abord si on a le nom du domaine directement dans les données
     if (this.trainingRequest?.trainingDomainName) {
       return this.trainingRequest.trainingDomainName;
@@ -1572,9 +1618,9 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
       return this.trainingRequest.trainingDomainLabel;
     }
     
-    // Si les domaines ne sont pas encore chargés, retourner la valeur brute
+    // Si les domaines ne sont pas encore chargés, retourner un message de chargement
     if (!this.trainingDomains || this.trainingDomains.length === 0) {
-      return value || '';
+      return this.isLoadingDomains ? 'Chargement...' : 'Domaine non trouvé';
     }
     
     // Essayer plusieurs formats de correspondance
@@ -1592,7 +1638,7 @@ export class TrainingRequestModalComponent implements OnInit, OnChanges {
     if (option) {
       return option.label || option.name || option.title || value;
     } else {
-      return value;
+      return 'Domaine non trouvé';
     }
   }
 
