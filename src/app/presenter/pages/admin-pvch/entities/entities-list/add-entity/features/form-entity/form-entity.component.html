@@ -23,6 +23,7 @@
                     readonly />
                 <p-dropdown *ngIf="!isViewMode" id="managerId" formControlName="managerId" [options]="employees"
                     optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez l'agent" class="w-100"
+                    [filter]="true" filterBy="fullName"
                     [class.is-invalid]="managerId?.invalid && managerId?.touched"></p-dropdown>
                 <div class="invalid-feedback" *ngIf="managerId?.invalid && managerId?.touched">
                     <span *ngIf="managerId?.errors?.['required']">L'agent est obligatoire</span>
@@ -36,7 +37,7 @@
                     class="form-control" readonly />
                 <p-dropdown *ngIf="!isViewMode" id="directionCode" formControlName="directionCode"
                     [options]="generalDirections" optionLabel="name" optionValue="code"
-                    placeholder="Sélectionnez une direction" class="w-100"
+                    placeholder="Sélectionnez une direction" class="w-100" [filter]="true" filterBy="name"
                     [class.is-invalid]="directionCode?.invalid && directionCode?.touched"></p-dropdown>
                 <div class="invalid-feedback" *ngIf="directionCode?.invalid && directionCode?.touched">
                     <span *ngIf="directionCode?.errors?.['required']">La direction est obligatoire</span>
@@ -50,7 +51,7 @@
                     class="form-control" readonly />
                 <p-dropdown *ngIf="!isViewMode" id="parentCode" formControlName="parentCode" [options]="structures"
                     optionLabel="name" optionValue="code" placeholder="Sélectionnez une structure" class="w-100"
-                    [disabled]="!parentCode?.value"
+                    [disabled]="!parentCode?.value" [filter]="true" filterBy="name"
                     [class.is-invalid]="parentCode?.invalid && parentCode?.touched"></p-dropdown>
                 <div class="invalid-feedback" *ngIf="parentCode?.invalid && parentCode?.touched">
                     <span *ngIf="parentCode?.errors?.['required']">La structure est obligatoire</span>
@@ -62,7 +63,7 @@
                 <input *ngIf="isViewMode" type="text" [value]="getDropdownDisplayValue(entitySelected?.type, types)"
                     class="form-control" readonly />
                 <p-dropdown *ngIf="!isViewMode" id="type" formControlName="type" [options]="types" optionLabel="name"
-                    optionValue="value" placeholder="Sélectionnez le type" class="w-100"
+                    optionValue="value" placeholder="Sélectionnez le type" class="w-100" [filter]="true" filterBy="name"
                     [class.is-invalid]="type?.invalid && type?.touched"></p-dropdown>
                 <div class="invalid-feedback" *ngIf="type?.invalid && type?.touched">
                     <span *ngIf="type?.errors?.['required']">Le type est obligatoire</span>

@@ -93,7 +93,7 @@
                 class="form-control" readonly />
               <p-dropdown *ngIf="!isViewMode" id="maritalStatus" formControlName="maritalStatus"
                 [options]="situationsFamiliales" optionLabel="name" optionValue="value"
-                placeholder="Sélectionnez la situation familiale" class="w-100"
+                placeholder="Sélectionnez la situation familiale" class="w-100" [filter]="true" filterBy="name"
                 [class.is-invalid]="maritalStatus?.invalid && maritalStatus?.touched"></p-dropdown>
               <div class="invalid-feedback" *ngIf="maritalStatus?.invalid && maritalStatus?.touched">
                 <span *ngIf="maritalStatus?.errors?.['required']">La situation familiale est obligatoire</span>
@@ -112,10 +112,10 @@
 
             <div class="col-md-3">
               <label for="civility" class="form-label">Civilité <span class="text-danger">*</span></label>
-              
+
               <p-dropdown *ngIf="!isViewMode" id="civility" formControlName="civility" [options]="civilities"
-                optionLabel="name" optionValue="value" placeholder="Sélectionnez le sexe" class="w-100"
-                [class.is-invalid]="civility?.invalid && civility?.touched"></p-dropdown>
+                optionLabel="name" optionValue="value" placeholder="Sélectionnez le sexe" class="w-100" [filter]="true"
+                filterBy="name" [class.is-invalid]="civility?.invalid && civility?.touched"></p-dropdown>
               <div class="invalid-feedback" *ngIf="civility?.invalid && civility?.touched">
                 <span *ngIf="civility?.errors?.['required']">La civilité est obligatoire</span>
               </div>
@@ -264,10 +264,11 @@
             <div class="col-md-3">
               <label for="nPlusOneId" class="form-label">N+1 <span class="text-danger">*</span></label>
               <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.nPlusOne?.employeeId, employees)"
-                class="form-control" readonly />
+                [value]="getDropdownDisplayValue(agentDetails?.nPlusOne?.employeeId, employees)" class="form-control"
+                readonly />
               <p-dropdown *ngIf="!isViewMode" id="nPlusOneId" formControlName="nPlusOneId" [options]="employees"
                 optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez N+1" class="w-100"
+                [filter]="true" filterBy="fullName"
                 [class.is-invalid]="nPlus1Control?.invalid && nPlus1Control?.touched"></p-dropdown>
               <div class="invalid-feedback" *ngIf="nPlus1Control?.invalid && nPlus1Control?.touched">
                 <span *ngIf="nPlus1Control?.errors?.['required']">Le N+1 est obligatoire</span>
@@ -277,10 +278,11 @@
             <div class="col-md-3">
               <label for="nPlusTwoId" class="form-label">N+2 <span class="text-danger">*</span></label>
               <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.nPlusTwo?.employeeId, employees)"
-                class="form-control" readonly />
+                [value]="getDropdownDisplayValue(agentDetails?.nPlusTwo?.employeeId, employees)" class="form-control"
+                readonly />
               <p-dropdown *ngIf="!isViewMode" id="nPlusTwoId" formControlName="nPlusTwoId" [options]="employees"
                 optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez N+2" class="w-100"
+                [filter]="true" filterBy="fullName"
                 [class.is-invalid]="nPlus2Control?.invalid && nPlus2Control?.touched"></p-dropdown>
               <div class="invalid-feedback" *ngIf="nPlus2Control?.invalid && nPlus2Control?.touched">
                 <span *ngIf="nPlus2Control?.errors?.['required']">Le N+2 est obligatoire</span>
@@ -289,10 +291,11 @@
 
             <div class="col-md-3">
               <label for="directorId" class="form-label">Directeur <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text" [value]="agentDetails?.director?.fullName"
-                class="form-control" readonly />
+              <input *ngIf="isViewMode" type="text" [value]="agentDetails?.director?.fullName" class="form-control"
+                readonly />
               <p-dropdown *ngIf="!isViewMode" id="directorId" formControlName="directorId" [options]="directors"
                 optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez le directeur" class="w-100"
+                [filter]="true" filterBy="fullName"
                 [class.is-invalid]="directorId?.invalid && directorId?.touched"></p-dropdown>
               <div class="invalid-feedback" *ngIf="directorId?.invalid && directorId?.touched">
                 <span *ngIf="directorId?.errors?.['required']">Le directeur est obligatoire</span>
@@ -301,11 +304,11 @@
 
             <div class="col-md-3">
               <label for="respStructId" class="form-label">Respo Structure <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text" [value]="agentDetails?.respoStruct?.firstName"
-                class="form-control" readonly />
+              <input *ngIf="isViewMode" type="text" [value]="agentDetails?.respoStruct?.firstName" class="form-control"
+                readonly />
               <p-dropdown *ngIf="!isViewMode" id="respStructId" formControlName="respStructId"
                 [options]="structureManagers" optionLabel="fullName" optionValue="employeeId"
-                placeholder="Sélectionnez le responsable" class="w-100"
+                placeholder="Sélectionnez le responsable" class="w-100" [filter]="true" filterBy="fullName"
                 [class.is-invalid]="respStructId?.invalid && respStructId?.touched"></p-dropdown>
               <div class="invalid-feedback" *ngIf="respStructId?.invalid && respStructId?.touched">
                 <span *ngIf="respStructId?.errors?.['required']">Le responsable est obligatoire</span>
@@ -358,7 +361,7 @@
               <label for="reasonForNotEvaluated" class="form-label">Motif : <span class="text-danger">*</span></label>
               <textarea rows="3" id="reasonForNotEvaluated" type="text" formControlName="reasonForNotEvaluated"
                 class="form-control" placeholder="Saisir le motif"
-                [class.is-invalid]="reasonForNotEvaluated?.invalid && reasonForNotEvaluated?.touched" ></textarea>
+                [class.is-invalid]="reasonForNotEvaluated?.invalid && reasonForNotEvaluated?.touched"></textarea>
               <div class="invalid-feedback" *ngIf="reasonForNotEvaluated?.invalid && reasonForNotEvaluated?.touched">
                 <span *ngIf="reasonForNotEvaluated?.errors?.['required']">Le motif est obligatoire</span>
               </div>
