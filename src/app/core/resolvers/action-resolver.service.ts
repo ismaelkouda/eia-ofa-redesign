@@ -2477,11 +2477,11 @@ export class ActionResolverService {
           });
           
           if (isPlanned && planDateReached) {
-            // Date atteinte : Évaluer
+            // Date atteinte : Valider
             actions.push({
               label: '',
               icon: 'pi pi-check',
-              tooltipLabel: 'Évaluer',
+              tooltipLabel: 'Valider',
               styleClass: `p-button-success ${baseClassValue}`,
               callback: () => {
                 if (row) {

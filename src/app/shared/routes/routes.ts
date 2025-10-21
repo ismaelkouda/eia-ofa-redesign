@@ -210,7 +210,7 @@ export const dashData: Routes = [
       import('../../presenter/pages/admin-pvch/skills/skills-routing').then((r) => r.pages),
   },
   {
-    path: 'entites-organisationnelles',
+    path: 'entities',
     data: {
       title: 'Entités Organisationnelles - HrValue centralise la gestion des entités',
       breadcrumb: 'Entités Organisationnelles',
@@ -219,7 +219,7 @@ export const dashData: Routes = [
       import('../../presenter/pages/admin-pvch/entities/entities-routing').then((r) => r.pages),
   },
   {
-    path: 'parametres-securite',
+    path: 'security',
     data: {
       title: 'Paramètres & Sécurité - HrValue centralise la sécurité et les paramètres',
       breadcrumb: 'Paramètres & Sécurité',

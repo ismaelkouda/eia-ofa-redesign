@@ -1,28 +1,24 @@
 @if (isLoadingCategories) {
-  <ul class="nav nav-tabs sub-tabs mb-3 mt-3">
-    @for (i of [1, 2, 3, 4, 5]; track i) {
-      <li class="nav-item">
-        <a class="nav-link disabled">
-          <div class="skeleton skeleton-tab"></div>
-        </a>
-      </li>
-    }
-  </ul>
+<ul class="nav nav-tabs sub-tabs mb-3 mt-3">
+  @for (i of [1, 2, 3, 4, 5]; track i) {
+  <li class="nav-item">
+    <a class="nav-link disabled">
+      <div class="skeleton skeleton-tab"></div>
+    </a>
+  </li>
+  }
+</ul>
 } @else {
-  <ul class="nav nav-tabs sub-tabs mb-3 mt-3">
-    @for (category of categories; track category.id) {
-      <li class="nav-item">
-        <a
-          class="nav-link"
-          [class.active]="selectedCategory?.id === category.id"
-          href="javascript:void(0);"
-          (click)="selectCategory(category)"
-        >
-          {{ category?.name }}
-        </a>
-      </li>
-    }
-  </ul>
+<ul class="nav nav-tabs sub-tabs mb-3 mt-3">
+  @for (category of categories; track category.id) {
+  <li class="nav-item">
+    <a class="nav-link" [class.active]="selectedCategory?.id === category.id" href="javascript:void(0);"
+      (click)="selectCategory(category)">
+      {{ category?.name }}
+    </a>
+  </li>
+  }
+</ul>
 }
 
 <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
@@ -33,111 +29,96 @@
         <span class="text-success">{{ objectives.length }}</span>
         [<span>
           {{ 'GENERAL.PAGE' | translate }}
-        <span class="text-success">{{ data.currentPage }}</span>
-        {{ 'GENERAL.OF_TOTAL' | translate }}
-        {{ data.lastPage }}
+          <span class="text-success">{{ data.currentPage }}</span>
+          {{ 'GENERAL.OF_TOTAL' | translate }}
+          {{ data.lastPage }}
         </span>]
       </strong>
     </h2>
   </div>
 
   <div class="col d-flex flex-wrap justify-content-end gap-3">
-    <app-action-buttons
-      [buttons]="mainActionButtons"
-      (actionTriggered)="onActionTriggered($event)"
-    ></app-action-buttons>
+    <app-action-buttons [buttons]="mainActionButtons"
+      (actionTriggered)="onActionTriggered($event)"></app-action-buttons>
     <app-search (search)="onSearch($event)"></app-search>
   </div>
 </div>
 
 @if (isLoadingObjectives) {
-  <div class="text-center my-4 w-100">
-    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
-    <p class="mt-2">Chargement des objectifs...</p>
-  </div>
+<div class="text-center my-4 w-100">
+  <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #6c757d;"></i>
+  <p class="mt-2">Chargement des objectifs...</p>
+</div>
 } @else {
-  <app-table
-    [columns]="columns"
-    [data]="objectives"
-    [totalRecords]="objectives.length"
-    [filterTerm]="searchTerm"
-    [paginationItems]="data"
-    (currentPageChange)="onCurrentPageChanged($event)"
-    [globalFilterFields]="globalFilterFields"
-    widthColumnAction="150"
-    [hidePlannedLegend]="hidePlannedLegend"
-  />
-  
-  <!-- Affichage des résultats pour l'onglet API -->
-  @if (tab === 'api' && (hasResult() || hasGlobalResult())) {
-    <div class="evaluation-footer">
-      <div class="results">
-        @if (hasResult()) {
-          <div>
-            Résultat de l'axe :
-            <strong>{{ result.note !== undefined ? result.note : '—' }}</strong>
-            <span class="appreciation-badge" [ngClass]="getAppreciationClass(result.appreciation)">
-              {{ result.appreciation || 'Pas évalué' }}
-            </span>
-            <span class="indicators-count">
-              ({{ result.totalObjectivesEvaluated !== undefined ? result.totalObjectivesEvaluated : '—' }}/{{ result.totalObjectives !== undefined ? result.totalObjectives : '—' }} objectifs)
-            </span>
-          </div>
-        }
-        
-        @if (hasGlobalResult()) {
-          <div>
-            Résultat Global :
-            <strong>{{ globalResult.note !== undefined ? globalResult.note : '—' }}</strong>
-            <span class="appreciation-badge" [ngClass]="getAppreciationClass(globalResult.appreciation)">
-              {{ globalResult.appreciation || 'Pas évalué' }}
-            </span>
-            <span class="indicators-count">
-              ({{ globalResult.totalObjectivesEvaluated !== undefined ? globalResult.totalObjectivesEvaluated : '—' }}/{{ globalResult.totalObjectives !== undefined ? globalResult.totalObjectives : '—' }} objectifs)
-            </span>
-          </div>
-        }
-      </div>
+<app-table [columns]="columns" [data]="objectives" [totalRecords]="objectives.length" [filterTerm]="searchTerm"
+  [paginationItems]="data" (currentPageChange)="onCurrentPageChanged($event)" [globalFilterFields]="globalFilterFields"
+  widthColumnAction="150" [hidePlannedLegend]="hidePlannedLegend" />
+
+<!-- Affichage des résultats pour l'onglet API -->
+@if (tab === 'api' && (hasResult() || hasGlobalResult())) {
+<div class="evaluation-footer">
+  <div class="results">
+    @if (hasResult()) {
+    <div>
+      Résultat de l'axe :
+      <strong>{{ result.note !== undefined ? result.note : '—' }}</strong>
+      <span class="appreciation-badge" [ngClass]="getAppreciationClass(result.appreciation)">
+        {{ result.appreciation || 'Pas évalué' }}
+      </span>
+      <span class="indicators-count">
+        ({{ result.totalObjectivesEvaluated !== undefined ? result.totalObjectivesEvaluated : '—' }}/{{
+        result.totalObjectives !== undefined ? result.totalObjectives : '—' }} objectifs)
+      </span>
     </div>
-  }
+    }
+
+    @if (hasGlobalResult()) {
+    <div>
+      Résultat Global :
+      <strong>{{ globalResult.note !== undefined ? globalResult.note : '—' }}</strong>
+      <span class="appreciation-badge" [ngClass]="getAppreciationClass(globalResult.appreciation)">
+        {{ globalResult.appreciation || 'Pas évalué' }}
+      </span>
+      <span class="indicators-count">
+        ({{ globalResult.totalObjectivesEvaluated !== undefined ? globalResult.totalObjectivesEvaluated : '—' }}/{{
+        globalResult.totalObjectives !== undefined ? globalResult.totalObjectives : '—' }} objectifs)
+      </span>
+    </div>
+    }
+  </div>
+</div>
+}
 }
 
 @if (isExportingPdf) {
-  <div class="pdf-loader-overlay">
-    <div class="pdf-loader-modal">
-      <div class="pdf-progress-header">
-        <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #28a745;"></i>
-        <h3>Génération du PDF en cours...</h3>
+<div class="pdf-loader-overlay">
+  <div class="pdf-loader-modal">
+    <div class="pdf-progress-header">
+      <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #28a745;"></i>
+      <h3>Génération du PDF en cours...</h3>
+    </div>
+
+    <div class="pdf-progress-content">
+      <div class="progress-info">
+        <p>{{ pdfProgressMessage }}</p>
       </div>
-      
-      <div class="pdf-progress-content">
-        <div class="progress-info">
-          <p>{{ pdfProgressMessage }}</p>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="pdfProgress"></div>
         </div>
-        
-        <div class="progress-bar-container">
-          <div class="progress-bar">
-            <div class="progress-fill" [style.width.%]="pdfProgress"></div>
-          </div>
-          <div class="progress-text">
-            Étape {{ pdfCurrentStep }}/{{ pdfTotalSteps }}
-            <span class="progress-percentage">({{ pdfProgress }}%)</span>
-          </div>
+        <div class="progress-text">
+          Étape {{ pdfCurrentStep }}/{{ pdfTotalSteps }}
+          <span class="progress-percentage">({{ pdfProgress }}%)</span>
         </div>
       </div>
     </div>
   </div>
+</div>
 }
 
-<app-objective-journal-modal
-  [visible]="showJournalModal"
-  [journal]="journalEntries"
-  [objectiveCode]="selectedObjective?.objectiveCode || ''"
-  (closed)="onCloseJournalModal()"
-/>
+<app-objective-journal-modal [visible]="showJournalModal" [journal]="journalEntries"
+  [objectiveCode]="selectedObjective?.objectiveCode || ''" (closed)="onCloseJournalModal()" />
 
-<app-export-objectives-modal
-  [visible]="showExportModal"
-  (visibleChange)="showExportModal = $event"
-  (exportConfirmed)="onExportConfirmed($event)"
-/>
+<app-export-objectives-modal [visible]="showExportModal" (visibleChange)="showExportModal = $event"
+  (exportConfirmed)="onExportConfirmed($event)" />

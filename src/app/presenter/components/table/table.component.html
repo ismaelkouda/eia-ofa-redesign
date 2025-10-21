@@ -63,11 +63,8 @@
           {{ row[col.field] }}
         </span>
         <ng-container *ngIf="col.displayFields && col.displayFields.length; else singleField">
-          <span 
-            [pTooltip]="getMultiFieldTooltip(row, col)"
-            [tooltipPosition]="col.tooltipPosition || 'top'"
-            [tooltipDisabled]="!getMultiFieldTooltip(row, col)"
-            class="truncated-text">
+          <span [pTooltip]="getMultiFieldTooltip(row, col)" [tooltipPosition]="col.tooltipPosition || 'top'"
+            [tooltipDisabled]="!getMultiFieldTooltip(row, col)" class="truncated-text">
             {{ getMultiFieldTruncatedValue(row, col) }}
           </span>
         </ng-container>
@@ -77,11 +74,8 @@
               col.isButton ||
               col.isDoubleButton ||
               (stateEffectiveCo && row['declencheur'] == col.alert && row['alerte'] == 'oui')
-            "
-            [pTooltip]="getTooltipValue(row, col)"
-            [tooltipPosition]="col.tooltipPosition || 'top'"
-            [tooltipDisabled]="!getTooltipValue(row, col)"
-            class="truncated-text">
+            " [pTooltip]="getTooltipValue(row, col)" [tooltipPosition]="col.tooltipPosition || 'top'"
+            [tooltipDisabled]="!getTooltipValue(row, col)" class="truncated-text">
             {{ getTruncatedValue(row, col) }}
           </span>
         </ng-template>
@@ -92,10 +86,11 @@
           Choisir
         </button>
       </td>
+
       <td *ngIf="checkboxExist" [ngClass]="{ 'text-center': true }" [ngStyle]="{ width: '100px' }">
         <p-tableCheckbox [value]="row" />
       </td>
-      <td *ngIf="actionButtons && actionButtons.length > 0" class="text-center">
+      <td *ngIf="(actionButtons && actionButtons.length > 0) || row.splitActions?.length > 0" class="text-center">
         <ng-container *ngFor="let button of actionButtons">
           <!-- <button pButton tooltipClass="custom-tooltip" placement="bottom" type="button" [icon]="button?.['icon'] ?? ''"
             [label]="button?.['label'] ?? ''" [class]="button?.['styleClass']" (click)="button.callback(row)"></button> -->
@@ -107,6 +102,11 @@
           <button pButton tooltipClass="custom-tooltip" placement="bottom" type="button"
             [class]="button?.['styleClass']" (click)="button.callback(row)" [title]="button?.['label'] ?? ''">
             <i [class]="button?.['icon'] ?? ''"></i>
+          </button>
+        </ng-container>
+        <ng-container *ngIf="row.splitActions?.length > 0">
+          <button class="btn btn-dark" type="button" (click)="showActions($event, row)">
+            Choisir
           </button>
         </ng-container>
       </td>

@@ -38,7 +38,7 @@ import { HalfwayCampaignRepositoryImpl } from '@data/repositories/modules/halfwa
     FinalCampaignUseCases,
     { provide: FINAL_CAMPAIGN_REPOSITORY, useClass: FinalCampaignRepositoryImpl },
     HalfwayCampaignUseCases,
-    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
+    { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl }
   ],
 })
 export class EmployeeComponent implements OnInit {
@@ -49,9 +49,9 @@ export class EmployeeComponent implements OnInit {
   apiNumber: string = '';
   isAcceptingAll: boolean = false;
   isAcceptingApi: boolean = false;
-  
+
   @ViewChild(EmployeeMeComponent) employeeMeComponent!: EmployeeMeComponent;
-  
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -60,13 +60,13 @@ export class EmployeeComponent implements OnInit {
     @Optional() private apiVariations: ApiVariationsUseCases,
     private modalService: NgbModal,
     private notificationService: NotificationService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       this.type = params.get('type') || '';
       this.sectionTitle = this.mapTitle(this.type);
-      
+
       if (this.type === 'me') {
         this.getCurrentStatus();
       }
@@ -108,12 +108,12 @@ export class EmployeeComponent implements OnInit {
     } else if (fullPath.includes('halfway-campaign') && this.halfwayCampaignUseCases) {
       return this.halfwayCampaignUseCases;
     }
-    
+
     // Fallback to API variations use cases
     if (this.apiVariations) {
       return this.apiVariations;
     }
-    
+
     // Si aucun use case n'est disponible, retourner null
     console.error('No use cases available for the current context');
     return null;
@@ -230,13 +230,6 @@ export class EmployeeComponent implements OnInit {
     modalRef.dismissed.subscribe(() => {
       this.isAcceptingApi = false;
     });
-  }
-
-  openReassignmentModalApi(employeeId: string) {
-    // Cette méthode sera appelée par le composant EmployeeListComponent
-    // Elle peut être utilisée pour gérer la réaffectation dans les contextes de campagne API
-    console.log('openReassignmentModalApi appelée avec employeeId:', employeeId);
-    // La logique de réaffectation est gérée dans EmployeeListComponent
   }
 
   private mapTitle(type: string): string {

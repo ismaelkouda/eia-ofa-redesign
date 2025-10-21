@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TooltipModule } from 'primeng/tooltip';
@@ -10,14 +10,12 @@ import { TooltipModule } from 'primeng/tooltip';
   templateUrl: './api-synthesis-global.component.html',
   styleUrls: ['./api-synthesis-global.component.scss'],
 })
-export class ApiSynthesisGlobalComponent implements OnInit {
+export class ApiSynthesisGlobalComponent {
   @Input() synthesisData: any = null;
   @Input() isLoading: boolean = false;
   @Input() user: any = null;
 
-  constructor() {}
-
-  ngOnInit(): void {}
+  constructor() { }
 
   // Méthodes pour extraire les données de synthèse
   getAgentInfo(): any {
@@ -77,6 +75,7 @@ export class ApiSynthesisGlobalComponent implements OnInit {
       completed: data.completedComment,
       accepted: data.acceptedComment,
       validated: data.validatedComment,
+
       approved: data.approvedComment,
       n1Evaluation: data.n1EvaluationComment || data.reviewedComment
     };
@@ -177,6 +176,7 @@ export class ApiSynthesisGlobalComponent implements OnInit {
     return text.length > maxLength;
   }
 
+
   // Méthode pour obtenir l'URL de la fiche d'évaluation API
   getIpaEvaluationSheet(): string | null {
     return this.synthesisData?.data?.ipaEvaluationSheet || null;
@@ -197,7 +197,7 @@ export class ApiSynthesisGlobalComponent implements OnInit {
         if (sheetUrl.startsWith('http://') || sheetUrl.startsWith('https://')) {
           // Ouvrir dans un nouvel onglet
           const newWindow = window.open(sheetUrl, '_blank');
-          
+
           // Vérifier si l'ouverture a réussi (peut être bloquée par le navigateur)
           if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
             console.error('❌ Impossible d\'ouvrir le fichier. Le popup a été bloqué par le navigateur.');
@@ -240,7 +240,7 @@ export class ApiSynthesisGlobalComponent implements OnInit {
   isApproved(): boolean {
     const status = this.getStatus();
     const hasApprovedComment = this.getComments()?.approved;
-    
+
     // L'API est considérée comme approuvée si :
     // 1. Le statut global est 'approved'
     // 2. OU s'il y a un commentaire d'approbation
@@ -255,7 +255,7 @@ export class ApiSynthesisGlobalComponent implements OnInit {
         if (documentUrl.startsWith('http://') || documentUrl.startsWith('https://')) {
           // Ouvrir dans un nouvel onglet
           const newWindow = window.open(documentUrl, '_blank');
-          
+
           // Vérifier si l'ouverture a réussi (peut être bloquée par le navigateur)
           if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
             console.error('❌ Impossible d\'ouvrir le fichier. Le popup a été bloqué par le navigateur.');

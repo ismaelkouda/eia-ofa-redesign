@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { NotificationService } from '@core/services/notification.service';
@@ -22,6 +22,10 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { FilterComponent } from '@components/filter/filter.component';
 import { SearchComponent } from '@presenter/components/table/search/search.component';
 import { SkillsAffectedService } from '@core/services/skills-affected.service';
+import { Pagination } from '@core/interfaces/pagination';
+import { ActionButton, ColumnDefinition, TableActionButton } from '@core/interfaces/table';
+import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
+import { TableComponent } from '@components/table/table.component';
 
 // Models
 interface Position {
@@ -76,53 +80,75 @@ interface SkillLevel {
     DropdownModule,
     DialogModule,
     ConfirmDialogModule,
+    ActionButtonsComponent,
+    TableComponent,
 
     TooltipModule,
     InputNumberModule,
     MultiSelectModule,
     CheckboxModule,
-          FilterComponent,
+    FilterComponent,
     SearchComponent
   ],
   providers: [ConfirmationService]
 })
 export class SkillsAssignmentComponent implements OnInit {
+  data: Pagination = {
+    count: 50,
+    currentPage: 1,
+    lastPage: 0,
+    perPage: 0,
+    total: 0,
+  };
   // Data
   positions: Position[] = [];
   skills: Skill[] = [];
   positionSkills: PositionSkill[] = [];
   skillLevels: SkillLevel[] = [];
-  
+
   // UI State
   isLoading = false;
   showAssignmentModal = false;
   showBulkAssignmentModal = false;
   showDeleteModal = false;
   selectedPositionSkill: PositionSkill | null = null;
-  
+
   // Forms
   assignmentForm: FormGroup;
   bulkAssignmentForm: FormGroup;
-  
+
   // Pagination
   currentPage: number = 1;
   itemsPerPage: number = 10;
   totalItems = 0;
-  
+
   // Search & Filter
   searchTerm = '';
   selectedPosition = '';
   selectedSkill = '';
   selectedLevel = '';
-  
+
   // Filter criteria for the filter component
   filterItems: any[] = [];
+
+  loading = false;
+  positionCode = '';
+  columns: ColumnDefinition[] = [];
+  actionButtons: ActionButton[];
+  actionButtonsTable: TableActionButton[];
+
+  globalFilterFields = [
+    'positionCode',
+    'positionName',
+    'skills_count',
+  ];
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private notificationService: NotificationService,
-    private skillsAffectedService: SkillsAffectedService
+    private skillsAffectedService: SkillsAffectedService,
+    private activatedRoute: ActivatedRoute
   ) {
     this.assignmentForm = this.fb.group({
       positionId: ['', Validators.required],
@@ -142,8 +168,90 @@ export class SkillsAssignmentComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadInitialData();
+    this.loadCompetencesListData(this.data.currentPage);
     this.loadPositionSkills();
+    this.initFilterItems();
+    this.columns = this.initColumns();
+    this.actionButtons = this.initActionButtons();
+    this.actionButtonsTable = this.initActionButtonsTable();
+  }
+
+  private initFilterItems() {
+    this.filterItems = [
+      {
+        col: 3,
+        data: '',
+        type: 'input',
+        value: this.positionCode,
+        placeholder: 'Ex: 1493',
+        labelText: 'Code',
+        callbackFunction: this.callbackFunctionCode.bind(this),
+      }
+    ];
+  }
+
+  callbackFunctionCode(value: any) {
+    this.positionCode = value;
+  }
+
+  private initColumns(): ColumnDefinition[] {
+    return [
+      { field: 'positionCode', header: 'CODE POSTE', width: '400' },
+      {
+        field: 'positionName',
+        header: 'NOM DU POSTE',
+        width: '500'
+      },
+      {
+        field: 'skills_count',
+        header: '# COMPETENCES',
+        centerAlign: true,
+        isButton: true,
+        width: '200'
+      },
+    ];
+  }
+
+  private initActionButtons() {
+    return [
+      {
+        label: 'Rafraîchir',
+        icon: 'pi pi-refresh',
+        styleClass: 'p-button-lg p-button-rounded btn-custom-dark mr-10',
+        action: 'refresh',
+      },
+      {
+        label: 'Exporter',
+        icon: 'pi pi-file-excel',
+        styleClass: 'p-button-lg p-button-rounded btn-excel mr-10',
+        action: 'export-xls',
+      },
+    ];
+  }
+
+  private initActionButtonsTable(): TableActionButton[] {
+    return [
+      {
+        label: 'Affecter',
+        icon: 'pi pi-arrow-right-arrow-left',
+        styleClass: 'btn btn-info btn-sm action-btn',
+        callback: (rowData: any) => this.navigateByUrl(rowData, 'assignment'),
+      },
+    ];
+  }
+
+
+  navigateByUrl(data: any, action: 'edit' | 'view' | 'assignment' | 'view-post' = 'view-post'): void {
+
+    const routePath =
+      action === 'edit'
+        ? `${data?.positionCode}/edit`
+        : action === 'view-post'
+          ? `${data?.positionCode}/${data?.positionName}/posts`
+          : action === 'assignment'
+            ? `${data?.positionCode}/${data?.positionName}/posts/assignment`
+            : `${data?.positionCode}/details`;
+    this.router.navigate([routePath], { relativeTo: this.activatedRoute });
   }
 
   onSearch(searchTerm: string): void {
@@ -163,91 +271,36 @@ export class SkillsAssignmentComponent implements OnInit {
     // In a real application, you would filter the assignments based on filterItems
   }
 
-  loadInitialData(): void {
-    // Mock data - replace with actual API calls
-    this.positions = [
-      { id: '1', code: 'P001', label: 'Directeur Général', category: 'MANAGEMENT', level: 'EXPERT', isActive: true },
-      { id: '2', code: 'P002', label: 'Responsable RH', category: 'MANAGEMENT', level: 'SENIOR', isActive: true },
-      { id: '3', code: 'P003', label: 'Ingénieur Qualité', category: 'TECHNICAL', level: 'SENIOR', isActive: true }
-    ];
+  loadCompetencesListData(currentPage: number): void {
+    this.loading = true;
+    this.skillsAffectedService.getCompetences(currentPage, this.positionCode)
+      .subscribe({
+        next: (result) => {
+          if (!result.error && result.data) {
+            this.data = result.data;
+            this.positionSkills = result.data.data;
+          }
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error('Erreur de requête', err);
+          this.loading = false;
+        },
+      });
+  }
 
-    this.skills = [
-      { id: '1', code: 'C001', label: 'Leadership', category: 'SOFT_SKILLS', description: 'Capacité à diriger une équipe', isActive: true },
-      { id: '2', code: 'C002', label: 'Communication', category: 'SOFT_SKILLS', description: 'Capacité à communiquer efficacement', isActive: true },
-      { id: '3', code: 'C003', label: 'Gestion de projet', category: 'MANAGEMENT', description: 'Planification et suivi de projets', isActive: true },
-      { id: '4', code: 'C004', label: 'Analyse financière', category: 'TECHNICAL', description: 'Analyse des données financières', isActive: true },
-      { id: '5', code: 'C005', label: 'Développement d\'équipe', category: 'MANAGEMENT', description: 'Formation et développement des collaborateurs', isActive: true }
-    ];
+  onActionTriggered(action: string) {
 
-    this.skillLevels = [
-      { code: 'BASIC', label: 'Notions de base' },
-      { code: 'INTERMEDIATE', label: 'Niveau intermédiaire' },
-      { code: 'ADVANCED', label: 'Niveau avancé' },
-      { code: 'EXPERT', label: 'Niveau expert' }
-    ];
-
-    // Initialize filter options
-    this.filterItems = [
-      {
-        col: 2,
-        data: [
-          { label: 'Tous', value: '' },
-          { label: 'Management', value: 'MANAGEMENT' },
-          { label: 'Technique', value: 'TECHNICAL' },
-          { label: 'Métier', value: 'BUSINESS' },
-          { label: 'Support', value: 'SUPPORT' }
-        ],
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Poste'
-      },
-      {
-        col: 2,
-        data: [
-          { label: 'Toutes', value: '' },
-          { label: 'Soft Skills', value: 'SOFT_SKILLS' },
-          { label: 'Management', value: 'MANAGEMENT' },
-          { label: 'Technique', value: 'TECHNICAL' },
-          { label: 'Langues', value: 'LANGUAGES' }
-        ],
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Compétence'
-      },
-      {
-        col: 2,
-        data: [
-          { label: 'Tous', value: '' },
-          { label: 'Notions de base', value: 'BASIC' },
-          { label: 'Niveau intermédiaire', value: 'INTERMEDIATE' },
-          { label: 'Niveau avancé', value: 'ADVANCED' },
-          { label: 'Niveau expert', value: 'EXPERT' }
-        ],
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Niveau requis'
-      },
-      {
-        col: 2,
-        data: [
-          { label: 'Tous', value: '' },
-          { label: 'Obligatoire', value: 'true' },
-          { label: 'Optionnel', value: 'false' }
-        ],
-        type: 'dropdown',
-        placeholder: 'Sélectionner',
-        labelText: 'Type de compétence'
-      }
-    ];
   }
 
   loadPositionSkills(): void {
     this.isLoading = true;
-    
+
     this.skillsAffectedService.getSkillsAffected().subscribe({
+
       next: (response) => {
         this.isLoading = false;
-        
+
         if (!response.error) {
           // this.skills = response.data;
           this.totalItems = this.positions.length;
@@ -278,7 +331,7 @@ export class SkillsAssignmentComponent implements OnInit {
       const formValue = this.assignmentForm.value;
       const position = this.positions.find(p => p.id === formValue.positionId);
       const skill = this.skills.find(s => s.id === formValue.skillId);
-      
+
       if (position && skill) {
         const newAssignment: PositionSkill = {
           id: Date.now().toString(),
@@ -297,7 +350,7 @@ export class SkillsAssignmentComponent implements OnInit {
         this.totalItems = this.positionSkills.length;
         this.showAssignmentModal = false;
         this.assignmentForm.reset();
-        
+
         this.notificationService.success('Affectation créée avec succès');
       }
     }
@@ -313,7 +366,7 @@ export class SkillsAssignmentComponent implements OnInit {
     if (this.bulkAssignmentForm.valid) {
       const formValue = this.bulkAssignmentForm.value;
       const position = this.positions.find(p => p.id === formValue.positionId);
-      
+
       if (position) {
         formValue.skillIds.forEach((skillId: string) => {
           const skill = this.skills.find(s => s.id === skillId);
@@ -334,11 +387,11 @@ export class SkillsAssignmentComponent implements OnInit {
             this.positionSkills.unshift(newAssignment);
           }
         });
-        
+
         this.totalItems = this.positionSkills.length;
         this.showBulkAssignmentModal = false;
         this.bulkAssignmentForm.reset();
-        
+
         this.notificationService.success('Affectations en masse créées avec succès');
       }
     }
@@ -362,7 +415,7 @@ export class SkillsAssignmentComponent implements OnInit {
       const formValue = this.assignmentForm.value;
       const position = this.positions.find(p => p.id === formValue.positionId);
       const skill = this.skills.find(s => s.id === formValue.skillId);
-      
+
       if (position && skill) {
         const index = this.positionSkills.findIndex(ps => ps.id === this.selectedPositionSkill?.id);
         if (index !== -1) {
@@ -376,10 +429,10 @@ export class SkillsAssignmentComponent implements OnInit {
             isRequired: formValue.isRequired,
             isActive: formValue.isActive
           };
-          
+
           this.showAssignmentModal = false;
           this.selectedPositionSkill = null;
-          
+
           this.notificationService.success('Affectation mise à jour avec succès');
         }
       }
@@ -398,7 +451,7 @@ export class SkillsAssignmentComponent implements OnInit {
       this.totalItems = this.positionSkills.length;
       this.showDeleteModal = false;
       this.selectedPositionSkill = null;
-      
+
       this.notificationService.success('Affectation supprimée avec succès');
     }
   }

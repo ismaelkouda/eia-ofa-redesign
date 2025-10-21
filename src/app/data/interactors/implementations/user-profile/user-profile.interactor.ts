@@ -1,95 +1,112 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { EnvService } from '@core/services/env.service';
 import { Result } from '@core/types/types';
 import { API_ENDPOINTS } from '@core/constants/api-endpoints';
 import { MatriculeUser } from '@domain/entities/user-profile.entity';
 import { RoleRequest } from '@data/requests/role/role.request';
+import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 @Injectable({ providedIn: 'root' })
 export class UserProfileInteractor {
-  public baseUrl;
+  constructor(private readonly http: HttpClient, @Inject(API_BASE_URL) private readonly baseUrl: string) { }
 
-  constructor(
-    private envService: EnvService,
-    private http: HttpClient,
-  ) {
-    this.baseUrl = this.envService.apiUrl;
-  }
 
-  public saveUserProfile(userData: RoleRequest): Observable<Result> {
-    return this.http.post<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/store`,
-      userData,
-    );
-  }
-
-  public loadUserProfileData(): Observable<Result> {
+  public getUserProfiles(currentPage: number): Observable<Result> {
     return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}?page=${currentPage}`,
     );
-  }
-
-  public loadPermissionModel(): Observable<Result> {
-    return this.http.get<Result>(`${this.baseUrl}${API_ENDPOINTS.PERMISSIONS_MODEL}`);
   }
 
   public loadUserProfileDataSelectField(): Observable<Result> {
     return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/select-field`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/select-field`,
     );
   }
 
-  public getUserProfile(id: string): Observable<Result> {
+  public getUserProfileDetails(id: string): Observable<Result> {
     return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/${id}`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/${id}/details`,
     );
   }
 
   public enableUserProfile(id: string): Observable<Result> {
     return this.http.put<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/${id}/enable`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/${id}/enable`,
       {},
     );
   }
 
   public disableUserProfile(id: string): Observable<Result> {
     return this.http.put<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/${id}/disable`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/${id}/disable`,
       {},
+    );
+  }
+
+  public getUserProfileFindOne(id: string): Observable<Result> {
+    return this.http.get<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/${id}`,
+    );
+  }
+
+  
+  public storeUserProfile(userData: RoleRequest): Observable<Result> {
+    return this.http.post<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/store`,
+      userData,
     );
   }
 
   public updateUserProfile(userData: RoleRequest, id: string): Observable<Result> {
     return this.http.post<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/${id}/update`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/${id}/update`,
       userData,
+    );
+  }
+
+
+
+
+
+
+
+
+
+
+  public loadPermissionModel(): Observable<Result> {
+    return this.http.get<Result>(`${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/get-permissions-model`);
+  }
+
+
+  public getUserProfile(id: string): Observable<Result> {
+    return this.http.get<Result>(
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/${id}`,
     );
   }
 
   public getUserWithoutUserProfile(currentPage: number): Observable<Result> {
     return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/user-libres?page=${currentPage}`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/user-libres?page=${currentPage}`,
     );
   }
 
   public getUserByUserProfile(currentPage: number, id: string): Observable<Result> {
     return this.http.get<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/${id}/users?page=${currentPage}`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/${id}/users?page=${currentPage}`,
     );
   }
 
   public assign(matricules: MatriculeUser, id: string): Observable<Result> {
     return this.http.put<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/${id}/affecter-users`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/${id}/affecter-users`,
       matricules,
     );
   }
 
   public reassign(matricules: MatriculeUser, id: string): Observable<Result> {
     return this.http.put<Result>(
-      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/profil-utilisateurs/${id}/reaffecter-users`,
+      `${this.baseUrl}${API_ENDPOINTS.SECURITY_PARAMETER}/reaffecter-users`,
       matricules,
     );
   }

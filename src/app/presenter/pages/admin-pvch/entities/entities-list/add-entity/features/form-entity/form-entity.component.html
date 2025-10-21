@@ -1,0 +1,102 @@
+<form [formGroup]="entityForm" (ngSubmit)="onSubmit()" [class.view-mode-indicator]="isViewMode">
+
+    <fieldset class="form-fieldset">
+        <legend class="fieldset-legend">
+            <i class="pi pi-user me-2"></i>
+            Informations Entité
+        </legend>
+
+        <div class="row mb-3">
+            <div class="col-md-2">
+                <label for="code" class="form-label">Code <span class="text-danger">*</span></label>
+                <input id="code" type="text" formControlName="code" placeholder="Code" class="form-control"
+                    [class.is-invalid]="code?.invalid && code?.touched" />
+                <div class="invalid-feedback" *ngIf="code?.invalid && code?.touched">
+                    <span *ngIf="code?.errors?.['required']">Le code est obligatoires</span>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label for="managerId" class="form-label">Responsable <span class="text-danger">*</span></label>
+                <input *ngIf="isViewMode" type="text"
+                    [value]="getDropdownDisplayValue(entitySelected?.managerId, employees)" class="form-control"
+                    readonly />
+                <p-dropdown *ngIf="!isViewMode" id="managerId" formControlName="managerId" [options]="employees"
+                    optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez l'agent" class="w-100"
+                    [class.is-invalid]="managerId?.invalid && managerId?.touched"></p-dropdown>
+                <div class="invalid-feedback" *ngIf="managerId?.invalid && managerId?.touched">
+                    <span *ngIf="managerId?.errors?.['required']">L'agent est obligatoire</span>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label for="directionCode" class="form-label">Direction <span class="text-danger">*</span></label>
+                <input *ngIf="isViewMode" type="text"
+                    [value]="getDropdownDisplayValue(entitySelected?.directionCode, generalDirections)"
+                    class="form-control" readonly />
+                <p-dropdown *ngIf="!isViewMode" id="directionCode" formControlName="directionCode"
+                    [options]="generalDirections" optionLabel="name" optionValue="code"
+                    placeholder="Sélectionnez une direction" class="w-100"
+                    [class.is-invalid]="directionCode?.invalid && directionCode?.touched"></p-dropdown>
+                <div class="invalid-feedback" *ngIf="directionCode?.invalid && directionCode?.touched">
+                    <span *ngIf="directionCode?.errors?.['required']">La direction est obligatoire</span>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <label for="parentCode" class="form-label">Structure parente<span class="text-danger">*</span></label>
+                <input *ngIf="isViewMode" type="text"
+                    [value]="getDropdownDisplayValue(entitySelected?.manager?.fullName, structures)"
+                    class="form-control" readonly />
+                <p-dropdown *ngIf="!isViewMode" id="parentCode" formControlName="parentCode" [options]="structures"
+                    optionLabel="name" optionValue="code" placeholder="Sélectionnez une structure" class="w-100"
+                    [disabled]="!parentCode?.value"
+                    [class.is-invalid]="parentCode?.invalid && parentCode?.touched"></p-dropdown>
+                <div class="invalid-feedback" *ngIf="parentCode?.invalid && parentCode?.touched">
+                    <span *ngIf="parentCode?.errors?.['required']">La structure est obligatoire</span>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <label for="type" class="form-label">Type <span class="text-danger">*</span></label>
+                <input *ngIf="isViewMode" type="text" [value]="getDropdownDisplayValue(entitySelected?.type, types)"
+                    class="form-control" readonly />
+                <p-dropdown *ngIf="!isViewMode" id="type" formControlName="type" [options]="types" optionLabel="name"
+                    optionValue="value" placeholder="Sélectionnez le type" class="w-100"
+                    [class.is-invalid]="type?.invalid && type?.touched"></p-dropdown>
+                <div class="invalid-feedback" *ngIf="type?.invalid && type?.touched">
+                    <span *ngIf="type?.errors?.['required']">Le type est obligatoire</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+
+            <div class="col-12">
+                <label for="name" class="form-label">Description <span class="text-danger">*</span></label>
+                <textarea id="name" class="form-control" rows="3" formControlName="name"
+                    placeholder="Description détaillée de l'entité..."
+                    [class.is-invalid]="name?.invalid && name?.touched">
+                  </textarea>
+                <div class="invalid-feedback" *ngIf="name?.invalid && name?.touched">
+                    <span *ngIf="name?.errors?.['required']">Le nom est obligatoire</span>
+                    <span *ngIf="name?.errors?.['minlength']">La description doit contenir au
+                        moins 10
+                        caractères</span>
+                </div>
+            </div>
+
+        </div>
+    </fieldset>
+
+    <!-- Barre d'actions - visible seulement en mode ajout et édition -->
+    <div class="form-actions" *ngIf="!isViewMode">
+        <div class="d-flex gap-3 justify-content-end">
+            <button type="button" pButton label="Annuler" icon="pi pi-times" class="p-button-danger p-button-lg"
+                (click)="onCancel()"></button>
+            <button type="submit" pButton [label]="isAddMode ? 'Enregistrer' : 'Modifier'" icon="pi pi-save"
+                class="p-button-success p-button-lg save-button" [loading]="isSaving"
+                [disabled]="entityForm.invalid"></button>
+        </div>
+    </div>
+</form>

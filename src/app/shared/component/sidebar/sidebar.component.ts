@@ -35,7 +35,7 @@ import { DynamicMenuService } from '../../services/dynamic-menu.service';
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   @Input() menuItems?: Menu[];
-  
+
   public menu: Menu[] = [];
   public margin: number = 0;
   public width: number = window.innerWidth;
@@ -47,12 +47,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
   public pinedItem: number[] = [];
   public currentModule: any = null; // Pour stocker le module actif
   private lastModuleId: string | null = null; // Pour éviter les appels redondants
-  
+
   private menuSubscription?: Subscription;
   private routerSubscription?: Subscription;
   private moduleChangeSubscription?: Subscription;
   private moduleMenuSubscription?: Subscription;
-  
+
   get isInWindow(): boolean {
     return this.windowNavigationService.getActiveWindow() !== null;
   }
@@ -60,7 +60,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   onWindowNavClick(route: string): void {
     // Émettre un événement pour informer le parent (WindowComponent) du changement
   }
-  
+
   constructor(
     private router: Router,
     public navServices: NavmenuService,
@@ -85,7 +85,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.menuItems = menuItems;
       this.menu = menuItems;
       this.setupNavigationListener(menuItems);
-      
+
       this.ngZone.run(() => {
         this.cdr.markForCheck();
       });
@@ -103,10 +103,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
         this.clearSubMenusCache();
         this.lastModuleId = newModuleId;
       }
-      
+
       // Mettre à jour les sous-menus
       this.updateSubMenus();
-      
+
       this.ngZone.run(() => {
         this.cdr.markForCheck();
       });
@@ -116,13 +116,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.moduleMenuSubscription = this.dynamicMenuService.currentModuleMenu$.subscribe((menuItems: Menu[]) => {
       this.menuItems = menuItems;
       this.menu = menuItems;
-      
+
       // Vider le cache des sous-menus car le module a changé
       this.clearSubMenusCache();
-      
+
       // Mettre à jour les sous-menus pour le nouveau module
       this.updateSubMenus();
-      
+
       this.ngZone.run(() => {
         this.cdr.markForCheck();
       });
@@ -132,12 +132,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.screenWidth = window.innerWidth;
     this.screenHeight = window.innerHeight;
-    
+
     // Si menuItems est fourni en input, configurer le listener de navigation
     if (this.menuItems) {
       this.setupNavigationListener(this.menuItems);
     }
-    
+
     // Initialiser les sous-menus
     this.updateSubMenus();
   }
@@ -168,7 +168,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
     }
-    
+
     this.routerSubscription = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd)
     ).subscribe((event) => {
@@ -195,7 +195,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         });
         return;
       });
-      
+
       // Utiliser ngZone.run pour la détection de changement
       this.ngZone.run(() => {
         this.cdr.markForCheck();
@@ -206,110 +206,110 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // Nouvelle méthode pour vérifier si une URL correspond à un chemin de menu
   private isUrlMatching(menuPath: string | undefined, currentUrl: string): boolean {
     if (!menuPath) return false;
-    
+
     // Correspondance exacte
     if (menuPath === currentUrl) {
       return true;
     }
-    
+
     // Correspondance pour les routes de visualisation EIA avec contexte "me"
     if (menuPath.includes('/halfway-campaign/eia/me') && currentUrl.includes('/halfway-campaign/eia/me/view/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/final-campaign/eia/me') && currentUrl.includes('/final-campaign/eia/me/view/')) {
       return true;
     }
-    
+
     // Correspondance pour les routes de visualisation API avec contexte "me"
     if (menuPath.includes('/halfway-campaign/api/me') && currentUrl.includes('/halfway-campaign/api/me/view/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/final-campaign/api/me') && currentUrl.includes('/final-campaign/api/me/view/')) {
       return true;
     }
-    
+
     // Correspondance pour les routes de visualisation API Déclinaison avec contexte "me"
     if (menuPath.includes('/api-variations/employee/me') && currentUrl.includes('/api-variations/employee/me/view/')) {
       return true;
     }
-    
+
     // Correspondance pour les routes de visualisation SIR Objectives avec contexte "me"
     if (menuPath.includes('/api-variations/sir-objectives') && currentUrl.includes('/api-variations/sir-objectives/view/')) {
       return true;
     }
-    
+
     // Correspondance pour les anciennes routes (compatibilité)
     if (menuPath.includes('/halfway-campaign/eia/me') && currentUrl.includes('/halfway-campaign/eia/view/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/final-campaign/eia/me') && currentUrl.includes('/final-campaign/eia/view/')) {
       return true;
     }
-    
+
     // Correspondance pour les routes d'évaluation EIA avec query params
-    if (menuPath.includes('/halfway-campaign/eia/me') && 
-        (currentUrl.includes('/halfway-campaign/eia/view/') && 
-         (currentUrl.includes('typeSheet=normal') || currentUrl.includes('typeSheet=simulated')))) {
+    if (menuPath.includes('/halfway-campaign/eia/me') &&
+      (currentUrl.includes('/halfway-campaign/eia/view/') &&
+        (currentUrl.includes('typeSheet=normal') || currentUrl.includes('typeSheet=simulated')))) {
       return true;
     }
-    
-    if (menuPath.includes('/final-campaign/eia/me') && 
-        (currentUrl.includes('/final-campaign/eia/view/') && 
-         (currentUrl.includes('typeSheet=normal') || currentUrl.includes('typeSheet=simulated')))) {
+
+    if (menuPath.includes('/final-campaign/eia/me') &&
+      (currentUrl.includes('/final-campaign/eia/view/') &&
+        (currentUrl.includes('typeSheet=normal') || currentUrl.includes('typeSheet=simulated')))) {
       return true;
     }
-    
+
     // Correspondance pour les nouvelles routes d'évaluation EIA
     if (menuPath.includes('/halfway-campaign/eia/me') && currentUrl.includes('/halfway-campaign/eia/evaluation/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/final-campaign/eia/me') && currentUrl.includes('/final-campaign/eia/evaluation/')) {
       return true;
     }
-    
+
     // Correspondance pour activer le menu "Mes N-1" sur les routes d'évaluation EIA
     if (menuPath.includes('/halfway-campaign/eia/employee/n1') && currentUrl.includes('/halfway-campaign/eia/evaluation/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/final-campaign/eia/employee/n1') && currentUrl.includes('/final-campaign/eia/evaluation/')) {
       return true;
     }
-    
+
     // Correspondance pour les nouvelles routes avec contexte
     if (menuPath.includes('/halfway-campaign/eia/employee/n1') && currentUrl.includes('/halfway-campaign/eia/employee/n1/evaluation/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/final-campaign/eia/employee/n1') && currentUrl.includes('/final-campaign/eia/employee/n1/evaluation/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/halfway-campaign/eia/employee/n2') && currentUrl.includes('/halfway-campaign/eia/employee/n2/evaluation/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/final-campaign/eia/employee/n2') && currentUrl.includes('/final-campaign/eia/employee/n2/evaluation/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/halfway-campaign/eia/employee/all-my-collaborators') && currentUrl.includes('/halfway-campaign/eia/employee/all-my-collaborators/evaluation/')) {
       return true;
     }
-    
+
     if (menuPath.includes('/final-campaign/eia/employee/all-my-collaborators') && currentUrl.includes('/final-campaign/eia/employee/all-my-collaborators/evaluation/')) {
       return true;
     }
-    
+
     // Correspondance partielle pour les routes parent
     if (menuPath.endsWith('/me') && currentUrl.startsWith(menuPath.replace('/me', '/me/view/'))) {
       return true;
     }
-    
+
     return false;
   }
 
@@ -333,27 +333,27 @@ export class SidebarComponent implements OnInit, OnDestroy {
         });
       }
     });
-    
+
     // Activer l'élément spécifique et ses parents
     this.activateItemAndParents(item);
-    
+
     // Logique spéciale pour les routes de visualisation et d'évaluation
     const currentUrl = this.router.url;
     if (currentUrl.includes('/halfway-campaign/eia/me/view/') || currentUrl.includes('/final-campaign/eia/me/view/') ||
-        currentUrl.includes('/halfway-campaign/eia/view/') || currentUrl.includes('/final-campaign/eia/view/') ||
-        currentUrl.includes('/halfway-campaign/eia/evaluation/') || currentUrl.includes('/final-campaign/eia/evaluation/')) {
+      currentUrl.includes('/halfway-campaign/eia/view/') || currentUrl.includes('/final-campaign/eia/view/') ||
+      currentUrl.includes('/halfway-campaign/eia/evaluation/') || currentUrl.includes('/final-campaign/eia/evaluation/')) {
       this.menuItems.forEach((menuItem) => {
         if (menuItem.children) {
           menuItem.children.forEach((subItem) => {
             // Activer le menu parent et l'élément "me" correspondant
-            if ((currentUrl.includes('/halfway-campaign/eia/me/view/') || currentUrl.includes('/halfway-campaign/eia/view/') || 
-                 currentUrl.includes('/halfway-campaign/eia/evaluation/')) && 
-                subItem.path?.includes('/halfway-campaign/eia/me')) {
+            if ((currentUrl.includes('/halfway-campaign/eia/me/view/') || currentUrl.includes('/halfway-campaign/eia/view/') ||
+              currentUrl.includes('/halfway-campaign/eia/evaluation/')) &&
+              subItem.path?.includes('/halfway-campaign/eia/me')) {
               menuItem.active = true;
               subItem.active = true;
-            } else if ((currentUrl.includes('/final-campaign/eia/me/view/') || currentUrl.includes('/final-campaign/eia/view/') || 
-                       currentUrl.includes('/final-campaign/eia/evaluation/')) && 
-                       subItem.path?.includes('/final-campaign/eia/me')) {
+            } else if ((currentUrl.includes('/final-campaign/eia/me/view/') || currentUrl.includes('/final-campaign/eia/view/') ||
+              currentUrl.includes('/final-campaign/eia/evaluation/')) &&
+              subItem.path?.includes('/final-campaign/eia/me')) {
               menuItem.active = true;
               subItem.active = true;
             }
@@ -361,7 +361,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         }
       });
     }
-    
+
     // Utiliser ngZone.run pour la détection de changement
     this.ngZone.run(() => {
       this.cdr.markForCheck();
@@ -370,10 +370,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   private activateItemAndParents(item: Menu): void {
     if (!this.menuItems) return;
-    
+
     // Activer l'élément lui-même
     item.active = true;
-    
+
     // Trouver et activer les parents
     this.menuItems.forEach((menuItem) => {
       if (menuItem.children && menuItem.children.includes(item)) {
@@ -439,7 +439,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     if (this.isMobile() && !item.children) {
       this.navServices.closeSidebar = true;
     }
-    
+
     // Utiliser ngZone.run pour la détection de changement
     this.ngZone.run(() => {
       this.cdr.markForCheck();
@@ -466,7 +466,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   // Cache pour les sous-menus
   private subMenusCache: { [key: string]: any[] } = {};
-  
+
   // Propriété observable pour les sous-menus actuels
   public currentSubMenus: any[] = [];
 
@@ -474,6 +474,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
   private async updateSubMenus(): Promise<void> {
     try {
       const subMenus = await this.getCurrentModuleSubMenus();
+      console.log("currentSubMenus", subMenus);
+
       this.currentSubMenus = subMenus;
       this.cdr.markForCheck();
     } catch (error) {
@@ -491,24 +493,24 @@ export class SidebarComponent implements OnInit, OnDestroy {
     if (currentModuleId && this.subMenusCache[currentModuleId]) {
       return this.subMenusCache[currentModuleId];
     }
-    
+
     // Si on est sur le dashboard et qu'aucun module n'est sélectionné, ne pas afficher de sous-menus
     if ((currentPath === '/dashboard' || currentPath === '/statistics') && !currentModuleId) {
       return [];
     }
-    
+
     // Si un module est sélectionné, utiliser le DynamicMenuService
     if (currentModuleId) {
       // Utiliser le DynamicMenuService pour récupérer les sous-menus
       const subMenus = await this.dynamicMenuService.getSubMenusWithAPI(currentModuleId);
-      
+
       if (subMenus && subMenus.length > 0) {
         // Ajouter la propriété isNew si nécessaire
         const processedSubMenus = subMenus.map((item: any) => ({
           ...item,
           isNew: item.path ? this.isNewMenuItem(item.path) : false
         }));
-        
+
         // Mettre en cache les sous-menus
         this.subMenusCache[currentModuleId] = processedSubMenus;
         return processedSubMenus;
@@ -522,17 +524,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
   shouldShowDashboard(): boolean {
     const currentModuleId = localStorage.getItem('current-module-id');
     const activeCampaignId = localStorage.getItem('activeCampaignId');
-    
+
     // Si aucun module n'est sélectionné, ne pas afficher le tableau de bord
     if (!currentModuleId) {
       return false;
     }
-    
+
     // Si le module a un activeCampaignId, afficher le tableau de bord
     if (activeCampaignId) {
       return true;
     }
-    
+
     // Vérifier si le module actuel a un activeCampaign dans les données du dashboard
     // Cette logique peut être étendue selon vos besoins
     return false;
@@ -570,7 +572,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   getIconForPath(path: string | undefined): string {
     if (!path) return 'fas fa-circle';
-    
+
     const iconMap: { [key: string]: string } = {
       // API Déclinaison
       '/api-variations/sir-objectives': 'fas fa-bullseye text-white',
@@ -578,42 +580,42 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/api-variations/employee/n1': 'fas fa-users',
       '/api-variations/employee/n2': 'fas fa-users',
       '/api-variations/employee/all-my-collaborators': 'fas fa-network-wired',
-      
+
       // EIA Mi-Parcours
       '/halfway-campaign/eia/auto-evaluation': 'fas fa-clipboard-check',
       '/halfway-campaign/eia/me': 'fas fa-user',
       '/halfway-campaign/eia/employee/n1': 'fas fa-users',
       '/halfway-campaign/eia/employee/n2': 'fas fa-users',
       '/halfway-campaign/eia/employee/all-my-collaborators': 'fas fa-network-wired',
-      
+
       // API Mi-Parcours
       '/halfway-campaign/api/auto-evaluation': 'fas fa-clipboard-check',
       '/halfway-campaign/api/employee/me': 'fas fa-user',
       '/halfway-campaign/api/employee/n1': 'fas fa-users',
       '/halfway-campaign/api/employee/n2': 'fas fa-users',
       '/halfway-campaign/api/employee/all-my-collaborators': 'fas fa-network-wired',
-      
+
       // EIA Finale
       '/final-campaign/eia/auto-evaluation': 'fas fa-clipboard-check',
       '/final-campaign/eia/me': 'fas fa-user',
       '/final-campaign/eia/employee/n1': 'fas fa-users',
       '/final-campaign/eia/employee/n2': 'fas fa-users',
       '/final-campaign/eia/employee/all-my-collaborators': 'fas fa-network-wired',
-      
+
       // API Finale
       '/final-campaign/api/auto-evaluation': 'fas fa-clipboard-check',
       '/final-campaign/api/employee/me': 'fas fa-user',
       '/final-campaign/api/employee/n1': 'fas fa-users',
       '/final-campaign/api/employee/n2': 'fas fa-users',
       '/final-campaign/api/employee/all-my-collaborators': 'fas fa-network-wired',
-      
+
       // Historiques
       '/databook/my-information': 'fas fa-info-circle',
       '/databook/my-career': 'fas fa-briefcase',
       '/databook/my-courses': 'fas fa-graduation-cap',
       '/history/eia': 'fas fa-history',
       '/history/api': 'fas fa-chart-line',
-      
+
       // Suivi des réalisations
       '/monitoring-achievements/overview': 'fas fa-chart-pie',
       '/monitoring-achievements/q1': 'fas fa-calendar-check',
@@ -621,7 +623,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/monitoring-achievements/q3': 'fas fa-calendar-check',
       '/monitoring-achievements/q4': 'fas fa-calendar-check',
       '/monitoring-achievements/annual': 'fas fa-chart-bar',
-      
+
       // Modules Administration VCH
       '/agent-repository/agents': 'fas fa-users',
       '/agent-repository/agents-entities': 'fas fa-link',
@@ -646,7 +648,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/security/profiles': 'fas fa-user-cog',
       '/security/access-log': 'fas fa-clipboard-list',
     };
-    
+
     return iconMap[path] || 'fas fa-circle';
   }
 }

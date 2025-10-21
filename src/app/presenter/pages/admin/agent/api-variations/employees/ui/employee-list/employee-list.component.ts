@@ -55,6 +55,7 @@ import { ReassignmentModalComponent } from '@shared/component/reassignment-modal
     StatisticsCardsComponent,
     ObjectiveJournalModalComponent,
     ReassignmentModalComponent,
+    ReassignmentModalComponent,
   ],
   providers: [
     // Default providers for API variations
@@ -67,6 +68,8 @@ import { ReassignmentModalComponent } from '@shared/component/reassignment-modal
     { provide: HALFWAY_CAMPAIGN_REPOSITORY, useClass: HalfwayCampaignRepositoryImpl },
     ReportingUseCases,
     { provide: REPORTING_REPOSITORY, useClass: ReportingRepositoryImpl },
+    { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl },
+    { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     { provide: REPORTING_BASE_URL, useValue: (window as any).env?.BASE_URL_REPORTING || environment.apiBaseUrl },
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     CampaignSettingsUseCases,
@@ -89,6 +92,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     'categorie',
     'totalGoals',
     'status',
+    'nPlusOne.firstName',
+    'nPlusOne.lastName',
+    'nPlusTwo.firstName',
+    'nPlusTwo.lastName',
     'nPlusOne.firstName',
     'nPlusOne.lastName',
     'nPlusTwo.firstName',
@@ -119,12 +126,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   selectedEmployee: any = null;
   loadingJournalCode: string | null = null;
   matriculeFilter: string = '';
-  showReassignmentModal = false;
-  selectedEmployeeForReassignment: any = null;
+  showReassignmentModal: any = false;
+  selectedEmployeeForReassignment: any = [];
+
 
   private getEmployeeUseCases(): EmployeeListUseCases {
     // Détecter le contexte selon l'URL complète
     const fullUrl = this.router.url;
+
 
     if (fullUrl.includes('final-campaign')) {
       // Try to get final campaign use cases
@@ -182,6 +191,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     // Réinitialiser les filtres au démarrage
     this.resetFilters();
 
+    // Réinitialiser les filtres au démarrage
+    this.resetFilters();
+
     // Charger les données de filtres dynamiques
     this.loadDynamicFilterData();
 
@@ -197,22 +209,25 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
     this.route.params.subscribe(params => {
       const newType = params['type'] || this.type;
-      
+
       // Si le type a changé, réinitialiser les filtres
       if (newType !== this.type) {
         this.resetFilters(newType);
+        this.resetFilters(newType);
       }
-      
+
       this.type = newType;
       if (!this.type) {
         this.setDocumentTitle('n1');
         this.tableTitle = this.mapTableTitle('n1');
+        this.columns = this.initColumns();
         this.columns = this.initColumns();
         this.initActionButtons();
         this.currentView = 'n1';
       } else {
         this.setDocumentTitle(this.type);
         this.tableTitle = this.mapTableTitle(this.type);
+        this.columns = this.initColumns();
         this.columns = this.initColumns();
         this.initActionButtons();
         this.currentView = this.type;
@@ -238,6 +253,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     const positionCode = this.extractFilterValue(positionFilter?.value);
     const employeeUseCases = this.getEmployeeUseCases();
     // Construire l'objet de filtres avec le matricule
+
+    // Construire l'objet de filtres avec le matricule
     const filters = {
       organizationalEntityCode,
       classificationCode,
@@ -247,37 +264,37 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     };
     switch (this.type) {
       case 'n1':
-        
+
+
         // getAllN1 accepte un paramètre filters optionnel
+        request$ = employeeUseCases.getMyN1(currentPage, filters);
         request$ = employeeUseCases.getMyN1(currentPage, filters);
         break;
       case 'n2':
-        
+
+
         // getAllN2 accepte maintenant les paramètres de filtres
+        request$ = employeeUseCases.getMyN2(currentPage, filters);
         request$ = employeeUseCases.getMyN2(currentPage, filters);
         break;
       case 'all-my-collaborators':
-        
+
+
         // getAllCollaborators accepte maintenant les paramètres de filtres
         request$ = employeeUseCases.getAllCollaborators(currentPage, filters);
-        break;
-      case 'my-structure':
-        
-        // getMyStructureCollaboratorsApi utilise l'endpoint goal-setting/v1.0/collaborators/my-structure-collaborators
-        request$ = employeeUseCases.getMyStructureCollaboratorsApi(currentPage, filters);
         break;
       default:
         this.isLoadingObjectives = false;
         return;
     }
-    
+
     request$.subscribe({
       next: (response) => {
         this.mapStatisticsToCards(response?.data);
         const pagination = response?.data?.data;
         this.employees = response?.data?.data?.data.map((item: any, index: number) => {
           // Debug: Log des propriétés de planification
-          
+
           // Créer l'objet employé mappé
           const mappedEmployee = {
             ...item,
@@ -287,7 +304,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
             isPlanned: !!(item.planForDate && item.planForDate.trim() !== ''),
             planForDate: item.planForDate || null,
           };
-          
+
           // Générer les actions avec l'objet mappé
           mappedEmployee.actions = this.actionResolver.getActionsByStatutAndView(
             mappedEmployee,
@@ -295,7 +312,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
             this.type,
             this
           );
-          
+
           return mappedEmployee;
         }) || [];
         this.data.currentPage = pagination?.currentPage ?? 1;
@@ -325,6 +342,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         return 'Liste de tous mes collaborateurs';
       case 'my-structure':
         return 'Liste de ma structure';
+      case 'my-structure':
+        return 'Liste de ma structure';
       default:
         return 'Liste des employés';
     }
@@ -348,6 +367,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       case 'my-structure':
         prefix = 'Ma structure';
         break;
+      case 'my-structure':
+        prefix = 'Ma structure';
+        break;
       default:
         prefix = 'Employés';
     }
@@ -357,7 +379,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   private loadDynamicFilterData(): void {
     this.isLoadingFilters = true;
-    
+
     this.filterDataService.initFilterItems().subscribe({
       next: (filterData) => {
         // Mettre à jour les données de filtres avec les données dynamiques
@@ -407,16 +429,19 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.filterItems.forEach(filter => {
       filter.value = null;
     });
-    
+
     // Réinitialiser le filtre matricule
     this.matriculeFilter = '';
-    
+
+    // Réinitialiser le filtre matricule
+    this.matriculeFilter = '';
+
     // Réinitialiser la pagination
     this.data.currentPage = 1;
-    
+
     // Réinitialiser le terme de recherche
     this.searchTerm = '';
-    
+
     // Recharger les données de filtres depuis l'API
     this.loadDynamicFilterData();
   }
@@ -477,32 +502,32 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     if (this.type === 'my-structure') {
       return [
         { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
-        { 
-          field: 'fullName', 
+        {
+          field: 'fullName',
           header: 'Nom & Prénoms',
           hasTooltip: true,
           maxLength: 30,
           tooltipPosition: 'top' as const
         },
-        { 
-          field: 'positionString', 
-          header: 'Poste', 
+        {
+          field: 'positionString',
+          header: 'Poste',
           width: '300',
           hasTooltip: true,
           maxLength: 40,
           tooltipPosition: 'top' as const
         },
-        { 
-          field: 'orgEntity.fullName', 
-          displayFields: ['orgEntity.fullName'], 
+        {
+          field: 'orgEntity.fullName',
+          displayFields: ['orgEntity.fullName'],
           header: 'Entité',
           hasTooltip: true,
           maxLength: 35,
           tooltipPosition: 'top' as const
         },
-        { 
-          field: 'nPlusOne', 
-          header: 'N+1', 
+        {
+          field: 'nPlusOne',
+          header: 'N+1',
           centerAlign: true,
           width: '200',
           hasTooltip: true,
@@ -513,9 +538,9 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
             return `${value.firstName} ${value.lastName}`;
           }
         },
-        { 
-          field: 'nPlusTwo', 
-          header: 'N+2', 
+        {
+          field: 'nPlusTwo',
+          header: 'N+2',
           centerAlign: true,
           width: '200',
           hasTooltip: true,
@@ -529,7 +554,37 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
       ];
     }
-    
+
+    if (this.type === 'my-structure') {
+      return [
+        { field: 'employeeId', header: 'ID', centerAlign: true, width: '80' },
+        { field: 'fullName', header: 'Nom & Prénoms' },
+        { field: 'positionString', header: 'Poste', width: '300' },
+        { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
+        {
+          field: 'nPlusOne',
+          header: 'N+1',
+          centerAlign: true,
+          width: '200',
+          formatter: (value: any) => {
+            if (!value) return '-';
+            return `${value.firstName} ${value.lastName}`;
+          }
+        },
+        {
+          field: 'nPlusTwo',
+          header: 'N+2',
+          centerAlign: true,
+          width: '200',
+          formatter: (value: any) => {
+            if (!value) return '-';
+            return `${value.firstName} ${value.lastName}`;
+          }
+        },
+        { field: 'status', header: 'Statut', isBadge: true, centerAlign: true },
+      ];
+    }
+
     return [
       { field: 'employeeId', header: 'Mle', centerAlign: true, width: '80' },
       { field: 'fullName', header: 'Nom & Prénoms' },
@@ -559,7 +614,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     }
     const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
     if (!categoryFilter) return;
-    
+
     if (!classificationCode) {
       // Si aucune classification n'est sélectionnée, vider les catégories
       categoryFilter.data = [];
@@ -584,7 +639,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     // Valider que le matricule contient exactement 4 chiffres
     if (value && typeof value === 'string') {
       const numericValue = value.replace(/\D/g, ''); // Garder seulement les chiffres
-      
+
       // Limiter à 4 chiffres maximum
       if (numericValue.length > 4) {
         this.matriculeFilter = numericValue.substring(0, 4);
@@ -608,22 +663,22 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   private extractFilterValue(value: any): string {
     if (!value) return '';
-    
+
     // Si c'est un objet avec une propriété 'value'
     if (typeof value === 'object' && value.value !== undefined) {
       return value.value;
     }
-    
+
     // Si c'est une chaîne directement
     if (typeof value === 'string') {
       return value;
     }
-    
+
     // Si c'est un objet avec une propriété 'code'
     if (typeof value === 'object' && value.code !== undefined) {
       return value.code;
     }
-    
+
     return '';
   }
 
@@ -712,24 +767,24 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   getPlanificationActionType(): string {
     const fullUrl = this.router.url;
-    
+
     // Pour /api-variations/, c'est toujours la revue
     if (fullUrl.includes('/api-variations/')) {
       return 'la revue';
     }
-    
+
     // Pour les campagnes, déterminer selon le type (API ou EIA)
     if (fullUrl.includes('final-campaign/api/') || fullUrl.includes('halfway-campaign/api/')) {
       return 'entretien API';
     } else if (fullUrl.includes('final-campaign/eia/') || fullUrl.includes('halfway-campaign/eia/')) {
       return 'entretien EIA';
     }
-    
+
     // Par défaut pour les autres cas EIA
     if (fullUrl.includes('/eia/')) {
       return 'entretien EIA';
     }
-    
+
     // Par défaut pour les autres cas API
     return 'entretien API';
   }
@@ -738,7 +793,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     // Détecter le contexte pour adapter les cartes selon le type de campagne
     const fullUrl = this.router.url;
     const isCampaignContext = fullUrl.includes('final-campaign') || fullUrl.includes('halfway-campaign');
-    
+
     if (isCampaignContext) {
       // Structure pour les campagnes finales et mi-parcours
       this.statisticsCards = [
@@ -766,19 +821,19 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   }
 
   getPlannedInterviews(): any[] {
-    
+
     const today = new Date();
     today.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
-    
+
     const plannedEmployees = this.employees.filter((emp: any) => {
       if (!emp.planForDate || emp.planForDate.trim() === '') return false;
-      
+
       const planDate = new Date(emp.planForDate);
       planDate.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
-      
+
       return planDate >= today; // Garder seulement les dates >= aujourd'hui
     });
-    
+
     return plannedEmployees.map((emp: any, idx: number) => ({
       id: emp.employeeId || String(idx),
       date: new Date(emp.planForDate),
@@ -798,13 +853,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   onFixObjective(row: any): void {
     if (row && row.employeeId) {
+
       // Nettoyer l'objet employé en supprimant les actions
       const cleanEmployee = { ...row };
       delete cleanEmployee.actions;
-      
+
       // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
       localStorage.removeItem('employee');
-      
+
       this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'fix'], {
         state: { employee: cleanEmployee }
       });
@@ -814,13 +870,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   // Méthode pour valider la revue d'un objectif (N+1)
   onValidateReviewObjective(row: any): void {
     if (row && row.employeeId) {
+
       // Nettoyer l'objet employé en supprimant les actions
       const cleanEmployee = { ...row };
       delete cleanEmployee.actions;
-      
+
       // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
       localStorage.removeItem('employee');
-      
+
       this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'review'], {
         state: { employee: cleanEmployee }
       });
@@ -831,12 +888,13 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   onAcceptObjective(row: any): void {
     if (row && row.employeeId) {
       // Nettoyer l'objet employé en supprimant les actions
+
       const cleanEmployee = { ...row };
       delete cleanEmployee.actions;
-      
+
       // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
       localStorage.removeItem('employee');
-      
+
       this.router.navigate(['/api-variations/employee/me/details', row.employeeId, 'accept'], {
         state: { employee: cleanEmployee }
       });
@@ -849,10 +907,10 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       // Nettoyer l'objet employé en supprimant les actions
       const cleanEmployee = { ...row };
       delete cleanEmployee.actions;
-      
+
       // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
       localStorage.removeItem('employee');
-      
+
       this.router.navigate(['/api-variations/employee/n2/details', row.employeeId, 'approve'], {
         state: { employee: cleanEmployee }
       });
@@ -867,7 +925,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       delete cleanEmployee.actions;
       // Nettoyer le localStorage pour forcer l'utilisation des données de navigation
       localStorage.removeItem('employee');
-      
+
       this.router.navigate(['/api-variations/employee/n1/details', row.employeeId, 'validate'], {
         state: { employee: cleanEmployee }
       });
@@ -880,6 +938,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     if (this.employees.length > 0) {
       const firstEmployee = this.employees[0];
       this.router.navigate(['/api-variations/employee/n1/details', firstEmployee.employeeId, 'validate']);
+      this.router.navigate(['/api-variations/employee/n1/details', firstEmployee.employeeId, 'validate']);
     }
   }
 
@@ -888,11 +947,11 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.journalEntries = [];
     this.showJournalModal = false;
     this.selectedEmployee = row;
-    
+
     // Construire l'API number au format API-XXXX-YYYY
     const year = row.year || row.apiYear || new Date().getFullYear();
     const apiNumber = `API-${row.employeeId}-${year}`;
-    
+
     const useCases = this.getEmployeeUseCases();
     useCases.getEmployeeJournal(apiNumber).subscribe({
       next: (entries) => {

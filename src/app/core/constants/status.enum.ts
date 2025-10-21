@@ -1,12 +1,14 @@
 export enum Status {
   ACTIF = 'actif',
+  INACTIF = 'inactif',
   INCONNU = 'inconnu',
   CLOTURE = 'clôturé',
   ACCEPTE = 'accepté',
 
-  INITIALISE = 'initialized',
   FIXE = 'fixed',
   PLANIFIE = 'planned',
+
+  INITIALISE = 'initialized',
   SOUMIS = 'submitted',
   TERMINE = 'completed',
   COMPLETE = 'complete',
@@ -19,6 +21,7 @@ export enum Status {
   PENDING = 'pending',
   ACTIVE = 'active',
   CLOSED = 'closed',
+  STARTED = 'started',
 
   // Statuts pour les évaluations EIA
   IN_PROGRESS = 'in_progress',
@@ -42,6 +45,7 @@ export enum Status {
 
 export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.ACTIF]: { color: 'green', label: 'Actif' },
+  [Status.INACTIF]: { color: 'red', label: 'Inactif' },
   [Status.INCONNU]: { color: 'red', label: 'Inconnu' },
   [Status.CLOTURE]: { color: 'gray', label: 'Clôturé' },
   [Status.ACCEPTE]: { color: '#048C04', label: 'Accepté' },
@@ -61,6 +65,7 @@ export const StatusInfo: Record<Status, { color: string; label: string }> = {
   [Status.PENDING]: { color: '#ff9800', label: 'En attente' },
   [Status.ACTIVE]: { color: '#4caf50', label: 'Actif' },
   [Status.CLOSED]: { color: '#f44336', label: 'Clôturé' },
+  [Status.STARTED]: { color: '#42a5f5', label: 'En cours' },
 
   // Statuts pour les évaluations EIA
   [Status.IN_PROGRESS]: { color: '#ff9800', label: 'En cours' },

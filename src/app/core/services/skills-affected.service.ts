@@ -70,4 +70,40 @@ export class SkillsAffectedService {
     const url = `${this.baseUrl}${SkillsAffectedEndpoints.UPDATE}/${id}/update`;
     return this.http.post<UpdateSkillsAffectedResponse>(url, positionData);
   }
+
+  getCompetences(currentPage: number = 1, positionCode: string = ''): Observable<any> {
+    const params = {
+      page: String(currentPage),
+      positionCode: positionCode,
+    };
+    const url = `${this.baseUrl}${SkillsAffectedEndpoints.ALL}`;
+    return this.http.get<UpdateSkillsAffectedResponse>(url, { params, responseType: 'json' });
+  }
+
+  getPostAssignedSkills(currentPage: number = 1, positionCode: string): Observable<any> {
+    const url = `${this.baseUrl}${SkillsAffectedEndpoints.ALL}/${positionCode}/assigned-skills?page=${currentPage}`;
+    return this.http.get<UpdateSkillsAffectedResponse>(url);
+  }
+
+  getPostUnassignedSkills(positionCode: string): Observable<any> {
+    const url = `${this.baseUrl}${SkillsAffectedEndpoints.ALL}/${positionCode}/unassigned-skills`;
+    return this.http.get<UpdateSkillsAffectedResponse>(url);
+  }
+
+  getSkillLevels(): Observable<any> {
+    const url = `${this.baseUrl}${SkillsAffectedEndpoints.SKILL_LEVELS}`;
+    return this.http.get<UpdateSkillsAffectedResponse>(url);
+  }
+
+
+  assignSkillsAssignedPost(skills: Array<{ skillLevelReferenceCode: string; skillCode: string }>, positionCode: string): Observable<any> {
+    const url = `${this.baseUrl}${SkillsAffectedEndpoints.ALL}/assign-skills`;
+    return this.http.post<UpdateSkillsAffectedResponse>(url, { skills, positionCode });
+  }
+
+
+  removePostAssignedSkills(skillCodes: Array<string>, positionCode: string): Observable<any> {
+    const url = `${this.baseUrl}${SkillsAffectedEndpoints.ALL}/remove-skills`;
+    return this.http.post<UpdateSkillsAffectedResponse>(url, { skillCodes, positionCode });
+  }
 }

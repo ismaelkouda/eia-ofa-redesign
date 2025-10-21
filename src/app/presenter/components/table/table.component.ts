@@ -25,7 +25,9 @@ import { MobileCardTableComponent } from '@components/mobile-card-table/mobile-c
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { PaginatedResponse } from '@domain/models/pagination.model';
 import { TooltipModule } from 'primeng/tooltip';
+import { SplitButtonModule } from 'primeng/splitbutton';
 
 
 @Component({
@@ -38,6 +40,7 @@ import { TooltipModule } from 'primeng/tooltip';
     ButtonModule,
     DropdownModule,
     BadgeComponent,
+    SplitButtonModule,
     PaginationComponent,
     TooltipModule,
     OverlayPanelModule,
@@ -80,17 +83,15 @@ export class TableComponent implements OnChanges, OnInit {
   selectedRow: any = null;
   hasServerSidePagination: boolean = false;
   selectedRowActions: any[] = [];
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private router: Router, private breakpointObserver: BreakpointObserver
-  ) {
+  constructor(private cdr: ChangeDetectorRef, private router: Router,
+    private breakpointObserver: BreakpointObserver) {
   }
 
   ngOnInit() {
     this.breakpointObserver.observe([Breakpoints.Handset]).subscribe(result => {
       this.isMobile = result.matches;
     });
-    
+
     // Initialiser la pagination au démarrage
     this.initializePagination();
   }
@@ -98,12 +99,12 @@ export class TableComponent implements OnChanges, OnInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] || changes['filterTerm'] || changes['paginationItems']) {
       this.applyFilter();
-      // this.paginate();
+      this.paginate();
       this.cdr.detectChanges();
     }
-    // if (changes['currentPage'] || changes['itemsPerPage']) {
-    //   this.paginate();
-    // }    
+    if (changes['currentPage'] || changes['itemsPerPage']) {
+      this.paginate();
+    }
   }
 
   onActionTriggered(event: { action: any; row: any }) {
@@ -113,7 +114,7 @@ export class TableComponent implements OnChanges, OnInit {
   initializePagination(): void {
     // Détecter le type de données et initialiser en conséquence
     this.detectDataTypeAndInitialize();
-    
+
     if (this.data && this.data.length > 0) {
       this.applyFilter();
       this.paginate();
@@ -146,7 +147,7 @@ export class TableComponent implements OnChanges, OnInit {
       this.totalRecords = this.paginationItems.total || (this.data?.length || 0);
       return;
     }
-    
+
     // Pagination côté client
     const dataToPaginate = this.filterTerm ? this.filteredData : (this.data || []);
     const start = (this.currentPage - 1) * this.itemsPerPage;
@@ -173,14 +174,14 @@ export class TableComponent implements OnChanges, OnInit {
   getTruncatedValue(row: any, column: ColumnDefinition): string {
     const value = this.getFormattedValue(row, column);
     if (!value) return '';
-    
+
     const maxLength = column.maxLength || 30;
     const stringValue = String(value);
-    
+
     if (stringValue.length <= maxLength) {
       return stringValue;
     }
-    
+
     return stringValue.substring(0, maxLength) + '...';
   }
 
@@ -189,10 +190,10 @@ export class TableComponent implements OnChanges, OnInit {
     if (!column.hasTooltip) {
       return undefined;
     }
-    
+
     const value = this.getFormattedValue(row, column);
     if (!value) return undefined;
-    
+
     // Retourner le texte complet si les tooltips sont activés
     // Le tooltip s'affichera même si le texte n'est pas tronqué
     return String(value);
@@ -202,7 +203,7 @@ export class TableComponent implements OnChanges, OnInit {
     if (!column.displayFields || column.displayFields.length === 0) {
       return '';
     }
-    
+
     const values: string[] = [];
     column.displayFields.forEach(field => {
       const value = this.getNestedValue(row, field);
@@ -214,20 +215,20 @@ export class TableComponent implements OnChanges, OnInit {
         }
       }
     });
-    
+
     return values.join(' ');
   }
 
   getMultiFieldTruncatedValue(row: any, column: ColumnDefinition): string {
     const fullText = this.getMultiFieldValue(row, column);
     if (!fullText) return '';
-    
+
     const maxLength = column.maxLength || 30;
-    
+
     if (fullText.length <= maxLength) {
       return fullText;
     }
-    
+
     return fullText.substring(0, maxLength) + '...';
   }
 
@@ -235,14 +236,14 @@ export class TableComponent implements OnChanges, OnInit {
     if (!column.displayFields || column.displayFields.length === 0) {
       return undefined;
     }
-    
+
     // Vérifier si les tooltips sont activés pour cette colonne
     if (!column.hasTooltip) {
       return undefined;
     }
-    
+
     const fullText = this.getMultiFieldValue(row, column);
-    
+
     // Retourner le texte complet si les tooltips sont activés
     // Le tooltip s'affichera même si le texte n'est pas tronqué
     return fullText || undefined;
@@ -250,22 +251,22 @@ export class TableComponent implements OnChanges, OnInit {
 
   onCurrentPageChange(currentPage: number) {
     this.currentPage = currentPage;
-    
+
     // Mettre à jour paginationItems si il existe
     if (this.paginationItems) {
       this.paginationItems.currentPage = currentPage;
     }
-    
+
     // Si on a des données de pagination côté serveur, émettre l'événement
     if (this.hasServerSidePagination) {
       this.currentPageChange.emit(currentPage);
       return;
     }
-    
+
     // Sinon, paginer côté client
     this.paginate();
     this.cdr.detectChanges();
-    
+
     // Émettre l'événement pour notifier le composant parent
     this.currentPageChange.emit(currentPage);
   }
@@ -301,7 +302,7 @@ export class TableComponent implements OnChanges, OnInit {
         this.filteredData = this.data.map(item => ({ ...item }));
       }
     }
-    
+
     // Réinitialiser à la première page lors du filtrage
     this.currentPage = 1;
     this.totalRecords = this.filteredData.length;
@@ -370,7 +371,7 @@ export class TableComponent implements OnChanges, OnInit {
     event.stopPropagation();
 
     this.selectedRow = row;
-    this.selectedRowActions = row.actions || [];
+    this.selectedRowActions = row.actions ?? row.splitActions;
 
     // Utiliser un resolver pour s'assurer que l'overlay panel est initialisé
     this.resolveOverlayPanel().then(() => {

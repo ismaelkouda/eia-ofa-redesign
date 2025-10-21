@@ -23,7 +23,7 @@ import { NavmenuService } from '@shared/services/navmenu.service';
 type UserProfile = 'agent' | 'vch';
 
 function generateUUID() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
     const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
     return v.toString(16);
   });
@@ -37,7 +37,7 @@ function generateUUID() {
   styleUrls: ['./dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
-    { provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl }, 
+    { provide: AUTH_REPOSITORY, useClass: AuthRepositoryImpl },
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
     SignOutUseCase,
     HttpClient,
@@ -47,7 +47,7 @@ function generateUUID() {
   ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  applicationsByCategory: {[key: string]: Application[]} = {};
+  applicationsByCategory: { [key: string]: Application[] } = {};
   currentExercise: string = '2025';
   exerciseSectionTitle: string = 'Exercice en cours';
   historySectionTitle: string = 'Historiques';
@@ -71,7 +71,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   isLoading: boolean = true;
   private timeSubscription?: Subscription;
   private applicationsSubscription?: Subscription;
-  
+
   get userDisplayName(): string {
     if (this.user.firstName && this.user.lastName) {
       return `${this.user.firstName} ${this.user.lastName}`;
@@ -128,23 +128,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private campaignContextService: CampaignContextService,
     private navmenuService: NavmenuService
-  ) {}
+  ) { }
 
   async ngOnInit(): Promise<void> {
     this.title.setTitle('Mon espace - HrValue centralise l\'évaluation de vos talents, mesure le climat social et vous aide à prendre des décisions stratégiques.')
-    
+
     // Écouter les changements de route pour recharger les données utilisateur
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {
       this.reloadUserData();
     });
-    
+
     await this.loadUserInfo();
     this.loadApplications();
     this.generateFakeNotifications();
     this.passwordValidTo = format(
-      new Date(new Date().getTime() + 90 * 24 * 60 * 60 * 1000), 
+      new Date(new Date().getTime() + 90 * 24 * 60 * 60 * 1000),
       'dd/MM/yyyy',
       { locale: fr }
     );
@@ -176,7 +176,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (userData) {
         this.user = userData;
         this.cdr.detectChanges();
-        
+
         // Forcer la mise à jour du menu une fois que l'utilisateur est chargé
       }
     } catch (error) {
@@ -196,10 +196,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (this.applicationsSubscription) {
       this.applicationsSubscription.unsubscribe();
     }
-    
+
     this.isLoading = true;
     this.userProfile = (this.user?.profile === 'vch' ? 'vch' : 'agent') as UserProfile;
-    
+
     // Charger d'abord les données digital space, puis les applications
     this.applicationService.getDigitalSpaceData().subscribe({
       next: (data) => {
@@ -211,7 +211,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             this.applicationsByCategory = appsByCategory;
             this.isLoading = false;
             this.cdr.detectChanges();
-            
+
             // Reconstruire le menu de la sidebar avec les nouvelles données
             this.navmenuService.rebuildMenuFromAPI();
           },
@@ -270,7 +270,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.currentDate = format(now, 'EEEE d MMMM', { locale: fr });
     this.cdr.detectChanges();
   }
-  
+
   toggleUserMenu(): void {
     this.showUserMenu = !this.showUserMenu;
     this.showNotifications = false;
@@ -281,7 +281,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.router.navigate(['/profil']);
     this.showUserMenu = false;
   }
-  
+
   openApplication(app: Application, event?: MouseEvent): void {
     event?.preventDefault();
     event?.stopPropagation();
@@ -299,7 +299,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       const localStorageId = localStorage.getItem('activeCampaignId');
       // Rediriger seulement si l'ID est bien sauvegardé
       if (localStorageId === app.activeCampaign.id) {
-        
+
         this.router.navigate(['/statistics']);
       } else {
         console.error('❌ Erreur: Campaign ID non sauvegardé correctement');
@@ -323,14 +323,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private ensureCampaignIdAndRedirect(campaignId: string, moduleId: string): void {
     // Vérification immédiate
     const currentId = localStorage.getItem('activeCampaignId');
-    
+
     if (currentId === campaignId) {
       this.router.navigate(['/statistics']);
     } else {
       // Forcer la sauvegarde et rediriger
       this.campaignContextService.setActiveCampaignId(campaignId);
       localStorage.setItem('activeCampaignId', campaignId);
-      
+
       // Vérification finale
       const finalId = localStorage.getItem('activeCampaignId');
       if (finalId === campaignId) {
@@ -361,7 +361,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         }
       }
     }
-    
+
     // Si pas de route trouvée dans l'API, utiliser le mapping par défaut
     switch (moduleId) {
       // Modules Exercice en cours
@@ -375,7 +375,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return '/halfway-campaign/api/employee/me';
       case 'api-eval-annuelle':
         return '/final-campaign/api/employee/me';
-      
+
       // Modules Historiques
       case 'mon-databook':
         return '/databook/my-information';
@@ -389,7 +389,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return '/databook/my-feedback';
       case 'suivi-des-realisations':
         return '/monitoring-achievements/overview';
-      
+
       // Modules Administration (VCH)
       case 'agents':
         return '/agent-repository/agents';
@@ -425,9 +425,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return '/extractions';
       case 'campaign-parametrage':
         return '/campaign/parametrage';
-      case 'profiles-authorizations':
-        return '/settings-security/profiles-authorizations';
-      
+      case 'profiles':
+        return '/settings/profiles';
+
       default:
         return '/';
     }
@@ -442,7 +442,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.showNotifications = false;
     }
   }
-  
+
   logout(): void {
     this.showLogoutConfirmation = true;
   }

@@ -235,6 +235,7 @@
       "AFFECT": "Affecter",
       "REASSIGN": "Réaffecter",
       "REMOVE": "Retirer",
+      "ADD": "Ajouter",
       "EXPORT_FILE": "Liste des niveaux d'affectations du secteur {{secteur}}"
     },
     "COLUMNS": {

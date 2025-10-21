@@ -1,0 +1,50 @@
+<div class="container-fluid">
+  <div class="card courses-card">
+    <div class="card-header">
+      <div class="header-content d-flex justify-content-between align-items-center">
+        <h2 class="courses-title">
+          Enités organisationnelles
+        </h2>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+
+      <hr />
+
+      <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+        <div class="col-auto mb-2 mb-sm-0">
+          <h2 class="mb-0">
+            <strong>
+              Liste des Entités :
+              <span class="text-success">{{ entitiesList.length ?? 0 }}</span>
+              [<span>
+                {{ 'GENERAL.PAGE' | translate }}
+                <span class="text-success">{{ data?.currentPage ?? 1 }}</span>
+                {{ 'GENERAL.OF_TOTAL' | translate }}
+                {{ data?.lastPage ?? 1 }}
+              </span>]
+            </strong>
+          </h2>
+        </div>
+
+        <div class="col d-flex flex-wrap justify-content-end align-items-center gap-3">
+          <app-action-buttons [buttons]="actionButtons" (actionTriggered)="onActionTriggered($event)">
+          </app-action-buttons>
+
+          <app-search (search)="onSearch($event)"></app-search>
+        </div>
+      </div>
+      <app-table [columns]="columns" [data]="entitiesList" [totalRecords]="data.total" [filterTerm]="searchTerm"
+        [actionButtons]="actionButtonsTable" [paginationItems]="data" [globalFilterFields]="globalFilterFields"
+        [callbackFunction]="navigateByUrl.bind(this)" (currentPageChange)="loadEntitiesListData($event)"
+        widthColumnAction="250">
+      </app-table>
+
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog #confirmDialog (confirmFunction)="enableDisableEntitiesList()" [title]="dialogTitle"
+  [text]="text"></app-confirm-dialog>

@@ -18,11 +18,11 @@ export const MENUVCH: Menu[] = [
     level: 1,
     title: "Référentiel Agents / Capital Humain",
     icon: "users",
-    type: "sub", 
+    type: "sub",
     active: false,
     children: [
-    { path: '/agent-repository/agents', title: 'Agents', type: 'link' },
-    { path: '/agent-repository/agents-entities', title: 'Lien Agents–Entités', type: 'link' }
+      { path: '/agent-repository/agents', title: 'Agents', type: 'link' },
+      { path: '/agent-repository/agents-entities', title: 'Lien Agents–Entités', type: 'link' }
     ]
   },
   {

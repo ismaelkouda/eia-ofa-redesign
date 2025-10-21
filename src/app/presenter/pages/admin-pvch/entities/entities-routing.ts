@@ -1,9 +1,51 @@
 import { Routes } from '@angular/router';
+import { EntitiesListComponent } from './entities-list/entities-list.component';
+import { AddEntityComponent } from './entities-list/add-entity';
+// import { CampaignsListComponent } from './exercises/campaigns-list.component';
+// import { AgentsListComponent } from './exercises/agents-list.component';
+// import { UpdateAgentComponent } from './exercises/features/update-agent';
 
 export const pages: Routes = [
-  // Modules supprimés - à créer plus tard si nécessaire
-  // - list
-  // - hierarchy
-  // - position-links
-  // - org-chart
+  {
+    path: '',
+    redirectTo: 'list',
+    pathMatch: 'full',
+  },
+  {
+    path: 'list',
+    children: [
+      {
+        path: '',
+        component: EntitiesListComponent,
+        data: {
+          title: 'Exercices - HrValue centralise la gestion des exercices et campagnes',
+          breadcrumb: 'Exercices',
+        },
+      },
+      {
+        path: 'add',
+        component: AddEntityComponent,
+        data: {
+          title: 'Ajouter une antitée - HrValue',
+          breadcrumb: 'Ajouter une antitée',
+        },
+      },
+      {
+        path: 'edit/:id',
+        component: AddEntityComponent,
+        data: {
+          title: 'Modifier une antitée - HrValue',
+          breadcrumb: 'Modifier une antitée',
+        },
+      },
+      {
+        path: 'view/:id',
+        component: AddEntityComponent,
+        data: {
+          title: 'Visualiser une antitée - HrValue',
+          breadcrumb: 'Visualiser une antitée',
+        },
+      },
+    ],
+  },
 ];

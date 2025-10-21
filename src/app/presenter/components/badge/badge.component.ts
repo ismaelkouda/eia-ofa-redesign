@@ -15,6 +15,8 @@ export class BadgeComponent implements OnInit {
   label: string = '';
 
   ngOnInit() {
+    console.log("status", this.status);
+    
     // Essayer d'abord les statuts de formation de compétences
     const competenceFormationStatusEnumValue = this.getCompetenceFormationStatusEnumValue(this.status!);
     
@@ -38,7 +40,8 @@ export class BadgeComponent implements OnInit {
     // Sinon, essayer les statuts génériques
     const statusEnumValue = this.getStatusEnumValue(this.status!);
     const statusInfo = StatusInfo[statusEnumValue];
-
+    console.log("statusInfo", statusInfo);
+    
     if (statusInfo) {
       this.color = statusInfo.color;
       this.label = statusInfo.label;

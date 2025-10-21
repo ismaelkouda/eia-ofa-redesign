@@ -4,15 +4,11 @@
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Description <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
-      <input
-        type="text"
-        class="form-control"
-        [disabled]="isDisabledMode"
+      <input type="text" class="form-control" [disabled]="isDisabledMode"
         [class.disabled-input]="isAcceptMode || isValidateMode"
         (input)="onUpdate('description', $any($event.target).value)"
         [value]="objective?.description || smartDefinition.description || ''"
-        placeholder="Saisir la description de l'objectif"
-      />
+        placeholder="Saisir la description de l'objectif" />
     </div>
   </div>
   <br />
@@ -21,71 +17,48 @@
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Cible <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="target-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{ objective?.target || smartDefinition.cible || '—' }}</div>
-      <input
-        *ngIf="!isViewMode"
-        (input)="onUpdate('cible', $any($event.target).value)"
-        type="text"
-        class="form-control"
-        [class.disabled-input]="isAcceptMode || isValidateMode"
-        [disabled]="isDisabledMode"
-        [value]="objective?.target || smartDefinition.cible || ''"
-        placeholder="Saisir la cible"
-      />
+      <div *ngIf="isViewMode" class="target-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{
+        objective?.target || smartDefinition.cible || '—' }}</div>
+      <input *ngIf="!isViewMode" (input)="onUpdate('cible', $any($event.target).value)" type="text" class="form-control"
+        [class.disabled-input]="isAcceptMode || isValidateMode" [disabled]="isDisabledMode"
+        [value]="objective?.target || smartDefinition.cible || ''" placeholder="Saisir la cible" />
     </div>
     <div class="col-md-3">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Délai <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
-      <div *ngIf="isViewMode" class="deadline-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{ objective?.deadline || smartDefinition.delai || '—' }}</div>
-      <input
-        *ngIf="!isViewMode"
-        (input)="onUpdate('delai', $any($event.target).value)"
-        type="text"
-        class="form-control"
-        [class.disabled-input]="isAcceptMode || isValidateMode"
-        [disabled]="isDisabledMode"
-        [value]="objective?.deadline || smartDefinition.delai || ''"
-        placeholder="Saisir le délai"
-      />
+      <div *ngIf="isViewMode" class="deadline-display" [class.disabled-display]="isAcceptMode || isValidateMode">{{
+        objective?.deadline || smartDefinition.delai || '—' }}</div>
+      <input *ngIf="!isViewMode" (input)="onUpdate('delai', $any($event.target).value)" type="text" class="form-control"
+        [class.disabled-input]="isAcceptMode || isValidateMode" [disabled]="isDisabledMode"
+        [value]="objective?.deadline || smartDefinition.delai || ''" placeholder="Saisir le délai" />
     </div>
     <div class="col-md-3">
       <label class="form-label" [class.disabled-label]="isAcceptMode || isValidateMode">
         Indicateurs <span *ngIf="!isDisabledMode" class="text-danger">*</span>
       </label>
       <div *ngIf="isViewMode" class="indicator-display" [class.disabled-display]="isAcceptMode || isValidateMode">
-        <span 
+        <span
           [pTooltip]="isTextTruncated(objective?.indicator || smartDefinition.indicateurs || '—', 30) ? (objective?.indicator || smartDefinition.indicateurs || '—') : undefined"
           tooltipPosition="top"
           [class.truncated]="isTextTruncated(objective?.indicator || smartDefinition.indicateurs || '—', 30)">
           {{ truncateText(objective?.indicator || smartDefinition.indicateurs || '—', 30) }}
         </span>
       </div>
-      <input
-        *ngIf="!isViewMode"
-        type="text"
-        class="form-control"
-        [disabled]="isDisabledMode"
+      <input *ngIf="!isViewMode" type="text" class="form-control" [disabled]="isDisabledMode"
         [class.disabled-input]="isAcceptMode || isValidateMode"
         (input)="onUpdate('indicateurs', $any($event.target).value)"
-        [value]="objective?.indicator || smartDefinition.indicateurs || ''"
-        placeholder="Saisir un indicateur"
-      />
+        [value]="objective?.indicator || smartDefinition.indicateurs || ''" placeholder="Saisir un indicateur" />
     </div>
     <div class="col-md-3">
       <label class="form-label"> Document de référence </label>
       <div *ngIf="isViewMode" class="document-display">
-        <button
-          *ngIf="objective?.supportingDocument"
-          class="btn btn-sm btn-outline-primary download-btn"
-          (click)="downloadDocument()"
-        >
+        <button *ngIf="objective?.supportingDocument" class="btn btn-sm btn-outline-primary download-btn"
+          (click)="downloadDocument()">
           <i class="pi pi-download me-2"></i>
           Télécharger le document
         </button>
-        <span *ngIf="!objective?.supportingDocument" class="badge-custom bg-warning"
-          >Aucun document chargé</span
-        >
+        <span *ngIf="!objective?.supportingDocument" class="badge-custom bg-warning">Aucun document chargé</span>
       </div>
       <div *ngIf="!isViewMode" class="document-edit-display">
         <!-- Affichage du document existant -->
@@ -96,20 +69,12 @@
               Document actuel: {{ getDocumentName() }}
             </span>
             <div class="d-flex gap-1">
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-primary"
-                (click)="downloadDocument()"
-                title="Télécharger le document actuel"
-              >
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="downloadDocument()"
+                title="Télécharger le document actuel">
                 <i class="pi pi-download"></i>
               </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-secondary"
-                (click)="removeExistingDocument()"
-                title="Supprimer le document actuel"
-              >
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="removeExistingDocument()"
+                title="Supprimer le document actuel">
                 <i class="pi pi-times"></i>
               </button>
             </div>
@@ -122,23 +87,14 @@
               <i class="pi pi-upload me-1"></i>
               Nouveau document: {{ supportingDocument.name }}
             </span>
-            <button
-              type="button"
-              class="btn btn-sm btn-outline-danger"
-              (click)="removeNewDocument()"
-              title="Supprimer le nouveau document"
-            >
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeNewDocument()"
+              title="Supprimer le nouveau document">
               <i class="pi pi-times"></i>
             </button>
           </div>
         </div>
         <!-- Input de fichier -->
-        <input 
-          type="file" 
-          class="form-control" 
-          (change)="onFileChange($event)"
-          [disabled]="!!supportingDocument"
-        />
+        <input type="file" class="form-control" (change)="onFileChange($event)" [disabled]="!!supportingDocument" />
         <small class="text-muted" *ngIf="supportingDocument">
           Désélectionnez le nouveau document pour en choisir un autre
         </small>
@@ -151,10 +107,8 @@
       <label class="form-label">
         Commentaire <span *ngIf="!isViewMode" class="text-danger">*</span>
       </label>
-      <textarea
-        class="form-control description-textarea no-focus-border"
-        placeholder="Ajouter un commentaire sur cet objectif..."
-      ></textarea>
+      <textarea class="form-control description-textarea no-focus-border"
+        placeholder="Ajouter un commentaire sur cet objectif..."></textarea>
     </div>
   </div>
 </div>

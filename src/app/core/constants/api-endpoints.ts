@@ -37,8 +37,8 @@ export const API_ENDPOINTS = {
   TRIGGER_ELEMENT: 'declencheur-besoins',
   SUPERVISION_PROFILE: 'referentiel-supervision/profil-supervisions',
   SPEAKERS_PVCH: 'intervenants-pvch',
-  SECURITY_PARAMETER: 'parametres-securite',
-  PERMISSIONS_MODEL: 'parametres-securite/profil-utilisateurs/get-permissions-model',
+  SECURITY_PARAMETER: 'auth/v1.0/parametres-securite/profile-users',
+  USERS: "auth/v1.0/users",
   HEADER_STATS_SECTOR: 'secteurs/header-stats',
   SLA_OBJECTIVES: 'referentiel-supervision/objectifs-sla',
   POSTE_SELECT_FIELD: 'postes/select-field',
@@ -68,7 +68,9 @@ export const API_ENDPOINTS = {
   CAMPAIGN_AND_BASE_SETTINGS_DIRECTORS: 'campaign-and-base-settings/v1.0/employees/directors',
   CAMPAIGN_AND_BASE_SETTINGS_STRUCTURE_MANAGERS: 'campaign-and-base-settings/v1.0/employees/directors/:directorId/structure-managers',
 
-
+  CAMPAIGN_AND_BASE_SETTINGS_PERFORMANCE_YEARS: 'campaign-and-base-settings/v1.0/performance-years',
+  CAMPAIGN_AND_BASE_SETTINGS_CAMPAIGNS: 'campaign-and-base-settings/v1.0/campaigns',
   CAMPAIGN_AND_BASE_SETTINGS_LINK_EMPLOYEES_ENTITY: 'campaign-and-base-settings/v1.0/link-employees-entity',
   CAMPAIGN_AND_BASE_SETTINGS_EMPLOYEES_ENTITY: 'campaign-and-base-settings/v1.0/link-employees-entity',
+  CAMPAIGN_AND_BASE_SETTINGS_ORGANIZATIONAL_ENTITIES: 'campaign-and-base-settings/v1.0/organizationnal-entities',
 };

@@ -39,7 +39,7 @@ Ce document décrit les améliorations apportées au service `ApplicationService
   - `referentiel-campagne` → `/campaign/parametrage`
   - `postes-competences` → `/positions/create`
   - `entites-organisationnelles` → `/entities/list`
-  - `parametres-securite` → `/security/users`
+  - `parametres-securite` → `/parametres-securite/users`
 
 #### Catégories Supportées
 - **Exercice en cours** : Modules pour les agents (EIA, API) - visible selon l'API
@@ -74,9 +74,9 @@ Ce document décrit les améliorations apportées au service `ApplicationService
 /entities/hierarchy                # Entités Organisationnelles - Hiérarchie
 /entities/position-links           # Entités Organisationnelles - Liens postes
 /entities/org-chart                # Entités Organisationnelles - Organigramme
-/security/users                    # Paramètres & Sécurité - Utilisateurs
-/security/profiles                 # Paramètres & Sécurité - Profils
-/security/access-log               # Paramètres & Sécurité - Journal
+/parametres-securite/users                    # Paramètres & Sécurité - Utilisateurs
+/parametres-securite/profiles                 # Paramètres & Sécurité - Profils
+/parametres-securite/access-log               # Paramètres & Sécurité - Journal
 ```
 
 ### Modules de Fallback (Applications par Défaut)

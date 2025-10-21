@@ -31,9 +31,9 @@ import { ConfirmSubmitModalComponent } from './confirm-submit-modal.component';
 })
 export class AutoEvaluationComponent implements OnInit {
   @Input() currentStatus: string = '';
-  
+
   @ViewChild(ObjectivesTableComponent) objectivesTableComponent!: ObjectivesTableComponent;
-  
+
   mainTabs = [
     { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API' },
@@ -43,15 +43,15 @@ export class AutoEvaluationComponent implements OnInit {
   objectifs: any[] = [];
   user: any = {};
   isLoadingUser = true;
-  
+
   // Données pour la synthèse globale
   globalSynthesis: any = null;
   isLoadingSynthesis = false;
-  
+
   // Propriétés pour la soumission de l'auto-évaluation
   isSubmittingAutoEvaluation = false;
   private currentModalRef: any = null;
-  
+
   // Propriétés pour le statut API
   apiStatus: string = '';
   showSubmitButton = true;
@@ -99,7 +99,7 @@ export class AutoEvaluationComponent implements OnInit {
         next: (response) => {
           console.log('✅ Statut API récupéré (Halfway):', response);
           this.apiStatus = response?.data?.status || response?.status || response?.apiStatus || '';
-          
+
           // Cacher le bouton si l'API est déjà soumise
           this.showSubmitButton = this.apiStatus !== 'submitted';
           console.log('🔍 showSubmitButton (Halfway):', this.showSubmitButton, 'apiStatus:', this.apiStatus);
@@ -118,7 +118,7 @@ export class AutoEvaluationComponent implements OnInit {
 
   selectMainTab(key: string): void {
     this.selectedMainTab = key;
-    
+
     // Charger la synthèse globale si l'onglet est sélectionné
     if (key === 'synthesis') {
       this.loadGlobalSynthesis();
@@ -143,35 +143,35 @@ export class AutoEvaluationComponent implements OnInit {
 
   // Méthode publique pour forcer le rechargement de la synthèse globale
   public refreshGlobalSynthesis(): void {
-    
+
     this.loadGlobalSynthesis();
   }
 
   private loadGlobalSynthesis(): void {
-    
+
     // Forcer le rechargement en vidant d'abord les données existantes
     this.globalSynthesis = null;
     this.isLoadingSynthesis = true;
-    
+
     // Utiliser la nouvelle API spécifique aux évaluations API
     const apiNumber = this.user?.apiEvalNumber || 'API-EVAL2109-2025';
     const typeEvaluation = 'submitted'; // auto-evaluation = submitted
-    
+
     // Ajouter un timestamp pour éviter le cache et forcer le rechargement
     const timestamp = Date.now();
-    
+
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response) => {
-        
+
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
-        
+
       },
       error: (error) => {
         console.error('=== ERREUR API (Halfway Auto-Eval) ===');
         console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
-        
+
       }
     });
   }
@@ -184,7 +184,7 @@ export class AutoEvaluationComponent implements OnInit {
       size: 'md',
       centered: true
     });
-    
+
     this.currentModalRef.componentInstance.confirmed.subscribe((comment: string) => {
       this.submitAutoEvaluation(comment);
     });
@@ -197,12 +197,12 @@ export class AutoEvaluationComponent implements OnInit {
     }
 
     this.isSubmittingAutoEvaluation = true;
-    
+
     // Mettre à jour l'état dans le modal
     if (this.currentModalRef) {
       this.currentModalRef.componentInstance.isSubmitting = true;
     }
-    
+
     const payload = {
       apiEvalNumber: this.user.apiEvalNumber,
       submittedComment: comment || undefined,

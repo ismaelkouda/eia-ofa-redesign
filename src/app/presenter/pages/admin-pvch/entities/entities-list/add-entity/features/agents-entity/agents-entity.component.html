@@ -1,0 +1,30 @@
+<div class="tab-content">
+
+  <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
+    <div class="col-auto mb-2 mb-sm-0">
+      <h2 class="mb-0">
+        <strong>
+          {{ 'GENERAL.FILTER_RESULT' | translate }}
+          <span class="text-success">{{ agents?.length }}</span>
+          [<span>
+            {{ 'GENERAL.PAGE' | translate }}
+            <span class="text-success">{{ data?.currentPage }}</span>
+            {{ 'GENERAL.OF_TOTAL' | translate }}
+            {{ data?.lastPage }} </span>]
+        </strong>
+      </h2>
+    </div>
+
+    <div class="col d-flex flex-wrap justify-content-end align-items-center">
+      <app-action-buttons [buttons]="actionButtons" (actionTriggered)="onActionTriggered($event)">
+      </app-action-buttons>
+
+      <app-search (search)="onSearch($event)" style="width: 200px"></app-search>
+    </div>
+  </div>
+
+  <app-table [columns]="columns" [data]="agents" [totalRecords]="data?.total ?? 0" [filterTerm]="searchTerm"
+    [actionButtons]="actionButtonsTable" [paginationItems]="data" [globalFilterFields]="globalFilterFields"
+    (currentPageChange)="loadAgents()" widthColumnAction="190">
+  </app-table>
+</div>

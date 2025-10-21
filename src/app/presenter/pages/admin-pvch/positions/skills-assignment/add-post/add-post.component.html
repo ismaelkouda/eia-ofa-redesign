@@ -1,0 +1,39 @@
+<ng-template #modal let-modal>
+
+  <div class="modal-header d-flex justify-content-between align-items-center py-4 shadow-sm">
+    <h3 class="modal-title">Ajouter une compétence</h3>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+
+
+  <div class="modal-body">
+    <div class="row mx-0">
+      <div class="col-12 mb-2">
+        <label>Competences <span>*</span></label>
+        <p-dropdown [options]="unassignedPosts" [(ngModel)]="skillCode" optionLabel="name" [filter]="true"
+          filterBy="name" [showClear]="true" placeholder="Selectionnez une competence" [style]="{width: '100%'}"
+          optionValue="code">
+        </p-dropdown>
+      </div>
+
+      <div class="col-12 mb-2">
+        <label>Niveau réquis <span>*</span></label>
+        <p-dropdown [options]="skillLevels" [(ngModel)]="skillLevelReferenceCode" optionLabel="name" [filter]="true"
+          filterBy="name" [showClear]="true" placeholder="Selectionnez le niveau requis" [style]="{width: '100%'}"
+          optionValue="code">
+        </p-dropdown>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button pButton label="Fermer" type="button" class="p-button-lg p-button-rounded btn-danger text-white"
+      (click)="modal.dismiss('Cross click')"></button>
+
+    <button pButton [icon]="isLoading ? 'pi pi-spin pi-spinner' : ''" label="Valider"
+      [disabled]="isLoading || !skillCode || !skillLevelReferenceCode" type="submit"
+      class="p-button-lg p-button-rounded btn-custom-success text-white" (click)="addPosts()"></button>
+  </div>
+
+</ng-template>

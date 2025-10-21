@@ -1,0 +1,621 @@
+.courses-card {
+    border: none;
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+  
+  .card-header {
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 20px 25px;
+  }
+  
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .courses-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+    position: relative;
+    padding-left: 15px;
+  
+    &:before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 5px;
+      height: 25px;
+      background-color: #009432;
+      border-radius: 3px;
+    }
+  }
+  
+  .card-body {
+    padding: 20px;
+    background-color: #fff;
+  }
+  
+  /* Cartes de statistiques */
+  .stat-card {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-icon {
+      font-size: 1rem;
+      opacity: 0.7;
+      min-width: 20px;
+    }
+    
+    .stat-content {
+      .stat-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #333;
+        line-height: 1;
+        margin-bottom: 1px;
+      }
+      
+      .stat-label {
+        font-size: 0.7rem;
+        color: #6c757d;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.2px;
+      }
+      
+      .stat-subtitle {
+        font-size: 0.6rem;
+        color: #0F8B3E;
+        font-weight: 600;
+        margin-top: 1px;
+      }
+    }
+  }
+  
+  /* Bouton de réinitialisation */
+  .btn-outline-secondary {
+    border-color: #6c757d;
+    color: #6c757d;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background-color: #6c757d;
+      border-color: #6c757d;
+      color: white;
+      transform: translateY(-1px);
+    }
+    
+    i {
+      margin-right: 8px;
+    }
+  }
+
+  /* Styles pour les onglets */
+  ::ng-deep {
+    .p-tabview {
+      .p-tabview-nav {
+        border-bottom: 2px solid #dee2e6;
+        background: transparent;
+        
+        li {
+          .p-tabview-nav-link {
+            border: none;
+            background: transparent;
+            color: #6c757d;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 15px 25px;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+            
+            &:hover {
+              color: #0F8B3E;
+              background-color: #f8f9fa;
+            }
+            
+            &.p-highlight {
+              color: #0F8B3E;
+              background-color: white;
+              border-bottom: 3px solid #0F8B3E;
+              box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            }
+          }
+        }
+      }
+      
+      .p-tabview-panels {
+        padding: 20px 0;
+        background: transparent;
+      }
+    }
+  }
+
+  /* Styles pour les boutons d'actions */
+  ::ng-deep {
+    .p-button {
+      color: white !important;
+      font-weight: 500;
+      
+      &.btn-success {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        
+        &:hover {
+          background-color: #218838 !important;
+          border-color: #1e7e34 !important;
+        }
+      }
+      
+      &.btn-info {
+        background-color: #17a2b8 !important;
+        border-color: #17a2b8 !important;
+        
+        &:hover {
+          background-color: #138496 !important;
+          border-color: #117a8b !important;
+        }
+      }
+      
+      &.btn-excel {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        
+        &:hover {
+          background-color: #218838 !important;
+          border-color: #1e7e34 !important;
+        }
+      }
+    }
+  }
+
+  /* Alignement des boutons avec le titre */
+  .tab-content {
+    .row.mb-4 {
+      align-items: center;
+      
+      .col-auto {
+        padding-top: 0;
+      }
+      
+      .col {
+        .d-flex {
+          align-items: center;
+          padding-top: 0;
+        }
+      }
+    }
+  }
+
+  /* Badges des onglets */
+  ::ng-deep {
+    .p-tabview-nav-link .p-badge {
+      background: #0F8B3E;
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      margin-left: 8px;
+      border-radius: 12px;
+      min-width: 20px;
+      height: 20px;
+      line-height: 20px;
+    }
+  }
+
+  /* Styles pour le tableau */
+  .table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    
+    .table {
+      margin-bottom: 0;
+      
+      thead {
+        th {
+          background-color: #343a40 !important;
+          color: white !important;
+          font-weight: 600;
+          font-size: 0.85rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          border: none;
+          padding: 12px 8px;
+          vertical-align: middle;
+        }
+      }
+      
+      tbody {
+        tr {
+          transition: all 0.2s ease;
+          
+          &:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+          }
+          
+          td {
+            padding: 12px 8px;
+            vertical-align: middle;
+            border-color: #dee2e6;
+            font-size: 0.9rem;
+          }
+        }
+      }
+    }
+  }
+
+  /* Styles pour les boutons d'actions dans le tableau */
+  .btn-sm {
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: none;
+    min-width: 80px;
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    }
+    
+    &.btn-warning {
+      background-color: #ffc107;
+      color: #212529;
+      
+      &:hover {
+        background-color: #e0a800;
+        color: #212529;
+      }
+    }
+    
+    &.btn-info {
+      background-color: #17a2b8;
+      color: white;
+      
+      &:hover {
+        background-color: #138496;
+        color: white;
+      }
+    }
+    
+    i {
+      font-size: 0.7rem;
+      margin-right: 4px;
+    }
+  }
+
+  /* Contenu des onglets */
+  .tab-content {
+    .d-flex.justify-content-between {
+      margin-bottom: 20px;
+      
+      h4 {
+        color: #333;
+        font-weight: 600;
+        
+        i {
+          margin-right: 8px;
+        }
+      }
+      
+      .btn {
+        font-size: 12px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+      }
+    }
+  }
+
+  /* Styles pour la pagination */
+  .pagination {
+    .page-link {
+      color: #6c757d;
+      border-color: #dee2e6;
+      padding: 0.375rem 0.75rem;
+      font-size: 0.875rem;
+      
+      &:hover {
+        color: #0F8B3E;
+        background-color: #e9ecef;
+        border-color: #dee2e6;
+      }
+    }
+    
+    .page-item.active .page-link {
+      background-color: #0F8B3E;
+      border-color: #0F8B3E;
+      color: white;
+    }
+    
+    .page-item.disabled .page-link {
+      color: #6c757d;
+      background-color: #fff;
+      border-color: #dee2e6;
+    }
+  }
+
+  // Styles pour les tables PrimeNG
+  ::ng-deep .p-datatable {
+    .p-datatable-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px 8px 0 0;
+      
+      h5 {
+        color: white;
+        margin: 0;
+        font-weight: 600;
+      }
+    }
+    
+    .p-datatable-thead > tr > th {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      font-weight: 600;
+      color: white;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      
+      &:hover {
+        background: #e9ecef;
+        color: white;
+      }
+      
+      &.p-sortable-column {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        
+        &:hover {
+          background: #e9ecef;
+          color: #212529;
+        }
+        
+        &.p-highlight {
+          background: #007bff;
+          color: white;
+        }
+      }
+    }
+    
+    .p-datatable-tbody > tr {
+      transition: all 0.2s ease;
+      
+      > td {
+        border: 1px solid #dee2e6;
+        padding: 0.75rem;
+        vertical-align: middle;
+      }
+    }
+    
+    .p-sorticon {
+      margin-left: 0.5rem;
+      color: #6c757d;
+    }
+    
+    .p-highlight .p-sorticon {
+      color: white;
+    }
+  }
+
+  // Styles pour les badges
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.375rem;
+    
+    &.bg-primary {
+      background-color: #007bff !important;
+    }
+    
+    &.bg-secondary {
+      background-color: #6c757d !important;
+    }
+    
+    &.bg-info {
+      background-color: #17a2b8 !important;
+    }
+    
+    &.bg-success {
+      background-color: #28a745 !important;
+    }
+    
+    &.bg-warning {
+      background-color: #ffc107 !important;
+      color: #212529 !important;
+    }
+    
+    &.bg-danger {
+      background-color: #dc3545 !important;
+    }
+  }
+
+  // Styles pour les boutons d'action (Bootstrap)
+  .btn {
+    &.btn-sm {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      border: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      }
+      
+      &:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      
+      // Styles spécifiques pour les boutons d'action
+      &.action-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+        min-width: auto;
+        padding: 0;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        
+        i {
+          font-size: 1rem;
+          margin: 0;
+          transition: transform 0.2s ease;
+        }
+        
+        &:hover i {
+          transform: scale(1.1);
+        }
+      }
+    }
+    
+    &.btn-warning {
+      background: linear-gradient(135deg, #ffc107 0%, #ffca2c 100%);
+      border: none;
+      color: #212529;
+      
+      &:hover {
+        background: linear-gradient(135deg, #ffca2c 0%, #ffd54f 100%);
+        color: #212529;
+      }
+      
+      &:focus {
+        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+      }
+    }
+    
+    &.btn-info {
+      background: linear-gradient(135deg, #343a40 0%, #495057 100%);
+      border: none;
+      color: white;
+      
+      &:hover {
+        background: linear-gradient(135deg, #495057 0%, #6c757d 100%);
+        color: white;
+      }
+      
+      &:focus {
+        box-shadow: 0 0 0 0.2rem rgba(52, 58, 64, 0.25);
+      }
+    }
+  }
+
+  // Styles pour le filtre global
+  ::ng-deep .p-inputtext-sm {
+    border-radius: 20px;
+    border: 1px solid #ced4da;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+    
+    &:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+    }
+  }
+
+  // Styles pour la pagination
+  ::ng-deep .p-paginator {
+    .p-paginator-pages {
+      .p-paginator-page {
+        border-radius: 50%;
+        margin: 0 0.25rem;
+        background: #fff;
+        border-color: #dee2e6;
+        color: #6c757d;
+        
+        &:hover {
+          color: #0F8B3E;
+          background-color: #e9ecef;
+          border-color: #dee2e6;
+        }
+        
+        &.p-highlight {
+          background-color: #0F8B3E;
+          border-color: #0F8B3E;
+          color: white;
+        }
+      }
+    }
+    
+    .p-paginator-first,
+    .p-paginator-prev,
+    .p-paginator-next,
+    .p-paginator-last {
+      border-radius: 50%;
+      margin: 0 0.25rem;
+      background: #fff;
+      border-color: #dee2e6;
+      color: #6c757d;
+      
+      &:hover {
+        color: #0F8B3E;
+        background-color: #e9ecef;
+        border-color: #dee2e6;
+      }
+      
+      &:disabled {
+        color: #6c757d;
+        background-color: #fff;
+        border-color: #dee2e6;
+      }
+    }
+  }
+
+  // Styles pour les icônes de sexe
+  .pi-mars {
+    color: #007bff;
+  }
+
+  .pi-venus {
+    color: #e83e8c;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .btn-lg {
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+  }
+  

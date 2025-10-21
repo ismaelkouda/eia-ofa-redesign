@@ -23,13 +23,13 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   @Input() objective: any = null; // Objectif complet pour accéder à isEvaluated
   @Output() levelsChange = new EventEmitter<any[]>();
   @Output() postponeChange = new EventEmitter<boolean>();
-  
+
   criteriaRefValues: any[] = [];
   isLoading = true;
-  
+
   // Propriétés pour les nouvelles colonnes - un seul critère peut être sélectionné
   selectedEvaluation: string | null = null;
-  
+
   // Propriétés pour les zones globales (rowspan)
   globalComment = '';
   globalJustifName = '';
@@ -40,9 +40,10 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
 
   // Propriétés pour les documents
 
-  constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) {}
+  constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) { }
 
   ngOnInit(): void {
+    // this.loadMinioUrl();
     this.headingEvaluationUseCases.getHeadingEvaluationsForIPA().subscribe({
       next: (res) => {
         // S'assurer que la structure respecte l'API et ajouter la propriété level
@@ -60,7 +61,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
         setTimeout(() => {
           this.selectExistingNote();
         }, 100);
-        
+
         // Initialiser le commentaire global
         this.initializeGlobalComment();
       },
@@ -75,49 +76,49 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     if (changes['levelsOfAchievement'] && changes['levelsOfAchievement'].currentValue && !this.isLoading) {
       this.applyExistingLevels();
     }
-    
+
     // Charger les données d'évaluation existantes en mode 'accept'
     if (changes['mode'] && this.mode === 'accept' && this.levelsOfAchievement?.length > 0) {
       this.loadExistingEvaluationData();
     }
-    
+
     // Pré-sélectionner la note en mode évaluation
     if (changes['note'] && this.note && this.context === 'evaluation') {
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
     }
-    
+
     // Initialiser isPostponed basé sur isEvaluated
     if (changes['objective'] && this.objective) {
       this.initializePostponeState();
       this.initializeGlobalCommentFromObjective();
     }
-    
+
     // Réinitialiser le report si ce n'est pas le mode evaluate
     if (changes['mode'] && this.mode !== 'evaluate') {
       this.isPostponed = false;
     }
-    
+
     // Aussi essayer de sélectionner si les critères sont déjà chargés
     if (changes['note'] && this.note && this.context === 'evaluation' && !this.isLoading && this.criteriaRefValues?.length > 0) {
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
     }
-    
+
     // Essayer de sélectionner la note même si elle n'a pas "changé" mais qu'elle existe
     if (this.note && this.context === 'evaluation' && !this.isLoading && this.criteriaRefValues?.length > 0) {
       setTimeout(() => {
         this.selectExistingNote();
       }, 100);
     }
-    
+
     // Initialiser le commentaire global avec completedComment
     if (changes['completedComment']) {
       this.globalComment = this.completedComment || '';
     }
-    
+
     // Aussi initialiser si le commentaire n'a pas "changé" mais qu'il existe
     if (this.completedComment !== undefined && this.globalComment === '') {
       this.globalComment = this.completedComment || '';
@@ -126,7 +127,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
 
   private applyExistingLevels(): void {
     if (!this.levelsOfAchievement || this.levelsOfAchievement.length === 0) return;
-    
+
     this.criteriaRefValues.forEach(criteria => {
       const existing = this.levelsOfAchievement.find(
         (la) => la.headingEvaluation?.id === criteria.id
@@ -150,13 +151,13 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
         name: crit.level.trim(),
         headingEvaluationId: crit.id
       }));
-        
+
     return criteriaWithLevels;
   }
 
   getNoteColor(value: string | number): string {
     const val = typeof value === 'string' ? parseInt(value) : value;
-    
+
     // Couleurs selon les points 50, 75, 100, 125, 150
     switch (val) {
       case 50:
@@ -182,7 +183,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
         return 'note-orange';
     }
   }
-  
+
 
   get isViewMode(): boolean {
     return this.mode === 'view';
@@ -196,7 +197,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   // Méthodes pour les nouvelles colonnes
   onEvaluationChange(criteriaId: string, event: Event): void {
     const target = event.target as HTMLInputElement;
-    
+
     // Pour les boutons radio, on sélectionne directement le critère
     if (target.checked) {
       this.selectedEvaluation = criteriaId;
@@ -204,7 +205,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
       // Si on décoche (peu probable avec les radio), on désélectionne
       this.selectedEvaluation = null;
     }
-    
+
   }
 
   onGlobalCommentChange(event: Event): void {
@@ -237,13 +238,13 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   get isEvaluateMode(): boolean {
-    const result = this.context === 'declination' 
+    const result = this.context === 'declination'
       ? (this.mode === 'evaluate' || this.mode === 'simulate')
-      : this.context === 'evaluation' 
+      : this.context === 'evaluation'
         ? (this.mode !== 'view' && this.mode !== 'submitted' || this.shouldShowEvaluationInViewMode())
         : (this.mode === 'evaluate' || this.mode === 'simulate');
-    
-    
+
+
     return result;
   }
 
@@ -253,7 +254,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     console.log('🔍 shouldShowEvaluationInViewMode - objectiveStatus:', this.objectiveStatus);
     console.log('🔍 shouldShowEvaluationInViewMode - context:', this.context);
     console.log('🔍 shouldShowEvaluationInViewMode - mode:', this.mode);
-    
+
     // En mode évaluation, toujours afficher les colonnes d'évaluation
     return this.context === 'evaluation';
   }
@@ -263,22 +264,22 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     if (this.mode === 'view') {
       return true;
     }
-    
+
     // En mode accept, désactiver les descriptions des niveaux de réalisation
     if (this.mode === 'accept') {
       return true;
     }
-    
+
     // En mode create, toujours permettre l'édition
     if (this.mode === 'create') {
       return false;
     }
-    
+
     // Si le contexte est 'evaluation', désactiver sauf en mode create
     if (this.context === 'evaluation') {
       return (this.mode as any) !== 'create';
     }
-    
+
     // Si le contexte est 'declination', vérifier le statut de l'objectif
     if (this.context === 'declination') {
       // Désactiver si le statut est accepté, validé ou approuvé
@@ -290,11 +291,11 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
         this.objectiveStatus.toLowerCase() === 'approved' ||
         this.objectiveStatus.toLowerCase() === 'approuvé'
       ));
-      
+
       // En mode declination, permettre l'édition sauf si le statut est final
       return isFinalStatus;
     }
-    
+
     // Par défaut, désactiver
     return true;
   }
@@ -302,19 +303,19 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   // Méthode pour charger les données d'évaluation existantes en mode 'accept'
   private loadExistingEvaluationData(): void {
     if (!this.levelsOfAchievement || this.levelsOfAchievement.length === 0) return;
-    
+
     // Charger l'évaluation sélectionnée
     const evaluation = this.levelsOfAchievement.find(level => level.isSelected);
     if (evaluation) {
       this.selectedEvaluation = evaluation.criteriaId;
     }
-    
+
     // Charger le commentaire global
     const commentLevel = this.levelsOfAchievement.find(level => level.comment);
     if (commentLevel) {
       this.globalComment = commentLevel.comment;
     }
-    
+
     // Charger la justification
     const justifLevel = this.levelsOfAchievement.find(level => level.justification);
     if (justifLevel) {
@@ -333,7 +334,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     if (!this.note) {
       return;
     }
-    
+
     // Vérifier différentes structures possibles de l'objet note
     let noteId = null;
     if (this.note.headingEvaluation && this.note.headingEvaluation.id) {
@@ -348,14 +349,14 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     } else if (typeof this.note === 'string' || typeof this.note === 'number') {
       noteId = this.note;
     }
-    
+
     if (!noteId) {
       return;
     }
-    
+
     // Trouver le critère correspondant à la note sélectionnée
     const matchingCriteria = this.criteriaRefValues.find(crit => crit.id === noteId);
-    
+
     if (matchingCriteria) {
       this.selectedEvaluation = noteId;
     }
@@ -367,17 +368,17 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     if (!this.supportingEvaluationDocument) {
       return '#';
     }
-    
+
     // Si supportingEvaluationDocument est une chaîne (URL directe), l'utiliser
     if (typeof this.supportingEvaluationDocument === 'string') {
       return this.supportingEvaluationDocument;
     }
-    
+
     // Si c'est un objet avec une propriété url
     if (this.supportingEvaluationDocument.url) {
       return this.supportingEvaluationDocument.url;
     }
-    
+
     // Sinon, utiliser le chemin relatif
     return this.supportingEvaluationDocument.path || '#';
   }
@@ -387,14 +388,14 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     if (!this.supportingEvaluationDocument) {
       return 'Document d\'évaluation';
     }
-    
+
     // Si supportingEvaluationDocument est une chaîne, extraire le nom du fichier
     if (typeof this.supportingEvaluationDocument === 'string') {
       const url = this.supportingEvaluationDocument;
       const fileName = url.split('/').pop() || 'Document d\'évaluation';
       return fileName;
     }
-    
+
     // Si c'est un objet avec une propriété name
     return this.supportingEvaluationDocument.name || 'Document d\'évaluation';
   }
@@ -411,7 +412,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   // Méthode pour vérifier si un objectif a été reporté
   hasBeenPostponed(): boolean {
     if (!this.objective) return false;
-    
+
     // Si isEvaluated est explicitement false, c'est reporté
     return this.objective.isEvaluated === false;
   }
@@ -433,7 +434,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   // Méthode pour gérer le changement de report
   onPostponeChange(): void {
     this.postponeChange.emit(this.isPostponed);
-    
+
     // Si on active le report, désélectionner l'évaluation et vider les niveaux
     if (this.isPostponed) {
       this.selectedEvaluation = null;
@@ -450,7 +451,7 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
     if (this.mode === 'simulate' || this.mode === 'view') {
       return this.selectedEvaluation !== null;
     }
-    
+
     if (this.isPostponed) {
       return !!(this.globalComment && this.globalComment.trim() !== '');
     }

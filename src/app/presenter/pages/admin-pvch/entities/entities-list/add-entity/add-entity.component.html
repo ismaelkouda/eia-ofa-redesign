@@ -1,0 +1,55 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-body">
+      <!-- Titre et informations de l'entité -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <h2 class="card-title mb-0">
+            <i class="pi pi-user-plus"></i>
+            <span *ngIf="isAddMode">Ajouter une entité</span>
+            <span *ngIf="isEditMode">Modifier l'entité</span>
+            <span *ngIf="isViewMode">Visualiser l'entité</span>
+          </h2>
+          <span class="agent-name-text" *ngIf="!isAddMode">
+            {{ (entityDetails$|async)?.civility }}{{ (entityDetails$|async)?.name }}
+          </span>
+
+          <span class="badge matricule-badge" [ngClass]="(entityDetails$ | async)?.status ? 'bg-primary' : 'bg-danger'"
+            *ngIf="!isAddMode">
+            {{ (entityDetails$ | async)?.status ? 'Actif' : 'Inactif' }}
+          </span>
+        </div>
+
+
+        <button type="button" pButton label="Fermer" icon="pi pi-times" title="Retourner à la liste des entités"
+          class="p-button-danger p-button-lg" (click)="onCancel()">
+        </button>
+      </div>
+
+      @if(!isViewMode) {
+      <app-form-entity [entitySelected]="entityDetails$|async" [mode]="mode" (goToBack)="onCancel()"></app-form-entity>
+      } @else {
+      <p-tabView (onChange)="onTabChange($event)">
+
+        <p-tabPanel header="Informations">
+
+          <app-form-entity [entitySelected]="entityDetails$|async" [mode]="mode"
+            (goToBack)="onCancel()"></app-form-entity>
+
+        </p-tabPanel>
+
+        <p-tabPanel header="Agents">
+          <app-agents-entity [agents]="(entityDetails$|async)?.agents"></app-agents-entity>
+        </p-tabPanel>
+
+        <p-tabPanel [header]="'GENERAL.HISTORY' | translate">
+          <app-history [histories]="histories" [data]="data" (valueSearch)="onSearchHistory($event)"
+            [isLoading]="isLoading" (refreshData)="loadHistoryDatas($event)"></app-history>
+        </p-tabPanel>
+
+      </p-tabView>
+      }
+
+    </div>
+  </div>
+</div>
