@@ -63,7 +63,7 @@ export const MENUVCH: Menu[] = [
       { path: '/positions/create', title: 'Création de postes', type: 'link' },
       { path: '/positions/skills-assignment', title: 'Affecter compétences aux postes', type: 'link' },
       { path: '/skills/create', title: 'Création de compétences', type: 'link' },
-      { path: '/positions/entity-assignment', title: 'Affecter postes aux entités', type: 'link' }
+      // { path: '/positions/entity-assignment', title: 'Affecter postes aux entités', type: 'link' }
     ]
   },
   {
@@ -75,13 +75,26 @@ export const MENUVCH: Menu[] = [
     active: false,
     children: [
       { path: '/entities/list', title: 'Liste', type: 'link' },
-      { path: '/entities/hierarchy', title: 'Liens hiérarchiques', type: 'link' },
-      { path: '/entities/position-links', title: 'Liens postes–unités', type: 'link' },
+      // { path: '/entities/hierarchy', title: 'Liens hiérarchiques', type: 'link' },
+      // { path: '/entities/position-links', title: 'Liens postes–unités', type: 'link' },
       { path: '/entities/org-chart', title: 'Organigramme', type: 'link' }
     ]
   },
   {
     id: 7,
+    level: 1,
+    title: "Gestion des Objectifs",
+    icon: "sitemap",
+    type: "sub",
+    active: false,
+    children: [
+      { path: '/management-goals/work-shop', title: 'Work Shop', type: 'link' },
+      { path: '/management-goals/direction', title: 'Direction', type: 'link' },
+      { path: '/management-goals/agent', title: 'Agent', type: 'link' },
+    ]
+  },
+  {
+    id: 8,
     level: 1,
     title: "Paramètres & Sécurité",
     icon: "settings",

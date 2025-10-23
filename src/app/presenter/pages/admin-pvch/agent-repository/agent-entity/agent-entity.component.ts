@@ -539,7 +539,7 @@ export class AgentEntityComponent implements OnInit {
     this.agentsEntityService.getAgentWithoutEntity().subscribe({
       next: (result) => {
         if (!result.error && result.data) {
-          this.availableAgents = result.data;
+          this.availableAgents = result.data.data;
           // Reset de la recherche/pagination
           this.agentSearchTerm$.next('');
           this.currentPage$.next(1);

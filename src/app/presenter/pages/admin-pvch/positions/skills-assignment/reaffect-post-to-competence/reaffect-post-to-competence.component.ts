@@ -94,7 +94,7 @@ export class ReaffectPostToCompetenceComponent implements OnInit {
   private initColumns(): ColumnDefinition[] {
     return [
       { field: 'skillCode', header: 'CODE', centerAlign: true, width: '120' },
-      { field: 'skillName', header: 'LIBEELE COMPETENCE', width: '400' },
+      { field: 'skillName', header: 'LIBELLE COMPETENCE', width: '400' },
       { field: 'skillLevelReferenceValue', header: 'NIVEAU', centerAlign: true, width: '120' },
       { field: 'year', header: 'ANNEE', width: '150', centerAlign: true },
     ];
@@ -214,7 +214,7 @@ export class ReaffectPostToCompetenceComponent implements OnInit {
       next: (result) => {
         if (!result.error && result.data) {
           this.data = result.data;
-          this.posts = result.data;
+          this.posts = result.data.data;
         }
         this.isLoading = false;
       },

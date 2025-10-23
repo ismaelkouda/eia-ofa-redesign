@@ -256,13 +256,13 @@
         <fieldset class="form-fieldset">
           <legend class="fieldset-legend fieldset-legend-large">
             <i class="pi pi-chart-line me-2"></i>
-            Informations Hiérarchique
+            Informations d'execution
           </legend>
 
           <div class="row mb-3">
 
             <div class="col-md-3">
-              <label for="nPlusOneId" class="form-label">N+1 <span class="text-danger">*</span></label>
+              <label for="nPlusOneId" class="form-label">Evaluateur <span class="text-danger">*</span></label>
               <input *ngIf="isViewMode" type="text"
                 [value]="getDropdownDisplayValue(agentDetails?.nPlusOne?.employeeId, employees)" class="form-control"
                 readonly />
@@ -276,7 +276,7 @@
             </div>
 
             <div class="col-md-3">
-              <label for="nPlusTwoId" class="form-label">N+2 <span class="text-danger">*</span></label>
+              <label for="nPlusTwoId" class="form-label">Approbateur <span class="text-danger">*</span></label>
               <input *ngIf="isViewMode" type="text"
                 [value]="getDropdownDisplayValue(agentDetails?.nPlusTwo?.employeeId, employees)" class="form-control"
                 readonly />

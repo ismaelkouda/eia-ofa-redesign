@@ -80,7 +80,7 @@ export class AssignmentAgentsComponent implements OnInit, OnChanges {
     this.id = this.route.snapshot.paramMap.get('id')!;
     this.nomProfil = this.route.snapshot.paramMap.get('nomProfil')!;
     this.payload.organizationalEntityCode = this.id;
-    
+
     this.getAgentWithoutSupervisionProfile();
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
@@ -94,7 +94,7 @@ export class AssignmentAgentsComponent implements OnInit, OnChanges {
 
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'employeeId', header: 'CODE', centerAlign: true, width: '120' },
+      { field: 'employeeId', header: 'MATRICULE', centerAlign: true, width: '120' },
       { field: 'fullName', header: 'NOM & PRENOMS', width: '400' },
       { field: 'email', header: 'EMAIL', centerAlign: true, width: '400' },
       {
@@ -169,7 +169,7 @@ export class AssignmentAgentsComponent implements OnInit, OnChanges {
   public getActionButtonsForAgent(agent: any): TableActionButton[] {
     const commonButtons: TableActionButton[] = [
     ];
-  
+
     return [...commonButtons];
   }
 
@@ -186,10 +186,10 @@ export class AssignmentAgentsComponent implements OnInit, OnChanges {
       case 'refresh':
         this.getAgentWithoutSupervisionProfile();
         break;
-       case 'export-xls':
+      case 'export-xls':
         this.exportService.exportToExcel(this.agents, this.columns,
           this.translate.instant('TRIGGER_ELEMENT.ACTIONS.EXPORT_FILE'));
-          break;
+        break;
       case 'close':
         console.log('closed');
         break;
@@ -203,8 +203,7 @@ export class AssignmentAgentsComponent implements OnInit, OnChanges {
       next: (result) => {
         if (!result.error && result.data) {
           this.data = result.data;
-          this.agents = result.data;
-          // this.agents = result.data.data;
+          this.agents = result.data.data;
           this.isLoading = false;
         }
       },
@@ -231,7 +230,7 @@ export class AssignmentAgentsComponent implements OnInit, OnChanges {
 
   assignmentAgents() {
     for (let agent of this.agentsSelected) {
-      this.payload.employees.push({employeeId: agent.employeeId})
+      this.payload.employees.push({ employeeId: agent.employeeId })
     }
 
     this.agentsEntityService.assignmentAgent(this.payload).subscribe({
@@ -241,7 +240,7 @@ export class AssignmentAgentsComponent implements OnInit, OnChanges {
           this.payload.employees = [];
           this.agentsSelected = [];
           this.updateActionButtons();
-          
+
           this.getAgentWithoutSupervisionProfile();
         }
       },
@@ -250,7 +249,7 @@ export class AssignmentAgentsComponent implements OnInit, OnChanges {
       }
     });
   }
-  
+
   get affectTitle(): string {
     return this.translate.instant('SUPERVISION_PROFILES.AFFECT', {
       nom: this.nomProfil

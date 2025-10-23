@@ -267,6 +267,7 @@ export class HeaderComponent {
   }
 
   getDefaultPathForModule(moduleId: string): string {
+
     switch (moduleId) {
       // Modules Agent - Exercice en cours
       case 'api-declinaison':
@@ -313,6 +314,10 @@ export class HeaderComponent {
         return '/agent-repository/agents';
       case 'agents-entities':
         return '/agent-repository/agents-entities';
+
+      // Modules Administration VCH - gestion des objectifs
+      case 'management-goals':
+        return '/management-goals/work-shop';
 
       // Modules Administration VCH - Reporting
       case 'reporting':
@@ -498,6 +503,11 @@ export class HeaderComponent {
       '/entities/hierarchy': 'entities-hierarchy',
       '/entities/position-links': 'entities-position-links',
       '/entities/org-chart': 'entities-org-chart',
+
+      // Routes Administration VCH - gestion des objectifs
+      '/management-goals/work-shop': 'work-shop',
+      '/management-goals/direction': 'direction',
+      '/management-goals/agent': 'agent',
 
       // Routes Administration VCH - Paramètres & Sécurité
       '/security/users': 'security-users',

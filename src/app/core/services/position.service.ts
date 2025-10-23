@@ -45,7 +45,7 @@ export interface PositionsListResponse {
   error: boolean;
   statusCode: number;
   message: string;
-  data: Position[];
+  data: any;
 }
 
 @Injectable({

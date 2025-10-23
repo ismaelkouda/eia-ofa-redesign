@@ -45,28 +45,28 @@ import { FilterComponent } from '@components/filter/filter.component';
 export class CreatePositionComponent implements OnInit {
   // Data
   positions: Position[] = [];
-  
+
   // UI State
   isLoading = false;
   showCreateModal = false;
   showEditModal = false;
   showDeleteModal = false;
   selectedPosition: Position | null = null;
-  
+
   // Forms
   createForm: FormGroup;
   editForm: FormGroup;
-  
+
   // Pagination
   currentPage = 1;
   itemsPerPage = 10;
   totalItems = 0;
-  
+
   // Search & Filter
   searchTerm = '';
   selectedCategory = '';
   selectedLevel = '';
-  
+
   // Filter criteria for the filter component
   filterItems: any[] = [];
 
@@ -131,13 +131,13 @@ export class CreatePositionComponent implements OnInit {
 
   loadPositions(): void {
     this.isLoading = true;
-    
+
     this.positionService.getPositions().subscribe({
       next: (response) => {
         this.isLoading = false;
-        
+
         if (!response.error) {
-          this.positions = response.data;
+          this.positions = response.data.data;
           this.totalItems = this.positions.length;
         } else {
           this.notificationService.error(response.message || 'Erreur lors du chargement des postes');
@@ -164,7 +164,7 @@ export class CreatePositionComponent implements OnInit {
   createPosition(): void {
     if (this.createForm.valid) {
       this.isLoading = true;
-      
+
       // Préparer les données pour l'API
       const positionData: CreatePositionRequest = {
         code: this.createForm.value.code,
@@ -174,14 +174,14 @@ export class CreatePositionComponent implements OnInit {
       this.positionService.createPosition(positionData).subscribe({
         next: (response) => {
           this.isLoading = false;
-          
+
           if (!response.error) {
             this.showCreateModal = false;
             this.createForm.reset();
-            
+
             // Recharger la liste des postes
             this.loadPositions();
-            
+
             // Show success message
             this.notificationService.success(response.message || 'Position créée avec succès');
           } else {
@@ -199,6 +199,8 @@ export class CreatePositionComponent implements OnInit {
 
   // Edit Position
   openEditModal(position: Position): void {
+    console.log("position", position);
+
     this.selectedPosition = position;
     this.editForm.patchValue(position);
     this.showEditModal = true;
@@ -207,7 +209,7 @@ export class CreatePositionComponent implements OnInit {
   updatePosition(): void {
     if (this.editForm.valid && this.selectedPosition) {
       this.isLoading = true;
-      
+
       // Préparer les données pour l'API
       const positionData: UpdatePositionRequest = {
         code: this.editForm.value.code,
@@ -217,14 +219,14 @@ export class CreatePositionComponent implements OnInit {
       this.positionService.updatePosition(this.selectedPosition.id, positionData).subscribe({
         next: (response) => {
           this.isLoading = false;
-          
+
           if (!response.error) {
             this.showEditModal = false;
             this.selectedPosition = null;
-            
+
             // Recharger la liste des postes
             this.loadPositions();
-            
+
             // Show success message
             this.notificationService.success(response.message || 'Position mise à jour avec succès');
           } else {
@@ -252,7 +254,7 @@ export class CreatePositionComponent implements OnInit {
       this.totalItems = this.positions.length;
       this.showDeleteModal = false;
       this.selectedPosition = null;
-      
+
       // Show success message
       this.notificationService.success('Position supprimée avec succès');
     }

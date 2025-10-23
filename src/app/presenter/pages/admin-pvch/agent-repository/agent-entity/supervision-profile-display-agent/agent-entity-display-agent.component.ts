@@ -90,7 +90,7 @@ export class AgentEntityDisplayAgentComponent implements OnInit {
     private route: ActivatedRoute,
     private notificationService: NotificationService,
     private cdr: ChangeDetectorRef,
-        private historyService: HistoryService,
+    private historyService: HistoryService,
   ) { }
 
   ngOnInit(): void {
@@ -104,9 +104,10 @@ export class AgentEntityDisplayAgentComponent implements OnInit {
     this.actionButtons = this.initActionButtons();
   }
 
+
   private initColumns(): ColumnDefinition[] {
     return [
-      { field: 'employeeId', header: 'CODE', centerAlign: true, width: '120' },
+      { field: 'employeeId', header: 'MATRICULE', centerAlign: true, width: '120' },
       { field: 'fullName', header: 'NOM & PRENOMS', width: '400' },
       { field: 'email', header: 'EMAIL', centerAlign: true, width: '400' },
       {

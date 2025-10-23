@@ -24,9 +24,11 @@ export class GrafanaIframeComponent implements OnInit, OnDestroy {
   constructor(
     private storageService: StorageService,
     private sanitizer: DomSanitizer
-  ) {}
+  ) { }
 
   async ngOnInit() {
+    console.log("grafanaLinkKey:", this.grafanaLinkKey);
+
     await this.loadGrafanaUrl();
     this.setupKeyboardListeners();
   }
@@ -44,7 +46,7 @@ export class GrafanaIframeComponent implements OnInit, OnDestroy {
   private async loadGrafanaUrl() {
     try {
       this.isLoading = true;
-      
+
       // Si grafanaLinkKey est une URL directe (commence par http), l'utiliser directement
       if (this.grafanaLinkKey && this.grafanaLinkKey.startsWith('http')) {
         this.grafanaUrl = this.grafanaLinkKey;
@@ -52,7 +54,8 @@ export class GrafanaIframeComponent implements OnInit, OnDestroy {
       } else {
         // Sinon, chercher dans les données utilisateur (comportement original)
         const user = await this.storageService.getData('user');
-        
+        console.log("user", user);
+
         if (user && user.grafanaLinks && user.grafanaLinks[this.grafanaLinkKey]) {
           this.grafanaUrl = user.grafanaLinks[this.grafanaLinkKey];
           this.safeGrafanaUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.grafanaUrl);
@@ -71,7 +74,7 @@ export class GrafanaIframeComponent implements OnInit, OnDestroy {
 
   toggleFullscreen() {
     this.isFullscreen = !this.isFullscreen;
-    
+
     if (this.isFullscreen) {
       // Empêcher le scroll du body en mode plein écran
       document.body.style.overflow = 'hidden';

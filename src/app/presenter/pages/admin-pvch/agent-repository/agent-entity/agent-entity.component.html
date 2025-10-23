@@ -68,11 +68,11 @@
     <div class="modal-content">
 
       <div class="modal-header">
-        <h5 class="modal-title text-white" id="assignAgentModalLabel">
+        <h5 class="modal-title" id="assignAgentModalLabel">
           <i class="pi pi-user-plus me-2"></i>
           Affecter un agent à une entité
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-danger" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body">
@@ -116,14 +116,14 @@
                   filteredAvailableAgents.length) }}
                   sur {{ filteredAvailableAgents.length }} agents
                 </small> -->
-                <div class="btn-group btn-group-sm">
+                <!-- <div class="btn-group btn-group-sm">
                   <button class="btn btn-outline-secondary" (click)="previousPage()">
                     <i class="pi pi-chevron-left"></i>
                   </button>
                   <button class="btn btn-outline-secondary" (click)="nextPage()">
                     <i class="pi pi-chevron-right"></i>
                   </button>
-                </div>
+                </div> -->
               </div>
 
               <div class="table-responsive" style="height: fit-content; overflow-y: auto;">

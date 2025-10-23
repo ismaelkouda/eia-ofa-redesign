@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { EntitiesListComponent } from './entities-list/entities-list.component';
 import { AddEntityComponent } from './entities-list/add-entity';
+import { OrganigrammeComponent } from './organigramme/ui/organigramme.component';
 // import { CampaignsListComponent } from './exercises/campaigns-list.component';
 // import { AgentsListComponent } from './exercises/agents-list.component';
 // import { UpdateAgentComponent } from './exercises/features/update-agent';
@@ -48,4 +49,12 @@ export const pages: Routes = [
       },
     ],
   },
+  {
+    path: 'org-chart',
+    component: OrganigrammeComponent,
+    data: {
+      title: 'Organigramme - HrValue',
+      breadcrumb: 'Organigramme',
+    },
+  }
 ];

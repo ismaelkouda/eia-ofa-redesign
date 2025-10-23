@@ -251,7 +251,7 @@ export class AgentsComponent implements OnInit, OnDestroy {
   private initFilterItems() {
     this.filterItems = [
       {
-        col: 2,
+        col: 3,
         data: this.generalDirections,
         type: 'dropdown',
         value: this.directionCode,
@@ -261,7 +261,7 @@ export class AgentsComponent implements OnInit, OnDestroy {
         callbackFunction: (value: any) => this.onDirectionValueChange(value)
       },
       {
-        col: 2,
+        col: 3,
         data: this.structures,
         type: 'dropdown',
         value: this.organizationalEntityCode,

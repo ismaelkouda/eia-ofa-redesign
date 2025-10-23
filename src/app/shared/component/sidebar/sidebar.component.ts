@@ -643,7 +643,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/entities/list': 'fas fa-list',
       '/entities/hierarchy': 'fas fa-sitemap',
       '/entities/position-links': 'fas fa-link',
-      '/entities/org-chart': 'fas fa-project-diagram',
+      '/entities/org-chart': 'fas fa-sitemap',
       '/security/users': 'fas fa-user-shield',
       '/security/profiles': 'fas fa-user-cog',
       '/security/access-log': 'fas fa-clipboard-list',

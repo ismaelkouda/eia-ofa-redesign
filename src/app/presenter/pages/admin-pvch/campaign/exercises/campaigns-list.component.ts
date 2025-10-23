@@ -137,7 +137,7 @@ export class CampaignsListComponent implements OnInit {
         next: (result) => {
           if (!result.error && result.data) {
             this.data = result.data;
-            this.campaigns = result.data.map((user: any) => {
+            this.campaigns = result.data.data.map((user: any) => {
               return {
                 ...user,
                 actions: this.getActionButtonsForUserProfile(user),

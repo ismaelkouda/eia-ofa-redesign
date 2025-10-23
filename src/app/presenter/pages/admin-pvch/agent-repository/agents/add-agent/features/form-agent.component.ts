@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { AgentsService } from '../../services/agents.service';
@@ -31,7 +31,7 @@ export type EntityFormMode = 'add' | 'edit' | 'view';
     styleUrls: ['./form-agent.component.scss']
 })
 
-export class FormAgentComponent implements OnInit, OnDestroy {
+export class FormAgentComponent implements OnInit, OnDestroy, OnChanges {
     @Input() mode: EntityFormMode = 'add';
     @Input() agentSelected: any;
 
@@ -49,6 +49,19 @@ export class FormAgentComponent implements OnInit, OnDestroy {
     directors: any[] = [];
     structureManagers: any[] = [];
     employees: any[] = [];
+
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['agentSelected'] && changes['agentSelected'].currentValue) {
+            this.patchForm(changes['agentSelected'].currentValue);
+        }
+    }
+
+    patchForm(entity: any): void {
+        if (this.agentForm) {
+            this.agentForm.patchValue(entity);
+        }
+    }
+
     situationsFamiliales: DropdownOption[] = [
         { name: 'Célibataire', value: 'C' },
         { name: 'Marié(e)', value: 'M' },

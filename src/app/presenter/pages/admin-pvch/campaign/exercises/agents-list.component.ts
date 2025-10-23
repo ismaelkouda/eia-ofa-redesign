@@ -106,7 +106,6 @@ export class AgentsListComponent implements OnInit {
 
         this.columns = this.initColumns();
         this.actionButtons = this.initActionButtons();
-        this.actionButtonsTable = this.initActionButtonsTable();
         this.initFilterItems();
         this.loadExerciseAndAgents();
 
@@ -164,31 +163,32 @@ export class AgentsListComponent implements OnInit {
                 next: (result) => {
                     if (!result.error && result.data) {
                         this.data = result.data;
-                        this.requetsAM = result.data.AM.data.map((user: any) => {
+                        this.requetsAM = result.data.data.AM.data.map((user: any) => {
                             return {
                                 ...user,
                                 fullName: `${user.employee.firstName} ${user.employee.lastName}`,
-                                splitActions: this.getSplitActionButtonsForUserProfile(user)
+                                splitActions: result.data.campaign?.status === Status.CLOSED ? [] : this.getSplitActionButtonsForUserProfile(user)
                             };
                         });
-                        this.requetsIC = result.data.IC.data.map((user: any) => {
+                        this.requetsIC = result.data.data.IC.data.map((user: any) => {
                             return {
                                 ...user,
                                 fullName: `${user.employee.firstName} ${user.employee.lastName}`,
-                                splitActions: this.getSplitActionButtonsForUserProfile(user)
+                                splitActions: result.data.campaign?.status === Status.CLOSED ? [] : this.getSplitActionButtonsForUserProfile(user)
                             };
                         });
-                        this.requetsOE = result.data.OE.data.map((user: any) => {
+                        this.requetsOE = result.data.data.OE.data.map((user: any) => {
                             return {
                                 ...user,
                                 fullName: `${user.employee.firstName} ${user.employee.lastName}`,
-                                splitActions: this.getSplitActionButtonsForUserProfile(user)
+                                splitActions: result.data.campaign?.status === Status.CLOSED ? [] : this.getSplitActionButtonsForUserProfile(user)
                             };
                         });
-                        this.requestsAMPagination = result.data.AM;
-                        this.requestsICPagination = result.data.IC;
+                        this.requestsAMPagination = result.data.data.AM;
+                        this.requestsICPagination = result.data.data.IC;
+                        this.requestsOEPagination = result.data.data.OE;
 
-                        this.requestsOEPagination = result.data.OE;
+                        this.actionButtonsTable = this.initActionButtonsTable(result.data.campaign);
                     }
 
                     this.loading = false;
@@ -360,15 +360,26 @@ export class AgentsListComponent implements OnInit {
         this.fullName = value;
     }
 
-    private initActionButtonsTable() {
-        return [
-            {
-                label: '',
-                icon: 'pi pi-pencil',
-                styleClass: 'btn btn-warning btn-sm action-btn',
-                callback: (rowData: any) => this.editAgent(rowData)
-            },
-        ];
+    private initActionButtonsTable(campaign: any): TableActionButton[] {
+        if (campaign?.status === Status.CLOSED) {
+            return [
+                {
+                    label: '',
+                    icon: 'pi pi-eye',
+                    styleClass: 'btn btn-info btn-sm action-btn',
+                    callback: (rowData: any) => this.editAgent(rowData)
+                },
+            ];
+        } else {
+            return [
+                {
+                    label: '',
+                    icon: 'pi pi-pencil',
+                    styleClass: 'btn btn-warning btn-sm action-btn',
+                    callback: (rowData: any) => this.editAgent(rowData)
+                },
+            ];
+        }
     }
 
     onActionTriggered(action: string) {

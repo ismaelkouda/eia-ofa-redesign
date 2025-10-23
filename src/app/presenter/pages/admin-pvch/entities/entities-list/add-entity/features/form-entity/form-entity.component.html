@@ -18,9 +18,8 @@
 
             <div class="col-md-3">
                 <label for="managerId" class="form-label">Responsable <span class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text"
-                    [value]="getDropdownDisplayValue(entitySelected?.managerId, employees)" class="form-control"
-                    readonly />
+                <input *ngIf="isViewMode" type="text" disabled
+                    [value]="getDropdownDisplayValue(entitySelected?.managerId, employees)" class="form-control" />
                 <p-dropdown *ngIf="!isViewMode" id="managerId" formControlName="managerId" [options]="employees"
                     optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez l'agent" class="w-100"
                     [filter]="true" filterBy="fullName"
@@ -32,9 +31,8 @@
 
             <div class="col-md-3">
                 <label for="directionCode" class="form-label">Direction <span class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text"
-                    [value]="getDropdownDisplayValue(entitySelected?.directionCode, generalDirections)"
-                    class="form-control" readonly />
+                <input *ngIf="isViewMode" type="text" [value]="entitySelected?.direction" class="form-control"
+                    disabled />
                 <p-dropdown *ngIf="!isViewMode" id="directionCode" formControlName="directionCode"
                     [options]="generalDirections" optionLabel="name" optionValue="code"
                     placeholder="Sélectionnez une direction" class="w-100" [filter]="true" filterBy="name"
@@ -46,9 +44,7 @@
 
             <div class="col-md-2">
                 <label for="parentCode" class="form-label">Structure parente<span class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text"
-                    [value]="getDropdownDisplayValue(entitySelected?.manager?.fullName, structures)"
-                    class="form-control" readonly />
+                <input *ngIf="isViewMode" type="text" [value]="entitySelected?.parent" class="form-control" disabled />
                 <p-dropdown *ngIf="!isViewMode" id="parentCode" formControlName="parentCode" [options]="structures"
                     optionLabel="name" optionValue="code" placeholder="Sélectionnez une structure" class="w-100"
                     [disabled]="!parentCode?.value" [filter]="true" filterBy="name"
@@ -61,7 +57,7 @@
             <div class="col-md-2">
                 <label for="type" class="form-label">Type <span class="text-danger">*</span></label>
                 <input *ngIf="isViewMode" type="text" [value]="getDropdownDisplayValue(entitySelected?.type, types)"
-                    class="form-control" readonly />
+                    class="form-control" disabled />
                 <p-dropdown *ngIf="!isViewMode" id="type" formControlName="type" [options]="types" optionLabel="name"
                     optionValue="value" placeholder="Sélectionnez le type" class="w-100" [filter]="true" filterBy="name"
                     [class.is-invalid]="type?.invalid && type?.touched"></p-dropdown>

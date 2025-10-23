@@ -161,7 +161,7 @@ export class ExercisesComponent implements OnInit {
         next: (result) => {
           if (!result.error && result.data) {
             this.data = result.data;
-            this.exercises = result.data.map((user: any) => {
+            this.exercises = result.data.data.map((user: any) => {
               return {
                 ...user,
                 nbCampaigns: user.campaigns_statistics.total_campaigns || 0,

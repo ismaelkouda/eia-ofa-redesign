@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from "@angular/core";
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -32,12 +32,25 @@ export type EntityFormMode = 'add' | 'edit' | 'view';
     styleUrls: ['./form-entity.component.scss']
 })
 
-export class FormEntityComponent implements OnInit, OnDestroy {
+export class FormEntityComponent implements OnInit, OnDestroy, OnChanges {
     @Input() mode: EntityFormMode = 'add';
     @Input() entitySelected: any;
     @Output() goToBack = new EventEmitter<any>();
     entityForm: FormGroup;
     isSaving = false;
+
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['entitySelected'] && changes['entitySelected'].currentValue) {
+            this.patchForm(changes['entitySelected'].currentValue);
+        }
+    }
+
+    patchForm(entity: any): void {
+        if (this.entityForm) {
+            this.entityForm.patchValue(entity);
+            this.entityForm.get('parentCode')?.setValue(this.entitySelected.parent);
+        }
+    }
     types: DropdownOption[] = [
         { name: 'Service', value: 'service' },
         { name: 'Section', value: 'section' },
@@ -59,6 +72,8 @@ export class FormEntityComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit(): void {
+        console.log("entitySelected", this.entitySelected);
+
         this.initForm();
         this.agentsService.fetchGeneralDirections();
         this.agentsService.generalDirections$
@@ -78,9 +93,6 @@ export class FormEntityComponent implements OnInit, OnDestroy {
             .subscribe(data => {
                 this.employees = data ?? [];
             });
-        if (this.mode === 'edit' || this.mode === 'view') {
-            this.entityForm.patchValue(this.entitySelected);
-        }
     }
 
     ngOnDestroy(): void {
@@ -98,6 +110,9 @@ export class FormEntityComponent implements OnInit, OnDestroy {
             name: ['', [Validators.required]],
         });
 
+        if (this.mode === 'edit' || this.mode === 'view') {
+            this.entityForm.patchValue(this.entitySelected);
+        }
         if (this.mode === 'view') {
             this.entityForm.disable();
         }

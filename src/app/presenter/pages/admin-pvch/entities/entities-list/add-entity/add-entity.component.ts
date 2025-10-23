@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef, inject, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
@@ -67,7 +67,6 @@ export class AddEntityComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private historyService: HistoryService,
   ) { }
-
 
   ngOnInit(): void {
     this.route.data.subscribe((data) => {
