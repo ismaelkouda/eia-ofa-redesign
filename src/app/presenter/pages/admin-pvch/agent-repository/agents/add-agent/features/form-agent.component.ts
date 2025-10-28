@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { AgentsService } from '../../services/agents.service';
@@ -50,10 +50,33 @@ export class FormAgentComponent implements OnInit, OnDestroy, OnChanges {
     structureManagers: any[] = [];
     employees: any[] = [];
 
+    isNPlusOneTruncated = false;
+    isNPlusTwoTruncated = false;
+    isDirectorTruncated = false;
+    isRespoStructTruncated = false;
+
+
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['agentSelected'] && changes['agentSelected'].currentValue) {
             this.patchForm(changes['agentSelected'].currentValue);
+
+            const genderControl = this.agentForm?.get('gender');
+
+            genderControl?.valueChanges.subscribe(genderValue => {
+                this.updateMaritalStatusOptions(genderValue);
+            });
+
+            this.updateMaritalStatusOptions(genderControl?.value);
         }
+    }
+
+    private updateMaritalStatusOptions(gender: string): void {
+        this.situationsFamiliales = [
+            { name: 'Célibataire', value: 'C' },
+            { name: gender === 'F' ? 'Mariée' : 'Marié', value: 'M' },
+            { name: gender === 'F' ? 'Divorcée' : 'Divorcé', value: 'D' },
+            { name: gender === 'F' ? 'Veuve' : 'Veuf', value: 'V' }
+        ];
     }
 
     patchForm(entity: any): void {
@@ -211,6 +234,7 @@ export class FormAgentComponent implements OnInit, OnDestroy, OnChanges {
 
         });
 
+
         if (this.mode === 'view') {
             this.agentForm.disable();
         }
@@ -246,6 +270,23 @@ export class FormAgentComponent implements OnInit, OnDestroy, OnChanges {
     getDropdownDisplayValue(value: string, options: DropdownOption[]): string {
         const option = options.find(opt => opt.value === value);
         return option ? option.name : value || '';
+    }
+
+    getMaritalStatusDisplayValue(): string {
+        const maritalStatus = this.agentForm?.get('maritalStatus')?.value;
+        const gender = this.agentForm?.get('gender')?.value;
+
+        return this.getDropdownDisplayValueWithGender(maritalStatus, gender);
+    }
+
+    private getDropdownDisplayValueWithGender(value: string, gender: string): string {
+        switch (value) {
+            case 'C': return 'Célibataire';
+            case 'M': return gender === 'F' ? 'Mariée' : 'Marié';
+            case 'D': return gender === 'F' ? 'Divorcée' : 'Divorcé';
+            case 'V': return gender === 'F' ? 'Veuve' : 'Veuf';
+            default: return '';
+        }
     }
 
     onSubmit(): void {
@@ -292,8 +333,34 @@ export class FormAgentComponent implements OnInit, OnDestroy, OnChanges {
         }
     }
 
+
     ngOnDestroy(): void {
         this.destroy$.next();
         this.destroy$.complete();
     }
+
+
+    getNPlusOneDisplay(): string {
+        return `${this.agentSelected?.nPlusOne.fullName}`;
+    }
+
+    getNPlusTwoDisplay(): string {
+        return `${this.agentSelected?.nPlusTwo.fullName}`;
+    }
+
+    getDirectorDisplay(): string {
+        return this.agentSelected?.director?.fullName || 'Non défini';
+    }
+
+    getRespoStructDisplay(): string {
+        return this.agentSelected?.respoStruct?.firstName || 'Non défini';
+    }
+
+    isTextTruncated(element: ElementRef): boolean {
+        if (!element?.nativeElement) return false;
+        const el = element.nativeElement;
+        const textEl = el.querySelector('.text-value');
+        return textEl ? textEl.scrollWidth > textEl.clientWidth : false;
+    }
+
 }

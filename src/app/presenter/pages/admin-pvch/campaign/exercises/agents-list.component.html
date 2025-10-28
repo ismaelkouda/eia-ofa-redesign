@@ -3,7 +3,7 @@
         <div class="card-header">
             <div class="header-content d-flex justify-content-between align-items-center">
                 <h2 class="courses-title">
-                    Agents de l'exercice [{{ exerciseYear }}]
+                    Agents de la campagne [{{ campagne?.name }} - {{ campagne?.year }}]
                 </h2>
 
                 <button type="button" class="btn btn-outline-secondary btn-lg" (click)="backToExercises()">
@@ -13,9 +13,9 @@
         </div>
 
         <div class="card-body">
-      <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
+            <app-filter [items]="filterItems" (actionTriggered)="onFilter()"></app-filter>
 
-      <hr />
+            <hr />
 
             <p-tabView>
                 <p-tabPanel header="Cadres ({{ requestsICPagination?.total ?? 0 }})">

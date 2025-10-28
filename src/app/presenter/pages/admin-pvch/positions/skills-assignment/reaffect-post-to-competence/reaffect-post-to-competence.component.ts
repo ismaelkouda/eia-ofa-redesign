@@ -193,6 +193,7 @@ export class ReaffectPostToCompetenceComponent implements OnInit {
 
   openFullscreen(size: 'sm' | 'lg' | 'custom') {
     const modalContent = this.modal.getTemplate();
+    console.log('Opening modal with size:', size);
     let modalSize = '';
     if (size === 'custom') {
       modalSize = 'modal-custom-size';

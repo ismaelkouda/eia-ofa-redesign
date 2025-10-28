@@ -10,7 +10,7 @@ import { REPORTING_REPOSITORY } from 'src/app/core/tokens/reporting-base-url.tok
 export class ReportingUseCases {
   constructor(
     @Inject(REPORTING_REPOSITORY) private reportingRepository: ReportingRepository
-  ) {}
+  ) { }
 
   getObjectiveJournal(objectiveCode: string): Observable<JournalEntry[]> {
     return this.reportingRepository.getObjectiveJournal(objectiveCode);
@@ -24,7 +24,7 @@ export class ReportingUseCases {
     return this.reportingRepository.getApiAchievementsDashboard();
   }
 
-  getGlobalEvaluationsSynthesis(params: {evaluationType: string, apiEvalNumber?: string, eiaNumber?: string}): Observable<any> {
+  getGlobalEvaluationsSynthesis(params: { evaluationType: string, apiEvalNumber?: string, eiaNumber?: string }): Observable<any> {
     return this.reportingRepository.getGlobalEvaluationsSynthesis(params);
   }
 

@@ -16,7 +16,8 @@
         {{ col.header }}
       </th>
       }
-      <th *ngIf="actionButtons.length > 0 || (data && data.length > 0 && data[0]?.actions) || addAction"
+      <th
+        *ngIf="actionButtons && actionButtons.length > 0 || (data && data.length > 0 && data[0]?.actions) || addAction"
         [hidden]="checkboxExist" class="text-center" [style.width]="widthColumnAction && widthColumnAction + 'px'">
         Actions
       </th>

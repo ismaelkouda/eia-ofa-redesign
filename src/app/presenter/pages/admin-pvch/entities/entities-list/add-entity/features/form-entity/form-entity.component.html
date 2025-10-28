@@ -7,7 +7,7 @@
         </legend>
 
         <div class="row mb-3">
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <label for="code" class="form-label">Code <span class="text-danger">*</span></label>
                 <input id="code" type="text" formControlName="code" placeholder="Code" class="form-control"
                     [class.is-invalid]="code?.invalid && code?.touched" />
@@ -17,15 +17,12 @@
             </div>
 
             <div class="col-md-3">
-                <label for="managerId" class="form-label">Responsable <span class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text" disabled
-                    [value]="getDropdownDisplayValue(entitySelected?.managerId, employees)" class="form-control" />
-                <p-dropdown *ngIf="!isViewMode" id="managerId" formControlName="managerId" [options]="employees"
-                    optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez l'agent" class="w-100"
-                    [filter]="true" filterBy="fullName"
-                    [class.is-invalid]="managerId?.invalid && managerId?.touched"></p-dropdown>
-                <div class="invalid-feedback" *ngIf="managerId?.invalid && managerId?.touched">
-                    <span *ngIf="managerId?.errors?.['required']">L'agent est obligatoire</span>
+                <label for="name" class="form-label">Nom entité<span *ngIf="!isViewMode"
+                        class="text-danger">*</span></label>
+                <input id="name" type="text" formControlName="name" placeholder="Nom" class="form-control"
+                    [class.is-invalid]="name?.invalid && name?.touched" />
+                <div class="invalid-feedback" *ngIf="name?.invalid && name?.touched">
+                    <span *ngIf="name?.errors?.['required']">Le nom est obligatoire</span>
                 </div>
             </div>
 
@@ -42,19 +39,34 @@
                 </div>
             </div>
 
-            <div class="col-md-2">
-                <label for="parentCode" class="form-label">Structure parente<span class="text-danger">*</span></label>
+            <div class="col-md-3">
+                <label for="parentCode" class="form-label">Entité parent<span class="text-danger">*</span></label>
                 <input *ngIf="isViewMode" type="text" [value]="entitySelected?.parent" class="form-control" disabled />
                 <p-dropdown *ngIf="!isViewMode" id="parentCode" formControlName="parentCode" [options]="structures"
                     optionLabel="name" optionValue="code" placeholder="Sélectionnez une structure" class="w-100"
                     [disabled]="!parentCode?.value" [filter]="true" filterBy="name"
                     [class.is-invalid]="parentCode?.invalid && parentCode?.touched"></p-dropdown>
                 <div class="invalid-feedback" *ngIf="parentCode?.invalid && parentCode?.touched">
-                    <span *ngIf="parentCode?.errors?.['required']">La structure est obligatoire</span>
+                    <span *ngIf="parentCode?.errors?.['required']">L'entité parent est obligatoire</span>
                 </div>
             </div>
+        </div>
 
-            <div class="col-md-2">
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label for="managerId" class="form-label">Responsable <span class="text-danger">*</span></label>
+                <input *ngIf="isViewMode" type="text" disabled
+                    [value]="entitySelected?.manager.fullName + ' [' + entitySelected?.managerId + ' ]'"
+                    class="form-control" />
+                <p-dropdown *ngIf="!isViewMode" id="managerId" formControlName="managerId" [options]="employees"
+                    optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez l'agent" class="w-100"
+                    [filter]="true" filterBy="fullName"
+                    [class.is-invalid]="managerId?.invalid && managerId?.touched"></p-dropdown>
+                <div class="invalid-feedback" *ngIf="managerId?.invalid && managerId?.touched">
+                    <span *ngIf="managerId?.errors?.['required']">L'agent est obligatoire</span>
+                </div>
+            </div>
+            <div class="col-md-3">
                 <label for="type" class="form-label">Type <span class="text-danger">*</span></label>
                 <input *ngIf="isViewMode" type="text" [value]="getDropdownDisplayValue(entitySelected?.type, types)"
                     class="form-control" disabled />
@@ -63,23 +75,6 @@
                     [class.is-invalid]="type?.invalid && type?.touched"></p-dropdown>
                 <div class="invalid-feedback" *ngIf="type?.invalid && type?.touched">
                     <span *ngIf="type?.errors?.['required']">Le type est obligatoire</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="row mb-3">
-
-            <div class="col-12">
-                <label for="name" class="form-label">Description <span class="text-danger">*</span></label>
-                <textarea id="name" class="form-control" rows="3" formControlName="name"
-                    placeholder="Description détaillée de l'entité..."
-                    [class.is-invalid]="name?.invalid && name?.touched">
-                  </textarea>
-                <div class="invalid-feedback" *ngIf="name?.invalid && name?.touched">
-                    <span *ngIf="name?.errors?.['required']">Le nom est obligatoire</span>
-                    <span *ngIf="name?.errors?.['minlength']">La description doit contenir au
-                        moins 10
-                        caractères</span>
                 </div>
             </div>
 

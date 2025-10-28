@@ -63,9 +63,11 @@ export class AgentsListComponent implements OnInit {
     filterItems: FilterItem[] = [];
     isLoadingAgents = false;
 
-    requetsAM: any;
-    requetsIC: any;
-    requetsOE: any;
+    campagne: any;
+
+    requetsAM: any = [];
+    requetsIC: any = [];
+    requetsOE: any = [];
     public requestsAMPagination: any;
     public requestsICPagination: any;
     public requestsOEPagination: any;
@@ -163,6 +165,7 @@ export class AgentsListComponent implements OnInit {
                 next: (result) => {
                     if (!result.error && result.data) {
                         this.data = result.data;
+                        this.campagne = result.data.campaign;
                         this.requetsAM = result.data.data.AM.data.map((user: any) => {
                             return {
                                 ...user,
@@ -281,8 +284,8 @@ export class AgentsListComponent implements OnInit {
             { field: 'employeeId', header: 'MATRICULE', centerAlign: true, width: '120' },
             { field: 'fullName', header: 'NOM & PRENOMS', width: '350' },
             { field: 'category', header: 'CATEGORIE', centerAlign: true, width: '100' },
-            { field: 'organizationalEntityCode', header: 'STRUCTURE', width: '350' },
             { field: 'directionCode', header: 'DIRECTION', width: '150' },
+            { field: 'organizationalEntityCode', header: 'STRUCTURE', width: '350' },
             {
                 field: 'status',
                 header: 'STATUT',
@@ -338,7 +341,6 @@ export class AgentsListComponent implements OnInit {
 
     onDirectionValueChange(value: any) {
         this.directionCode = value?.code;
-        console.log('Direction choisie:', value);
         if (!this.directionCode) {
             this.directionCode = '';
             this.structures = [];
@@ -367,7 +369,7 @@ export class AgentsListComponent implements OnInit {
                     label: '',
                     icon: 'pi pi-eye',
                     styleClass: 'btn btn-info btn-sm action-btn',
-                    callback: (rowData: any) => this.editAgent(rowData)
+                    callback: (rowData: any) => this.viewAgent(rowData)
                 },
             ];
         } else {
@@ -462,6 +464,11 @@ export class AgentsListComponent implements OnInit {
         // }).catch(() => {
         //     // Modal fermé sans action
         // });
+    }
+
+    viewAgent(agent: any): void {
+
+        this.router.navigate([agent.employee.employeeId, 'view'], { relativeTo: this.route });
     }
 
     exportAgents(): void {

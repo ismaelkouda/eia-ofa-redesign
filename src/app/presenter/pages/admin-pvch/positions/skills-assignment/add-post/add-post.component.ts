@@ -6,11 +6,13 @@ import { NotificationService } from '@core/services/notification.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { SkillsAffectedService } from '@core/services/skills-affected.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-add-post',
   standalone: true,
   imports: [
+    CommonModule,
     ButtonModule,
     DropdownModule,
     FormsModule,
@@ -47,7 +49,8 @@ export class AddPostComponent implements OnInit {
     this.skillsAffectedService.getPostUnassignedSkills(positionCode).subscribe({
       next: (result) => {
         if (!result.error && result.data) {
-          this.unassignedPosts = result.data;
+          this.unassignedPosts = result.data?.data;
+          console.log('Unassigned posts loaded:', this.unassignedPosts);
         }
       },
       error: (err) => {
@@ -60,7 +63,8 @@ export class AddPostComponent implements OnInit {
     this.skillsAffectedService.getSkillLevels().subscribe({
       next: (result) => {
         if (!result.error && result.data) {
-          this.skillLevels = result.data;
+          this.skillLevels = result.data?.data;
+          console.log('Skill levels loaded:', this.skillLevels);
         }
       },
       error: (err) => {

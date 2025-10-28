@@ -14,9 +14,10 @@
             {{ agentDetails?.civility }}{{ agentDetails?.fullName }}
           </span>
 
-          <span class="badge bg-primary matricule-badge" *ngIf="!isAddMode">
-            {{ agentDetails?.status }}
-          </span>
+          <ng-container *ngIf="agentDetails?.status">
+            <app-badge [status]="agentDetails?.status"></app-badge>
+          </ng-container>
+          <h2><span>Campagne [{{ agentDetails?.campaign?.name }} - {{ agentDetails?.campaign?.year }}]</span></h2>
         </div>
 
         <button type="button" class="btn btn-outline-secondary btn-lg" (click)="onCancel()">
@@ -34,7 +35,8 @@
 
           <div class="row mb-3">
             <div class="col-md-3">
-              <label for="firstName" class="form-label">Nom <span class="text-danger">*</span></label>
+              <label for="firstName" class="form-label">Nom <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
               <input id="firstName" type="text" formControlName="firstName" placeholder="Nom" class="form-control"
                 [class.is-invalid]="firstName?.invalid && firstName?.touched" />
               <div class="invalid-feedback" *ngIf="firstName?.invalid && firstName?.touched">
@@ -43,7 +45,8 @@
             </div>
 
             <div class="col-md-3">
-              <label for="lastName" class="form-label">Prénoms <span class="text-danger">*</span></label>
+              <label for="lastName" class="form-label">Prénoms <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
               <input id="lastName" type="text" formControlName="lastName" placeholder="Prénoms" class="form-control"
                 [class.is-invalid]="lastName?.invalid && lastName?.touched" />
               <div class="invalid-feedback" *ngIf="lastName?.invalid && lastName?.touched">
@@ -52,7 +55,8 @@
             </div>
 
             <div class="col-md-3">
-              <label for="employeeId" class="form-label">Matricule <span class="text-danger">*</span></label>
+              <label for="employeeId" class="form-label">Matricule <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
               <input id="employeeId" type="text" formControlName="employeeId" placeholder="Matricule"
                 class="form-control" [class.is-invalid]="employeeId?.invalid && employeeId?.touched" />
               <div class="invalid-feedback" *ngIf="employeeId?.invalid && employeeId?.touched">
@@ -61,8 +65,8 @@
             </div>
 
             <div class="col-md-3">
-              <label for="birthDate" class="form-label" [class.view-mode]="isViewMode">Date de naissance <span
-                  class="text-danger">*</span></label>
+              <label for="birthDate" class="form-label">Date de naissance <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
               <input id="birthDate" type="date" formControlName="birthDate" class="form-control"
                 [max]="today.toISOString().split('T')[0]" [class.is-invalid]="birthDate?.invalid && birthDate?.touched"
                 [readonly]="isViewMode" />
@@ -75,7 +79,7 @@
           <div class="row mb-3">
 
             <div class="col-md-3">
-              <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+              <label for="email" class="form-label">Email <span class="text-danger" *ngIf="!isViewMode">*</span></label>
               <input id="email" type="email" formControlName="email" placeholder="Email" class="form-control"
                 [class.is-invalid]="email?.invalid && email?.touched" [readonly]="isViewMode" />
               <div class="invalid-feedback" *ngIf="email?.invalid && email?.touched">
@@ -86,22 +90,25 @@
             </div>
 
             <div class="col-md-3">
-              <label for="maritalStatus" class="form-label">Situation familiale <span
-                  class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.maritalStatus, situationsFamiliales)"
-                class="form-control" readonly />
+              <label for="maritalStatus" class="form-label">Situation familiale <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
+              <input *ngIf="isViewMode" type="text" [value]="getMaritalStatusDisplayValue()" class="form-control"
+                disabled />
+
               <p-dropdown *ngIf="!isViewMode" id="maritalStatus" formControlName="maritalStatus"
                 [options]="situationsFamiliales" optionLabel="name" optionValue="value"
                 placeholder="Sélectionnez la situation familiale" class="w-100" [filter]="true" filterBy="name"
-                [class.is-invalid]="maritalStatus?.invalid && maritalStatus?.touched"></p-dropdown>
+                [class.is-invalid]="maritalStatus?.invalid && maritalStatus?.touched">
+              </p-dropdown>
               <div class="invalid-feedback" *ngIf="maritalStatus?.invalid && maritalStatus?.touched">
                 <span *ngIf="maritalStatus?.errors?.['required']">La situation familiale est obligatoire</span>
               </div>
             </div>
 
             <div class="col-md-3">
-              <label for="gender" class="form-label">Sexe <span class="text-danger">*</span></label>
+              <label for="gender" class="form-label">Sexe <span class="text-danger" *ngIf="!isViewMode">*</span></label>
+              <input *ngIf="isViewMode" type="text" [value]="getDropdownDisplayValue(agentDetails?.gender, sexes)"
+                class="form-control" disabled />
               <p-dropdown *ngIf="!isViewMode" id="gender" formControlName="gender" [options]="sexes" optionLabel="name"
                 optionValue="value" placeholder="Sélectionnez le sexe" class="w-100"
                 [class.is-invalid]="gender?.invalid && gender?.touched"></p-dropdown>
@@ -111,8 +118,10 @@
             </div>
 
             <div class="col-md-3">
-              <label for="civility" class="form-label">Civilité <span class="text-danger">*</span></label>
-
+              <label for="civility" class="form-label">Civilité <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
+              <input *ngIf="isViewMode" type="text" disabled
+                [value]="getDropdownDisplayValue(agentDetails?.civility, civilities)" class="form-control" />
               <p-dropdown *ngIf="!isViewMode" id="civility" formControlName="civility" [options]="civilities"
                 optionLabel="name" optionValue="value" placeholder="Sélectionnez le sexe" class="w-100" [filter]="true"
                 filterBy="name" [class.is-invalid]="civility?.invalid && civility?.touched"></p-dropdown>
@@ -123,136 +132,6 @@
           </div>
         </fieldset>
 
-        <!-- <fieldset class="form-fieldset">
-          <legend class="fieldset-legend fieldset-legend-large">
-            <i class="pi pi-briefcase me-2"></i>
-            Informations Professionnelles
-          </legend>
-
-          <div class="row mb-3">
-            <div class="col-md-4">
-              <label for="entryDate" class="form-label">Date embauche <span class="text-danger">*</span></label>
-              <input id="entryDate" type="date" formControlName="entryDate" class="form-control"
-                [max]="today.toISOString().split('T')[0]" [class.is-invalid]="entryDate?.invalid && entryDate?.touched"
-                [readonly]="isViewMode" />
-              <div class="invalid-feedback" *ngIf="entryDate?.invalid && entryDate?.touched">
-                <span *ngIf="entryDate?.errors?.['required']">La date d'embauche est obligatoire</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <label for="positionStartDate" class="form-label">Date poste <span class="text-danger">*</span></label>
-              <input id="positionStartDate" type="date" formControlName="positionStartDate" class="form-control"
-                [max]="today.toISOString().split('T')[0]"
-                [class.is-invalid]="positionStartDate?.invalid && positionStartDate?.touched" [readonly]="isViewMode" />
-              <div class="invalid-feedback" *ngIf="positionStartDate?.invalid && positionStartDate?.touched">
-                <span *ngIf="positionStartDate?.errors?.['required']">La date de poste est obligatoire</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <label for="classificationCode" class="form-label">Classification <span
-                  class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.classificationCode, classifications)"
-                class="form-control" readonly />
-              <p-dropdown *ngIf="!isViewMode" id="classificationCode" formControlName="classificationCode"
-                [options]="classifications" optionLabel="description" optionValue="code"
-                placeholder="Choisir une classification" class="w-100"
-                [class.is-invalid]="classificationCode?.invalid && classificationCode?.touched"></p-dropdown>
-              <div class="invalid-feedback" *ngIf="classificationCode?.invalid && classificationCode?.touched">
-                <span *ngIf="classificationCode?.errors?.['required']">La classification est obligatoire</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="row mb-3">
-            <div class="col-md-4">
-              <label for="contractType" class="form-label">Type contrat <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.contractType, typesContrat)"
-                class="form-control" readonly />
-              <p-dropdown *ngIf="!isViewMode" id="contractType" formControlName="contractType" [options]="typesContrat"
-                optionLabel="name" optionValue="value" placeholder="Choisir un type de contrat" class="w-100"
-                [class.is-invalid]="contractType?.invalid && contractType?.touched"></p-dropdown>
-              <div class="invalid-feedback" *ngIf="contractType?.invalid && contractType?.touched">
-                <span *ngIf="contractType?.errors?.['required']">Le type de contrat est obligatoire</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <label for="categoryCode" class="form-label">Catégorie <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.categoryCode, categories)" class="form-control"
-                readonly />
-              <p-dropdown *ngIf="!isViewMode" id="categoryCode" formControlName="categoryCode" [options]="categories"
-                optionLabel="classificationCode" optionValue="code" placeholder="Choisir une catégorie" class="w-100"
-                [class.is-invalid]="categoryCode?.invalid && categoryCode?.touched"></p-dropdown>
-              <div class="invalid-feedback" *ngIf="categoryCode?.invalid && categoryCode?.touched">
-                <span *ngIf="categoryCode?.errors?.['required']">La catégorie est obligatoire</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <label for="categoryEntryDate" class="form-label">Début catégorie <span
-                  class="text-danger">*</span></label>
-              <input id="categoryEntryDate" type="date" formControlName="categoryEntryDate" class="form-control"
-                [max]="today.toISOString().split('T')[0]"
-                [class.is-invalid]="categoryEntryDate?.invalid && categoryEntryDate?.touched" [readonly]="isViewMode" />
-              <div class="invalid-feedback" *ngIf="categoryEntryDate?.invalid && categoryEntryDate?.touched">
-                <span *ngIf="categoryEntryDate?.errors?.['required']">La date de début de catégorie est
-                  obligatoire</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="row mb-3">
-            <div class="col-md-4">
-              <label for="directionCode" class="form-label">Direction <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.directionCode, generalDirections)"
-                class="form-control" readonly />
-              <p-dropdown *ngIf="!isViewMode" id="directionCode" formControlName="directionCode"
-                [options]="generalDirections" optionLabel="name" optionValue="code"
-                placeholder="Sélectionnez une direction" class="w-100"
-                [class.is-invalid]="directionCode?.invalid && directionCode?.touched"></p-dropdown>
-              <div class="invalid-feedback" *ngIf="directionCode?.invalid && directionCode?.touched">
-                <span *ngIf="directionCode?.errors?.['required']">La direction est obligatoire</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <label for="organizationalEntityCode" class="form-label">Structure <span
-                  class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.organizationalEntityCode, structures)"
-                class="form-control" readonly />
-              <p-dropdown *ngIf="!isViewMode" id="organizationalEntityCode" formControlName="organizationalEntityCode"
-                [options]="structures" optionLabel="name" optionValue="code" placeholder="Sélectionnez une structure"
-                class="w-100" [disabled]="!organizationalEntityCode?.value"
-                [class.is-invalid]="organizationalEntityCode?.invalid && organizationalEntityCode?.touched"></p-dropdown>
-              <div class="invalid-feedback"
-                *ngIf="organizationalEntityCode?.invalid && organizationalEntityCode?.touched">
-                <span *ngIf="organizationalEntityCode?.errors?.['required']">La structure est obligatoire</span>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <label for="positionCode" class="form-label">Poste <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.positionCode, skills)" class="form-control"
-                readonly />
-              <p-dropdown *ngIf="!isViewMode" id="positionCode" formControlName="positionCode" [options]="skills"
-                optionLabel="name" optionValue="code" placeholder="Sélectionnez un code" class="w-100"
-                [disabled]="!positionCode?.value"
-                [class.is-invalid]="positionCode?.invalid && positionCode?.touched"></p-dropdown>
-              <div class="invalid-feedback" *ngIf="positionCode?.invalid && positionCode?.touched">
-                <span *ngIf="positionCode?.errors?.['required']">Le code du poste est obligatoire</span>
-              </div>
-            </div>
-          </div>
-        </fieldset> -->
-
         <fieldset class="form-fieldset">
           <legend class="fieldset-legend fieldset-legend-large">
             <i class="pi pi-chart-line me-2"></i>
@@ -262,10 +141,15 @@
           <div class="row mb-3">
 
             <div class="col-md-3">
-              <label for="nPlusOneId" class="form-label">Evaluateur <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.nPlusOne?.employeeId, employees)" class="form-control"
-                readonly />
+              <label for="nPlusOneId" class="form-label">Evaluateur <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
+              <div *ngIf="isViewMode" class="premium-text-container" [class.truncated]="isNPlusOneTruncated">
+
+                <div class="premium-text-content">
+                  <span class="text-value">{{ getNPlusOneDisplay() }}</span>
+                </div>
+
+              </div>
               <p-dropdown *ngIf="!isViewMode" id="nPlusOneId" formControlName="nPlusOneId" [options]="employees"
                 optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez N+1" class="w-100"
                 [filter]="true" filterBy="fullName"
@@ -276,10 +160,15 @@
             </div>
 
             <div class="col-md-3">
-              <label for="nPlusTwoId" class="form-label">Approbateur <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text"
-                [value]="getDropdownDisplayValue(agentDetails?.nPlusTwo?.employeeId, employees)" class="form-control"
-                readonly />
+              <label for="nPlusTwoId" class="form-label">Approbateur <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
+              <div *ngIf="isViewMode" class="premium-text-container" [class.truncated]="isNPlusTwoTruncated">
+
+                <div class="premium-text-content">
+                  <span class="text-value">{{ getNPlusTwoDisplay() }}</span>
+                </div>
+
+              </div>
               <p-dropdown *ngIf="!isViewMode" id="nPlusTwoId" formControlName="nPlusTwoId" [options]="employees"
                 optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez N+2" class="w-100"
                 [filter]="true" filterBy="fullName"
@@ -290,9 +179,15 @@
             </div>
 
             <div class="col-md-3">
-              <label for="directorId" class="form-label">Directeur <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text" [value]="agentDetails?.director?.fullName" class="form-control"
-                readonly />
+              <label for="directorId" class="form-label">Directeur <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
+              <div *ngIf="isViewMode" class="premium-text-container" [class.truncated]="isDirectorTruncated">
+
+                <div class="premium-text-content">
+                  <span class="text-value">{{ getDirectorDisplay() }}</span>
+                </div>
+
+              </div>
               <p-dropdown *ngIf="!isViewMode" id="directorId" formControlName="directorId" [options]="directors"
                 optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez le directeur" class="w-100"
                 [filter]="true" filterBy="fullName"
@@ -303,9 +198,14 @@
             </div>
 
             <div class="col-md-3">
-              <label for="respStructId" class="form-label">Respo Structure <span class="text-danger">*</span></label>
-              <input *ngIf="isViewMode" type="text" [value]="agentDetails?.respoStruct?.firstName" class="form-control"
-                readonly />
+              <label for="respStructId" class="form-label">Respo Structure <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
+              <div *ngIf="isViewMode" class="premium-text-container" [class.truncated]="isRespoStructTruncated">
+
+                <div class="premium-text-content">
+                  <span class="text-value">{{ getRespoStructDisplay() }}</span>
+                </div>
+              </div>
               <p-dropdown *ngIf="!isViewMode" id="respStructId" formControlName="respStructId"
                 [options]="structureManagers" optionLabel="fullName" optionValue="employeeId"
                 placeholder="Sélectionnez le responsable" class="w-100" [filter]="true" filterBy="fullName"
@@ -325,40 +225,37 @@
           </legend>
 
           <div class="row mb-4">
-            <!-- Manager -->
-            <!-- <div class="col-md-2">
-              <label class="form-label fw-bold mb-2">Est-il Manager :</label>
-              <div class="radio-group d-flex gap-3">
-                <div class="radio-option">
-                  <input type="radio" id="hasManagement-oui" value="oui" formControlName="hasManagement" />
-                  <label for="hasManagement-oui">Oui</label>
-                </div>
 
-                <div class="radio-option">
-                  <input type="radio" id="hasManagement-non" value="non" formControlName="hasManagement" />
-                  <label for="hasManagement-non">Non</label>
-                </div>
-              </div>
-            </div> -->
-
-            <!-- Agent à évaluer -->
             <div class="col-md-3 text-center">
               <label class="form-label fw-bold mb-2">Agent à Évaluer :</label>
               <div class="radio-group d-flex justify-content-around">
-                <div class="radio-option">
-                  <input type="radio" id="hasEvaluated-oui" [value]="true" formControlName="hasEvaluated" />
-                  <label for="hasEvaluated-oui">Oui</label>
+                <div class="radio-option premium-radio">
+                  <input type="radio" id="hasEvaluated-oui" [ngClass]="{
+               'radio-checked-success': hasEvaluated?.value === true,
+               'radio-unchecked': hasEvaluated?.value !== true
+             }" [value]="true" formControlName="hasEvaluated" />
+                  <label for="hasEvaluated-oui" [class.active]="hasEvaluated?.value === true" class="radio-label">
+                    <i class="radio-icon"></i>
+                    Oui
+                  </label>
                 </div>
 
-                <div class="radio-option">
-                  <input type="radio" id="hasEvaluated-non" [value]="false" formControlName="hasEvaluated" />
-                  <label for="hasEvaluated-non">Non</label>
+                <div class="radio-option premium-radio">
+                  <input type="radio" id="hasEvaluated-non" [ngClass]="{
+               'radio-checked-danger': hasEvaluated?.value === false,
+               'radio-unchecked': hasEvaluated?.value !== false
+             }" [value]="false" formControlName="hasEvaluated" />
+                  <label for="hasEvaluated-non" [class.active]="hasEvaluated?.value === false" class="radio-label">
+                    <i class="radio-icon"></i>
+                    Non
+                  </label>
                 </div>
               </div>
             </div>
 
             <div class="col-md-9">
-              <label for="reasonForNotEvaluated" class="form-label">Motif : <span class="text-danger">*</span></label>
+              <label for="reasonForNotEvaluated" class="form-label">Motif : <span class="text-danger"
+                  *ngIf="!isViewMode">*</span></label>
               <textarea rows="3" id="reasonForNotEvaluated" type="text" formControlName="reasonForNotEvaluated"
                 class="form-control" placeholder="Saisir le motif"
                 [class.is-invalid]="reasonForNotEvaluated?.invalid && reasonForNotEvaluated?.touched"></textarea>
@@ -370,7 +267,6 @@
 
         </fieldset>
 
-        <!-- Barre d'actions - visible seulement en mode ajout et édition -->
         <div class="form-actions" *ngIf="!isViewMode">
           <div class="d-flex gap-3 justify-content-end">
             <button type="button" pButton label="Annuler" icon="pi pi-times" class="p-button-danger p-button-lg"

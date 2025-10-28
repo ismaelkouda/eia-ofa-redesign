@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,11 +10,11 @@
       size: A4;
       margin: 5mm;
     }
-    
+
     * {
       box-sizing: border-box;
     }
-    
+
     body {
       font-family: 'Arial', 'Helvetica', sans-serif;
       font-size: 10pt;
@@ -24,7 +25,7 @@
       background: white;
       overflow-x: hidden;
     }
-    
+
     .document-container {
       width: 100%;
       max-width: none;
@@ -34,7 +35,7 @@
       min-height: auto;
       box-sizing: border-box;
     }
-    
+
     /* En-tête */
     .header {
       display: flex;
@@ -44,19 +45,19 @@
       padding-bottom: 12px;
       border-bottom: 3px solid #2c3e50;
     }
-    
+
     .header-logo {
       width: 100px;
       height: auto;
       flex-shrink: 0;
     }
-    
+
     .header-content {
       flex: 1;
       text-align: center;
       padding: 0 15px;
     }
-    
+
     .header-title {
       color: #39B54A;
       font-size: 16pt;
@@ -65,19 +66,19 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-    
+
     .header-subtitle {
       color: #666;
       font-size: 9pt;
       font-style: italic;
       margin: 0;
     }
-    
+
     /* Informations générales */
     .info-section {
       margin-bottom: 15px;
     }
-    
+
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -89,13 +90,13 @@
       width: 100%;
       box-sizing: border-box;
     }
-    
+
     .info-row {
       display: flex;
       align-items: center;
       min-height: 20px;
     }
-    
+
     .info-label {
       font-weight: bold;
       color: #000000;
@@ -104,7 +105,7 @@
       font-size: 9pt;
       flex-shrink: 0;
     }
-    
+
     .info-value {
       color: #39B54A;
       font-weight: 600;
@@ -114,13 +115,13 @@
       overflow-wrap: break-word;
       min-width: 0;
     }
-    
+
     /* Sections */
     .section {
       margin-bottom: 15px;
       break-inside: avoid;
     }
-    
+
     .section-title {
       background: #2c3e50;
       color: white;
@@ -132,7 +133,7 @@
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
-    
+
     /* Tableaux */
     .table-container {
       border: 1px solid #ddd;
@@ -140,13 +141,13 @@
       overflow: hidden;
       background: white;
     }
-    
+
     .data-table {
       width: 100%;
       border-collapse: collapse;
       margin: 0;
     }
-    
+
     .data-table th {
       background: #f1f3f4;
       color: #333;
@@ -158,22 +159,22 @@
       text-transform: uppercase;
       letter-spacing: 0.2px;
     }
-    
+
     .data-table td {
       padding: 6px 8px;
       border-bottom: 1px solid #eee;
       vertical-align: middle;
       font-size: 9pt;
     }
-    
+
     .data-table tr:last-child td {
       border-bottom: none;
     }
-    
+
     .data-table tr:nth-child(even) {
       background: #fafafa;
     }
-    
+
     /* Notes de synthèse */
     .scores-table td {
       text-align: center;
@@ -182,51 +183,51 @@
       color: #39B54A;
       padding: 10px;
     }
-    
+
     /* Évaluations */
     .evaluation-table td:first-child {
       width: 15%;
       font-size: 8pt;
       line-height: 1.2;
     }
-    
+
     .evaluation-table td:nth-child(2) {
       width: 15%;
       text-align: center;
       font-weight: bold;
       font-size: 8pt;
     }
-    
+
     .evaluation-table td:last-child {
       width: 70%;
       text-align: center;
     }
-    
+
     /* Cases à cocher */
     .checkbox {
       font-size: 14pt;
       color: #39B54A;
       font-weight: bold;
     }
-    
+
     .checkbox.checked::before {
       content: "✓";
     }
-    
+
     .checkbox.unchecked::before {
       content: "☐";
     }
-    
+
     .mobility-checkbox.checked::before {
       content: "✓";
       color: white;
     }
-    
+
     .mobility-checkbox.unchecked::before {
       content: "☐";
       color: white;
     }
-    
+
     /* Mobilité - disposition en ligne */
     .mobility-section {
       background: #2c3e50;
@@ -242,36 +243,36 @@
       justify-content: space-between;
       align-items: center;
     }
-    
+
     .mobility-title {
       margin: 0;
     }
-    
+
     .mobility-choices {
       display: flex;
       align-items: center;
       gap: 20px;
     }
-    
+
     .mobility-option {
       display: flex;
       align-items: center;
       gap: 6px;
       color: white;
     }
-    
+
     .mobility-label {
       font-weight: bold;
       font-size: 9pt;
       text-transform: uppercase;
     }
-    
+
     .mobility-checkbox {
       font-size: 14pt;
       color: white;
       font-weight: bold;
     }
-    
+
     /* Commentaires */
     .comment-section {
       background: #f8f9fa;
@@ -280,7 +281,7 @@
       margin-bottom: 8px;
       border-left: 3px solid #39B54A;
     }
-    
+
     .comment-label {
       font-weight: bold;
       color: #000000;
@@ -289,7 +290,7 @@
       font-size: 8pt;
       text-transform: uppercase;
     }
-    
+
     .comment-content {
       color: #555;
       line-height: 1.3;
@@ -300,7 +301,7 @@
       border-radius: 3px;
       font-size: 8pt;
     }
-    
+
     .signature-row {
       display: flex;
       justify-content: space-between;
@@ -308,17 +309,17 @@
       margin-top: 4px;
       font-size: 7pt;
     }
-    
+
     .signature-date {
       font-weight: bold;
       color: #666;
     }
-    
+
     .signature-name {
       font-weight: bold;
       color: #39B54A;
     }
-    
+
     /* Pied de page */
     .footer {
       margin-top: 12px;
@@ -330,78 +331,79 @@
       font-style: italic;
       font-weight: 500;
     }
-    
+
     /* Styles responsives pour applications */
     @media screen and (max-width: 768px) {
       .document-container {
         padding: 10px;
       }
-      
+
       .header-title {
         font-size: 14pt;
       }
-      
+
       .info-grid {
         grid-template-columns: 1fr;
         gap: 6px;
       }
-      
+
       .data-table th,
       .data-table td {
         padding: 4px;
         font-size: 8pt;
       }
-      
+
       .footer {
         font-size: 7pt;
       }
     }
-    
+
     /* Optimisation pour conteneurs avec hauteur fixe */
     .compact-view {
       overflow-y: auto;
       max-height: 100vh;
     }
-    
+
     .compact-view .document-container {
       padding: 10px;
     }
-    
+
     .compact-view .section {
       margin-bottom: 12px;
     }
-    
+
     .compact-view .info-section {
       margin-bottom: 12px;
     }
-    
+
     .compact-view .footer {
       margin-top: 10px;
       padding-top: 6px;
     }
-    
+
     /* Impression */
     @media print {
       body {
         font-size: 10pt;
       }
-      
+
       .document-container {
         max-width: none;
         padding: 0;
         margin: 0;
       }
-      
+
       .section {
         break-inside: avoid;
       }
-      
+
       .header {
         break-after: avoid;
       }
     }
   </style>
 </head>
+
 <body>
   <div class="document-container">
     <!-- En-tête -->
@@ -508,7 +510,7 @@
     <!-- Commentaires -->
     <div class="section">
       <div class="section-title">Commentaires</div>
-      
+
       <div class="comment-section">
         <span class="comment-label">Commentaire mobilité :</span>
         <div class="comment-content">{{commentaire_mobilite}}</div>
@@ -553,4 +555,5 @@
     </div>
   </div>
 </body>
+
 </html>

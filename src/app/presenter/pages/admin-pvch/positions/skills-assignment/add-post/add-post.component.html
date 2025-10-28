@@ -18,9 +18,9 @@
 
       <div class="col-12 mb-2">
         <label>Niveau réquis <span>*</span></label>
-        <p-dropdown [options]="skillLevels" [(ngModel)]="skillLevelReferenceCode" optionLabel="name" [filter]="true"
-          filterBy="name" [showClear]="true" placeholder="Selectionnez le niveau requis" [style]="{width: '100%'}"
-          optionValue="code">
+        <p-dropdown [options]="skillLevels" [(ngModel)]="skillLevelReferenceCode" optionLabel="skillName"
+          [filter]="true" filterBy="skillName" [showClear]="true" placeholder="Selectionnez le niveau requis"
+          [style]="{width: '100%'}" optionValue="skillCode">
         </p-dropdown>
       </div>
 

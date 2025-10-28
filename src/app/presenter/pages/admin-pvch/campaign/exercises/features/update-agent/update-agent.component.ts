@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef, inject, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -14,6 +14,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { HistoryComponent } from '@shared/component/history/history.component';
 import { AgentsService } from '@pages/admin-pvch/agent-repository/agents/services/agents.service';
 import { ExercisesService } from '../../services/exercises.service';
+import { StatusInfo } from '@core/constants/status.enum';
+import { BadgeComponent } from '@components/badge/badge.component';
 
 interface DropdownOption {
   name: string;
@@ -34,7 +36,8 @@ export type AgentFormMode = 'add' | 'edit' | 'view';
     ButtonModule,
     TranslateModule,
     TabViewModule,
-    HistoryComponent
+    HistoryComponent,
+    BadgeComponent
   ],
   styleUrls: ['./update-agent.component.scss'],
   templateUrl: './update-agent.component.html',
@@ -87,6 +90,11 @@ export class UpdateAgentComponent implements OnInit {
 
   private exercisesService = inject(ExercisesService);
   isLoading: boolean = true;
+
+  isNPlusOneTruncated = false;
+  isNPlusTwoTruncated = false;
+  isDirectorTruncated = false;
+  isRespoStructTruncated = false;
 
   constructor(
     private fb: FormBuilder,
@@ -256,56 +264,74 @@ export class UpdateAgentComponent implements OnInit {
   }
 
   private loadAgentData(): void {
-  this.campaignId = this.route.snapshot.paramMap.get('campaignId') as string;
-  this.exerciseYear = this.route.snapshot.paramMap.get('exerciseYear') as string;
-  const agentId = this.route.snapshot.paramMap.get('agentId') as string;
+    this.campaignId = this.route.snapshot.paramMap.get('campaignId') as string;
+    this.exerciseYear = this.route.snapshot.paramMap.get('exerciseYear') as string;
+    const agentId = this.route.snapshot.paramMap.get('agentId') as string;
 
-  const payload = { campaignId: this.campaignId, employeeId: agentId };
+    const payload = { campaignId: this.campaignId, employeeId: agentId };
 
-  this.exercisesService.DetailsAgent(payload).subscribe({
-    next: (data: any) => {
-      console.log('loadAgentData', data);
-      this.agentDetails = data.data;
+    this.exercisesService.DetailsAgent(payload).subscribe({
+      next: (data: any) => {
+        console.log('loadAgentData', data);
+        this.agentDetails = data.data;
 
-      if (!data || data.error !== false || !data.data) {
-        console.warn('Aucune donnée disponible pour cet agent.');
-        return;
-      }
-
-      const agent = data.data;
-      const employee = agent.employee || {};
-
-      const patchIfExists = (controlName: string, value: any) => {
-        if (value !== undefined && value !== null) {
-          this.agentForm.get(controlName)?.patchValue(value);
+        if (!data || data.error !== false || !data.data) {
+          console.warn('Aucune donnée disponible pour cet agent.');
+          return;
         }
-      };
 
-      patchIfExists('campaignId', this.campaignId);
-      patchIfExists('employeeId', agentId);
-      patchIfExists('directorId', agent.directorId);
-      patchIfExists('respStructId', agent.respStructId);
-      patchIfExists('nPlusTwoId', agent.nPlusTwoId);
-      patchIfExists('nPlusOneId', agent.nPlusOneId);
-      patchIfExists('firstName', employee.firstName);
-      patchIfExists('lastName', employee.lastName);
-      patchIfExists('birthDate', agent.birthDate);
-      patchIfExists('email', agent.email);
-      patchIfExists('maritalStatus', agent.maritalStatus);
-      patchIfExists('gender', agent.gender);
-      patchIfExists('civility', agent.civility);
-      patchIfExists('hasManagement', agent.hasManagement);
+        const agent = data.data;
+        const employee = agent.employee || {};
 
-      patchIfExists('hasEvaluated', !!agent.hasEvaluated);
+        const patchIfExists = (controlName: string, value: any) => {
+          if (value !== undefined && value !== null) {
+            this.agentForm.get(controlName)?.patchValue(value);
+          }
+        };
 
-      patchIfExists('reasonForNotEvaluated', agent.reasonForNotEvaluated);
-    },
-    error: (err: any) => {
-      console.error('Erreur de requête', err);
-      this.isSaving = false;
-    },
-  });
-}
+        patchIfExists('campaignId', this.campaignId);
+        patchIfExists('employeeId', agentId);
+        patchIfExists('directorId', agent.directorId);
+        patchIfExists('respStructId', agent.respStructId);
+        patchIfExists('nPlusTwoId', agent.nPlusTwoId);
+        patchIfExists('nPlusOneId', agent.nPlusOneId);
+        patchIfExists('firstName', employee.firstName);
+        patchIfExists('lastName', employee.lastName);
+        patchIfExists('birthDate', agent.birthDate);
+        patchIfExists('email', agent.email);
+        patchIfExists('maritalStatus', agent.maritalStatus);
+        patchIfExists('gender', agent.gender);
+        patchIfExists('civility', agent.civility);
+        patchIfExists('hasManagement', agent.hasManagement);
+
+        patchIfExists('hasEvaluated', !!agent.hasEvaluated);
+
+        patchIfExists('reasonForNotEvaluated', agent.reasonForNotEvaluated);
+
+        const genderControl = this.agentForm?.get('gender');
+
+        genderControl?.valueChanges.subscribe(genderValue => {
+          this.updateMaritalStatusOptions(genderValue);
+        });
+
+        this.updateMaritalStatusOptions(genderControl?.value);
+
+      },
+      error: (err: any) => {
+        console.error('Erreur de requête', err);
+        this.isSaving = false;
+      },
+    });
+  }
+
+  private updateMaritalStatusOptions(gender: string): void {
+    this.situationsFamiliales = [
+      { name: 'Célibataire', value: 'C' },
+      { name: gender === 'F' ? 'Mariée' : 'Marié', value: 'M' },
+      { name: gender === 'F' ? 'Divorcée' : 'Divorcé', value: 'D' },
+      { name: gender === 'F' ? 'Veuve' : 'Veuf', value: 'V' }
+    ];
+  }
 
   onSubmit(): void {
     if (this.agentForm.valid) {
@@ -373,5 +399,49 @@ export class UpdateAgentComponent implements OnInit {
   getDropdownDisplayValue(value: string, options: DropdownOption[]): string {
     const option = options.find(opt => opt.value === value);
     return option ? option.name : value || '';
+  }
+
+  getMaritalStatusDisplayValue(): string {
+    const maritalStatus = this.agentForm?.get('maritalStatus')?.value;
+    const gender = this.agentForm?.get('gender')?.value;
+
+    return this.getDropdownDisplayValueWithGender(maritalStatus, gender);
+  }
+
+  private getDropdownDisplayValueWithGender(value: string, gender: string): string {
+    switch (value) {
+      case 'C': return 'Célibataire';
+      case 'M': return gender === 'F' ? 'Mariée' : 'Marié';
+      case 'D': return gender === 'F' ? 'Divorcée' : 'Divorcé';
+      case 'V': return gender === 'F' ? 'Veuve' : 'Veuf';
+      default: return '';
+    }
+  }
+
+  getNPlusOneDisplay(): string {
+    return `${this.agentDetails?.n_plus_one.firstName} ${this.agentDetails?.n_plus_one.lastName} [${this.agentDetails?.n_plus_one.employeeId}]`;
+  }
+
+  getNPlusTwoDisplay(): string {
+    return `${this.agentDetails?.n_plus_two.firstName} ${this.agentDetails?.n_plus_two.lastName} [${this.agentDetails?.n_plus_two.employeeId}]`;
+  }
+
+  getDirectorDisplay(): string {
+    return `${this.agentDetails?.director?.firstName} ${this.agentDetails?.director?.lastName} [${this.agentDetails?.director?.employeeId}]` || 'Non défini';
+  }
+
+  getRespoStructDisplay(): string {
+    return `${this.agentDetails?.resp_struct?.firstName} ${this.agentDetails?.resp_struct?.lastName} [${this.agentDetails?.resp_struct?.employeeId}]` || 'Non défini';
+  }
+
+  isTextTruncated(element: ElementRef): boolean {
+    if (!element?.nativeElement) return false;
+    const el = element.nativeElement;
+    const textEl = el.querySelector('.text-value');
+    return textEl ? textEl.scrollWidth > textEl.clientWidth : false;
+  }
+
+  get hasEvaluated() {
+    return this.agentForm.get('hasEvaluated');
   }
 }

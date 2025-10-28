@@ -1,6 +1,6 @@
 // Variables
 $primary-color: #007bff;
-$success-color: #28a745;
+$success-color: #2eab61;
 $danger-color: #dc3545;
 $border-color: #dee2e6;
 $fieldset-border-color: #000;
@@ -69,14 +69,14 @@ $fieldset-bg: #f8f9fa;
       user-select: none;
 
       &:hover {
-        border-color: #2ecc71;
-        color: #2ecc71;
+        border-color: #2eab61;
+        color: #2eab61;
       }
     }
 
     input[type='radio']:checked + label {
-      background-color: #2ecc71;
-      border-color: #2ecc71;
+      background-color: #2eab61;
+      border-color: #2eab61;
       color: #fff;
       font-weight: 600;
       box-shadow: 0 0 6px rgba(46, 204, 113, 0.4);
@@ -658,4 +658,51 @@ textarea[readonly] {
     color: #6c757d !important;
     background-color: #e9ecef !important;
   }
+}
+/* Container principal premium */
+.premium-text-container {
+  position: relative;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.375rem 0.75rem;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  background: #fafafa !important;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.premium-text-container.truncated {
+  background: #fafafa !important;
+}
+
+/* Contenu du texte */
+.premium-text-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+}
+
+.text-value {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: #000 !important;
+}
+
+.premium-text-container:not(.truncated) .text-value {
+  white-space: normal;
+  overflow: visible;
+}
+
+/* Actions du champ */
+.field-actions {
+  opacity: 0;
+  transform: translateX(10px);
+  transition: all 0.3s ease;
 }

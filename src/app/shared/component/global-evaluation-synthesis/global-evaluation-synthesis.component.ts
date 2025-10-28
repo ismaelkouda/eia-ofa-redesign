@@ -65,7 +65,7 @@ export class GlobalEvaluationSynthesisComponent implements OnInit {
   data: GlobalEvaluationData | null = null;
   isLoading = false;
 
-  constructor(private toastManager: ToastManagerService) {}
+  constructor(private toastManager: ToastManagerService) { }
 
   ngOnInit() {
     this.loadData();
@@ -163,16 +163,16 @@ export class GlobalEvaluationSynthesisComponent implements OnInit {
 
   getLegendData() {
     return [
-      { contribution: 'Insuffisant', range: '≤ 95', appreciation: 'Vont très largement au-delà des objectifs fixés et des missions confiées.' },
+      { contribution: 'Insuffisant', range: '≤ 95', appreciation: 'Répondent partiellement aux objectifs fixés et aux missions confiées.' },
       { contribution: 'Normal', range: '[95 ; 110 [', appreciation: 'Vont au-delà des objectifs fixés et des missions confiées.' },
       { contribution: 'Significatif', range: '[110 ; 125 [', appreciation: 'Répondent pleinement à tous les objectifs fixés et aux missions confiées.' },
-      { contribution: 'Exceptionnel', range: '≥ 125', appreciation: 'Répondent partiellement aux objectifs fixés et aux missions confiées.' }
+      { contribution: 'Exceptionnel', range: '≥ 125', appreciation: 'Vont très largement au-delà des objectifs fixés et des missions confiées.' }
     ];
   }
 
   getContributionClass(contribution: string): string {
     if (!contribution) return '';
-    
+
     const contributionLower = contribution.toLowerCase();
 
     if (contributionLower.includes('insuffisant')) {

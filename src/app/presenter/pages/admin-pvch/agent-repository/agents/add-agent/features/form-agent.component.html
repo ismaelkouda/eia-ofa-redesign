@@ -66,13 +66,13 @@
             <div class="col-md-3">
                 <label for="maritalStatus" class="form-label">Situation familiale <span *ngIf="!isViewMode"
                         class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text" formControlName="maritalStatus"
-                    [value]="getDropdownDisplayValue(agentSelected?.maritalStatus, situationsFamiliales)"
-                    class="form-control" />
+                <input *ngIf="isViewMode" type="text" [value]="getMaritalStatusDisplayValue()" class="form-control"
+                    disabled />
                 <p-dropdown *ngIf="!isViewMode" id="maritalStatus" formControlName="maritalStatus"
                     [options]="situationsFamiliales" optionLabel="name" optionValue="value"
                     placeholder="Sélectionnez la situation familiale" class="w-100" [filter]="true" filterBy="name"
-                    [class.is-invalid]="maritalStatus?.invalid && maritalStatus?.touched"></p-dropdown>
+                    [class.is-invalid]="maritalStatus?.invalid && maritalStatus?.touched">
+                </p-dropdown>
                 <div class="invalid-feedback" *ngIf="maritalStatus?.invalid && maritalStatus?.touched">
                     <span *ngIf="maritalStatus?.errors?.['required']">La situation familiale est obligatoire</span>
                 </div>
@@ -82,7 +82,7 @@
                 <label for="gender" class="form-label">Sexe <span *ngIf="!isViewMode"
                         class="text-danger">*</span></label>
                 <input *ngIf="isViewMode" type="text" [value]="getDropdownDisplayValue(agentSelected?.gender, sexes)"
-                    class="form-control" formControlName="gender" />
+                    class="form-control" disabled />
                 <p-dropdown *ngIf="!isViewMode" id="gender" formControlName="gender" [options]="sexes"
                     optionLabel="name" optionValue="value" placeholder="Sélectionnez le sexe" class="w-100"
                     [class.is-invalid]="gender?.invalid && gender?.touched"></p-dropdown>
@@ -94,7 +94,7 @@
             <div class="col-md-3">
                 <label for="civility" class="form-label">Civilité <span *ngIf="!isViewMode"
                         class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text" formControlName="civility"
+                <input *ngIf="isViewMode" type="text" disabled
                     [value]="getDropdownDisplayValue(agentSelected?.civility, civilities)" class="form-control" />
                 <p-dropdown *ngIf="!isViewMode" id="civility" formControlName="civility" [options]="civilities"
                     optionLabel="name" optionValue="value" placeholder="Sélectionnez le sexe" class="w-100"
@@ -249,79 +249,109 @@
         </legend>
 
         <div class="row mb-3">
-
+            <!-- N+1 avec interactions premium -->
             <div class="col-md-3">
                 <label for="nPlusOneId" class="form-label">N+1 <span *ngIf="!isViewMode"
                         class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text" disabled
-                    [value]="getDropdownDisplayValue(agentSelected?.nPlusOne?.employeeId, employees)"
-                    class="form-control" />
+
+                <!-- Mode affichage avec interactions premium -->
+                <div *ngIf="isViewMode" class="premium-text-container" [class.truncated]="isNPlusOneTruncated">
+
+                    <div class="premium-text-content">
+                        <span class="text-value">{{ getNPlusOneDisplay() }}</span>
+                    </div>
+
+                </div>
+
+                <!-- Mode édition -->
                 <p-dropdown *ngIf="!isViewMode" id="nPlusOneId" formControlName="nPlusOneId" [options]="employees"
                     optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez N+1" class="w-100"
-                    [filter]="true" filterBy="fullName"
-                    [class.is-invalid]="nPlusOneId?.invalid && nPlusOneId?.touched"></p-dropdown>
+                    [filter]="true" filterBy="fullName" [class.is-invalid]="nPlusOneId?.invalid && nPlusOneId?.touched">
+                </p-dropdown>
+
                 <div class="invalid-feedback" *ngIf="nPlusOneId?.invalid && nPlusOneId?.touched">
                     <span *ngIf="nPlusOneId?.errors?.['required']">Le N+1 est obligatoire</span>
                 </div>
             </div>
 
+            <!-- N+2 avec interactions premium -->
             <div class="col-md-3">
                 <label for="nPlusTwoId" class="form-label">N+2 <span *ngIf="!isViewMode"
                         class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text" disabled
-                    [value]="getDropdownDisplayValue(agentSelected?.nPlusTwo?.employeeId, employees)"
-                    class="form-control" />
+
+                <!-- Mode affichage avec interactions premium -->
+                <div *ngIf="isViewMode" class="premium-text-container" [class.truncated]="isNPlusTwoTruncated">
+
+                    <div class="premium-text-content">
+                        <span class="text-value">{{ getNPlusTwoDisplay() }}</span>
+                    </div>
+
+                </div>
+
+                <!-- Mode édition -->
                 <p-dropdown *ngIf="!isViewMode" id="nPlusTwoId" formControlName="nPlusTwoId" [options]="employees"
                     optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez N+2" class="w-100"
-                    [filter]="true" filterBy="fullName"
-                    [class.is-invalid]="nPlusTwoId?.invalid && nPlusTwoId?.touched"></p-dropdown>
+                    [filter]="true" filterBy="fullName" [class.is-invalid]="nPlusTwoId?.invalid && nPlusTwoId?.touched">
+                </p-dropdown>
+
                 <div class="invalid-feedback" *ngIf="nPlusTwoId?.invalid && nPlusTwoId?.touched">
                     <span *ngIf="nPlusTwoId?.errors?.['required']">Le N+2 est obligatoire</span>
                 </div>
             </div>
 
+            <!-- Directeur avec interactions premium -->
             <div class="col-md-3">
                 <label for="directorId" class="form-label">Directeur <span *ngIf="!isViewMode"
                         class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text" disabled [value]="agentSelected?.director?.fullName"
-                    class="form-control" />
+
+                <!-- Mode affichage avec interactions premium -->
+                <div *ngIf="isViewMode" class="premium-text-container" [class.truncated]="isDirectorTruncated">
+
+                    <div class="premium-text-content">
+                        <span class="text-value">{{ getDirectorDisplay() }}</span>
+                    </div>
+
+                </div>
+
+                <!-- Mode édition -->
                 <p-dropdown *ngIf="!isViewMode" id="directorId" formControlName="directorId" [options]="directors"
                     optionLabel="fullName" optionValue="employeeId" placeholder="Sélectionnez le directeur"
                     [filter]="true" filterBy="fullName" class="w-100"
-                    [class.is-invalid]="directorId?.invalid && directorId?.touched"></p-dropdown>
+                    [class.is-invalid]="directorId?.invalid && directorId?.touched">
+                </p-dropdown>
+
                 <div class="invalid-feedback" *ngIf="directorId?.invalid && directorId?.touched">
                     <span *ngIf="directorId?.errors?.['required']">Le directeur est obligatoire</span>
                 </div>
             </div>
 
+            <!-- Responsable Structure avec interactions premium -->
             <div class="col-md-3">
                 <label for="respoStructId" class="form-label">Respo Structure <span *ngIf="!isViewMode"
                         class="text-danger">*</span></label>
-                <input *ngIf="isViewMode" type="text" [value]="agentSelected?.respoStruct?.firstName"
-                    class="form-control" disabled />
+
+                <!-- Mode affichage avec interactions premium -->
+                <div *ngIf="isViewMode" class="premium-text-container" [class.truncated]="isRespoStructTruncated">
+
+                    <div class="premium-text-content">
+                        <span class="text-value">{{ getRespoStructDisplay() }}</span>
+                    </div>
+                </div>
+
+                <!-- Mode édition -->
                 <p-dropdown *ngIf="!isViewMode" id="respoStructId" formControlName="respoStructId"
                     [options]="structureManagers" optionLabel="fullName" optionValue="employeeId"
                     placeholder="Sélectionnez le responsable" class="w-100" [filter]="true" filterBy="fullName"
-                    [class.is-invalid]="respoStructId?.invalid && respoStructId?.touched"></p-dropdown>
+                    [class.is-invalid]="respoStructId?.invalid && respoStructId?.touched">
+                </p-dropdown>
+
                 <div class="invalid-feedback" *ngIf="respoStructId?.invalid && respoStructId?.touched">
                     <span *ngIf="respoStructId?.errors?.['required']">Le responsable est obligatoire</span>
                 </div>
             </div>
         </div>
-
-        <!-- Ligne 2 -->
-        <!-- <div class="row mb-3">
-            <div class="col-12">
-              <label for="casRh" class="form-label">Indicateur RH <span class="text-danger">*</span></label>
-              <textarea id="casRh" formControlName="casRh" placeholder="Indicateur RH" rows="3"
-                class="form-control" [class.is-invalid]="casRh?.invalid && casRh?.touched"
-                [readonly]="isViewMode"></textarea>
-              <div class="invalid-feedback" *ngIf="casRh?.invalid && casRh?.touched">
-                <span *ngIf="casRh?.errors?.['required']">L'indicateur RH est obligatoire</span>
-              </div>
-            </div>
-          </div> -->
     </fieldset>
+
 
     <!-- Barre d'actions - visible seulement en mode ajout et édition -->
     <div class="form-actions" *ngIf="!isViewMode">

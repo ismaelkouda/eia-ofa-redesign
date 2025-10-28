@@ -33,9 +33,9 @@ import { GlobalEvaluationSynthesisComponent } from '@shared/component/global-eva
 })
 export class AutoEvaluationFinalApiComponent implements OnInit {
   @Input() currentStatus: string = '';
-  
+
   @ViewChild(ObjectivesTableComponent) objectivesTableComponent!: ObjectivesTableComponent;
-  
+
   mainTabs = [
     { key: 'structure', label: 'Objectifs entité' },
     { key: 'api', label: 'Mon API' },
@@ -46,19 +46,19 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
   objectifs: any[] = [];
   user: any = {};
   isLoadingUser = true;
-  
+
   // Données pour la synthèse globale
   globalSynthesis: any = null;
   isLoadingSynthesis = false;
-  
+
   // Données pour la synthèse globale EIA & API
   globalEvaluationSynthesis: any = null;
   isLoadingGlobalEvaluationSynthesis = false;
-  
+
   // Propriétés pour la soumission de l'auto-évaluation
   isSubmittingAutoEvaluation = false;
   private currentModalRef: any = null;
-  
+
   // Propriétés pour le statut API
   apiStatus: string = '';
   showSubmitButton = true;
@@ -106,7 +106,7 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
         next: (response) => {
           console.log('✅ Statut API récupéré:', response);
           this.apiStatus = response?.data?.status || response?.status || response?.apiStatus || '';
-          
+
           // Afficher le bouton uniquement si le statut est 'initialized'
           const statusLower = this.apiStatus?.toLowerCase() || '';
           this.showSubmitButton = statusLower === 'initialized';
@@ -126,12 +126,12 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
 
   selectMainTab(key: string): void {
     this.selectedMainTab = key;
-    
+
     // Charger la synthèse globale si l'onglet est sélectionné
     if (key === 'synthesis') {
       this.loadGlobalSynthesis();
     }
-    
+
     // Charger la synthèse globale EIA & API si l'onglet est sélectionné
     if (key === 'global-synthesis') {
       this.loadGlobalEvaluationSynthesis();
@@ -140,7 +140,7 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
 
   // Méthode publique pour forcer le rechargement de la synthèse globale
   public refreshGlobalSynthesis(): void {
-    
+
     this.loadGlobalSynthesis();
   }
 
@@ -155,30 +155,30 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
   }
 
   private loadGlobalSynthesis(): void {
-    
+
     // Forcer le rechargement en vidant d'abord les données existantes
     this.globalSynthesis = null;
     this.isLoadingSynthesis = true;
-    
+
     // Utiliser la nouvelle API spécifique aux évaluations API
     const apiNumber = this.user?.apiEvalNumber || 'API-EVAL2109-2025';
     const typeEvaluation = 'submitted'; // auto-evaluation = submitted
-    
+
     // Ajouter un timestamp pour éviter le cache et forcer le rechargement
     const timestamp = Date.now();
-    
+
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
       next: (response) => {
-        
+
         this.globalSynthesis = response;
         this.isLoadingSynthesis = false;
-        
+
       },
       error: (error) => {
         console.error('=== ERREUR API (Final Auto-Eval) ===');
         console.error('Erreur lors du chargement de la synthèse globale API:', error);
         this.isLoadingSynthesis = false;
-        
+
       }
     });
   }
@@ -186,12 +186,12 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
   private loadGlobalEvaluationSynthesis(): void {
     this.globalEvaluationSynthesis = null;
     this.isLoadingGlobalEvaluationSynthesis = true;
-    
+
     const params = {
       evaluationType: 'submitted', // auto-evaluation = submitted
       apiEvalNumber: this.user?.apiEvalNumber
     };
-    
+
     this.reportingUseCases.getGlobalEvaluationsSynthesis(params).subscribe({
       next: (response) => {
         this.globalEvaluationSynthesis = response;
@@ -237,12 +237,12 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
     }
 
     this.isSubmittingAutoEvaluation = true;
-    
+
     // Mettre à jour l'état dans le modal
     if (this.currentModalRef) {
       this.currentModalRef.componentInstance.isSubmitting = true;
     }
-    
+
     const payload = {
       apiEvalNumber: this.user.apiEvalNumber,
       submittedComment: comment || undefined,

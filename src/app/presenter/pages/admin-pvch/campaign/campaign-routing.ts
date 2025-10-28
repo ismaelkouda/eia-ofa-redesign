@@ -51,6 +51,14 @@ export const pages: Routes = [
                   breadcrumb: 'Mise à jour d\'un Agent',
                 },
               },
+              {
+                path: ':agentId/view',
+                component: UpdateAgentComponent,
+                data: {
+                  title: 'Details d\'un Agent - HrValue',
+                  breadcrumb: 'Details d\'un Agent',
+                },
+              },
             ]
           },
         ]

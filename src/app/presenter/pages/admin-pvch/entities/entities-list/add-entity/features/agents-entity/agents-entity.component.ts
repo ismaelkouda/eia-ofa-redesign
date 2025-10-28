@@ -75,8 +75,8 @@ export class AgentsEntityComponent implements OnInit, OnDestroy {
       { field: 'categoryCode', header: 'CATEGORIE', centerAlign: true, width: '100' },
       { field: 'gender', header: 'SEXE', centerAlign: true, width: '80' },
       { field: 'contractType', header: 'TYPE CONTRAT', centerAlign: true, width: '120' },
-      { field: 'organizationalEntityName', header: 'STRUCTURE', width: '350' },
       { field: 'directionCode', header: 'DIRECTION', width: '150' },
+      { field: 'organizationalEntityName', header: 'STRUCTURE', width: '350' },
     ];
   }
 
