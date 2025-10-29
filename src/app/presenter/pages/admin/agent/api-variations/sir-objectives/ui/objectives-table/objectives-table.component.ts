@@ -165,38 +165,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
       next: (response: any) => {
         // Vérifier si la réponse est valide (succès même si data est null)
         if (response && response.error === false && response.statusCode === 200) {
-          if (response.data) {
-            // Mettre à jour l'ensemble de l'évaluation avec les données récupérées
-            // const recoveredData = this.mapEvaluationApiResponse(response.data);
-
-            // // Mettre à jour toutes les catégories SAVOIR, SAVOIR FAIRE, SAVOIR ETRE
-            // if (recoveredData?.categories) {
-            //   recoveredData.categories.forEach((recoveredCategory: any) => {
-            //     const categoryIndex = this.evaluation?.categories?.findIndex((cat: any) =>
-            //       cat.title === recoveredCategory.title
-            //     );
-
-            //     if (categoryIndex !== undefined && categoryIndex >= 0) {
-            //       // Mettre à jour la catégorie correspondante
-            //       this.evaluation.categories[categoryIndex] = recoveredCategory;
-            //     }
-            //   });
-
-            //   const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
-            //   this.notificationService.success(`Données d'évaluation récupérées depuis la ${sourceName} avec succès`);
-
-            //   // Rafraîchir la vue après mise à jour des données
-            //   this.cdr.detectChanges();
-            // } else {
-            //   this.notificationService.warning('Aucune donnée d\'évaluation trouvée dans la réponse');
-            // }
-          } else {
-            // data est null mais l'API a réussi - pas de données à récupérer
-            this.notificationService.success('Action effectuée avec succès');
-
-            // Rafraîchir les données d'évaluation après la récupération
-            // this.refreshEvaluationData();
-          }
+          this.loadCategories();
         } else {
           // Erreur de l'API
           this.notificationService.error('Erreur: réponse invalide de l\'API');
@@ -277,7 +246,6 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
   private isDataLoading = false;
   private lastLoadedTab: string | null = null;
   private lastLoadedCategory: any = null;
-  public routeMode: string | null = null;
   public selectedApiRow: any = null;
 
   constructor(
@@ -303,12 +271,13 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
   async ngOnInit(): Promise<void> {
     // Détecter le mode depuis l'URL si isSimulationMode n'est pas défini
     if (this.isSimulationMode === false) {
-      this.routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
-      this.isSimulationMode = this.routeMode === 'simulate';
+      const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
+      this.isSimulationMode = routeMode === 'simulate';
     }
 
     this.selectedApiRow = JSON.parse(localStorage.getItem('employee') || '{}');
     console.log('Selected API Row:', this.selectedApiRow);
+    await this.loadConnectedAgent();
     // if (selectedApiRow) {
     //   try {
     //     const rowData = JSON.parse(selectedApiRow);
@@ -372,11 +341,12 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
   public canRecoverEvaluation(row: any): boolean {
     if (!row) return false;
 
+    const path = window.location.pathname;
+    const isN1 = path.includes('/employee/n1');
     const allowedStatuses = ['initialized', 'submitted', 'completed'];
 
     return (
-      allowedStatuses.includes(row.status) &&
-      (row.isSimulated || row.isSubmitted)
+      (allowedStatuses.includes(row.status) && (row.isSimulated || row.isSubmitted)) && isN1
     );
   }
 

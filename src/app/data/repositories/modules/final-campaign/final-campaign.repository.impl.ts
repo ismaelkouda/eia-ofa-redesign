@@ -12,7 +12,7 @@ import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/a
 export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
   private baseUrl = environment.apiBaseUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getAllCollaborators(page: number = 1, filters?: any): Observable<any> {
     let url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators?page=${page}`;
@@ -63,7 +63,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
   }
 
   getMyStructureCollaborators(page: number = 1, filters?: any): Observable<any> {
-    let url = `${this.baseUrl}evaluations/v1.0/collaborators/my-structure-collaborators?page=${page}`;
+    let url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/collaborators/my-structure-collaborators?page=${page}`;
     if (filters) {
       const params = new URLSearchParams();
       if (filters.organizationalEntityCode) params.append('organizationalEntityCode', filters.organizationalEntityCode);
@@ -109,7 +109,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
 
   evaluateObjective(objectiveCode: string, payload: any, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<any> {
     const formData = new FormData();
-    
+
     // Add all payload properties to FormData
     Object.keys(payload).forEach(key => {
       if (payload[key] !== null && payload[key] !== undefined) {
@@ -147,12 +147,12 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
       employeeId,
       evaluationType,
     };
-    
+
     // Ajouter apiEvalNumber si fourni
     if (apiEvalNumber) {
       payload.apiEvalNumber = apiEvalNumber;
     }
-    
+
     return this.http.post<any>(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/my-objectives`, payload);
   }
 

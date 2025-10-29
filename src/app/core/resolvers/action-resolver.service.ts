@@ -1269,7 +1269,6 @@ export class ActionResolverService {
     // Logique pour all-my-collaborators, n1, n2, me : ajouter "Visualiser" en plus des autres actions
     // Vérifier si "Visualiser" n'est pas déjà présent pour éviter les duplications
     const hasVisualizeAction = actions.some(action => action.tooltipLabel === 'Visualiser');
-
     // Logique spéciale pour all-my-collaborators : ajouter les 3 boutons d'évaluation
     if (currentView === 'all-my-collaborators') {
       const eiaNumber = row.eiaNumber || row.campaign?.eiaNumber || row.agent?.eiaNumber;
@@ -2653,7 +2652,116 @@ export class ActionResolverService {
     }
 
     // Logique pour all-my-collaborators, n1, n2 : ajouter "Visualiser" seulement si pas déjà ajouté
-    if (currentView === 'all-my-collaborators' || currentView === 'n1' || currentView === 'n2') {
+    if (currentView === 'all-my-collaborators') {
+      const apiNumber = row.apiEvalNumber;
+
+      if (apiNumber) {
+        const isFinalCampaign = this.isFinalCampaignContext();
+        const basePath = isFinalCampaign ? '/final-campaign/eia/employee/all-my-collaborators/evaluation' : '/halfway-campaign/eia/employee/all-my-collaborators/evaluation';
+
+        // Bouton Évaluation normale
+        actions.push({
+          label: '',
+          icon: 'pi pi-eye',
+          tooltipLabel: 'Fiche évaluation',
+          styleClass: `p-button-info ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (Campaign API)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (Campaign API)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'view'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (Campaign API)');
+            }
+          },
+        });
+
+        // Bouton Auto-évaluation
+        actions.push({
+          label: '',
+          icon: 'pi pi-user',
+          tooltipLabel: 'Fiche auto-évaluation',
+          styleClass: `p-button-success ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (Campaign API)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (Campaign API)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'auto-evaluation'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (Campaign API)');
+            }
+          },
+        });
+
+        // Bouton Simulation
+        actions.push({
+          label: '',
+          icon: 'pi pi-play',
+          tooltipLabel: 'Fiche simulation',
+          styleClass: `p-button-warning ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (Campaign API)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (Campaign API)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'simulate'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (Campaign API)');
+            }
+          },
+        });
+      }
+    } else if (currentView === 'n1' || currentView === 'n2') {
       // Vérifier si une action "Visualiser" existe déjà
       const hasVisualiserAction = actions.some(action => action.tooltipLabel === 'Visualiser');
 

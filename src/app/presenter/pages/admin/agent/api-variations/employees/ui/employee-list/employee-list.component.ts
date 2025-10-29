@@ -209,6 +209,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       }
 
       this.type = newType;
+      console.log(" EmployeeListComponent - type ", this.type);
       if (!this.type) {
         this.setDocumentTitle('n1');
         this.tableTitle = this.mapTableTitle('n1');
@@ -252,6 +253,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       positionCode,
       employeeId: this.matriculeFilter || undefined
     };
+    console.log("this.type", this.type);
+
     switch (this.type) {
       case 'n1':
 
@@ -266,15 +269,17 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         break;
       case 'all-my-collaborators':
 
-
         // getAllCollaborators accepte maintenant les paramètres de filtres
         request$ = employeeUseCases.getAllCollaborators(currentPage, filters);
+        break;
+      case 'my-structure':
+        request$ = employeeUseCases.getMyStructureCollaborators(currentPage,);
         break;
       default:
         this.isLoadingObjectives = false;
         return;
     }
-console.log("azerttyuioikj,;jh:k;,f;:;,nbvbn,")
+
     request$.subscribe({
       next: (response) => {
         this.mapStatisticsToCards(response?.data);

@@ -342,7 +342,7 @@ export class StatisticsComponent implements OnInit {
       planifiees: {
         name: '',
         count: data.MyTasks?.PlannedCount || 0,
-        label: 'Nbre Planifiées',
+        label: 'Nbre à Planifier',
         subtitle: taskSubtitle,
         color: 'dark-green',
         icon: 'calendar-check',
@@ -350,7 +350,7 @@ export class StatisticsComponent implements OnInit {
       executees: {
         name: '',
         count: data.MyTasks?.ExecutedCount || 0,
-        label: 'Nbre Exécutées',
+        label: 'Nbre à Exécuter',
         subtitle: taskSubtitle,
         color: 'dark-teal',
         icon: 'clipboard-check',
@@ -358,7 +358,7 @@ export class StatisticsComponent implements OnInit {
       validees: {
         name: '',
         count: data.MyTasks?.ValidatedCount || 0,
-        label: 'Nbre Validées',
+        label: 'Nbre à Valider',
         subtitle: taskSubtitle,
         color: 'dark-indigo',
         icon: 'check-circle',
@@ -366,7 +366,7 @@ export class StatisticsComponent implements OnInit {
       tauxExecutees: {
         name: '',
         count: data.MyTasks?.ApprovedCount || 0,
-        label: 'Nbre Approuvées',
+        label: 'Nbre à Approuver',
         subtitle: taskSubtitle,
         color: 'dark-cyan',
         icon: 'check-double',
