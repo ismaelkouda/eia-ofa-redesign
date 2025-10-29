@@ -31,7 +31,8 @@ export const ApiVariationsEndpoints = {
   APPROVE_OBJECTIVE_EVALUATION: 'goal-setting/v1.0/ipa-evaluations/objectives/approve/{code}',
   REVIEW_OBJECTIVE: 'goal-setting/v1.0/objectives/review/{code}',
   MY_API_STATUS: 'goal-setting/v1.0/individual-perfs-agree/my-api-status',
-  
+  GET_API_EVALUATION_NOTES: 'goal-setting/v1.0/ipa-evaluations/retrieve-notes-from-evaluation/{employeeId}/{typeSheet}',
+
   // EIA Endpoints
   GET_EIA_N1: 'evaluations/v1.0/collaborators/my-n1',
   GET_SKILL_LEVEL_REFERENCES: 'campaign-and-base-settings/v1.0/skill-level-references/select-field',
@@ -48,7 +49,7 @@ export const ApiVariationsEndpoints = {
   APPROVE_EVALUATION: 'evaluations/v1.0/individual-annual-eval/approve',
   GLOBAL_SYNTHESE: 'evaluations/v1.0/individual-annual-eval/{employeeId}/{typeSheet}/global-synthese',
   SCHEDULE_EIA: 'evaluations/v1.0/individual-annual-eval/plan',
-  
+
   // API Campaign Endpoints (Halfway & Final)
   GET_API_N1: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-n1',
   GET_API_N2: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-n2',
@@ -56,12 +57,12 @@ export const ApiVariationsEndpoints = {
   GET_API_MY_STRUCTURE_COLLABORATORS: 'goal-setting/v1.0/ipa-evaluations/collaborators/my-structure-collaborators',
   UPDATE_API_HIERARCHICAL_ATTACHMENT: 'goal-setting/v1.0/ipa-evaluations/collaborators/update-hierarchical-attachment',
   GET_MY_API_EVAL_STATUS: 'goal-setting/v1.0/ipa-evaluations/my-api-eval-status',
-  
+
   // Reassignment Endpoints
   GET_MY_STRUCTURE_COLLABORATORS: 'evaluations/v1.0/collaborators/my-structure-collaborators',
   HIERARCHICAL_ATTACHMENT: 'evaluations/v1.0/collaborators/hierarchical-attachment',
   UPDATE_HIERARCHICAL_ATTACHMENT: 'goal-setting/v1.0/collaborators/update-hierarchical-attachment',
-  
+
   // Training Endpoints
   GET_TRAINING_DEMANDS_SKILLS_TO_DEVELOP: 'evaluations/v1.0/trainings/demands/skills-to-develop/{eiaNumber}/{typeSheet}',
   GET_TRAINING_DEMANDS_EMPLOYEE_SKILL: 'evaluations/v1.0/trainings/demands/employee-skill/{eiaNumber}',
@@ -75,10 +76,10 @@ export const ApiVariationsEndpoints = {
   CANCEL_TRAINING_DEMAND: 'evaluations/v1.0/trainings/demands/{trainingDemandId}/cancel',
   DELETE_TRAINING_DEMAND: 'evaluations/v1.0/trainings/demands/{trainingDemandId}/delete',
   GET_TRAINING_DEMAND_DETAILS: 'evaluations/v1.0/trainings/demands/details',
-  
+
   // Achievements Endpoints
   SAVE_ACHIEVEMENTS: 'goal-setting/v1.0/objectives/{code}/save-achievements',
-  
+
   // Employee Journal Endpoints
   GET_EMPLOYEE_JOURNAL: 'goal-setting/v1.0/employee-journal/{apiNumber}'
 };

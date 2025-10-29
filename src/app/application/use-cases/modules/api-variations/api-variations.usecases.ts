@@ -11,7 +11,7 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
   constructor(
     @Inject(API_VARIATIONS_REPOSITORY)
     private readonly apiVariationRepo: ApiVariationsRepository,
-  ) {}
+  ) { }
 
   getAllStrategicAxis(): Observable<any> {
     return this.apiVariationRepo.getAllStrategicAxis();
@@ -212,6 +212,10 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.getEvaluationSheetByType(eiaNumber, typeSheet);
   }
 
+  getApiEvaluationNotes(eiaNumber: string, typeSheet: string): Observable<any> {
+    return this.apiVariationRepo.getApiEvaluationNotes(eiaNumber, typeSheet);
+  }
+
   submitEvaluation(payload: any): Observable<any> {
     return this.apiVariationRepo.submitEvaluation(payload);
   }
@@ -316,7 +320,7 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
   getTrainingDemandDetails(payload: { eiaNumber: string; trainingDemandId: string; demandType: string }): Observable<any> {
     return this.apiVariationRepo.getTrainingDemandDetails(payload);
   }
-  
+
   getSkillLevelReferences(): Observable<any> {
     return this.apiVariationRepo.getSkillLevelReferences();
   }

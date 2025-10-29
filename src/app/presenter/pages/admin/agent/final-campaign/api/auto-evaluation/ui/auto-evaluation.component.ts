@@ -109,7 +109,7 @@ export class AutoEvaluationFinalApiComponent implements OnInit {
 
           // Afficher le bouton uniquement si le statut est 'initialized'
           const statusLower = this.apiStatus?.toLowerCase() || '';
-          this.showSubmitButton = statusLower === 'initialized';
+          this.showSubmitButton = statusLower === 'initialized' || statusLower === 'submitted';
           console.log('🔍 showSubmitButton:', this.showSubmitButton, 'apiStatus:', this.apiStatus, 'statusLower:', statusLower);
         },
         error: (error) => {

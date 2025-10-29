@@ -187,14 +187,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     this.columns = this.initColumns();
     this.initActionButtons();
     this.initFilterItems();
-
-    // Réinitialiser les filtres au démarrage
     this.resetFilters();
-
-    // Réinitialiser les filtres au démarrage
-    this.resetFilters();
-
-    // Charger les données de filtres dynamiques
     this.loadDynamicFilterData();
 
     this.route.queryParams.subscribe(queryParams => {
@@ -213,7 +206,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       // Si le type a changé, réinitialiser les filtres
       if (newType !== this.type) {
         this.resetFilters(newType);
-        this.resetFilters(newType);
       }
 
       this.type = newType;
@@ -221,13 +213,11 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.setDocumentTitle('n1');
         this.tableTitle = this.mapTableTitle('n1');
         this.columns = this.initColumns();
-        this.columns = this.initColumns();
         this.initActionButtons();
         this.currentView = 'n1';
       } else {
         this.setDocumentTitle(this.type);
         this.tableTitle = this.mapTableTitle(this.type);
-        this.columns = this.initColumns();
         this.columns = this.initColumns();
         this.initActionButtons();
         this.currentView = this.type;
@@ -265,16 +255,13 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     switch (this.type) {
       case 'n1':
 
-
         // getAllN1 accepte un paramètre filters optionnel
-        request$ = employeeUseCases.getMyN1(currentPage, filters);
         request$ = employeeUseCases.getMyN1(currentPage, filters);
         break;
       case 'n2':
 
 
         // getAllN2 accepte maintenant les paramètres de filtres
-        request$ = employeeUseCases.getMyN2(currentPage, filters);
         request$ = employeeUseCases.getMyN2(currentPage, filters);
         break;
       case 'all-my-collaborators':
@@ -287,7 +274,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.isLoadingObjectives = false;
         return;
     }
-
+console.log("azerttyuioikj,;jh:k;,f;:;,nbvbn,")
     request$.subscribe({
       next: (response) => {
         this.mapStatisticsToCards(response?.data);
@@ -315,6 +302,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
           return mappedEmployee;
         }) || [];
+        console.log(" this.employees ", this.employees);
+
         this.data.currentPage = pagination?.currentPage ?? 1;
         this.data.lastPage = pagination?.lastPage ?? 1;
         this.data.total = pagination?.total ?? this.employees.length;

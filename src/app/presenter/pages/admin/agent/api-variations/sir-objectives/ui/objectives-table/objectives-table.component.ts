@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, Injector, OnChanges, SimpleChanges, Output, EventEmitter, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ActionButtonsComponent } from '@components/action-buttons/action-buttons.component';
@@ -123,6 +123,12 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
   result: any = null;
   globalResult: any = null;
 
+  // Propriétés pour le modal de récupération des données
+  showRecoverDataModal = false;
+  showRecoverEvaluationModal = false;
+  isLoadingRecoverData = false;
+  recoverDataType: 'evaluation' | 'competences' | 'career' | 'autres-formations' = 'evaluation';
+
   // Propriétés pour le rafraîchissement
   private refreshSubscription: Subscription = new Subscription();
 
@@ -133,6 +139,85 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
 
   hasGlobalResult(): boolean {
     return this.globalResult && (this.globalResult.note !== undefined || this.globalResult.appreciation !== undefined || this.globalResult.average !== undefined);
+  }
+
+  openRecoverEvaluationModal(): void {
+    this.showRecoverEvaluationModal = true;
+    this.cdr.detectChanges();
+    console.log("showRecoverEvaluationModal", this.showRecoverEvaluationModal);
+  }
+
+  // Méthode pour récupérer l'ensemble des données d'évaluation (SAVOIR, SAVOIR FAIRE, SAVOIR ETRE)
+  recoverEvaluationData(typeSheet: 'submitted' | 'simulated'): void {
+
+    this.isLoadingRecoverData = true;
+
+    const apiNumber = this.selectedApiRow?.apiEvalNumber;
+
+    if (!apiNumber) {
+      this.notificationService.error('Impossible de récupérer les données: apiNumber manquant');
+      this.isLoadingRecoverData = false;
+      return;
+    }
+
+    // Utiliser l'API getApiEvaluationNotes pour récupérer toutes les données d'évaluation
+    this.apiVariations.getApiEvaluationNotes(apiNumber, typeSheet).subscribe({
+      next: (response: any) => {
+        // Vérifier si la réponse est valide (succès même si data est null)
+        if (response && response.error === false && response.statusCode === 200) {
+          if (response.data) {
+            // Mettre à jour l'ensemble de l'évaluation avec les données récupérées
+            // const recoveredData = this.mapEvaluationApiResponse(response.data);
+
+            // // Mettre à jour toutes les catégories SAVOIR, SAVOIR FAIRE, SAVOIR ETRE
+            // if (recoveredData?.categories) {
+            //   recoveredData.categories.forEach((recoveredCategory: any) => {
+            //     const categoryIndex = this.evaluation?.categories?.findIndex((cat: any) =>
+            //       cat.title === recoveredCategory.title
+            //     );
+
+            //     if (categoryIndex !== undefined && categoryIndex >= 0) {
+            //       // Mettre à jour la catégorie correspondante
+            //       this.evaluation.categories[categoryIndex] = recoveredCategory;
+            //     }
+            //   });
+
+            //   const sourceName = typeSheet === 'submitted' ? 'auto-évaluation' : 'simulation';
+            //   this.notificationService.success(`Données d'évaluation récupérées depuis la ${sourceName} avec succès`);
+
+            //   // Rafraîchir la vue après mise à jour des données
+            //   this.cdr.detectChanges();
+            // } else {
+            //   this.notificationService.warning('Aucune donnée d\'évaluation trouvée dans la réponse');
+            // }
+          } else {
+            // data est null mais l'API a réussi - pas de données à récupérer
+            this.notificationService.success('Action effectuée avec succès');
+
+            // Rafraîchir les données d'évaluation après la récupération
+            // this.refreshEvaluationData();
+          }
+        } else {
+          // Erreur de l'API
+          this.notificationService.error('Erreur: réponse invalide de l\'API');
+        }
+
+        this.isLoadingRecoverData = false;
+
+        this.closeRecoverEvaluationModal();
+      },
+      error: (error: any) => {
+        console.error('Erreur lors de la récupération des données d\'évaluation depuis', typeSheet, ':', error);
+        this.notificationService.error(`Erreur lors de la récupération des données d'évaluation depuis ${typeSheet}`);
+        this.isLoadingRecoverData = false;
+
+        this.closeRecoverEvaluationModal();
+      }
+    });
+  }
+
+  closeRecoverEvaluationModal(): void {
+    this.showRecoverEvaluationModal = false;
   }
 
   formatNumber(value: string | number): string {
@@ -192,6 +277,8 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
   private isDataLoading = false;
   private lastLoadedTab: string | null = null;
   private lastLoadedCategory: any = null;
+  public routeMode: string | null = null;
+  public selectedApiRow: any = null;
 
   constructor(
     private router: Router,
@@ -208,16 +295,35 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
     private reportingUseCases: ReportingUseCases,
     private cacheService: ComponentCacheService,
     private objectivesPdfExportService: ObjectivesPdfExportService,
-    private tableRefreshService: TableRefreshService
+    private tableRefreshService: TableRefreshService,
+    private cdr: ChangeDetectorRef,
   ) {
   }
 
   async ngOnInit(): Promise<void> {
     // Détecter le mode depuis l'URL si isSimulationMode n'est pas défini
     if (this.isSimulationMode === false) {
-      const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
-      this.isSimulationMode = routeMode === 'simulate';
+      this.routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
+      this.isSimulationMode = this.routeMode === 'simulate';
     }
+
+    this.selectedApiRow = JSON.parse(localStorage.getItem('employee') || '{}');
+    console.log('Selected API Row:', this.selectedApiRow);
+    // if (selectedApiRow) {
+    //   try {
+    //     const rowData = JSON.parse(selectedApiRow);
+    //     this.selectedAgent = {
+    //       employeeId: rowData.employeeId || rowData.matricule || '',
+    //       firstName: rowData.firstName || rowData.first_name || '',
+    //       lastName: rowData.lastName || rowData.last_name || '',
+    //       position: rowData.position || rowData.positionString || rowData.poste || '',
+    //       email: rowData.email || '',
+    //       apiNumber: rowData.apiNumber || rowData.campaign?.apiNumber || rowData.agent?.apiNumber || ''
+    //     };
+    //   } catch (error) {
+    //     console.warn('Error parsing selectedApiRow:', error);
+    //   }
+    // }
 
     await this.loadConnectedAgent();
     // Charger le user connecté pour récupérer l'apiEvalNumber si nécessaire
@@ -262,6 +368,18 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
       // this.actionButtons = this.initActionButtons(); // Remplacé par mainActionButtons
     }
   }
+
+  public canRecoverEvaluation(row: any): boolean {
+    if (!row) return false;
+
+    const allowedStatuses = ['initialized', 'submitted', 'completed'];
+
+    return (
+      allowedStatuses.includes(row.status) &&
+      (row.isSimulated || row.isSubmitted)
+    );
+  }
+
 
   private updateTitle(): void {
     const titles: Record<string, string> = {
@@ -745,14 +863,14 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
 
       if (isFinalCampaign) {
         // En mode final-campaign, utiliser FinalCampaignUseCases
-        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
+        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.apiNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.apiNumber;
         this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber).subscribe({
           next: handleApiResponse,
           error: handleApiError
         });
       } else if (isHalfwayCampaign) {
         // En mode halfway-campaign, utiliser HalfwayCampaignUseCases
-        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
+        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.apiNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.apiNumber;
         this.halfwayCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber).subscribe({
           next: handleApiResponse,
           error: handleApiError
@@ -1628,7 +1746,7 @@ export class ObjectivesTableComponent implements OnInit, OnChanges, OnDestroy {
       // Utiliser le service approprié selon le contexte
       let serviceCall;
       if (this.contextType === 'evaluation') {
-        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.eiaNumber;
+        const apiEvalNumber = this.employee?.apiEvalNumber || this.employee?.apiNumber || this.connectedUser?.apiEvalNumber || this.connectedUser?.apiNumber;
         serviceCall = this.finalCampaignUseCases.getMyObjectives(strategicAxisUniqId, employeeCode, evaluationType, apiEvalNumber);
       } else {
         serviceCall = this.apiVariations.getMyObjectives(strategicAxisUniqId, employeeCode);

@@ -6,7 +6,7 @@ import { OrganigrammeRepository } from './organigramme.repository';
 
 @Injectable({ providedIn: 'root' })
 export class OrganigrammeRepositoryImpl implements OrganigrammeRepository {
-    private readonly baseUrl = 'http://10.10.50.54:20000/campaign-and-base-settings/v1.0';
+    private readonly baseUrl = 'https://hr-value-saas-service-api.paas.imako.digital';
 
     constructor(private http: HttpClient) { }
 

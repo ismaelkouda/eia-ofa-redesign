@@ -17,7 +17,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     private http: HttpClient,
     @Inject(API_BASE_URL) private baseUrl: string,
     private storageService: StorageService,
-  ) {}
+  ) { }
 
   getAllStrategicAxis(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_ALL_STRATEGIC_AXIS}`);
@@ -325,12 +325,12 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
         if (!employeeId) {
           throw new Error('Employee ID not found in user data');
         }
-        const payload = { 
+        const payload = {
           employeeId,
           campaignType: campaignType || 'halfway', // Par défaut mi-parcours pour la compatibilité
           timestamp: Date.now() // Ajouter un timestamp pour éviter le cache
         };
-        
+
         return this.http.post<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_MY_EIA}`, payload);
       })
     );
@@ -342,7 +342,7 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = ApiVariationsEndpoints.GET_EVALUATION_SHEET
       .replace('{employeeId}', encodedEiaNumber)
       .replace('{typeSheet}', typeSheet);
-    
+
     // Détecter le type de campagne basé sur l'eiaNumber
     const campaignType = eiaNumber.includes('FINALE') ? 'FINAL' : 'HALFWAY';
     return this.http.get<any>(`${this.baseUrl}${url}`);
@@ -354,9 +354,19 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = ApiVariationsEndpoints.GET_EVALUATION_SHEET_BY_TYPE
       .replace('{employeeId}', encodedEiaNumber)
       .replace('{typeSheet}', typeSheet);
-    
+
     // Détecter le type de campagne basé sur l'eiaNumber
     const campaignType = eiaNumber.includes('FINALE') ? 'FINAL' : 'HALFWAY';
+    return this.http.get<any>(`${this.baseUrl}${url}`);
+  }
+
+  getApiEvaluationNotes(eiaNumber: string, typeSheet: string): Observable<any> {
+    // Encoder l'eiaNumber pour éviter les problèmes avec les caractères spéciaux
+    const encodedEiaNumber = encodeURIComponent(eiaNumber);
+    const url = ApiVariationsEndpoints.GET_API_EVALUATION_NOTES
+      .replace('{employeeId}', encodedEiaNumber)
+      .replace('{typeSheet}', typeSheet);
+
     return this.http.get<any>(`${this.baseUrl}${url}`);
   }
 
@@ -544,20 +554,20 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.GET_TRAINING_DEMAND_DETAILS}`;
     return this.http.post<any>(url, payload);
   }
-  
+
   getSkillLevelReferences(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}${ApiVariationsEndpoints.GET_SKILL_LEVEL_REFERENCES}`);
   }
 
   saveAchievements(request: SaveAchievementsRequest): Observable<SaveAchievementsResponse> {
     const url = `${this.baseUrl}${ApiVariationsEndpoints.SAVE_ACHIEVEMENTS.replace('{code}', request.objectiveCode)}`;
-    
+
     // Créer le FormData selon la structure demandée
     const formData = new FormData();
-    
+
     // Ajouter la period au FormData
     formData.append('period', request.period.toString());
-    
+
     // Mapper les réalisations selon le format attendu
     request.achievements.forEach(achievement => {
       const fieldName = QUARTER_FIELD_MAPPING[request.quarter];
@@ -570,17 +580,17 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
 
   evaluateObjective(objectiveCode: string, payload: any, context: 'submitted' | 'normal' | 'simulated' = 'normal'): Observable<any> {
     const url = `${this.baseUrl}goal-setting/v1.0/ipa-evaluations/objectives/${objectiveCode}/${context}`;
-    
+
     // Convertir le payload en FormData pour gérer l'upload de fichier
     const formData = new FormData();
-    
+
     // Ajouter tous les champs du payload au FormData
     Object.keys(payload).forEach(key => {
       if (payload[key] !== null && payload[key] !== undefined) {
         formData.append(key, payload[key]);
       }
     });
-    
+
     return this.http.post<any>(url, formData);
   }
 
@@ -601,13 +611,13 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
     // Si le premier paramètre est un string, c'est la nouvelle signature
     if (typeof objectiveCodeOrPayload === 'string') {
       // Choisir l'endpoint selon le contexte (par défaut évaluation pour compatibilité)
-      const endpoint = context === 'declination' 
+      const endpoint = context === 'declination'
         ? `goal-setting/v1.0/objectives/accept/${objectiveCodeOrPayload}`
         : `goal-setting/v1.0/ipa-evaluations/objectives/accept/${objectiveCodeOrPayload}`;
 
       return this.http.post(`${this.baseUrl}${endpoint}`, payload!);
     }
-    
+
     // Si c'est un appel avec un seul paramètre (ancienne signature), utiliser l'endpoint par défaut
     if (payload === undefined && context === undefined) {
       const oldPayload = objectiveCodeOrPayload;
@@ -618,10 +628,10 @@ export class ApiVariationsRepositoryImpl implements ApiVariationsRepository {
         };
         return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, newPayload);
       }
-      
+
       return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, oldPayload);
     }
-    
+
     // Fallback pour les autres cas (ne devrait pas arriver)
     return this.http.post(`${this.baseUrl}goal-setting/v1.0/ipa-evaluations/accept`, objectiveCodeOrPayload);
   }

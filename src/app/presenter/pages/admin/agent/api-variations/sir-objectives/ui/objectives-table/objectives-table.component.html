@@ -1,25 +1,33 @@
-@if (isLoadingCategories) {
-<ul class="nav nav-tabs sub-tabs mb-3 mt-3">
-  @for (i of [1, 2, 3, 4, 5]; track i) {
-  <li class="nav-item">
-    <a class="nav-link disabled">
-      <div class="skeleton skeleton-tab"></div>
-    </a>
-  </li>
+<div class="category-tabs-with-reset">
+  @if (isLoadingCategories) {
+  <ul class="nav nav-tabs sub-tabs mb-3 mt-3">
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+    <li class="nav-item">
+      <a class="nav-link disabled">
+        <div class="skeleton skeleton-tab"></div>
+      </a>
+    </li>
+    }
+  </ul>
+  } @else {
+  <ul class="nav nav-tabs sub-tabs mb-3 mt-3">
+    @for (category of categories; track category.id) {
+    <li class="nav-item">
+      <a class="nav-link" [class.active]="selectedCategory?.id === category.id" href="javascript:void(0);"
+        (click)="selectCategory(category)">
+        {{ category?.name }}
+      </a>
+    </li>
+    }
+  </ul>
   }
-</ul>
-} @else {
-<ul class="nav nav-tabs sub-tabs mb-3 mt-3">
-  @for (category of categories; track category.id) {
-  <li class="nav-item">
-    <a class="nav-link" [class.active]="selectedCategory?.id === category.id" href="javascript:void(0);"
-      (click)="selectCategory(category)">
-      {{ category?.name }}
-    </a>
-  </li>
-  }
-</ul>
-}
+
+  <button class="recover-evaluation-btn" *ngIf="canRecoverEvaluation(selectedApiRow)"
+    (click)="openRecoverEvaluationModal()">
+    <i class="pi pi-download"></i>
+    <span>Récupérer les données</span>
+  </button>
+</div>
 
 <div class="row mb-4 px-1 align-items-center justify-content-between flex-wrap">
   <div class="col-auto mb-2 mb-sm-0">
@@ -122,3 +130,50 @@
 
 <app-export-objectives-modal [visible]="showExportModal" (visibleChange)="showExportModal = $event"
   (exportConfirmed)="onExportConfirmed($event)" />
+
+<!-- Modal de récupération des données d'évaluation -->
+@if (showRecoverEvaluationModal) {
+<div class="modal-overlay" (click)="closeRecoverEvaluationModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Récupérer les données d'évaluation</h3>
+      <button class="modal-close" (click)="closeRecoverEvaluationModal()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p>Choisissez la source des données à récupérer pour l'ensemble SAVOIR, SAVOIR-FAIRE et SAVOIR-ETRE :</p>
+
+      <div class="recover-options">
+        @if (selectedApiRow.isSubmitted) {
+        <button class="recover-option" (click)="recoverEvaluationData('submitted')" [disabled]="isLoadingRecoverData">
+          <i class="pi pi-user"></i>
+          <div class="option-content">
+            <h4>Auto-évaluation</h4>
+            <p>Récupérer les données de l'auto-évaluation de l'agent</p>
+          </div>
+        </button>
+        }
+
+        @if (selectedApiRow.isSimulated) {
+        <button class="recover-option" (click)="recoverEvaluationData('simulated')" [disabled]="isLoadingRecoverData">
+          <i class="pi pi-play"></i>
+          <div class="option-content">
+            <h4>Simulation</h4>
+            <p>Récupérer les données de votre simulation précédente</p>
+          </div>
+        </button>
+        }
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="modal-cancel" (click)="closeRecoverEvaluationModal()">
+        Annuler
+      </button>
+    </div>
+  </div>
+</div>
+}

@@ -39,38 +39,39 @@ export interface ApiVariationsRepository {
   approveObjective(code: string, payload: any): Observable<any>;
   reviewObjective(code: string, payload: any): Observable<any>;
   getMyApiStatus(): Observable<any>;
-  
+
   // EIA Methods
   getEiaN1(page: number, filters?: any): Observable<any>;
   getEiaN2(page: number, filters?: any): Observable<any>;
   getEiaAllCollaborators(page: number, filters?: any): Observable<any>;
-  
+
   // Nouvelles méthodes EIA avec endpoints evaluations/v1.0/
   getEiaMyN1(page: number, filters?: any): Observable<any>;
   getEiaMyN2(page: number, filters?: any): Observable<any>;
   getMyEia(campaignType?: 'halfway' | 'final'): Observable<any>;
   getEvaluationSheet(eiaNumber: string, typeSheet: string): Observable<any>;
   getEvaluationSheetByType(eiaNumber: string, typeSheet: string): Observable<any>;
+  getApiEvaluationNotes(eiaNumber: string, typeSheet: string): Observable<any>;
   submitEvaluation(payload: any): Observable<any>;
   completeEvaluation(payload: any): Observable<any>;
   acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }, context?: 'evaluation' | 'declination'): Observable<any>;
   validateEvaluation(payload: any): Observable<any>;
   approveEvaluation(payload: any): Observable<any>;
   scheduleEIA(eiaNumber: string, planForDate: string): Observable<any>;
-  
+
   // API Campaign Methods (Halfway & Final)
   getApiN1(page: number, filters?: any): Observable<any>;
   getApiN2(page: number, filters?: any): Observable<any>;
   getApiAllCollaborators(page: number, filters?: any): Observable<any>;
   getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any>;
-  
+
   // Reassignment Methods
   getMyStructureCollaborators(page: number): Observable<any>;
   getMyStructureCollaboratorsApi(page: number, filters?: any): Observable<any>;
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;
   updateHierarchicalAttachment(payload: { apiNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;
   updateApiHierarchicalAttachment(payload: { apiEvalNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;
-  
+
   // Training Methods
   getTrainingDemandsSkillsToDevelop(eiaNumber: string, typeSheet: string): Observable<any>;
   getTrainingDemandsEmployeeSkill(eiaNumber: string): Observable<any>;
@@ -84,21 +85,21 @@ export interface ApiVariationsRepository {
   cancelTrainingDemand(trainingDemandId: string): Observable<any>;
   deleteTrainingDemand(trainingDemandId: string): Observable<any>;
   getTrainingDemandDetails(payload: { eiaNumber: string; trainingDemandId: string; demandType: string }): Observable<any>;
-  
+
   // Skills Methods
   getSkillLevelReferences(): Observable<any>;
-  
+
   // Achievements Methods
   saveAchievements(request: SaveAchievementsRequest): Observable<SaveAchievementsResponse>;
-  
+
   // Evaluation Methods
   evaluateObjective(objectiveCode: string, payload: any, context?: 'submitted' | 'normal' | 'simulated'): Observable<any>;
   acceptEvaluation(objectiveCodeOrPayload: string | any, payload?: { acceptedComment: string }, context?: 'evaluation' | 'declination'): Observable<any>;
   acceptEiaEvaluation(payload: any): Observable<any>;
-  
+
   // Employee Journal Methods
   getEmployeeJournal(apiNumber: string): Observable<any>;
-  
+
   // Planification Methods
   planifyEmployee(employeeId: string, planForDate: string): Observable<any>;
 }
