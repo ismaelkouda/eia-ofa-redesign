@@ -43,7 +43,7 @@ import { AddPostComponent } from '../add-post/add-post.component';
   styleUrl: './reaffect-post-to-competence.component.scss'
 })
 export class ReaffectPostToCompetenceComponent implements OnInit {
-  globalFilterFields = ['skillCode', 'skillName', 'skillLevelReferenceValue', 'year'];
+  globalFilterFields = ['skillCode', 'skillName', 'skillLevelReferenceName', 'year'];
   columns: ColumnDefinition[] = [];
   actionButtons: ActionButton[];
   actionButtonsTable: TableActionButton[];
@@ -95,7 +95,7 @@ export class ReaffectPostToCompetenceComponent implements OnInit {
     return [
       { field: 'skillCode', header: 'CODE', centerAlign: true, width: '120' },
       { field: 'skillName', header: 'LIBELLE COMPETENCE', width: '400' },
-      { field: 'skillLevelReferenceValue', header: 'NIVEAU', centerAlign: true, width: '120' },
+      { field: 'skillLevelReferenceName', header: 'NIVEAU', centerAlign: true, width: '120' },
       { field: 'year', header: 'ANNEE', width: '150', centerAlign: true },
     ];
   }

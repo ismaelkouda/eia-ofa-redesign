@@ -253,8 +253,8 @@ export class ApiVariationsUseCases implements EmployeeListUseCases {
     return this.apiVariationRepo.getApiAllCollaborators(page, filters);
   }
 
-  getMyStructureCollaborators(page: number): Observable<any> {
-    return this.apiVariationRepo.getMyStructureCollaborators(page);
+  getMyStructureCollaborators(page: number, filters?: any): Observable<any> {
+    return this.apiVariationRepo.getMyStructureCollaborators(page, filters);
   }
 
   getMyStructureCollaboratorsApi(page: number, filters?: any): Observable<any> {

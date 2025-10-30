@@ -66,6 +66,14 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     'totalGoals',
     'status',
   ];
+  private listStatus = [
+    { label: 'Initialiser', value: 'initialized' },
+    { label: 'Soumis', value: 'submitted' },
+    { label: 'Effectuer', value: 'completed' },
+    { label: 'Accepter', value: 'accepted' },
+    { label: 'Valider', value: 'validated' },
+    { label: 'Approuver', value: 'approved' },
+  ];
   searchTerm: string = '';
   data: Pagination = {
     count: 50,
@@ -88,6 +96,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   tableTitle: string = '';
   showPlanModal = false;
   matriculeFilter: string = '';
+  statusCode: string = '';
   selectedRow: any = null;
   showCalendarModal = false;
   isLoadingObjectives = false;
@@ -124,7 +133,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
           this.columns = this.initColumns();
           this.actionButtons = this.initActionButtons();
           this.filterItems = this.initFilterItems();
-          
+
           // Réinitialiser les données
           this.data.currentPage = 1;
           this.employees = [];
@@ -132,16 +141,16 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
           this.isLoadingStatistics = true;
           this.isLoadingObjectives = false;
           this.isLoadingFilters = true;
-          
+
           // Recharger les données de filtres dynamiques
           this.loadDynamicFilterData();
-          
+
           // Charger les nouvelles données
           this.loadObjectivesByCategory();
         }
       })
     );
-    
+
     // Initialisation initiale
     this.type = this.route.snapshot.params['type'];
     this.currentView = this.type;
@@ -150,16 +159,16 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     this.columns = this.initColumns();
     this.actionButtons = this.initActionButtons();
     this.filterItems = this.initFilterItems();
-    
+
     // Charger les données de filtres dynamiques
     this.loadDynamicFilterData();
-    
+
     this.loadObjectivesByCategory();
   }
 
   private loadDynamicFilterData(): void {
     this.isLoadingFilters = true;
-    
+
     this.filterDataService.initFilterItems().subscribe({
       next: (filterData) => {
         // Mettre à jour les données de filtres avec les données dynamiques
@@ -204,7 +213,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     if (this.isDataLoading) {
       return;
     }
-    
+
     this.isDataLoading = true;
     this.isLoadingObjectives = true;
     let request$: Observable<any>;
@@ -228,6 +237,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
       classificationCode,
       categoryCode,
       positionCode,
+      status: this.statusCode,
       employeeId: this.matriculeFilter || undefined
     };
     switch (this.type) {
@@ -241,19 +251,19 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         request$ = this.apiVariations.getEiaAllCollaborators(currentPage, filters);
         break;
       case 'my-structure':
-        request$ = this.apiVariations.getMyStructureCollaborators(currentPage);
+        request$ = this.apiVariations.getMyStructureCollaborators(currentPage, filters);
         break;
       default:
         this.isLoadingObjectives = false;
         this.isDataLoading = false;
         return;
     }
-    
+
     // Annuler la souscription précédente si elle existe
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    
+
     this.dataSubscription = request$.subscribe({
       next: (response) => {
         this.mapStatisticsToCards(response?.data);
@@ -330,7 +340,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   private initFilterItems() {
     return [
       {
-        col: 2,
+        col: 1,
         type: 'input' as const,
         labelText: 'Matricule',
         placeholder: 'Ex : 4567',
@@ -378,7 +388,25 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         value: null,
         optionFilterLabel: 'label',
       },
+      {
+        col: 2,
+        type: 'dropdown' as const,
+        labelText: 'Statut',
+        placeholder: 'Sélectionner',
+        data: this.listStatus,
+        value: null,
+        optionFilterLabel: 'label',
+        callbackFunction: (value: any) => this.callbackFunctionStatus(value),
+      }
     ];
+  }
+
+  callbackFunctionStatus(status: any) {
+    if (typeof status === 'object' && status !== null) {
+      this.statusCode = status.value;
+    } else {
+      this.statusCode = '';
+    }
   }
 
   private initColumns(): ColumnDefinition[] {
@@ -388,9 +416,9 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
         { field: 'fullName', header: 'Nom & Prénoms' },
         { field: 'positionString', header: 'Poste', width: '300' },
         { field: 'orgEntity.fullName', displayFields: ['orgEntity.fullName'], header: 'Entité' },
-        { 
-          field: 'nPlusOne', 
-          header: 'N+1', 
+        {
+          field: 'nPlusOne',
+          header: 'N+1',
           centerAlign: true,
           width: '200',
           formatter: (value: any) => {
@@ -398,9 +426,9 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
             return `${value.firstName} ${value.lastName}`;
           }
         },
-        { 
-          field: 'nPlusTwo', 
-          header: 'N+2', 
+        {
+          field: 'nPlusTwo',
+          header: 'N+2',
           centerAlign: true,
           width: '200',
           formatter: (value: any) => {
@@ -450,7 +478,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     }
     const categoryFilter = this.filterItems.find(item => item.labelText === 'Catégorie');
     if (!categoryFilter) return;
-    
+
     if (!classificationCode) {
       // Si aucune classification n'est sélectionnée, vider les catégories
       categoryFilter.data = [];
@@ -475,7 +503,7 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
     // Valider que le matricule contient exactement 4 chiffres
     if (value && typeof value === 'string') {
       const numericValue = value.replace(/\D/g, ''); // Garder seulement les chiffres
-      
+
       // Limiter à 4 chiffres maximum
       if (numericValue.length > 4) {
         this.matriculeFilter = numericValue.substring(0, 4);
@@ -606,14 +634,14 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
   getPlannedInterviews(): any[] {
     const today = new Date();
     today.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
-    
+
     return this.employees
       .filter((emp: any) => {
         if (!emp.isPlanned || !emp.planForDate) return false;
-        
+
         const planDate = new Date(emp.planForDate);
         planDate.setHours(0, 0, 0, 0); // Mettre à minuit pour comparer seulement les dates
-        
+
         return planDate >= today; // Garder seulement les dates >= aujourd'hui
       })
       .map((emp: any, idx: number) => ({
@@ -635,22 +663,22 @@ export class EmployeeFinalEiaComponent implements OnInit, OnDestroy {
 
   private extractFilterValue(value: any): string {
     if (!value) return '';
-    
+
     // Si c'est un objet avec une propriété 'value'
     if (typeof value === 'object' && value.value !== undefined) {
       return value.value;
     }
-    
+
     // Si c'est une chaîne directement
     if (typeof value === 'string') {
       return value;
     }
-    
+
     // Si c'est un objet avec une propriété 'code'
     if (typeof value === 'object' && value.code !== undefined) {
       return value.code;
     }
-    
+
     return '';
   }
 

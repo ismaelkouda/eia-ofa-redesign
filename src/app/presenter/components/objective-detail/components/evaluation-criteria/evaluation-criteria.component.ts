@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { HeadingEvaluationUseCases } from '@application/use-cases/heading-evaluation.usecases';
 import { environment } from 'src/environments/environment';
+import { NotificationService } from '@core/services/notification.service';
 
 @Component({
   selector: 'app-evaluation-criteria',
@@ -40,7 +41,9 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
 
   // Propriétés pour les documents
 
-  constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases) { }
+  constructor(private http: HttpClient, private headingEvaluationUseCases: HeadingEvaluationUseCases,
+    private notificationService: NotificationService,
+  ) { }
 
   ngOnInit(): void {
     // this.loadMinioUrl();
@@ -221,20 +224,32 @@ export class EvaluationCriteriaComponent implements OnInit, OnChanges {
   }
 
   downloadJustificationFile(): void {
-    if (this.globalJustifFile) {
-      // Créer un lien de téléchargement pour le fichier
-      const url = URL.createObjectURL(this.globalJustifFile);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = this.globalJustifName || 'justification.pdf';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } else if (this.globalJustifName) {
-      // Si on a seulement le nom du fichier, essayer de télécharger depuis l'API
-      // TODO: Implémenter le téléchargement depuis l'API si nécessaire
+    console.log('🔍 downloadJustificationFile - globalJustifFile:', this.supportingEvaluationDocument);
+    const file = this.globalJustifFile as File | null;
+    const defaultFile = this.supportingEvaluationDocument;
+
+    if (!file && !defaultFile) {
+      this.notificationService.success('Aucun fichier à afficher');
+      return;
     }
+    if (file) window.open(URL.createObjectURL(file as File), '_blank');
+    if (defaultFile) window.open(defaultFile, '_blank');
+
+    // if (this.globalJustifFile) {
+    //   // Créer un lien de téléchargement pour le fichier
+    //   const url = URL.createObjectURL(this.globalJustifFile);
+    //   const link = document.createElement('a');
+    //   alert()
+    //   link.href = url;
+    //   link.download = this.globalJustifName || 'justification.pdf';
+    //   document.body.appendChild(link);
+    //   link.click();
+    //   document.body.removeChild(link);
+    //   URL.revokeObjectURL(url);
+    // } else if (this.globalJustifName) {
+    //   // Si on a seulement le nom du fichier, essayer de télécharger depuis l'API
+    //   // TODO: Implémenter le téléchargement depuis l'API si nécessaire
+    // }
   }
 
   get isEvaluateMode(): boolean {

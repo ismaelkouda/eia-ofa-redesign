@@ -1403,6 +1403,74 @@ export class ActionResolverService {
           }
         },
       });
+
+      if (row.isSubmitted) {
+        const eiaNumber = row.eiaNumber;
+        if (eiaNumber) {
+          const isFinalCampaign = this.isFinalCampaignContext();
+          const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
+          // Bouton Auto-évaluation
+          actions.push({
+            label: '',
+            icon: 'pi pi-user',
+            tooltipLabel: 'Fiche auto-évaluation',
+            styleClass: `p-button-success ${baseClassValue}`,
+            callback: () => {
+              const rowDataWithView = {
+                ...row,
+                isSimulated: false,
+                isSubmitted: row.status === 'submitted' || row.status === 'SOUMIS',
+                isViewOnly: true
+              };
+
+              localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+
+              this.router.navigate([basePath, eiaNumber], {
+                queryParams: {
+                  typeSheet: 'submitted',
+                  isViewOnly: 'true',
+                  isSimulated: 'false',
+                  isSubmitted: rowDataWithView.isSubmitted.toString()
+                }
+              });
+            },
+          });
+        }
+      }
+      if (row.isSimulated) {
+        const eiaNumber = row.eiaNumber;
+
+        if (eiaNumber) {
+          const isFinalCampaign = this.isFinalCampaignContext();
+          const basePath = isFinalCampaign ? '/final-campaign/eia/employee/n1/evaluation' : '/halfway-campaign/eia/employee/n1/evaluation';
+          // Bouton Simulation
+          actions.push({
+            label: '',
+            icon: 'pi pi-play',
+            tooltipLabel: 'Fiche simulation',
+            styleClass: `p-button-warning ${baseClassValue}`,
+            callback: () => {
+              const rowDataWithView = {
+                ...row,
+                isSimulated: true,
+                isSubmitted: false,
+                isViewOnly: true
+              };
+
+              localStorage.setItem('selectedEiaRow', JSON.stringify(rowDataWithView));
+
+              this.router.navigate([basePath, eiaNumber], {
+                queryParams: {
+                  typeSheet: 'simulated',
+                  isViewOnly: 'true',
+                  isSimulated: 'true',
+                  isSubmitted: 'false'
+                }
+              });
+            },
+          });
+        }
+      }
     }
 
     return actions;
@@ -2792,6 +2860,113 @@ export class ActionResolverService {
               delete cleanEmployee.actions;
               this.router.navigate(
                 ['details', row.employeeId, 'view'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (Campaign API)');
+            }
+          },
+        });
+      }
+
+      if (row.isSubmitted) {
+        // Bouton Auto-évaluation
+        actions.push({
+          label: '',
+          icon: 'pi pi-user',
+          tooltipLabel: 'Fiche auto-évaluation',
+          styleClass: `p-button-success ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (Campaign API)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (Campaign API)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'auto-evaluation'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (Campaign API)');
+            }
+          },
+        });
+
+        // Bouton Simulation
+        actions.push({
+          label: '',
+          icon: 'pi pi-play',
+          tooltipLabel: 'Fiche simulation',
+          styleClass: `p-button-warning ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (Campaign API)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (Campaign API)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'simulate'],
+                { relativeTo: context.route, state: { employee: cleanEmployee } }
+              );
+            } else {
+              console.log('❌ Aucun callback ni route disponible (Campaign API)');
+            }
+          },
+        });
+      }
+
+      if (row.isSimulated) {
+
+        // Bouton Simulation
+        actions.push({
+          label: '',
+          icon: 'pi pi-play',
+          tooltipLabel: 'Fiche simulation',
+          styleClass: `p-button-warning ${baseClassValue}`,
+          callback: () => {
+            if (row) {
+              localStorage.setItem('employee', JSON.stringify(row));
+            }
+            // Utiliser le callback du contexte pour ouvrir un modal au lieu de rediriger
+            console.log('🔍 DEBUG: Action "Visualiser" (Campaign API) appelée');
+            console.log('- Context:', context);
+            console.log('- Has onViewObjective:', !!context?.onViewObjective);
+            console.log('- Row:', row);
+
+            if (context?.onViewObjective) {
+              console.log('✅ Utilisation du callback modal (Campaign API)');
+              context.onViewObjective(row);
+            } else if (context?.route) {
+              console.log('⚠️ Fallback: redirection car callback non disponible (Campaign API)');
+              // Fallback: redirection si le callback n'est pas disponible
+              const cleanEmployee = { ...row };
+              delete cleanEmployee.actions;
+              this.router.navigate(
+                ['details', row.employeeId, 'simulate'],
                 { relativeTo: context.route, state: { employee: cleanEmployee } }
               );
             } else {

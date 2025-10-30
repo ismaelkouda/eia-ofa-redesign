@@ -154,94 +154,113 @@
           </div>
 
           <!-- Commentaires par étape -->
-          <div class="mb-4" *ngIf="hasComments()">
+          <div class="mb-4">
             <h4 class="fw-bold mb-3 text-uppercase">
               Commentaires par Étape du Processus
             </h4>
             <div class="comments-timeline">
-              <!-- Commentaire d'évaluation N+1 en premier -->
-              <div *ngIf="hasComments() && getComments()?.accepted" class="comment-step">
-                <div class="step-indicator n1-evaluation">
-                  <i class="pi pi-user-edit"></i>
-                </div>
-                <div class="step-content">
-                  <div class="step-header">
-                    <h6 class="step-title">Commentaire d'évaluation N+1</h6>
-                    <span class="step-badge n1-evaluation">
-                      Commentaire
-                    </span>
-                  </div>
-                  <div class="step-comment">
-                    <p>{{ getComments()?.accepted }}</p>
-                  </div>
-                </div>
-              </div>
 
-              <div *ngIf="hasComments()" class="comment-step">
+              <div *ngIf="synthesisData?.data?.submittedAt" class="comment-step">
                 <div class="step-indicator submitted">
                   <i class="pi pi-send"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
-                    <h6 class="step-title">Évaluation par N+1</h6>
-                    <span class="step-badge submitted" [ngClass]="getComments()?.submitted ? 'submitted' : 'pending'">
-                      {{ getComments()?.submitted ? 'Soumis' : 'Non effectué' }}
+                    <div class="d-flex gap-3">
+                      <h6 class="step-title">Auto évaluation</h6> <span class="step-comment">[{{
+                        synthesisData?.data?.submittedAt }}]</span>
+                    </div>
+                    <span class="step-badge submitted"
+                      [ngClass]="synthesisData?.data?.submittedAt ? 'submitted' : 'pending'">
+                      {{ synthesisData?.data?.submittedAt ? 'Soumis' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments()?.submitted || 'Aucun commentaire disponible' }}</p>
+                    <p>{{ synthesisData?.data?.submittedComment || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
 
-              <div *ngIf="hasComments()" class="comment-step">
+              <div *ngIf="synthesisData?.data?.completedAt" class="comment-step">
+                <div class="step-indicator submitted">
+                  <i class="pi pi-send"></i>
+                </div>
+                <div class="step-content">
+                  <div class="step-header">
+                    <div class="d-flex gap-3">
+                      <h6 class="step-title">Évaluation par N+1</h6> <span class="step-comment">[{{
+                        synthesisData?.data?.completedAt }}]</span>
+                    </div>
+                    <span class="step-badge submitted"
+                      [ngClass]="synthesisData?.data?.completedAt ? 'completed' : 'pending'">
+                      {{ synthesisData?.data?.completedAt ? 'Effectué' : 'Non effectué' }}
+                    </span>
+                  </div>
+                  <div class="step-comment">
+                    <p>{{ synthesisData?.data?.completedComment || 'Aucun commentaire disponible' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="synthesisData?.data?.acceptedAt" class="comment-step">
                 <div class="step-indicator completed">
                   <i class="pi pi-check-circle"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
-                    <h6 class="step-title">Acceptation par l'agent</h6>
-                    <span class="step-badge completed" [ngClass]="getComments()?.n1Evaluation ? 'completed' : 'pending'">
-                      {{ getComments()?.n1Evaluation ? 'ACCEPTE' : 'Non effectué' }}
+                    <div class="d-flex gap-3">
+                      <h6 class="step-title">Acceptation par l'agent</h6> <span class="step-comment">[{{
+                        synthesisData?.data?.acceptedAt }}]</span>
+                    </div>
+                    <span class="step-badge completed"
+                      [ngClass]="synthesisData?.data?.acceptedAt ? 'accepted' : 'pending'">
+                      {{ synthesisData?.data?.acceptedAt ? 'ACCEPTÉ' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments()?.n1Evaluation || 'Aucun commentaire disponible' }}</p>
+                    <p>{{ synthesisData?.data?.acceptedComment || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
 
-              <div *ngIf="hasComments()" class="comment-step">
+              <div *ngIf="synthesisData?.data?.validatedAt" class="comment-step">
                 <div class="step-indicator validated">
                   <i class="pi pi-check"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
-                    <h6 class="step-title">Validation par N+1</h6>
-                    <span class="step-badge validated" [ngClass]="getComments()?.validated ? 'validated' : 'pending'">
-                      {{ getComments()?.validated ? 'Validé' : 'Non effectué' }}
+                    <div class="d-flex gap-3">
+                      <h6 class="step-title">Validation par N+1</h6> <span class="step-comment">[{{
+                        synthesisData?.data?.validatedAt }}]</span>
+                    </div>
+                    <span class="step-badge validated"
+                      [ngClass]="synthesisData?.data?.validatedAt ? 'validated' : 'pending'">
+                      {{ synthesisData?.data?.validatedAt ? 'Validé' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments()?.validated || 'Aucun commentaire disponible' }}</p>
+                    <p>{{ synthesisData?.data?.validatedComment || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
 
-              <div *ngIf="hasComments()" class="comment-step">
+              <div *ngIf="synthesisData?.data?.approvedAt" class="comment-step">
                 <div class="step-indicator approved">
                   <i class="pi pi-star"></i>
                 </div>
                 <div class="step-content">
                   <div class="step-header">
-                    <h6 class="step-title">Approbation par N+2</h6>
+                    <div class="d-flex gap-3">
+                      <h6 class="step-title">Approbation par N+2</h6> <span class="step-comment">[{{
+                        synthesisData?.data?.approvedAt }}]</span>
+                    </div>
                     <span class="step-badge approved"
-                      [ngClass]="(getStatus() === 'approved' || getComments()?.approved) ? 'approved' : 'pending'">
-                      {{ (getStatus() === 'approved' || getComments()?.approved) ? 'Approuvé' : 'Non effectué' }}
+                      [ngClass]="synthesisData?.data?.approvedAt ? 'approved' : 'pending'">
+                      {{ synthesisData?.data?.approvedAt ? 'Approuvé' : 'Non effectué' }}
                     </span>
                   </div>
                   <div class="step-comment">
-                    <p>{{ getComments()?.approved || 'Aucun commentaire disponible' }}</p>
+                    <p>{{ synthesisData?.data?.approvedComment || 'Aucun commentaire disponible' }}</p>
                   </div>
                 </div>
               </div>
@@ -271,18 +290,8 @@
                       <i class="pi pi-send"></i>
                     </div>
                     <div class="item-content">
-                      <h6 class="item-title">Soumission</h6>
+                      <h6 class="item-title">Auto évaluation</h6>
                       <p class="item-text">{{ getJustificationComments().submitted }}</p>
-                    </div>
-                  </div>
-
-                  <div *ngIf="getJustificationComments().completed" class="justification-item">
-                    <div class="item-icon primary">
-                      <i class="pi pi-check-circle"></i>
-                    </div>
-                    <div class="item-content">
-                      <h6 class="item-title">Réalisation</h6>
-                      <p class="item-text">{{ getJustificationComments().completed }}</p>
                     </div>
                   </div>
 
@@ -293,6 +302,16 @@
                     <div class="item-content">
                       <h6 class="item-title">Simulation</h6>
                       <p class="item-text">{{ getJustificationComments().simulated }}</p>
+                    </div>
+                  </div>
+
+                  <div *ngIf="getJustificationComments().completed" class="justification-item">
+                    <div class="item-icon primary">
+                      <i class="pi pi-check-circle"></i>
+                    </div>
+                    <div class="item-content">
+                      <h6 class="item-title">Exécution</h6>
+                      <p class="item-text">{{ getJustificationComments().completed }}</p>
                     </div>
                   </div>
                 </div>
@@ -312,25 +331,10 @@
                       <i class="pi pi-file"></i>
                     </div>
                     <div class="item-content">
-                      <h6 class="item-title">Document Soumis</h6>
+                      <h6 class="item-title">Document Auto évaluation</h6>
                       <button type="button" class="btn btn-sm btn-outline-primary download-btn"
                         (click)="downloadDocument(getJustificationDocuments().submitted)"
                         title="Télécharger le document soumis">
-                        <i class="pi pi-download me-2"></i>
-                        Télécharger
-                      </button>
-                    </div>
-                  </div>
-
-                  <div *ngIf="getJustificationDocuments().completed" class="justification-item">
-                    <div class="item-icon primary">
-                      <i class="pi pi-file"></i>
-                    </div>
-                    <div class="item-content">
-                      <h6 class="item-title">Document Réalisé</h6>
-                      <button type="button" class="btn btn-sm btn-outline-primary download-btn"
-                        (click)="downloadDocument(getJustificationDocuments().completed)"
-                        title="Télécharger le document réalisé">
                         <i class="pi pi-download me-2"></i>
                         Télécharger
                       </button>
@@ -342,10 +346,25 @@
                       <i class="pi pi-file"></i>
                     </div>
                     <div class="item-content">
-                      <h6 class="item-title">Document Simulé</h6>
+                      <h6 class="item-title">Document de simulation</h6>
                       <button type="button" class="btn btn-sm btn-outline-primary download-btn"
                         (click)="downloadDocument(getJustificationDocuments().simulated)"
                         title="Télécharger le document simulé">
+                        <i class="pi pi-download me-2"></i>
+                        Télécharger
+                      </button>
+                    </div>
+                  </div>
+
+                  <div *ngIf="getJustificationDocuments().completed" class="justification-item">
+                    <div class="item-icon primary">
+                      <i class="pi pi-file"></i>
+                    </div>
+                    <div class="item-content">
+                      <h6 class="item-title">Document de l'exécution</h6>
+                      <button type="button" class="btn btn-sm btn-outline-primary download-btn"
+                        (click)="downloadDocument(getJustificationDocuments().completed)"
+                        title="Télécharger le document réalisé">
                         <i class="pi pi-download me-2"></i>
                         Télécharger
                       </button>

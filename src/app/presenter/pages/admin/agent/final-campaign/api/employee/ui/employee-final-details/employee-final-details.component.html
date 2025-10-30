@@ -76,7 +76,7 @@
 
           @if (selectedMainTab === 'global-synthesis') {
           <!-- Contenu de la synthèse globale EIA & API -->
-          <app-global-evaluation-synthesis [evaluationType]="isSimulationMode ? 'simulated' : 'normal'"
+          <app-global-evaluation-synthesis [evaluationType]="getTypeEvaluation"
             [apiEvalNumber]="employee?.apiEvalNumber" [apiCallFunction]="getGlobalEvaluationSynthesisApiCall()">
           </app-global-evaluation-synthesis>
           }

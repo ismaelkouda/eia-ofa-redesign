@@ -109,6 +109,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     perPage: 0,
     total: 0,
   };
+  private listStatus = [
+    { label: 'Initialiser', value: 'initialized' },
+    { label: 'Soumis', value: 'submitted' },
+    { label: 'Effectuer', value: 'completed' },
+    { label: 'Accepter', value: 'accepted' },
+    { label: 'Valider', value: 'validated' },
+    { label: 'Approuver', value: 'approved' },
+  ];
   filterItems: FilterItem[] = [];
   actionButtons: ActionButton[] = [];
   employees: any = [];
@@ -126,6 +134,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   selectedEmployee: any = null;
   loadingJournalCode: string | null = null;
   matriculeFilter: string = '';
+  statusCode: string = '';
   showReassignmentModal: any = false;
   selectedEmployeeForReassignment: any = [];
 
@@ -166,10 +175,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     private exportService: ExportService,
     private apiVariations: ApiVariationsUseCases,
     private actionResolver: ActionResolverService,
-    private notificationService: NotificationService,
     private router: Router,
-    private reportingUseCases: ReportingUseCases,
-    private modalService: NgbModal,
     private dynamicMenuService: DynamicMenuService,
     private filterDataService: FilterDataService,
     private injector: Injector,
@@ -244,36 +250,28 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     const positionCode = this.extractFilterValue(positionFilter?.value);
     const employeeUseCases = this.getEmployeeUseCases();
     // Construire l'objet de filtres avec le matricule
-
     // Construire l'objet de filtres avec le matricule
     const filters = {
       organizationalEntityCode,
       classificationCode,
       categoryCode,
       positionCode,
+      status: this.statusCode,
       employeeId: this.matriculeFilter || undefined
     };
-    console.log("this.type", this.type);
-
+    console.log('EmployeeListComponent - Filtres appliqués:', filters);
     switch (this.type) {
       case 'n1':
-
-        // getAllN1 accepte un paramètre filters optionnel
         request$ = employeeUseCases.getMyN1(currentPage, filters);
         break;
       case 'n2':
-
-
-        // getAllN2 accepte maintenant les paramètres de filtres
         request$ = employeeUseCases.getMyN2(currentPage, filters);
         break;
       case 'all-my-collaborators':
-
-        // getAllCollaborators accepte maintenant les paramètres de filtres
         request$ = employeeUseCases.getAllCollaborators(currentPage, filters);
         break;
       case 'my-structure':
-        request$ = employeeUseCases.getMyStructureCollaborators(currentPage,);
+        request$ = employeeUseCases.getMyStructureCollaborators(currentPage, filters);
         break;
       default:
         this.isLoadingObjectives = false;
@@ -285,19 +283,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         this.mapStatisticsToCards(response?.data);
         const pagination = response?.data?.data;
         this.employees = response?.data?.data?.data.map((item: any, index: number) => {
-          // Debug: Log des propriétés de planification
 
-          // Créer l'objet employé mappé
           const mappedEmployee = {
             ...item,
             index: index + 1,
-            // Mapping explicite des propriétés de planification
-            // isPlanned est déterminé par la présence de planForDate
             isPlanned: !!(item.planForDate && item.planForDate.trim() !== ''),
             planForDate: item.planForDate || null,
           };
 
-          // Générer les actions avec l'objet mappé
           mappedEmployee.actions = this.actionResolver.getActionsByStatutAndView(
             mappedEmployee,
             this.currentView,
@@ -307,7 +300,6 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
           return mappedEmployee;
         }) || [];
-        console.log(" this.employees ", this.employees);
 
         this.data.currentPage = pagination?.currentPage ?? 1;
         this.data.lastPage = pagination?.lastPage ?? 1;
@@ -389,10 +381,15 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   private updateFilterData(): void {
     // Mettre à jour les données de structure
-    this.filterDataService.getStructureOptions().subscribe(structures => {
-      const structureFilter = this.filterItems.find(item => item.labelText === 'Entité');
-      if (structureFilter) {
-        structureFilter.data = structures;
+    this.filterDataService.getStructureOptions().subscribe({
+      next: (structures) => {
+        const structureFilter = this.filterItems.find(item => item.labelText === 'Entité');
+        if (structureFilter) {
+          structureFilter.data = structures;
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des structures:', error);
       }
     });
 
@@ -410,10 +407,15 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     });
 
     // Mettre à jour les données de poste
-    this.filterDataService.getPositionOptions().subscribe(positions => {
-      const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
-      if (positionFilter) {
-        positionFilter.data = positions;
+    this.filterDataService.getPositionOptions().subscribe({
+      next: (positions) => {
+        const positionFilter = this.filterItems.find(item => item.labelText === 'Poste');
+        if (positionFilter) {
+          positionFilter.data = positions;
+        }
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des postes:', error);
       }
     });
   }
@@ -427,8 +429,8 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     // Réinitialiser le filtre matricule
     this.matriculeFilter = '';
 
-    // Réinitialiser le filtre matricule
-    this.matriculeFilter = '';
+    // Réinitialiser le filtre statut
+    this.statusCode = '';
 
     // Réinitialiser la pagination
     this.data.currentPage = 1;
@@ -443,7 +445,7 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
   private initFilterItems() {
     this.filterItems = [
       {
-        col: 2,
+        col: 1,
         type: 'input' as const,
         labelText: 'Matricule',
         placeholder: 'Ex : 4567',
@@ -489,6 +491,16 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
         value: null,
         optionFilterLabel: 'label',
       },
+      {
+        col: 2,
+        type: 'dropdown' as const,
+        labelText: 'Statut',
+        placeholder: 'Sélectionner',
+        data: this.listStatus,
+        value: null,
+        optionFilterLabel: 'label',
+        callbackFunction: (value: any) => this.callbackFunctionStatus(value),
+      }
     ];
   }
 
@@ -674,6 +686,14 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
     }
 
     return '';
+  }
+
+  callbackFunctionStatus(status: any) {
+    if (typeof status === 'object' && status !== null) {
+      this.statusCode = status.value;
+    } else {
+      this.statusCode = '';
+    }
   }
 
   private initActionButtons() {

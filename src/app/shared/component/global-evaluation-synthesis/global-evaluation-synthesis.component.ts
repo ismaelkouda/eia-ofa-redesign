@@ -57,7 +57,7 @@ interface GlobalEvaluationData {
   styleUrls: ['./global-evaluation-synthesis.component.scss']
 })
 export class GlobalEvaluationSynthesisComponent implements OnInit {
-  @Input() evaluationType: 'normal' | 'submitted' | 'simulated' = 'normal';
+  @Input() evaluationType: string;
   @Input() apiEvalNumber?: string;
   @Input() eiaNumber?: string;
   @Input() apiCallFunction?: (params: any) => Promise<any>;
@@ -164,8 +164,8 @@ export class GlobalEvaluationSynthesisComponent implements OnInit {
   getLegendData() {
     return [
       { contribution: 'Insuffisant', range: '≤ 95', appreciation: 'Répondent partiellement aux objectifs fixés et aux missions confiées.' },
-      { contribution: 'Normal', range: '[95 ; 110 [', appreciation: 'Vont au-delà des objectifs fixés et des missions confiées.' },
-      { contribution: 'Significatif', range: '[110 ; 125 [', appreciation: 'Répondent pleinement à tous les objectifs fixés et aux missions confiées.' },
+      { contribution: 'Normal', range: '[95 ; 110 [', appreciation: 'Répondent pleinement à tous les objectifs fixés et aux missions confiées.' },
+      { contribution: 'Significatif', range: '[110 ; 125 [', appreciation: 'Vont au-delà des objectifs fixés et des missions confiées.' },
       { contribution: 'Exceptionnel', range: '≥ 125', appreciation: 'Vont très largement au-delà des objectifs fixés et des missions confiées.' }
     ];
   }

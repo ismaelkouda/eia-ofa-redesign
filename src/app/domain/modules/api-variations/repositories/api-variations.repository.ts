@@ -66,7 +66,7 @@ export interface ApiVariationsRepository {
   getGlobalSynthese(eiaNumber: string, typeSheet: string): Observable<any>;
 
   // Reassignment Methods
-  getMyStructureCollaborators(page: number): Observable<any>;
+  getMyStructureCollaborators(page: number, filters?: any): Observable<any>;
   getMyStructureCollaboratorsApi(page: number, filters?: any): Observable<any>;
   hierarchicalAttachment(payload: { eiaNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;
   updateHierarchicalAttachment(payload: { apiNumber: string; nPlusOneId: string; nPlusTwoId: string }): Observable<any>;

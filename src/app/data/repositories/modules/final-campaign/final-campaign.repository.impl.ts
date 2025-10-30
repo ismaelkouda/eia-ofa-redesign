@@ -5,6 +5,7 @@ import { FinalCampaignRepository } from '@domain/modules/final-campaign/reposito
 import { environment } from '../../../../../environments/environment';
 import { HttpHeadersService } from '@core/services/http-headers.service';
 import { ApiVariationsEndpoints } from '@core/constants/modules/api-variations/api-variations.endpoints';
+import { Status } from '../../../../core/constants/status.enum';
 
 @Injectable({
   providedIn: 'root'
@@ -23,6 +24,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
       if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
       if (filters.positionCode) params.append('positionCode', filters.positionCode);
       if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (filters.status) params.append('status', filters.status);
       if (params.toString()) {
         url += `&${params.toString()}`;
       }
@@ -39,6 +41,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
       if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
       if (filters.positionCode) params.append('positionCode', filters.positionCode);
       if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (filters.status) params.append('status', filters.status);
       if (params.toString()) {
         url += `&${params.toString()}`;
       }
@@ -55,6 +58,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
       if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
       if (filters.positionCode) params.append('positionCode', filters.positionCode);
       if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (filters.status) params.append('status', filters.status);
       if (params.toString()) {
         url += `&${params.toString()}`;
       }
@@ -71,6 +75,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
       if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
       if (filters.positionCode) params.append('positionCode', filters.positionCode);
       if (filters.employeeId) params.append('employeeId', filters.employeeId);
+      if (filters.status) params.append('status', filters.status);
       if (params.toString()) {
         url += `&${params.toString()}`;
       }
@@ -87,7 +92,7 @@ export class FinalCampaignRepositoryImpl implements FinalCampaignRepository {
       if (filters.categoryCode) params.append('categoryCode', filters.categoryCode);
       if (filters.positionCode) params.append('positionCode', filters.positionCode);
       if (filters.employeeId) params.append('employeeId', filters.employeeId);
-      if (filters.statut) params.append('statut', filters.statut);
+      if (filters.status) params.append('status', filters.status);
       if (params.toString()) {
         url += `&${params.toString()}`;
       }

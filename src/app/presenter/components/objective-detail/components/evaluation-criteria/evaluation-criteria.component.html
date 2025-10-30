@@ -19,167 +19,148 @@
     <div class="cell">Description de l'appréciation</div>
     <div class="cell">Description du niveau de réalisation</div>
     @if (isEvaluateMode) {
-      <div class="cell">Evaluation</div>
-      <div class="cell">Commentaires</div>
-      <div class="cell">Pièce J.</div>
+    <div class="cell">Evaluation</div>
+    <div class="cell">Commentaires</div>
+    <div class="cell">Pièce J.</div>
     }
   </div>
 
   <!-- POSTPONE SECTION -->
   @if (mode === 'evaluate') {
-    <div class="postpone-section mb-4 p-4 border rounded-3" [class.active]="isPostponed">
-      <div class="form-check d-flex align-items-center">
-        <input class="form-check-input me-3" 
-               type="checkbox" 
-               id="postponeEvaluation" 
-               [(ngModel)]="isPostponed"
-               (change)="onPostponeChange()">
-        <div class="flex-grow-1">
-          <label class="form-check-label fw-bold fs-6 mb-0" for="postponeEvaluation">
-            <i class="pi pi-clock me-2"></i>
-            Reporter l'évaluation de l'objectif
-          </label>
-          @if (isPostponed) {
-            <div class="mt-2 text-muted">
-              <i class="pi pi-info-circle me-1"></i>
-              <small class="fw-medium">L'évaluation sera reportée. Seul le commentaire est obligatoire.</small>
-            </div>
-          }
+  <div class="postpone-section mb-4 p-4 border rounded-3" [class.active]="isPostponed">
+    <div class="form-check d-flex align-items-center">
+      <input class="form-check-input me-3" type="checkbox" id="postponeEvaluation" [(ngModel)]="isPostponed"
+        (change)="onPostponeChange()">
+      <div class="flex-grow-1">
+        <label class="form-check-label fw-bold fs-6 mb-0" for="postponeEvaluation">
+          <i class="pi pi-clock me-2"></i>
+          Reporter l'évaluation de l'objectif
+        </label>
+        @if (isPostponed) {
+        <div class="mt-2 text-muted">
+          <i class="pi pi-info-circle me-1"></i>
+          <small class="fw-medium">L'évaluation sera reportée. Seul le commentaire est obligatoire.</small>
         </div>
+        }
       </div>
     </div>
+  </div>
   }
 
   <!-- EVALUATION STATUS INFO FOR VIEW MODE -->
   @if (mode === 'view' && hasBeenPostponed()) {
-    <div class="evaluation-status-info mb-4 p-4 border rounded-3" style="background-color: #fff3cd; border-color: #ffc107;">
-      <div class="d-flex align-items-center">
-        <i class="pi pi-clock me-3 fs-4" style="color: #856404;"></i>
-        <div>
-          <h5 class="mb-2 fw-bold" style="color: #856404;">
-            <i class="pi pi-info-circle me-2"></i>
-            Évaluation reportée
-          </h5>
-          <p class="mb-0 fs-6" style="color: #6c5b00;">
-            L'évaluation de cet objectif a été reportée. Seul le commentaire a été fourni.
-          </p>
-        </div>
+  <div class="evaluation-status-info mb-4 p-4 border rounded-3"
+    style="background-color: #fff3cd; border-color: #ffc107;">
+    <div class="d-flex align-items-center">
+      <i class="pi pi-clock me-3 fs-4" style="color: #856404;"></i>
+      <div>
+        <h5 class="mb-2 fw-bold" style="color: #856404;">
+          <i class="pi pi-info-circle me-2"></i>
+          Évaluation reportée
+        </h5>
+        <p class="mb-0 fs-6" style="color: #6c5b00;">
+          L'évaluation de cet objectif a été reportée. Seul le commentaire a été fourni.
+        </p>
       </div>
     </div>
+  </div>
   }
 
   <!-- BODY GRID -->
   <div class="eval-table eval-body" [class.eval-mode]="isEvaluateMode">
     <!-- LEFT SIDE: rows for each criterion -->
     @for (crit of displayedCriteria; track crit.id) {
-      <!-- Point -->
-      <div class="cell cell-center">
-        <span class="note-badge" [ngClass]="getNoteColor(crit.value)">{{ crit.value }}</span>
-      </div>
+    <!-- Point -->
+    <div class="cell cell-center">
+      <span class="note-badge" [ngClass]="getNoteColor(crit.value)">{{ crit.value }}</span>
+    </div>
 
-      <!-- Appréciation -->
-      <div class="cell">
-        <div class="appreciation-name">{{ crit.name }}</div>
-        <div class="appreciation-description">{{ crit.description }}</div>
-      </div>
+    <!-- Appréciation -->
+    <div class="cell">
+      <div class="appreciation-name">{{ crit.name }}</div>
+      <div class="appreciation-description">{{ crit.description }}</div>
+    </div>
 
-      <!-- Niveau de réalisation -->
-      <div class="cell">
-        <textarea class="form-control level-description-input"
-                  [(ngModel)]="crit.level"
-                  (ngModelChange)="onLevelChange(crit)"
-                  [disabled]="isLevelInputDisabled || isPostponed"
-                  [class.disabled]="isLevelInputDisabled || isPostponed"
-                  placeholder="Décrivez le niveau de réalisation pour la note {{ crit.value }}"
-                  rows="3"></textarea>
-      </div>
+    <!-- Niveau de réalisation -->
+    <div class="cell">
+      <textarea class="form-control level-description-input" [(ngModel)]="crit.level"
+        (ngModelChange)="onLevelChange(crit)" [disabled]="isLevelInputDisabled || isPostponed"
+        [class.disabled]="isLevelInputDisabled || isPostponed"
+        placeholder="Décrivez le niveau de réalisation pour la note {{ crit.value }}" rows="3"></textarea>
+    </div>
 
-      @if (isEvaluateMode) {
-        <!-- Evaluation -->
-        <div class="cell cell-center">
-          <div class="radio-group">
-            <input type="radio"
-                   [id]="'eval-' + crit.id"
-                   [name]="'evaluation'"
-                   [value]="crit.id"
-                   [checked]="selectedEvaluation === crit.id"
-                   (change)="onEvaluationChange(crit.id, $event)"
-                   [disabled]="mode === 'accept' || isViewMode || isPostponed"
-                   class="form-check-input"/>
-            <label [for]="'eval-' + crit.id" 
-                   class="form-check-label" 
-                   [class.disabled]="mode === 'accept' || isViewMode || isPostponed">
-              {{ crit.value }}
-            </label>
-          </div>
-        </div>
-      }
+    @if (isEvaluateMode) {
+    <!-- Evaluation -->
+    <div class="cell cell-center">
+      <div class="radio-group">
+        <input type="radio" [id]="'eval-' + crit.id" [name]="'evaluation'" [value]="crit.id"
+          [checked]="selectedEvaluation === crit.id" (change)="onEvaluationChange(crit.id, $event)"
+          [disabled]="mode === 'accept' || isViewMode || isPostponed" class="form-check-input" />
+        <label [for]="'eval-' + crit.id" class="form-check-label"
+          [class.disabled]="mode === 'accept' || isViewMode || isPostponed">
+          {{ crit.value }}
+        </label>
+      </div>
+    </div>
+    }
     }
 
     @if (isEvaluateMode) {
-      <!-- RIGHT SIDE: ONE comment cell spanning ALL rows -->
-      <div class="cell comment-span"
-           [style.gridRow]="'1 / span ' + displayedCriteria.length">
-        <textarea rows="8"
-                  class="comment-input w-100"
-                  [value]="globalComment || ''"
-                  (input)="onGlobalCommentChange($event)"
-                  [disabled]="mode === 'accept' || isViewMode"
-                  [class.disabled]="isViewMode"
-                  [class.required]="isPostponed"
-                  [placeholder]="isPostponed ? 'Commentaire obligatoire pour le report...' : '…  Saisir ici le commentaire  …'"></textarea>
-        @if (isPostponed && (!globalComment || globalComment.trim() === '')) {
-          <div class="text-danger small mt-1">
-            <i class="pi pi-exclamation-triangle"></i> Commentaire obligatoire pour reporter l'évaluation
-          </div>
+    <!-- RIGHT SIDE: ONE comment cell spanning ALL rows -->
+    <div class="cell comment-span" [style.gridRow]="'1 / span ' + displayedCriteria.length">
+      <textarea rows="8" class="comment-input w-100" [value]="globalComment || ''"
+        (input)="onGlobalCommentChange($event)" [disabled]="mode === 'accept' || isViewMode"
+        [class.disabled]="isViewMode" [class.required]="isPostponed"
+        [placeholder]="isPostponed ? 'Commentaire obligatoire pour le report...' : '…  Saisir ici le commentaire  …'"></textarea>
+      @if (isPostponed && (!globalComment || globalComment.trim() === '')) {
+      <div class="text-danger small mt-1">
+        <i class="pi pi-exclamation-triangle"></i> Commentaire obligatoire pour reporter l'évaluation
+      </div>
+      }
+    </div>
+
+    <!-- RIGHT SIDE: ONE justification cell spanning ALL rows -->
+    <div class="cell justif-span cell-center" [style.gridRow]="'1 / span ' + displayedCriteria.length">
+      <div class="justif">
+        @if (isViewMode) {
+        <!-- Mode view : afficher le bouton de téléchargement pour le document d'évaluation ou la justification -->
+        @if (supportingEvaluationDocument) {
+        <a [href]="getEvaluationDocumentUrl()" target="_blank" class="justif-btn download-btn"
+          title="Télécharger le document d'évaluation">
+          <i class="pi pi-download"></i>
+        </a>
+        <div class="file-name">{{ getEvaluationDocumentName() }}</div>
+        } @else if (globalJustifName) {
+        <button type="button" class="justif-btn download-btn" (click)="downloadJustificationFile()"
+          title="Télécharger le document" [disabled]="!globalJustifName">
+          <i class="pi pi-download"></i>
+        </button>
+        <div class="file-name">{{ globalJustifName }}</div>
+        } @else {
+        <span class="text-muted">Aucun document</span>
+        }
+        } @else {
+        <!-- Mode edit : afficher l'input file -->
+        <input type="file" class="d-none" id="global-justif" (change)="onGlobalJustificationChange($event)"
+          [disabled]="mode === 'accept' || isViewMode" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+        <label for="global-justif" class="justif-btn mb-0" [class.disabled]="mode === 'accept' || isViewMode">
+          <i class="pi pi-upload" [class.has-file]="globalJustifName || supportingEvaluationDocument"></i>
+        </label><span class="text-muted">Charger</span>
+        @if (globalJustifName) {
+        <div class="file-name">{{ globalJustifName }}</div>
+        } @else if (supportingEvaluationDocument) {
+        <div class="file-name">{{ getEvaluationDocumentName() }}</div>
+        }
+        @if (globalJustifName || getEvaluationDocumentName() !== "Document d'évaluation") {
+        <button type="button" class="justif-btn-download download-btn" (click)="downloadJustificationFile()"
+          title="Télécharger le document">
+          <i class="pi pi-download"></i>
+        </button>
+        <span class="text-muted">Télecharger</span>
+        }
         }
       </div>
-
-      <!-- RIGHT SIDE: ONE justification cell spanning ALL rows -->
-      <div class="cell justif-span cell-center"
-           [style.gridRow]="'1 / span ' + displayedCriteria.length">
-        <div class="justif">
-          @if (isViewMode) {
-            <!-- Mode view : afficher le bouton de téléchargement pour le document d'évaluation ou la justification -->
-            @if (supportingEvaluationDocument) {
-              <a [href]="getEvaluationDocumentUrl()" 
-                 target="_blank" 
-                 class="justif-btn download-btn"
-                 title="Télécharger le document d'évaluation">
-                <i class="pi pi-download"></i>
-              </a>
-              <div class="file-name">{{ getEvaluationDocumentName() }}</div>
-            } @else if (globalJustifName) {
-              <button type="button" 
-                      class="justif-btn download-btn" 
-                      (click)="downloadJustificationFile()"
-                      title="Télécharger le document"
-                      [disabled]="!globalJustifName">
-                <i class="pi pi-download"></i>
-              </button>
-              <div class="file-name">{{ globalJustifName }}</div>
-            } @else {
-              <span class="text-muted">Aucun document</span>
-            }
-          } @else {
-            <!-- Mode edit : afficher l'input file -->
-            <input type="file"
-                   class="d-none"
-                   id="global-justif"
-                   (change)="onGlobalJustificationChange($event)"
-                   [disabled]="mode === 'accept' || isViewMode"
-                   accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"/>
-            <label for="global-justif" class="justif-btn" [class.disabled]="mode === 'accept' || isViewMode">
-              <i class="pi pi-upload" [class.has-file]="globalJustifName || supportingEvaluationDocument"></i>
-            </label>
-            @if (globalJustifName) { 
-              <div class="file-name">{{ globalJustifName }}</div> 
-            } @else if (supportingEvaluationDocument) {
-              <div class="file-name">{{ getEvaluationDocumentName() }}</div>
-            }
-          }
-        </div>
-      </div>
+    </div>
     }
   </div>
 </ng-container>

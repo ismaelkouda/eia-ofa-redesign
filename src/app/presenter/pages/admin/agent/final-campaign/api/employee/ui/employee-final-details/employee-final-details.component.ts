@@ -123,6 +123,7 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
     this.isSimulationMode = routeMode === 'simulate' || navigation?.extras?.state?.['isSimulated'] === true;
     this.currentMode = routeMode || 'view';
+    this.getTypeEvaluation
   }
 
   async ngOnInit(): Promise<void> {
@@ -136,6 +137,14 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
   loadCategories(): void {
     this.isLoadingCategories = true;
     this.apiVariations.getAllStrategicAxis().subscribe({
+      /*************  ✨ Windsurf Command ⭐  *************/
+      /**
+       * Callback when the request to get all categories is successful.
+       * The response is an object containing the list of categories.
+       * If the list is not empty, the first category is selected and the objectives are loaded.
+       * The loading categories flag is set to false.
+       */
+      /*******  4f70369b-6dbd-4f4e-8fb7-980e9c0a1128  *******/
       next: (response: any) => {
         this.categories = response.data || [];
         this.isLoadingCategories = false;
@@ -680,6 +689,19 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     this.notificationService.success(message);
   }
 
+  public get getTypeEvaluation(): string {
+    let typeEvaluation: string;
+    const routeMode = this.activatedRoute.snapshot.paramMap.get('mode');
+    if (routeMode === 'simulate') {
+      typeEvaluation = "simulated";
+    } else if (routeMode === 'auto-evaluation') {
+      typeEvaluation = "submitted";
+    } else {
+      typeEvaluation = "normal";
+    }
+    return typeEvaluation;
+  }
+
   // Méthodes pour la synthèse globale
   loadGlobalSynthesis(): void {
     this.isLoadingSynthesis = true;
@@ -688,9 +710,10 @@ export class EmployeeFinalDetailsApiComponent implements OnInit {
     // Utiliser la nouvelle API spécifique aux évaluations API
     const apiNumber = this.employee?.apiEvalNumber || this.employee?.eiaNumber || 'API-EVAL2109-2025';
     // En mode simulation, utiliser 'simulated' au lieu de 'normal'
-    const typeEvaluation = this.isSimulationMode ? 'simulated' : 'normal';
+    const typeEvaluation = this.getTypeEvaluation;
 
     this.reportingUseCases.getApiGlobalSynthesis(apiNumber, typeEvaluation).subscribe({
+
       next: (response: any) => {
 
         this.globalSynthesis = response;

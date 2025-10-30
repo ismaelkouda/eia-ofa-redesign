@@ -68,6 +68,7 @@ export class ApiSynthesisGlobalComponent {
 
   getComments(): any {
     const data = this.synthesisData?.data;
+    console.log('Synthesis Data Comments:', data);
     if (!data) return null;
 
     return {
@@ -237,15 +238,15 @@ export class ApiSynthesisGlobalComponent {
   }
 
   // Méthode pour vérifier si l'API est approuvée
-  isApproved(): boolean {
-    const status = this.getStatus();
-    const hasApprovedComment = this.getComments()?.approved;
+  // isApproved(): boolean {
+  //   const status = this.getStatus();
+  //   const hasApprovedComment = this.getComments()?.approved;
 
-    // L'API est considérée comme approuvée si :
-    // 1. Le statut global est 'approved'
-    // 2. OU s'il y a un commentaire d'approbation
-    return status === 'approved' || !!(hasApprovedComment && hasApprovedComment.trim() !== '');
-  }
+  //   // L'API est considérée comme approuvée si :
+  //   // 1. Le statut global est 'approved'
+  //   // 2. OU s'il y a un commentaire d'approbation
+  //   return status === 'approved' || !!(hasApprovedComment && hasApprovedComment.trim() !== '');
+  // }
 
   // Méthode pour télécharger un document de justification
   downloadDocument(documentUrl: string): void {
